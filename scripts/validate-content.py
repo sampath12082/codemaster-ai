@@ -21,13 +21,18 @@ Exit code is 1 if any item fails.
 
 from __future__ import annotations
 
+import json
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import yaml
+
+SPRING_GRADER = Path(__file__).resolve().parent.parent / "tools" / "spring-grader"
 
 ALLOWED_TECHNOLOGIES = {"JAVA", "SPRING_BOOT", "SQL_SERVER", "PYTHON"}
 ALLOWED_VERSIONS = {
@@ -140,6 +145,76 @@ def run_java(item: dict) -> list[str]:
         return []
 
 
+def jstr(value) -> str:
+    """Java string literal. JSON string escaping is valid Java for these inputs."""
+    return json.dumps(str(value))
+
+
+def spring_test_source(item: dict) -> str:
+    cases = []
+    for i, test in enumerate(item["tests"]):
+        method = test["method"].upper()
+        if method not in {"GET", "POST", "PUT", "DELETE"}:
+            raise ValueError(f"unsupported HTTP method {method!r}")
+        request = f"MockMvcRequestBuilders.{method.lower()}({jstr(test['path'])})"
+        if "body" in test:
+            request += f".contentType(MediaType.APPLICATION_JSON).content({jstr(test['body'])})"
+        chain = (f"mvc.perform({request})"
+                 f".andExpect(MockMvcResultMatchers.status().is({int(test['expect_status'])}))")
+        for key, value in (test.get("expect_json") or {}).items():
+            chain += (f".andExpect(MockMvcResultMatchers.jsonPath({jstr('$.' + key)})"
+                      f".value({json.dumps(value)}))")
+        cases.append(f"    @Test\n    void t{i}() throws Exception {{\n        {chain};\n    }}\n")
+    return (
+        "package com.codemaster;\n\n"
+        "import org.junit.jupiter.api.Test;\n"
+        "import org.springframework.beans.factory.annotation.Autowired;\n"
+        "import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;\n"
+        "import org.springframework.boot.test.context.SpringBootTest;\n"
+        "import org.springframework.http.MediaType;\n"
+        "import org.springframework.test.web.servlet.MockMvc;\n"
+        "import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;\n"
+        "import org.springframework.test.web.servlet.result.MockMvcResultMatchers;\n\n"
+        "@SpringBootTest\n@AutoConfigureMockMvc\nclass GeneratedItemTest {\n"
+        "    @Autowired MockMvc mvc;\n\n"
+        + "\n".join(cases)
+        + "}\n")
+
+
+def run_spring(item: dict) -> list[str]:
+    """Run a spring-mockmvc item in a fresh copy of the harness, offline."""
+    reference = item["reference_solution"]
+    package = re.search(r"^package\s+([\w.]+);", reference, re.M)
+    class_name = re.search(r"\bclass\s+(\w+)", reference)
+    if not package or not class_name:
+        return ["reference_solution needs a package line and a class declaration"]
+
+    with tempfile.TemporaryDirectory(prefix="cm-spring-") as tmp:
+        project = Path(tmp) / "project"
+        shutil.copytree(SPRING_GRADER, project, ignore=shutil.ignore_patterns("target"))
+        source_dir = project / "src/main/java" / Path(*package.group(1).split("."))
+        source_dir.mkdir(parents=True, exist_ok=True)
+        (source_dir / f"{class_name.group(1)}.java").write_text(reference, encoding="utf-8")
+
+        test_dir = project / "src/test/java/com/codemaster"
+        test_dir.mkdir(parents=True, exist_ok=True)
+        (test_dir / "GeneratedItemTest.java").write_text(spring_test_source(item), encoding="utf-8")
+
+        run = subprocess.run(["mvn", "-o", "-q", "-B", "test"], cwd=project,
+                             capture_output=True, text=True, timeout=900)
+        reports = list((project / "target/surefire-reports").glob("TEST-*GeneratedItemTest.xml"))
+        if not reports:
+            tail = (run.stdout + run.stderr).strip()[-600:]
+            return [f"build produced no test report: {tail}"]
+
+        cases = ET.parse(reports[0]).getroot().findall("testcase")
+        failed = sum(1 for c in cases
+                     if c.find("failure") is not None or c.find("error") is not None)
+        if failed or len(cases) != len(item["tests"]):
+            return [f"{failed} of {len(item['tests'])} tests failed"]
+        return []
+
+
 def main() -> int:
     content = Path(sys.argv[1] if len(sys.argv) > 1 else "content")
     files = sorted(content.rglob("*.yml"))
@@ -177,6 +252,13 @@ def main() -> int:
                 failures += 1
             else:
                 print(f"PASS  {item_id}: {len(item['tests'])} tests ran against the reference solution")
+        elif grader == "spring-mockmvc":
+            spring_problems = run_spring(item)
+            if spring_problems:
+                print(f"FAIL  {item_id}: " + "; ".join(spring_problems))
+                failures += 1
+            else:
+                print(f"PASS  {item_id}: {len(item['tests'])} MockMvc tests ran against the reference solution")
         else:
             print(f"SKIP  {item_id}: grader '{grader}' is not implemented yet, so nothing was executed")
 
