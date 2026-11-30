@@ -1,0 +1,48 @@
+id: java-027-virtual-thread-doubling
+technology: JAVA
+versions: ["21"]
+type: CODING
+difficulty: MEDIUM
+title: Double Values on Virtual Threads
+skills: [concurrency, virtual-threads, executors, java-21]
+objectives:
+  - Create a virtual-thread-per-task executor.
+  - Collect results from Future objects in a try-with-resources block.
+signature: "public int sumDoubled(int[] values)"
+statement: |
+  Return twice the sum of the values. Compute each doubling in its own virtual thread, then add the results together. An empty array returns zero.
+constraints:
+  - values is never null
+  - the sum fits in an int
+examples:
+  - input: "new int[] {1,2,3}"
+    output: "12"
+hints:
+  - "Executors.newVirtualThreadPerTaskExecutor() is AutoCloseable in Java 21."
+  - "Future.get() throws checked exceptions, so wrap them."
+reference_links:
+  - https://docs.oracle.com/en/java/javase/21/core/virtual-threads.html
+tests:
+  - { args: "new int[] {1,2,3}", expected: "12", hidden: false }
+  - { args: "new int[] {10,20}", expected: "60", hidden: true }
+  - { args: "new int[] {}", expected: "0", hidden: true }
+reference_solution: |
+  public int sumDoubled(int[] values) {
+      try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
+          List<Future<Integer>> futures = new ArrayList<>();
+          for (int v : values) {
+              futures.add(executor.submit(() -> v * 2));
+          }
+          int total = 0;
+          for (Future<Integer> f : futures) {
+              try {
+                  total += f.get();
+              } catch (Exception e) {
+                  throw new RuntimeException(e);
+              }
+          }
+          return total;
+      }
+  }
+grader: java-driver
+status: DRAFT
