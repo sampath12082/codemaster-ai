@@ -21,6 +21,7 @@ Exit code is 1 if any item fails.
 
 from __future__ import annotations
 
+import base64
 import json
 import re
 import shutil
@@ -33,6 +34,11 @@ from pathlib import Path
 import yaml
 
 SPRING_GRADER = Path(__file__).resolve().parent.parent / "tools" / "spring-grader"
+SPRING_SECURITY_GRADER = Path(__file__).resolve().parent.parent / "tools" / "spring-grader-security"
+SPRING_HARNESSES = {
+    "spring-mockmvc": SPRING_GRADER,
+    "spring-mockmvc-security": SPRING_SECURITY_GRADER,
+}
 
 ALLOWED_TECHNOLOGIES = {"JAVA", "SPRING_BOOT", "SQL_SERVER", "PYTHON"}
 ALLOWED_VERSIONS = {
@@ -162,6 +168,9 @@ def spring_test_source(item: dict) -> str:
         if method not in {"GET", "POST", "PUT", "DELETE"}:
             raise ValueError(f"unsupported HTTP method {method!r}")
         request = f"MockMvcRequestBuilders.{method.lower()}({jstr(test['path'])})"
+        if "basic_auth" in test:
+            token = base64.b64encode(test["basic_auth"].encode("utf-8")).decode("ascii")
+            request += f".header(\"Authorization\", {jstr('Basic ' + token)})"
         if "body" in test:
             request += f".contentType(MediaType.APPLICATION_JSON).content({jstr(test['body'])})"
         chain = (f"mvc.perform({request})"
@@ -186,8 +195,8 @@ def spring_test_source(item: dict) -> str:
         + "}\n")
 
 
-def run_spring(item: dict) -> list[str]:
-    """Run a spring-mockmvc item in a fresh copy of the harness, offline."""
+def run_spring(item: dict, harness: Path) -> list[str]:
+    """Run a Spring MockMvc item in a fresh copy of the given harness, offline."""
     reference = item["reference_solution"]
     package = re.search(r"^package\s+([\w.]+);", reference, re.M)
     class_name = re.search(r"\bclass\s+(\w+)", reference)
@@ -196,7 +205,7 @@ def run_spring(item: dict) -> list[str]:
 
     with tempfile.TemporaryDirectory(prefix="cm-spring-") as tmp:
         project = Path(tmp) / "project"
-        shutil.copytree(SPRING_GRADER, project, ignore=shutil.ignore_patterns("target"))
+        shutil.copytree(harness, project, ignore=shutil.ignore_patterns("target"))
         source_dir = project / "src/main/java" / Path(*package.group(1).split("."))
         source_dir.mkdir(parents=True, exist_ok=True)
         (source_dir / f"{class_name.group(1)}.java").write_text(reference, encoding="utf-8")
@@ -257,8 +266,8 @@ def main() -> int:
                 failures += 1
             else:
                 print(f"PASS  {item_id}: {len(item['tests'])} tests ran against the reference solution")
-        elif grader == "spring-mockmvc":
-            spring_problems = run_spring(item)
+        elif grader in SPRING_HARNESSES:
+            spring_problems = run_spring(item, SPRING_HARNESSES[grader])
             if spring_problems:
                 print(f"FAIL  {item_id}: " + "; ".join(spring_problems))
                 failures += 1
