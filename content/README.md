@@ -49,3 +49,6 @@ Comparison uses `Objects.deepEquals`, so arrays and lists compare by content.
 These topics cannot be run in a sandbox. Their items use `grader: manual-review`, have no `tests`, and keep a model answer in `reference_solution` for the reviewer. The validator checks the schema, then reports SKIP with "schema checked, manual review pending, nothing was executed". A reviewer approves each item before it moves from DRAFT to PUBLISHED.
 
 Technologies `AWS` and `ENGINEERING_MANAGEMENT` use the version `CURRENT`.
+### Spring security tests
+
+`spring-mockmvc-security` items can send `basic_auth: "user:password"`, `bearer_subject: "<subject>"` (the harness mints an HS256 token signed with the shared test secret), or `bearer_token: "<raw token>"` for a token that should be rejected.
