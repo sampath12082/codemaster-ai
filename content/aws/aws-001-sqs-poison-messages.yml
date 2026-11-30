@@ -1,0 +1,42 @@
+id: aws-001-sqs-poison-messages
+technology: AWS
+versions: ["CURRENT"]
+type: SCENARIO
+difficulty: MEDIUM
+title: Poison Messages on an SQS Consumer
+skills: [sqs, dead-letter-queues, idempotency, visibility-timeout]
+objectives:
+  - Set up redrive so a message that keeps failing leaves the main queue.
+  - Make the consumer idempotent, so a retry never repeats a side effect.
+  - Choose a visibility timeout that fits the processing time.
+statement: |
+  An order consumer reads from an SQS standard queue. About 3 percent of messages have a payload
+  the consumer cannot parse, and the consumer keeps receiving them. Each retry adds load and delays
+  healthy orders. Describe the queue setup and the consumer changes you would make, and say how you
+  would know it is working. Write the answer in your own words.
+constraints:
+  - Use SQS features only. No custom polling jobs.
+  - Orders must never be charged twice when a message is retried.
+examples:
+  - input: "Scenario: a poison message is received again and again"
+    output: "A model answer that covers redrive, idempotency, visibility timeout and alerting"
+hints: []
+reference_links:
+  - https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html
+  - https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  1. Create a dead-letter queue and attach it to the main queue with a redrive policy.
+     Set maxReceiveCount to a small number such as 5, so a bad message moves to the DLQ after
+     five failed receives instead of looping.
+  2. Make the consumer idempotent. Store a processed-message key (for example the order id and
+     event id) in a table with a unique constraint, in the same transaction as the side effect.
+     A retry then finds the key and does nothing.
+  3. Set the visibility timeout to at least six times the average processing time, and longer
+     than the worst case you accept, so a slow message is not handed to a second consumer.
+  4. Alert on the DLQ depth and on the age of the oldest message in the main queue. Keep the
+     DLQ messages for at least 14 days so they can be replayed after a fix.
+  5. Check that it works by sending a known bad payload to a test queue and confirming it lands
+     in the DLQ after maxReceiveCount receives, while healthy messages keep flowing.
+grader: manual-review
+status: DRAFT

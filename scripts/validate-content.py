@@ -40,18 +40,22 @@ SPRING_HARNESSES = {
     "spring-mockmvc-security": SPRING_SECURITY_GRADER,
 }
 
-ALLOWED_TECHNOLOGIES = {"JAVA", "SPRING_BOOT", "SQL_SERVER", "PYTHON"}
+ALLOWED_TECHNOLOGIES = {"JAVA", "SPRING_BOOT", "SQL_SERVER", "PYTHON", "AWS", "ENGINEERING_MANAGEMENT"}
 ALLOWED_VERSIONS = {
     "JAVA": {"8", "11", "17", "21"},
     "SPRING_BOOT": {"2.5", "2.7", "3.0", "3.2", "3.5"},
     "SQL_SERVER": {"2016", "2019", "2022"},
     "PYTHON": {"3.8", "3.9", "3.10", "3.11", "3.12"},
+    "AWS": {"CURRENT"},
+    "ENGINEERING_MANAGEMENT": {"CURRENT"},
 }
 ALLOWED_DIFFICULTY = {"EASY", "MEDIUM", "HARD"}
 ALLOWED_STATUS = {"DRAFT", "REVIEW", "PUBLISHED", "RETIRED"}
 REQUIRED = ["id", "technology", "versions", "type", "difficulty", "title", "skills",
             "objectives", "statement", "examples", "tests", "reference_solution",
             "grader", "status"]
+# Manual-review items have a model answer in reference_solution and no executable tests.
+MANUAL_REVIEW = "manual-review"
 
 DRIVER_IMPORTS = (
     "import java.util.*;\n"
@@ -70,7 +74,8 @@ def method_name(signature: str) -> str:
 
 def schema_errors(item: dict) -> list[str]:
     errors = []
-    for key in REQUIRED:
+    required = [k for k in REQUIRED if not (k == "tests" and item.get("grader") == MANUAL_REVIEW)]
+    for key in required:
         if key not in item or item[key] in (None, "", []):
             errors.append(f"missing or empty field '{key}'")
     if errors:
@@ -91,7 +96,7 @@ def schema_errors(item: dict) -> list[str]:
         if "input" not in ex or "output" not in ex:
             errors.append("every example needs 'input' and 'output'")
             break
-    for test in item["tests"]:
+    for test in item.get("tests") or []:
         if "hidden" not in test:
             errors.append("every test needs 'hidden: true|false'")
             break
@@ -307,6 +312,8 @@ def main() -> int:
                 failures += 1
             else:
                 print(f"PASS  {item_id}: {len(item['tests'])} MockMvc tests ran against the reference solution")
+        elif grader == MANUAL_REVIEW:
+            print(f"SKIP  {item_id}: schema checked, manual review pending, nothing was executed")
         else:
             print(f"SKIP  {item_id}: grader '{grader}' is not implemented yet, so nothing was executed")
 
