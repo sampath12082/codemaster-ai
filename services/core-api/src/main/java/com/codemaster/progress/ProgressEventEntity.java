@@ -62,6 +62,11 @@ public class ProgressEventEntity {
         return entity;
     }
 
+    ProgressEvent toEvent() {
+        return new ProgressEvent(userId, eventType, questionId, skillId,
+                technologyVersionId, difficulty, metricValue, occurredAt);
+    }
+
     public Long getId() {
         return id;
     }
