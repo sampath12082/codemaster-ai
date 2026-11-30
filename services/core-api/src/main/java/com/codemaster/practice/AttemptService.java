@@ -25,6 +25,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class AttemptService {
 
     static final String JAVA_IMAGE = "eclipse-temurin:21";
+    static final String PYTHON_IMAGE = "python:3.12-slim";
     static final int MAX_CODE_CHARS = 20_000;
 
     private final QuestionCatalog catalog;
@@ -60,8 +61,18 @@ public class AttemptService {
         QuestionView view = view(questionId);
         Grading grading = catalog.grading(questionId)
                 .orElseThrow(() -> new QuestionNotFoundException(questionId));
-        if (!"JAVA".equals(grading.technology())) {
-            throw new UnsupportedQuestionException(questionId + " is " + grading.technology()
+        Language language;
+        String image;
+        switch (grading.technology()) {
+            case "JAVA" -> {
+                language = Language.JAVA;
+                image = JAVA_IMAGE;
+            }
+            case "PYTHON" -> {
+                language = Language.PYTHON;
+                image = PYTHON_IMAGE;
+            }
+            default -> throw new UnsupportedQuestionException(questionId + " is " + grading.technology()
                     + ", which the runner cannot grade yet");
         }
         if (grading.entryMethod() == null) {
@@ -75,7 +86,7 @@ public class AttemptService {
         }
 
         ExecutionResult result = runner.run(new ExecutionSpec(
-                JAVA_IMAGE, Language.JAVA, code, grading.tests(), Limits.hidden(), grading.entryMethod()));
+                image, language, code, grading.tests(), Limits.hidden(), grading.entryMethod()));
 
         if (result.status() == ExecutionResult.Status.INTERNAL_ERROR) {
             // Nothing was graded, so nothing is recorded. The learner can try again.

@@ -10,6 +10,7 @@ import com.codemaster.progress.ProgressRecorder;
 import com.codemaster.runner.ContainerRunner;
 import com.codemaster.runner.ExecutionResult;
 import com.codemaster.runner.ExecutionSpec;
+import com.codemaster.runner.Language;
 import java.nio.file.Path;
 import java.time.Clock;
 import java.time.Instant;
@@ -110,8 +111,18 @@ class AttemptServiceTest {
     }
 
     @Test
-    void pythonQuestionsAreRefusedUntilTheRunnerSupportsThem() {
-        assertThatThrownBy(() -> service.submit("alice", "python-001-count-words", "def count_words(t): return {}"))
+    void pythonQuestionsRunOnThePythonImage() {
+        service.submit("alice", "python-001-count-words", "def count_words(t): return {}");
+
+        assertThat(specs).hasSize(1);
+        assertThat(specs.get(0).language()).isEqualTo(Language.PYTHON);
+        assertThat(specs.get(0).image()).isEqualTo(AttemptService.PYTHON_IMAGE);
+        assertThat(specs.get(0).entryMethod()).isEqualTo("count_words");
+    }
+
+    @Test
+    void sqlQuestionsAreStillRefused() {
+        assertThatThrownBy(() -> service.submit("alice", "sql-001-filter-and-order", CODE))
                 .isInstanceOf(AttemptService.UnsupportedQuestionException.class);
         assertThat(specs).isEmpty();
     }
