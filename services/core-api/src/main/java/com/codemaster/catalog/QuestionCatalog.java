@@ -123,7 +123,8 @@ public class QuestionCatalog {
         String signature = view.signature() == null ? "" : view.signature();
         Matcher m = Pattern.compile("(\\w+)\\s*\\(").matcher(signature);
         String entry = m.find() ? m.group(1) : null;
-        return new Grading(view.id(), view.technology(), entry, List.copyOf(tests));
+        return new Grading(view.id(), view.technology(), entry, List.copyOf(tests),
+                str(raw.get("grader")), str(raw.get("reference_solution")));
     }
 
     @SuppressWarnings("unchecked")
