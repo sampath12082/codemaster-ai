@@ -10,6 +10,9 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import com.codemaster.runner.TestCase;
 import java.util.Set;
 import java.util.stream.Stream;
 import org.springframework.beans.factory.annotation.Value;
@@ -25,11 +28,24 @@ import org.yaml.snakeyaml.Yaml;
 public class QuestionCatalog {
 
     private final Map<String, QuestionView> byId;
+    private final Map<String, Grading> gradingById;
 
     public QuestionCatalog(
             @Value("${codemaster.content.dir:../../content}") String contentDir,
             @Value("${codemaster.content.include-drafts:false}") boolean includeDrafts) {
-        this.byId = load(Path.of(contentDir), includeDrafts);
+        Map<String, Loaded> loaded = load(Path.of(contentDir), includeDrafts);
+        this.byId = loaded.entrySet().stream().collect(java.util.stream.Collectors.toUnmodifiableMap(
+                Map.Entry::getKey, e -> e.getValue().view()));
+        this.gradingById = loaded.entrySet().stream().collect(java.util.stream.Collectors.toUnmodifiableMap(
+                Map.Entry::getKey, e -> e.getValue().grading()));
+    }
+
+    /**
+     * Server-side grading data: hidden tests and the entry method. Never serialised to learners.
+     * Only ever called by the attempt service, which runs the code.
+     */
+    public Optional<Grading> grading(String id) {
+        return Optional.ofNullable(gradingById.get(id));
     }
 
     /** For tests and tools: builds the catalog from a directory without Spring. */
@@ -49,8 +65,12 @@ public class QuestionCatalog {
 
     private static final Set<String> PUBLIC_STATUSES = Set.of("PUBLISHED");
 
-    private static Map<String, QuestionView> load(Path dir, boolean includeDrafts) {
-        Map<String, QuestionView> result = new java.util.LinkedHashMap<>();
+    /** A parsed file: the learner view and the grading data, kept apart. */
+    private record Loaded(QuestionView view, Grading grading) {
+    }
+
+    private static Map<String, Loaded> load(Path dir, boolean includeDrafts) {
+        Map<String, Loaded> result = new java.util.LinkedHashMap<>();
         if (!Files.isDirectory(dir)) {
             throw new IllegalStateException("content directory not found: " + dir.toAbsolutePath());
         }
@@ -61,7 +81,7 @@ public class QuestionCatalog {
                 boolean visible = PUBLIC_STATUSES.contains(view.status())
                         || (includeDrafts && "DRAFT".equals(view.status()));
                 if (visible) {
-                    if (result.put(view.id(), view) != null) {
+                    if (result.put(view.id(), new Loaded(view, toGrading(raw, view))) != null) {
                         throw new IllegalStateException("duplicate question id " + view.id());
                     }
                 }
@@ -77,6 +97,21 @@ public class QuestionCatalog {
         try (InputStream in = Files.newInputStream(file)) {
             return new Yaml().load(new String(in.readAllBytes(), StandardCharsets.UTF_8));
         }
+    }
+
+    /** Hidden and sample tests with the entry method name taken from the signature. */
+    @SuppressWarnings("unchecked")
+    static Grading toGrading(Map<String, Object> raw, QuestionView view) {
+        List<TestCase> tests = new ArrayList<>();
+        for (Object o : (List<Object>) raw.getOrDefault("tests", List.of())) {
+            Map<String, Object> t = (Map<String, Object>) o;
+            tests.add(new TestCase(str(t.get("args")), str(t.get("expected")),
+                    Boolean.TRUE.equals(t.get("hidden"))));
+        }
+        String signature = view.signature() == null ? "" : view.signature();
+        Matcher m = Pattern.compile("(\\w+)\\s*\\(").matcher(signature);
+        String entry = m.find() ? m.group(1) : null;
+        return new Grading(view.id(), view.technology(), entry, List.copyOf(tests));
     }
 
     @SuppressWarnings("unchecked")
