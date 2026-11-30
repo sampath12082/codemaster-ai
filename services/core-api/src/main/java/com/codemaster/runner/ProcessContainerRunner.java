@@ -10,7 +10,10 @@ import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.FutureTask;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -104,18 +107,33 @@ public class ProcessContainerRunner implements ContainerRunner {
 
         long started = System.nanoTime();
         Duration limit = spec.limits().wallTime().plus(GRACE);
+        int maxBytes = Math.toIntExact(spec.limits().maxOutputKb() * 1024L);
+        // Read both streams in their own threads. Reading them on this thread would block until the
+        // container exits, so a container that never exits would never reach the timeout below.
+        FutureTask<String> stdoutTask = new FutureTask<>(() -> readCapped(process.getInputStream(), maxBytes));
+        FutureTask<String> stderrTask = new FutureTask<>(() -> readCapped(process.getErrorStream(), maxBytes));
+        Thread.startVirtualThread(stdoutTask);
+        Thread.startVirtualThread(stderrTask);
         boolean finished;
         String stdout;
         String stderr;
         try {
-            stdout = readCapped(process.getInputStream(), spec.limits().maxOutputKb() * 1024);
-            stderr = readCapped(process.getErrorStream(), spec.limits().maxOutputKb() * 1024);
             finished = process.waitFor(limit.toMillis(), TimeUnit.MILLISECONDS);
+            if (!finished) {
+                // Killing the docker CLI does not always stop the container, so ask Docker to remove it too.
+                process.destroyForcibly();
+                killContainer(name);
+                long elapsed = (System.nanoTime() - started) / 1_000_000;
+                return new ExecutionResult(ExecutionResult.Status.TIMEOUT, true, 0, spec.tests().size(),
+                        elapsed, 0, "", "", List.of());
+            }
+            stdout = stdoutTask.get(GRACE.toMillis(), TimeUnit.MILLISECONDS);
+            stderr = stderrTask.get(GRACE.toMillis(), TimeUnit.MILLISECONDS);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             process.destroyForcibly();
             return internalError(spec, "interrupted");
-        } catch (IOException e) {
+        } catch (ExecutionException | TimeoutException e) {
             process.destroyForcibly();
             return internalError(spec, "could not read output: " + e.getMessage());
         }
