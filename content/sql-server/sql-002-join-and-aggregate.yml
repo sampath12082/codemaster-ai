@@ -1,0 +1,48 @@
+id: sql-002-join-and-aggregate
+technology: SQL_SERVER
+versions: ["2019", "2022"]
+type: SQL_EXERCISE
+difficulty: MEDIUM
+title: Passed Attempts per User
+skills: [joins, group-by, aggregates]
+objectives:
+  - Join two tables on a key.
+  - Aggregate with GROUP BY and count only the rows that match a condition.
+statement: |
+  The tables users(id, name) and attempts(id, user_id, question_id, passed) are provided.
+  passed is 1 for a successful attempt and 0 otherwise.
+  Write a query that returns one row per user with the user's name and the number of
+  passed attempts. Include users with zero passed attempts. Return columns name and passed_count,
+  ordered by name ascending.
+constraints:
+  - Use LEFT JOIN so users with no attempts are kept.
+  - Use T-SQL.
+examples:
+  - input: "Alice has 2 passed attempts, Bob has 0"
+    output: "Alice 2, Bob 0"
+hints:
+  - "Count the passed column only where passed = 1. COUNT(CASE WHEN ... END) works well."
+  - "Group by the user, not by the attempt."
+tests:
+  - { rows: [["Alice", 2], ["Bob", 0], ["Chen", 1]], ordered: true, hidden: false }
+setup: |
+  CREATE TABLE users (id INT PRIMARY KEY, name NVARCHAR(50) NOT NULL);
+  CREATE TABLE attempts (
+      id INT PRIMARY KEY,
+      user_id INT NOT NULL REFERENCES users(id),
+      question_id INT NOT NULL,
+      passed BIT NOT NULL
+  );
+  INSERT INTO users (id, name) VALUES (1, N'Alice'), (2, N'Bob'), (3, N'Chen');
+  INSERT INTO attempts (id, user_id, question_id, passed) VALUES
+      (1, 1, 1, 1), (2, 1, 2, 0), (3, 1, 3, 1),
+      (4, 2, 1, 0), (5, 3, 1, 1), (6, 3, 2, 0);
+reference_solution: |
+  SELECT u.name,
+         COUNT(CASE WHEN a.passed = 1 THEN 1 END) AS passed_count
+  FROM users AS u
+  LEFT JOIN attempts AS a ON a.user_id = u.id
+  GROUP BY u.name
+  ORDER BY u.name;
+grader: sql-server-docker
+status: DRAFT
