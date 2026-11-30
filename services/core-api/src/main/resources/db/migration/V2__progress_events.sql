@@ -11,7 +11,7 @@ CREATE TABLE progress_event (
     technology_version_id BIGINT        NULL REFERENCES technology_version(id),
     difficulty            NVARCHAR(10)  NULL
         CHECK (difficulty IN ('EASY', 'MEDIUM', 'HARD')),
-    value                 BIGINT        NULL,              -- for example seconds for TIME_TICK
+    metric_value          BIGINT        NULL,              -- for example seconds for TIME_TICK
     occurred_at           DATETIME2(3)  NOT NULL           -- UTC
 );
 
