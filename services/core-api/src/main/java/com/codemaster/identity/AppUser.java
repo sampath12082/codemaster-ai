@@ -25,6 +25,9 @@ public class AppUser {
     @Column(name = "password_hash", nullable = false, length = 100)
     private String passwordHash;
 
+    @Column(name = "role_name", nullable = false, length = 20)
+    private String roleName = "LEARNER";
+
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
@@ -53,6 +56,10 @@ public class AppUser {
 
     public String getPasswordHash() {
         return passwordHash;
+    }
+
+    public String getRoleName() {
+        return roleName;
     }
 
     public Instant getCreatedAt() {

@@ -29,6 +29,7 @@ public class TokenService {
         JwtClaimsSet claims = JwtClaimsSet.builder()
                 .subject(String.valueOf(user.getId()))
                 .claim("email", user.getEmail())
+                .claim("roles", java.util.List.of(user.getRoleName()))
                 .issuedAt(now)
                 .expiresAt(now.plus(LIFETIME))
                 .build();

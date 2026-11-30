@@ -29,7 +29,9 @@ class AuthControllerTest {
 
     private final AccountService accounts = mock(AccountService.class);
     private final TokenService tokens = mock(TokenService.class);
-    private final MockMvc mvc = MockMvcBuilders.standaloneSetup(new AuthController(accounts, tokens)).build();
+    private final RefreshTokenService refreshTokens = mock(RefreshTokenService.class);
+    private final MockMvc mvc = MockMvcBuilders.standaloneSetup(new AuthController(accounts, tokens, refreshTokens))
+            .build();
 
     @Test
     void registerReturnsCreatedWithoutTheHash() throws Exception {
@@ -60,13 +62,47 @@ class AuthControllerTest {
         AppUser user = savedUser("alice@example.com");
         when(accounts.authenticate(anyString(), anyString())).thenReturn(user);
         when(tokens.issue(any(AppUser.class))).thenReturn("header.payload.sig");
+        when(refreshTokens.issue(any(AppUser.class))).thenReturn(new RefreshTokenService.Issued("raw-refresh", 2592000));
 
         mvc.perform(post("/api/v1/auth/login")
                         .contentType("application/json")
                         .content("{\"email\":\"alice@example.com\",\"password\":\"correct horse battery\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.token").value("header.payload.sig"))
-                .andExpect(jsonPath("$.tokenType").value("Bearer"));
+                .andExpect(jsonPath("$.tokenType").value("Bearer"))
+                .andExpect(jsonPath("$.refreshToken").value("raw-refresh"));
+    }
+
+    @Test
+    void refreshReturnsANewPairForAValidToken() throws Exception {
+        AppUser user = savedUser("alice@example.com");
+        when(refreshTokens.rotate("old-refresh")).thenReturn(user);
+        when(refreshTokens.issue(any(AppUser.class))).thenReturn(new RefreshTokenService.Issued("new-refresh", 2592000));
+        when(tokens.issue(any(AppUser.class))).thenReturn("header.payload.sig");
+
+        mvc.perform(post("/api/v1/auth/refresh")
+                        .contentType("application/json")
+                        .content("{\"refreshToken\":\"old-refresh\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.refreshToken").value("new-refresh"));
+    }
+
+    @Test
+    void refreshWithAnInvalidTokenIsUnauthorized() throws Exception {
+        when(refreshTokens.rotate(anyString())).thenThrow(new RefreshTokenService.InvalidRefreshException());
+
+        mvc.perform(post("/api/v1/auth/refresh")
+                        .contentType("application/json")
+                        .content("{\"refreshToken\":\"nope\"}"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void logoutAlwaysReturnsNoContent() throws Exception {
+        mvc.perform(post("/api/v1/auth/logout")
+                        .contentType("application/json")
+                        .content("{\"refreshToken\":\"whatever\"}"))
+                .andExpect(status().isNoContent());
     }
 
     @Test

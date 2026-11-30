@@ -19,12 +19,17 @@ public class AuthController {
     public record LoginRequest(String email, String password) {
     }
 
+    public record RefreshRequest(String refreshToken) {
+    }
+
     private final AccountService accounts;
     private final TokenService tokens;
+    private final RefreshTokenService refreshTokens;
 
-    public AuthController(AccountService accounts, TokenService tokens) {
+    public AuthController(AccountService accounts, TokenService tokens, RefreshTokenService refreshTokens) {
         this.accounts = accounts;
         this.tokens = tokens;
+        this.refreshTokens = refreshTokens;
     }
 
     @PostMapping("/register")
@@ -37,10 +42,31 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<Map<String, Object>> login(@RequestBody LoginRequest request) {
         AppUser user = accounts.authenticate(request.email(), request.password());
-        return ResponseEntity.ok(Map.of(
+        return ResponseEntity.ok(tokenResponse(user));
+    }
+
+    /** Exchanges a refresh token for a new access token and a new refresh token. The old one stops working. */
+    @PostMapping("/refresh")
+    public ResponseEntity<Map<String, Object>> refresh(@RequestBody RefreshRequest request) {
+        AppUser user = refreshTokens.rotate(request.refreshToken());
+        return ResponseEntity.ok(tokenResponse(user));
+    }
+
+    /** Revokes the refresh token. Always returns 204, so it does not reveal whether a token was valid. */
+    @PostMapping("/logout")
+    public ResponseEntity<Void> logout(@RequestBody RefreshRequest request) {
+        refreshTokens.revoke(request.refreshToken());
+        return ResponseEntity.noContent().build();
+    }
+
+    private Map<String, Object> tokenResponse(AppUser user) {
+        RefreshTokenService.Issued refresh = refreshTokens.issue(user);
+        return Map.of(
                 "token", tokens.issue(user),
                 "tokenType", "Bearer",
-                "expiresInSeconds", TokenService.LIFETIME.toSeconds()));
+                "expiresInSeconds", TokenService.LIFETIME.toSeconds(),
+                "refreshToken", refresh.token(),
+                "refreshExpiresInSeconds", refresh.expiresInSeconds());
     }
 
     @ExceptionHandler(AccountService.InvalidRegistrationException.class)
@@ -53,8 +79,8 @@ public class AuthController {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("error", e.getMessage()));
     }
 
-    @ExceptionHandler(AccountService.InvalidCredentialsException.class)
-    ResponseEntity<Map<String, String>> invalidCredentials(AccountService.InvalidCredentialsException e) {
+    @ExceptionHandler({AccountService.InvalidCredentialsException.class, RefreshTokenService.InvalidRefreshException.class})
+    ResponseEntity<Map<String, String>> unauthorized(RuntimeException e) {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", e.getMessage()));
     }
 }
