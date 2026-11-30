@@ -1,0 +1,58 @@
+id: spring-002-validate-submission
+technology: SPRING_BOOT
+versions: ["3.2", "3.5"]
+type: SPRING_CHALLENGE
+difficulty: MEDIUM
+title: Validate a Submission Request
+skills: [validation, rest, request-binding]
+objectives:
+  - Use Bean Validation annotations on a request body.
+  - Return 400 for invalid input and 202 for valid input.
+statement: |
+  Add the endpoint POST /api/v1/submissions that accepts JSON:
+  {"questionId": <positive integer>, "code": <non-blank string>}.
+  - A valid body returns 202 Accepted.
+  - A blank code or a missing questionId returns 400.
+  In Spring Boot 3 the validation API is in the jakarta.validation package.
+  In Spring Boot 2.x it was javax.validation. Use the Boot 3 package here.
+constraints:
+  - Use the existing package com.codemaster.submissions.
+examples:
+  - input: '{"questionId": 1, "code": "class Solution {}"}'
+    output: "202"
+  - input: '{"questionId": 1, "code": "   "}'
+    output: "400"
+hints:
+  - "@NotBlank on the code field and @Valid on the controller parameter."
+reference_links:
+  - https://docs.spring.io/spring-framework/reference/core/validation/beanvalidation.html
+tests:
+  - { method: POST, path: "/api/v1/submissions", body: '{"questionId":1,"code":"class Solution {}"}', expect_status: 202, hidden: false }
+  - { method: POST, path: "/api/v1/submissions", body: '{"questionId":1,"code":"   "}', expect_status: 400, hidden: false }
+  - { method: POST, path: "/api/v1/submissions", body: '{"code":"class Solution {}"}', expect_status: 400, hidden: true }
+reference_solution: |
+  package com.codemaster.submissions;
+
+  import jakarta.validation.Valid;
+  import jakarta.validation.constraints.Min;
+  import jakarta.validation.constraints.NotBlank;
+  import jakarta.validation.constraints.NotNull;
+  import org.springframework.http.HttpStatus;
+  import org.springframework.web.bind.annotation.PostMapping;
+  import org.springframework.web.bind.annotation.RequestBody;
+  import org.springframework.web.bind.annotation.ResponseStatus;
+  import org.springframework.web.bind.annotation.RestController;
+
+  @RestController
+  class SubmissionController {
+
+      record SubmissionRequest(@NotNull @Min(1) Long questionId, @NotBlank String code) {}
+
+      @PostMapping("/api/v1/submissions")
+      @ResponseStatus(HttpStatus.ACCEPTED)
+      void submit(@Valid @RequestBody SubmissionRequest request) {
+          // Queueing is added in a later step.
+      }
+  }
+grader: spring-mockmvc
+status: DRAFT

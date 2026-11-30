@@ -1,0 +1,45 @@
+# Content
+
+Questions, lessons and version data, authored as YAML and loaded by the seed job.
+Content is versioned in git. Every item is validated before it can be published.
+
+## Layout
+
+```
+content/
+  java/            Java Fundamentals (one YAML file per question)
+  spring-boot/     Spring Boot challenges
+  versions/        Version roadmap data (later)
+```
+
+## Question schema
+
+| Field | Required | Notes |
+|---|---|---|
+| `id` | yes | Unique, for example `java-004-two-sum` |
+| `technology` | yes | `JAVA`, `SPRING_BOOT`, `SQL_SERVER`, `PYTHON` |
+| `versions` | yes | Versions the item is valid for, for example `["17", "21"]` |
+| `type` | yes | `CODING`, `SPRING_CHALLENGE`, `SQL_EXERCISE`, `LAB`, and so on |
+| `difficulty` | yes | `EASY`, `MEDIUM`, `HARD` |
+| `title` | yes | Display title |
+| `skills` | yes | Skill tags used by progress tracking |
+| `objectives` | yes | What the learner should take away |
+| `statement` | yes | Problem text. Must not include hidden test values. |
+| `signature` | Java | Method the learner must implement |
+| `constraints` | no | List of strings |
+| `examples` | yes | Shown to learners: `input`, `output`, `explanation` |
+| `hints` | no | Released one at a time |
+| `reference_links` | no | Official documentation URLs |
+| `tests` | yes | Hidden tests are not shown to learners |
+| `reference_solution` | yes | Must pass every test |
+| `grader` | yes | Which grader runs the tests (`java-driver`, `spring-mockmvc`, ...) |
+| `status` | yes | `DRAFT`, `REVIEW`, `PUBLISHED`, `RETIRED`. New items are `DRAFT`. |
+
+### Java tests
+
+Each test is an `args` string (Java expressions, comma separated) and an `expected` Java expression.
+Comparison uses `Objects.deepEquals`, so arrays and lists compare by content.
+
+## Validation
+
+`scripts/validate-content.py` checks the schema, version tags and difficulty values. For `java-driver` items it also compiles the reference solution with `javac`, runs every test, and fails the item if any test fails. Items with a grader that is not implemented yet are reported as `SKIPPED`, never as passed.

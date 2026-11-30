@@ -1,0 +1,59 @@
+id: spring-001-question-by-id
+technology: SPRING_BOOT
+versions: ["3.2", "3.5"]
+type: SPRING_CHALLENGE
+difficulty: EASY
+title: Build GET /api/v1/questions/{id}
+skills: [spring-mvc, rest, controllers]
+objectives:
+  - Map a path variable to a controller method.
+  - Return 200 with a JSON body when the item exists, and 404 when it does not.
+statement: |
+  Build a REST controller with the endpoint GET /api/v1/questions/{id}.
+  - When id is 1, return 200 with JSON {"id": 1, "title": "Two Sum", "difficulty": "EASY"}.
+  - For any other id, return 404 with no body.
+  Use Spring Boot 3 APIs (Spring Framework 6, Jakarta EE namespaces).
+constraints:
+  - Use the existing package com.codemaster.catalog.
+  - Do not change the application class.
+examples:
+  - input: "GET /api/v1/questions/1"
+    output: "200 {\"id\":1,\"title\":\"Two Sum\",\"difficulty\":\"EASY\"}"
+  - input: "GET /api/v1/questions/999"
+    output: "404"
+hints:
+  - "@RestController and @GetMapping are enough for this."
+  - "ResponseEntity lets you choose the status code."
+reference_links:
+  - https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller.html
+tests:
+  - { method: GET, path: "/api/v1/questions/1", expect_status: 200, expect_json: { title: "Two Sum" }, hidden: false }
+  - { method: GET, path: "/api/v1/questions/999", expect_status: 404, hidden: false }
+  - { method: GET, path: "/api/v1/questions/abc", expect_status: 400, hidden: true }
+reference_solution: |
+  package com.codemaster.catalog;
+
+  import java.util.Map;
+  import org.springframework.http.ResponseEntity;
+  import org.springframework.web.bind.annotation.GetMapping;
+  import org.springframework.web.bind.annotation.PathVariable;
+  import org.springframework.web.bind.annotation.RequestMapping;
+  import org.springframework.web.bind.annotation.RestController;
+
+  @RestController
+  @RequestMapping("/api/v1/questions")
+  class QuestionController {
+
+      private static final Map<Long, QuestionView> QUESTIONS =
+              Map.of(1L, new QuestionView(1L, "Two Sum", "EASY"));
+
+      @GetMapping("/{id}")
+      ResponseEntity<QuestionView> get(@PathVariable long id) {
+          QuestionView q = QUESTIONS.get(id);
+          return q == null ? ResponseEntity.notFound().build() : ResponseEntity.ok(q);
+      }
+
+      record QuestionView(long id, String title, String difficulty) {}
+  }
+grader: spring-mockmvc
+status: DRAFT
