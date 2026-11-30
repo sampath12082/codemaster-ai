@@ -31,7 +31,7 @@ public class SecurityConfig {
         http.csrf(csrf -> csrf.disable())
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/", "/index.html", "/app.js", "/app.css", "/favicon.ico").permitAll()
+                .requestMatchers("/", "/index.html", "/app.js", "/editor-indent.js", "/app.css", "/favicon.ico").permitAll()
                 .requestMatchers("/api/v1/auth/**", "/actuator/health").permitAll()
                 .anyRequest().authenticated())
             .oauth2ResourceServer(oauth -> oauth.jwt(Customizer.withDefaults()));
