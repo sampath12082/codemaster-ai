@@ -1,5 +1,6 @@
 package com.codemaster.runner;
 
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
 /**
@@ -7,6 +8,7 @@ import org.springframework.stereotype.Component;
  * so it reports every run as an internal error instead of pretending the code passed.
  */
 @Component
+@ConditionalOnProperty(name = "codemaster.runner.mode", havingValue = "stub", matchIfMissing = true)
 public class StubContainerRunner implements ContainerRunner {
 
     @Override
