@@ -149,7 +149,8 @@ public class QuestionCatalog {
                 strings(raw.get("constraints")),
                 examples,
                 strings(raw.get("reference_links")),
-                str(raw.get("status")));
+                str(raw.get("status")),
+                "manual-review".equals(str(raw.get("grader"))) ? "WRITTEN" : "CODE");
     }
 
     private static String str(Object o) {

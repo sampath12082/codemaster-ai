@@ -129,11 +129,71 @@
     }
   }
 
+  const VERDICT_LABELS = { MET: "Met", PARTLY_MET: "Partly met", NOT_MET: "Not met" };
+
+  // Manual-review questions: the learner writes an answer, sees the model answer, then self-rates.
+  // The rating is a self-assessment, so the page says so.
+  async function renderWritten(q, id) {
+    nav.hidden = false;
+    const answer = el("textarea", { "aria-label": "Your written answer", maxlength: "10000" });
+    const modelBox = el("div", {});
+    const reviewBox = el("div", {});
+    const status = el("div", { role: "status" });
+    let answerId = null;
+
+    const submit = el("button", { type: "button", on: { click: async () => {
+      submit.disabled = true;
+      status.replaceChildren();
+      try {
+        const r = await api("/api/v1/questions/" + encodeURIComponent(id) + "/written-answers",
+          { method: "POST", body: { body: answer.value } });
+        answerId = r.answerId;
+        answer.disabled = true;
+        modelBox.replaceChildren(el("h2", {}, "Model answer"),
+          el("pre", {}, r.modelAnswer || "No model answer is available for this question."));
+        const buttons = Object.keys(VERDICT_LABELS).map((verdict) => el("button", {
+          type: "button", className: "secondary", on: { click: () => review(verdict) } }, VERDICT_LABELS[verdict]));
+        reviewBox.replaceChildren(
+          el("p", {}, "Compare your answer with the model answer, then rate it honestly. This rating is your own assessment and can be recorded once."),
+          el("p", {}, ...buttons));
+      } catch (error) {
+        status.replaceChildren(errorLine(error.message));
+        submit.disabled = false;
+      }
+    } } }, "Submit answer");
+
+    async function review(verdict) {
+      reviewBox.querySelectorAll("button").forEach((b) => { b.disabled = true; });
+      try {
+        await api("/api/v1/written-answers/" + encodeURIComponent(answerId) + "/self-review",
+          { method: "POST", body: { verdict } });
+        reviewBox.replaceChildren(el("p", { className: "ok" }, "Recorded: " + VERDICT_LABELS[verdict] + "."));
+      } catch (error) {
+        reviewBox.replaceChildren(errorLine(error.message));
+      }
+    }
+
+    setView(
+      el("p", {}, el("a", { href: "#/questions" }, "Back to questions")),
+      el("h1", {}, q.title),
+      el("p", {}, q.technology + " · " + q.difficulty + " · written answer"),
+      el("pre", {}, q.statement),
+      ...q.examples.map((ex) => el("div", { className: "card" },
+        el("strong", {}, "Example"), el("pre", {}, "Input: " + ex.input + "\nOutput: " + ex.output),
+        ex.explanation ? el("p", {}, ex.explanation) : null)),
+      answer,
+      el("p", {}, submit),
+      status,
+      modelBox,
+      reviewBox);
+  }
+
   async function renderQuestion(id) {
     nav.hidden = false;
     setView(el("p", {}, "Loading..."));
     try {
       const q = await api("/api/v1/questions/" + encodeURIComponent(id));
+      if (q.answerMode === "WRITTEN") return renderWritten(q, id);
       await api("/api/v1/questions/" + encodeURIComponent(id) + "/attempts", { method: "POST" }).catch(() => {});
 
       const code = el("textarea", { spellcheck: "false", "aria-label": "Your solution" },
