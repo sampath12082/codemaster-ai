@@ -1,0 +1,98 @@
+id: spring-009-role-based-access
+technology: SPRING_BOOT
+versions: ["3.2", "3.5"]
+type: SPRING_CHALLENGE
+difficulty: HARD
+title: Restrict an Admin Endpoint by Role
+skills: [spring-security, authorization, http-basic, password-hashing]
+objectives:
+  - Configure a SecurityFilterChain with role-based rules.
+  - Store passwords hashed with BCrypt, not in plain text.
+  - Tell the difference between 401 (not signed in) and 403 (signed in, not allowed).
+statement: |
+  Build a security setup with these rules:
+  1. Two users in memory. admin with password admin-pass and role ADMIN. student with
+     password student-pass and role USER. Store passwords hashed with BCrypt.
+  2. HTTP Basic authentication is enabled.
+  3. Requests to /api/v1/admin/** need the ADMIN role.
+  4. Every other request needs an authenticated user.
+  5. Add GET /api/v1/admin/stats that returns 200 with JSON {"status": "ok"}.
+
+  Expected results:
+  - No credentials on /api/v1/admin/stats: 401.
+  - student on /api/v1/admin/stats: 403.
+  - admin on /api/v1/admin/stats: 200.
+  - No credentials on any other path: 401.
+constraints:
+  - Use the package com.codemaster.security.
+  - Use Spring Security 6 APIs (authorizeHttpRequests, requestMatchers). Do not use WebSecurityConfigurerAdapter.
+examples:
+  - input: "GET /api/v1/admin/stats with student credentials"
+    output: "403"
+  - input: "GET /api/v1/admin/stats with admin credentials"
+    output: '200 {"status":"ok"}'
+hints:
+  - "A bean of type SecurityFilterChain replaces the old WebSecurityConfigurerAdapter."
+  - "BCryptPasswordEncoder.encode(...) produces the stored hash."
+reference_links:
+  - https://docs.spring.io/spring-security/reference/servlet/authorization/authorize-http-requests.html
+tests:
+  - { method: GET, path: "/api/v1/admin/stats", expect_status: 401, hidden: false }
+  - { method: GET, path: "/api/v1/admin/stats", basic_auth: "student:student-pass", expect_status: 403, hidden: false }
+  - { method: GET, path: "/api/v1/admin/stats", basic_auth: "admin:admin-pass", expect_status: 200, expect_json: { status: "ok" }, hidden: false }
+  - { method: GET, path: "/api/v1/questions", expect_status: 401, hidden: true }
+reference_solution: |
+  package com.codemaster.security;
+
+  import java.util.Map;
+  import org.springframework.context.annotation.Bean;
+  import org.springframework.context.annotation.Configuration;
+  import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+  import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+  import org.springframework.security.core.userdetails.User;
+  import org.springframework.security.core.userdetails.UserDetailsService;
+  import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+  import org.springframework.security.crypto.password.PasswordEncoder;
+  import org.springframework.security.provisioning.InMemoryUserDetailsManager;
+  import org.springframework.security.web.SecurityFilterChain;
+  import org.springframework.web.bind.annotation.GetMapping;
+  import org.springframework.web.bind.annotation.RequestMapping;
+  import org.springframework.web.bind.annotation.RestController;
+
+  @RestController
+  @RequestMapping("/api/v1/admin")
+  class AdminController {
+
+      @GetMapping("/stats")
+      Map<String, String> stats() {
+          return Map.of("status", "ok");
+      }
+  }
+
+  @Configuration
+  @EnableWebSecurity
+  class SecurityConfig {
+
+      @Bean
+      SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+          http.authorizeHttpRequests(auth -> auth
+                  .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
+                  .anyRequest().authenticated())
+              .httpBasic(basic -> { });
+          return http.build();
+      }
+
+      @Bean
+      PasswordEncoder passwordEncoder() {
+          return new BCryptPasswordEncoder();
+      }
+
+      @Bean
+      UserDetailsService userDetailsService(PasswordEncoder encoder) {
+          return new InMemoryUserDetailsManager(
+                  User.withUsername("admin").password(encoder.encode("admin-pass")).roles("ADMIN").build(),
+                  User.withUsername("student").password(encoder.encode("student-pass")).roles("USER").build());
+      }
+  }
+grader: spring-mockmvc-security
+status: DRAFT
