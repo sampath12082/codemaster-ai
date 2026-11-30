@@ -42,4 +42,4 @@ Comparison uses `Objects.deepEquals`, so arrays and lists compare by content.
 
 ## Validation
 
-`scripts/validate-content.py` checks the schema, version tags and difficulty values. For `java-driver` items it also compiles the reference solution with `javac`, runs every test, and fails the item if any test fails. Items with a grader that is not implemented yet are reported as `SKIPPED`, never as passed.
+`scripts/validate-content.py` checks the schema, version tags and difficulty values. For `python-unittest` items it writes the reference solution and generated unittest cases to a temporary directory and runs them with the local Python. For `java-driver` items it also compiles the reference solution with `javac`, runs every test, and fails the item if any test fails. Items with a grader that is not implemented yet are reported as `SKIPPED`, never as passed.
