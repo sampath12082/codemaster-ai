@@ -1,0 +1,89 @@
+id: spring-010-jwt-resource-server
+technology: SPRING_BOOT
+versions: ["3.2", "3.5"]
+type: SPRING_CHALLENGE
+difficulty: HARD
+title: Protect an Endpoint with a Signed JWT
+skills: [spring-security, oauth2-resource-server, jwt, hmac-signing]
+objectives:
+  - Configure an application as an OAuth 2.0 resource server that validates HS256 JWTs.
+  - Build a JwtDecoder from a shared secret key.
+  - Return 401 for a missing or invalid bearer token and 200 for a valid one.
+statement: |
+  Configure this service as an OAuth 2.0 resource server with these rules:
+  1. Tokens are HS256 JWTs signed with the shared secret codemaster-test-secret-0123456789abcdef.
+  2. Every request needs a valid bearer token, except none. There are no public endpoints.
+  3. Add GET /api/v1/me. It returns 200 with JSON {"user": "<subject of the token>"}.
+  4. A missing token, a token with a bad signature, or a malformed token returns 401.
+
+  Expected results:
+  - No Authorization header on /api/v1/me: 401.
+  - Valid token for subject alice on /api/v1/me: 200 with {"user": "alice"}.
+  - Token with a bad signature on /api/v1/me: 401.
+constraints:
+  - Use the package com.codemaster.security.
+  - Use the Spring Security 6 resource server support (oauth2ResourceServer with jwt). Do not write your own filter.
+  - Build the decoder with NimbusJwtDecoder.withSecretKey(...).macAlgorithm(MacAlgorithm.HS256).
+examples:
+  - input: "GET /api/v1/me with a valid token for subject alice"
+    output: '200 {"user":"alice"}'
+  - input: "GET /api/v1/me with no Authorization header"
+    output: "401"
+hints:
+  - "Authentication.getName() returns the subject of a validated JWT."
+  - "A SecretKeySpec with the algorithm name HmacSHA256 wraps the raw secret bytes."
+reference_links:
+  - https://docs.spring.io/spring-security/reference/servlet/oauth2/resource-server/jwt.html
+tests:
+  - { method: GET, path: "/api/v1/me", expect_status: 401, hidden: false }
+  - { method: GET, path: "/api/v1/me", bearer_subject: "alice", expect_status: 200, expect_json: { user: "alice" }, hidden: false }
+  - { method: GET, path: "/api/v1/me", bearer_token: "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJtYWxsb3J5In0.bm90LWEtcmVhbC1zaWduYXR1cmU", expect_status: 401, hidden: true }
+reference_solution: |
+  package com.codemaster.security;
+
+  import java.nio.charset.StandardCharsets;
+  import java.util.Map;
+  import javax.crypto.spec.SecretKeySpec;
+  import org.springframework.context.annotation.Bean;
+  import org.springframework.context.annotation.Configuration;
+  import org.springframework.security.config.Customizer;
+  import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+  import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+  import org.springframework.security.core.Authentication;
+  import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
+  import org.springframework.security.oauth2.jwt.JwtDecoder;
+  import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
+  import org.springframework.security.web.SecurityFilterChain;
+  import org.springframework.web.bind.annotation.GetMapping;
+  import org.springframework.web.bind.annotation.RestController;
+
+  @RestController
+  class MeController {
+
+      @GetMapping("/api/v1/me")
+      Map<String, String> me(Authentication authentication) {
+          return Map.of("user", authentication.getName());
+      }
+  }
+
+  @Configuration
+  @EnableWebSecurity
+  class JwtSecurityConfig {
+
+      static final String SECRET = "codemaster-test-secret-0123456789abcdef";
+
+      @Bean
+      SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+          http.authorizeHttpRequests(auth -> auth.anyRequest().authenticated())
+              .oauth2ResourceServer(oauth -> oauth.jwt(Customizer.withDefaults()));
+          return http.build();
+      }
+
+      @Bean
+      JwtDecoder jwtDecoder() {
+          SecretKeySpec key = new SecretKeySpec(SECRET.getBytes(StandardCharsets.UTF_8), "HmacSHA256");
+          return NimbusJwtDecoder.withSecretKey(key).macAlgorithm(MacAlgorithm.HS256).build();
+      }
+  }
+grader: spring-mockmvc-security
+status: DRAFT

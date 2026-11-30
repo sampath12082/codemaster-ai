@@ -194,6 +194,10 @@ def spring_test_source(item: dict) -> str:
         if "basic_auth" in test:
             token = base64.b64encode(test["basic_auth"].encode("utf-8")).decode("ascii")
             request += f".header(\"Authorization\", {jstr('Basic ' + token)})"
+        if "bearer_subject" in test:
+            request += f".header(\"Authorization\", \"Bearer \" + TokenFactory.issue({jstr(test['bearer_subject'])}))"
+        if "bearer_token" in test:
+            request += f".header(\"Authorization\", {jstr('Bearer ' + test['bearer_token'])})"
         if "body" in test:
             request += f".contentType(MediaType.APPLICATION_JSON).content({jstr(test['body'])})"
         chain = (f"mvc.perform({request})"
