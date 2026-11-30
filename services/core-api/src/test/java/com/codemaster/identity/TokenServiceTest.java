@@ -17,7 +17,8 @@ import com.nimbusds.jose.jwk.source.ImmutableSecret;
 
 class TokenServiceTest {
 
-    private static final Instant NOW = Instant.parse("2026-11-30T04:00:00Z");
+    // Real time, because the decoder checks expiry against the real clock. A fixed date would expire.
+    private static final Instant NOW = Instant.now().truncatedTo(java.time.temporal.ChronoUnit.SECONDS);
     private static final String SECRET = "unit-test-secret-0123456789abcdef-xyz";
 
     @Test
