@@ -1,0 +1,49 @@
+id: java-009-atomic-counter
+technology: JAVA
+versions: ["17", "21"]
+type: CODING
+difficulty: MEDIUM
+title: Thread-Safe Counter
+skills: [concurrency, executors, atomics]
+objectives:
+  - Share a counter between threads without a race condition.
+  - Use an ExecutorService and wait for its tasks to finish.
+signature: "public int incrementConcurrently(int times)"
+statement: |
+  Increment a shared counter times times, using a pool of 4 threads. Return the final value.
+  Each increment must be counted exactly once, even when threads run at the same time.
+  Wait for all work to finish before you return.
+constraints:
+  - 0 <= times <= 100000
+examples:
+  - input: "times = 4"
+    output: "4"
+hints:
+  - "A plain int field is not safe to update from several threads. AtomicInteger is."
+  - "Shut the pool down and wait for it before reading the result."
+reference_links:
+  - https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/atomic/AtomicInteger.html
+tests:
+  - { args: "0", expected: "0", hidden: false }
+  - { args: "7", expected: "7", hidden: false }
+  - { args: "1000", expected: "1000", hidden: true }
+reference_solution: |
+  public int incrementConcurrently(int times) {
+      AtomicInteger counter = new AtomicInteger();
+      ExecutorService pool = Executors.newFixedThreadPool(4);
+      try {
+          for (int i = 0; i < times; i++) {
+              pool.execute(counter::incrementAndGet);
+          }
+      } finally {
+          pool.shutdown();
+      }
+      try {
+          pool.awaitTermination(10, TimeUnit.SECONDS);
+      } catch (InterruptedException e) {
+          Thread.currentThread().interrupt();
+      }
+      return counter.get();
+  }
+grader: java-driver
+status: DRAFT

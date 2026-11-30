@@ -47,7 +47,12 @@ REQUIRED = ["id", "technology", "versions", "type", "difficulty", "title", "skil
             "objectives", "statement", "examples", "tests", "reference_solution",
             "grader", "status"]
 
-DRIVER_IMPORTS = "import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\n"
+DRIVER_IMPORTS = (
+    "import java.util.*;\n"
+    "import java.util.concurrent.*;\n"
+    "import java.util.concurrent.atomic.*;\n"
+    "import java.util.function.*;\n"
+    "import java.util.stream.*;\n")
 
 
 def method_name(signature: str) -> str:

@@ -1,0 +1,58 @@
+id: spring-006-pagination
+technology: SPRING_BOOT
+versions: ["3.2", "3.5"]
+type: SPRING_CHALLENGE
+difficulty: MEDIUM
+title: Paginate a Question List
+skills: [spring-mvc, request-parameters, pagination]
+objectives:
+  - Read optional query parameters with defaults.
+  - Return the requested slice of a list and report the page and size used.
+statement: |
+  Add GET /api/v1/questions. It accepts two optional query parameters:
+  - page, zero-based, default 0
+  - size, default 10
+  The data set is the question ids 1, 2, 3, 4, 5. Return 200 with JSON
+  {"page": <page>, "size": <size>, "ids": [<ids on this page>]}.
+  A page past the end returns an empty ids list, not an error.
+constraints:
+  - Use the package com.codemaster.catalog.
+  - Do not throw for page numbers past the end of the data.
+examples:
+  - input: "GET /api/v1/questions?page=1&size=2"
+    output: '200 {"page":1,"size":2,"ids":[3,4]}'
+  - input: "GET /api/v1/questions"
+    output: '200 {"page":0,"size":10,"ids":[1,2,3,4,5]}'
+hints:
+  - "@RequestParam(defaultValue = ...) makes a parameter optional."
+  - "Clamp the start and end indexes to the size of the list."
+tests:
+  - { method: GET, path: "/api/v1/questions?page=1&size=2", expect_status: 200, expect_json: { page: 1, size: 2 }, hidden: false }
+  - { method: GET, path: "/api/v1/questions", expect_status: 200, expect_json: { page: 0, size: 10 }, hidden: false }
+  - { method: GET, path: "/api/v1/questions?page=5&size=2", expect_status: 200, expect_json: { size: 2 }, hidden: true }
+reference_solution: |
+  package com.codemaster.catalog;
+
+  import java.util.List;
+  import java.util.Map;
+  import org.springframework.web.bind.annotation.GetMapping;
+  import org.springframework.web.bind.annotation.RequestMapping;
+  import org.springframework.web.bind.annotation.RequestParam;
+  import org.springframework.web.bind.annotation.RestController;
+
+  @RestController
+  @RequestMapping("/api/v1/questions")
+  class QuestionPageController {
+
+      private static final List<Long> ALL_IDS = List.of(1L, 2L, 3L, 4L, 5L);
+
+      @GetMapping
+      Map<String, Object> page(@RequestParam(defaultValue = "0") int page,
+                               @RequestParam(defaultValue = "10") int size) {
+          int from = Math.min(page * size, ALL_IDS.size());
+          int to = Math.min(from + size, ALL_IDS.size());
+          return Map.of("page", page, "size", size, "ids", ALL_IDS.subList(from, to));
+      }
+  }
+grader: spring-mockmvc
+status: DRAFT
