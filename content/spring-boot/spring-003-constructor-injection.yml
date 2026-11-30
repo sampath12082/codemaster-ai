@@ -1,0 +1,64 @@
+id: spring-003-constructor-injection
+technology: SPRING_BOOT
+versions: ["3.2", "3.5"]
+type: SPRING_CHALLENGE
+difficulty: EASY
+title: Constructor Injection
+skills: [dependency-injection, spring-beans, rest]
+objectives:
+  - Declare a service as a Spring bean with @Service.
+  - Inject the service into a controller through its constructor, not through a field.
+statement: |
+  Create a service class QuestionService annotated with @Service. It has a method count()
+  that returns 3.
+  Create a controller that receives QuestionService through its constructor and exposes
+  GET /api/v1/questions/count, which returns 200 with JSON {"count": 3}.
+  Store the injected service in a final field.
+constraints:
+  - Use the package com.codemaster.catalog.
+  - Use constructor injection. Field injection is not accepted.
+examples:
+  - input: "GET /api/v1/questions/count"
+    output: '200 {"count":3}'
+hints:
+  - "A single constructor needs no @Autowired in Spring 4.3 and later."
+  - "Mark the field final so it cannot change after construction."
+reference_links:
+  - https://docs.spring.io/spring-framework/reference/core/beans/dependencies/factory-collaborators.html
+tests:
+  - { method: GET, path: "/api/v1/questions/count", expect_status: 200, expect_json: { count: 3 }, hidden: false }
+  - { method: GET, path: "/api/v1/questions/count/extra", expect_status: 404, hidden: true }
+reference_solution: |
+  package com.codemaster.catalog;
+
+  import org.springframework.stereotype.Service;
+  import org.springframework.web.bind.annotation.GetMapping;
+  import org.springframework.web.bind.annotation.RequestMapping;
+  import org.springframework.web.bind.annotation.RestController;
+
+  @RestController
+  @RequestMapping("/api/v1/questions")
+  class QuestionCountController {
+
+      private final QuestionService questions;
+
+      QuestionCountController(QuestionService questions) {
+          this.questions = questions;
+      }
+
+      @GetMapping("/count")
+      CountView count() {
+          return new CountView(questions.count());
+      }
+
+      record CountView(int count) {}
+  }
+
+  @Service
+  class QuestionService {
+      int count() {
+          return 3;
+      }
+  }
+grader: spring-mockmvc
+status: DRAFT

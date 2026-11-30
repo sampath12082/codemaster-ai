@@ -1,0 +1,54 @@
+id: spring-005-configuration-properties
+technology: SPRING_BOOT
+versions: ["3.2", "3.5"]
+type: SPRING_CHALLENGE
+difficulty: EASY
+title: Read a Property With a Default
+skills: [configuration, properties, spring-mvc]
+objectives:
+  - Read a configuration value with @Value.
+  - Provide a default so the application starts when the property is missing.
+statement: |
+  Create a controller that exposes GET /api/v1/config/runner. It returns 200 with JSON
+  {"queueCapacity": <value>}, where the value comes from the property
+  codemaster.runner.queue-capacity. If the property is not set, the value must be 50.
+  Inject the value through the constructor.
+constraints:
+  - Use the package com.codemaster.runner.
+  - Do not hard-code 50 in the response. The default must be declared in the @Value expression.
+examples:
+  - input: "GET /api/v1/config/runner (property not set)"
+    output: '200 {"queueCapacity":50}'
+hints:
+  - "The @Value syntax is ${property.name:default}."
+reference_links:
+  - https://docs.spring.io/spring-boot/reference/features/external-config.html
+tests:
+  - { method: GET, path: "/api/v1/config/runner", expect_status: 200, expect_json: { queueCapacity: 50 }, hidden: false }
+  - { method: GET, path: "/api/v1/config/other", expect_status: 404, hidden: true }
+reference_solution: |
+  package com.codemaster.runner;
+
+  import java.util.Map;
+  import org.springframework.beans.factory.annotation.Value;
+  import org.springframework.web.bind.annotation.GetMapping;
+  import org.springframework.web.bind.annotation.RequestMapping;
+  import org.springframework.web.bind.annotation.RestController;
+
+  @RestController
+  @RequestMapping("/api/v1/config")
+  class RunnerConfigController {
+
+      private final int queueCapacity;
+
+      RunnerConfigController(@Value("${codemaster.runner.queue-capacity:50}") int queueCapacity) {
+          this.queueCapacity = queueCapacity;
+      }
+
+      @GetMapping("/runner")
+      Map<String, Integer> runner() {
+          return Map.of("queueCapacity", queueCapacity);
+      }
+  }
+grader: spring-mockmvc
+status: DRAFT

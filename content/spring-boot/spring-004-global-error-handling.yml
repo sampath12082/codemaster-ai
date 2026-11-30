@@ -1,0 +1,74 @@
+id: spring-004-global-error-handling
+technology: SPRING_BOOT
+versions: ["3.2", "3.5"]
+type: SPRING_CHALLENGE
+difficulty: MEDIUM
+title: Global Error Handling
+skills: [exception-handling, rest, controller-advice]
+objectives:
+  - Throw a domain exception from a controller.
+  - Translate it into a consistent JSON error response in one place with @RestControllerAdvice.
+statement: |
+  Add GET /api/v1/questions/{id} to a controller. Question 1 returns 200 with JSON
+  {"id": 1, "title": "Two Sum"}. Any other id throws QuestionNotFoundException.
+  Write a @RestControllerAdvice that handles QuestionNotFoundException and returns
+  404 with the JSON body {"error": "NOT_FOUND"}. Do not catch the exception in the controller.
+constraints:
+  - Use the package com.codemaster.catalog.
+  - The controller must not contain a try/catch block.
+examples:
+  - input: "GET /api/v1/questions/1"
+    output: '200 {"id":1,"title":"Two Sum"}'
+  - input: "GET /api/v1/questions/42"
+    output: '404 {"error":"NOT_FOUND"}'
+hints:
+  - "@ExceptionHandler(QuestionNotFoundException.class) selects which exception the method handles."
+  - "ResponseEntity.status(...) sets the HTTP status code."
+reference_links:
+  - https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-exceptionhandler.html
+tests:
+  - { method: GET, path: "/api/v1/questions/1", expect_status: 200, expect_json: { title: "Two Sum" }, hidden: false }
+  - { method: GET, path: "/api/v1/questions/999", expect_status: 404, expect_json: { error: "NOT_FOUND" }, hidden: false }
+  - { method: GET, path: "/api/v1/questions/2", expect_status: 404, expect_json: { error: "NOT_FOUND" }, hidden: true }
+reference_solution: |
+  package com.codemaster.catalog;
+
+  import java.util.Map;
+  import org.springframework.http.HttpStatus;
+  import org.springframework.http.ResponseEntity;
+  import org.springframework.web.bind.annotation.ExceptionHandler;
+  import org.springframework.web.bind.annotation.GetMapping;
+  import org.springframework.web.bind.annotation.PathVariable;
+  import org.springframework.web.bind.annotation.RequestMapping;
+  import org.springframework.web.bind.annotation.RestController;
+  import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+  @RestController
+  @RequestMapping("/api/v1/questions")
+  class QuestionDetailController {
+
+      @GetMapping("/{id}")
+      Map<String, Object> get(@PathVariable long id) {
+          if (id != 1L) {
+              throw new QuestionNotFoundException(id);
+          }
+          return Map.of("id", 1, "title", "Two Sum");
+      }
+  }
+
+  class QuestionNotFoundException extends RuntimeException {
+      QuestionNotFoundException(long id) {
+          super("question " + id + " not found");
+      }
+  }
+
+  @RestControllerAdvice
+  class ApiErrorHandler {
+
+      @ExceptionHandler(QuestionNotFoundException.class)
+      ResponseEntity<Map<String, String>> notFound(QuestionNotFoundException ex) {
+          return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "NOT_FOUND"));
+      }
+  }
+grader: spring-mockmvc
+status: DRAFT
