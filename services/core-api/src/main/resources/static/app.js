@@ -198,6 +198,7 @@
 
       const code = el("textarea", { spellcheck: "false", "aria-label": "Your solution" },
         q.signature ? "// " + q.signature + "\n" : "");
+      window.EditorIndent.attach(code);
       const result = el("div", { role: "status" });
       const hintsBox = el("div", {});
 
