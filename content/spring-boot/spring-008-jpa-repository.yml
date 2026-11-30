@@ -1,0 +1,109 @@
+id: spring-008-jpa-repository
+technology: SPRING_BOOT
+versions: ["3.2", "3.5"]
+type: SPRING_CHALLENGE
+difficulty: HARD
+title: Query Questions With a Spring Data Repository
+skills: [jpa, hibernate, spring-data, repositories]
+objectives:
+  - Map a class to a table with @Entity and @Id.
+  - Declare a derived query on a Spring Data repository, with no SQL written by hand.
+statement: |
+  The application already seeds three questions at startup: Two Sum (EASY), Sum of Digits
+  (EASY) and Parallel Sum (MEDIUM). Your task is to map them with JPA and query them.
+
+  1. Create a JPA entity Question with fields id (Long, primary key), title, and difficulty,
+     mapped to the table questions.
+  2. Create a repository interface QuestionRepository extending JpaRepository<Question, Long>.
+     Add a derived query method countByDifficulty(String difficulty) that returns long.
+  3. Create a controller with GET /api/v1/questions/difficulty/{difficulty}/count that
+     returns 200 with JSON {"count": <n>}.
+
+  The seeding code is provided. Do not change it.
+constraints:
+  - Use the package com.codemaster.catalog.
+  - Do not write @Query SQL. Use the derived method name.
+examples:
+  - input: "GET /api/v1/questions/difficulty/EASY/count"
+    output: '200 {"count":2}'
+hints:
+  - "Spring Data builds countByDifficulty from the method name and the field named difficulty."
+  - "Constructor-inject QuestionRepository into the controller."
+reference_links:
+  - https://docs.spring.io/spring-data/jpa/reference/jpa/query-methods.html
+tests:
+  - { method: GET, path: "/api/v1/questions/difficulty/EASY/count", expect_status: 200, expect_json: { count: 2 }, hidden: false }
+  - { method: GET, path: "/api/v1/questions/difficulty/MEDIUM/count", expect_status: 200, expect_json: { count: 1 }, hidden: false }
+  - { method: GET, path: "/api/v1/questions/difficulty/HARD/count", expect_status: 200, expect_json: { count: 0 }, hidden: true }
+reference_solution: |
+  package com.codemaster.catalog;
+
+  import jakarta.persistence.Entity;
+  import jakarta.persistence.Id;
+  import jakarta.persistence.Table;
+  import java.util.Map;
+  import org.springframework.boot.CommandLineRunner;
+  import org.springframework.data.jpa.repository.JpaRepository;
+  import org.springframework.stereotype.Component;
+  import org.springframework.web.bind.annotation.GetMapping;
+  import org.springframework.web.bind.annotation.PathVariable;
+  import org.springframework.web.bind.annotation.RequestMapping;
+  import org.springframework.web.bind.annotation.RestController;
+
+  @RestController
+  @RequestMapping("/api/v1/questions")
+  class QuestionCountController {
+
+      private final QuestionRepository questions;
+
+      QuestionCountController(QuestionRepository questions) {
+          this.questions = questions;
+      }
+
+      @GetMapping("/difficulty/{difficulty}/count")
+      Map<String, Long> count(@PathVariable String difficulty) {
+          return Map.of("count", questions.countByDifficulty(difficulty));
+      }
+  }
+
+  @Entity
+  @Table(name = "questions")
+  class Question {
+
+      @Id
+      private Long id;
+      private String title;
+      private String difficulty;
+
+      protected Question() {
+      }
+
+      Question(Long id, String title, String difficulty) {
+          this.id = id;
+          this.title = title;
+          this.difficulty = difficulty;
+      }
+  }
+
+  interface QuestionRepository extends JpaRepository<Question, Long> {
+      long countByDifficulty(String difficulty);
+  }
+
+  @Component
+  class QuestionSeeder implements CommandLineRunner {
+
+      private final QuestionRepository questions;
+
+      QuestionSeeder(QuestionRepository questions) {
+          this.questions = questions;
+      }
+
+      @Override
+      public void run(String... args) {
+          questions.save(new Question(1L, "Two Sum", "EASY"));
+          questions.save(new Question(2L, "Sum of Digits", "EASY"));
+          questions.save(new Question(3L, "Parallel Sum", "MEDIUM"));
+      }
+  }
+grader: spring-mockmvc
+status: DRAFT
