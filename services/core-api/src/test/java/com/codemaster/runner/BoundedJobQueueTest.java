@@ -16,7 +16,8 @@ class BoundedJobQueueTest {
                 Language.JAVA,
                 "class Solution {}",
                 List.of(new TestCase("1", "1", false)),
-                Limits.sample());
+                Limits.sample(),
+                "main");
         return new SubmissionJob(id, spec);
     }
 

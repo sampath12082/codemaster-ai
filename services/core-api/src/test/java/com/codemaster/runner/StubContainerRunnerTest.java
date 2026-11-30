@@ -15,7 +15,8 @@ class StubContainerRunnerTest {
                 Language.JAVA,
                 "class Solution { public static void main(String[] a) {} }",
                 List.of(new TestCase("1", "1", false), new TestCase("2", "2", true)),
-                Limits.hidden());
+                Limits.hidden(),
+                "main");
 
         ExecutionResult result = new StubContainerRunner().run(spec);
 
