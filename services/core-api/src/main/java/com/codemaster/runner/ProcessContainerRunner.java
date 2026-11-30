@@ -8,6 +8,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
@@ -17,7 +18,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * Runs learner code in a locked-down Docker container. This is the only class that starts Docker.
- * Java is supported; Python and SQL report INTERNAL_ERROR until their drivers exist.
+ * Java and Python are supported; SQL reports INTERNAL_ERROR until its driver exists.
  */
 @Component
 @ConditionalOnProperty(name = "codemaster.runner.mode", havingValue = "docker")
@@ -39,7 +40,8 @@ public class ProcessContainerRunner implements ContainerRunner {
 
     @Override
     public ExecutionResult run(ExecutionSpec spec) {
-        if (spec.language() != Language.JAVA) {
+        Map<String, String> files = sourceFiles(spec);
+        if (files == null) {
             return internalError(spec, spec.language() + " is not supported by the Docker runner yet");
         }
         try {
@@ -50,13 +52,12 @@ public class ProcessContainerRunner implements ContainerRunner {
                 // The container runs as uid 65534, so the scratch copy must be readable by others.
                 // Only the learner's code goes in here, and it is deleted right after the run.
                 makeReadable(dir);
-                Path solution = dir.resolve(JavaDriver.SOLUTION_CLASS + ".java");
-                Path driver = dir.resolve("Driver.java");
-                // The learner's code is a full Solution class. It is written as-is.
-                Files.writeString(solution, spec.code());
-                Files.writeString(driver, JavaDriver.source(spec));
-                makeReadable(solution);
-                makeReadable(driver);
+                for (Map.Entry<String, String> file : files.entrySet()) {
+                    Path path = dir.resolve(file.getKey());
+                    // The learner's code is a full solution file. It is written as-is.
+                    Files.writeString(path, file.getValue());
+                    makeReadable(path);
+                }
                 return execute(spec, dir);
             } finally {
                 deleteRecursively(dir);
@@ -66,13 +67,33 @@ public class ProcessContainerRunner implements ContainerRunner {
         }
     }
 
+    /** Files to write for a language, or null when the runner has no driver for it. */
+    static Map<String, String> sourceFiles(ExecutionSpec spec) {
+        return switch (spec.language()) {
+            case JAVA -> Map.of(JavaDriver.SOLUTION_CLASS + ".java", spec.code(), "Driver.java", JavaDriver.source(spec));
+            case PYTHON -> Map.of(PythonDriver.SOLUTION_FILE, spec.code(), PythonDriver.DRIVER_FILE,
+                    PythonDriver.source(spec));
+            case SQL -> null;
+        };
+    }
+
+    /** Copies the inputs into the work directory, compiles the learner's code, then runs the driver. */
+    static String scriptFor(ExecutionSpec spec) {
+        String copy = "cp " + DockerCommand.INPUT_MOUNT + "/* " + DockerCommand.WORK_MOUNT + "/ && "
+                + "cd " + DockerCommand.WORK_MOUNT + " && ";
+        String onCompileFailure = " || { echo " + COMPILE_FAILED + "; cat compile.log; exit 3; } && ";
+        return switch (spec.language()) {
+            case JAVA -> copy + "javac -d . " + JavaDriver.SOLUTION_CLASS + ".java Driver.java > compile.log 2>&1"
+                    + onCompileFailure + "java -cp . Driver";
+            case PYTHON -> copy + "python -m py_compile " + PythonDriver.SOLUTION_FILE + " > compile.log 2>&1"
+                    + onCompileFailure + "python " + PythonDriver.DRIVER_FILE;
+            case SQL -> throw new IllegalStateException("no driver for " + spec.language());
+        };
+    }
+
     private ExecutionResult execute(ExecutionSpec spec, Path dir) {
         String name = "cm-" + UUID.randomUUID();
-        String script = "cp " + DockerCommand.INPUT_MOUNT + "/*.java " + DockerCommand.WORK_MOUNT + "/ && "
-                + "cd " + DockerCommand.WORK_MOUNT + " && "
-                + "javac -d . " + JavaDriver.SOLUTION_CLASS + ".java Driver.java > compile.log 2>&1 "
-                + "|| { echo " + COMPILE_FAILED + "; cat compile.log; exit 3; } && "
-                + "java -cp . Driver";
+        String script = scriptFor(spec);
         List<String> command = DockerCommand.build(name, spec.image(), dir, spec.limits(), script);
         Process process;
         try {
