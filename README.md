@@ -11,7 +11,7 @@ Design stage. The full design is in [docs/design.html](docs/design.html).
 ## Planned stack
 
 - Core API: Java 21, Spring Boot 3, Spring Security 6, Flyway, SQL Server 2022 (container)
-- AI service: Python 3.12, FastAPI, local model through Ollama
+- AI service: Python 3.12, FastAPI; AI is optional and off by default (see design section 10C)
 - Web: React, TypeScript, Monaco editor
 - Code execution: short-lived Docker containers with no network, memory and time limits
 

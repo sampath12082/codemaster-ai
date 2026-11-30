@@ -91,8 +91,8 @@
                                                |            |               |
                                   [SQL Server 2022]   [AI service       [Runner
                                    (container)         (FastAPI,          containers,
-                                                        Ollama local      no network,
-                                                        model)]           spawned by
+                                                        Optional LLM      no network,
+                                                        API)]           spawned by
                                                                           Core API]
 </pre>
 
@@ -102,7 +102,7 @@
   <tr><td>web</td><td>Problem view, editor, execution panel, dashboard, labs</td><td>React, TypeScript, Monaco, Tailwind, React Query, Zustand</td></tr>
   <tr><td>core-api</td><td>Business logic and REST API, one deployable, with modules: catalog, versions, practice, progress, gamification, contests, interviews, notifications, admin</td><td>Java 21, Spring Boot 3.x, Spring Security 6, Spring Data JPA, Flyway</td></tr>
   <tr><td>runner</td><td>Worker pool inside core-api that starts one short-lived container per submission</td><td>Docker Engine API via docker-java</td></tr>
-  <tr><td>ai-service</td><td>Question generation, code review, upgrade analyzer</td><td>Python 3.12, FastAPI, local LLM through Ollama (free); optional paid API only if you choose it later</td></tr>
+  <tr><td>ai-service</td><td>Question generation, code review, upgrade analyzer</td><td>Python 3.12, FastAPI; no model by default. Optional remote LLM, off unless enabled (section 10C)</td></tr>
   <tr><td>sqlserver</td><td>Primary database</td><td>SQL Server 2022 Developer Edition container (free for non-production use)</td></tr>
   <tr><td>mailpit</td><td>Local SMTP capture for email testing</td><td>Mailpit (free, open source)</td></tr>
   <tr><td>prometheus and grafana</td><td>Optional metrics</td><td>Open source, optional profile in Compose</td></tr>
@@ -255,11 +255,11 @@ Your machine (Docker Desktop or Docker Engine)
     sqlserver      internal only (port mapped to 127.0.0.1:1433 for SSMS and Azure Data Studio)
     mailpit        127.0.0.1:8025
     prometheus, grafana   optional profile
-  Volumes: SQL Server data, backups folder, Ollama model cache
+  Volumes: SQL Server data, backups folder
 </pre>
 
 <h3>9.2 Hardware</h3>
-<p>Plan for 16 GB RAM and a recent 4-core CPU. SQL Server takes about 2 GB, the Ollama model takes 4 to 8 GB depending on size, and each runner container is capped at 512 MB. Use a smaller local model if RAM is limited.</p>
+<p>Plan for 16 GB RAM and a recent 4-core CPU. SQL Server takes about 2 GB, and each runner container is capped at 512 MB. No local language model is required.</p>
 
 <h3>9.3 Build and test</h3>
 <ol>
@@ -428,9 +428,8 @@ interface ProgressRecorder {
   <tr><th>Service</th><th>Image or build</th><th>Ports (host)</th><th>Depends on</th></tr>
   <tr><td>sqlserver</td><td>mcr.microsoft.com/mssql/server:2022-latest</td><td>127.0.0.1:1433</td><td>none</td></tr>
   <tr><td>core-api</td><td>build from services/core-api</td><td>127.0.0.1:8080</td><td>sqlserver, mailpit</td></tr>
-  <tr><td>ai-service</td><td>build from services/ai-service</td><td>internal only</td><td>ollama</td></tr>
-  <tr><td>ollama</td><td>ollama/ollama</td><td>internal only</td><td>none</td></tr>
-  <tr><td>web</td><td>build from web (served by nginx)</td><td>127.0.0.1:3000</td><td>core-api</td></tr>
+  <tr><td>ai-service</td><td>build from services/ai-service</td><td>internal only</td><td>none</td></tr>
+    <tr><td>web</td><td>build from web (served by nginx)</td><td>127.0.0.1:3000</td><td>core-api</td></tr>
   <tr><td>mailpit</td><td>axllent/mailpit</td><td>127.0.0.1:8025</td><td>none</td></tr>
   <tr><td>prometheus, grafana</td><td>prom/prometheus, grafana/grafana</td><td>127.0.0.1:9090, 3001</td><td>core-api (profile: monitoring)</td></tr>
 </table>
@@ -447,6 +446,17 @@ interface ProgressRecorder {
   <tr><td>Web</td><td>Vitest, Playwright</td><td>Editor, submission flow, dashboard rendering</td></tr>
   <tr><td>Content</td><td>Seed-time validation</td><td>Each question's reference solution passes its own tests before publication</td></tr>
 </table>
+
+<h2>10C. AI Features Without a Local Model</h2>
+<p>A local model on this machine was too slow for interactive use, so the design no longer depends on one. AI is split into three tiers. The core platform works without any of them.</p>
+<table>
+  <tr><th>Tier</th><th>Feature</th><th>How it works</th><th>Cost</th></tr>
+  <tr><td>1. Deterministic (default)</td><td>Anti-pattern hints (for example, a nested loop used where a HashMap lookup fits), weak-area plans, adaptive question selection</td><td>Rule-based checks on the submitted code and on ProgressEvents. No model involved.</td><td>Free</td></tr>
+  <tr><td>2. Authored content</td><td>Questions, reference solutions, explanations, and version feature data</td><td>Written once and committed as YAML under content/. The seed job validates each item, including a check that the reference solution passes its own tests.</td><td>Free</td></tr>
+  <tr><td>3. Remote model (optional, off by default)</td><td>Live code review and on-demand question generation</td><td>The ai-service calls a provider only when the feature flag is on and a key is set in .env. Prompts never include hidden test cases.</td><td>Only if you enable it</td></tr>
+</table>
+<div class="note">Feature flag: ai.enabled defaults to false. With it off, the /ai endpoints return 503 with a clear message, and every other part of the platform works unchanged.</div>
+<p>Content generation happens offline, in batches, not on each learner request. Generated items stay in DRAFT until reviewed.</p>
 
 <h2>11. Development Roadmap and Estimates</h2>
 <div class="note">These are rough planning ranges for one developer working part-time, with help from AI tools. They are not commitments. Re-estimate after your first two phases, because the actual pace is the best measure.</div>
@@ -470,7 +480,7 @@ interface ProgressRecorder {
   <tr><td>D2</td><td>Hosting: local Docker Compose, no cloud</td><td>Chosen</td></tr>
   <tr><td>D3</td><td>Database: SQL Server 2022 Developer Edition container</td><td>Chosen. Developer Edition is for non-production use, which matches this scope.</td></tr>
   <tr><td>D4</td><td>Version scope at launch: Java 17 and 21; Spring Boot 3.2 and 3.5; Python 3.11 and 3.12; SQL Server 2019 and 2022. Older versions only in migration labs.</td><td>Proposed</td></tr>
-  <tr><td>D5</td><td>AI model: local model via Ollama</td><td>Proposed. A paid API is optional and only if you decide to spend.</td></tr>
+  <tr><td>D5</td><td>AI approach: deterministic features and authored content first; remote model optional and off by default</td><td>Chosen. A local model was tested and is too slow for interactive use on this machine (section 10C).</td></tr>
 </table>
 <h3>12.2 Risks</h3>
 <ul>
