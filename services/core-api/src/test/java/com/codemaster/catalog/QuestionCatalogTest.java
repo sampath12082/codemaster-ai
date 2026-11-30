@@ -1,0 +1,72 @@
+package com.codemaster.catalog;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Arrays;
+import java.util.regex.Pattern;
+import java.util.Set;
+import java.util.stream.Collectors;
+import org.junit.jupiter.api.Test;
+
+class QuestionCatalogTest {
+
+    /** Maven runs tests from services/core-api, so the shared content directory is two levels up. */
+    private static final Path CONTENT = Path.of("../../content");
+
+    @Test
+    void drafts_are_hidden_unless_explicitly_included() {
+        assertThat(QuestionCatalog.fromDirectory(CONTENT, false).list()).isEmpty();
+        assertThat(QuestionCatalog.fromDirectory(CONTENT, true).list()).isNotEmpty();
+    }
+
+    @Test
+    void views_expose_statements_and_examples_but_no_tests_or_solutions() {
+        QuestionCatalog catalog = QuestionCatalog.fromDirectory(CONTENT, true);
+
+        QuestionView view = catalog.find("java-004-two-sum").orElseThrow();
+
+        assertThat(view.statement()).isNotBlank();
+        assertThat(view.examples()).isNotEmpty();
+        Set<String> fields = Arrays.stream(QuestionView.class.getRecordComponents())
+                .map(c -> c.getName())
+                .collect(Collectors.toSet());
+        assertThat(fields).doesNotContain("tests", "referenceSolution", "hints");
+    }
+
+    @Test
+    void hidden_test_values_do_not_appear_in_any_served_view() throws Exception {
+        // Hidden test arguments are read from the YAML for each item and must not appear in the public view.
+        QuestionCatalog catalog = QuestionCatalog.fromDirectory(CONTENT, true);
+        for (QuestionView view : catalog.list()) {
+            String served = view.toString();
+            Path file = Files.walk(CONTENT).filter(p -> p.getFileName().toString().equals(view.id() + ".yml"))
+                    .findFirst().orElseThrow();
+            String yaml = Files.readString(file);
+            for (String line : yaml.split("\n")) {
+                if (line.contains("hidden: true")) {
+                    String args = line.replaceAll(".*args: \"([^\"]*)\".*", "$1");
+                    if (!args.equals(line) && !args.isBlank()) {
+                        // Whole-token match, so 1000 inside a public 100000 is not a leak.
+                        Pattern token = Pattern.compile("(?<![\\w.])" + Pattern.quote(args) + "(?![\\w.])");
+                        assertThat(token.matcher(served).find()).as("hidden arg %s in %s", args, view.id()).isFalse();
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    void unknownIdIsEmpty() {
+        assertThat(QuestionCatalog.fromDirectory(CONTENT, true).find("nope")).isEmpty();
+    }
+
+    @Test
+    void missingDirectoryFailsFast() {
+        assertThatThrownBy(() -> QuestionCatalog.fromDirectory(Path.of("does-not-exist"), true))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("content directory not found");
+    }
+}

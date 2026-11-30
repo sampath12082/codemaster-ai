@@ -1,0 +1,27 @@
+package com.codemaster.catalog;
+
+import java.util.List;
+
+/**
+ * The learner-facing view of a question. It has no tests, no reference solution and no hints.
+ * Hidden tests must never leave the server, so they are not fields here at all.
+ */
+public record QuestionView(
+        String id,
+        String technology,
+        List<String> versions,
+        String type,
+        String difficulty,
+        String title,
+        List<String> skills,
+        List<String> objectives,
+        String statement,
+        String signature,
+        List<String> constraints,
+        List<Example> examples,
+        List<String> referenceLinks,
+        String status) {
+
+    public record Example(String input, String output, String explanation) {
+    }
+}
