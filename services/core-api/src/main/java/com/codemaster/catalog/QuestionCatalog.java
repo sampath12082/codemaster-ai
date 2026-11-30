@@ -29,6 +29,7 @@ public class QuestionCatalog {
 
     private final Map<String, QuestionView> byId;
     private final Map<String, Grading> gradingById;
+    private final Map<String, List<String>> hintsById;
 
     public QuestionCatalog(
             @Value("${codemaster.content.dir:../../content}") String contentDir,
@@ -38,6 +39,13 @@ public class QuestionCatalog {
                 Map.Entry::getKey, e -> e.getValue().view()));
         this.gradingById = loaded.entrySet().stream().collect(java.util.stream.Collectors.toUnmodifiableMap(
                 Map.Entry::getKey, e -> e.getValue().grading()));
+        this.hintsById = loaded.entrySet().stream().collect(java.util.stream.Collectors.toUnmodifiableMap(
+                Map.Entry::getKey, e -> e.getValue().hints()));
+    }
+
+    /** All hints for a question, in release order. Learners only see them through the hint service. */
+    public List<String> hints(String id) {
+        return hintsById.getOrDefault(id, List.of());
     }
 
     /**
@@ -66,7 +74,7 @@ public class QuestionCatalog {
     private static final Set<String> PUBLIC_STATUSES = Set.of("PUBLISHED");
 
     /** A parsed file: the learner view and the grading data, kept apart. */
-    private record Loaded(QuestionView view, Grading grading) {
+    private record Loaded(QuestionView view, Grading grading, List<String> hints) {
     }
 
     private static Map<String, Loaded> load(Path dir, boolean includeDrafts) {
@@ -81,7 +89,7 @@ public class QuestionCatalog {
                 boolean visible = PUBLIC_STATUSES.contains(view.status())
                         || (includeDrafts && "DRAFT".equals(view.status()));
                 if (visible) {
-                    if (result.put(view.id(), new Loaded(view, toGrading(raw, view))) != null) {
+                    if (result.put(view.id(), new Loaded(view, toGrading(raw, view), toHints(raw))) != null) {
                         throw new IllegalStateException("duplicate question id " + view.id());
                     }
                 }
@@ -99,6 +107,10 @@ public class QuestionCatalog {
         }
     }
 
+    static List<String> toHints(Map<String, Object> raw) {
+        return strings(raw.get("hints"));
+    }
+
     /** Hidden and sample tests with the entry method name taken from the signature. */
     @SuppressWarnings("unchecked")
     static Grading toGrading(Map<String, Object> raw, QuestionView view) {
@@ -111,7 +123,8 @@ public class QuestionCatalog {
         String signature = view.signature() == null ? "" : view.signature();
         Matcher m = Pattern.compile("(\\w+)\\s*\\(").matcher(signature);
         String entry = m.find() ? m.group(1) : null;
-        return new Grading(view.id(), view.technology(), entry, List.copyOf(tests));
+        return new Grading(view.id(), view.technology(), entry, List.copyOf(tests),
+                str(raw.get("grader")), str(raw.get("reference_solution")));
     }
 
     @SuppressWarnings("unchecked")

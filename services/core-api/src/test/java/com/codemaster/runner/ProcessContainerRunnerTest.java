@@ -62,7 +62,7 @@ class ProcessContainerRunnerTest {
 
     @Test
     void languagesWithoutADriverReportInternalErrorWithoutStartingDocker(@TempDir Path scratch) {
-        ExecutionResult result = new ProcessContainerRunner(scratch).run(spec(Language.PYTHON));
+        ExecutionResult result = new ProcessContainerRunner(scratch).run(spec(Language.SQL));
 
         assertThat(result.status()).isEqualTo(ExecutionResult.Status.INTERNAL_ERROR);
         assertThat(result.allPassed()).isFalse();
@@ -83,7 +83,6 @@ class ProcessContainerRunnerTest {
                 scratch.getFileSystem().supportedFileAttributeViews().contains("posix"));
         ProcessContainerRunner runner = new ProcessContainerRunner(scratch);
 
-        // Python has no driver, so run() returns before copying. Exercise the copy directly.
         ExecutionResult result = runner.run(spec(Language.JAVA));
 
         // Docker is not running in unit tests, so the run reports an error, but the copy must have happened

@@ -38,6 +38,14 @@ class SecuredEndpointsTest {
     }
 
     @Test
+    void staticClientLoadsWithoutAToken() throws Exception {
+        mvc.perform(get("/")).andExpect(status().isOk());
+        mvc.perform(get("/index.html")).andExpect(status().isOk());
+        mvc.perform(get("/app.js")).andExpect(status().isOk());
+        mvc.perform(get("/app.css")).andExpect(status().isOk());
+    }
+
+    @Test
     void registrationAndLoginAreOpen() throws Exception {
         mvc.perform(post("/api/v1/auth/register")
                         .contentType("application/json")
