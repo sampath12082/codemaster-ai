@@ -99,8 +99,8 @@ def schema_errors(item: dict) -> list[str]:
 
 
 def hidden_leak_errors(item: dict) -> list[str]:
-    """A hidden Java test argument must not appear in what the learner can read."""
-    if item["grader"] != "java-driver":
+    """A hidden test argument must not appear in what the learner can read."""
+    if item["grader"] not in ("java-driver", "python-unittest"):
         return []
     visible = item["statement"] + " " + " ".join(
         f"{ex['input']} {ex['output']}" for ex in item["examples"])
@@ -153,6 +153,29 @@ def run_java(item: dict) -> list[str]:
         passed, failed = int(match.group(1)), int(match.group(2))
         if failed or passed != len(item["tests"]):
             return [f"{failed} of {len(item['tests'])} tests failed"]
+        return []
+
+
+def run_python(item: dict) -> list[str]:
+    """Runs the reference solution against generated unittest cases, using only the local interpreter."""
+    name = method_name(item["signature"])
+    with tempfile.TemporaryDirectory(prefix="cm-validate-") as tmp:
+        workdir = Path(tmp)
+        (workdir / "solution.py").write_text(item["reference_solution"], encoding="utf-8")
+        lines = [f"from solution import {name}", "import unittest", "",
+                 "class GeneratedTest(unittest.TestCase):"]
+        for i, test in enumerate(item["tests"]):
+            lines.append(f"    def test_{i}(self):")
+            lines.append(f"        self.assertEqual({name}({test['args']}), {test['expected']})")
+        lines.append("")
+        (workdir / "test_generated.py").write_text("\n".join(lines), encoding="utf-8")
+        ran = subprocess.run(
+            [sys.executable, "-m", "unittest", "-q", "test_generated"],
+            cwd=workdir, capture_output=True, text=True, timeout=60)
+        output = ran.stderr + ran.stdout
+        match = re.search(r"Ran (\d+) tests?", output)
+        if ran.returncode != 0 or not match or int(match.group(1)) != len(item["tests"]):
+            return [f"unittest run failed: {output.strip()[-500:]}"]
         return []
 
 
@@ -266,6 +289,13 @@ def main() -> int:
                 failures += 1
             else:
                 print(f"PASS  {item_id}: {len(item['tests'])} tests ran against the reference solution")
+        elif grader == "python-unittest":
+            py_problems = run_python(item)
+            if py_problems:
+                print(f"FAIL  {item_id}: " + "; ".join(py_problems))
+                failures += 1
+            else:
+                print(f"PASS  {item_id}: {len(item['tests'])} unittest cases ran against the reference solution")
         elif grader in SPRING_HARNESSES:
             spring_problems = run_spring(item, SPRING_HARNESSES[grader])
             if spring_problems:
