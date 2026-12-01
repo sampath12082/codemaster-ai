@@ -82,6 +82,14 @@ test.describe('Answer editor: Java', () => {
     expect(await editorText(page)).toBe('');
   });
 
+  test('typing offers suggestions, and the status bar follows the cursor', async ({ page }) => {
+    await codeBox(page).click();
+    await page.keyboard.type('ret');
+    await expect(page.locator('.cm-tooltip-autocomplete')).toContainText('return');
+    await expect(page.getByLabel('Editor status')).toContainText('Ln 1, Col 4');
+    await expect(page.getByRole('checkbox', { name: 'Autocomplete' })).toBeChecked();
+  });
+
   test('Undo and redo restore what was typed', async ({ page }) => {
     await codeBox(page).click();
     // Wait past the history grouping delay so the typing is its own undo step, not merged with the set-up.

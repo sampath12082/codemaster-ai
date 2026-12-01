@@ -16,7 +16,7 @@ async function useFakeClock(page: Page) {
 }
 
 const progress = (page: Page) => page.locator('.interview-bar span').first();
-const liveRegion = (page: Page) => page.locator('section.running [aria-live="polite"]');
+const liveRegion = (page: Page) => page.locator('.interview-announcement');
 
 interface StartOptions {
   questions?: number;
@@ -35,6 +35,13 @@ async function startInterview(page: Page, { questions = 1, level = 'EASY', timin
 test.describe('Timed mock interview', () => {
   test.beforeEach(async ({ page, token }) => {
     await signInWithToken(page, token);
+    // The timer assertions rely on the 10 minute default of Easy coding questions. Quiz and written
+    // questions have their own limits, so the interview draws from coding questions only.
+    await page.route('**/api/v1/questions', async (route) => {
+      const response = await route.fetch();
+      const all: { answerMode: string }[] = await response.json();
+      await route.fulfill({ response, json: all.filter((q) => q.answerMode === 'CODE') });
+    });
     await page.goto('/#/interview');
     await expect(page.getByRole('heading', { name: 'Timed mock interview' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Start interview' })).toBeEnabled();
