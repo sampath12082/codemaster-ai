@@ -1,16 +1,22 @@
 import type { Question } from './types';
 
-/** Starter text for a Java or Python item: its signature with an empty body. */
+/** Starter text for a Java item: its signature with an empty body. */
 export function signatureStarter(signature: string): string {
   return signature + ' {\n    // your solution here\n}';
+}
+
+/** Starter text for a Python item: its def line with an indented body to fill in. */
+export function pythonStarter(signature: string): string {
+  return signature + ':\n    # your solution here';
 }
 
 /**
  * Starter text for the editor. Items with a signature get a method body to fill in. Spring items have no
  * signature: they are submitted as a full Java file, so they start from a file with the package line.
  */
-export function starterFor(question: Pick<Question, 'signature' | 'constraints'>): string {
-  return question.signature ? signatureStarter(question.signature) : springStarter(question.constraints);
+export function starterFor(question: Pick<Question, 'signature' | 'constraints'> & { technology?: string }): string {
+  if (!question.signature) return springStarter(question.constraints);
+  return question.technology === 'PYTHON' ? pythonStarter(question.signature) : signatureStarter(question.signature);
 }
 
 /** The package the constraints name, such as com.codemaster.catalog, or com.codemaster when none is named. */

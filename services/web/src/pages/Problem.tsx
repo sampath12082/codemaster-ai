@@ -4,6 +4,7 @@ import { Editor } from '../components/Editor';
 import { techLabel } from '../components/QuestionCard';
 import { PracticeTimer } from '../components/PracticeTimer';
 import { starterCode } from '../interview';
+import { languageFor } from '../indent';
 import { loadDraft, loadFilters, neighbours, questionHref, saveDraft, type Neighbours } from '../navigation';
 import type { Question, SubmissionResult } from '../types';
 
@@ -96,7 +97,7 @@ export function Problem({ id }: { id: string }) {
 
       <section className="workspace">
         <div className="signature"><code>{question.signature}</code></div>
-        <Editor label="Solution code" value={code} onChange={edit} />
+        <Editor label="Solution code" value={code} onChange={edit} language={languageFor(question.technology)} />
         <div className="actions">
           {code !== starterCode(question) && (
             <button type="button" className="link" onClick={() => edit(starterCode(question))} disabled={busy}>Reset code</button>

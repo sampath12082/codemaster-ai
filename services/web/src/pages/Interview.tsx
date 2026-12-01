@@ -26,6 +26,7 @@ import {
 } from '../timing';
 import { techLabel } from '../components/QuestionCard';
 import { Editor } from '../components/Editor';
+import { languageFor } from '../indent';
 import type { Question } from '../types';
 
 type Phase = 'setup' | 'running' | 'scoring' | 'done';
@@ -261,6 +262,7 @@ export function Interview() {
       <pre className="example">{current.examples.map((ex) => `Input: ${ex.input}\nOutput: ${ex.output}`).join('\n\n')}</pre>
       <Editor
         label="Answer"
+        language={languageFor(current.technology)}
         value={answers[current.id] ?? ''}
         onChange={(v) => setAnswers((a) => ({ ...a, [current.id]: v }))}
       />
