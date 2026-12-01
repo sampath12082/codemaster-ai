@@ -1,0 +1,121 @@
+# CodeMaster AI: handover for continued development
+
+Read this first. It covers what exists, how to run it on Windows, the content rules, and what is left to do.
+
+## 1. What the project is
+
+A HackerRank-style practice platform for senior Java and Spring Boot engineers.
+
+- Backend: `services/core-api` (Java 21, Spring Boot 3.5, Spring Security JWT, Spring Data JPA, Hibernate 6.6, Flyway, SQL Server 2022 in Docker). Code grading runs in Docker with no network.
+- Front end: `services/web` (React 18, Vite 5, TypeScript strict). Routes use hash URLs (`#/library`, `#/q/<id>`, `#/interview`).
+- Content: YAML files in `content/<topic>/`, validated by `scripts/validate-content.py`.
+- Graders: `java-driver` (compiles and runs Java against hidden tests), `python-unittest`, `spring-mockmvc` (runs MockMvc tests against a Spring reference solution under `tools/spring-grader`), `sql-server-docker` (not implemented).
+
+## 2. Branches and PR state (as of 2026-12-01)
+
+Merged to `main`: #22 (Java 020-030), #23 (React app), #24 (Spring 011-013), #25 (Java 031-039), #26 (Java 040-045), #27 (Spring 014-016), #28 (Java 046-051), #29 (Java 052-057), #30 (Spring 017-019).
+
+Open:
+- #31: Java 058-063
+- #32: `preview` script for `services/web`
+- #33: `preview.allowedHosts` for the Cloudflare hostname (needed or the public URL returns 403)
+- #34: Java 064-069
+
+Check current state with `gh api repos/sampath12082/codemaster-ai/pulls`. Merge #32 and #33 before publishing again.
+
+## 3. Run it locally (Windows PowerShell)
+
+Backend:
+```powershell
+cd C:\Users\sampa\codemaster-ai\services\core-api
+.\start-local.ps1
+```
+This loads `MSSQL_SA_PASSWORD` and `JWT_SECRET` from `.env`, starts Docker (SQL Server, db-init, mailpit), and runs Spring Boot on port 8081. It sets `CODEMASTER_CONTENT_INCLUDEDRAFTS=true` (the owner's choice, so DRAFT items show).
+
+If port 8081 is busy:
+```powershell
+$p = (Get-NetTCPConnection -LocalPort 8081 -State Listen).OwningProcess
+Stop-Process -Id $p -Force
+```
+
+Front end:
+```powershell
+cd C:\Users\sampa\codemaster-ai\services\web
+npm install
+npm run build
+npm run preview -- --host --port 5173    # needs PR #32 merged, or: npx vite preview --host --port 5173
+```
+
+Public URL (Cloudflare Tunnel, runs on the owner's PC):
+```powershell
+cd C:\Users\sampa\codemaster-ai\services\core-api
+.\publish-codemaster.ps1
+```
+The script is local to the PC (not in git). It creates the tunnel `codemaster`, routes `codemaster.chaitrasmicrogreens.com` to `http://localhost:5173`, and runs it. The tunnel is up only while this window and both servers are running.
+
+Known harmless log line: `HHH90006001: Encountered incubating setting [hibernate.type.preferred_instant_jdbc_type]`. Schema validation passes with it.
+
+## 4. Security and exposure (owner has accepted the risks)
+
+- `CODEMASTER_CONTENT_INCLUDEDRAFTS=true` exposes 21+ DRAFT items publicly.
+- Registration is open on the public URL.
+- Never commit `.env`, `JWT_SECRET`, `MSSQL_SA_PASSWORD`, or `~/.cloudflared/*.json`.
+- Public hosting currently depends on the owner's PC. An EC2 deployment is a possible next step; it needs an instance-size and cost decision first.
+
+## 5. Adding content (the main workload)
+
+Target: thousands of questions for Java and Spring Boot, across versions, from basic to advanced.
+
+Every item is one YAML file, for example `content/java/java-070-name.yml`. Required fields:
+`id, technology, versions, type, difficulty, title, skills, objectives, signature, statement, constraints, examples, hints, reference_links, tests, reference_solution, grader, status`.
+
+Rules that the validator enforces:
+- `versions` must be allowed for the technology:
+  - JAVA: 8, 11, 17, 21
+  - SPRING_BOOT: 2.5, 2.7, 3.0, 3.2, 3.5
+- `status` is DRAFT, REVIEW, PUBLISHED, or RETIRED. New items are DRAFT.
+- Hidden test arguments must not appear in `statement`, or in any example's `input` or `output`. This includes digits. Example: if a hidden test uses `2`, the statement must not contain `2`, and a hidden argument `1` must not appear inside a visible example's text. The check is a plain substring test on the argument text, quotes included.
+- Java items (`java-driver`): the reference solution is the method body inside `public class Solution`, and tests call the method with `args`. The comparison is `Objects.deepEquals`, and the expected value is a Java expression.
+  - Use `L` for long results (`55L`), or the comparison fails because `Integer` does not equal `Long`.
+  - Arrays and lists compare by content (`new int[] {1,2}`, `List.of(1,2)`).
+- Spring items (`spring-mockmvc`): the reference solution is a full Java file with `package com.codemaster.<area>;`. Tests are `{method, path, body, expect_status, expect_json, hidden}`. Keep the packages separate per item. The MockMvc grader targets Spring Boot 3.5 with `jakarta.*` imports. Spring Boot 2.x items need `javax.*` and a different harness; none exist yet.
+
+Validate:
+```powershell
+python scripts\validate-content.py
+```
+It takes several minutes with the Spring items. Run it in the background or accept the wait. Exit code 1 means a failure. Items with `sql-server-docker` are reported as SKIP, which is expected.
+
+Batch workflow that has been used so far:
+1. `git checkout main; git pull; git checkout -b content/<topic>-batch-N`
+2. Write 6 to 11 items.
+3. Run the validator. Fix failures by correcting the expectation or the statement, not by weakening a test.
+4. Commit with the trailers below, push, and open a PR against `main`.
+
+## 6. Conventions
+
+- Commit messages end with:
+  ```
+  Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
+  Claude-Session: https://claude.ai/code/session_018Cm17LBu3xT52JUxL2mDQi
+  ```
+- PR bodies end with `🤖 Generated with [Claude Code](https://claude.com/claude-code)` and the session link.
+- Open PRs with `gh api repos/sampath12082/codemaster-ai/pulls -f title=... -f head=... -f base=main -F body=@file`. GraphQL-based `gh pr create` failed in the earlier Claude Code session.
+- Feature branches come from `main`. Do not force-push shared branches.
+- Ask before publishing DRAFT content more widely or making the repo public.
+
+## 7. Pending work, in priority order
+
+1. Content volume. The validator reports 88 items with #34 applied. Keep adding Java and Spring batches. Cover more versions: Java 8 APIs, Java 17 records and sealed types, Java 21 virtual threads and pattern matching for switch.
+2. Spring Boot 2.x items (tags 2.5 and 2.7). These need a separate `javax` grader or a grader variant. Decide the harness first.
+3. SQL Server grader (`sql-server-docker`). Two SQL items are skipped now.
+4. Backend: per-test results on submission. The API returns only `passed` and `failed` counts. Add a per-case result list to `SubmissionResult`, then show it in the React problem page.
+5. React app: run end-to-end against the local API (library, problem submit, interview). Add Playwright tests for filters, cards, and the interview timer.
+6. Owner to confirm the local Hibernate and `created_at` fix on the PC. The schema validation passed in the log from 2026-12-01.
+7. Publishing: merge #32 and #33, then run the tunnel steps from section 3. Decide whether to move hosting to EC2.
+
+## 8. Known gaps and notes
+
+- The old `app.js` UI (served by core-api) still has a stray "null" above the sign-in fields. The React app replaces it. Do not spend time fixing the old UI.
+- Python, AWS, and engineering-management content directories exist but have few or no new items.
+- The Chrome-based checks used earlier are not needed for handover work. Use the Playwright suite in `e2e/`.
