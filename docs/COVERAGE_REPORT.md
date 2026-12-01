@@ -8,7 +8,7 @@ Target for every metric: 95%. Metrics below target are flagged INCOMPLETE.
 
 | Technology | Concepts | Question types | Difficulty | Versions | Coding challenges | Tagged items | Status |
 |---|---|---|---|---|---|---|---|
-| Java | 19.0% | 1.4% | 3.1% | 15.7% | 19.0% | 77 / 77 | INCOMPLETE |
+| Java | 19.0% | 1.4% | 3.1% | 15.7% | 19.0% | 77 / 97 | INCOMPLETE |
 | Spring Boot | 12.6% | 0.9% | 2.0% | 5.3% | 12.6% | 19 / 19 | INCOMPLETE |
 | AWS | 2.6% | 0.2% | 0.3% | 2.6% | 0.0% | 1 / 1 | INCOMPLETE |
 
@@ -46,7 +46,9 @@ Existing item types map to Level 2 formats as follows. Other types count in no f
 
 **Status: INCOMPLETE.** 5 of 5 metrics are below the 95% target.
 
-Published items: 77. Tagged: 77. Untagged: 0. Countable concepts: 289. Versions: 8, 11, 17, 21.
+Published items: 97. Tagged: 77. Untagged: 20. Countable concepts: 289. Versions: 8, 11, 17, 21.
+
+Untagged items are not counted, so every number below is a lower bound until they are tagged.
 
 ### Metrics
 
@@ -566,6 +568,29 @@ Published items: 77. Tagged: 77. Untagged: 0. Countable concepts: 289. Versions:
 
 - `JAVA.jmh-benchmarking` JMH microbenchmarks and their pitfalls [8, 11, 17, 21]
 - `JAVA.allocation-reduction` Reducing allocation and object pooling trade-offs [8, 11, 17, 21]
+
+### Untagged published items
+
+- `java-078-ordered-results-fixed-pool`
+- `java-079-sum-parsed-with-fallback`
+- `java-080-parallel-histogram-atomic`
+- `java-081-producer-consumer-bounded-queue`
+- `java-082-top-n-words-by-frequency`
+- `java-083-largest-gap-sorted-values`
+- `java-084-top-earner-per-department`
+- `java-085-keep-words-longer-than-limit`
+- `java-086-lru-cache-hits`
+- `java-087-lexicographic-topological-order`
+- `java-088-sliding-window-maximum`
+- `java-089-unique-values-descending`
+- `java-090-prefix-expression-sealed-tree`
+- `java-091-merge-overlapping-ranges`
+- `java-092-summarize-sealed-results`
+- `java-093-days-in-month`
+- `java-094-last-weekday-of-month`
+- `java-095-overlap-time-windows-minutes`
+- `java-096-sum-numbers-bounded-wildcard`
+- `java-097-copy-numbers-super-wildcard`
 
 ### Not measurable yet
 
