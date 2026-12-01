@@ -108,7 +108,7 @@ Batch workflow that has been used so far:
 2. Spring Boot 2.x items (tags 2.5 and 2.7). These need a separate `javax` grader or a grader variant. Decide the harness first.
 3. SQL Server grader (`sql-server-docker`). Two SQL items are skipped now.
 4. Backend: per-test results on submission. The API returns only `passed` and `failed` counts. Add a per-case result list to `SubmissionResult`, then show it in the React problem page.
-5. React app: run end-to-end against the local API (library, problem submit, interview). Add Playwright tests for filters, cards, and the interview timer.
+5. React app end-to-end: done. Run `npm run test:react` from `e2e/` (32 Playwright tests: sign-in, theme switch, library filters and cards, problem submit, interview timer). The run starts its own SQL Server (compose project `cme2e`, port 14334), the core-api on port 8095 with the Docker runner, and the web build on port 5183, then removes its containers and volume. It needs Docker, JDK 21, Maven (set `MVN` if `mvn` is not on PATH), and the Playwright Chromium. It refuses ports 8081, 5173 and 1433. The old `e2e/` suite (`npm test`) still targets 8081 and does not include the React tests.
 6. Publishing: pull `main`, restart the backend and rebuild the web app, then run the tunnel steps from section 3.
 
 ## 8. Known gaps and notes

@@ -2,13 +2,16 @@ import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 
 // The API runs on the Spring Boot app (SERVER_PORT=8081 locally). The dev server proxies /api to it.
+// CM_API_URL overrides the target; the end-to-end run sets it to its own throwaway backend.
+const apiTarget = process.env.CM_API_URL ?? 'http://localhost:8081';
+
 export default defineConfig({
   plugins: [react()],
   server: {
     port: 5173,
     proxy: {
-      '/api': 'http://localhost:8081',
-      '/actuator': 'http://localhost:8081',
+      '/api': apiTarget,
+      '/actuator': apiTarget,
     },
   },
   // Hosts allowed to reach the preview server through the Cloudflare Tunnel.
@@ -16,8 +19,8 @@ export default defineConfig({
     port: 5173,
     allowedHosts: ['codemaster.chaitrasmicrogreens.com', 'localhost'],
     proxy: {
-      '/api': 'http://localhost:8081',
-      '/actuator': 'http://localhost:8081',
+      '/api': apiTarget,
+      '/actuator': apiTarget,
     },
   },
   test: {

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { api } from '../api';
 import { Editor } from '../components/Editor';
 import { techLabel } from '../components/QuestionCard';
+import { starterCode } from '../interview';
 import type { Question, SubmissionResult } from '../types';
 
 export function Problem({ id }: { id: string }) {
@@ -20,7 +21,7 @@ export function Problem({ id }: { id: string }) {
     api.question(id).then((q) => {
       if (cancelled) return;
       setQuestion(q);
-      setCode(q.signature + ' {\n    // your solution here\n}');
+      setCode(starterCode(q));
     }).catch((err) => !cancelled && setError((err as Error).message));
     return () => { cancelled = true; };
   }, [id]);
