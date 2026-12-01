@@ -53,7 +53,7 @@ function AllCases({ result }: { result: SubmissionResult | null }) {
   const chosen = selected === null ? null : tests[selected] ?? null;
   return (
     <div className="results-body">
-      <div className={`banner ${banner.tone}`} role="status">{banner.text}</div>
+      <div className={`banner ${banner.tone} results-banner`}>{banner.text}</div>
       {result.notice && <NoticeBox notice={result.notice} />}
       {result.status === 'COMPILE_ERROR' && (
         <CompileIssues issues={result.compileIssues ?? []} messages={result.compileMessages} />

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '../api';
 import { Editor } from '../components/Editor';
 import { techLabel } from '../components/QuestionCard';
@@ -118,6 +118,12 @@ export function Problem({ id }: { id: string }) {
     }
   }
 
+  // The last run's compile errors, underlined in the editor. Positions are the learner's lines.
+  const diagnostics = useMemo(
+    () => (result?.status === 'COMPILE_ERROR' ? result.diagnostics ?? [] : []),
+    [result],
+  );
+
   if (error && !question) {
     return (
       <>
@@ -171,7 +177,7 @@ export function Problem({ id }: { id: string }) {
           {question.signature
             ? <div className="signature"><code>{question.signature}</code></div>
             : <p className="muted">Write the whole Java file, with its package line. Your code runs against the requests in the statement.</p>}
-          <Editor label={question.signature ? 'Solution code' : 'Full Java file'} value={code} onChange={edit} language={languageFor(question.technology)} />
+          <Editor label={question.signature ? 'Solution code' : 'Full Java file'} value={code} onChange={edit} language={languageFor(question.technology)} diagnostics={diagnostics} />
           <div className="actions">
             {code !== starterCode(question) && (
               <button type="button" className="link" onClick={() => edit(starterCode(question))} disabled={busy}>Reset code</button>
