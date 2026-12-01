@@ -51,7 +51,7 @@ class DockerSpringRunnerIT {
                 // Quiz items have no HTTP checks and never reach the runner.
                 .filter(id -> CATALOG.grading(id).map(g -> !g.httpChecks().isEmpty()).orElse(false))
                 .toList();
-        assertThat(ids).hasSize(22);
+        assertThat(ids).hasSize(28);
 
         for (String id : ids) {
             Grading grading = CATALOG.grading(id).orElseThrow();

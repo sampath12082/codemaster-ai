@@ -1,0 +1,113 @@
+id: spring-059-signup-mass-assignment
+technology: SPRING_BOOT
+versions: ["3.2", "3.5"]
+type: SPRING_CHALLENGE
+difficulty: MEDIUM
+title: Register Users Without Accepting a Client-Chosen Role
+skills: [spring-security, mass-assignment, validation, dto]
+objectives:
+  - Bind a request body to a DTO that holds only the fields a client may set.
+  - Set privileged fields on the server, never from the request body.
+  - Reject invalid input with 400 using Bean Validation.
+statement: |
+  Build a public sign-up endpoint. The request body is JSON and may contain a username and a role, but a client must
+  never choose its own role.
+  1. POST /api/v1/users is public. It reads the JSON body and checks that the username is not blank. A blank username
+     returns 400. A valid request returns 201 with JSON {"username": "<the username>", "role": "USER"}, whatever role the
+     client sent.
+  2. Every other request needs an authenticated user. The only user in memory is student with password student-pass and
+     role USER, stored hashed with BCrypt.
+  3. Clients are not browsers and send no CSRF token.
+
+  Expected results:
+  - POST with username eve and role ADMIN, no credentials: 201 with {"username": "eve", "role": "USER"}.
+  - POST with an empty username: 400.
+  - GET /api/v1/users/eve with no credentials: 401.
+constraints:
+  - Use the package com.codemaster.security.
+  - Use Spring Security 6 APIs (SecurityFilterChain, authorizeHttpRequests). Do not use WebSecurityConfigurerAdapter.
+  - Validate the request with Bean Validation annotations and @Valid.
+examples:
+  - input: 'POST /api/v1/users with body {"username":"eve","role":"ADMIN"}'
+    output: '201 {"username":"eve","role":"USER"}'
+  - input: 'POST /api/v1/users with body {"username":""}'
+    output: "400"
+hints:
+  - "A request DTO only needs the fields the client is allowed to set. Jackson ignores properties the record does not declare."
+  - "@NotBlank with @Valid on the @RequestBody parameter makes a blank username fail before your method runs."
+reference_links:
+  - https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-methods/requestbody.html
+  - https://docs.spring.io/spring-framework/reference/core/validation/beanvalidation.html
+  - https://owasp.org/Top10/A01_2021-Broken_Access_Control/
+tests:
+  - { method: POST, path: "/api/v1/users", body: '{"username":"eve","role":"ADMIN"}', expect_status: 201, expect_json: { username: "eve", role: "USER" }, hidden: false }
+  - { method: POST, path: "/api/v1/users", body: '{"username":""}', expect_status: 400, hidden: false }
+  - { method: GET, path: "/api/v1/users/eve", expect_status: 401, hidden: false }
+  - { method: POST, path: "/api/v1/users", body: '{"username":"ann","role":"USER"}', expect_status: 201, expect_json: { username: "ann", role: "USER" }, hidden: true }
+reference_solution: |
+  package com.codemaster.security;
+
+  import jakarta.validation.Valid;
+  import jakarta.validation.constraints.NotBlank;
+  import java.util.Map;
+  import org.springframework.context.annotation.Bean;
+  import org.springframework.context.annotation.Configuration;
+  import org.springframework.http.HttpMethod;
+  import org.springframework.http.HttpStatus;
+  import org.springframework.http.ResponseEntity;
+  import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+  import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+  import org.springframework.security.core.userdetails.User;
+  import org.springframework.security.core.userdetails.UserDetailsService;
+  import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+  import org.springframework.security.crypto.password.PasswordEncoder;
+  import org.springframework.security.provisioning.InMemoryUserDetailsManager;
+  import org.springframework.security.web.SecurityFilterChain;
+  import org.springframework.web.bind.annotation.PostMapping;
+  import org.springframework.web.bind.annotation.RequestBody;
+  import org.springframework.web.bind.annotation.RequestMapping;
+  import org.springframework.web.bind.annotation.RestController;
+
+  @RestController
+  @RequestMapping("/api/v1/users")
+  class SignupController {
+
+      /** The only fields a client may set. A role in the request body is ignored. */
+      record SignupRequest(@NotBlank String username) {
+      }
+
+      @PostMapping
+      ResponseEntity<Map<String, String>> signup(@Valid @RequestBody SignupRequest request) {
+          return ResponseEntity.status(HttpStatus.CREATED)
+                  .body(Map.of("username", request.username(), "role", "USER"));
+      }
+  }
+
+  @Configuration
+  @EnableWebSecurity
+  class SignupSecurityConfig {
+
+      @Bean
+      SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+          http.csrf(csrf -> csrf.disable())
+              .authorizeHttpRequests(auth -> auth
+                  .requestMatchers(HttpMethod.POST, "/api/v1/users").permitAll()
+                  .anyRequest().authenticated())
+              .httpBasic(basic -> { });
+          return http.build();
+      }
+
+      @Bean
+      PasswordEncoder passwordEncoder() {
+          return new BCryptPasswordEncoder();
+      }
+
+      @Bean
+      UserDetailsService userDetailsService(PasswordEncoder encoder) {
+          return new InMemoryUserDetailsManager(
+                  User.withUsername("student").password(encoder.encode("student-pass")).roles("USER").build());
+      }
+  }
+concepts: [SPRING_BOOT.owasp-mass-assignment, SPRING_BOOT.bean-validation]
+grader: spring-mockmvc-security
+status: PUBLISHED
