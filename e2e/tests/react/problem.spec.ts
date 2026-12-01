@@ -14,7 +14,8 @@ test.describe('Problem page: submit code', () => {
   });
 
   const editor = (page: import('@playwright/test').Page) => page.getByRole('textbox', { name: 'Solution code' });
-  const result = (page: import('@playwright/test').Page) => page.getByRole('status');
+  const panel = (page: import('@playwright/test').Page) => page.getByRole('region', { name: 'Test results' });
+  const banner = (page: import('@playwright/test').Page) => panel(page).locator('.results-banner');
 
   test('the editor starts with a doc comment, the method signature and a placeholder body', async ({ page }) => {
     expect(await editorText(page)).toBe(
@@ -35,30 +36,50 @@ test.describe('Problem page: submit code', () => {
     await setCode(page, CORRECT);
     await page.getByRole('button', { name: 'Run tests' }).click();
 
-    await expect(result(page)).toContainText('All tests passed');
-    const text = (await result(page).innerText());
-    const [, passed, total] = /(\d+) of (\d+) passed/.exec(text) ?? [];
-    expect(total, text).toBeTruthy();
-    expect(passed).toBe(total);
-    await expect(result(page)).toHaveClass(/ok/);
+    await expect(banner(page)).toHaveText('All cases passed');
+    await expect(banner(page)).toHaveClass(/ok/);
+    const cases = panel(page).locator('.case');
+    await expect(cases.first()).toBeVisible();
+    for (const text of await cases.allInnerTexts()) expect(text).toContain('passed');
     await expect(page.getByRole('button', { name: 'Run tests' })).toBeEnabled();
   });
 
-  test('a wrong solution reports the failed tests', async ({ page }) => {
+  test('a wrong solution reports the failed cases and keeps hidden ones locked', async ({ page }) => {
     await setCode(page, WRONG);
     await page.getByRole('button', { name: 'Run tests' }).click();
 
-    await expect(result(page)).toHaveClass(/bad/);
-    await expect(result(page)).not.toContainText('All tests passed');
-    await expect(result(page)).toContainText(/\d+ of \d+ passed, \d+ failed/);
+    await expect(banner(page)).toHaveClass(/bad/);
+    await expect(banner(page)).toHaveText(/\d+ of \d+ cases? failed/);
+    await panel(page).locator('.case', { hasText: '(hidden)' }).first().click();
+    await expect(panel(page).locator('.case-detail')).toContainText('Its input and expected value are not shown');
   });
 
-  test('code that does not compile shows the compiler message', async ({ page }) => {
+  test('sample tests show input, your output and expected, without hidden cases', async ({ page }) => {
+    await setCode(page, WRONG);
+    await page.getByRole('button', { name: 'Run sample tests' }).click();
+
+    await expect(banner(page)).toHaveClass(/bad/);
+    await expect(panel(page).locator('.case', { hasText: '(hidden)' })).toHaveCount(0);
+    await panel(page).locator('.case').first().click();
+    await expect(panel(page).locator('.case-detail dt')).toHaveText(['Input', 'Your output', 'Expected output']);
+  });
+
+  test('custom input shows what the code returns', async ({ page }) => {
+    await setCode(page, CORRECT);
+    await panel(page).getByRole('tab', { name: 'Custom input' }).click();
+    await panel(page).getByRole('textbox', { name: 'Custom input' }).fill('987');
+    await panel(page).getByRole('button', { name: 'Run custom input' }).click();
+
+    await expect(panel(page).locator('.case-detail')).toContainText('Output: 24');
+  });
+
+  test('code that does not compile shows the line and underlines it in the editor', async ({ page }) => {
     await setCode(page, DOES_NOT_COMPILE);
     await page.getByRole('button', { name: 'Run tests' }).click();
 
-    await expect(result(page)).toContainText('COMPILE_ERROR');
-    await expect(result(page).locator('pre')).toContainText('error');
+    await expect(banner(page)).toHaveText('Compilation error');
+    await expect(panel(page).locator('.compile-issue').first()).toContainText('Line 2');
+    await expect(page.locator('.cm-diagnostic-error').first()).toBeVisible();
   });
 
   test('Tab in the editor inserts four spaces', async ({ page }) => {

@@ -1,7 +1,7 @@
 // CodeMirror 6 set-up for the answer editor: language, key bindings, indentation rules and colours.
 // The indentation rules themselves live in ../indent and are pure; this file only wires them to the editor.
 
-import { Annotation, EditorState, Prec, Transaction, type Extension } from '@codemirror/state';
+import { Annotation, Compartment, EditorState, Prec, Transaction, type Extension } from '@codemirror/state';
 import { EditorView, drawSelection, highlightActiveLine, keymap, lineNumbers, type KeyBinding, type ViewUpdate } from '@codemirror/view';
 import { defaultKeymap, history, historyKeymap, indentLess, indentMore, redo } from '@codemirror/commands';
 import {
@@ -12,12 +12,27 @@ import {
   indentUnit,
   syntaxHighlighting,
 } from '@codemirror/language';
-import { closeBrackets, closeBracketsKeymap } from '@codemirror/autocomplete';
+import { acceptCompletion, autocompletion, closeBrackets, closeBracketsKeymap, completionStatus } from '@codemirror/autocomplete';
 import { java } from '@codemirror/lang-java';
 import { python } from '@codemirror/lang-python';
 import { tags } from '@lezer/highlight';
 import { enterEdit, formatDocument, pasteEdit, type Language } from '../indent';
 import { createJavaState, javaLine } from '../indent/java';
+import { completionFor } from '../complete';
+import { diagnosticsExtensions, indentGuideExtensions } from './cmExtras';
+
+/** The completion extension for a language. Only the editor text is read; see ../complete. */
+export function completionExtension(language: Language): Extension {
+  return autocompletion({
+    override: [
+      (ctx) => {
+        const r = completionFor(language, ctx.state.doc.toString(), ctx.pos, ctx.explicit);
+        return r ? { from: r.from, options: r.options, validFor: /^[\w$]*$/ } : null;
+      },
+    ],
+    activateOnTyping: true,
+  });
+}
 
 export const INDENT_TEXT = '    ';
 
@@ -107,6 +122,11 @@ export interface EditorOptions {
   describedBy: string;
   onChange: (doc: string) => void;
   onMessage: (message: string) => void;
+  /** Holds the completion extension, so it can be switched on and off without rebuilding the editor. */
+  completion: Compartment;
+  autocomplete: boolean;
+  /** Called with the caret's 1-based line and column after each change of selection or text. */
+  onCursor: (line: number, column: number) => void;
 }
 
 export function codeEditorExtensions(opts: EditorOptions): Extension[] {
@@ -118,6 +138,8 @@ export function codeEditorExtensions(opts: EditorOptions): Extension[] {
     {
       key: 'Enter',
       run: (view) => {
+        // With a completion list open, Enter accepts the highlighted item instead.
+        if (completionStatus(view.state) === 'active') return false;
         const sel = view.state.selection.main;
         applyEdit(view, enterEdit(language, view.state.doc.toString(), sel.from, sel.to));
         return true;
@@ -130,6 +152,7 @@ export function codeEditorExtensions(opts: EditorOptions): Extension[] {
           escapeArmed.value = false;
           return false;
         }
+        if (completionStatus(view.state) === 'active') return acceptCompletion(view);
         if (view.state.selection.main.empty) {
           view.dispatch(view.state.replaceSelection(INDENT_TEXT));
           return true;
@@ -178,6 +201,9 @@ export function codeEditorExtensions(opts: EditorOptions): Extension[] {
     EditorState.languageData.of(() => [{ indentOnInput: /^\s*[)\]}]$/ }]),
     javaIndentOnInput(language),
     languageSupport(language),
+    opts.completion.of(opts.autocomplete ? completionExtension(language) : []),
+    indentGuideExtensions(),
+    diagnosticsExtensions(),
     syntaxHighlighting(highlight),
     theme,
     Prec.highest(keymap.of(keys)),
@@ -201,6 +227,11 @@ export function codeEditorExtensions(opts: EditorOptions): Extension[] {
     EditorView.contentAttributes.of({ 'aria-label': opts.label, 'aria-describedby': opts.describedBy }),
     EditorView.updateListener.of((u: ViewUpdate) => {
       if (u.docChanged && !u.transactions.some((t) => t.annotation(External))) opts.onChange(u.state.doc.toString());
+      if (u.docChanged || u.selectionSet) {
+        const head = u.state.selection.main.head;
+        const line = u.state.doc.lineAt(head);
+        opts.onCursor(line.number, head - line.from + 1);
+      }
     }),
   ];
 }
