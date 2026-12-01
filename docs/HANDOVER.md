@@ -115,7 +115,7 @@ Batch workflow that has been used so far:
 ## 8. Known gaps and notes
 
 - The app cannot grade Spring items. `AttemptService.submit` accepts only JAVA and PYTHON, so a Spring submission is rejected as unsupported. The `spring-mockmvc` graders run only in the content validator. Wire them into the runner before adding many more Spring items.
-- A submission can probably fake a pass (found by reading the code, not reproduced). `ProcessContainerRunner.parseOutput` takes the first `PASSED n FAILED m` line on stdout, which learner code can print itself. The test sources are also readable inside the container. A proper fix runs learner code in a process separate from the one that judges results. Address this before relying on scores from the public site.
+- Grading uses two containers. The learner's gets test inputs only and prints a hash of each result; a second one, with no learner code, hashes the expected values, and the server compares them. Keep expected values out of the learner container. Learner code can still see hidden inputs while it runs. The first submission of a question after a restart is slower.
 - The old `app.js` UI (served by core-api) still has a stray "null" above the sign-in fields. The React app replaces it. Do not spend time fixing the old UI.
 - Python, AWS, and engineering-management content directories exist but have few or no new items.
 - The Chrome-based checks used earlier are not needed for handover work. Use the Playwright suite in `e2e/`.
