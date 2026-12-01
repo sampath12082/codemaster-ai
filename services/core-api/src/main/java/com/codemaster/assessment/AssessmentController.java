@@ -1,6 +1,5 @@
 package com.codemaster.assessment;
 
-import com.codemaster.practice.PracticeController;
 import java.security.Principal;
 import java.util.Map;
 import org.springframework.http.HttpStatus;
@@ -32,16 +31,22 @@ public class AssessmentController {
 
     @ExceptionHandler(AssessmentService.NotSubmittedException.class)
     ResponseEntity<Map<String, String>> locked(AssessmentService.NotSubmittedException e) {
-        return PracticeController.error(HttpStatus.FORBIDDEN, "ASSESSMENT_LOCKED", e.getMessage());
+        return error(HttpStatus.FORBIDDEN, "ASSESSMENT_LOCKED", e.getMessage());
     }
 
     @ExceptionHandler(AssessmentService.NoNotesException.class)
     ResponseEntity<Map<String, String>> none(AssessmentService.NoNotesException e) {
-        return PracticeController.error(HttpStatus.NOT_FOUND, "NO_ASSESSMENT", e.getMessage());
+        return error(HttpStatus.NOT_FOUND, "NO_ASSESSMENT", e.getMessage());
     }
 
     @ExceptionHandler(AssessmentService.UnknownQuestionException.class)
     ResponseEntity<Map<String, String>> unknown(AssessmentService.UnknownQuestionException e) {
-        return PracticeController.error(HttpStatus.NOT_FOUND, "QUESTION_NOT_FOUND", e.getMessage());
+        return error(HttpStatus.NOT_FOUND, "QUESTION_NOT_FOUND", e.getMessage());
+    }
+
+    /** Every error body has a readable message and a stable code, as in the practice API. */
+    private static ResponseEntity<Map<String, String>> error(HttpStatus status, String code, String message) {
+        return ResponseEntity.status(status).body(Map.of("error", message, "code", code));
     }
 }
+
