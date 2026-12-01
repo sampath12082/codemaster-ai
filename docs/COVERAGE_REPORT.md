@@ -8,7 +8,7 @@ Target for every metric: 95%. Metrics below target are flagged INCOMPLETE.
 
 | Technology | Concepts | Question types | Difficulty | Versions | Coding challenges | Tagged items | Status |
 |---|---|---|---|---|---|---|---|
-| Java | 31.5% | 2.5% | 4.9% | 25.2% | 22.5% | 121 / 151 | INCOMPLETE |
+| Java | 36.4% | 3.1% | 5.9% | 30.8% | 26.3% | 151 / 181 | INCOMPLETE |
 | Spring Boot | 18.6% | 1.6% | 3.0% | 7.9% | 14.8% | 35 / 45 | INCOMPLETE |
 | AWS | 47.0% | 3.6% | 6.5% | 47.0% | 0.0% | 57 / 91 | INCOMPLETE |
 
@@ -51,7 +51,7 @@ Existing item types map to Level 2 formats as follows. Other types count in no f
 
 **Status: INCOMPLETE.** 5 of 5 metrics are below the 95% target.
 
-Published items: 151. Tagged: 121. Untagged: 30. Countable concepts: 289. Versions: 8, 11, 17, 21.
+Published items: 181. Tagged: 151. Untagged: 30. Countable concepts: 308. Versions: 8, 11, 17, 21.
 
 Untagged items are not counted, so every number below is a lower bound until they are tagged.
 
@@ -59,54 +59,54 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 | Metric | Achieved / possible | Value | Target | Status |
 |---|---|---|---|---|
-| Concept coverage | 91 / 289 | 31.5% | 95% | INCOMPLETE |
-| Question type coverage | 101 / 4046 | 2.5% | 95% | INCOMPLETE |
-| Difficulty coverage | 114 / 2312 | 4.9% | 95% | INCOMPLETE |
-| Version coverage | 274 / 1088 | 25.2% | 95% | INCOMPLETE |
-| Coding challenge coverage | 65 / 289 | 22.5% | 95% | INCOMPLETE |
+| Concept coverage | 112 / 308 | 36.4% | 95% | INCOMPLETE |
+| Question type coverage | 132 / 4312 | 3.1% | 95% | INCOMPLETE |
+| Difficulty coverage | 145 / 2464 | 5.9% | 95% | INCOMPLETE |
+| Version coverage | 358 / 1164 | 30.8% | 95% | INCOMPLETE |
+| Coding challenge coverage | 81 / 308 | 26.3% | 95% | INCOMPLETE |
 
 ### Question formats (Level 2)
 
 | Format | Items | Concepts with the format | Concepts without |
 |---|---|---|---|
-| MCQ | 12 | 12 | 277 |
-| MULTI_SELECT | 5 | 6 | 283 |
-| FILL_BLANK | 5 | 7 | 282 |
-| TRUE_FALSE | 6 | 7 | 282 |
-| OUTPUT_PREDICTION | 4 | 4 | 285 |
-| DEBUGGING | 0 | 0 | 289 |
-| CODE_COMPLETION | 0 | 0 | 289 |
-| CODING_CHALLENGE | 89 | 65 | 224 |
-| REFACTORING | 0 | 0 | 289 |
-| SCENARIO_INTERVIEW | 0 | 0 | 289 |
-| ARCHITECTURE_REVIEW | 0 | 0 | 289 |
-| DESIGN_DECISION | 0 | 0 | 289 |
-| PRODUCTION_DIAGNOSIS | 0 | 0 | 289 |
-| CASE_STUDY | 0 | 0 | 289 |
+| MCQ | 18 | 18 | 290 |
+| MULTI_SELECT | 8 | 9 | 299 |
+| FILL_BLANK | 7 | 9 | 299 |
+| TRUE_FALSE | 8 | 10 | 298 |
+| OUTPUT_PREDICTION | 5 | 5 | 303 |
+| DEBUGGING | 0 | 0 | 308 |
+| CODE_COMPLETION | 0 | 0 | 308 |
+| CODING_CHALLENGE | 105 | 81 | 227 |
+| REFACTORING | 0 | 0 | 308 |
+| SCENARIO_INTERVIEW | 0 | 0 | 308 |
+| ARCHITECTURE_REVIEW | 0 | 0 | 308 |
+| DESIGN_DECISION | 0 | 0 | 308 |
+| PRODUCTION_DIAGNOSIS | 0 | 0 | 308 |
+| CASE_STUDY | 0 | 0 | 308 |
 
 ### Difficulty levels (Level 3)
 
 | Level | Source | Items | Concepts with the level | Concepts without |
 |---|---|---|---|---|
-| L1 Beginner | not produced by the mapping | 0 | 0 | 289 |
-| L2 Basic | mapped from EASY | 54 | 44 | 245 |
-| L3 Intermediate | mapped from MEDIUM | 56 | 57 | 232 |
-| L4 Advanced | mapped from HARD | 11 | 13 | 276 |
-| L5 Senior Engineer | not produced by the mapping | 0 | 0 | 289 |
-| L6 Lead Engineer | not produced by the mapping | 0 | 0 | 289 |
-| L7 Architect | not produced by the mapping | 0 | 0 | 289 |
-| L8 Engineering Manager | not produced by the mapping | 0 | 0 | 289 |
+| L1 Beginner | not produced by the mapping | 0 | 0 | 308 |
+| L2 Basic | mapped from EASY | 64 | 55 | 253 |
+| L3 Intermediate | mapped from MEDIUM | 68 | 70 | 238 |
+| L4 Advanced | mapped from HARD | 19 | 20 | 288 |
+| L5 Senior Engineer | not produced by the mapping | 0 | 0 | 308 |
+| L6 Lead Engineer | not produced by the mapping | 0 | 0 | 308 |
+| L7 Architect | not produced by the mapping | 0 | 0 | 308 |
+| L8 Engineering Manager | not produced by the mapping | 0 | 0 | 308 |
 
 ### Versions
 
 | Version | Applicable concepts | Covered | Value |
 |---|---|---|---|
-| 8 | 252 | 48 | 19.0% |
-| 11 | 269 | 50 | 18.6% |
-| 17 | 279 | 85 | 30.5% |
-| 21 | 288 | 91 | 31.6% |
+| 8 | 271 | 69 | 25.5% |
+| 11 | 288 | 71 | 24.7% |
+| 17 | 298 | 106 | 35.6% |
+| 21 | 307 | 112 | 36.5% |
 
-### Missing concepts (198 of 289)
+### Missing concepts (196 of 308)
 
 
 **Core Language > Language fundamentals > Primitives and numbers**
@@ -247,7 +247,6 @@ Untagged items are not counted, so every number below is a lower bound until the
 **Advanced Java > Serialization and security of data > Java serialization**
 
 - `JAVA.java-serialization` Serializable, serialVersionUID and compatibility [8, 11, 17, 21]
-- `JAVA.deserialization-risk` Deserialization vulnerabilities and gadget chains [8, 11, 17, 21]
 - `JAVA.serialization-alternatives` Explicit data formats for service boundaries [8, 11, 17, 21]
 
 **Advanced Java > I/O, NIO and text > Streams and encodings**
@@ -283,7 +282,6 @@ Untagged items are not counted, so every number below is a lower bound until the
 **Advanced Java > Security > Secure coding**
 
 - `JAVA.secure-coding` Input validation, injection and path traversal [8, 11, 17, 21]
-- `JAVA.secrets-in-java` Keeping secrets out of code and logs [8, 11, 17, 21]
 
 **Advanced Java > Security > Platform security APIs**
 
