@@ -6,12 +6,14 @@ import { AuthPage } from './pages/AuthPage';
 import { Library } from './pages/Library';
 import { Problem } from './pages/Problem';
 import { Interview } from './pages/Interview';
+import { MyProgress } from './pages/MyProgress';
 
-// Hash routes (#/library, #/q/<id>, #/interview) keep the app working on any static host with no server rewrites.
+// Hash routes (#/library, #/q/<id>, #/interview, #/progress) keep the app working on any static host with no server rewrites.
 function currentRoute(hash: string): { name: string; id?: string } {
   const path = hash.replace(/^#/, '');
   if (path.startsWith('/q/')) return { name: 'problem', id: decodeURIComponent(path.slice(3)) };
   if (path === '/interview') return { name: 'interview' };
+  if (path === '/progress') return { name: 'progress' };
   if (path === '/login' || path === '/register') return { name: 'auth' };
   return { name: 'library' };
 }
@@ -60,6 +62,7 @@ export function App() {
             <nav>
               <a href="#/library" className={route.name === 'library' ? 'active' : ''}>Questions</a>
               <a href="#/interview" className={route.name === 'interview' ? 'active' : ''}>Mock interview</a>
+              <a href="#/progress" className={route.name === 'progress' ? 'active' : ''}>My progress</a>
               <button type="button" className="link" onClick={signOut}>Sign out</button>
             </nav>
           )}
@@ -73,6 +76,7 @@ export function App() {
         {route.name === 'library' && signedIn && <Library />}
         {route.name === 'problem' && signedIn && route.id && <Problem key={route.id} id={route.id} />}
         {route.name === 'interview' && signedIn && <Interview />}
+        {route.name === 'progress' && signedIn && <MyProgress />}
       </main>
     </div>
   );

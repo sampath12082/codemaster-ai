@@ -3,6 +3,8 @@ import { api } from '../api';
 import { Editor } from '../components/Editor';
 import { techLabel } from '../components/QuestionCard';
 import { PracticeTimer } from '../components/PracticeTimer';
+import { StatusBadge } from '../components/StatusBadge';
+import { statusOf, type Status } from '../progress';
 import { starterCode } from '../interview';
 import { loadDraft, loadFilters, neighbours, questionHref, saveDraft, type Neighbours } from '../navigation';
 import type { Question, SubmissionResult } from '../types';
@@ -15,6 +17,7 @@ export function Problem({ id }: { id: string }) {
   const [busy, setBusy] = useState(false);
   const attempted = useRef(false);
   const [around, setAround] = useState<Neighbours | null>(null);
+  const [status, setStatus] = useState<Status>('todo');
 
   useEffect(() => {
     let cancelled = false;
@@ -27,7 +30,14 @@ export function Problem({ id }: { id: string }) {
       setCode(loadDraft(q.id) ?? starterCode(q));
     }).catch((err) => !cancelled && setError((err as Error).message));
     // Navigation is an extra: if the list cannot be loaded, the question still works without it.
-    api.questions().then((list) => !cancelled && setAround(neighbours(list, loadFilters(), id))).catch(() => {});
+    Promise.all([api.questions(), api.progress().then((d) => d.questions ?? {}).catch(() => ({}))])
+      .then(([list, progress]) => {
+        if (cancelled) return;
+        setAround(neighbours(list, loadFilters(), id, progress));
+        // A submission made while this was loading is newer than what was fetched.
+        setStatus((now) => (now === 'todo' ? statusOf(progress, id) : now));
+      })
+      .catch(() => {});
     window.scrollTo(0, 0);
     return () => { cancelled = true; };
   }, [id]);
@@ -46,7 +56,10 @@ export function Problem({ id }: { id: string }) {
         attempted.current = true;
         await api.startAttempt(id);
       }
-      setResult(await api.submit(id, code));
+      const graded = await api.submit(id, code);
+      setResult(graded);
+      // Solved stays solved, whatever a later attempt does.
+      setStatus((now) => (graded.passedAll || now === 'solved' ? 'solved' : 'attempted'));
     } catch (err) {
       setError((err as Error).message);
     } finally {
@@ -73,6 +86,7 @@ export function Problem({ id }: { id: string }) {
           <span className={`pill ${question.difficulty.toLowerCase()}`}>{question.difficulty.toLowerCase()}</span>
           {question.versions.length > 0 && <span className="chip">{question.versions.join(', ')}</span>}
           <span className="time-limit">Time limit {question.timeLimitMinutes} min</span>
+          <StatusBadge status={status} />
         </div>
         <h1>{question.title}</h1>
         <PracticeTimer key={question.id} targetMinutes={question.timeLimitMinutes} />
