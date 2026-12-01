@@ -9,7 +9,7 @@ const VERDICTS: SelfVerdict[] = ['MET', 'PARTLY_MET', 'NOT_MET'];
  * A written answer: the learner types an answer, saves it, and only then sees the model answer. Then they
  * record a self-assessment. Nothing is graded by the server beyond saving the text and the verdict.
  */
-export function WrittenAnswer({ questionId, onReviewed }: { questionId: string; onReviewed?: () => void }) {
+export function WrittenAnswer({ questionId, onReviewed }: { questionId: string; onReviewed?: (verdict: SelfVerdict) => void }) {
   const [text, setText] = useState('');
   const [saved, setSaved] = useState<WrittenSubmitted | null>(null);
   const [verdict, setVerdict] = useState<SelfVerdict | null>(null);
@@ -35,7 +35,7 @@ export function WrittenAnswer({ questionId, onReviewed }: { questionId: string; 
     try {
       await api.selfReview(saved.answerId, v);
       setVerdict(v);
-      onReviewed?.();
+      onReviewed?.(v);
     } catch (err) {
       setError((err as Error).message);
     } finally {

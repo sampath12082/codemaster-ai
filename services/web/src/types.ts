@@ -58,6 +58,20 @@ export interface WrittenSubmitted {
 
 export type SelfVerdict = 'MET' | 'PARTLY_MET' | 'NOT_MET';
 
+export interface QuestionProgress {
+  solved: boolean;
+  attempts: number;
+  lastPassed: boolean;
+  firstSolvedAt: string | null;
+  lastAttemptAt: string;
+}
+
+export interface Dashboard {
+  currentStreak: number;
+  longestStreak: number;
+  questions: Record<string, QuestionProgress>;
+}
+
 export interface TokenResponse {
   token: string;
   tokenType: string;

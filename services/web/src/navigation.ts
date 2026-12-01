@@ -1,4 +1,5 @@
 import { EMPTY_FILTERS, filterQuestions, type Filters } from './filter';
+import type { ProgressMap } from './progress';
 import type { Question } from './types';
 
 // Moving between questions. The library filters and unsent code are kept for the browser tab only.
@@ -15,8 +16,13 @@ export interface Neighbours {
 
 // Previous and next follow the filtered library list. A question outside the filters (opened from a link
 // or an interview summary) falls back to the full list.
-export function neighbours(questions: Question[], filters: Filters, id: string): Neighbours {
-  let list = filterQuestions(questions, filters);
+export function neighbours(
+  questions: Question[],
+  filters: Filters,
+  id: string,
+  progress: ProgressMap = {},
+): Neighbours {
+  let list = filterQuestions(questions, filters, progress);
   let index = list.findIndex((q) => q.id === id);
   const filtered = index >= 0 && list.length < questions.length;
   if (index < 0) {

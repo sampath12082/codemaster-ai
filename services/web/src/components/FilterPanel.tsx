@@ -51,6 +51,15 @@ export function FilterPanel({ filters, onChange, technologies, skills, resultCou
         </select>
       </label>
       <label>
+        My status
+        <select value={filters.status} onChange={(e) => set({ status: e.target.value })}>
+          <option value="">All</option>
+          <option value="todo">Not tried</option>
+          <option value="attempted">Attempted</option>
+          <option value="solved">Solved</option>
+        </select>
+      </label>
+      <label>
         Skill
         <select value={filters.skill} onChange={(e) => set({ skill: e.target.value })}>
           <option value="">All skills</option>

@@ -9,14 +9,15 @@ import java.util.Set;
 
 /**
  * Read model for the progress dashboard (design section 9A.5): per-skill summaries, streaks,
- * and daily counts for the heat map. Built from events on every read, so it stays correct
+ * daily counts for the heat map, and completion per question. Built from events on every read, so it stays correct
  * when the formulas change.
  */
 public record ProgressDashboard(
         Map<String, ProgressSummarizer.SkillSummary> skills,
         int currentStreak,
         int longestStreak,
-        Map<LocalDate, Long> dailyCounts) {
+        Map<LocalDate, Long> dailyCounts,
+        Map<String, QuestionProgress> questions) {
 
     private static final ProgressSummarizer SUMMARIZER = new ProgressSummarizer();
     private static final ActivityCalculator ACTIVITY = new ActivityCalculator();
@@ -29,6 +30,7 @@ public record ProgressDashboard(
                 SUMMARIZER.summarize(events, now),
                 ACTIVITY.currentStreak(activeDays, today),
                 ACTIVITY.longestStreak(activeDays),
-                counts);
+                counts,
+                QuestionProgress.from(events));
     }
 }

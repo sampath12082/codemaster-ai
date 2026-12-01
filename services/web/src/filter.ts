@@ -1,3 +1,4 @@
+import { statusOf, type ProgressMap } from './progress';
 import type { Question } from './types';
 
 export interface Filters {
@@ -5,10 +6,11 @@ export interface Filters {
   difficulty: string;
   skill: string;
   search: string;
+  status: string; // '', 'todo', 'attempted' or 'solved'
   format: string; // '' | 'CODE' | 'WRITTEN' | 'QUIZ' | a quiz type such as 'MCQ'
 }
 
-export const EMPTY_FILTERS: Filters = { technology: '', difficulty: '', skill: '', search: '', format: '' };
+export const EMPTY_FILTERS: Filters = { technology: '', difficulty: '', skill: '', search: '', status: '', format: '' };
 
 /** The format choices, in the order the panel shows them. */
 export const FORMAT_OPTIONS: { value: string; label: string }[] = [
@@ -40,13 +42,14 @@ function matchesFormat(q: Question, format: string | undefined): boolean {
 }
 
 // Matches a question against every active filter. Empty filter values match everything.
-export function filterQuestions(questions: Question[], f: Filters): Question[] {
+export function filterQuestions(questions: Question[], f: Filters, progress: ProgressMap = {}): Question[] {
   const term = f.search.trim().toLowerCase();
   return questions.filter((q) => {
     if (f.technology && q.technology !== f.technology) return false;
     if (f.difficulty && q.difficulty !== f.difficulty) return false;
-    if (f.skill && !q.skills.includes(f.skill)) return false;
+    if (f.status && statusOf(progress, q.id) !== f.status) return false;
     if (!matchesFormat(q, f.format)) return false;
+    if (f.skill && !q.skills.includes(f.skill)) return false;
     if (term) {
       const hit =
         q.title.toLowerCase().includes(term) ||
