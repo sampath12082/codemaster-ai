@@ -1,0 +1,86 @@
+id: java-196-double-submit-token-check
+technology: JAVA
+versions: ["8", "11", "17", "21"]
+type: CODING
+difficulty: MEDIUM
+title: Checking a Double-Submit CSRF Token
+skills: [security, owasp, csrf, token-comparison]
+objectives:
+  - Accept a state-changing form only when the token in the cookie and the token in the form are the same valid value.
+  - Compare the two values without stopping at the first difference.
+signature: "public boolean isValidDoubleSubmit(String cookieToken, String formToken)"
+statement: |
+  The application uses the double-submit pattern for cross-site request forgery protection. The server
+  sets a random token in a cookie, and every form carries the same value in a hidden field. A forged
+  cross-site request cannot read the cookie, so it cannot copy the value into the form.
+
+  Write isValidDoubleSubmit(cookieToken, formToken). Return true only when all of these hold:
+
+  - both values are not null
+  - both values have the same length, and that length is from 16 to 128 characters
+  - both values use only ASCII letters, digits, underscores and hyphens
+  - the two values are identical, case included
+
+  Compare the characters one by one without leaving the loop early when a difference is found, so that
+  the time taken does not reveal how many leading characters matched. Return false in every other case.
+constraints:
+  - no random number generation and no hashing in this exercise
+examples:
+  - input: 'cookieToken = "7f3a9c1e5b2d4a6f8e0c", formToken = "7f3a9c1e5b2d4a6f8e0c"'
+    output: "true"
+    explanation: "Both values are valid and identical."
+  - input: 'cookieToken = "7f3a9c1e5b2d4a6f8e0c", formToken = "7f3a9c1e5b2d4a6f8e0d"'
+    output: "false"
+    explanation: "One character differs, so the request is refused."
+hints:
+  - "Check the length and the character set of each value before comparing them."
+  - "Accumulate the XOR of each pair of characters into one int and test it at the end."
+reference_links:
+  - https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html
+  - https://owasp.org/Top10/A01_2021-Broken_Access_Control/
+tests:
+  - { args: 'null, "abcdefghijklmnop"', expected: 'false', hidden: true }
+  - { args: '"abcdefghijklmnop", null', expected: 'false', hidden: true }
+  - { args: '"abcdefghijklmnop", "abcdefghijklmnop"', expected: 'true', hidden: true }
+  - { args: '"abcdefghijklmnop", "abcdefghijklmnoq"', expected: 'false', hidden: true }
+  - { args: '"abc", "abc"', expected: 'false', hidden: true }
+  - { args: '"abcdefghijklmnop", "abcdefghijklmnopq"', expected: 'false', hidden: true }
+  - { args: '"abcdefghijklmnop qrst", "abcdefghijklmnop qrst"', expected: 'false', hidden: true }
+  - { args: '"abcdefghijklmnop+qrs", "abcdefghijklmnop+qrs"', expected: 'false', hidden: true }
+  - { args: '"ABCDEFGHIJKLMNOP", "abcdefghijklmnop"', expected: 'false', hidden: true }
+  - { args: 'new String(new char[129]).replace((char) 0, (char) 97), new String(new char[129]).replace((char) 0, (char) 97)', expected: 'false', hidden: true }
+  - { args: 'new String(new char[128]).replace((char) 0, (char) 97), new String(new char[128]).replace((char) 0, (char) 97)', expected: 'true', hidden: true }
+  - { args: '"Q_9-zX_77-abcdefg", "Q_9-zX_77-abcdefg"', expected: 'true', hidden: false }
+reference_solution: |
+  public boolean isValidDoubleSubmit(String cookieToken, String formToken) {
+      if (cookieToken == null || formToken == null) {
+          return false;
+      }
+      if (cookieToken.length() != formToken.length()
+              || cookieToken.length() < 16 || cookieToken.length() > 128) {
+          return false;
+      }
+      if (!isTokenChars(cookieToken) || !isTokenChars(formToken)) {
+          return false;
+      }
+      int difference = 0;
+      for (int i = 0; i < cookieToken.length(); i++) {
+          difference |= cookieToken.charAt(i) ^ formToken.charAt(i);
+      }
+      return difference == 0;
+  }
+
+  private static boolean isTokenChars(String token) {
+      for (int i = 0; i < token.length(); i++) {
+          char c = token.charAt(i);
+          boolean ok = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9')
+                  || c == '_' || c == '-';
+          if (!ok) {
+              return false;
+          }
+      }
+      return true;
+  }
+grader: java-driver
+status: PUBLISHED
+concepts: [JAVA.owasp-csrf, JAVA.owasp-input-validation]

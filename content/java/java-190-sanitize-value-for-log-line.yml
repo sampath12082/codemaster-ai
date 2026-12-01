@@ -1,0 +1,66 @@
+id: java-190-sanitize-value-for-log-line
+technology: JAVA
+versions: ["8", "11", "17", "21"]
+type: CODING
+difficulty: EASY
+title: Neutralising a Value Before It Reaches a Log Line
+skills: [security, owasp, logging, log-injection]
+objectives:
+  - Replace line breaks and other control characters so that user input cannot start a forged log entry.
+  - Cap the length of logged values so that one request cannot flood a log line.
+signature: "public String sanitizeForLog(String value, int maxLength)"
+statement: |
+  User input is written into log lines. A line break in the input would start a new line that looks
+  like a genuine entry, so every control character must be neutralised first.
+
+  Write sanitizeForLog(value, maxLength):
+
+  - A null value becomes the text <null>.
+  - Every character whose code is below 0x20, and the character 0x7F, is replaced by an underscore. This includes carriage return, line feed and tab.
+  - All other characters are kept, including non-ASCII letters.
+  - The result is cut to at most maxLength characters. A maxLength of zero or less gives the empty string.
+constraints:
+  - maxLength may be any int
+examples:
+  - input: 'value = "user=ann\nrole=admin", maxLength = 40'
+    output: '"user=ann_role=admin"'
+    explanation: "The line feed becomes an underscore, so the value stays on one line."
+  - input: 'value = "abcdefghij", maxLength = 4'
+    output: '"abcd"'
+    explanation: "The value is cut to four characters."
+hints:
+  - "Build the result one character at a time, and stop when it reaches maxLength."
+  - "Check the code of each character against 0x20 and 0x7F."
+reference_links:
+  - https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html
+  - https://owasp.org/Top10/A09_2021-Security_Logging_and_Monitoring_Failures/
+tests:
+  - { args: 'null, 10', expected: '"<null>"', hidden: true }
+  - { args: '"abc", 0', expected: '""', hidden: true }
+  - { args: '"abc", -3', expected: '""', hidden: true }
+  - { args: '"line1\nline2", 50', expected: '"line1_line2"', hidden: true }
+  - { args: '"a\r\nb", 50', expected: '"a__b"', hidden: true }
+  - { args: '"tab\there", 50', expected: '"tab_here"', hidden: true }
+  - { args: '"x\u007fy", 50', expected: '"x_y"', hidden: true }
+  - { args: '"a\u0007b", 50', expected: '"a_b"', hidden: true }
+  - { args: '"ok\r\n2024-01-01 INFO admin logged in", 60', expected: '"ok__2024-01-01 INFO admin logged in"', hidden: true }
+  - { args: '"abcdef", 3', expected: '"abc"', hidden: true }
+  - { args: '"café", 10', expected: '"café"', hidden: true }
+  - { args: '"", 5', expected: '""', hidden: true }
+  - { args: '"hello world", 5', expected: '"hello"', hidden: false }
+reference_solution: |
+  public String sanitizeForLog(String value, int maxLength) {
+      if (maxLength <= 0) {
+          return "";
+      }
+      String text = value == null ? "<null>" : value;
+      StringBuilder out = new StringBuilder();
+      for (int i = 0; i < text.length() && out.length() < maxLength; i++) {
+          char c = text.charAt(i);
+          out.append(c < 0x20 || c == 0x7f ? '_' : c);
+      }
+      return out.toString();
+  }
+grader: java-driver
+status: PUBLISHED
+concepts: [JAVA.owasp-log-injection, JAVA.owasp-logging-failures]

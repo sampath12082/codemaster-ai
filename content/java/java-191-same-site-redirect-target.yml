@@ -1,0 +1,76 @@
+id: java-191-same-site-redirect-target
+technology: JAVA
+versions: ["8", "11", "17", "21"]
+type: CODING
+difficulty: EASY
+title: Accepting Only Same-Site Paths as Redirect Targets
+skills: [security, owasp, open-redirect, allow-list]
+objectives:
+  - Accept a post-login redirect only when it is a path on the same site.
+  - Recognise the forms that browsers treat as other hosts or schemes.
+signature: "public boolean isSafeRedirect(String target)"
+statement: |
+  After sign-in the application redirects the user to a target taken from the request. An attacker who
+  can choose the target can send victims to a phishing site, so only same-site paths are allowed.
+
+  Write isSafeRedirect(target). Return true only when all of these hold:
+
+  - the target is not null and has between 1 and 2048 characters
+  - it starts with a single slash
+  - the character after that slash is not a slash and not a backslash
+  - it contains no backslash and no control character (code below 0x20, or 0x7F)
+
+  Anything else, including an absolute URL, a scheme such as javascript: and a bare host name, returns false.
+constraints:
+  - no network or DNS calls
+examples:
+  - input: 'target = "/account/orders?page=2"'
+    output: "true"
+    explanation: "A single slash starts a path on the same site."
+  - input: 'target = "//partner.example/start"'
+    output: "false"
+    explanation: "Two leading slashes name another host, which browsers treat as a scheme-relative URL."
+hints:
+  - "Check the first two characters before anything else."
+  - "A control character can hide a second slash from a human reader, so reject them too."
+reference_links:
+  - https://cheatsheetseries.owasp.org/cheatsheets/Unvalidated_Redirects_and_Forwards_Cheat_Sheet.html
+  - https://owasp.org/Top10/A01_2021-Broken_Access_Control/
+tests:
+  - { args: 'null', expected: 'false', hidden: true }
+  - { args: '""', expected: 'false', hidden: true }
+  - { args: '"/"', expected: 'true', hidden: true }
+  - { args: '"/home"', expected: 'true', hidden: true }
+  - { args: '"/orders?id=4"', expected: 'true', hidden: true }
+  - { args: '"//evil.example"', expected: 'false', hidden: true }
+  - { args: '"/\\evil.example"', expected: 'false', hidden: true }
+  - { args: '"https://evil.example"', expected: 'false', hidden: true }
+  - { args: '"javascript:alert(1)"', expected: 'false', hidden: true }
+  - { args: '"evil.example/path"', expected: 'false', hidden: true }
+  - { args: '"/\tevil.example"', expected: 'false', hidden: true }
+  - { args: '"/x\\y"', expected: 'false', hidden: true }
+  - { args: '"/a b/c"', expected: 'true', hidden: true }
+  - { args: '"/%2F%2Fevil.example"', expected: 'true', hidden: true }
+  - { args: '"/settings/profile"', expected: 'true', hidden: false }
+reference_solution: |
+  public boolean isSafeRedirect(String target) {
+      if (target == null || target.isEmpty() || target.length() > 2048) {
+          return false;
+      }
+      if (target.charAt(0) != '/') {
+          return false;
+      }
+      if (target.length() > 1 && (target.charAt(1) == '/' || target.charAt(1) == '\\')) {
+          return false;
+      }
+      for (int i = 0; i < target.length(); i++) {
+          char c = target.charAt(i);
+          if (c == '\\' || c < 0x20 || c == 0x7f) {
+              return false;
+          }
+      }
+      return true;
+  }
+grader: java-driver
+status: PUBLISHED
+concepts: [JAVA.owasp-open-redirect, JAVA.owasp-broken-access-control]

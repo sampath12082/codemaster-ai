@@ -1,0 +1,73 @@
+id: java-192-invoice-object-ownership-check
+technology: JAVA
+versions: ["8", "11", "17", "21"]
+type: CODING
+difficulty: MEDIUM
+title: Checking Object Ownership Before Returning an Invoice
+skills: [security, owasp, access-control, idor]
+objectives:
+  - Check ownership on every direct object reference, not only on the list screen.
+  - Return the same answer for a missing object and for an object that belongs to someone else.
+signature: "public String readInvoice(Map<String, String> store, Set<String> admins, String invoiceId, String userId)"
+statement: |
+  Invoices are stored in memory. Each entry in store maps an invoice id to a record of the form
+  owner:text, where owner is a user id and text is the invoice body. The text itself may contain
+  colons, so split the record only at its first colon.
+
+  Write readInvoice(store, admins, invoiceId, userId). It returns the invoice text when the caller may
+  read it, and null otherwise:
+
+  - A null or empty userId gets null.
+  - An invoice id that is missing from the store gets null.
+  - A user whose id is in admins may read any invoice.
+  - Any other user may read only an invoice whose owner equals userId.
+
+  A missing invoice and a forbidden invoice must give the same answer, null, so the caller cannot
+  discover which ids exist. Changing the invoice id in the request must never reveal another customer's data.
+constraints:
+  - store and admins are never null
+examples:
+  - input: 'store = {inv-1=alice:Internet 40 EUR}, admins = [], invoiceId = "inv-1", userId = "bob"'
+    output: "null"
+    explanation: "Bob is not the owner and is not an administrator, so the invoice is hidden."
+  - input: 'store = {inv-1=alice:Internet 40 EUR}, admins = [], invoiceId = "inv-1", userId = "alice"'
+    output: '"Internet 40 EUR"'
+    explanation: "Alice owns the invoice, so the text after the first colon is returned."
+hints:
+  - "Look the record up once, then split the owner from the text at the first colon."
+  - "The administrator check and the owner check are alternatives, so either one is enough."
+reference_links:
+  - https://owasp.org/Top10/A01_2021-Broken_Access_Control/
+  - https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html
+tests:
+  - { args: 'new HashMap<String, String>() {{ put("inv-1", "alice:Rent 900 EUR"); put("inv-2", "bob:Phone: 25 EUR"); }}, new HashSet<String>(), "inv-2", "bob"', expected: '"Phone: 25 EUR"', hidden: true }
+  - { args: 'new HashMap<String, String>() {{ put("inv-1", "alice:Rent 900 EUR"); put("inv-2", "bob:Phone: 25 EUR"); }}, new HashSet<String>(), "inv-2", "alice"', expected: 'null', hidden: true }
+  - { args: 'new HashMap<String, String>() {{ put("inv-1", "alice:Rent 900 EUR"); put("inv-2", "bob:Phone: 25 EUR"); }}, new HashSet<String>(), "inv-9", "alice"', expected: 'null', hidden: true }
+  - { args: 'new HashMap<String, String>() {{ put("inv-1", "alice:Rent 900 EUR"); }}, new HashSet<String>(Arrays.asList("root")), "inv-1", "root"', expected: '"Rent 900 EUR"', hidden: true }
+  - { args: 'new HashMap<String, String>() {{ put("inv-1", "alice:Rent 900 EUR"); }}, new HashSet<String>(Arrays.asList("root")), "inv-1", "carol"', expected: 'null', hidden: true }
+  - { args: 'new HashMap<String, String>() {{ put("inv-1", "alice:Rent 900 EUR"); }}, new HashSet<String>(), "inv-1", ""', expected: 'null', hidden: true }
+  - { args: 'new HashMap<String, String>() {{ put("inv-1", "alice:Rent 900 EUR"); }}, new HashSet<String>(), "inv-1", null', expected: 'null', hidden: true }
+  - { args: 'new HashMap<String, String>() {{ put("inv-1", "alice:Rent 900 EUR"); }}, new HashSet<String>(), null, "alice"', expected: 'null', hidden: true }
+  - { args: 'new HashMap<String, String>() {{ put("inv-1", "alice:Rent 900 EUR"); }}, new HashSet<String>(), "inv-1", "Alice"', expected: 'null', hidden: true }
+  - { args: 'new HashMap<String, String>() {{ put("a-7", "dan:Gas: 12 EUR"); put("a-8", "eve:Water 9 EUR"); }}, new HashSet<String>(Arrays.asList("ops")), "a-8", "ops"', expected: '"Water 9 EUR"', hidden: true }
+  - { args: 'new HashMap<String, String>() {{ put("inv-5", "mia:Broadband 30 EUR"); }}, new HashSet<String>(), "inv-5", "mia"', expected: '"Broadband 30 EUR"', hidden: false }
+reference_solution: |
+  public String readInvoice(Map<String, String> store, Set<String> admins, String invoiceId, String userId) {
+      if (userId == null || userId.isEmpty() || invoiceId == null) {
+          return null;
+      }
+      String record = store.get(invoiceId);
+      if (record == null) {
+          return null;
+      }
+      int split = record.indexOf(':');
+      String owner = record.substring(0, split);
+      String text = record.substring(split + 1);
+      if (admins.contains(userId) || owner.equals(userId)) {
+          return text;
+      }
+      return null;
+  }
+grader: java-driver
+status: PUBLISHED
+concepts: [JAVA.owasp-broken-access-control]

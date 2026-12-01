@@ -1,0 +1,84 @@
+id: java-187-parameterised-filter-query
+technology: JAVA
+versions: ["8", "11", "17", "21"]
+type: CODING
+difficulty: MEDIUM
+title: Building a Parameterised Filter Query from an Allow-List
+skills: [security, owasp, sql-injection, prepared-statements]
+objectives:
+  - Map client filter keys to fixed SQL fragments through an allow-list.
+  - Keep every client value out of the SQL text and pass it as a parameter.
+signature: "public List<Object> buildFilterQuery(Map<String, String> filters)"
+statement: |
+  A product search lets the client filter on a few fields. Write buildFilterQuery(filters) that returns
+  the SQL text and its parameter values, ready for a PreparedStatement.
+
+  The base statement is SELECT id, name, category, brand, price_cents FROM products. Only these filter
+  keys are allowed, and each maps to one fixed fragment:
+
+  - category  becomes  category = ?
+  - brand     becomes  brand = ?
+  - max_price becomes  price_cents <= ?
+
+  Add the fragments in alphabetical order of the filter keys, joined with " AND " after " WHERE ". Finish
+  with " ORDER BY id". The result is a list whose first element is the SQL text and whose other elements
+  are the parameter values, in the same order as the placeholders.
+
+  Return null when a key is not in the allow-list or a value is null. Never copy a client value into the
+  SQL text. Concatenating values into SQL is the injection flaw this exercise is about.
+constraints:
+  - filters is never null
+  - the returned list is mutable
+examples:
+  - input: 'filters = {category=books, max_price=20}'
+    output: '["SELECT id, name, category, brand, price_cents FROM products WHERE category = ? AND price_cents <= ? ORDER BY id", "books", "20"]'
+    explanation: "Keys are sorted alphabetically, the fragments hold the placeholders, and the values travel in the list."
+  - input: 'filters = {name=laptop}'
+    output: "null"
+    explanation: "name is not on the allow-list, so the whole request is refused."
+hints:
+  - "Keep a map from each allowed key to its fixed fragment, and look every key up in it."
+  - "A TreeMap iterates its keys in sorted order, which gives the placeholder order."
+reference_links:
+  - https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/java/sql/PreparedStatement.html
+  - https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html
+tests:
+  - { args: 'new HashMap<String, String>()', expected: 'Arrays.asList("SELECT id, name, category, brand, price_cents FROM products ORDER BY id")', hidden: true }
+  - { args: 'Collections.singletonMap("category", "books")', expected: 'Arrays.asList("SELECT id, name, category, brand, price_cents FROM products WHERE category = ? ORDER BY id", "books")', hidden: true }
+  - { args: 'new HashMap<String, String>() {{ put("category", "tools"); put("brand", "acme"); }}', expected: 'Arrays.asList("SELECT id, name, category, brand, price_cents FROM products WHERE brand = ? AND category = ? ORDER BY id", "acme", "tools")', hidden: true }
+  - { args: 'Collections.singletonMap("max_price", "50")', expected: 'Arrays.asList("SELECT id, name, category, brand, price_cents FROM products WHERE price_cents <= ? ORDER BY id", "50")', hidden: true }
+  - { args: 'Collections.singletonMap("name", "laptop")', expected: 'null', hidden: true }
+  - { args: 'Collections.singletonMap("brand", "x'' OR ''1''=''1")', expected: 'Arrays.asList("SELECT id, name, category, brand, price_cents FROM products WHERE brand = ? ORDER BY id", "x'' OR ''1''=''1")', hidden: true }
+  - { args: 'Collections.singletonMap("category; DROP TABLE products", "books")', expected: 'null', hidden: true }
+  - { args: 'Collections.<String, String>singletonMap("brand", null)', expected: 'null', hidden: true }
+  - { args: 'new HashMap<String, String>() {{ put("brand", "acme"); put("category", "tools"); put("max_price", "99"); }}', expected: 'Arrays.asList("SELECT id, name, category, brand, price_cents FROM products WHERE brand = ? AND category = ? AND price_cents <= ? ORDER BY id", "acme", "tools", "99")', hidden: true }
+  - { args: 'Collections.singletonMap("category", "garden")', expected: 'Arrays.asList("SELECT id, name, category, brand, price_cents FROM products WHERE category = ? ORDER BY id", "garden")', hidden: false }
+reference_solution: |
+  public List<Object> buildFilterQuery(Map<String, String> filters) {
+      Map<String, String> fragments = new HashMap<>();
+      fragments.put("category", "category = ?");
+      fragments.put("brand", "brand = ?");
+      fragments.put("max_price", "price_cents <= ?");
+      List<String> clauses = new ArrayList<>();
+      List<Object> params = new ArrayList<>();
+      for (Map.Entry<String, String> entry : new TreeMap<String, String>(filters).entrySet()) {
+          String fragment = fragments.get(entry.getKey());
+          if (fragment == null || entry.getValue() == null) {
+              return null;
+          }
+          clauses.add(fragment);
+          params.add(entry.getValue());
+      }
+      String sql = "SELECT id, name, category, brand, price_cents FROM products";
+      if (!clauses.isEmpty()) {
+          sql += " WHERE " + String.join(" AND ", clauses);
+      }
+      sql += " ORDER BY id";
+      List<Object> result = new ArrayList<>();
+      result.add(sql);
+      result.addAll(params);
+      return result;
+  }
+grader: java-driver
+status: PUBLISHED
+concepts: [JAVA.owasp-sql-injection, JAVA.owasp-input-validation]

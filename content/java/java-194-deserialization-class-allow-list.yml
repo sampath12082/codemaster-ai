@@ -1,0 +1,97 @@
+id: java-194-deserialization-class-allow-list
+technology: JAVA
+versions: ["8", "11", "17", "21"]
+type: CODING
+difficulty: MEDIUM
+title: Allow-Listing Classes Before Deserialization
+skills: [security, owasp, deserialization, allow-list]
+objectives:
+  - Decide which class names a deserialiser may instantiate using an allow-list rather than a deny-list.
+  - Keep the allow-list narrow: exact class names and a single simple-name package rule.
+signature: "public boolean isAllowedClassName(String className)"
+statement: |
+  An application reads serialized objects from a partner over the network. Before the stream is read,
+  an ObjectInputFilter-style check must decide whether a class name in the stream may be created. A
+  deny-list of dangerous classes is not enough, because new gadget classes appear all the time, so the
+  check is an allow-list.
+
+  Write isAllowedClassName(className). Return true only when the name is allowed:
+
+  - Exact names allowed: java.lang.String, java.lang.Integer, java.lang.Long, java.math.BigDecimal,
+    java.util.ArrayList, java.util.HashMap, com.example.orders.model.Order and
+    com.example.orders.model.OrderLine.
+  - Any class directly in the package java.time, whose simple name is a Java identifier made only of
+    ASCII letters, digits and underscores, and starts with a letter. Subpackages and nested classes
+    are not included.
+  - Anything else is refused, including null, an empty string, a name with a space, a dollar sign in a
+    nested class name, an array descriptor such as [Ljava.lang.String;, and any name not in the lists above.
+constraints:
+  - the check looks only at the name, it does not load any class
+examples:
+  - input: 'className = "java.util.ArrayList"'
+    output: "true"
+    explanation: "The exact name is on the allow-list."
+  - input: 'className = "javax.script.ScriptEngine"'
+    output: "false"
+    explanation: "No rule lets this name through, so it is refused without ever being loaded."
+hints:
+  - "Check the exact set first, then handle the java.time prefix separately."
+  - "After the prefix java.time. the rest must contain no dot and no dollar sign."
+reference_links:
+  - https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/ObjectInputFilter.html
+  - https://cheatsheetseries.owasp.org/cheatsheets/Deserialization_Cheat_Sheet.html
+tests:
+  - { args: 'null', expected: 'false', hidden: true }
+  - { args: '""', expected: 'false', hidden: true }
+  - { args: '"java.lang.String"', expected: 'true', hidden: true }
+  - { args: '"java.util.HashMap"', expected: 'true', hidden: true }
+  - { args: '"java.lang.Runtime"', expected: 'false', hidden: true }
+  - { args: '"java.lang.ProcessBuilder"', expected: 'false', hidden: true }
+  - { args: '"javax.naming.InitialContext"', expected: 'false', hidden: true }
+  - { args: '"java.time.LocalDate"', expected: 'true', hidden: true }
+  - { args: '"java.time.format.DateTimeFormatter"', expected: 'false', hidden: true }
+  - { args: '"java.time.LocalDate$Inner"', expected: 'false', hidden: true }
+  - { args: '"java.time.1Bad"', expected: 'false', hidden: true }
+  - { args: '"java.time."', expected: 'false', hidden: true }
+  - { args: '"com.example.orders.model.Order"', expected: 'true', hidden: true }
+  - { args: '"com.example.orders.model.Order "', expected: 'false', hidden: true }
+  - { args: '"com.example.orders.model.OrderLine$Inner"', expected: 'false', hidden: true }
+  - { args: '"[Ljava.lang.String;"', expected: 'false', hidden: true }
+  - { args: '"java.math.BigDecimal"', expected: 'true', hidden: true }
+  - { args: '"java.util.Hashtable"', expected: 'false', hidden: false }
+reference_solution: |
+  public boolean isAllowedClassName(String className) {
+      if (className == null || className.isEmpty()) {
+          return false;
+      }
+      Set<String> exact = new HashSet<>(Arrays.asList(
+              "java.lang.String", "java.lang.Integer", "java.lang.Long", "java.math.BigDecimal",
+              "java.util.ArrayList", "java.util.HashMap",
+              "com.example.orders.model.Order", "com.example.orders.model.OrderLine"));
+      if (exact.contains(className)) {
+          return true;
+      }
+      final String prefix = "java.time.";
+      if (!className.startsWith(prefix)) {
+          return false;
+      }
+      String simple = className.substring(prefix.length());
+      if (simple.isEmpty()) {
+          return false;
+      }
+      char first = simple.charAt(0);
+      if (!((first >= 'a' && first <= 'z') || (first >= 'A' && first <= 'Z'))) {
+          return false;
+      }
+      for (int i = 0; i < simple.length(); i++) {
+          char c = simple.charAt(i);
+          boolean ok = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_';
+          if (!ok) {
+              return false;
+          }
+      }
+      return true;
+  }
+grader: java-driver
+status: PUBLISHED
+concepts: [JAVA.owasp-deserialization-filter, JAVA.deserialization-risk]
