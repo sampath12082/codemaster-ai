@@ -63,6 +63,11 @@ L2_FORMATS = (
 # it is counted in the report and contributes to no format. Add a row when a new question type
 # lands (for example MCQ from the quiz work) so its items count.
 ITEM_TYPE_FORMAT = {
+    "MCQ": "MCQ",
+    "MULTI_SELECT": "MULTI_SELECT",
+    "FILL_BLANK": "FILL_BLANK",
+    "TRUE_FALSE": "TRUE_FALSE",
+    "OUTPUT_PREDICTION": "OUTPUT_PREDICTION",
     "CODING": "CODING_CHALLENGE",
     "SPRING_CHALLENGE": "CODING_CHALLENGE",
     "SCENARIO": "SCENARIO_INTERVIEW",

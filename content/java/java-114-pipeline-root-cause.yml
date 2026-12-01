@@ -1,0 +1,70 @@
+id: java-114-pipeline-root-cause
+technology: JAVA
+versions: ["8", "11", "17", "21"]
+type: CODING
+difficulty: HARD
+title: Pipeline Failures and the Root Cause
+skills: [concurrency, completable-future, exception-handling]
+objectives:
+  - Recover from a failure in an asynchronous pipeline with exceptionally.
+  - Unwrap CompletionException wrappers to report the exception the user code actually threw.
+signature: "public String describeQuotient(int divisor)"
+statement: |
+  Start an asynchronous stage with CompletableFuture.supplyAsync that divides one hundred twenty by the
+  divisor. Then add a second stage that fails with an IllegalStateException when the quotient is negative.
+  When the quotient is not negative, the stage adds one to it. Then add a third stage that turns the
+  final number into the text "value" followed by a space and the number. If every stage succeeds, return
+  that text. If any stage fails, return the text "failed" followed by a space and the simple class name of
+  the original exception that user code threw. The futures wrap that exception in CompletionException, so
+  unwrap it before you read the name.
+constraints:
+  - divisor is an int, and any value is allowed
+examples:
+  - input: 'divisor = 7'
+    output: '"value 18"'
+    explanation: "One hundred twenty divided by seven is seventeen. Adding one gives eighteen."
+  - input: 'divisor = -4'
+    output: '"failed IllegalStateException"'
+    explanation: "The quotient is negative, so the second stage throws IllegalStateException, and that is the name reported."
+hints:
+  - "exceptionally receives the exception as the stage sees it, which is a CompletionException wrapper."
+  - "A loop that follows getCause() while the exception is a CompletionException reaches the original exception."
+  - "Division by zero throws ArithmeticException on the thread that runs the first stage."
+reference_links:
+  - https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/CompletableFuture.html
+  - https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/CompletionException.html
+tests:
+  - { args: '7', expected: '"value 18"', hidden: false }
+  - { args: '-4', expected: '"failed IllegalStateException"', hidden: false }
+  - { args: '0', expected: '"failed ArithmeticException"', hidden: true }
+  - { args: '-1', expected: '"failed IllegalStateException"', hidden: true }
+  - { args: '200', expected: '"value 1"', hidden: true }
+  - { args: '120', expected: '"value 2"', hidden: true }
+  - { args: '121', expected: '"value 1"', hidden: true }
+  - { args: '60', expected: '"value 3"', hidden: true }
+  - { args: '3', expected: '"value 41"', hidden: true }
+  - { args: '5', expected: '"value 25"', hidden: true }
+  - { args: '1000', expected: '"value 1"', hidden: true }
+reference_solution: |
+  public String describeQuotient(int divisor) {
+      CompletableFuture<String> future = CompletableFuture
+              .supplyAsync(() -> 120 / divisor)
+              .thenApply(quotient -> {
+                  if (quotient < 0) {
+                      throw new IllegalStateException("negative quotient");
+                  }
+                  return quotient + 1;
+              })
+              .thenApply(number -> "value " + number)
+              .exceptionally(error -> {
+                  Throwable root = error;
+                  while (root instanceof CompletionException || root instanceof ExecutionException) {
+                      root = root.getCause();
+                  }
+                  return "failed " + root.getClass().getSimpleName();
+              });
+      return future.join();
+  }
+concepts: [JAVA.completable-exceptions]
+grader: java-driver
+status: PUBLISHED

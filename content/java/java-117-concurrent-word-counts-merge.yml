@@ -1,0 +1,43 @@
+id: java-117-concurrent-word-counts-merge
+technology: JAVA
+versions: ["8", "11", "17", "21"]
+type: CODING
+difficulty: EASY
+title: Word Counts with ConcurrentHashMap merge
+skills: [concurrency, concurrent-collections, maps]
+objectives:
+  - Update per-key counts from several threads with the atomic merge method.
+  - Return an ordinary map with the same contents as the concurrent map.
+signature: "public Map<String, Integer> countWords(List<String> words)"
+statement: |
+  Count how many times each word appears in the list. Comparison is case-sensitive, so "Red" and "red" are
+  different words. Count in parallel: store the counts in a ConcurrentHashMap, and add one to each word's
+  count with its merge method, so that two threads counting the same word cannot lose an update. Do not
+  use a plain HashMap in the parallel step. When every word has been counted, return the counts as a new
+  ordinary HashMap. An empty list gives an empty map.
+constraints:
+  - words is never null and contains no null elements
+examples:
+  - input: 'words = ["red", "blue", "red", "green", "red", "blue"]'
+    output: "red=3, blue=2, green=1"
+    explanation: "red appears three times, blue twice and green once."
+hints:
+  - "words.parallelStream().forEach(...) runs the counting on more than one thread."
+  - "Integer::sum is a valid remapping function for merge, because it adds the old count and the new one."
+reference_links:
+  - https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html
+  - https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html#merge(K,V,java.util.function.BiFunction)
+tests:
+  - { args: 'Arrays.asList("red", "blue", "red", "green", "red", "blue")', expected: 'new HashMap<String, Integer>() {{ put("red", 3); put("blue", 2); put("green", 1); }}', hidden: false }
+  - { args: 'Collections.<String>emptyList()', expected: 'new HashMap<String, Integer>()', hidden: true }
+  - { args: 'Arrays.asList("A", "a", "A")', expected: 'new HashMap<String, Integer>() {{ put("A", 2); put("a", 1); }}', hidden: true }
+  - { args: 'IntStream.range(0, 4000).mapToObj(i -> "k" + (i % 7)).collect(Collectors.toList())', expected: 'new HashMap<String, Integer>() {{ put("k0", 572); put("k1", 572); put("k2", 572); put("k3", 571); put("k4", 571); put("k5", 571); put("k6", 571); }}', hidden: true }
+reference_solution: |
+  public Map<String, Integer> countWords(List<String> words) {
+      ConcurrentHashMap<String, Integer> counts = new ConcurrentHashMap<>();
+      words.parallelStream().forEach(word -> counts.merge(word, 1, Integer::sum));
+      return new HashMap<>(counts);
+  }
+concepts: [JAVA.concurrent-hashmap]
+grader: java-driver
+status: PUBLISHED

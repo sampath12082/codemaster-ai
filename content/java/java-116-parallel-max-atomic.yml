@@ -1,0 +1,48 @@
+id: java-116-parallel-max-atomic
+technology: JAVA
+versions: ["8", "11", "17", "21"]
+type: CODING
+difficulty: MEDIUM
+title: Parallel Maximum with accumulateAndGet
+skills: [concurrency, atomics, parallel-streams]
+objectives:
+  - Combine values from several threads into one atomic variable without losing updates.
+  - Use accumulateAndGet with an associative function instead of a read followed by a write.
+signature: "public int parallelMax(int[] values)"
+statement: |
+  Return the largest value in the array values. Keep the running maximum in one shared AtomicInteger that
+  starts at Integer.MIN_VALUE. Process the values with a parallel stream, and in each step update the
+  AtomicInteger with accumulateAndGet, using Math::max as the combining function. Do not read the value,
+  compare it, and then set it, because another thread can change the value between those steps. If values
+  is empty, return Integer.MIN_VALUE.
+constraints:
+  - values is never null
+  - values can be empty, and can contain negative numbers
+examples:
+  - input: 'values = [3, 9, 4]'
+    output: "9"
+    explanation: "The largest of the three values is 9."
+hints:
+  - "IntStream.of(values).parallel() gives a parallel stream over the array."
+  - "Math::max is an IntBinaryOperator, so it fits the accumulateAndGet method directly."
+reference_links:
+  - https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/atomic/AtomicInteger.html
+  - https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/IntStream.html
+tests:
+  - { args: 'new int[] {3, 9, 4}', expected: '9', hidden: false }
+  - { args: 'new int[] {}', expected: 'Integer.MIN_VALUE', hidden: true }
+  - { args: 'new int[] {-5}', expected: '-5', hidden: true }
+  - { args: 'new int[] {-7, -2, -9}', expected: '-2', hidden: true }
+  - { args: 'new int[] {42}', expected: '42', hidden: true }
+  - { args: 'new int[] {Integer.MAX_VALUE, 0, -1}', expected: 'Integer.MAX_VALUE', hidden: true }
+  - { args: 'IntStream.range(0, 5000).map(i -> (i * 7919) % 5003).toArray()', expected: '5002', hidden: true }
+  - { args: 'IntStream.range(0, 3000).map(i -> -i).toArray()', expected: '0', hidden: true }
+reference_solution: |
+  public int parallelMax(int[] values) {
+      AtomicInteger max = new AtomicInteger(Integer.MIN_VALUE);
+      IntStream.of(values).parallel().forEach(value -> max.accumulateAndGet(value, Math::max));
+      return max.get();
+  }
+concepts: [JAVA.atomic-variables]
+grader: java-driver
+status: PUBLISHED

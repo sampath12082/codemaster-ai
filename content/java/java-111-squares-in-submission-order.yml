@@ -1,0 +1,61 @@
+id: java-111-squares-in-submission-order
+technology: JAVA
+versions: ["8", "11", "17", "21"]
+type: CODING
+difficulty: EASY
+title: Squares in Submission Order
+skills: [concurrency, executors, futures]
+objectives:
+  - Run independent tasks on a fixed thread pool and collect their results.
+  - Keep results in submission order by reading the futures in the order they were created.
+signature: "public List<Integer> squaresInOrder(int count)"
+statement: |
+  Return the squares of the whole numbers from one up to count, inclusive, as a List. The element at
+  position i of the result is the square of i plus one, so the list is in increasing order of the
+  numbers. Compute each square as its own Callable task, submit all the tasks to a fixed thread pool,
+  and read the results from the futures in the order you submitted them. Do not read them in the
+  order the tasks finish. Shut the pool down before you return. A count of zero gives an empty list.
+constraints:
+  - count is never negative
+  - count is at most one thousand
+examples:
+  - input: 'count = 3'
+    output: "[1, 4, 9]"
+    explanation: "The squares of one, two and three, in that order."
+hints:
+  - "Keep each Future in a list as you submit it. Reading the list in order keeps the output in order."
+  - "Put the shutdown call in a finally block so the pool is released even when a task fails."
+reference_links:
+  - https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ExecutorService.html
+  - https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/Future.html
+tests:
+  - { args: '3', expected: 'Arrays.asList(1, 4, 9)', hidden: false }
+  - { args: '0', expected: 'Collections.<Integer>emptyList()', hidden: true }
+  - { args: '2', expected: 'Arrays.asList(1, 4)', hidden: true }
+  - { args: '5', expected: 'Arrays.asList(1, 4, 9, 16, 25)', hidden: true }
+  - { args: '6', expected: 'Arrays.asList(1, 4, 9, 16, 25, 36)', hidden: true }
+  - { args: '10', expected: 'Arrays.asList(1, 4, 9, 16, 25, 36, 49, 64, 81, 100)', hidden: true }
+  - { args: '20', expected: 'Arrays.asList(1, 4, 9, 16, 25, 36, 49, 64, 81, 100, 121, 144, 169, 196, 225, 256, 289, 324, 361, 400)', hidden: true }
+reference_solution: |
+  public List<Integer> squaresInOrder(int count) {
+      ExecutorService pool = Executors.newFixedThreadPool(4);
+      try {
+          List<Future<Integer>> futures = new ArrayList<>();
+          for (int i = 1; i <= count; i++) {
+              final int n = i;
+              futures.add(pool.submit(() -> n * n));
+          }
+          List<Integer> result = new ArrayList<>();
+          for (Future<Integer> future : futures) {
+              result.add(future.get());
+          }
+          return result;
+      } catch (InterruptedException | ExecutionException e) {
+          throw new IllegalStateException(e);
+      } finally {
+          pool.shutdown();
+      }
+  }
+concepts: [JAVA.executor-service, JAVA.shutdown-await]
+grader: java-driver
+status: PUBLISHED
