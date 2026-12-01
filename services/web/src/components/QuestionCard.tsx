@@ -1,3 +1,4 @@
+import { formatLabel } from '../quiz';
 import type { Status } from '../progress';
 import type { Question } from '../types';
 import { StatusBadge } from './StatusBadge';
@@ -31,8 +32,7 @@ export function QuestionCard({ question, status = 'todo' }: { question: Question
         ))}
       </div>
       <div className="card-foot">
-        <span>{question.type === 'CODING' ? 'Coding' : question.type.toLowerCase()}</span>
-        {question.answerMode === 'WRITTEN' && <span>Written answer</span>}
+        <span>{formatLabel(question)}</span>
       </div>
     </a>
   );

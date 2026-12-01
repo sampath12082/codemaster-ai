@@ -12,6 +12,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import com.codemaster.quiz.QuizKey;
+import com.codemaster.quiz.QuizParser;
 import com.codemaster.runner.HttpCheck;
 import com.codemaster.runner.TestCase;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -33,6 +35,7 @@ public class QuestionCatalog {
     private final Map<String, QuestionView> byId;
     private final Map<String, Grading> gradingById;
     private final Map<String, List<String>> hintsById;
+    private final Map<String, QuizKey> quizById;
 
     public QuestionCatalog(
             @Value("${codemaster.content.dir:../../content}") String contentDir,
@@ -44,11 +47,20 @@ public class QuestionCatalog {
                 Map.Entry::getKey, e -> e.getValue().grading()));
         this.hintsById = loaded.entrySet().stream().collect(java.util.stream.Collectors.toUnmodifiableMap(
                 Map.Entry::getKey, e -> e.getValue().hints()));
+        this.quizById = loaded.entrySet().stream().filter(e -> e.getValue().quiz() != null)
+                .collect(java.util.stream.Collectors.toUnmodifiableMap(Map.Entry::getKey, e -> e.getValue().quiz()));
     }
 
     /** All hints for a question, in release order. Learners only see them through the hint service. */
     public List<String> hints(String id) {
         return hintsById.getOrDefault(id, List.of());
+    }
+
+    /**
+     * The answer key for a quiz question. Never serialised to learners. Empty for code and written questions.
+     */
+    public Optional<QuizKey> quiz(String id) {
+        return Optional.ofNullable(quizById.get(id));
     }
 
     /**
@@ -78,7 +90,7 @@ public class QuestionCatalog {
     private static final ObjectMapper JSON = new ObjectMapper();
 
     /** A parsed file: the learner view and the grading data, kept apart. */
-    private record Loaded(QuestionView view, Grading grading, List<String> hints) {
+    private record Loaded(QuestionView view, Grading grading, List<String> hints, QuizKey quiz) {
     }
 
     private static Map<String, Loaded> load(Path dir, boolean includeDrafts) {
@@ -89,11 +101,13 @@ public class QuestionCatalog {
         try (Stream<Path> files = Files.walk(dir)) {
             for (Path file : files.filter(p -> p.toString().endsWith(".yml")).sorted().toList()) {
                 Map<String, Object> raw = read(file);
+                // Checked for every file, drafts included, so a malformed quiz stops startup.
+                QuizKey quiz = QuizParser.parse(raw);
                 QuestionView view = toView(raw);
                 boolean visible = PUBLIC_STATUSES.contains(view.status())
                         || (includeDrafts && "DRAFT".equals(view.status()));
                 if (visible) {
-                    if (result.put(view.id(), new Loaded(view, toGrading(raw, view), toHints(raw))) != null) {
+                    if (result.put(view.id(), new Loaded(view, toGrading(raw, view), toHints(raw), quiz)) != null) {
                         throw new IllegalStateException("duplicate question id " + view.id());
                     }
                 }
@@ -183,10 +197,14 @@ public class QuestionCatalog {
         String technology = str(raw.get("technology"));
         String difficulty = str(raw.get("difficulty"));
         boolean writtenAnswer = "manual-review".equals(str(raw.get("grader")));
+        boolean quiz = "quiz".equals(str(raw.get("grader")));
+        String quizType = quiz ? str(raw.get("type")) : null;
         int timeLimit;
         try {
             Integer override = TimeLimits.parseOverride(raw.get("time_limit_minutes"));
-            timeLimit = TimeLimits.effective(override, technology, difficulty, writtenAnswer);
+            timeLimit = quiz
+                    ? TimeLimits.effectiveForQuiz(override, quizType)
+                    : TimeLimits.effective(override, technology, difficulty, writtenAnswer);
         } catch (IllegalArgumentException e) {
             throw new IllegalStateException("question " + id + ": " + e.getMessage(), e);
         }
@@ -205,8 +223,9 @@ public class QuestionCatalog {
                 examples,
                 strings(raw.get("reference_links")),
                 str(raw.get("status")),
-                writtenAnswer ? "WRITTEN" : "CODE",
-                timeLimit);
+                writtenAnswer ? "WRITTEN" : quiz ? "QUIZ" : "CODE",
+                timeLimit,
+                QuizParser.view(raw));
     }
 
     private static String str(Object o) {

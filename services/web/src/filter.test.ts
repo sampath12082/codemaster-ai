@@ -55,7 +55,7 @@ describe('filterQuestions', () => {
   });
 
   it('combines filters with AND', () => {
-    const r = filterQuestions(items, { technology: 'JAVA', difficulty: 'EASY', skill: 'loops', search: '', status: '' });
+    const r = filterQuestions(items, { technology: 'JAVA', difficulty: 'EASY', skill: 'loops', search: '', status: '', format: '' });
     expect(r.map((x) => x.id)).toEqual(['java-001']);
   });
 
