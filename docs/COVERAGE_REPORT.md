@@ -10,7 +10,7 @@ Target for every metric: 95%. Metrics below target are flagged INCOMPLETE.
 |---|---|---|---|---|---|---|---|
 | Java | 39.4% | 3.5% | 6.7% | 34.3% | 29.2% | 181 / 211 | INCOMPLETE |
 | Spring Boot | 18.6% | 1.6% | 3.0% | 7.9% | 14.8% | 35 / 45 | INCOMPLETE |
-| AWS | 47.0% | 3.6% | 6.5% | 47.0% | 0.0% | 57 / 91 | INCOMPLETE |
+| AWS | 56.8% | 4.4% | 7.9% | 56.8% | 0.0% | 87 / 121 | INCOMPLETE |
 
 ## Metric definitions
 
@@ -978,7 +978,7 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 **Status: INCOMPLETE.** 5 of 5 metrics are below the 95% target.
 
-Published items: 91. Tagged: 57. Untagged: 34. Countable concepts: 117. Versions: CURRENT.
+Published items: 121. Tagged: 87. Untagged: 34. Countable concepts: 139. Versions: CURRENT.
 
 Untagged items are not counted, so every number below is a lower bound until they are tagged.
 
@@ -986,51 +986,51 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 | Metric | Achieved / possible | Value | Target | Status |
 |---|---|---|---|---|
-| Concept coverage | 55 / 117 | 47.0% | 95% | INCOMPLETE |
-| Question type coverage | 59 / 1638 | 3.6% | 95% | INCOMPLETE |
-| Difficulty coverage | 61 / 936 | 6.5% | 95% | INCOMPLETE |
-| Version coverage | 55 / 117 | 47.0% | 95% | INCOMPLETE |
-| Coding challenge coverage | 0 / 117 | 0.0% | 95% | INCOMPLETE |
+| Concept coverage | 79 / 139 | 56.8% | 95% | INCOMPLETE |
+| Question type coverage | 86 / 1946 | 4.4% | 95% | INCOMPLETE |
+| Difficulty coverage | 88 / 1112 | 7.9% | 95% | INCOMPLETE |
+| Version coverage | 79 / 139 | 56.8% | 95% | INCOMPLETE |
+| Coding challenge coverage | 0 / 139 | 0.0% | 95% | INCOMPLETE |
 
 ### Question formats (Level 2)
 
 | Format | Items | Concepts with the format | Concepts without |
 |---|---|---|---|
-| MCQ | 40 | 39 | 78 |
-| MULTI_SELECT | 5 | 5 | 112 |
-| FILL_BLANK | 3 | 4 | 113 |
-| TRUE_FALSE | 7 | 7 | 110 |
-| OUTPUT_PREDICTION | 1 | 1 | 116 |
-| DEBUGGING | 0 | 0 | 117 |
-| CODE_COMPLETION | 0 | 0 | 117 |
-| CODING_CHALLENGE | 0 | 0 | 117 |
-| REFACTORING | 0 | 0 | 117 |
-| SCENARIO_INTERVIEW | 1 | 3 | 114 |
-| ARCHITECTURE_REVIEW | 0 | 0 | 117 |
-| DESIGN_DECISION | 0 | 0 | 117 |
-| PRODUCTION_DIAGNOSIS | 0 | 0 | 117 |
-| CASE_STUDY | 0 | 0 | 117 |
+| MCQ | 61 | 57 | 82 |
+| MULTI_SELECT | 8 | 8 | 131 |
+| FILL_BLANK | 5 | 6 | 133 |
+| TRUE_FALSE | 10 | 10 | 129 |
+| OUTPUT_PREDICTION | 2 | 2 | 137 |
+| DEBUGGING | 0 | 0 | 139 |
+| CODE_COMPLETION | 0 | 0 | 139 |
+| CODING_CHALLENGE | 0 | 0 | 139 |
+| REFACTORING | 0 | 0 | 139 |
+| SCENARIO_INTERVIEW | 1 | 3 | 136 |
+| ARCHITECTURE_REVIEW | 0 | 0 | 139 |
+| DESIGN_DECISION | 0 | 0 | 139 |
+| PRODUCTION_DIAGNOSIS | 0 | 0 | 139 |
+| CASE_STUDY | 0 | 0 | 139 |
 
 ### Difficulty levels (Level 3)
 
 | Level | Source | Items | Concepts with the level | Concepts without |
 |---|---|---|---|---|
-| L1 Beginner | not produced by the mapping | 0 | 0 | 117 |
-| L2 Basic | mapped from EASY | 19 | 19 | 98 |
-| L3 Intermediate | mapped from MEDIUM | 24 | 26 | 91 |
-| L4 Advanced | mapped from HARD | 14 | 16 | 101 |
-| L5 Senior Engineer | not produced by the mapping | 0 | 0 | 117 |
-| L6 Lead Engineer | not produced by the mapping | 0 | 0 | 117 |
-| L7 Architect | not produced by the mapping | 0 | 0 | 117 |
-| L8 Engineering Manager | not produced by the mapping | 0 | 0 | 117 |
+| L1 Beginner | not produced by the mapping | 0 | 0 | 139 |
+| L2 Basic | mapped from EASY | 29 | 28 | 111 |
+| L3 Intermediate | mapped from MEDIUM | 36 | 37 | 102 |
+| L4 Advanced | mapped from HARD | 22 | 23 | 116 |
+| L5 Senior Engineer | not produced by the mapping | 0 | 0 | 139 |
+| L6 Lead Engineer | not produced by the mapping | 0 | 0 | 139 |
+| L7 Architect | not produced by the mapping | 0 | 0 | 139 |
+| L8 Engineering Manager | not produced by the mapping | 0 | 0 | 139 |
 
 ### Versions
 
 | Version | Applicable concepts | Covered | Value |
 |---|---|---|---|
-| CURRENT | 117 | 55 | 47.0% |
+| CURRENT | 139 | 79 | 56.8% |
 
-### Missing concepts (62 of 117)
+### Missing concepts (60 of 139)
 
 
 **Compute > Containers > ECS and Fargate**
@@ -1055,10 +1055,9 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 - `AWS.compute-selection` Choosing EC2, ECS, EKS or Lambda for a workload [CURRENT]
 
-**Storage and databases > Object storage > S3 behaviour**
+**Storage and databases > Object storage > S3 configuration and access**
 
-- `AWS.s3-versioning` S3 versioning and object recovery [CURRENT]
-- `AWS.s3-event-notifications` S3 event notifications to Lambda, SQS and EventBridge [CURRENT]
+- `AWS.s3-mfa-delete` S3 MFA Delete and who can enable it [CURRENT]
 
 **Storage and databases > Block and file storage > Volumes and file systems**
 
@@ -1143,7 +1142,6 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 **Monitoring and operations > Operations > Fleet operations**
 
-- `AWS.ssm-operations` Systems Manager Session Manager, Run Command and Patch Manager [CURRENT]
 - `AWS.health-events` AWS Health events and responding to service incidents [CURRENT]
 
 **Networking and edge > DNS and content delivery > Route 53**
