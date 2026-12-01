@@ -10,7 +10,7 @@ Target for every metric: 95%. Metrics below target are flagged INCOMPLETE.
 |---|---|---|---|---|---|---|---|
 | Java | 39.4% | 3.5% | 6.7% | 34.3% | 29.2% | 181 / 211 | INCOMPLETE |
 | Spring Boot | 18.6% | 1.6% | 3.0% | 7.9% | 14.8% | 35 / 45 | INCOMPLETE |
-| AWS | 47.0% | 3.6% | 6.5% | 47.0% | 0.0% | 57 / 91 | INCOMPLETE |
+| AWS | 57.9% | 4.8% | 8.8% | 57.9% | 0.0% | 87 / 121 | INCOMPLETE |
 
 ## Metric definitions
 
@@ -978,7 +978,7 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 **Status: INCOMPLETE.** 5 of 5 metrics are below the 95% target.
 
-Published items: 91. Tagged: 57. Untagged: 34. Countable concepts: 117. Versions: CURRENT.
+Published items: 121. Tagged: 87. Untagged: 34. Countable concepts: 140. Versions: CURRENT.
 
 Untagged items are not counted, so every number below is a lower bound until they are tagged.
 
@@ -986,51 +986,51 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 | Metric | Achieved / possible | Value | Target | Status |
 |---|---|---|---|---|
-| Concept coverage | 55 / 117 | 47.0% | 95% | INCOMPLETE |
-| Question type coverage | 59 / 1638 | 3.6% | 95% | INCOMPLETE |
-| Difficulty coverage | 61 / 936 | 6.5% | 95% | INCOMPLETE |
-| Version coverage | 55 / 117 | 47.0% | 95% | INCOMPLETE |
-| Coding challenge coverage | 0 / 117 | 0.0% | 95% | INCOMPLETE |
+| Concept coverage | 81 / 140 | 57.9% | 95% | INCOMPLETE |
+| Question type coverage | 94 / 1960 | 4.8% | 95% | INCOMPLETE |
+| Difficulty coverage | 99 / 1120 | 8.8% | 95% | INCOMPLETE |
+| Version coverage | 81 / 140 | 57.9% | 95% | INCOMPLETE |
+| Coding challenge coverage | 0 / 140 | 0.0% | 95% | INCOMPLETE |
 
 ### Question formats (Level 2)
 
 | Format | Items | Concepts with the format | Concepts without |
 |---|---|---|---|
-| MCQ | 40 | 39 | 78 |
-| MULTI_SELECT | 5 | 5 | 112 |
-| FILL_BLANK | 3 | 4 | 113 |
-| TRUE_FALSE | 7 | 7 | 110 |
-| OUTPUT_PREDICTION | 1 | 1 | 116 |
-| DEBUGGING | 0 | 0 | 117 |
-| CODE_COMPLETION | 0 | 0 | 117 |
-| CODING_CHALLENGE | 0 | 0 | 117 |
-| REFACTORING | 0 | 0 | 117 |
-| SCENARIO_INTERVIEW | 1 | 3 | 114 |
-| ARCHITECTURE_REVIEW | 0 | 0 | 117 |
-| DESIGN_DECISION | 0 | 0 | 117 |
-| PRODUCTION_DIAGNOSIS | 0 | 0 | 117 |
-| CASE_STUDY | 0 | 0 | 117 |
+| MCQ | 54 | 55 | 85 |
+| MULTI_SELECT | 10 | 11 | 129 |
+| FILL_BLANK | 7 | 9 | 131 |
+| TRUE_FALSE | 11 | 11 | 129 |
+| OUTPUT_PREDICTION | 4 | 5 | 135 |
+| DEBUGGING | 0 | 0 | 140 |
+| CODE_COMPLETION | 0 | 0 | 140 |
+| CODING_CHALLENGE | 0 | 0 | 140 |
+| REFACTORING | 0 | 0 | 140 |
+| SCENARIO_INTERVIEW | 1 | 3 | 137 |
+| ARCHITECTURE_REVIEW | 0 | 0 | 140 |
+| DESIGN_DECISION | 0 | 0 | 140 |
+| PRODUCTION_DIAGNOSIS | 0 | 0 | 140 |
+| CASE_STUDY | 0 | 0 | 140 |
 
 ### Difficulty levels (Level 3)
 
 | Level | Source | Items | Concepts with the level | Concepts without |
 |---|---|---|---|---|
-| L1 Beginner | not produced by the mapping | 0 | 0 | 117 |
-| L2 Basic | mapped from EASY | 19 | 19 | 98 |
-| L3 Intermediate | mapped from MEDIUM | 24 | 26 | 91 |
-| L4 Advanced | mapped from HARD | 14 | 16 | 101 |
-| L5 Senior Engineer | not produced by the mapping | 0 | 0 | 117 |
-| L6 Lead Engineer | not produced by the mapping | 0 | 0 | 117 |
-| L7 Architect | not produced by the mapping | 0 | 0 | 117 |
-| L8 Engineering Manager | not produced by the mapping | 0 | 0 | 117 |
+| L1 Beginner | not produced by the mapping | 0 | 0 | 140 |
+| L2 Basic | mapped from EASY | 29 | 29 | 111 |
+| L3 Intermediate | mapped from MEDIUM | 36 | 41 | 99 |
+| L4 Advanced | mapped from HARD | 22 | 29 | 111 |
+| L5 Senior Engineer | not produced by the mapping | 0 | 0 | 140 |
+| L6 Lead Engineer | not produced by the mapping | 0 | 0 | 140 |
+| L7 Architect | not produced by the mapping | 0 | 0 | 140 |
+| L8 Engineering Manager | not produced by the mapping | 0 | 0 | 140 |
 
 ### Versions
 
 | Version | Applicable concepts | Covered | Value |
 |---|---|---|---|
-| CURRENT | 117 | 55 | 47.0% |
+| CURRENT | 140 | 81 | 57.9% |
 
-### Missing concepts (62 of 117)
+### Missing concepts (59 of 140)
 
 
 **Compute > Containers > ECS and Fargate**
@@ -1076,10 +1076,6 @@ Untagged items are not counted, so every number below is a lower bound until the
 **Storage and databases > NoSQL > DynamoDB global**
 
 - `AWS.dynamodb-global-tables` DynamoDB global tables and conflict behaviour [CURRENT]
-
-**Messaging and integration > Publish and subscribe > SNS**
-
-- `AWS.sns-filter-policies` SNS subscription filter policies [CURRENT]
 
 **Messaging and integration > Event buses > EventBridge**
 
@@ -1127,7 +1123,6 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 **Monitoring and operations > Metrics, logs and alarms > CloudWatch**
 
-- `AWS.cloudwatch-metrics` CloudWatch metrics, namespaces, dimensions and resolution [CURRENT]
 - `AWS.cloudwatch-logs` CloudWatch Logs groups, retention and Logs Insights [CURRENT]
 - `AWS.cloudwatch-alarms` CloudWatch alarms and composite alarms [CURRENT]
 - `AWS.embedded-metric-format` Embedded metric format for logs-based metrics [CURRENT]
@@ -1167,7 +1162,6 @@ Untagged items are not counted, so every number below is a lower bound until the
 **Architecture concerns > Scalability > Scaling patterns**
 
 - `AWS.scale-stateless-services` Horizontal scaling of stateless services [CURRENT]
-- `AWS.scale-queue-leveling` Queue-based load leveling [CURRENT]
 - `AWS.scale-caching` Caching for read scalability [CURRENT]
 - `AWS.scale-databases` Scaling databases: replicas, sharding and DynamoDB partitions [CURRENT]
 
