@@ -1,0 +1,81 @@
+id: spring-032-jdbc-count-bound-parameter
+technology: SPRING_BOOT
+versions: ["3.2", "3.5"]
+type: SPRING_CHALLENGE
+difficulty: MEDIUM
+title: Count Rows With JdbcTemplate Using a Bound Parameter
+skills: [jdbc, sql, sql-injection]
+objectives:
+  - Run a query with JdbcTemplate and read a single value.
+  - Pass request input to SQL as a bound parameter, never as part of the SQL text.
+statement: |
+  The application creates and fills a questions table at startup. The seeding code is provided. Do not change it.
+
+  Add GET /api/v1/stats/questions/count with the query parameter difficulty. Return 200 with JSON {"count": <rows
+  with that difficulty>}. Use JdbcTemplate for the query. Give the difficulty to the database as a bound parameter.
+constraints:
+  - Use the package com.codemaster.stats.
+  - Do not build the SQL text from the request value.
+examples:
+  - input: "GET /api/v1/stats/questions/count?difficulty=EASY"
+    output: '200 {"count":2}'
+hints:
+  - "queryForObject(sql, Long.class, args) returns one value. Use a ? placeholder in the SQL for each argument."
+  - "Pass the value as an argument to the query. Never join it into the SQL string."
+reference_links:
+  - https://docs.spring.io/spring-framework/reference/data-access/jdbc/core.html
+tests:
+  - { method: GET, path: "/api/v1/stats/questions/count?difficulty=EASY", expect_status: 200, expect_json: { count: 2 }, hidden: false }
+  - { method: GET, path: "/api/v1/stats/questions/count?difficulty=MEDIUM", expect_status: 200, expect_json: { count: 1 }, hidden: false }
+  - { method: GET, path: "/api/v1/stats/questions/count?difficulty=HARD", expect_status: 200, expect_json: { count: 0 }, hidden: true }
+  - { method: GET, path: "/api/v1/stats/questions/count?difficulty=EASY' OR '1'='1", expect_status: 200, expect_json: { count: 0 }, hidden: true }
+reference_solution: |
+  package com.codemaster.stats;
+
+  import java.util.Map;
+  import org.springframework.boot.CommandLineRunner;
+  import org.springframework.jdbc.core.JdbcTemplate;
+  import org.springframework.stereotype.Component;
+  import org.springframework.web.bind.annotation.GetMapping;
+  import org.springframework.web.bind.annotation.RequestMapping;
+  import org.springframework.web.bind.annotation.RequestParam;
+  import org.springframework.web.bind.annotation.RestController;
+
+  @RestController
+  @RequestMapping("/api/v1/stats/questions")
+  class QuestionCountQueryController {
+
+      private final JdbcTemplate jdbc;
+
+      QuestionCountQueryController(JdbcTemplate jdbc) {
+          this.jdbc = jdbc;
+      }
+
+      @GetMapping("/count")
+      Map<String, Long> count(@RequestParam String difficulty) {
+          Long count = jdbc.queryForObject(
+                  "select count(*) from questions where difficulty = ?", Long.class, difficulty);
+          return Map.of("count", count);
+      }
+  }
+
+  @Component
+  class QuestionTableSeeder implements CommandLineRunner {
+
+      private final JdbcTemplate jdbc;
+
+      QuestionTableSeeder(JdbcTemplate jdbc) {
+          this.jdbc = jdbc;
+      }
+
+      @Override
+      public void run(String... args) {
+          jdbc.execute("create table questions (id bigint primary key, title varchar(100), difficulty varchar(20))");
+          jdbc.update("insert into questions (id, title, difficulty) values (1, 'Two Sum', 'EASY')");
+          jdbc.update("insert into questions (id, title, difficulty) values (2, 'Sum of Digits', 'EASY')");
+          jdbc.update("insert into questions (id, title, difficulty) values (3, 'Parallel Sum', 'MEDIUM')");
+      }
+  }
+concepts: [SPRING_BOOT.jdbc-template, SPRING_BOOT.named-parameters]
+grader: spring-mockmvc
+status: PUBLISHED

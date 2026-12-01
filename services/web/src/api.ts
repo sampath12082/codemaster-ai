@@ -12,14 +12,26 @@ import type {
 } from './types';
 
 const TOKEN_KEY = 'codemaster.token';
+const REFRESH_KEY = 'codemaster.refresh';
+const AUTH_PATH = '/api/v1/auth/';
+
+/** Fired on window when the server no longer accepts this sign-in and it cannot be renewed. */
+export const SESSION_ENDED = 'codemaster:session-ended';
 
 export function getToken(): string | null {
   return localStorage.getItem(TOKEN_KEY);
 }
 
-export function setToken(token: string | null): void {
-  if (token) localStorage.setItem(TOKEN_KEY, token);
+export function getRefreshToken(): string | null {
+  return localStorage.getItem(REFRESH_KEY);
+}
+
+/** Stores a sign-in, or forgets it when given null. */
+export function setSession(tokens: TokenResponse | null): void {
+  if (tokens) localStorage.setItem(TOKEN_KEY, tokens.token);
   else localStorage.removeItem(TOKEN_KEY);
+  if (tokens?.refreshToken) localStorage.setItem(REFRESH_KEY, tokens.refreshToken);
+  else localStorage.removeItem(REFRESH_KEY);
 }
 
 // The address in the token, for display only. The server is what checks the token.
@@ -41,24 +53,64 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(
-  path: string,
-  init: { method?: string; body?: unknown; headers?: Record<string, string> } = {},
-): Promise<T> {
+type RequestOptions = { method?: string; body?: unknown; headers?: Record<string, string> };
+
+async function send(path: string, init: RequestOptions, token: string | null): Promise<Response> {
   const headers: Record<string, string> = { ...init.headers };
-  const token = getToken();
   if (token) headers.Authorization = `Bearer ${token}`;
   if (init.body !== undefined) headers['Content-Type'] = 'application/json';
 
-  let res: Response;
   try {
-    res = await fetch(path, {
+    return await fetch(path, {
       method: init.method ?? 'GET',
       headers,
       body: init.body === undefined ? undefined : JSON.stringify(init.body),
     });
   } catch {
     throw new ApiError(0, 'Could not reach CodeMaster. Check your connection and try again.');
+  }
+}
+
+// A refresh token works once, and using it twice signs the user out everywhere. So only one renewal runs at a
+// time, across tabs where the browser supports locks.
+let renewing: Promise<boolean> | null = null;
+
+function renew(expired: string | null): Promise<boolean> {
+  renewing ??= withLock(async () => {
+    // Another tab, or an earlier request, may have signed in again already.
+    const current = getToken();
+    if (current && current !== expired) return true;
+    const refreshToken = getRefreshToken();
+    if (!refreshToken) return false;
+    const res = await send(`${AUTH_PATH}refresh`, { method: 'POST', body: { refreshToken } }, null);
+    if (res.status === 401) return false;
+    if (!res.ok) throw new ApiError(res.status, 'Could not renew your sign-in. Try again.');
+    setSession((await res.json()) as TokenResponse);
+    return true;
+  }).finally(() => {
+    renewing = null;
+  });
+  return renewing;
+}
+
+async function withLock(work: () => Promise<boolean>): Promise<boolean> {
+  const locks = typeof navigator === 'undefined' ? undefined : navigator.locks;
+  return locks ? await locks.request('codemaster.refresh', work) : work();
+}
+
+async function request<T>(path: string, init: RequestOptions = {}): Promise<T> {
+  // Sign-in requests carry no access token: an old one must never get in the way of a new sign-in.
+  const signingIn = path.startsWith(AUTH_PATH);
+  const token = signingIn ? null : getToken();
+  let res = await send(path, init, token);
+
+  if (res.status === 401 && !signingIn) {
+    if (await renew(token)) res = await send(path, init, getToken());
+    if (res.status === 401) {
+      setSession(null);
+      window.dispatchEvent(new Event(SESSION_ENDED));
+      throw new ApiError(401, 'Your sign-in has ended. Sign in again.');
+    }
   }
 
   if (res.status === 204) return undefined as T;
