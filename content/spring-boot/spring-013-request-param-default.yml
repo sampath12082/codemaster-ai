@@ -1,0 +1,52 @@
+id: spring-013-request-param-default
+technology: SPRING_BOOT
+versions: ["3.2", "3.5"]
+type: SPRING_CHALLENGE
+difficulty: EASY
+title: Optional Query Parameter with a Default
+skills: [spring-mvc, request-params, defaults]
+objectives:
+  - Give a query parameter a default value.
+  - Require a parameter when there is no sensible default.
+statement: |
+  Add the endpoint GET /api/v1/search. It accepts an optional query parameter q and a required parameter limit.
+  - When q is missing, use "all" as its value.
+  - Return 200 with the body {"q": <value of q>, "limit": <value of limit>}.
+  - When limit is missing, return 400.
+  Use Spring Boot 3 APIs (Spring Framework 6, Jakarta EE namespaces).
+constraints:
+  - Use the existing package com.codemaster.search.
+examples:
+  - input: "GET /api/v1/search?limit=5"
+    output: '200 {"q":"all","limit":"5"}'
+  - input: "GET /api/v1/search"
+    output: "400"
+hints:
+  - "@RequestParam(defaultValue = ...) fills in a missing value."
+  - "@RequestParam is required by default, so a missing limit already gives 400."
+reference_links:
+  - https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-methods/requestparam.html
+tests:
+  - { method: GET, path: "/api/v1/search?limit=5", expect_status: 200, expect_json: { q: "all", limit: "5" }, hidden: false }
+  - { method: GET, path: "/api/v1/search", expect_status: 400, hidden: false }
+  - { method: GET, path: "/api/v1/search?q=java&limit=10", expect_status: 200, expect_json: { q: "java", limit: "10" }, hidden: true }
+reference_solution: |
+  package com.codemaster.search;
+
+  import java.util.Map;
+  import org.springframework.web.bind.annotation.GetMapping;
+  import org.springframework.web.bind.annotation.RequestParam;
+  import org.springframework.web.bind.annotation.RestController;
+
+  @RestController
+  class SearchController {
+
+      @GetMapping("/api/v1/search")
+      Map<String, String> search(
+              @RequestParam(name = "q", defaultValue = "all") String q,
+              @RequestParam String limit) {
+          return Map.of("q", q, "limit", limit);
+      }
+  }
+grader: spring-mockmvc
+status: DRAFT
