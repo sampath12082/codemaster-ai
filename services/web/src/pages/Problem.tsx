@@ -10,6 +10,7 @@ import { TestResults } from '../components/TestResults';
 import { friendlyError } from '../testResults';
 import { statusOf, type Status } from '../progress';
 import { starterCode } from '../interview';
+import { languageFor } from '../indent';
 import { loadDraft, loadFilters, neighbours, questionHref, saveDraft, type Neighbours } from '../navigation';
 import { emptyAnswer, isAnswered, isCode, isWritten, quizTypeOf } from '../quiz';
 import type { Question, QuizAnswer, QuizResult, SelfVerdict, SubmissionResult } from '../types';
@@ -170,7 +171,7 @@ export function Problem({ id }: { id: string }) {
           {question.signature
             ? <div className="signature"><code>{question.signature}</code></div>
             : <p className="muted">Write the whole Java file, with its package line. Your code runs against the requests in the statement.</p>}
-          <Editor label={question.signature ? 'Solution code' : 'Full Java file'} value={code} onChange={edit} />
+          <Editor label={question.signature ? 'Solution code' : 'Full Java file'} value={code} onChange={edit} language={languageFor(question.technology)} />
           <div className="actions">
             {code !== starterCode(question) && (
               <button type="button" className="link" onClick={() => edit(starterCode(question))} disabled={busy}>Reset code</button>

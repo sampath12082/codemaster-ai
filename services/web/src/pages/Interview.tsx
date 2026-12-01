@@ -4,9 +4,9 @@ import {
   isUnanswered,
   oncePerSession,
   pickInterviewSet,
-  starterCode,
   roundBudgetSeconds,
   scoreInterview,
+  starterCode,
   totalTimeRange,
   type InterviewConfig,
   type InterviewReport,
@@ -26,6 +26,7 @@ import {
 } from '../timing';
 import { techLabel } from '../components/QuestionCard';
 import { Editor } from '../components/Editor';
+import { languageFor } from '../indent';
 import { QuizForm } from '../components/Quiz';
 import { emptyAnswer, isAnswered, isCode, isWritten, quizTypeOf } from '../quiz';
 import type { Question, QuizAnswer } from '../types';
@@ -316,6 +317,7 @@ export function Interview() {
       ) : (
         <Editor
           label="Answer"
+          language={languageFor(current.technology)}
           value={typeof answers[current.id] === 'string' ? (answers[current.id] as string) : ''}
           onChange={(v) => setAnswers((a) => ({ ...a, [current.id]: v }))}
         />
