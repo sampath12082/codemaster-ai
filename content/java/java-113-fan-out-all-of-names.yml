@@ -1,0 +1,60 @@
+id: java-113-fan-out-all-of-names
+technology: JAVA
+versions: ["8", "11", "17", "21"]
+type: CODING
+difficulty: MEDIUM
+title: Fan-Out Normalisation with allOf
+skills: [concurrency, completable-future, fan-out]
+objectives:
+  - Start one asynchronous stage per input on an explicit executor.
+  - Wait for all stages with CompletableFuture.allOf, then read the results in input order.
+signature: "public List<String> normaliseAll(List<String> names)"
+statement: |
+  For each name in the list, start one asynchronous stage that trims the name and converts it to upper
+  case with Locale.ROOT. Run every stage on the same fixed thread pool, which you pass to supplyAsync
+  explicitly. Wait until all of the stages have finished, using CompletableFuture.allOf. Then return the
+  results as a List in the same order as the input, not in the order the stages finished. Shut the pool
+  down before you return. An empty input gives an empty list.
+constraints:
+  - names is never null
+  - no name is null
+examples:
+  - input: 'names = [" ada", "Grace ", "  linus  "]'
+    output: '["ADA", "GRACE", "LINUS"]'
+    explanation: "Each name is trimmed and converted to upper case. The output keeps the input order."
+hints:
+  - "CompletableFuture.supplyAsync(Supplier, Executor) takes the executor as its second argument."
+  - "allOf takes an array of futures and returns one future that completes when all of them complete. Call join on it before reading results."
+  - "Read each stage's value with join in a loop over the original list, so the order is the input order."
+reference_links:
+  - https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/CompletableFuture.html
+  - https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/CompletableFuture.html#allOf(java.util.concurrent.CompletableFuture...)
+tests:
+  - { args: 'Arrays.asList(" ada", "Grace ", "  linus  ")', expected: 'Arrays.asList("ADA", "GRACE", "LINUS")', hidden: false }
+  - { args: 'Collections.<String>emptyList()', expected: 'Collections.<String>emptyList()', hidden: true }
+  - { args: 'Arrays.asList("x")', expected: 'Arrays.asList("X")', hidden: true }
+  - { args: 'Arrays.asList("mixedCase", "already UPPER", "  spaced  ")', expected: 'Arrays.asList("MIXEDCASE", "ALREADY UPPER", "SPACED")', hidden: true }
+  - { args: 'Arrays.asList("a", "a", "b")', expected: 'Arrays.asList("A", "A", "B")', hidden: true }
+  - { args: 'Arrays.asList("delta", "charlie", "bravo", "alpha", "echo", "foxtrot", "golf", "hotel", "india", "juliet")', expected: 'Arrays.asList("DELTA", "CHARLIE", "BRAVO", "ALPHA", "ECHO", "FOXTROT", "GOLF", "HOTEL", "INDIA", "JULIET")', hidden: true }
+reference_solution: |
+  public List<String> normaliseAll(List<String> names) {
+      ExecutorService pool = Executors.newFixedThreadPool(4);
+      try {
+          List<CompletableFuture<String>> stages = new ArrayList<>();
+          for (String name : names) {
+              stages.add(CompletableFuture.supplyAsync(
+                      () -> name.trim().toUpperCase(Locale.ROOT), pool));
+          }
+          CompletableFuture.allOf(stages.toArray(new CompletableFuture[0])).join();
+          List<String> result = new ArrayList<>();
+          for (CompletableFuture<String> stage : stages) {
+              result.add(stage.join());
+          }
+          return result;
+      } finally {
+          pool.shutdown();
+      }
+  }
+concepts: [JAVA.all-any-of, JAVA.async-executor-choice]
+grader: java-driver
+status: PUBLISHED

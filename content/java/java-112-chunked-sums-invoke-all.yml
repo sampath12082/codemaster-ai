@@ -1,0 +1,71 @@
+id: java-112-chunked-sums-invoke-all
+technology: JAVA
+versions: ["8", "11", "17", "21"]
+type: CODING
+difficulty: MEDIUM
+title: Chunked Sums with invokeAll
+skills: [concurrency, executors, partitioning]
+objectives:
+  - Split work into contiguous ranges and run each range as one task.
+  - Use invokeAll so that the results come back in the order the tasks were given.
+signature: "public List<Long> sumInChunks(int[] values, int chunks)"
+statement: |
+  Split the array values into chunks contiguous ranges. Range k, counting from zero, covers the indexes
+  from k times the length, divided by chunks with integer division, up to but not including the index
+  (k plus one) times the length, divided by chunks in the same way. Sum each range in its own task and
+  run the tasks with ExecutorService.invokeAll on a thread pool. Return the sums as a List of long
+  values, in range order. Shut the pool down before you return. Ranges can be empty, and an empty
+  range has a sum of zero.
+constraints:
+  - values is never null and may be empty
+  - chunks is at least one and at most eight
+  - every value fits in an int
+examples:
+  - input: 'values = [1, 2, 3, 4, 5], chunks = 2'
+    output: "[3, 12]"
+    explanation: "The first range covers indexes 0 and 1, so 1 + 2 = 3. The second covers indexes 2 to 4, so 3 + 4 + 5 = 12."
+hints:
+  - "Build one Callable per range and pass the whole list to invokeAll."
+  - "invokeAll returns the futures in the same order as the tasks you passed in."
+  - "Cast to long before you multiply the index by the length, so the product cannot overflow."
+reference_links:
+  - https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ExecutorService.html
+  - https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/Callable.html
+tests:
+  - { args: 'new int[] {1, 2, 3, 4, 5}, 2', expected: 'Arrays.asList(3L, 12L)', hidden: false }
+  - { args: 'new int[] {}, 3', expected: 'Arrays.asList(0L, 0L, 0L)', hidden: true }
+  - { args: 'new int[] {7}, 4', expected: 'Arrays.asList(0L, 0L, 0L, 7L)', hidden: true }
+  - { args: 'new int[] {10, 20, 30, 40, 50, 60, 70}, 3', expected: 'Arrays.asList(30L, 70L, 180L)', hidden: true }
+  - { args: 'new int[] {-5, 5, 9}, 1', expected: 'Arrays.asList(9L)', hidden: true }
+  - { args: 'new int[] {100, 200, 300, 400}, 8', expected: 'Arrays.asList(0L, 100L, 0L, 200L, 0L, 300L, 0L, 400L)', hidden: true }
+reference_solution: |
+  public List<Long> sumInChunks(int[] values, int chunks) {
+      int n = values.length;
+      ExecutorService pool = Executors.newFixedThreadPool(Math.max(1, Math.min(chunks, 4)));
+      try {
+          List<Callable<Long>> tasks = new ArrayList<>();
+          for (int k = 0; k < chunks; k++) {
+              final int from = (int) ((long) k * n / chunks);
+              final int to = (int) ((long) (k + 1) * n / chunks);
+              tasks.add(() -> {
+                  long sum = 0;
+                  for (int i = from; i < to; i++) {
+                      sum += values[i];
+                  }
+                  return sum;
+              });
+          }
+          List<Long> result = new ArrayList<>();
+          for (Future<Long> future : pool.invokeAll(tasks)) {
+              result.add(future.get());
+          }
+          return result;
+      } catch (InterruptedException | ExecutionException e) {
+          throw new IllegalStateException(e);
+      } finally {
+          pool.shutdown();
+      }
+  }
+concepts: [JAVA.executor-service]
+grader: java-driver
+status: PUBLISHED
