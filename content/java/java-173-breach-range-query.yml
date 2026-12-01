@@ -1,0 +1,45 @@
+id: java-173-breach-range-query
+technology: JAVA
+versions: ["8", "11", "17", "21"]
+type: CODING
+difficulty: MEDIUM
+title: Building a k-Anonymity Breach Range Query
+skills: [security, breach-check, k-anonymity]
+objectives:
+  - Compute the SHA-1 digest used as a lookup key for a breach range API.
+  - Split the upper-case hexadecimal digest into the prefix sent and the suffix kept locally.
+signature: "public String[] pwnedRangeQuery(String password)"
+statement: |
+  Build the query for a breached-password range API that uses k-anonymity, so that the full password never leaves the caller. Compute the SHA-1 digest of the password's UTF-8 bytes, and write it as 40 upper-case hexadecimal characters. Return a two-element array: the first 5 characters, which are sent to the service, and the remaining 35 characters, which are compared locally.
+
+  SHA-1 is used here only as a lookup key for the breach corpus. It is never used to store a password.
+constraints:
+  - The password is never null.
+examples:
+  - input: "abc"
+    output: '["A9993", "E364706816ABA3E25717850C26C9CD0D89D"]'
+    explanation: "The SHA-1 digest of abc is split after its fifth character."
+reference_links:
+  - https://haveibeenpwned.com/API/v3
+tests:
+  - { args: '"abc"', expected: 'new String[]{"A9993", "E364706816ABA3E25717850C26C9CD0D89D"}', hidden: false }
+  - { args: '"password"', expected: 'new String[]{"5BAA6", "1E4C9B93F3F0682250B6CF8331B7EE68FD8"}', hidden: true }
+  - { args: '""', expected: 'new String[]{"DA39A", "3EE5E6B4B0D3255BFEF95601890AFD80709"}', hidden: true }
+  - { args: '"Password1"', expected: 'new String[]{"70CCD", "9007338D6D81DD3B6271621B9CF9A97EA00"}', hidden: true }
+reference_solution: |
+  public String[] pwnedRangeQuery(String password) {
+      try {
+          java.security.MessageDigest sha1 = java.security.MessageDigest.getInstance("SHA-1");
+          byte[] digest = sha1.digest(password.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+          StringBuilder hex = new StringBuilder();
+          for (byte b : digest) {
+              hex.append(String.format("%02X", b & 0xff));
+          }
+          return new String[]{hex.substring(0, 5), hex.substring(5)};
+      } catch (java.security.NoSuchAlgorithmException e) {
+          throw new IllegalStateException(e);
+      }
+  }
+concepts: [JAVA.pw-credential-threats]
+grader: java-driver
+status: PUBLISHED

@@ -1,0 +1,50 @@
+id: java-159-hmac-sha256-hex
+technology: JAVA
+versions: ["8", "11", "17", "21"]
+type: CODING
+difficulty: EASY
+title: HMAC-SHA256 as Lower-Case Hex
+skills: [security, hmac, cryptography]
+objectives:
+  - Compute an HMAC-SHA256 tag with javax.crypto.Mac.
+  - Format the raw tag bytes as lower-case hexadecimal.
+signature: "public String hmacSha256Hex(String key, String message)"
+statement: |
+  Compute the HMAC-SHA256 of a message under a key. The key and the message are both text, and each is encoded as UTF-8 bytes before use. Return the 32-byte tag as lower-case hexadecimal, two characters for each byte, so the result always has 64 characters. The key is never empty.
+
+  Fully qualified names such as javax.crypto.Mac work in any submission. An import line may also go above the method.
+constraints:
+  - The key is never empty.
+examples:
+  - input: 'key "key", message "The quick brown fox jumps over the lazy dog"'
+    output: '"f7bc83f430538424b13298e6aa6fb143ef4d59a14946175997479dbc2d1a3cd8"'
+    explanation: "This is the HMAC-SHA256 tag of the message under the key, in lower-case hex."
+hints:
+  - "Mac.getInstance takes the algorithm name HmacSHA256, and Mac.init takes a SecretKeySpec built from the key bytes."
+  - "Mask each byte with & 0xff before you format it, because Java bytes are signed."
+reference_links:
+  - https://docs.oracle.com/en/java/javase/21/docs/api/java.base/javax/crypto/Mac.html
+  - https://www.rfc-editor.org/rfc/rfc4231
+tests:
+  - { args: '"key", "The quick brown fox jumps over the lazy dog"', expected: '"f7bc83f430538424b13298e6aa6fb143ef4d59a14946175997479dbc2d1a3cd8"', hidden: false }
+  - { args: '"Jefe", "what do ya want for nothing?"', expected: '"5bdcc146bf60754e6a042426089575c75a003f089d2739839dec58b964ec3843"', hidden: true }
+  - { args: '"key", ""', expected: '"5d5d139563c95b5967b9bd9a8c9b233a9dedb45072794cd232dc1b74832607d0"', hidden: true }
+  - { args: '"whsec-test", "{\"id\":1}"', expected: '"3fc6e37b64266b81d918acd44a0a1bf3e32b57a44bea6236b0638642fa711811"', hidden: true }
+reference_solution: |
+  public String hmacSha256Hex(String key, String message) {
+      try {
+          javax.crypto.Mac mac = javax.crypto.Mac.getInstance("HmacSHA256");
+          mac.init(new javax.crypto.spec.SecretKeySpec(key.getBytes(java.nio.charset.StandardCharsets.UTF_8), "HmacSHA256"));
+          byte[] tag = mac.doFinal(message.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+          StringBuilder hex = new StringBuilder();
+          for (byte b : tag) {
+              hex.append(String.format("%02x", b & 0xff));
+          }
+          return hex.toString();
+      } catch (java.security.GeneralSecurityException e) {
+          throw new IllegalStateException(e);
+      }
+  }
+concepts: [JAVA.pw-hmac]
+grader: java-driver
+status: PUBLISHED
