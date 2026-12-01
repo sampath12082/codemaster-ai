@@ -1,0 +1,31 @@
+id: aws-130-ec2-imdsv2-ssrf
+technology: AWS
+versions: ["CURRENT"]
+type: MCQ
+difficulty: HARD
+title: Stopping SSRF From Reading Role Credentials
+skills: [ec2, imds, ssrf, credentials]
+objectives:
+  - Explain how IMDSv2 reduces the risk of a server-side request forgery reaching instance role credentials.
+statement: |
+  A web application has a server-side request forgery bug: an attacker can make the server request any URL and return the
+  response to them. The EC2 instance has an IAM role with access to a data bucket. Which instance setting most directly
+  stops the attacker from reading the role's credentials from the instance metadata service?
+grader: quiz
+quiz:
+  options:
+    - "Require IMDSv2 by setting the instance metadata HttpTokens option to required"
+    - "Remove the instance profile so the metadata service has no credentials to return"
+    - "Rotate the role's credentials every hour so stolen values expire quickly"
+    - "Block outbound port 443 in the security group"
+  answer: 0
+  explanation: |
+    With IMDSv2 the metadata service refuses requests that do not carry a session token, and the token must be requested
+    with a PUT. Many SSRF payloads issue only a plain GET, so they fail. Removing the instance profile breaks the
+    application, rotating role credentials does not stop a read during their validity, and blocking port 443 does not
+    touch the metadata endpoint, which is plain HTTP on a link-local address. Keep the role's permissions narrow as well,
+    because a request crafted with a PUT can still reach what the role allows.
+concepts: [AWS.ec2-imdsv2]
+reference_links:
+  - https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/configuring-instance-metadata-service.html
+status: PUBLISHED
