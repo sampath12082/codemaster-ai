@@ -95,8 +95,10 @@ export function Problem({ id }: { id: string }) {
       </section>
 
       <section className="workspace">
-        <div className="signature"><code>{question.signature}</code></div>
-        <Editor label="Solution code" value={code} onChange={edit} />
+        {question.signature
+          ? <div className="signature"><code>{question.signature}</code></div>
+          : <p className="muted">Write the whole Java file, with its package line. Your code runs against the requests in the statement.</p>}
+        <Editor label={question.signature ? 'Solution code' : 'Full Java file'} value={code} onChange={edit} />
         <div className="actions">
           {code !== starterCode(question) && (
             <button type="button" className="link" onClick={() => edit(starterCode(question))} disabled={busy}>Reset code</button>
