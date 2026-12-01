@@ -10,7 +10,7 @@ Target for every metric: 95%. Metrics below target are flagged INCOMPLETE.
 |---|---|---|---|---|---|---|---|
 | Java | 31.5% | 2.5% | 4.9% | 25.2% | 22.5% | 121 / 151 | INCOMPLETE |
 | Spring Boot | 18.6% | 1.6% | 3.0% | 7.9% | 14.8% | 35 / 45 | INCOMPLETE |
-| AWS | 22.2% | 1.8% | 3.2% | 22.2% | 0.0% | 27 / 61 | INCOMPLETE |
+| AWS | 47.0% | 3.6% | 6.5% | 47.0% | 0.0% | 57 / 91 | INCOMPLETE |
 
 ## Metric definitions
 
@@ -981,7 +981,7 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 **Status: INCOMPLETE.** 5 of 5 metrics are below the 95% target.
 
-Published items: 61. Tagged: 27. Untagged: 34. Countable concepts: 117. Versions: CURRENT.
+Published items: 91. Tagged: 57. Untagged: 34. Countable concepts: 117. Versions: CURRENT.
 
 Untagged items are not counted, so every number below is a lower bound until they are tagged.
 
@@ -989,20 +989,20 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 | Metric | Achieved / possible | Value | Target | Status |
 |---|---|---|---|---|
-| Concept coverage | 26 / 117 | 22.2% | 95% | INCOMPLETE |
-| Question type coverage | 29 / 1638 | 1.8% | 95% | INCOMPLETE |
-| Difficulty coverage | 30 / 936 | 3.2% | 95% | INCOMPLETE |
-| Version coverage | 26 / 117 | 22.2% | 95% | INCOMPLETE |
+| Concept coverage | 55 / 117 | 47.0% | 95% | INCOMPLETE |
+| Question type coverage | 59 / 1638 | 3.6% | 95% | INCOMPLETE |
+| Difficulty coverage | 61 / 936 | 6.5% | 95% | INCOMPLETE |
+| Version coverage | 55 / 117 | 47.0% | 95% | INCOMPLETE |
 | Coding challenge coverage | 0 / 117 | 0.0% | 95% | INCOMPLETE |
 
 ### Question formats (Level 2)
 
 | Format | Items | Concepts with the format | Concepts without |
 |---|---|---|---|
-| MCQ | 18 | 18 | 99 |
-| MULTI_SELECT | 3 | 3 | 114 |
-| FILL_BLANK | 1 | 1 | 116 |
-| TRUE_FALSE | 3 | 3 | 114 |
+| MCQ | 40 | 39 | 78 |
+| MULTI_SELECT | 5 | 5 | 112 |
+| FILL_BLANK | 3 | 4 | 113 |
+| TRUE_FALSE | 7 | 7 | 110 |
 | OUTPUT_PREDICTION | 1 | 1 | 116 |
 | DEBUGGING | 0 | 0 | 117 |
 | CODE_COMPLETION | 0 | 0 | 117 |
@@ -1019,9 +1019,9 @@ Untagged items are not counted, so every number below is a lower bound until the
 | Level | Source | Items | Concepts with the level | Concepts without |
 |---|---|---|---|---|
 | L1 Beginner | not produced by the mapping | 0 | 0 | 117 |
-| L2 Basic | mapped from EASY | 9 | 9 | 108 |
-| L3 Intermediate | mapped from MEDIUM | 11 | 13 | 104 |
-| L4 Advanced | mapped from HARD | 7 | 8 | 109 |
+| L2 Basic | mapped from EASY | 19 | 19 | 98 |
+| L3 Intermediate | mapped from MEDIUM | 24 | 26 | 91 |
+| L4 Advanced | mapped from HARD | 14 | 16 | 101 |
 | L5 Senior Engineer | not produced by the mapping | 0 | 0 | 117 |
 | L6 Lead Engineer | not produced by the mapping | 0 | 0 | 117 |
 | L7 Architect | not produced by the mapping | 0 | 0 | 117 |
@@ -1031,15 +1031,14 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 | Version | Applicable concepts | Covered | Value |
 |---|---|---|---|
-| CURRENT | 117 | 26 | 22.2% |
+| CURRENT | 117 | 55 | 47.0% |
 
-### Missing concepts (91 of 117)
+### Missing concepts (62 of 117)
 
 
 **Compute > Containers > ECS and Fargate**
 
 - `AWS.ecs-services-tasks` ECS task definitions, services and deployments [CURRENT]
-- `AWS.fargate-versus-ec2` Fargate launch type versus EC2 launch type [CURRENT]
 
 **Compute > Containers > Kubernetes**
 
@@ -1053,8 +1052,6 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 - `AWS.lambda-execution-environment` Lambda execution environment, init phase and cold starts [CURRENT]
 - `AWS.lambda-concurrency` Lambda reserved and provisioned concurrency [CURRENT]
-- `AWS.lambda-sizing` Lambda memory, CPU and timeout sizing [CURRENT]
-- `AWS.lambda-event-sources` Event source mappings for SQS, Kinesis and DynamoDB streams [CURRENT]
 - `AWS.lambda-pricing` Lambda pricing: requests and GB-seconds [CURRENT]
 
 **Compute > Compute selection > Decisions**
@@ -1073,37 +1070,18 @@ Untagged items are not counted, so every number below is a lower bound until the
 **Storage and databases > Relational databases > RDS and Aurora**
 
 - `AWS.rds-multi-az` RDS Multi-AZ for availability [CURRENT]
-- `AWS.rds-read-replicas` RDS read replicas and replication lag [CURRENT]
-- `AWS.aurora-failover` Aurora storage layer and failover [CURRENT]
-- `AWS.rds-backups-pitr` Automated backups and point-in-time recovery [CURRENT]
 - `AWS.rds-proxy` RDS Proxy connection pooling [CURRENT]
 
 **Storage and databases > NoSQL > DynamoDB modelling**
 
-- `AWS.dynamodb-key-design` DynamoDB partition and sort key design and hot partitions [CURRENT]
-- `AWS.dynamodb-gsi` Global and local secondary indexes [CURRENT]
-- `AWS.dynamodb-capacity-modes` On-demand and provisioned capacity modes [CURRENT]
-- `AWS.dynamodb-streams` DynamoDB Streams and change-data consumers [CURRENT]
-- `AWS.dynamodb-consistency` Eventually consistent versus strongly consistent reads [CURRENT]
 - `AWS.dynamodb-transactions` DynamoDB transactions and their limits [CURRENT]
 
 **Storage and databases > NoSQL > DynamoDB global**
 
 - `AWS.dynamodb-global-tables` DynamoDB global tables and conflict behaviour [CURRENT]
 
-**Storage and databases > Caching > In-memory stores**
-
-- `AWS.elasticache-patterns` ElastiCache for Redis and Memcached: cache-aside and invalidation [CURRENT]
-
-**Messaging and integration > Queues > SQS**
-
-- `AWS.sqs-standard-fifo` SQS standard versus FIFO queues [CURRENT]
-- `AWS.sqs-dlq-retention` Retention on a DLQ compared with the source queue [CURRENT] (micro-concept of AWS.sqs-dead-letter-queues)
-- `AWS.sqs-long-polling` SQS long polling and empty receives [CURRENT]
-
 **Messaging and integration > Publish and subscribe > SNS**
 
-- `AWS.sns-fanout` SNS topics with fan-out to SQS queues [CURRENT]
 - `AWS.sns-filter-policies` SNS subscription filter policies [CURRENT]
 
 **Messaging and integration > Event buses > EventBridge**
@@ -1114,19 +1092,12 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 **Messaging and integration > Streaming > Kinesis and MSK**
 
-- `AWS.kinesis-data-streams` Kinesis Data Streams shards, partition keys and consumers [CURRENT]
 - `AWS.msk-managed-kafka` Amazon MSK managed Kafka clusters [CURRENT]
-
-**Messaging and integration > Orchestration > Step Functions**
-
-- `AWS.step-functions-workflows` Step Functions standard and express workflows [CURRENT]
-- `AWS.step-functions-saga` Compensation and saga steps in Step Functions [CURRENT]
 
 **Messaging and integration > API integration > API Gateway**
 
 - `AWS.api-gateway-rest-vs-http` API Gateway REST APIs versus HTTP APIs [CURRENT]
 - `AWS.api-gateway-throttling` API Gateway throttling, usage plans and quotas [CURRENT]
-- `AWS.api-gateway-authorizers` Lambda and Cognito authorizers [CURRENT]
 
 **Messaging and integration > API integration > Integration patterns**
 
@@ -1138,8 +1109,6 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 **Security > Encryption and secrets > KMS**
 
-- `AWS.kms-key-policies` KMS customer managed keys and key policies [CURRENT]
-- `AWS.kms-envelope-encryption` Envelope encryption and data keys [CURRENT]
 - `AWS.kms-rotation` Automatic KMS key rotation [CURRENT]
 
 **Security > Encryption and secrets > Secrets**
@@ -1154,12 +1123,10 @@ Untagged items are not counted, so every number below is a lower bound until the
 **Security > Network security > Edge protection**
 
 - `AWS.waf-managed-rules` AWS WAF web ACLs and managed rule groups [CURRENT]
-- `AWS.shield-ddos` AWS Shield and DDoS protection tiers [CURRENT]
 
 **Security > Governance > Organisation controls**
 
 - `AWS.config-conformance` AWS Config rules and conformance packs [CURRENT]
-- `AWS.guardduty-detection` GuardDuty threat detection findings [CURRENT]
 
 **Monitoring and operations > Metrics, logs and alarms > CloudWatch**
 
@@ -1171,7 +1138,6 @@ Untagged items are not counted, so every number below is a lower bound until the
 **Monitoring and operations > Audit > CloudTrail**
 
 - `AWS.cloudtrail-events` CloudTrail management events versus data events [CURRENT]
-- `AWS.cloudtrail-org-trail` Organization trails and log file integrity [CURRENT]
 
 **Monitoring and operations > Tracing > X-Ray and OpenTelemetry**
 
@@ -1216,9 +1182,7 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 **Architecture concerns > Recovery > Disaster recovery**
 
-- `AWS.dr-strategies` Disaster recovery strategies: backup and restore, pilot light, warm standby, active-active [CURRENT]
 - `AWS.backup-service` AWS Backup plans and vaults [CURRENT]
-- `AWS.rpo-rto` RPO and RTO targets and how they drive design [CURRENT]
 
 **Architecture concerns > Multi-region > Multi-region designs**
 
@@ -1228,8 +1192,6 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 **Architecture concerns > Well-Architected practice > Reviews and pillars**
 
-- `AWS.well-architected-review` Well-Architected Framework reviews across the six pillars [CURRENT]
-- `AWS.infrastructure-as-code` Infrastructure as code with CloudFormation and CDK [CURRENT]
 - `AWS.operational-excellence` Operational excellence: runbooks, game days and change management [CURRENT]
 
 **Reference architectures > Common designs > Web and API tiers**
