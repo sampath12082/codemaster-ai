@@ -1,4 +1,7 @@
+import { formatLabel } from '../quiz';
+import type { Status } from '../progress';
 import type { Question } from '../types';
+import { StatusBadge } from './StatusBadge';
 
 const TECH_LABEL: Record<string, string> = {
   JAVA: 'Java',
@@ -13,13 +16,14 @@ export function techLabel(tech: string): string {
   return TECH_LABEL[tech] ?? tech;
 }
 
-export function QuestionCard({ question }: { question: Question }) {
+export function QuestionCard({ question, status = 'todo' }: { question: Question; status?: Status }) {
   return (
-    <a className="card" href={`#/q/${encodeURIComponent(question.id)}`}>
+    <a className={`card ${status}`} href={`#/q/${encodeURIComponent(question.id)}`}>
       <div className="card-top">
         <span className="tech">{techLabel(question.technology)}</span>
         <span className={`pill ${question.difficulty.toLowerCase()}`}>{question.difficulty.toLowerCase()}</span>
         <span className="time-limit">{question.timeLimitMinutes} min</span>
+        <StatusBadge status={status} />
       </div>
       <h3>{question.title}</h3>
       <div className="chips">
@@ -28,8 +32,7 @@ export function QuestionCard({ question }: { question: Question }) {
         ))}
       </div>
       <div className="card-foot">
-        <span>{question.type === 'CODING' ? 'Coding' : question.type.toLowerCase()}</span>
-        {question.answerMode === 'WRITTEN' && <span>Written answer</span>}
+        <span>{formatLabel(question)}</span>
       </div>
     </a>
   );

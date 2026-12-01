@@ -1,3 +1,4 @@
+import { statusOf, type ProgressMap } from './progress';
 import type { Question } from './types';
 
 export interface Filters {
@@ -5,16 +6,49 @@ export interface Filters {
   difficulty: string;
   skill: string;
   search: string;
+  status: string; // '', 'todo', 'attempted' or 'solved'
+  format: string; // '' | 'CODE' | 'WRITTEN' | 'QUIZ' | a quiz type such as 'MCQ'
 }
 
-export const EMPTY_FILTERS: Filters = { technology: '', difficulty: '', skill: '', search: '' };
+export const EMPTY_FILTERS: Filters = { technology: '', difficulty: '', skill: '', search: '', status: '', format: '' };
+
+/** The format choices, in the order the panel shows them. */
+export const FORMAT_OPTIONS: { value: string; label: string }[] = [
+  { value: 'CODE', label: 'Coding' },
+  { value: 'QUIZ', label: 'Quiz (any)' },
+  { value: 'MCQ', label: 'Multiple choice' },
+  { value: 'MULTI_SELECT', label: 'Multi-select' },
+  { value: 'TRUE_FALSE', label: 'True or false' },
+  { value: 'FILL_BLANK', label: 'Fill in the blank' },
+  { value: 'OUTPUT_PREDICTION', label: 'Output prediction' },
+  { value: 'WRITTEN', label: 'Written answer' },
+];
+
+// A format filter matches the answer mode (code, quiz, written) or a single quiz type.
+function matchesFormat(q: Question, format: string | undefined): boolean {
+  switch (format) {
+    case undefined:
+    case '':
+      return true;
+    case 'CODE':
+      return q.answerMode === 'CODE';
+    case 'WRITTEN':
+      return q.answerMode === 'WRITTEN';
+    case 'QUIZ':
+      return q.answerMode === 'QUIZ';
+    default:
+      return q.answerMode === 'QUIZ' && q.type === format;
+  }
+}
 
 // Matches a question against every active filter. Empty filter values match everything.
-export function filterQuestions(questions: Question[], f: Filters): Question[] {
+export function filterQuestions(questions: Question[], f: Filters, progress: ProgressMap = {}): Question[] {
   const term = f.search.trim().toLowerCase();
   return questions.filter((q) => {
     if (f.technology && q.technology !== f.technology) return false;
     if (f.difficulty && q.difficulty !== f.difficulty) return false;
+    if (f.status && statusOf(progress, q.id) !== f.status) return false;
+    if (!matchesFormat(q, f.format)) return false;
     if (f.skill && !q.skills.includes(f.skill)) return false;
     if (term) {
       const hit =

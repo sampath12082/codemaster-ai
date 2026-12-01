@@ -8,6 +8,11 @@ Checks, for every item:
   - version tags are allowed for the technology
   - no hidden Java test argument appears in the learner-visible statement or examples
 
+For quiz items (grader: quiz), it checks the answer format: the quiz type, option counts, unique options,
+valid answer indexes, a boolean for true/false, exactly one blank and no accepted answer in the statement,
+and a required explanation. Quiz items are not run; the server validates the same rules when it starts.
+AWS items must link to docs.aws.amazon.com.
+
 For Java items (grader: java-driver), it also:
   - writes the reference solution into Solution.java
   - generates a Driver that runs every test with Objects.deepEquals
@@ -32,6 +37,8 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import yaml
+
+import coverage_model
 
 SPRING_GRADER = Path(__file__).resolve().parent.parent / "tools" / "spring-grader"
 SPRING_SECURITY_GRADER = Path(__file__).resolve().parent.parent / "tools" / "spring-grader-security"
@@ -59,6 +66,102 @@ REQUIRED = ["id", "technology", "versions", "type", "difficulty", "title", "skil
 # Manual-review items have a model answer in reference_solution and no executable tests.
 MANUAL_REVIEW = "manual-review"
 
+# Quiz items (grader: quiz) are auto-graded on the server. They have no tests, no reference solution and
+# no examples; the answer key lives in the quiz block. Keep in step with services/core-api quiz/QuizParser.java.
+QUIZ = "quiz"
+QUIZ_REQUIRED = ["id", "technology", "versions", "type", "difficulty", "title", "skills",
+                 "objectives", "statement", "grader", "status", "quiz"]
+QUIZ_TYPES = {"MCQ", "MULTI_SELECT", "TRUE_FALSE", "FILL_BLANK", "OUTPUT_PREDICTION"}
+QUIZ_ALLOWED_KEYS = {
+    "MCQ": {"options", "answer", "explanation", "snippet"},
+    "MULTI_SELECT": {"options", "answer", "explanation", "snippet"},
+    "OUTPUT_PREDICTION": {"options", "answer", "explanation", "snippet"},
+    "TRUE_FALSE": {"answer", "explanation", "snippet"},
+    "FILL_BLANK": {"accepted_answers", "explanation", "snippet"},
+}
+QUIZ_MIN_OPTIONS, QUIZ_MAX_OPTIONS = 3, 6
+QUIZ_MAX_BLANK_CHARS = 60
+BLANK_MARKER = re.compile(r"_{4,}")
+AWS_DOCS_PREFIX = "https://docs.aws.amazon.com/"
+
+
+def normalise(text: str) -> str:
+    """Same rule as QuizGrader.normalize in the server: trim, collapse whitespace, lower-case."""
+    return " ".join(text.split()).lower()
+
+
+def quiz_errors(item: dict) -> list[str]:
+    kind = item["type"]
+    if kind not in QUIZ_TYPES:
+        return [f"type {kind!r} is not a quiz type; use one of {sorted(QUIZ_TYPES)}"]
+    quiz = item.get("quiz")
+    if not isinstance(quiz, dict):
+        return ["quiz block is required"]
+    errors = []
+    unknown = set(quiz) - QUIZ_ALLOWED_KEYS[kind]
+    if unknown:
+        errors.append(f"unknown keys {sorted(unknown)} in the quiz block for {kind}")
+    explanation = quiz.get("explanation")
+    if not isinstance(explanation, str) or not explanation.strip():
+        errors.append("explanation is required")
+    if "snippet" in quiz and (not isinstance(quiz["snippet"], str) or not quiz["snippet"].strip()):
+        errors.append("snippet must be non-blank text")
+    if kind == "OUTPUT_PREDICTION" and "snippet" not in quiz:
+        errors.append("OUTPUT_PREDICTION needs a snippet to predict")
+
+    if kind in ("MCQ", "MULTI_SELECT", "OUTPUT_PREDICTION"):
+        options = quiz.get("options")
+        if not isinstance(options, list) or not QUIZ_MIN_OPTIONS <= len(options) <= QUIZ_MAX_OPTIONS:
+            return errors + [f"options must be a list of {QUIZ_MIN_OPTIONS} to {QUIZ_MAX_OPTIONS} entries"]
+        if any(not isinstance(o, str) or not o.strip() for o in options):
+            errors.append("every option must be non-blank text")
+        else:
+            seen = set()
+            for o in options:
+                if normalise(o) in seen:
+                    errors.append(f"duplicate option {o!r} (case and spacing are ignored)")
+                seen.add(normalise(o))
+        answer = quiz.get("answer")
+        if kind == "MULTI_SELECT":
+            if not isinstance(answer, list) or not all(type(i) is int and 0 <= i < len(options) for i in answer):
+                errors.append(f"answer must be a list of option indexes from 0 to {len(options) - 1}")
+            elif len(set(answer)) != len(answer):
+                errors.append("answer lists an option twice")
+            elif not 2 <= len(set(answer)) < len(options):
+                errors.append("multi-select needs at least 2 correct options and at least 1 wrong one")
+        elif type(answer) is not int or not 0 <= answer < len(options):
+            errors.append(f"answer must be an option index from 0 to {len(options) - 1}")
+
+    if kind == "TRUE_FALSE" and type(quiz.get("answer")) is not bool:
+        errors.append("answer must be true or false")
+
+    if kind == "FILL_BLANK":
+        statement = item["statement"]
+        if len(BLANK_MARKER.findall(statement)) != 1:
+            errors.append("the statement must contain exactly one blank, written as ____")
+        accepted = quiz.get("accepted_answers")
+        if not isinstance(accepted, list) or not accepted:
+            errors.append("accepted_answers must be a non-empty list")
+        else:
+            seen = set()
+            for a in accepted:
+                if not isinstance(a, str) or not a.strip():
+                    errors.append("every accepted answer must be non-blank text")
+                    continue
+                n = normalise(a)
+                if len(n) > QUIZ_MAX_BLANK_CHARS:
+                    errors.append(f"accepted answer {a!r} is longer than {QUIZ_MAX_BLANK_CHARS} characters")
+                if n in seen:
+                    errors.append(f"duplicate accepted answer {a!r}")
+                seen.add(n)
+                if re.search(r"(?<!\w)" + re.escape(n) + r"(?!\w)", normalise(statement)):
+                    errors.append(f"accepted answer {a!r} appears in the statement")
+                if re.search(r"(?<!\w)" + re.escape(n) + r"(?!\w)", normalise(item["id"])):
+                    errors.append(f"accepted answer {a!r} appears in the item id, which learners can read")
+    return errors
+
+
+
 DRIVER_IMPORTS = (
     "import java.util.*;\n"
     "import java.util.concurrent.*;\n"
@@ -76,7 +179,10 @@ def method_name(signature: str) -> str:
 
 def schema_errors(item: dict) -> list[str]:
     errors = []
-    required = [k for k in REQUIRED if not (k == "tests" and item.get("grader") == MANUAL_REVIEW)]
+    if item.get("grader") == QUIZ:
+        required = QUIZ_REQUIRED
+    else:
+        required = [k for k in REQUIRED if not (k == "tests" and item.get("grader") == MANUAL_REVIEW)]
     for key in required:
         if key not in item or item[key] in (None, "", []):
             errors.append(f"missing or empty field '{key}'")
@@ -99,7 +205,7 @@ def schema_errors(item: dict) -> list[str]:
         # type() rather than isinstance(): bool is a subclass of int.
         if type(minutes) is not int or not 1 <= minutes <= MAX_TIME_LIMIT_MINUTES:
             errors.append(f"time_limit_minutes {minutes!r} must be a whole number from 1 to {MAX_TIME_LIMIT_MINUTES}")
-    for ex in item["examples"]:
+    for ex in item.get("examples") or []:
         if "input" not in ex or "output" not in ex:
             errors.append("every example needs 'input' and 'output'")
             break
@@ -107,6 +213,12 @@ def schema_errors(item: dict) -> list[str]:
         if "hidden" not in test:
             errors.append("every test needs 'hidden: true|false'")
             break
+    if tech == "AWS":
+        links = item.get("reference_links") or []
+        if not links or any(not str(link).startswith(AWS_DOCS_PREFIX) for link in links):
+            errors.append("AWS items need reference_links that start with " + AWS_DOCS_PREFIX)
+    if item.get("grader") == QUIZ and not errors:
+        errors += quiz_errors(item)
     return errors
 
 
@@ -277,6 +389,10 @@ def main() -> int:
 
     seen_ids: set[str] = set()
     failures = 0
+    maps, map_errors = coverage_model.load_maps()
+    for error in map_errors:
+        print(f"FAIL  coverage map: {error}")
+    failures += len(map_errors)
     for path in files:
         try:
             item = yaml.safe_load(path.read_text(encoding="utf-8"))
@@ -286,6 +402,7 @@ def main() -> int:
             continue
 
         problems = schema_errors(item)
+        problems += coverage_model.tag_problems(item, maps)
         item_id = item.get("id", path.stem)
         if item_id in seen_ids:
             problems.append("duplicate id")
@@ -319,6 +436,11 @@ def main() -> int:
                 failures += 1
             else:
                 print(f"PASS  {item_id}: {len(item['tests'])} MockMvc tests ran against the reference solution")
+        elif grader == QUIZ:
+            kind = item["type"]
+            count = len(item["quiz"].get("options") or item["quiz"].get("accepted_answers") or [])
+            print(f"PASS  {item_id}: quiz format ok ({kind}, {count} choices or answers; not run, "
+                  "the server checks the same rules at startup)")
         elif grader == MANUAL_REVIEW:
             print(f"SKIP  {item_id}: schema checked, manual review pending, nothing was executed")
         else:

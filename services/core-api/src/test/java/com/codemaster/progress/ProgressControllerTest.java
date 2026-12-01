@@ -20,7 +20,7 @@ class ProgressControllerTest {
     void returnsDashboardForThePrincipal() throws Exception {
         ProgressService service = mock(ProgressService.class);
         when(service.dashboardFor(eq("alice"), any(ZoneId.class)))
-                .thenReturn(new ProgressDashboard(Map.of(), 4, 9, Map.of()));
+                .thenReturn(new ProgressDashboard(Map.of(), 4, 9, Map.of(), Map.of()));
         MockMvc mvc = MockMvcBuilders.standaloneSetup(new ProgressController(service)).build();
 
         mvc.perform(get("/api/v1/progress")

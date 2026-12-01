@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   eligibleQuestions,
+  isUnanswered,
   oncePerSession,
+  starterCode,
   pickInterviewSet,
   roundBudgetSeconds,
   scoreInterview,
@@ -120,5 +122,16 @@ describe('scoreInterview time totals', () => {
     const report = scoreInterview([row('a', 360, 600, true)]);
     expect(report.rows[0].usedSeconds).toBe(360);
     expect(report.rows[0].limitSeconds).toBe(600);
+  });
+});
+
+describe('starterCode for Spring items', () => {
+  it('is a full Java file, and counts as unanswered until edited', () => {
+    const spring = q('spring', 45, { technology: 'SPRING_BOOT', signature: null, constraints: ['Use com.codemaster.catalog.'] });
+    const starter = starterCode(spring);
+
+    expect(starter.startsWith('package com.codemaster.catalog;')).toBe(true);
+    expect(starter).not.toContain('null');
+    expect(isUnanswered(spring, starter)).toBe(true);
   });
 });

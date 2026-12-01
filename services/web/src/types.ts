@@ -23,7 +23,17 @@ export interface Question {
   status: string;
   answerMode: string;
   timeLimitMinutes: number;
+  quiz?: QuizView | null;
 }
+
+/** Learner view of a quiz. Options and snippet only: no answer key and no explanation before submitting. */
+export interface QuizView {
+  options: string[] | null;
+  snippet: string | null;
+}
+
+/** A quiz answer. The shape depends on the quiz type: index, indexes, boolean or text. */
+export type QuizAnswer = number | number[] | boolean | string;
 
 export interface SubmissionResult {
   status: string;
@@ -31,6 +41,35 @@ export interface SubmissionResult {
   passed: number;
   failed: number;
   compileMessages: string[];
+}
+
+/** Result of a quiz submission: the correct answers and explanation are included because the learner submitted. */
+export interface QuizResult extends SubmissionResult {
+  correct: boolean;
+  correctAnswers: string[];
+  explanation: string;
+}
+
+/** Result of saving a written answer: the model answer is revealed only now, after the learner submitted. */
+export interface WrittenSubmitted {
+  answerId: number;
+  modelAnswer: string;
+}
+
+export type SelfVerdict = 'MET' | 'PARTLY_MET' | 'NOT_MET';
+
+export interface QuestionProgress {
+  solved: boolean;
+  attempts: number;
+  lastPassed: boolean;
+  firstSolvedAt: string | null;
+  lastAttemptAt: string;
+}
+
+export interface Dashboard {
+  currentStreak: number;
+  longestStreak: number;
+  questions: Record<string, QuestionProgress>;
 }
 
 export interface TokenResponse {
