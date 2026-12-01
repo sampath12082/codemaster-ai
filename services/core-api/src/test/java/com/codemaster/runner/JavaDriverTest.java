@@ -20,4 +20,26 @@ class JavaDriverTest {
         assertThat(driver).contains("java.util.Objects.deepEquals(got, exp)");
         assertThat(driver).contains("PASSED ").contains(" FAILED ");
     }
+
+    @Test
+    void wrapsMethodOnlySubmissionsInASolutionClass() {
+        String source = JavaDriver.solutionSource("public int one() {\n    return 1;\n}");
+
+        assertThat(source).contains("public class Solution { public int one()").endsWith("\n}\n");
+    }
+
+    @Test
+    void keepsLeadingCommentsAndImportsOutsideTheWrapper() {
+        String source = JavaDriver.solutionSource(
+                "// class Solution helper\nimport java.time.Year;\n\npublic int one() { return 1; }");
+
+        assertThat(source).contains("import java.time.Year;\n\npublic class Solution { public int one()");
+    }
+
+    @Test
+    void doesNotWrapAFullSolutionClass() {
+        String code = "import java.time.Year;\n\npublic class Solution { }";
+
+        assertThat(JavaDriver.solutionSource(code)).endsWith(code).containsOnlyOnce("class Solution");
+    }
 }

@@ -30,6 +30,18 @@ class DockerRunnerIT {
     }
 
     @Test
+    void methodOnlySubmissionCanUseCollectionsInCodeAndTests() {
+        var runner = new ProcessContainerRunner();
+        String code = "public List<Integer> reversed(List<Integer> in) {\n"
+                + "    var out = new ArrayList<>(in);\n    Collections.reverse(out);\n    return out;\n}";
+
+        ExecutionResult result = runner.run(new ExecutionSpec("eclipse-temurin:21", Language.JAVA, code,
+                List.of(new TestCase("List.of(1,2)", "List.of(2,1)", false)), Limits.sample(), "reversed"));
+
+        assertThat(result.allPassed()).isTrue();
+    }
+
+    @Test
     void networkAccessIsBlocked() {
         var runner = new ProcessContainerRunner();
         String code = "public class Solution { public int ping(int n) throws Exception { "
