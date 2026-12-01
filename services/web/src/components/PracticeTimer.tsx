@@ -48,7 +48,7 @@ export function PracticeTimer({ targetMinutes }: { targetMinutes: number }) {
           </button>
         </>
       )}
-      <div role="status" aria-live="polite" className="visually-hidden">{announcement}</div>
+      <div aria-live="polite" className="visually-hidden">{announcement}</div>
     </div>
   );
 }

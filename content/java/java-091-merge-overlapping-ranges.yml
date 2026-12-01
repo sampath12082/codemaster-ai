@@ -1,0 +1,75 @@
+id: java-091-merge-overlapping-ranges
+technology: JAVA
+versions: ["17", "21"]
+type: CODING
+difficulty: MEDIUM
+title: Merge Overlapping Integer Ranges
+skills: [records, sorting, intervals]
+objectives:
+  - Model an interval as a record with a helper that tests for shared values.
+  - Sort intervals by their low end and merge neighbours that share a value.
+signature: "public List<String> mergeRanges(List<String> ranges)"
+statement: |
+  Each entry is a range written as low-high, where low and high are whole numbers and low is no larger
+  than high. Two ranges merge when they share at least one whole number. Merge every group of ranges
+  that share a whole number, and return the merged ranges sorted by their low end, each written as
+  low-high. Ranges that only sit next to each other do not share a number, so they stay separate.
+constraints:
+  - ranges is never null and may be empty
+  - every number is zero or more
+examples:
+  - input: 'ranges = ["1-3", "4-5"]'
+    output: '["1-3", "4-5"]'
+    explanation: "3 and 4 are neighbours, but the two ranges share no whole number, so they stay separate."
+  - input: 'ranges = ["8-10", "2-8"]'
+    output: '["2-10"]'
+    explanation: "Both ranges contain 8, so they merge into one range from 2 to 10."
+hints:
+  - "A record Range(int lo, int hi) with a method that checks for a shared value keeps the logic readable."
+  - "Sort by lo, then each range only needs to be compared with the last merged range."
+reference_links:
+  - https://docs.oracle.com/en/java/javase/21/language/records.html
+  - https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Comparator.html
+tests:
+  - { args: 'new ArrayList<String>()', expected: 'new ArrayList<String>()', hidden: true }
+  - { args: 'Arrays.asList("7-7")', expected: 'Arrays.asList("7-7")', hidden: true }
+  - { args: 'Arrays.asList("20-30", "0-8", "25-26")', expected: 'Arrays.asList("0-8", "20-30")', hidden: true }
+  - { args: 'Arrays.asList("6-9", "9-12", "2-6")', expected: 'Arrays.asList("2-12")', hidden: true }
+  - { args: 'Arrays.asList("8-9", "10-11")', expected: 'Arrays.asList("8-9", "10-11")', hidden: true }
+  - { args: 'Arrays.asList("60-70", "62-63", "70-80")', expected: 'Arrays.asList("60-80")', hidden: true }
+  - { args: 'Arrays.asList("1-3", "4-5")', expected: 'Arrays.asList("1-3", "4-5")', hidden: false }
+reference_solution: |
+  record Range(int lo, int hi) {
+      boolean sharesWith(Range other) {
+          return lo <= other.hi() && other.lo() <= hi;
+      }
+
+      String text() {
+          return lo + "-" + hi;
+      }
+  }
+
+  public List<String> mergeRanges(List<String> ranges) {
+      List<Range> parsed = new ArrayList<>();
+      for (String text : ranges) {
+          String[] parts = text.split("-");
+          parsed.add(new Range(Integer.parseInt(parts[0]), Integer.parseInt(parts[1])));
+      }
+      parsed.sort(Comparator.comparingInt(Range::lo));
+      List<Range> merged = new ArrayList<>();
+      for (Range r : parsed) {
+          if (!merged.isEmpty() && merged.get(merged.size() - 1).sharesWith(r)) {
+              Range last = merged.remove(merged.size() - 1);
+              merged.add(new Range(last.lo(), Math.max(last.hi(), r.hi())));
+          } else {
+              merged.add(r);
+          }
+      }
+      List<String> out = new ArrayList<>();
+      for (Range r : merged) {
+          out.add(r.text());
+      }
+      return out;
+  }
+grader: java-driver
+status: PUBLISHED

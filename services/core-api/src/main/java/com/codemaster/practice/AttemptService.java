@@ -10,9 +10,15 @@ import com.codemaster.progress.ProgressRecorder;
 import com.codemaster.runner.ContainerRunner;
 import com.codemaster.runner.ExecutionResult;
 import com.codemaster.runner.ExecutionSpec;
+import com.codemaster.runner.HttpCheck;
+import com.codemaster.runner.HttpExpectation;
+import com.codemaster.runner.HttpRequest;
+import com.codemaster.runner.SpringExecutionSpec;
 import com.codemaster.runner.Language;
 import com.codemaster.runner.Limits;
 import java.time.Clock;
+import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,6 +32,10 @@ public class AttemptService {
 
     static final String JAVA_IMAGE = "eclipse-temurin:21";
     static final String PYTHON_IMAGE = "python:3.12-slim";
+    /** Offline images built by tools/spring-runner/build-images.ps1. */
+    static final String SPRING_IMAGE = "codemaster/spring-runner:3.5";
+    static final String SPRING_SECURITY_IMAGE = "codemaster/spring-runner-security:3.5";
+    static final String SPRING_BOOT = "SPRING_BOOT";
     static final int MAX_CODE_CHARS = 20_000;
 
     private final QuestionCatalog catalog;
@@ -61,6 +71,9 @@ public class AttemptService {
         QuestionView view = view(questionId);
         Grading grading = catalog.grading(questionId)
                 .orElseThrow(() -> new QuestionNotFoundException(questionId));
+        if (SPRING_BOOT.equals(grading.technology())) {
+            return submitSpring(userId, questionId, view, grading, code);
+        }
         Language language;
         String image;
         switch (grading.technology()) {
@@ -78,21 +91,61 @@ public class AttemptService {
         if (grading.entryMethod() == null) {
             throw new IllegalStateException("question " + questionId + " has no entry method in its signature");
         }
+        checkCode(code);
+
+        ExecutionResult result = runner.run(new ExecutionSpec(
+                image, language, code, grading.tests(), Limits.hidden(), grading.entryMethod()));
+        return recordGraded(userId, questionId, view, result);
+    }
+
+    /**
+     * Grades a Spring submission: the learner's full file is compiled and run against the item's requests in
+     * the runner image, and the server compares the reported responses. Tokens are issued for this run only.
+     */
+    private SubmissionResult submitSpring(String userId, String questionId, QuestionView view, Grading grading,
+            String code) {
+        String image = springImage(questionId, grading);
+        if (grading.httpChecks().isEmpty()) {
+            throw new IllegalStateException("question " + questionId + " has no HTTP checks to run");
+        }
+        checkCode(code);
+
+        Instant now = clock.instant();
+        List<HttpRequest> requests = new ArrayList<>();
+        List<HttpExpectation> expectations = new ArrayList<>();
+        for (HttpCheck check : grading.httpChecks()) {
+            requests.add(check.request(now));
+            expectations.add(check.expectation());
+        }
+        ExecutionResult result = runner.runSpring(
+                new SpringExecutionSpec(image, code, requests, expectations, Limits.spring()));
+        return recordGraded(userId, questionId, view, result);
+    }
+
+    private static String springImage(String questionId, Grading grading) {
+        return switch (grading.grader()) {
+            case "spring-mockmvc" -> SPRING_IMAGE;
+            case "spring-mockmvc-security" -> SPRING_SECURITY_IMAGE;
+            default -> throw new UnsupportedQuestionException(questionId + " uses grader " + grading.grader()
+                    + ", which the runner cannot grade yet");
+        };
+    }
+
+    private static void checkCode(String code) {
         if (code == null || code.isBlank()) {
             throw new InvalidSubmissionException("code is required");
         }
         if (code.length() > MAX_CODE_CHARS) {
             throw new InvalidSubmissionException("code must be at most " + MAX_CODE_CHARS + " characters");
         }
+    }
 
-        ExecutionResult result = runner.run(new ExecutionSpec(
-                image, language, code, grading.tests(), Limits.hidden(), grading.entryMethod()));
-
+    /** Records the attempt for a graded run. An internal error is not graded, so nothing is recorded. */
+    private SubmissionResult recordGraded(String userId, String questionId, QuestionView view, ExecutionResult result) {
         if (result.status() == ExecutionResult.Status.INTERNAL_ERROR) {
             // Nothing was graded, so nothing is recorded. The learner can try again.
             throw new GraderUnavailableException(result.stderr());
         }
-
         boolean passed = result.allPassed();
         recorder.record(new ProgressEvent(userId,
                 passed ? EventType.SUBMISSION_PASSED : EventType.SUBMISSION_FAILED,
