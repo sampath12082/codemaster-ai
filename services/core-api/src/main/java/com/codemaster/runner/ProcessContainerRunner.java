@@ -57,7 +57,6 @@ public class ProcessContainerRunner implements ContainerRunner {
                 makeReadable(dir);
                 for (Map.Entry<String, String> file : files.entrySet()) {
                     Path path = dir.resolve(file.getKey());
-                    // The learner's code is a full solution file. It is written as-is.
                     Files.writeString(path, file.getValue());
                     makeReadable(path);
                 }
@@ -73,7 +72,8 @@ public class ProcessContainerRunner implements ContainerRunner {
     /** Files to write for a language, or null when the runner has no driver for it. */
     static Map<String, String> sourceFiles(ExecutionSpec spec) {
         return switch (spec.language()) {
-            case JAVA -> Map.of(JavaDriver.SOLUTION_CLASS + ".java", spec.code(), "Driver.java", JavaDriver.source(spec));
+            case JAVA -> Map.of(JavaDriver.SOLUTION_CLASS + ".java",
+                    JavaDriver.solutionSource(spec.code()), "Driver.java", JavaDriver.source(spec));
             case PYTHON -> Map.of(PythonDriver.SOLUTION_FILE, spec.code(), PythonDriver.DRIVER_FILE,
                     PythonDriver.source(spec));
             case SQL -> null;
