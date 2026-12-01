@@ -9,7 +9,7 @@ Target for every metric: 95%. Metrics below target are flagged INCOMPLETE.
 | Technology | Concepts | Question types | Difficulty | Versions | Coding challenges | Tagged items | Status |
 |---|---|---|---|---|---|---|---|
 | Java | 23.9% | 1.8% | 3.8% | 21.1% | 21.1% | 97 / 127 | INCOMPLETE |
-| Spring Boot | 12.6% | 0.9% | 2.0% | 5.3% | 12.6% | 19 / 29 | INCOMPLETE |
+| Spring Boot | 18.6% | 1.6% | 3.0% | 7.9% | 14.8% | 35 / 45 | INCOMPLETE |
 | AWS | 2.6% | 0.2% | 0.3% | 2.6% | 0.0% | 1 / 31 | INCOMPLETE |
 
 ## Metric definitions
@@ -612,7 +612,7 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 **Status: INCOMPLETE.** 5 of 5 metrics are below the 95% target.
 
-Published items: 29. Tagged: 19. Untagged: 10. Countable concepts: 183. Versions: 2.5, 2.7, 3.0, 3.2, 3.5.
+Published items: 45. Tagged: 35. Untagged: 10. Countable concepts: 183. Versions: 2.5, 2.7, 3.0, 3.2, 3.5.
 
 Untagged items are not counted, so every number below is a lower bound until they are tagged.
 
@@ -620,24 +620,24 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 | Metric | Achieved / possible | Value | Target | Status |
 |---|---|---|---|---|
-| Concept coverage | 23 / 183 | 12.6% | 95% | INCOMPLETE |
-| Question type coverage | 23 / 2562 | 0.9% | 95% | INCOMPLETE |
-| Difficulty coverage | 29 / 1464 | 2.0% | 95% | INCOMPLETE |
-| Version coverage | 46 / 862 | 5.3% | 95% | INCOMPLETE |
-| Coding challenge coverage | 23 / 183 | 12.6% | 95% | INCOMPLETE |
+| Concept coverage | 34 / 183 | 18.6% | 95% | INCOMPLETE |
+| Question type coverage | 40 / 2562 | 1.6% | 95% | INCOMPLETE |
+| Difficulty coverage | 44 / 1464 | 3.0% | 95% | INCOMPLETE |
+| Version coverage | 68 / 862 | 7.9% | 95% | INCOMPLETE |
+| Coding challenge coverage | 27 / 183 | 14.8% | 95% | INCOMPLETE |
 
 ### Question formats (Level 2)
 
 | Format | Items | Concepts with the format | Concepts without |
 |---|---|---|---|
-| MCQ | 0 | 0 | 183 |
-| MULTI_SELECT | 0 | 0 | 183 |
-| FILL_BLANK | 0 | 0 | 183 |
-| TRUE_FALSE | 0 | 0 | 183 |
-| OUTPUT_PREDICTION | 0 | 0 | 183 |
+| MCQ | 8 | 8 | 175 |
+| MULTI_SELECT | 1 | 1 | 182 |
+| FILL_BLANK | 1 | 1 | 182 |
+| TRUE_FALSE | 2 | 2 | 181 |
+| OUTPUT_PREDICTION | 1 | 1 | 182 |
 | DEBUGGING | 0 | 0 | 183 |
 | CODE_COMPLETION | 0 | 0 | 183 |
-| CODING_CHALLENGE | 19 | 23 | 160 |
+| CODING_CHALLENGE | 22 | 27 | 156 |
 | REFACTORING | 0 | 0 | 183 |
 | SCENARIO_INTERVIEW | 0 | 0 | 183 |
 | ARCHITECTURE_REVIEW | 0 | 0 | 183 |
@@ -650,9 +650,9 @@ Untagged items are not counted, so every number below is a lower bound until the
 | Level | Source | Items | Concepts with the level | Concepts without |
 |---|---|---|---|---|
 | L1 Beginner | not produced by the mapping | 0 | 0 | 183 |
-| L2 Basic | mapped from EASY | 8 | 9 | 174 |
-| L3 Intermediate | mapped from MEDIUM | 7 | 10 | 173 |
-| L4 Advanced | mapped from HARD | 4 | 10 | 173 |
+| L2 Basic | mapped from EASY | 13 | 13 | 170 |
+| L3 Intermediate | mapped from MEDIUM | 16 | 19 | 164 |
+| L4 Advanced | mapped from HARD | 6 | 12 | 171 |
 | L5 Senior Engineer | not produced by the mapping | 0 | 0 | 183 |
 | L6 Lead Engineer | not produced by the mapping | 0 | 0 | 183 |
 | L7 Architect | not produced by the mapping | 0 | 0 | 183 |
@@ -665,10 +665,10 @@ Untagged items are not counted, so every number below is a lower bound until the
 | 2.5 | 164 | 0 | 0.0% |
 | 2.7 | 166 | 0 | 0.0% |
 | 3.0 | 173 | 0 | 0.0% |
-| 3.2 | 179 | 23 | 12.8% |
-| 3.5 | 180 | 23 | 12.8% |
+| 3.2 | 179 | 34 | 19.0% |
+| 3.5 | 180 | 34 | 18.9% |
 
-### Missing concepts (160 of 183)
+### Missing concepts (149 of 183)
 
 
 **Core container and dependency injection > Inversion of control > Bean definitions**
@@ -775,21 +775,14 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 **Data access > JPA and Hibernate > Queries**
 
-- `SPRING_BOOT.custom-queries` @Query with JPQL and native queries [2.5, 2.7, 3.0, 3.2, 3.5]
 - `SPRING_BOOT.dto-projections` DTO and interface projections [2.5, 2.7, 3.0, 3.2, 3.5]
 
 **Data access > JPA and Hibernate > Fetching and performance**
 
 - `SPRING_BOOT.n-plus-one` N+1 select problem and how to detect it [2.5, 2.7, 3.0, 3.2, 3.5]
 - `SPRING_BOOT.fetch-strategies` Fetch joins and entity graphs [2.5, 2.7, 3.0, 3.2, 3.5]
-- `SPRING_BOOT.lazy-loading` Lazy loading and LazyInitializationException [2.5, 2.7, 3.0, 3.2, 3.5]
 - `SPRING_BOOT.open-session-in-view` Open Session in View and its trade-offs [2.5, 2.7, 3.0, 3.2, 3.5]
 - `SPRING_BOOT.jdbc-batching` JDBC batching for inserts and updates [2.5, 2.7, 3.0, 3.2, 3.5]
-
-**Data access > JPA and Hibernate > Concurrency control**
-
-- `SPRING_BOOT.optimistic-locking` Optimistic locking with @Version [2.5, 2.7, 3.0, 3.2, 3.5]
-- `SPRING_BOOT.pessimistic-locking` Pessimistic locks with LockModeType [2.5, 2.7, 3.0, 3.2, 3.5]
 
 **Data access > JPA and Hibernate > Hibernate versions**
 
@@ -797,19 +790,12 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 **Data access > Transactions > Declarative transactions**
 
-- `SPRING_BOOT.transactional` @Transactional and the proxy requirement [2.5, 2.7, 3.0, 3.2, 3.5]
-- `SPRING_BOOT.transaction-propagation` Propagation: REQUIRED, REQUIRES_NEW and NESTED [2.5, 2.7, 3.0, 3.2, 3.5]
-- `SPRING_BOOT.transaction-isolation` Isolation levels and the anomalies they prevent [2.5, 2.7, 3.0, 3.2, 3.5]
-- `SPRING_BOOT.rollback-rules` Rollback rules for runtime and checked exceptions [2.5, 2.7, 3.0, 3.2, 3.5]
-- `SPRING_BOOT.transaction-readonly` readOnly transactions and flush behaviour [2.5, 2.7, 3.0, 3.2, 3.5]
 - `SPRING_BOOT.transaction-boundaries` Transaction boundaries around remote calls [2.5, 2.7, 3.0, 3.2, 3.5]
 - `SPRING_BOOT.transactional-event-listener` @TransactionalEventListener and after-commit work [2.5, 2.7, 3.0, 3.2, 3.5]
 
 **Data access > JDBC and SQL > Templates**
 
-- `SPRING_BOOT.jdbc-template` JdbcTemplate and RowMapper [2.5, 2.7, 3.0, 3.2, 3.5]
 - `SPRING_BOOT.jdbc-client` JdbcClient fluent API [3.2, 3.5]
-- `SPRING_BOOT.named-parameters` Named parameters against SQL injection [2.5, 2.7, 3.0, 3.2, 3.5]
 
 **Data access > JDBC and SQL > Connections**
 
