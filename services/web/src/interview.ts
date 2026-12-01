@@ -1,3 +1,4 @@
+import { starterFor } from './starter';
 import type { Question } from './types';
 import { limitSeconds, type ExtraTime } from './timing';
 
@@ -93,7 +94,7 @@ export function scoreInterview(rows: Scored[]): InterviewReport {
 
 // The starter text shown in the editor for a question. Shared by the problem page and the interview.
 export function starterCode(q: Question): string {
-  return `${q.signature ?? ''} {\n    // your solution here\n}`;
+  return starterFor(q);
 }
 
 // A question counts as unanswered when its editor is empty or still holds the untouched starter text.
