@@ -98,10 +98,10 @@ test.describe('Timed mock interview', () => {
     await expect(page.getByRole('heading', { name: 'Interview summary' })).toBeVisible();
     await expect(page.locator('p.score')).toContainText('0%');
     await expect(page.locator('p.score')).toContainText('(0 of 2 fully solved)');
-    await expect(page.locator('ul.report li')).toHaveCount(2);
+    await expect(page.locator('ul.report > li')).toHaveCount(2);
     // Questions that were never answered (the untouched starter code counts as unanswered) are reported as skipped.
-    await expect(page.locator('ul.report li').nth(0).locator('span').first()).toHaveText('Skipped');
-    await expect(page.locator('ul.report li').nth(1).locator('span').first()).toHaveText('Skipped');
+    await expect(page.locator('ul.report > li').nth(0).locator('span').first()).toHaveText('Skipped');
+    await expect(page.locator('ul.report > li').nth(1).locator('span').first()).toHaveText('Skipped');
     await expect(page.locator('.time-used')).toHaveCount(2);
     await expect(page.locator('.time-used').first()).toHaveText(/^Time \d\d:\d\d of 10:00$/);
   });
