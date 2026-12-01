@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import com.codemaster.H2MigrationConfig;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
@@ -25,7 +26,7 @@ import org.springframework.test.context.TestPropertySource;
         "spring.datasource.password=",
         "spring.jpa.hibernate.ddl-auto=validate"
 })
-@Import({AccountService.class, AccountServiceTest.Beans.class})
+@Import({H2MigrationConfig.class, AccountService.class, AccountServiceTest.Beans.class})
 class AccountServiceTest {
 
     private static final String PASSWORD = "correct horse battery";

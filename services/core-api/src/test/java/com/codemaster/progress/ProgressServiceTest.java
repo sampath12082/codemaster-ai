@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneId;
+import com.codemaster.H2MigrationConfig;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
@@ -22,7 +23,7 @@ import org.springframework.test.context.TestPropertySource;
         "spring.datasource.password=",
         "spring.jpa.hibernate.ddl-auto=validate"
 })
-@Import({ProgressService.class, ProgressServiceTest.FixedClock.class, JpaProgressRecorder.class})
+@Import({H2MigrationConfig.class, ProgressService.class, ProgressServiceTest.FixedClock.class, JpaProgressRecorder.class})
 class ProgressServiceTest {
 
     static final Instant NOW = Instant.parse("2026-11-30T04:00:00Z");
