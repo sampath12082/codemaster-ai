@@ -1,0 +1,56 @@
+id: java-078-ordered-results-fixed-pool
+technology: JAVA
+versions: ["8", "11", "17", "21"]
+type: CODING
+difficulty: MEDIUM
+title: Squares in Input Order from a Fixed Thread Pool
+skills: [concurrency, executors, futures]
+objectives:
+  - Submit independent tasks to an ExecutorService and collect their results in input order.
+  - Shut an executor down in a finally block so that its threads are released.
+signature: "public List<Integer> squareAll(List<Integer> values)"
+statement: |
+  Return a list holding the square of each input value, in the same order as the input. Compute
+  every square in a task submitted to a fixed thread pool of four threads. Keep the futures in
+  input order, so the result order does not depend on which task finishes first. Shut the pool
+  down before you return.
+constraints:
+  - values is never null and may be empty
+  - every square fits in an int
+examples:
+  - input: 'values = [3, -2, 5]'
+    output: "[9, 4, 25]"
+    explanation: "Each value is squared, and the results keep the input order."
+hints:
+  - "Executors.newFixedThreadPool creates the pool. submit returns a Future for each task."
+  - "Future.get blocks until its task has finished, so reading the futures in input order keeps the order."
+reference_links:
+  - https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/Executors.html
+  - https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/Future.html
+tests:
+  - { args: 'new ArrayList<Integer>()', expected: 'new ArrayList<Integer>()', hidden: true }
+  - { args: 'Arrays.asList(3, -2, 5)', expected: 'Arrays.asList(9, 4, 25)', hidden: false }
+  - { args: 'Arrays.asList(0, 7, 11)', expected: 'Arrays.asList(0, 49, 121)', hidden: true }
+  - { args: 'Arrays.asList(8, 8, -8)', expected: 'Arrays.asList(64, 64, 64)', hidden: true }
+  - { args: 'Arrays.asList(46340)', expected: 'Arrays.asList(2147395600)', hidden: true }
+reference_solution: |
+  public List<Integer> squareAll(List<Integer> values) {
+      ExecutorService pool = Executors.newFixedThreadPool(4);
+      try {
+          List<Future<Integer>> futures = new ArrayList<>();
+          for (Integer v : values) {
+              futures.add(pool.submit(() -> v * v));
+          }
+          List<Integer> result = new ArrayList<>();
+          for (Future<Integer> f : futures) {
+              result.add(f.get());
+          }
+          return result;
+      } catch (InterruptedException | ExecutionException e) {
+          throw new IllegalStateException(e);
+      } finally {
+          pool.shutdown();
+      }
+  }
+grader: java-driver
+status: PUBLISHED

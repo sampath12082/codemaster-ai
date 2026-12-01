@@ -1,0 +1,50 @@
+id: java-084-top-earner-per-department
+technology: JAVA
+versions: ["8", "11", "17", "21"]
+type: CODING
+difficulty: HARD
+title: Top Earner per Department
+skills: [streams, collectors, grouping, comparators]
+objectives:
+  - Group rows by a key and keep the best element of each group with minBy.
+  - Build a comparator from several keys, with one reversed.
+signature: "public List<String> topEarners(List<String> rows)"
+statement: |
+  Each row has three parts separated by commas: a department, a person's name, and a salary, which is
+  a whole number. For each department, find the person with the highest salary. If two people in one
+  department share the highest salary, choose the name that comes first alphabetically. Return one
+  entry per department in the form department=name, and sort the entries by department name.
+constraints:
+  - rows is never null and may be empty
+  - every row has exactly three parts
+examples:
+  - input: 'rows = ["eng,ann,120", "ops,bo,90", "eng,cy,150", "ops,dee,90"]'
+    output: '["eng=cy", "ops=bo"]'
+    explanation: "In eng, cy earns the most. In ops, bo and dee tie, and bo comes first alphabetically."
+hints:
+  - "Split each row on commas, then group the parts by the first one with Collectors.groupingBy."
+  - "Collectors.minBy with a comparator that puts the higher salary first keeps the top earner of each group."
+reference_links:
+  - https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/Collectors.html
+  - https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Comparator.html
+tests:
+  - { args: 'new ArrayList<String>()', expected: 'new ArrayList<String>()', hidden: true }
+  - { args: 'Arrays.asList("hr,zed,300")', expected: 'Arrays.asList("hr=zed")', hidden: true }
+  - { args: 'Arrays.asList("qa,max,410", "qa,ian,410", "qa,lee,200")', expected: 'Arrays.asList("qa=ian")', hidden: true }
+  - { args: 'Arrays.asList("hr,zed,300", "qa,amy,250", "hr,kim,700", "qa,rex,99")', expected: 'Arrays.asList("hr=kim", "qa=amy")', hidden: true }
+  - { args: 'Arrays.asList("zz,ab,36", "aa,cd,7")', expected: 'Arrays.asList("aa=cd", "zz=ab")', hidden: true }
+reference_solution: |
+  public List<String> topEarners(List<String> rows) {
+      Comparator<String[]> bySalaryThenName = Comparator.<String[]>comparingInt(p -> Integer.parseInt(p[2]))
+              .reversed()
+              .thenComparing(p -> p[1]);
+      Map<String, Optional<String[]>> best = rows.stream()
+              .map(r -> r.split(","))
+              .collect(Collectors.groupingBy(p -> p[0], TreeMap::new,
+                      Collectors.minBy(bySalaryThenName)));
+      return best.entrySet().stream()
+              .map(e -> e.getKey() + "=" + e.getValue().get()[1])
+              .collect(Collectors.toList());
+  }
+grader: java-driver
+status: PUBLISHED
