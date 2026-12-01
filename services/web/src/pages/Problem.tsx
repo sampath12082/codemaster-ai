@@ -6,6 +6,8 @@ import { PracticeTimer } from '../components/PracticeTimer';
 import { QuizForm, QuizOutcome } from '../components/Quiz';
 import { StatusBadge } from '../components/StatusBadge';
 import { WrittenAnswer } from '../components/WrittenAnswer';
+import { TestResults } from '../components/TestResults';
+import { friendlyError } from '../testResults';
 import { statusOf, type Status } from '../progress';
 import { starterCode } from '../interview';
 import { loadDraft, loadFilters, neighbours, questionHref, saveDraft, type Neighbours } from '../navigation';
@@ -77,7 +79,20 @@ export function Problem({ id }: { id: string }) {
       setResult(graded);
       recordOutcome(graded.passedAll);
     } catch (err) {
-      setError((err as Error).message);
+      setError(friendlyError(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  // Sample runs show the visible cases only. They record no attempt and no progress.
+  async function runSamples() {
+    setBusy(true);
+    setError(null);
+    try {
+      setResult(await api.runSamples(id, code));
+    } catch (err) {
+      setError(friendlyError(err));
     } finally {
       setBusy(false);
     }
@@ -163,7 +178,7 @@ export function Problem({ id }: { id: string }) {
             <button type="button" onClick={submit} disabled={busy}>{busy ? 'Running…' : 'Run tests'}</button>
           </div>
           {error && <p role="alert" className="error">{error}</p>}
-          {result && <ResultPanel result={result} />}
+          <TestResults questionId={id} code={code} result={result} busy={busy} onRun={runSamples} />
           {result && around?.next && (
             <div className="actions">
               <a className={result.passedAll ? 'button' : 'skip'} href={questionHref(around.next)}>
@@ -242,15 +257,3 @@ function PagerLink({ id, children }: { id: string | null; children: string }) {
   return <a className="pager-link" href={questionHref(id)}>{children}</a>;
 }
 
-function ResultPanel({ result }: { result: SubmissionResult }) {
-  const total = result.passed + result.failed;
-  return (
-    <div className={`result ${result.passedAll ? 'ok' : 'bad'}`} role="status">
-      <strong>{result.passedAll ? 'All tests passed' : result.status}</strong>
-      <span>{result.passed} of {total} passed{result.failed > 0 ? `, ${result.failed} failed` : ''}</span>
-      {result.compileMessages.length > 0 && (
-        <pre>{result.compileMessages.join('\n')}</pre>
-      )}
-    </div>
-  );
-}
