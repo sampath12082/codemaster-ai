@@ -143,7 +143,7 @@ Images (`tools/spring-runner`):
 - `build-images.ps1` (or `build-images.sh`) resolves each harness's dependencies with Maven on the host, stages them with the driver and the harness sources, and builds `codemaster/spring-runner:3.5` (spring-grader) and `codemaster/spring-runner-security:3.5` (spring-grader-security). Run it once on the grading host and again after changing a harness pom or the driver. Maven needs network access the first time.
 - A missing image returns an internal error (`grader is not available`), never a pass or a fail.
 
-Limits (`Limits.spring()`): memory 512 MB, unchanged. All 19 references pass at 512 MB with the JVM heap capped at 256 MB. Wall time 30 s, up from 15 s: javac plus Spring startup took 6 to 11 s per item here, and 15 s left too little margin. Output 512 KB, up from 64 KB, so JSON bodies are not cut off. CPU is unchanged at 1.0.
+Limits (`Limits.spring()`): memory 512 MB, unchanged. All 22 references pass at 512 MB with the JVM heap capped at 256 MB. Wall time 30 s, up from 15 s: javac plus Spring startup took 6 to 11 s per item here, and 15 s left too little margin. Output 512 KB, up from 64 KB, so JSON bodies are not cut off. CPU is unchanged at 1.0.
 
 Tests:
 - Unit: `SpringJudgeTest`, `SpringAuthTest`, `SpringDriverTest`, `AttemptServiceSpringTest`, `SpringGradingCatalogTest`.
@@ -157,7 +157,7 @@ Known limits:
 ## 8. Known gaps and notes
 
 - Spring Boot 2.x items still have no harness (section 7, item 2).
-- Spring grading in the app works for the 19 Spring 3.5 items (section 9). The content validator still runs the same checks with `mvn`, as before.
+- Spring grading in the app works for the 22 Spring 3.5 items (section 9). The content validator still runs the same checks with `mvn`, as before.
 - Grading uses two containers. The learner's gets test inputs only and prints a hash of each result; a second one, with no learner code, hashes the expected values, and the server compares them. Keep expected values out of the learner container. Learner code can still see hidden inputs while it runs. The first submission of a question after a restart is slower.
 - The old `app.js` UI (served by core-api) still has a stray "null" above the sign-in fields. The React app replaces it. Do not spend time fixing the old UI.
 - Python, AWS, and engineering-management content directories exist but have few or no new items.
