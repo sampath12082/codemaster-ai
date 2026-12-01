@@ -9,6 +9,8 @@ public final class TimeLimits {
 
     public static final int MAX_MINUTES = 180;
     public static final int WRITTEN_ANSWER_MINUTES = 15;
+    public static final int QUIZ_MINUTES = 2;
+    public static final int OUTPUT_PREDICTION_MINUTES = 3;
 
     private TimeLimits() {
     }
@@ -45,5 +47,15 @@ public final class TimeLimits {
     /** The effective limit: the override when present, otherwise the default. */
     public static int effective(Integer override, String technology, String difficulty, boolean writtenAnswer) {
         return override != null ? override : defaultMinutes(technology, difficulty, writtenAnswer);
+    }
+
+    /** Quiz questions (grader: quiz) have one flat default: 2 minutes, or 3 for output prediction. */
+    public static int quizDefaultMinutes(String quizType) {
+        return "OUTPUT_PREDICTION".equals(quizType) ? OUTPUT_PREDICTION_MINUTES : QUIZ_MINUTES;
+    }
+
+    /** The effective limit for a quiz question: the override when present, otherwise the quiz default. */
+    public static int effectiveForQuiz(Integer override, String quizType) {
+        return override != null ? override : quizDefaultMinutes(quizType);
     }
 }
