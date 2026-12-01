@@ -8,7 +8,7 @@ Target for every metric: 95%. Metrics below target are flagged INCOMPLETE.
 
 | Technology | Concepts | Question types | Difficulty | Versions | Coding challenges | Tagged items | Status |
 |---|---|---|---|---|---|---|---|
-| Java | 23.9% | 1.8% | 3.8% | 21.1% | 21.1% | 97 / 127 | INCOMPLETE |
+| Java | 31.5% | 2.5% | 4.9% | 25.2% | 22.5% | 121 / 151 | INCOMPLETE |
 | Spring Boot | 18.6% | 1.6% | 3.0% | 7.9% | 14.8% | 35 / 45 | INCOMPLETE |
 | AWS | 22.2% | 1.8% | 3.2% | 22.2% | 0.0% | 27 / 61 | INCOMPLETE |
 
@@ -51,7 +51,7 @@ Existing item types map to Level 2 formats as follows. Other types count in no f
 
 **Status: INCOMPLETE.** 5 of 5 metrics are below the 95% target.
 
-Published items: 127. Tagged: 97. Untagged: 30. Countable concepts: 289. Versions: 8, 11, 17, 21.
+Published items: 151. Tagged: 121. Untagged: 30. Countable concepts: 289. Versions: 8, 11, 17, 21.
 
 Untagged items are not counted, so every number below is a lower bound until they are tagged.
 
@@ -59,24 +59,24 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 | Metric | Achieved / possible | Value | Target | Status |
 |---|---|---|---|---|
-| Concept coverage | 69 / 289 | 23.9% | 95% | INCOMPLETE |
-| Question type coverage | 73 / 4046 | 1.8% | 95% | INCOMPLETE |
-| Difficulty coverage | 89 / 2312 | 3.8% | 95% | INCOMPLETE |
-| Version coverage | 230 / 1088 | 21.1% | 95% | INCOMPLETE |
-| Coding challenge coverage | 61 / 289 | 21.1% | 95% | INCOMPLETE |
+| Concept coverage | 91 / 289 | 31.5% | 95% | INCOMPLETE |
+| Question type coverage | 101 / 4046 | 2.5% | 95% | INCOMPLETE |
+| Difficulty coverage | 114 / 2312 | 4.9% | 95% | INCOMPLETE |
+| Version coverage | 274 / 1088 | 25.2% | 95% | INCOMPLETE |
+| Coding challenge coverage | 65 / 289 | 22.5% | 95% | INCOMPLETE |
 
 ### Question formats (Level 2)
 
 | Format | Items | Concepts with the format | Concepts without |
 |---|---|---|---|
-| MCQ | 4 | 4 | 285 |
-| MULTI_SELECT | 2 | 2 | 287 |
-| FILL_BLANK | 2 | 2 | 287 |
-| TRUE_FALSE | 2 | 2 | 287 |
-| OUTPUT_PREDICTION | 2 | 2 | 287 |
+| MCQ | 12 | 12 | 277 |
+| MULTI_SELECT | 5 | 6 | 283 |
+| FILL_BLANK | 5 | 7 | 282 |
+| TRUE_FALSE | 6 | 7 | 282 |
+| OUTPUT_PREDICTION | 4 | 4 | 285 |
 | DEBUGGING | 0 | 0 | 289 |
 | CODE_COMPLETION | 0 | 0 | 289 |
-| CODING_CHALLENGE | 85 | 61 | 228 |
+| CODING_CHALLENGE | 89 | 65 | 224 |
 | REFACTORING | 0 | 0 | 289 |
 | SCENARIO_INTERVIEW | 0 | 0 | 289 |
 | ARCHITECTURE_REVIEW | 0 | 0 | 289 |
@@ -89,9 +89,9 @@ Untagged items are not counted, so every number below is a lower bound until the
 | Level | Source | Items | Concepts with the level | Concepts without |
 |---|---|---|---|---|
 | L1 Beginner | not produced by the mapping | 0 | 0 | 289 |
-| L2 Basic | mapped from EASY | 46 | 35 | 254 |
-| L3 Intermediate | mapped from MEDIUM | 46 | 47 | 242 |
-| L4 Advanced | mapped from HARD | 5 | 7 | 282 |
+| L2 Basic | mapped from EASY | 54 | 44 | 245 |
+| L3 Intermediate | mapped from MEDIUM | 56 | 57 | 232 |
+| L4 Advanced | mapped from HARD | 11 | 13 | 276 |
 | L5 Senior Engineer | not produced by the mapping | 0 | 0 | 289 |
 | L6 Lead Engineer | not produced by the mapping | 0 | 0 | 289 |
 | L7 Architect | not produced by the mapping | 0 | 0 | 289 |
@@ -103,10 +103,10 @@ Untagged items are not counted, so every number below is a lower bound until the
 |---|---|---|---|
 | 8 | 252 | 48 | 19.0% |
 | 11 | 269 | 50 | 18.6% |
-| 17 | 279 | 63 | 22.6% |
-| 21 | 288 | 69 | 24.0% |
+| 17 | 279 | 85 | 30.5% |
+| 21 | 288 | 91 | 31.6% |
 
-### Missing concepts (220 of 289)
+### Missing concepts (198 of 289)
 
 
 **Core Language > Language fundamentals > Primitives and numbers**
@@ -116,7 +116,6 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 **Core Language > Language fundamentals > Strings and text**
 
-- `JAVA.string-immutability` String immutability and the string pool [8, 11, 17, 21]
 - `JAVA.string-formatted-text` String.format and formatted text [8, 11, 17, 21]
 - `JAVA.text-blocks` Text blocks for multi-line literals [17, 21]
 
@@ -203,7 +202,6 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 - `JAVA.hashmap-treeify` Hash collisions and bin treeification (Java 8 and later) [8, 11, 17, 21]
 - `JAVA.treemap` TreeMap and NavigableMap navigation [8, 11, 17, 21]
-- `JAVA.linkedhashmap` LinkedHashMap ordering and access-order LRU caches [8, 11, 17, 21]
 
 **Core Language > Collections > Sets**
 
@@ -299,23 +297,17 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 **JVM > Class loading and bytecode > Class loading**
 
-- `JAVA.class-loading` Class loader hierarchy and parent delegation [8, 11, 17, 21]
-- `JAVA.class-initialization` Class initialization order and static initializers [8, 11, 17, 21]
 - `JAVA.classloader-leaks` ClassLoader leaks on redeploy [8, 11, 17, 21]
 
 **JVM > Memory areas > Runtime data areas**
 
 - `JAVA.heap` Heap, object allocation and thread-local allocation buffers [8, 11, 17, 21]
 - `JAVA.object-layout` Object header, field layout and compressed oops [8, 11, 17, 21]
-- `JAVA.metaspace` Metaspace replacing PermGen [8, 11, 17, 21]
-- `JAVA.thread-stacks` Thread stacks and -Xss [8, 11, 17, 21]
 - `JAVA.code-cache` Code cache for JIT-compiled code [8, 11, 17, 21]
 - `JAVA.direct-memory` Direct (off-heap) buffers and MaxDirectMemorySize [8, 11, 17, 21]
 
 **JVM > Execution engine > Compilation**
 
-- `JAVA.interpreter-jit` Interpreter and tiered C1/C2 JIT compilation [8, 11, 17, 21]
-- `JAVA.escape-analysis` Escape analysis and scalar replacement [8, 11, 17, 21]
 - `JAVA.jit-warmup` JIT warm-up and microbenchmark pitfalls [8, 11, 17, 21]
 
 **JVM > Execution engine > Safepoints**
@@ -324,9 +316,7 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 **JVM > JVM configuration > Heap and container sizing**
 
-- `JAVA.heap-flags` -Xms, -Xmx and default heap sizing [8, 11, 17, 21]
 - `JAVA.container-awareness` JVM ergonomics in containers (cgroup limits, MaxRAMPercentage) [8, 11, 17, 21]
-- `JAVA.ergonomics` Ergonomics and automatic selection of collector and heap [8, 11, 17, 21]
 
 **JVM > JVM configuration > Flags**
 
@@ -336,32 +326,19 @@ Untagged items are not counted, so every number below is a lower bound until the
 **JVM > Diagnostics > Tools**
 
 - `JAVA.thread-dump` Thread dumps with jstack and jcmd [8, 11, 17, 21]
-- `JAVA.heap-dump` Heap dumps with jmap and jcmd, and analysing them [8, 11, 17, 21]
-- `JAVA.jcmd` jcmd for runtime diagnostics [8, 11, 17, 21]
 - `JAVA.jfr` Java Flight Recorder events and recordings [11, 17, 21]
-- `JAVA.gc-logging` GC logs with unified logging (-Xlog:gc*) [11, 17, 21]
 - `JAVA.native-memory-tracking` Native Memory Tracking [8, 11, 17, 21]
-
-**JVM > Diagnostics > Failure signatures**
-
-- `JAVA.oom-errors` OutOfMemoryError kinds (heap, metaspace, native thread, direct buffers) [8, 11, 17, 21]
 
 **JVM > Garbage collection > GC fundamentals**
 
-- `JAVA.reachability` GC roots and object reachability [8, 11, 17, 21]
 - `JAVA.generational-hypothesis` Generational hypothesis and young and old generations [8, 11, 17, 21]
 - `JAVA.gc-pause-kinds` Minor, mixed, full collections and stop-the-world pauses [8, 11, 17, 21]
-- `JAVA.reference-types` Strong, soft, weak and phantom references [8, 11, 17, 21]
-- `JAVA.finalization-deprecation` finalize() deprecated for removal (JEP 421) and Cleaner [8, 11, 17, 21]
-- `JAVA.memory-leaks` Memory leaks in managed heaps (static caches, listeners, ThreadLocal) [8, 11, 17, 21]
 - `JAVA.allocation-rate` Allocation rate and GC pressure [8, 11, 17, 21]
 
 **JVM > Garbage collection > Collectors**
 
 - `JAVA.serial-gc` Serial collector for small heaps [8, 11, 17, 21]
 - `JAVA.parallel-gc` Parallel (throughput) collector [8, 11, 17, 21]
-- `JAVA.g1-gc` G1: regions, mixed collections and pause goals [8, 11, 17, 21]
-- `JAVA.zgc` ZGC: concurrent, low-pause collection and generational mode [17, 21]
 - `JAVA.shenandoah-gc` Shenandoah: concurrent compaction [17, 21]
 - `JAVA.epsilon-gc` Epsilon no-op collector for testing [11, 17, 21]
 - `JAVA.gc-selection` Choosing a collector for throughput or latency goals [8, 11, 17, 21]
@@ -372,7 +349,6 @@ Untagged items are not counted, so every number below is a lower bound until the
 - `JAVA.gc-pause-goal` Pause-time goals and MaxGCPauseMillis [8, 11, 17, 21]
 - `JAVA.heap-sizing` Heap sizing from the live set [8, 11, 17, 21]
 - `JAVA.explicit-gc` System.gc() and why it is not a tuning tool [8, 11, 17, 21]
-- `JAVA.gc-log-analysis` Reading GC logs: allocation failures and G1 humongous objects [11, 17, 21]
 
 **Concurrency > Executors > Executor services**
 
@@ -510,7 +486,6 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 - `JAVA.thread-confinement` Thread confinement and stack confinement [8, 11, 17, 21]
 - `JAVA.immutability-thread-safety` Immutability as a thread-safety strategy [8, 11, 17, 21]
-- `JAVA.threadlocal` ThreadLocal, initial values and leaks in pooled threads [8, 11, 17, 21]
 
 **Multithreading > Thread safety design > Designing thread-safe classes**
 
