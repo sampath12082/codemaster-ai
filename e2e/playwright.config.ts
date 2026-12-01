@@ -5,6 +5,7 @@ const baseURL = process.env.CM_BASE_URL ?? 'http://localhost:8081';
 
 export default defineConfig({
   testDir: './tests',
+  testIgnore: '**/react/**',   // the React suite has its own config (playwright.react.config.ts)
   fullyParallel: false,        // tests share one database; keep them ordered
   workers: 1,
   retries: 0,

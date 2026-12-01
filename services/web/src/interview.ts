@@ -45,3 +45,13 @@ export function scoreInterview(rows: Scored[]): InterviewReport {
   const score = total === 0 ? 0 : Math.round((solved / total) * 100);
   return { rows, solved, total, score };
 }
+
+// The starter text shown in the editor for a question. Shared by the problem page and the interview.
+export function starterCode(q: Question): string {
+  return `${q.signature ?? ''} {\n    // your solution here\n}`;
+}
+
+// A question counts as unanswered when its editor is empty or still holds the untouched starter text.
+export function isUnanswered(q: Question, code: string): boolean {
+  return code.trim() === '' || code === starterCode(q);
+}

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '../api';
-import { pickInterviewSet, scoreInterview, type InterviewConfig, type InterviewReport } from '../interview';
+import { isUnanswered, pickInterviewSet, scoreInterview, starterCode, type InterviewConfig, type InterviewReport } from '../interview';
 import { techLabel } from '../components/QuestionCard';
 import { Editor } from '../components/Editor';
 import type { Question } from '../types';
@@ -58,7 +58,7 @@ export function Interview() {
     setBusy(true);
     const scored = await Promise.all(queue.map(async (q) => {
       const code = answersRef.current[q.id] ?? '';
-      if (!code.trim()) return { question: q, passed: 0, failed: 0, passedAll: false, answered: false };
+      if (isUnanswered(q, code)) return { question: q, passed: 0, failed: 0, passedAll: false, answered: false };
       try {
         const r = await api.submit(q.id, code);
         return { question: q, passed: r.passed, failed: r.failed, passedAll: r.passedAll, answered: true };
@@ -88,7 +88,7 @@ export function Interview() {
   useEffect(() => {
     if (phase !== 'running' || !current) return;
     if (answersRef.current[current.id] === undefined) {
-      setAnswers((a) => ({ ...a, [current.id]: current.signature + '\n    // your solution here\n}' }));
+      setAnswers((a) => ({ ...a, [current.id]: starterCode(current) }));
     }
   }, [phase, current]);
 
