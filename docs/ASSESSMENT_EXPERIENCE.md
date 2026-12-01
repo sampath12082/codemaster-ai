@@ -40,3 +40,20 @@ topics. It noted that passing visible tests does not prove the hidden tests pass
 
 Question text from other assessment platforms must not be copied; write original questions that test the
 same skills.
+
+## Reference screens (UX)
+
+The owner then shared photos of the assessment editor and asked to use them as the reference for the UX.
+Features visible in them:
+
+| Area | Feature | State in CodeMaster AI |
+|---|---|---|
+| Frame | Countdown at the top; question list at the side, grouped by section | Countdown and numbered steps in the interview; no sections |
+| Layout | Statement on the left, editor on the right, each scrolling on its own; layout switch | Two columns; page scrolls as one. To do |
+| Statement | Rules as bullets, function description, worked example with a table, sample input mapped to parameters, constraints | Plain statement, examples and constraints. To do |
+| Editor | Language selector, line numbers, auto-indent, autocomplete, bracket colours, indent guides, line and column | Editor pull request #54 |
+| Editor | Starter code with folded imports, a doc comment listing return type and parameters, and a stub | To do |
+| Editor | Errors underlined in the code | Editor and error pull requests |
+| Results | Collapsible panel with "Run code", tabs for all cases and custom input | Error explanations pull request |
+| Results | Case list with pass marks and locked hidden cases; compiler message, input and output per case | Error explanations pull request |
+| Results | Compile error with file line, caret and symbol | Error explanations pull request |
