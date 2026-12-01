@@ -66,7 +66,7 @@ class MapParsingTests(unittest.TestCase):
     def test_repository_maps_load_without_errors(self):
         maps, errors = cm.load_maps()
         self.assertEqual(errors, [])
-        self.assertEqual(set(maps), {"JAVA", "SPRING_BOOT", "AWS"})
+        self.assertEqual(set(maps), {"JAVA", "SPRING_BOOT", "AWS", "DISTRIBUTED_SYSTEMS"})
         for tech_map in maps.values():
             self.assertTrue(tech_map.leaves)
 

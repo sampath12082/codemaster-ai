@@ -29,7 +29,8 @@ COVERAGE_DIR = REPO_ROOT / "coverage"
 CONTENT_DIR = REPO_ROOT / "content"
 
 # Technologies with a concept map. The map file name is fixed per technology.
-MAP_FILES = {"JAVA": "java.yml", "SPRING_BOOT": "spring-boot.yml", "AWS": "aws.yml"}
+MAP_FILES = {"JAVA": "java.yml", "SPRING_BOOT": "spring-boot.yml", "AWS": "aws.yml",
+             "DISTRIBUTED_SYSTEMS": "distributed-systems.yml"}
 
 # Versions a concept may list. Must equal ALLOWED_VERSIONS in scripts/validate-content.py
 # for these technologies; a unit test checks that they agree.
@@ -37,6 +38,7 @@ ALLOWED_VERSIONS = {
     "JAVA": ("8", "11", "17", "21"),
     "SPRING_BOOT": ("2.5", "2.7", "3.0", "3.2", "3.5"),
     "AWS": ("CURRENT",),
+    "DISTRIBUTED_SYSTEMS": ("CURRENT",),
 }
 
 ID_PATTERN = re.compile(r"^[A-Z_]+\.[a-z0-9]+(?:-[a-z0-9]+)*$")
