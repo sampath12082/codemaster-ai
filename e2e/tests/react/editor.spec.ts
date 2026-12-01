@@ -108,11 +108,13 @@ test.describe('Answer editor: Python', () => {
   });
 
   test('the starter is a def line with an indented placeholder body, and the placeholder is selected', async ({ page }) => {
-    expect(await editorText(page)).toBe('def count_words(text: str) -> dict[str, int]:\n    # your solution here');
+    expect(await editorText(page)).toBe('# Returns: dict[str, int]\n# Parameters: text (str)\ndef count_words(text: str) -> dict[str, int]:\n    # your solution here');
     // The placeholder is selected, so focusing the editor and typing replaces it.
     await codeBox(page).focus();
     await page.keyboard.type('pass');
-    expect(await editorText(page)).toBe('def count_words(text: str) -> dict[str, int]:\n    pass');
+    expect(await editorText(page)).toBe(
+      '# Returns: dict[str, int]\n# Parameters: text (str)\ndef count_words(text: str) -> dict[str, int]:\n    pass',
+    );
   });
 
   test('Enter after a colon indents the next line one level', async ({ page }) => {

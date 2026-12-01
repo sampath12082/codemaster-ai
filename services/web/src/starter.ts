@@ -1,13 +1,34 @@
 import type { Question } from './types';
+import { describeParams, parseJavaSignature, parsePythonSignature, type FunctionShape } from './signature';
 
-/** Starter text for a Java item: its signature with an empty body. */
-export function signatureStarter(signature: string): string {
-  return signature + ' {\n    // your solution here\n}';
+// The comment above a stub lists the return type and parameters, read from the signature. When the
+// signature cannot be read, the stub is given alone.
+function javaDoc(shape: FunctionShape | null): string {
+  if (!shape) return '';
+  return [
+    '/**',
+    ` * Returns: ${shape.returnType ?? 'not stated'}`,
+    ` * Parameters: ${describeParams(shape.params)}`,
+    ' */',
+  ].join('\n') + '\n';
 }
 
-/** Starter text for a Python item: its def line with an indented body to fill in. */
+function pythonDoc(shape: FunctionShape | null): string {
+  if (!shape) return '';
+  return [
+    `# Returns: ${shape.returnType ?? 'not stated'}`,
+    `# Parameters: ${describeParams(shape.params)}`,
+  ].join('\n') + '\n';
+}
+
+/** Starter text for a Java item: a doc comment from its signature, then the signature with an empty body. */
+export function signatureStarter(signature: string): string {
+  return javaDoc(parseJavaSignature(signature)) + signature + ' {\n    // your solution here\n}';
+}
+
+/** Starter text for a Python item: a comment from its def line, then the def line with an indented body. */
 export function pythonStarter(signature: string): string {
-  return signature + ':\n    # your solution here';
+  return pythonDoc(parsePythonSignature(signature)) + signature + ':\n    # your solution here';
 }
 
 /**
