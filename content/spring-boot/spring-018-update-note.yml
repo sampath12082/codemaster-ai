@@ -1,0 +1,56 @@
+id: spring-018-update-note
+technology: SPRING_BOOT
+versions: ["3.2", "3.5"]
+type: SPRING_CHALLENGE
+difficulty: MEDIUM
+title: Update a Note with PUT
+skills: [rest, http-methods, validation]
+objectives:
+  - Accept a JSON body on a PUT endpoint.
+  - Return 200 for an existing resource and 404 for a missing one.
+statement: |
+  Add the endpoint PUT /api/v1/notes/{id} that accepts JSON {"title": <non-blank string>}.
+  - When id is 1 and the title is valid, return 200 with the JSON body {"id": 1, "title": <new title>}.
+  - For any other id, return 404 with no body.
+  - A missing or blank title returns 400, whatever the id.
+  Use Spring Boot 3 APIs (Spring Framework 6, Jakarta EE namespaces).
+constraints:
+  - Use the existing package com.codemaster.notes.
+examples:
+  - input: 'PUT /api/v1/notes/1 {"title":"Revised"}'
+    output: '200 {"id":1,"title":"Revised"}'
+  - input: 'PUT /api/v1/notes/999 {"title":"Revised"}'
+    output: "404"
+hints:
+  - "Combine @Valid on the body with a ResponseEntity return type."
+reference_links:
+  - https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-methods/requestbody.html
+tests:
+  - { method: PUT, path: "/api/v1/notes/1", body: '{"title":"Revised"}', expect_status: 200, expect_json: { id: 1, title: "Revised" }, hidden: false }
+  - { method: PUT, path: "/api/v1/notes/999", body: '{"title":"Revised"}', expect_status: 404, hidden: false }
+  - { method: PUT, path: "/api/v1/notes/1", body: '{"title":" "}', expect_status: 400, hidden: true }
+reference_solution: |
+  package com.codemaster.notes;
+
+  import jakarta.validation.Valid;
+  import jakarta.validation.constraints.NotBlank;
+  import java.util.Map;
+  import org.springframework.http.ResponseEntity;
+  import org.springframework.web.bind.annotation.PathVariable;
+  import org.springframework.web.bind.annotation.PutMapping;
+  import org.springframework.web.bind.annotation.RequestBody;
+  import org.springframework.web.bind.annotation.RestController;
+
+  @RestController
+  class UpdateNoteController {
+
+      record UpdateRequest(@NotBlank String title) {}
+
+      @PutMapping("/api/v1/notes/{id}")
+      ResponseEntity<Map<String, Object>> update(@PathVariable long id, @Valid @RequestBody UpdateRequest request) {
+          if (id != 1L) return ResponseEntity.notFound().build();
+          return ResponseEntity.ok(Map.of("id", id, "title", request.title()));
+      }
+  }
+grader: spring-mockmvc
+status: DRAFT

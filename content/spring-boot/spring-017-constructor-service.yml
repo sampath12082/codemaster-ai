@@ -1,0 +1,57 @@
+id: spring-017-constructor-service
+technology: SPRING_BOOT
+versions: ["3.2", "3.5"]
+type: SPRING_CHALLENGE
+difficulty: MEDIUM
+title: Inject a Service Through the Constructor
+skills: [dependency-injection, service-layer, rest]
+objectives:
+  - Put business logic in a @Service bean.
+  - Inject that bean into a controller through its constructor.
+statement: |
+  Add a service class GreetingService with a method greet(String name) that returns "Hello, " followed by the name. Add the endpoint GET /api/v1/greetings/{name}, which returns 200 with the JSON body {"message": <greeting>}. The controller must receive GreetingService through its constructor.
+  Use Spring Boot 3 APIs (Spring Framework 6, Jakarta EE namespaces).
+constraints:
+  - Use the existing package com.codemaster.greetings.
+examples:
+  - input: "GET /api/v1/greetings/Ada"
+    output: '200 {"message":"Hello, Ada"}'
+hints:
+  - "Mark the service with @Service and let the controller take it as a constructor argument."
+reference_links:
+  - https://docs.spring.io/spring-framework/reference/core/beans/dependencies/factory-collaborators.html
+tests:
+  - { method: GET, path: "/api/v1/greetings/Ada", expect_status: 200, expect_json: { message: "Hello, Ada" }, hidden: false }
+  - { method: GET, path: "/api/v1/greetings/Grace", expect_status: 200, expect_json: { message: "Hello, Grace" }, hidden: true }
+reference_solution: |
+  package com.codemaster.greetings;
+
+  import java.util.Map;
+  import org.springframework.stereotype.Service;
+  import org.springframework.web.bind.annotation.GetMapping;
+  import org.springframework.web.bind.annotation.PathVariable;
+  import org.springframework.web.bind.annotation.RestController;
+
+  @Service
+  class GreetingService {
+      String greet(String name) {
+          return "Hello, " + name;
+      }
+  }
+
+  @RestController
+  class GreetingController {
+
+      private final GreetingService greetings;
+
+      GreetingController(GreetingService greetings) {
+          this.greetings = greetings;
+      }
+
+      @GetMapping("/api/v1/greetings/{name}")
+      Map<String, String> greet(@PathVariable String name) {
+          return Map.of("message", greetings.greet(name));
+      }
+  }
+grader: spring-mockmvc
+status: DRAFT
