@@ -1,0 +1,45 @@
+id: java-077-virtual-thread-lengths
+technology: JAVA
+versions: ["21"]
+type: CODING
+difficulty: MEDIUM
+title: Collect Virtual Thread Results in Order
+skills: [concurrency, virtual-threads, futures]
+objectives:
+  - Submit one task per item to a virtual thread executor.
+  - Return results in submission order, whatever order the tasks finish in.
+signature: "public List<Integer> lengthsConcurrently(List<String> words) throws Exception"
+statement: |
+  Compute the length of every word, using a separate virtual thread for each one. Return the
+  lengths in the same order as the words.
+constraints:
+  - words is never null and contains no null values
+examples:
+  - input: 'words = ["sun", "river"]'
+    output: "[3, 5]"
+hints:
+  - "There is an executor that starts a new virtual thread per task."
+  - "invokeAll returns futures in the order of the tasks you passed."
+reference_links:
+  - https://docs.oracle.com/en/java/javase/21/core/virtual-threads.html
+tests:
+  - { args: 'List.of("sun","river")', expected: 'List.of(3,5)', hidden: false }
+  - { args: 'List.of()', expected: 'List.of()', hidden: true }
+  - { args: 'List.of("a","","abcdefgh")', expected: 'List.of(1,0,8)', hidden: true }
+  - { args: 'Collections.nCopies(2000,"go")', expected: 'Collections.nCopies(2000,2)', hidden: true }
+reference_solution: |
+  public List<Integer> lengthsConcurrently(List<String> words) throws Exception {
+      try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
+          List<Callable<Integer>> tasks = new ArrayList<>();
+          for (String word : words) {
+              tasks.add(word::length);
+          }
+          List<Integer> lengths = new ArrayList<>();
+          for (Future<Integer> future : executor.invokeAll(tasks)) {
+              lengths.add(future.get());
+          }
+          return lengths;
+      }
+  }
+grader: java-driver
+status: DRAFT
