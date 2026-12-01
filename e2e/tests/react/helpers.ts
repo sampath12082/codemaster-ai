@@ -53,4 +53,27 @@ export const test = base.extend<{ token: string; questions: Question[] }>({
   },
 });
 
+// The answer editor is CodeMirror, which is loaded on demand. These helpers wait for it, then read or type code the
+// way a user would see it: each line of the editor is one line of text.
+export const codeBox = (page: Page, name = 'Solution code') => page.getByRole('textbox', { name });
+
+async function waitForCodeMirror(page: Page): Promise<void> {
+  await expect(page.locator('.cm-editor').first()).toBeVisible();
+}
+
+// The whole text of the editor, one line per editor line, with indentation kept exactly.
+export async function editorText(page: Page, name = 'Solution code'): Promise<string> {
+  await waitForCodeMirror(page);
+  return codeBox(page, name).evaluate((el) => Array.from(el.querySelectorAll('.cm-line'), (l) => l.textContent ?? '').join('\n'));
+}
+
+// Replaces the editor text in one go, without auto-indent or auto-closing, as a paste of plain text would.
+export async function setCode(page: Page, text: string, name = 'Solution code'): Promise<void> {
+  await waitForCodeMirror(page);
+  await codeBox(page, name).click();
+  await page.keyboard.press('ControlOrMeta+A');
+  await page.keyboard.press('Delete');
+  await page.keyboard.insertText(text);
+}
+
 export { expect };

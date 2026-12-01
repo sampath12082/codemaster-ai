@@ -1,4 +1,4 @@
-import { expect, test, signInWithToken } from './helpers';
+import { editorText, expect, setCode, test, signInWithToken } from './helpers';
 
 // Uses java-001-sum-of-digits (a stable Java item with 4 tests) for the submit flow.
 const QUESTION = 'java-001-sum-of-digits';
@@ -17,13 +17,13 @@ test.describe('Problem page: submit code', () => {
   const result = (page: import('@playwright/test').Page) => page.getByRole('status');
 
   test('the editor starts with the method signature and a placeholder body', async ({ page }) => {
-    await expect(editor(page)).toHaveValue(/^public int sumOfDigits\(int n\) \{/);
+    expect(await editorText(page)).toBe('public int sumOfDigits(int n) {\n    // your solution here\n}');
     await expect(page.locator('.signature code')).toHaveText('public int sumOfDigits(int n)');
     await expect(page.locator('.statement .example').first()).toContainText('n = 1234');
   });
 
   test('a correct solution passes every test', async ({ page }) => {
-    await editor(page).fill(CORRECT);
+    await setCode(page, CORRECT);
     await page.getByRole('button', { name: 'Run tests' }).click();
 
     await expect(result(page)).toContainText('All tests passed');
@@ -36,7 +36,7 @@ test.describe('Problem page: submit code', () => {
   });
 
   test('a wrong solution reports the failed tests', async ({ page }) => {
-    await editor(page).fill(WRONG);
+    await setCode(page, WRONG);
     await page.getByRole('button', { name: 'Run tests' }).click();
 
     await expect(result(page)).toHaveClass(/bad/);
@@ -45,7 +45,7 @@ test.describe('Problem page: submit code', () => {
   });
 
   test('code that does not compile shows the compiler message', async ({ page }) => {
-    await editor(page).fill(DOES_NOT_COMPILE);
+    await setCode(page, DOES_NOT_COMPILE);
     await page.getByRole('button', { name: 'Run tests' }).click();
 
     await expect(result(page)).toContainText('COMPILE_ERROR');
@@ -53,10 +53,10 @@ test.describe('Problem page: submit code', () => {
   });
 
   test('Tab in the editor inserts four spaces', async ({ page }) => {
-    await editor(page).fill('x');
+    await setCode(page, 'x');
     await editor(page).press('End');
     await editor(page).press('Tab');
-    await expect(editor(page)).toHaveValue('x    ');
+    expect(await editorText(page)).toBe('x    ');
   });
 
   test('an unknown question id shows an error instead of the editor', async ({ page }) => {
