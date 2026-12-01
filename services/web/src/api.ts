@@ -1,4 +1,4 @@
-import type { Question, SubmissionResult, TokenResponse } from './types';
+import type { Dashboard, Question, SubmissionResult, TokenResponse } from './types';
 
 const TOKEN_KEY = 'codemaster.token';
 
@@ -11,14 +11,29 @@ export function setToken(token: string | null): void {
   else localStorage.removeItem(TOKEN_KEY);
 }
 
+// The address in the token, for display only. The server is what checks the token.
+export function signedInEmail(): string | null {
+  try {
+    const payload = (getToken() ?? '').split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    const claims: unknown = JSON.parse(atob(payload));
+    const email = (claims as { email?: unknown }).email;
+    return typeof email === 'string' ? email : null;
+  } catch {
+    return null;
+  }
+}
+
 export class ApiError extends Error {
   constructor(public status: number, message: string) {
     super(message);
   }
 }
 
-async function request<T>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
-  const headers: Record<string, string> = {};
+async function request<T>(
+  path: string,
+  init: { method?: string; body?: unknown; headers?: Record<string, string> } = {},
+): Promise<T> {
+  const headers: Record<string, string> = { ...init.headers };
   const token = getToken();
   if (token) headers.Authorization = `Bearer ${token}`;
   if (init.body !== undefined) headers['Content-Type'] = 'application/json';
@@ -58,6 +73,13 @@ export const api = {
 
   question(id: string): Promise<Question> {
     return request<Question>(`/api/v1/questions/${encodeURIComponent(id)}`);
+  },
+
+  // The time zone decides which calendar day a submission counts towards in streaks.
+  progress(): Promise<Dashboard> {
+    return request<Dashboard>('/api/v1/progress', {
+      headers: { 'X-Time-Zone': Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC' },
+    });
   },
 
   startAttempt(id: string): Promise<void> {
