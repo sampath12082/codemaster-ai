@@ -1,0 +1,53 @@
+id: java-152-bounded-lru-cache-keys
+technology: JAVA
+versions: ["17", "21"]
+type: CODING
+difficulty: MEDIUM
+title: Bounded Least-Recently-Used Cache
+skills: [collections, caching, memory, linkedhashmap]
+objectives:
+  - Bound a cache so that it cannot grow without limit.
+  - Use an access-ordered LinkedHashMap to evict the least recently used entry.
+signature: "public List<String> lruKeysAfter(int capacity, List<String> accesses)"
+statement: |
+  Simulate a bounded cache that holds at most capacity keys. Each element of accesses is a key that the program looks up.
+  If the key is already in the cache, it becomes the most recently used entry. If it is not, the key is added as the most
+  recently used entry, and when that leaves more than capacity keys, the least recently used key is evicted.
+  Return the keys still in the cache, ordered from least recently used to most recently used.
+constraints:
+  - capacity is at least 1
+  - accesses has at most 1000 elements, and every key is a non-empty string
+examples:
+  - input: 'capacity = 2, accesses = List.of("a", "b", "a", "c")'
+    output: "[a, c]"
+    explanation: "After a and b the cache holds a and b. Looking up a makes it the most recent, so b is the least recent. Adding c evicts b."
+hints:
+  - "A get() on a LinkedHashMap created in access order moves that entry to the end."
+  - "removeEldestEntry is called after each insertion, so it is a place to enforce the size limit."
+reference_links:
+  - https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/LinkedHashMap.html
+tests:
+  - { args: '2, List.of("a", "b", "a", "c")', expected: 'List.of("a", "c")', hidden: false }
+  - { args: '1, List.of("x", "y", "x")', expected: 'List.of("x")', hidden: true }
+  - { args: '3, List.of()', expected: 'List.of()', hidden: true }
+  - { args: '2, List.of("a", "a", "a")', expected: 'List.of("a")', hidden: true }
+  - { args: '3, List.of("a", "b", "c", "d", "b", "e")', expected: 'List.of("d", "b", "e")', hidden: true }
+  - { args: '2, List.of("k1", "k2", "k3", "k2", "k1")', expected: 'List.of("k2", "k1")', hidden: true }
+reference_solution: |
+  public List<String> lruKeysAfter(int capacity, List<String> accesses) {
+      Map<String, String> cache = new LinkedHashMap<String, String>(16, 0.75f, true) {
+          @Override
+          protected boolean removeEldestEntry(Map.Entry<String, String> eldest) {
+              return size() > capacity;
+          }
+      };
+      for (String key : accesses) {
+          if (cache.get(key) == null) {
+              cache.put(key, key);
+          }
+      }
+      return new ArrayList<>(cache.keySet());
+  }
+concepts: [JAVA.linkedhashmap, JAVA.memory-leaks]
+grader: java-driver
+status: PUBLISHED
