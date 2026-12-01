@@ -3,14 +3,20 @@ import { api } from '../api';
 import { Editor } from '../components/Editor';
 import { techLabel } from '../components/QuestionCard';
 import { PracticeTimer } from '../components/PracticeTimer';
+import { QuizForm, QuizOutcome } from '../components/Quiz';
+import { WrittenAnswer } from '../components/WrittenAnswer';
 import { starterCode } from '../interview';
 import { loadDraft, loadFilters, neighbours, questionHref, saveDraft, type Neighbours } from '../navigation';
-import type { Question, SubmissionResult } from '../types';
+import { emptyAnswer, isAnswered, isCode, isWritten, quizTypeOf } from '../quiz';
+import type { Question, QuizAnswer, QuizResult, SubmissionResult } from '../types';
 
 export function Problem({ id }: { id: string }) {
   const [question, setQuestion] = useState<Question | null>(null);
   const [code, setCode] = useState('');
   const [result, setResult] = useState<SubmissionResult | null>(null);
+  const [quizAnswer, setQuizAnswer] = useState<QuizAnswer | null>(null);
+  const [quizResult, setQuizResult] = useState<QuizResult | null>(null);
+  const [reviewed, setReviewed] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const attempted = useRef(false);
@@ -20,11 +26,17 @@ export function Problem({ id }: { id: string }) {
     let cancelled = false;
     setQuestion(null);
     setResult(null);
+    setQuizAnswer(null);
+    setQuizResult(null);
+    setReviewed(false);
     attempted.current = false;
     api.question(id).then((q) => {
       if (cancelled) return;
       setQuestion(q);
-      setCode(loadDraft(q.id) ?? starterCode(q));
+      // Only code questions have an editor, so only they have a draft and a starter.
+      setCode(isCode(q) ? (loadDraft(q.id) ?? starterCode(q)) : '');
+      const quiz = quizTypeOf(q);
+      if (quiz) setQuizAnswer(emptyAnswer(quiz));
     }).catch((err) => !cancelled && setError((err as Error).message));
     // Navigation is an extra: if the list cannot be loaded, the question still works without it.
     api.questions().then((list) => !cancelled && setAround(neighbours(list, loadFilters(), id))).catch(() => {});
@@ -54,6 +66,23 @@ export function Problem({ id }: { id: string }) {
     }
   }
 
+  async function submitQuiz() {
+    if (!question || quizAnswer === null) return;
+    setBusy(true);
+    setError(null);
+    try {
+      if (!attempted.current) {
+        attempted.current = true;
+        await api.startAttempt(id);
+      }
+      setQuizResult(await api.submitQuiz(id, quizAnswer));
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   if (error && !question) {
     return (
       <>
@@ -63,6 +92,9 @@ export function Problem({ id }: { id: string }) {
     );
   }
   if (!question) return <p>Loading question…</p>;
+
+  const quiz = quizTypeOf(question);
+  const answered = quiz !== null && quizAnswer !== null && isAnswered(quiz, quizAnswer);
 
   return (
     <div className="problem">
@@ -83,36 +115,81 @@ export function Problem({ id }: { id: string }) {
             <ul>{question.constraints.map((c) => <li key={c}><code>{c}</code></li>)}</ul>
           </>
         )}
-        <h3>Examples</h3>
-        {question.examples.map((ex, i) => (
-          <pre className="example" key={i}>
-            <strong>Input</strong> {ex.input}{'\n'}
-            <strong>Output</strong> {ex.output}
-            {ex.explanation && `\nExplanation: ${ex.explanation}`}
-          </pre>
-        ))}
+        {question.examples.length > 0 && (
+          <>
+            <h3>Examples</h3>
+            {question.examples.map((ex, i) => (
+              <pre className="example" key={i}>
+                <strong>Input</strong> {ex.input}{'\n'}
+                <strong>Output</strong> {ex.output}
+                {ex.explanation && `\nExplanation: ${ex.explanation}`}
+              </pre>
+            ))}
+          </>
+        )}
         <div className="chips">{question.skills.map((s) => <span className="chip" key={s}>{s}</span>)}</div>
       </section>
 
-      <section className="workspace">
-        <div className="signature"><code>{question.signature}</code></div>
-        <Editor label="Solution code" value={code} onChange={edit} />
-        <div className="actions">
-          {code !== starterCode(question) && (
-            <button type="button" className="link" onClick={() => edit(starterCode(question))} disabled={busy}>Reset code</button>
-          )}
-          <button type="button" onClick={submit} disabled={busy}>{busy ? 'Running…' : 'Run tests'}</button>
-        </div>
-        {error && <p role="alert" className="error">{error}</p>}
-        {result && <ResultPanel result={result} />}
-        {result && around?.next && (
+      {isCode(question) && (
+        <section className="workspace">
+          <div className="signature"><code>{question.signature}</code></div>
+          <Editor label="Solution code" value={code} onChange={edit} />
           <div className="actions">
-            <a className={result.passedAll ? 'button' : 'skip'} href={questionHref(around.next)}>
-              {result.passedAll ? 'Next question →' : 'Skip to next question'}
-            </a>
+            {code !== starterCode(question) && (
+              <button type="button" className="link" onClick={() => edit(starterCode(question))} disabled={busy}>Reset code</button>
+            )}
+            <button type="button" onClick={submit} disabled={busy}>{busy ? 'Running…' : 'Run tests'}</button>
           </div>
-        )}
-      </section>
+          {error && <p role="alert" className="error">{error}</p>}
+          {result && <ResultPanel result={result} />}
+          {result && around?.next && (
+            <div className="actions">
+              <a className={result.passedAll ? 'button' : 'skip'} href={questionHref(around.next)}>
+                {result.passedAll ? 'Next question →' : 'Skip to next question'}
+              </a>
+            </div>
+          )}
+        </section>
+      )}
+
+      {quiz && (
+        <section className="workspace">
+          {/* Once submitted, the answer is locked: the outcome is the result, and each submission is recorded. */}
+          <QuizForm
+            question={question}
+            value={quizAnswer}
+            onChange={setQuizAnswer}
+            disabled={busy || quizResult !== null}
+          />
+          {quizResult === null && (
+            <div className="actions">
+              <button type="button" onClick={submitQuiz} disabled={busy || !answered}>
+                {busy ? 'Submitting…' : 'Submit answer'}
+              </button>
+            </div>
+          )}
+          {error && <p role="alert" className="error">{error}</p>}
+          {quizResult && <QuizOutcome result={quizResult} />}
+          {quizResult && around?.next && (
+            <div className="actions">
+              <a className={quizResult.correct ? 'button' : 'skip'} href={questionHref(around.next)}>
+                {quizResult.correct ? 'Next question →' : 'Skip to next question'}
+              </a>
+            </div>
+          )}
+        </section>
+      )}
+
+      {isWritten(question) && (
+        <section className="workspace">
+          <WrittenAnswer questionId={question.id} onReviewed={() => setReviewed(true)} />
+          {reviewed && around?.next && (
+            <div className="actions">
+              <a className="button" href={questionHref(around.next)}>Next question →</a>
+            </div>
+          )}
+        </section>
+      )}
     </div>
   );
 }

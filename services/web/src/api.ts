@@ -1,4 +1,12 @@
-import type { Question, SubmissionResult, TokenResponse } from './types';
+import type {
+  Question,
+  QuizAnswer,
+  QuizResult,
+  SelfVerdict,
+  SubmissionResult,
+  TokenResponse,
+  WrittenSubmitted,
+} from './types';
 
 const TOKEN_KEY = 'codemaster.token';
 
@@ -69,5 +77,23 @@ export const api = {
       method: 'POST',
       body: { code },
     });
+  },
+
+  submitQuiz(id: string, answer: QuizAnswer): Promise<QuizResult> {
+    return request<QuizResult>(`/api/v1/questions/${encodeURIComponent(id)}/submissions`, {
+      method: 'POST',
+      body: { answer },
+    });
+  },
+
+  submitWritten(id: string, body: string): Promise<WrittenSubmitted> {
+    return request<WrittenSubmitted>(`/api/v1/questions/${encodeURIComponent(id)}/written-answers`, {
+      method: 'POST',
+      body: { body },
+    });
+  },
+
+  selfReview(answerId: number, verdict: SelfVerdict): Promise<void> {
+    return request(`/api/v1/written-answers/${answerId}/self-review`, { method: 'POST', body: { verdict } });
   },
 };

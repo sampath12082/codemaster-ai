@@ -26,8 +26,9 @@ import {
 } from '../timing';
 import { techLabel } from '../components/QuestionCard';
 import { Editor } from '../components/Editor';
-import { springStarter } from '../starter';
-import type { Question } from '../types';
+import { QuizForm } from '../components/Quiz';
+import { emptyAnswer, isAnswered, isCode, isWritten, quizTypeOf } from '../quiz';
+import type { Question, QuizAnswer } from '../types';
 
 type Phase = 'setup' | 'running' | 'scoring' | 'done';
 
@@ -54,7 +55,7 @@ export function Interview() {
   const [phase, setPhase] = useState<Phase>('setup');
   const [config, setConfig] = useState<InterviewConfig>(DEFAULT_CONFIG);
   const [session, setSession] = useState<Session | null>(null);
-  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [answers, setAnswers] = useState<Record<string, QuizAnswer>>({});
   const [now, setNow] = useState(() => Date.now());
   const [warned, setWarned] = useState<WarningReached>('none');
   const [announcement, setAnnouncement] = useState('');
@@ -132,7 +133,30 @@ export function Interview() {
     const scored: Scored[] = await Promise.all(session.queue.map(async (q) => {
       const usedSeconds = Math.round((spentMs[q.id] ?? 0) / 1000);
       const limit = limitSeconds(q.timeLimitMinutes, session.extraTime);
-      const code = answersRef.current[q.id] ?? '';
+      const value = answersRef.current[q.id];
+      const base = { question: q, usedSeconds, limitSeconds: limit };
+      const quiz = quizTypeOf(q);
+      if (quiz) {
+        if (value === undefined || !isAnswered(quiz, value)) return { ...base, answered: false, passed: 0, failed: 0, passedAll: false };
+        try {
+          const r = await api.submitQuiz(q.id, value);
+          return { ...base, answered: true, passed: r.passed, failed: r.failed, passedAll: r.passedAll, explanation: r.explanation, correctAnswers: r.correctAnswers };
+        } catch {
+          return { ...base, answered: true, passed: 0, failed: 0, passedAll: false };
+        }
+      }
+      if (isWritten(q)) {
+        // Saved so the learner keeps it, and shown with the model answer. Not scored in the interview.
+        const body = typeof value === 'string' ? value.trim() : '';
+        if (!body) return { ...base, answered: false, written: true, passed: 0, failed: 0, passedAll: false };
+        try {
+          const w = await api.submitWritten(q.id, body);
+          return { ...base, answered: true, written: true, passed: 0, failed: 0, passedAll: false, modelAnswer: w.modelAnswer };
+        } catch {
+          return { ...base, answered: true, written: true, passed: 0, failed: 0, passedAll: false };
+        }
+      }
+      const code = typeof value === 'string' ? value : '';
       if (isUnanswered(q, code)) return { question: q, answered: false, passed: 0, failed: 0, passedAll: false, usedSeconds, limitSeconds: limit };
       try {
         const r = await api.submit(q.id, code);
@@ -165,7 +189,8 @@ export function Interview() {
   // Starts each question with its own starter code the first time it is shown.
   useEffect(() => {
     if (phase !== 'running' || !current) return;
-    if (answersRef.current[current.id] === undefined) {
+    // Only code questions start from a template; quiz and written answers start empty.
+    if (isCode(current) && answersRef.current[current.id] === undefined) {
       setAnswers((a) => ({ ...a, [current.id]: starterCode(current) }));
     }
   }, [phase, current]);
@@ -200,8 +225,18 @@ export function Interview() {
           {report.rows.map((r) => (
             <li key={r.question.id}>
               <a href={`#/q/${encodeURIComponent(r.question.id)}`}>{r.question.title}</a>
-              <span>{!r.answered ? 'Skipped' : r.passedAll ? 'Passed' : `${r.passed} passed, ${r.failed} failed`}</span>
+              <span>{rowStatus(r)}</span>
               <span className="time-used">Time {formatSeconds(r.usedSeconds)} of {formatSeconds(r.limitSeconds)}</span>
+              {r.explanation && <p className="explanation">{r.explanation}</p>}
+              {r.explanation && !r.passedAll && r.correctAnswers && r.correctAnswers.length > 0 && (
+                <span className="muted">Correct answer: {r.correctAnswers.join('; ')}</span>
+              )}
+              {r.modelAnswer && (
+                <>
+                  <span className="muted">Written answer, not scored. Model answer:</span>
+                  <pre className="example">{r.modelAnswer}</pre>
+                </>
+              )}
             </li>
           ))}
         </ul>
@@ -259,12 +294,32 @@ export function Interview() {
       )}
       <h2>{current.title}</h2>
       <p>{current.statement}</p>
-      <pre className="example">{current.examples.map((ex) => `Input: ${ex.input}\nOutput: ${ex.output}`).join('\n\n')}</pre>
-      <Editor
-        label="Answer"
-        value={answers[current.id] ?? ''}
-        onChange={(v) => setAnswers((a) => ({ ...a, [current.id]: v }))}
-      />
+      {current.examples.length > 0 && (
+        <pre className="example">{current.examples.map((ex) => `Input: ${ex.input}\nOutput: ${ex.output}`).join('\n\n')}</pre>
+      )}
+      {quizTypeOf(current) ? (
+        <QuizForm
+          question={current}
+          value={answers[current.id] ?? emptyAnswer(quizTypeOf(current)!)}
+          onChange={(v) => setAnswers((a) => ({ ...a, [current.id]: v }))}
+        />
+      ) : isWritten(current) ? (
+        <label className="written-answer">
+          Your answer (saved when the interview ends)
+          <textarea
+            rows={10}
+            spellCheck={false}
+            value={typeof answers[current.id] === 'string' ? (answers[current.id] as string) : ''}
+            onChange={(e) => setAnswers((a) => ({ ...a, [current.id]: e.target.value }))}
+          />
+        </label>
+      ) : (
+        <Editor
+          label="Answer"
+          value={typeof answers[current.id] === 'string' ? (answers[current.id] as string) : ''}
+          onChange={(v) => setAnswers((a) => ({ ...a, [current.id]: v }))}
+        />
+      )}
       <div className="actions">
         {roundClock && index > 0 && (
           <button type="button" className="link" onClick={() => goTo(index - 1)}>Previous</button>
@@ -334,4 +389,15 @@ function Setup({ config, setConfig, technologies, totalLabel: totalText, onStart
       <button type="submit">Start interview</button>
     </form>
   );
+}
+
+// One line per summary row. Quiz rows say correct or incorrect; written rows are not scored.
+function rowStatus(r: Scored): string {
+  if (quizTypeOf(r.question)) {
+    if (!r.answered) return 'Skipped';
+    return r.passedAll ? 'Correct' : 'Incorrect';
+  }
+  if (r.written) return r.answered ? 'Saved' : 'Skipped';
+  if (!r.answered) return 'Skipped';
+  return r.passedAll ? 'Passed' : `${r.passed} passed, ${r.failed} failed`;
 }

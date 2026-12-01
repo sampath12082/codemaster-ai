@@ -21,6 +21,12 @@ export interface Scored {
   passedAll: boolean;
   usedSeconds: number;
   limitSeconds: number;
+  // Written answers are saved and shown with the model answer, but are not scored automatically.
+  written?: boolean;
+  modelAnswer?: string;
+  // Quiz results: the explanation and correct answers are shown in the summary only.
+  explanation?: string;
+  correctAnswers?: string[];
 }
 
 export interface InterviewReport {
@@ -82,9 +88,11 @@ export function oncePerSession(): () => boolean {
   };
 }
 
+// Written answers are left out of the percentage: they are not auto-graded. Their time still counts.
 export function scoreInterview(rows: Scored[]): InterviewReport {
-  const total = rows.length;
-  const solved = rows.filter((r) => r.passedAll).length;
+  const graded = rows.filter((r) => !r.written);
+  const total = graded.length;
+  const solved = graded.filter((r) => r.passedAll).length;
   const score = total === 0 ? 0 : Math.round((solved / total) * 100);
   const usedSeconds = rows.reduce((sum, r) => sum + r.usedSeconds, 0);
   const budgetSeconds = rows.reduce((sum, r) => sum + r.limitSeconds, 0);

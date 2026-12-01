@@ -1,3 +1,4 @@
+import { formatLabel } from '../quiz';
 import type { Question } from '../types';
 
 const TECH_LABEL: Record<string, string> = {
@@ -28,8 +29,7 @@ export function QuestionCard({ question }: { question: Question }) {
         ))}
       </div>
       <div className="card-foot">
-        <span>{question.type === 'CODING' ? 'Coding' : question.type.toLowerCase()}</span>
-        {question.answerMode === 'WRITTEN' && <span>Written answer</span>}
+        <span>{formatLabel(question)}</span>
       </div>
     </a>
   );
