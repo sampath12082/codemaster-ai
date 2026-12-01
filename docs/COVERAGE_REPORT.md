@@ -8,7 +8,7 @@ Target for every metric: 95%. Metrics below target are flagged INCOMPLETE.
 
 | Technology | Concepts | Question types | Difficulty | Versions | Coding challenges | Tagged items | Status |
 |---|---|---|---|---|---|---|---|
-| Java | 23.9% | 1.5% | 3.8% | 21.1% | 21.1% | 97 / 127 | INCOMPLETE |
+| Java | 23.9% | 1.8% | 3.8% | 21.1% | 21.1% | 97 / 127 | INCOMPLETE |
 | Spring Boot | 12.6% | 0.9% | 2.0% | 5.3% | 12.6% | 19 / 29 | INCOMPLETE |
 | AWS | 2.6% | 0.2% | 0.3% | 2.6% | 0.0% | 1 / 31 | INCOMPLETE |
 
@@ -38,6 +38,11 @@ Existing item types map to Level 2 formats as follows. Other types count in no f
 
 | Item type | Level 2 format |
 |---|---|
+| MCQ | MCQ |
+| MULTI_SELECT | MULTI_SELECT |
+| FILL_BLANK | FILL_BLANK |
+| TRUE_FALSE | TRUE_FALSE |
+| OUTPUT_PREDICTION | OUTPUT_PREDICTION |
 | CODING | CODING_CHALLENGE |
 | SPRING_CHALLENGE | CODING_CHALLENGE |
 | SCENARIO | SCENARIO_INTERVIEW |
@@ -55,7 +60,7 @@ Untagged items are not counted, so every number below is a lower bound until the
 | Metric | Achieved / possible | Value | Target | Status |
 |---|---|---|---|---|
 | Concept coverage | 69 / 289 | 23.9% | 95% | INCOMPLETE |
-| Question type coverage | 61 / 4046 | 1.5% | 95% | INCOMPLETE |
+| Question type coverage | 73 / 4046 | 1.8% | 95% | INCOMPLETE |
 | Difficulty coverage | 89 / 2312 | 3.8% | 95% | INCOMPLETE |
 | Version coverage | 230 / 1088 | 21.1% | 95% | INCOMPLETE |
 | Coding challenge coverage | 61 / 289 | 21.1% | 95% | INCOMPLETE |
@@ -64,11 +69,11 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 | Format | Items | Concepts with the format | Concepts without |
 |---|---|---|---|
-| MCQ | 0 | 0 | 289 |
-| MULTI_SELECT | 0 | 0 | 289 |
-| FILL_BLANK | 0 | 0 | 289 |
-| TRUE_FALSE | 0 | 0 | 289 |
-| OUTPUT_PREDICTION | 0 | 0 | 289 |
+| MCQ | 4 | 4 | 285 |
+| MULTI_SELECT | 2 | 2 | 287 |
+| FILL_BLANK | 2 | 2 | 287 |
+| TRUE_FALSE | 2 | 2 | 287 |
+| OUTPUT_PREDICTION | 2 | 2 | 287 |
 | DEBUGGING | 0 | 0 | 289 |
 | CODE_COMPLETION | 0 | 0 | 289 |
 | CODING_CHALLENGE | 85 | 61 | 228 |
@@ -78,8 +83,6 @@ Untagged items are not counted, so every number below is a lower bound until the
 | DESIGN_DECISION | 0 | 0 | 289 |
 | PRODUCTION_DIAGNOSIS | 0 | 0 | 289 |
 | CASE_STUDY | 0 | 0 | 289 |
-
-Item types with no format mapping (counted in no format): FILL_BLANK (2), MCQ (4), MULTI_SELECT (2), OUTPUT_PREDICTION (2), TRUE_FALSE (2).
 
 ### Difficulty levels (Level 3)
 
