@@ -84,7 +84,16 @@ Time limits (optional field `time_limit_minutes`):
 - A whole number from 1 to 180 that overrides the default time limit for this question. The validator and the catalog both reject anything else (a string, a fraction, a boolean, or a number outside the range).
 - Leave it out for almost every item. The default is set in `services/core-api/.../catalog/TimeLimits.java`, and the backend exposes the effective value as `timeLimitMinutes` on each question.
 - Defaults (minutes): Java, Python and SQL Server items: Easy 10, Medium 20, Hard 35. Spring Boot items: Easy 15, Medium 30, Hard 45. Written-answer items (`grader: manual-review`): 15 whatever the level. Other technologies use the Java column.
+- Quiz items (grader `quiz`, see below): 2 minutes, or 3 for `OUTPUT_PREDICTION`, whatever the level. The override still applies.
 - Do not add the field to existing content files just to set a value. Add it only when an item really needs a different limit.
+
+Quiz items (`grader: quiz`), auto-graded on the server with no containers:
+- `type` is one of `MCQ` (one correct option), `MULTI_SELECT` (all or nothing), `TRUE_FALSE`, `FILL_BLANK` (one blank written `____`), `OUTPUT_PREDICTION` (a `snippet` and the printed output as options). `technology`, `versions`, `difficulty`, `title`, `skills`, `objectives`, `statement`, `status` and a `quiz:` block are required. `examples`, `tests`, `reference_solution` and `signature` are not used.
+- `quiz:` holds `options` (3 to 6, unique after trimming and case folding), `answer` (an index, a list of indexes with at least 2 correct and 1 wrong, or a boolean), `accepted_answers` (FILL_BLANK: normalised the same way, no answer may appear in the statement or the item id), an optional `snippet`, and a required `explanation`. Unknown keys are rejected.
+- Matching: MCQ and output prediction need the exact index. Multi-select needs the exact set. Fill in the blank trims, collapses runs of whitespace and lower-cases with Locale.ROOT, then compares with each accepted answer. Nothing else changes.
+- The answer key and explanation never leave the server before a submission. The learner view has only `options` and `snippet`. The submission result adds `correct`, `correctAnswers` and `explanation`.
+- In the interview, quiz answers are graded at the end, and the explanation appears only in the summary.
+- Written answers (`grader: manual-review`) get a save-then-reveal flow: the learner saves an answer, then sees the model answer and records a self-assessment. The interview saves written answers at the end, shows the model answer in the summary, and leaves them out of the percentage.
 
 Validate (needs PyYAML: `python -m pip install pyyaml`; Spring items also need `mvn` on PATH):
 ```powershell

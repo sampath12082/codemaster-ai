@@ -86,4 +86,20 @@ class TimeLimitsTest {
         assertThatThrownBy(() -> TimeLimits.parseOverride("10")).isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> TimeLimits.parseOverride(Boolean.TRUE)).isInstanceOf(IllegalArgumentException.class);
     }
+
+    @Test
+    void quiz_questions_default_to_two_minutes_and_output_prediction_to_three() {
+        assertThat(TimeLimits.quizDefaultMinutes("MCQ")).isEqualTo(2);
+        assertThat(TimeLimits.quizDefaultMinutes("MULTI_SELECT")).isEqualTo(2);
+        assertThat(TimeLimits.quizDefaultMinutes("TRUE_FALSE")).isEqualTo(2);
+        assertThat(TimeLimits.quizDefaultMinutes("FILL_BLANK")).isEqualTo(2);
+        assertThat(TimeLimits.quizDefaultMinutes("OUTPUT_PREDICTION")).isEqualTo(3);
+    }
+
+    @Test
+    void an_override_beats_the_quiz_default() {
+        assertThat(TimeLimits.effectiveForQuiz(null, "OUTPUT_PREDICTION")).isEqualTo(3);
+        assertThat(TimeLimits.effectiveForQuiz(5, "OUTPUT_PREDICTION")).isEqualTo(5);
+        assertThat(TimeLimits.effectiveForQuiz(1, "MCQ")).isEqualTo(1);
+    }
 }

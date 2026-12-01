@@ -24,6 +24,7 @@ content/
 | `title` | yes | Display title |
 | `skills` | yes | Skill tags used by progress tracking |
 | `objectives` | yes | What the learner should take away |
+| `concepts` | no | Concept ids from `coverage/` that the item exercises. See Concept tags below. |
 | `statement` | yes | Problem text. Must not include hidden test values. |
 | `signature` | Java | Method the learner must implement |
 | `constraints` | no | List of strings |
@@ -52,3 +53,13 @@ Technologies `AWS` and `ENGINEERING_MANAGEMENT` use the version `CURRENT`.
 ### Spring security tests
 
 `spring-mockmvc-security` items can send `basic_auth: "user:password"`, `bearer_subject: "<subject>"` (the harness mints an HS256 token signed with the shared test secret), or `bearer_token: "<raw token>"` for a token that should be rejected.
+
+### Concept tags
+
+`concepts` is optional. It lists the leaf ids of the concept maps in `coverage/` (`java.yml`, `spring-boot.yml`, `aws.yml`) that the item really exercises. Tag only what the item tests; do not tag for coverage.
+
+- Each id must be a leaf of the item's technology. Parent nodes that have micro-concepts are rejected, with their children listed.
+- Every version the item lists must apply to every tagged concept.
+- Items without `concepts` are allowed. `scripts/coverage-report.py` counts them as untagged and leaves them out of every coverage metric.
+
+The validator checks the tags. The coverage report is in `docs/COVERAGE_REPORT.md`; regenerate it with `python scripts/coverage-report.py`.

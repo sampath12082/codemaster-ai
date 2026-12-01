@@ -1,5 +1,7 @@
 package com.codemaster.practice;
 
+import com.codemaster.quiz.QuizService;
+import com.fasterxml.jackson.databind.JsonNode;
 import java.security.Principal;
 import java.util.Map;
 import org.springframework.http.HttpStatus;
@@ -16,13 +18,16 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/v1/questions/{id}")
 public class PracticeController {
 
-    public record SubmitRequest(String code) {
+    /** A code question takes {@code code}; a quiz question takes {@code answer}. Send one, never both. */
+    public record SubmitRequest(String code, JsonNode answer) {
     }
 
     private final AttemptService attempts;
+    private final QuizService quizzes;
 
-    public PracticeController(AttemptService attempts) {
+    public PracticeController(AttemptService attempts, QuizService quizzes) {
         this.attempts = attempts;
+        this.quizzes = quizzes;
     }
 
     @PostMapping("/attempts")
@@ -31,9 +36,22 @@ public class PracticeController {
         return ResponseEntity.status(HttpStatus.CREATED).body(Map.of("questionId", id));
     }
 
+    /** Returns an AttemptService.SubmissionResult for code, or a QuizSubmissionResult for a quiz. */
     @PostMapping("/submissions")
-    public AttemptService.SubmissionResult submit(@PathVariable String id, @RequestBody SubmitRequest request,
-                                                  Principal principal) {
+    public Object submit(@PathVariable String id, @RequestBody SubmitRequest request, Principal principal) {
+        if (quizzes.handles(id)) {
+            if (request.code() != null) {
+                throw new AttemptService.InvalidSubmissionException("this question takes an answer, not code");
+            }
+            return quizzes.submit(principal.getName(), id, request.answer());
+        }
+        if (request.answer() != null) {
+            if (request.code() != null) {
+                throw new AttemptService.InvalidSubmissionException("this question takes code, not an answer");
+            }
+            // No code was sent: the code path reports an unknown id as 404, and a known code question as "code is required".
+            return attempts.submit(principal.getName(), id, null);
+        }
         return attempts.submit(principal.getName(), id, request.code());
     }
 

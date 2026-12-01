@@ -1,4 +1,4 @@
-import { EMPTY_FILTERS, type Filters } from '../filter';
+import { EMPTY_FILTERS, FORMAT_OPTIONS, type Filters } from '../filter';
 import { techLabel } from './QuestionCard';
 
 interface Props {
@@ -39,6 +39,15 @@ export function FilterPanel({ filters, onChange, technologies, skills, resultCou
           <option value="EASY">Easy</option>
           <option value="MEDIUM">Medium</option>
           <option value="HARD">Hard</option>
+        </select>
+      </label>
+      <label>
+        Format
+        <select value={filters.format} onChange={(e) => set({ format: e.target.value })}>
+          <option value="">All formats</option>
+          {FORMAT_OPTIONS.map((f) => (
+            <option key={f.value} value={f.value}>{f.label}</option>
+          ))}
         </select>
       </label>
       <label>
