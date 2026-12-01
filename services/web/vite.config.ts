@@ -11,6 +11,15 @@ export default defineConfig({
       '/actuator': 'http://localhost:8081',
     },
   },
+  // Hosts allowed to reach the preview server through the Cloudflare Tunnel.
+  preview: {
+    port: 5173,
+    allowedHosts: ['codemaster.chaitrasmicrogreens.com', 'localhost'],
+    proxy: {
+      '/api': 'http://localhost:8081',
+      '/actuator': 'http://localhost:8081',
+    },
+  },
   test: {
     environment: 'node',
     include: ['src/**/*.test.ts'],
