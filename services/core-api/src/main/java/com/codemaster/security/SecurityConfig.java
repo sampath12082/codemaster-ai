@@ -17,6 +17,8 @@ import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
+import org.springframework.security.oauth2.server.resource.web.BearerTokenResolver;
+import org.springframework.security.oauth2.server.resource.web.DefaultBearerTokenResolver;
 import org.springframework.security.web.SecurityFilterChain;
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
 
@@ -34,8 +36,21 @@ public class SecurityConfig {
                 .requestMatchers("/", "/index.html", "/app.js", "/editor-indent.js", "/app.css", "/favicon.ico").permitAll()
                 .requestMatchers("/api/v1/auth/**", "/actuator/health").permitAll()
                 .anyRequest().authenticated())
-            .oauth2ResourceServer(oauth -> oauth.jwt(Customizer.withDefaults()));
+            .oauth2ResourceServer(oauth -> oauth
+                .bearerTokenResolver(tokensOutsideSignIn())
+                .jwt(Customizer.withDefaults()));
         return http.build();
+    }
+
+    /**
+     * Sign-in endpoints ignore any access token sent with the request. Otherwise a browser still holding an expired
+     * token is answered with 401 before the password is looked at, and its owner cannot sign in again.
+     */
+    static BearerTokenResolver tokensOutsideSignIn() {
+        DefaultBearerTokenResolver standard = new DefaultBearerTokenResolver();
+        return request -> request.getRequestURI().startsWith(request.getContextPath() + "/api/v1/auth/")
+                ? null
+                : standard.resolve(request);
     }
 
     @Bean

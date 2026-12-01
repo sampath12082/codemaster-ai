@@ -52,4 +52,22 @@ class SecuredEndpointsTest {
                         .content("{\"email\":\"open@example.com\",\"displayName\":\"Open\",\"password\":\"correct horse battery\"}"))
                 .andExpect(status().isCreated());
     }
+
+    /** A browser can still hold an expired token when its owner signs in again. */
+    @Test
+    void signInWorksWhileTheRequestCarriesAnUnusableToken() throws Exception {
+        String stale = "Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.bm90LWEtcmVhbC1zaWc";
+        mvc.perform(post("/api/v1/auth/register").header("Authorization", stale)
+                        .contentType("application/json")
+                        .content("{\"email\":\"stale@example.com\",\"displayName\":\"Stale\",\"password\":\"correct horse battery\"}"))
+                .andExpect(status().isCreated());
+        mvc.perform(post("/api/v1/auth/login").header("Authorization", stale)
+                        .contentType("application/json")
+                        .content("{\"email\":\"stale@example.com\",\"password\":\"correct horse battery\"}"))
+                .andExpect(status().isOk());
+        mvc.perform(post("/api/v1/auth/logout").header("Authorization", "Bearer not-a-token")
+                        .contentType("application/json")
+                        .content("{\"refreshToken\":\"\"}"))
+                .andExpect(status().isNoContent());
+    }
 }

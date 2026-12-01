@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { api, getToken, setToken } from './api';
+import { useEffect, useRef, useState } from 'react';
+import { api, getRefreshToken, getToken, SESSION_ENDED, setSession, signedInEmail } from './api';
 import { loadTheme, saveTheme, type Theme } from './theme';
 import { clearSession } from './navigation';
 import { AuthPage } from './pages/AuthPage';
@@ -35,6 +35,29 @@ export function App() {
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
 
+  // Unsent code stays in the tab when a sign-in ends, so the same learner finds it after signing in again.
+  const [ended, setEnded] = useState<{ email: string | null; returnTo: string } | null>(null);
+  const lastEmail = useRef(signedInEmail());
+  if (signedIn) lastEmail.current = signedInEmail() ?? lastEmail.current;
+
+  useEffect(() => {
+    const onEnded = () => {
+      setEnded({ email: lastEmail.current, returnTo: window.location.hash });
+      setSignedIn(false);
+    };
+    window.addEventListener(SESSION_ENDED, onEnded);
+    return () => window.removeEventListener(SESSION_ENDED, onEnded);
+  }, []);
+
+  function onSignedIn() {
+    const sameLearner = ended !== null && ended.email === signedInEmail();
+    if (ended && !sameLearner) clearSession();
+    setEnded(null);
+    setSignedIn(true);
+    const back = sameLearner && !/^#\/(login|register)$/.test(ended.returnTo) ? ended.returnTo : '';
+    window.location.hash = back || '#/library';
+  }
+
   const route = currentRoute(hash);
 
   useEffect(() => {
@@ -43,11 +66,12 @@ export function App() {
 
   async function signOut() {
     try {
-      await api.logout(null);
+      await api.logout(getRefreshToken());
     } catch {
       // Sign-out is local even if the server call fails.
     }
-    setToken(null);
+    setSession(null);
+    setEnded(null);
     clearSession();
     setSignedIn(false);
     window.location.hash = '#/login';
@@ -72,7 +96,12 @@ export function App() {
         </div>
       </header>
       <main>
-        {route.name === 'auth' && <AuthPage onSignedIn={() => { setSignedIn(true); window.location.hash = '#/library'; }} />}
+        {route.name === 'auth' && (
+          <AuthPage
+            notice={ended ? 'Your sign-in has ended. Sign in again to continue.' : null}
+            onSignedIn={onSignedIn}
+          />
+        )}
         {route.name === 'library' && signedIn && <Library />}
         {route.name === 'problem' && signedIn && route.id && <Problem key={route.id} id={route.id} />}
         {route.name === 'interview' && signedIn && <Interview />}
