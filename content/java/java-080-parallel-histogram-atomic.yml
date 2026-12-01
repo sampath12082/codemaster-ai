@@ -1,0 +1,50 @@
+id: java-080-parallel-histogram-atomic
+technology: JAVA
+versions: ["8", "11", "17", "21"]
+type: CODING
+difficulty: MEDIUM
+title: Parallel Histogram with Atomic Bins
+skills: [concurrency, atomics, parallel-streams]
+objectives:
+  - Update shared bins from several threads without losing counts.
+  - Use AtomicIntegerArray so the result does not depend on thread timing.
+signature: "public int[] histogram(int[] values, int buckets)"
+statement: |
+  Count how many values fall into each bucket. Every value is a bucket index from zero up to
+  buckets minus one. Return an array whose element at index i is the number of values equal to i.
+  Count in parallel, using an AtomicIntegerArray, so that the result does not depend on how the
+  threads are scheduled.
+constraints:
+  - values is never null and may be empty
+  - every value is at least zero and less than buckets
+  - buckets is at least one
+examples:
+  - input: 'values = [4, 1, 4, 2], buckets = 5'
+    output: "[0, 1, 1, 0, 2]"
+    explanation: "Index 4 appears twice, index 1 and index 2 once each, and index 0 and index 3 never."
+hints:
+  - "IntStream.range(0, values.length).parallel().forEach(...) runs the increments on several threads."
+  - "AtomicIntegerArray.incrementAndGet is safe to call from many threads at once."
+reference_links:
+  - https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/atomic/AtomicIntegerArray.html
+  - https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/stream/IntStream.html
+tests:
+  - { args: 'new int[] {}, 6', expected: 'new int[] {0, 0, 0, 0, 0, 0}', hidden: true }
+  - { args: 'new int[] {7, 7, 3}, 8', expected: 'new int[] {0, 0, 0, 1, 0, 0, 0, 2}', hidden: true }
+  - { args: 'new int[] {9, 9, 9, 9}, 10', expected: 'new int[] {0, 0, 0, 0, 0, 0, 0, 0, 0, 4}', hidden: true }
+  - { args: 'new int[] {11, 11}, 12', expected: 'new int[] {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2}', hidden: true }
+  - { args: 'new int[] {6, 6, 6, 6, 6, 6}, 7', expected: 'new int[] {0, 0, 0, 0, 0, 0, 6}', hidden: true }
+  - { args: 'new int[] {4, 1, 4, 2}, 5', expected: 'new int[] {0, 1, 1, 0, 2}', hidden: false }
+reference_solution: |
+  public int[] histogram(int[] values, int buckets) {
+      AtomicIntegerArray bins = new AtomicIntegerArray(buckets);
+      IntStream.range(0, values.length).parallel()
+              .forEach(i -> bins.incrementAndGet(values[i]));
+      int[] result = new int[buckets];
+      for (int i = 0; i < buckets; i++) {
+          result[i] = bins.get(i);
+      }
+      return result;
+  }
+grader: java-driver
+status: PUBLISHED

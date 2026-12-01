@@ -19,6 +19,7 @@ export function QuestionCard({ question }: { question: Question }) {
       <div className="card-top">
         <span className="tech">{techLabel(question.technology)}</span>
         <span className={`pill ${question.difficulty.toLowerCase()}`}>{question.difficulty.toLowerCase()}</span>
+        <span className="time-limit">{question.timeLimitMinutes} min</span>
       </div>
       <h3>{question.title}</h3>
       <div className="chips">

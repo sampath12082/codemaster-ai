@@ -179,12 +179,23 @@ public class QuestionCatalog {
             examples.add(new QuestionView.Example(
                     str(ex.get("input")), str(ex.get("output")), str(ex.get("explanation"))));
         }
+        String id = str(raw.get("id"));
+        String technology = str(raw.get("technology"));
+        String difficulty = str(raw.get("difficulty"));
+        boolean writtenAnswer = "manual-review".equals(str(raw.get("grader")));
+        int timeLimit;
+        try {
+            Integer override = TimeLimits.parseOverride(raw.get("time_limit_minutes"));
+            timeLimit = TimeLimits.effective(override, technology, difficulty, writtenAnswer);
+        } catch (IllegalArgumentException e) {
+            throw new IllegalStateException("question " + id + ": " + e.getMessage(), e);
+        }
         return new QuestionView(
-                str(raw.get("id")),
-                str(raw.get("technology")),
+                id,
+                technology,
                 strings(raw.get("versions")),
                 str(raw.get("type")),
-                str(raw.get("difficulty")),
+                difficulty,
                 str(raw.get("title")),
                 strings(raw.get("skills")),
                 strings(raw.get("objectives")),
@@ -194,7 +205,8 @@ public class QuestionCatalog {
                 examples,
                 strings(raw.get("reference_links")),
                 str(raw.get("status")),
-                "manual-review".equals(str(raw.get("grader"))) ? "WRITTEN" : "CODE");
+                writtenAnswer ? "WRITTEN" : "CODE",
+                timeLimit);
     }
 
     private static String str(Object o) {

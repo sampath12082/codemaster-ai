@@ -22,6 +22,7 @@ export interface Question {
   referenceLinks: string[];
   status: string;
   answerMode: string;
+  timeLimitMinutes: number;
 }
 
 export interface SubmissionResult {

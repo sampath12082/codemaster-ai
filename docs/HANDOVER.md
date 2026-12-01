@@ -80,6 +80,12 @@ Rules that the validator enforces:
   - Arrays and lists compare by content (`new int[] {1,2}`, `List.of(1,2)`).
 - Spring items (`spring-mockmvc`): the reference solution is a full Java file with `package com.codemaster.<area>;`. Tests are `{method, path, body, expect_status, expect_json, hidden}`. Keep the packages separate per item. The MockMvc grader targets Spring Boot 3.5 with `jakarta.*` imports. Spring Boot 2.x items need `javax.*` and a different harness; none exist yet.
 
+Time limits (optional field `time_limit_minutes`):
+- A whole number from 1 to 180 that overrides the default time limit for this question. The validator and the catalog both reject anything else (a string, a fraction, a boolean, or a number outside the range).
+- Leave it out for almost every item. The default is set in `services/core-api/.../catalog/TimeLimits.java`, and the backend exposes the effective value as `timeLimitMinutes` on each question.
+- Defaults (minutes): Java, Python and SQL Server items: Easy 10, Medium 20, Hard 35. Spring Boot items: Easy 15, Medium 30, Hard 45. Written-answer items (`grader: manual-review`): 15 whatever the level. Other technologies use the Java column.
+- Do not add the field to existing content files just to set a value. Add it only when an item really needs a different limit.
+
 Validate (needs PyYAML: `python -m pip install pyyaml`; Spring items also need `mvn` on PATH):
 ```powershell
 python scripts\validate-content.py
@@ -110,7 +116,7 @@ Batch workflow that has been used so far:
 2. Spring Boot 2.x items (tags 2.5 and 2.7). These need a separate `javax` grader or a grader variant. Decide the harness first.
 3. SQL Server grader (`sql-server-docker`). Two SQL items are skipped now.
 4. Backend: per-test results on submission. The API returns only `passed` and `failed` counts. Add a per-case result list to `SubmissionResult`, then show it in the React problem page.
-5. React app: run end-to-end against the local API (library, problem submit, interview). Add Playwright tests for filters, cards, and the interview timer.
+5. React app end-to-end: done. Run `npm run test:react` from `e2e/` (32 Playwright tests: sign-in, theme switch, library filters and cards, problem submit, interview timer). The run starts its own SQL Server (compose project `cme2e`, port 14334), the core-api on port 8095 with the Docker runner, and the web build on port 5183, then removes its containers and volume. It needs Docker, JDK 21, Maven (set `MVN` if `mvn` is not on PATH), and the Playwright Chromium. It refuses ports 8081, 5173 and 1433. The old `e2e/` suite (`npm test`) still targets 8081 and does not include the React tests.
 6. Publishing: pull `main`, restart the backend and rebuild the web app, then run the tunnel steps from section 3.
 
 ## 9. Spring grading in the app
@@ -147,3 +153,4 @@ Known limits:
 - The old `app.js` UI (served by core-api) still has a stray "null" above the sign-in fields. The React app replaces it. Do not spend time fixing the old UI.
 - Python, AWS, and engineering-management content directories exist but have few or no new items.
 - The Chrome-based checks used earlier are not needed for handover work. Use the Playwright suite in `e2e/`.
+- Timers are client-side only (step 1 of the timer plan). The server does not enforce deadlines or record time used, and a refresh during an interview loses it. Practice mode is a count-up stopwatch that never blocks or submits. Interview mode has two timing options: per question (each limit closes that question) and whole round (one shared budget that submits everything at zero). Extra time is 1x, 1.25x or 1.5x, chosen before start. Warnings are announced at 5 and 1 minute left through a polite live region.
