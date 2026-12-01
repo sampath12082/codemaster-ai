@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '../api';
 import {
+  isUnanswered,
   oncePerSession,
   pickInterviewSet,
+  starterCode,
   roundBudgetSeconds,
   scoreInterview,
   totalTimeRange,
@@ -130,7 +132,7 @@ export function Interview() {
       const usedSeconds = Math.round((spentMs[q.id] ?? 0) / 1000);
       const limit = limitSeconds(q.timeLimitMinutes, session.extraTime);
       const code = answersRef.current[q.id] ?? '';
-      if (!code.trim()) return { question: q, answered: false, passed: 0, failed: 0, passedAll: false, usedSeconds, limitSeconds: limit };
+      if (isUnanswered(q, code)) return { question: q, answered: false, passed: 0, failed: 0, passedAll: false, usedSeconds, limitSeconds: limit };
       try {
         const r = await api.submit(q.id, code);
         return { question: q, answered: true, passed: r.passed, failed: r.failed, passedAll: r.passedAll, usedSeconds, limitSeconds: limit };
@@ -163,7 +165,7 @@ export function Interview() {
   useEffect(() => {
     if (phase !== 'running' || !current) return;
     if (answersRef.current[current.id] === undefined) {
-      setAnswers((a) => ({ ...a, [current.id]: current.signature + '\n    // your solution here\n}' }));
+      setAnswers((a) => ({ ...a, [current.id]: starterCode(current) }));
     }
   }, [phase, current]);
 
@@ -210,7 +212,7 @@ export function Interview() {
   if (phase === 'scoring' || !session || !current) {
     return (
       <section className="interview">
-        <p className="muted" role="status">Scoring your answers…</p>
+        <p className="muted">Scoring your answers…</p>
       </section>
     );
   }
@@ -273,7 +275,7 @@ export function Interview() {
           {index + 1 < session.queue.length ? 'Next question' : 'Finish'}
         </button>
       </div>
-      <div role="status" aria-live="polite" className="visually-hidden">{announcement}</div>
+      <div aria-live="polite" className="visually-hidden">{announcement}</div>
     </section>
   );
 }
