@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '../api';
+import { AssessmentReportView } from '../components/AssessmentReport';
+import { buildAssessmentReport, loadOutcomes, type NotesOutcome } from '../report';
 import {
   hasAnswer,
   isUnanswered,
@@ -66,6 +68,8 @@ export function Interview() {
   const [warned, setWarned] = useState<WarningReached>('none');
   const [announcement, setAnnouncement] = useState('');
   const [report, setReport] = useState<InterviewReport | null>(null);
+  // The server's notes answer for each drawn question, asked once the set is scored.
+  const [outcomes, setOutcomes] = useState<Record<string, NotesOutcome>>({});
   const [error, setError] = useState<string | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(() => loadSidebarOpen());
   const answersRef = useRef(answers);
@@ -104,6 +108,7 @@ export function Interview() {
     setSession({ mode: config.timing, extraTime: config.extraTime, queue: set, index: 0, viewSince: t, spentMs: {}, deadline });
     setAnswers({});
     setReport(null);
+    setOutcomes({});
     setWarned('none');
     setAnnouncement('');
     setNow(t);
@@ -172,6 +177,9 @@ export function Interview() {
         return { question: q, answered: true, passed: 0, failed: 0, passedAll: false, usedSeconds, limitSeconds: limit };
       }
     }));
+    // Every drawn question is asked: the server returns notes only for the ones the learner has submitted.
+    const notes = await loadOutcomes(session.queue, (id) => api.assessmentNotes(id));
+    setOutcomes(notes);
     setReport(scoreInterview(scored));
     setPhase('done');
   }
@@ -234,25 +242,7 @@ export function Interview() {
         <h1>Interview summary</h1>
         <p className="score">{report.score}% <span className="muted">({report.solved} of {report.total} fully solved)</span></p>
         <p className="time-total">Time used {formatSeconds(report.usedSeconds)} of {formatSeconds(report.budgetSeconds)}</p>
-        <ul className="report">
-          {report.rows.map((r) => (
-            <li key={r.question.id}>
-              <a href={`#/q/${encodeURIComponent(r.question.id)}`}>{r.question.title}</a>
-              <span>{rowStatus(r)}</span>
-              <span className="time-used">Time {formatSeconds(r.usedSeconds)} of {formatSeconds(r.limitSeconds)}</span>
-              {r.explanation && <p className="explanation">{r.explanation}</p>}
-              {r.explanation && !r.passedAll && r.correctAnswers && r.correctAnswers.length > 0 && (
-                <span className="muted">Correct answer: {r.correctAnswers.join('; ')}</span>
-              )}
-              {r.modelAnswer && (
-                <>
-                  <span className="muted">Written answer, not scored. Model answer:</span>
-                  <pre className="example">{r.modelAnswer}</pre>
-                </>
-              )}
-            </li>
-          ))}
-        </ul>
+        <AssessmentReportView model={buildAssessmentReport(report.rows, pool ?? [], outcomes)} />
         <button type="button" onClick={() => setPhase('setup')}>New interview</button>
       </section>
     );
@@ -417,15 +407,4 @@ function Setup({ config, setConfig, technologies, totalLabel: totalText, onStart
       <button type="submit">Start interview</button>
     </form>
   );
-}
-
-// One line per summary row. Quiz rows say correct or incorrect; written rows are not scored.
-function rowStatus(r: Scored): string {
-  if (quizTypeOf(r.question)) {
-    if (!r.answered) return 'Skipped';
-    return r.passedAll ? 'Correct' : 'Incorrect';
-  }
-  if (r.written) return r.answered ? 'Saved' : 'Skipped';
-  if (!r.answered) return 'Skipped';
-  return r.passedAll ? 'Passed' : `${r.passed} passed, ${r.failed} failed`;
 }

@@ -219,7 +219,113 @@ def schema_errors(item: dict) -> list[str]:
             errors.append("AWS items need reference_links that start with " + AWS_DOCS_PREFIX)
     if item.get("grader") == QUIZ and not errors:
         errors += quiz_errors(item)
+    errors += assessment_errors(item)
     return errors
+
+
+# The optional assessment block: reviewer notes shown after a learner submits the question.
+# Keep in step with services/core-api assessment/AssessmentParser.java.
+ASSESSMENT_KEYS = {"probes", "concepts", "time_complexity", "space_complexity", "edge_cases", "follow_ups"}
+ASSESSMENT_LIMITS = {  # key: (min entries, max entries, max characters per entry)
+    "concepts": (1, 8, 80),
+    "edge_cases": (1, 8, 240),
+    "follow_ups": (1, 6, 240),
+}
+ASSESSMENT_PROBES_CHARS = 400
+ASSESSMENT_COMPLEXITY_CHARS = 60
+
+
+def assessment_text(assessment: dict) -> list[str]:
+    """Every string in the block, flattened, for the leak checks."""
+    out = []
+    for value in assessment.values():
+        if isinstance(value, list):
+            out.extend(str(v) for v in value)
+        else:
+            out.append(str(value))
+    return out
+
+
+def assessment_errors(item: dict) -> list[str]:
+    """Shape of the assessment block. Missing block is fine; a present one must be complete and well formed."""
+    if "assessment" not in item:
+        return []
+    block = item["assessment"]
+    if not isinstance(block, dict):
+        return ["assessment must be a mapping"]
+    errors = [f"unknown key '{key}' in assessment" for key in block if key not in ASSESSMENT_KEYS]
+    for key in ("probes", "time_complexity", "space_complexity"):
+        value = block.get(key)
+        if not isinstance(value, str) or not value.strip():
+            errors.append(f"assessment.{key} is required and must be text")
+        elif len(value) > (ASSESSMENT_PROBES_CHARS if key == "probes" else ASSESSMENT_COMPLEXITY_CHARS):
+            errors.append(f"assessment.{key} is too long")
+        elif key != "probes" and "O(" not in value:
+            errors.append(f"assessment.{key} must state a Big-O bound such as O(n)")
+    for key, (low, high, max_chars) in ASSESSMENT_LIMITS.items():
+        value = block.get(key)
+        if not isinstance(value, list) or not low <= len(value) <= high:
+            errors.append(f"assessment.{key} must be a list of {low} to {high} entries")
+            continue
+        for entry in value:
+            if not isinstance(entry, str) or not entry.strip():
+                errors.append(f"assessment.{key} entries must be non-blank text")
+                break
+            if len(entry) > max_chars:
+                errors.append(f"an assessment.{key} entry is longer than {max_chars} characters")
+                break
+    return errors
+
+
+def _quotes_fragment(fragment: str, all_text: str, prose: str) -> bool:
+    """Long fragments are matched anywhere. Short ones (a single digit, say) only as whole words in the prose."""
+    fragment = fragment.strip()
+    if not fragment:
+        return False
+    if len(fragment) >= 3:
+        return fragment in all_text
+    return re.search(rf"(?<![A-Za-z0-9]){re.escape(fragment)}(?![A-Za-z0-9])", prose) is not None
+
+
+def assessment_leak_errors(item: dict) -> list[str]:
+    """
+    Notes are general. They must not quote hidden test inputs or expected values, a quiz answer, or a line of the
+    reference solution. Complexity fields may name n or 1 inside O(...), so short fragments match whole words only
+    in the prose fields.
+    """
+    block = item.get("assessment")
+    if not isinstance(block, dict):
+        return []
+    prose = " ".join(assessment_text({k: v for k, v in block.items()
+                                       if k not in ("time_complexity", "space_complexity")}))
+    all_text = " ".join(assessment_text(block))
+    leaks = []
+
+    fragments = []
+    if item.get("grader") in ("java-driver", "python-unittest"):
+        for test in item.get("tests") or []:
+            if test.get("hidden"):
+                fragments += [str(test.get("args", "")), str(test.get("expected", ""))]
+    if item.get("grader") == "quiz":
+        quiz = item.get("quiz") or {}
+        options = quiz.get("options") or []
+        answer = quiz.get("answer")
+        if isinstance(answer, int) and not isinstance(answer, bool) and 0 <= answer < len(options):
+            fragments.append(str(options[answer]))
+        if isinstance(answer, list):
+            fragments += [str(options[i]) for i in answer if isinstance(i, int) and 0 <= i < len(options)]
+        fragments += [str(a) for a in quiz.get("accepted_answers") or []]
+    for fragment in fragments:
+        if _quotes_fragment(fragment, all_text, prose):
+            leaks.append(f"assessment quotes a hidden test or answer: {fragment!r}")
+
+    solution_lines = [" ".join(line.split()) for line in str(item.get("reference_solution") or "").splitlines()]
+    normal_text = " ".join(all_text.split())
+    for line in solution_lines:
+        if len(line) >= 30 and line in normal_text:
+            leaks.append("assessment copies a line of the reference solution")
+            break
+    return leaks
 
 
 def hidden_leak_errors(item: dict) -> list[str]:
@@ -407,7 +513,7 @@ def main() -> int:
         if item_id in seen_ids:
             problems.append("duplicate id")
         seen_ids.add(item_id)
-        problems += hidden_leak_errors(item) if not problems else []
+        problems += (hidden_leak_errors(item) + assessment_leak_errors(item)) if not problems else []
 
         if problems:
             print(f"FAIL  {item_id}: " + "; ".join(problems))

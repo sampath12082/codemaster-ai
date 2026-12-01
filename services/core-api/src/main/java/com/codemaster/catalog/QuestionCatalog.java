@@ -12,6 +12,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import com.codemaster.assessment.AssessmentNotes;
+import com.codemaster.assessment.AssessmentParser;
 import com.codemaster.quiz.QuizKey;
 import com.codemaster.quiz.QuizParser;
 import com.codemaster.runner.HttpCheck;
@@ -36,6 +38,7 @@ public class QuestionCatalog {
     private final Map<String, Grading> gradingById;
     private final Map<String, List<String>> hintsById;
     private final Map<String, QuizKey> quizById;
+    private final Map<String, AssessmentNotes> assessmentById;
 
     public QuestionCatalog(
             @Value("${codemaster.content.dir:../../content}") String contentDir,
@@ -49,6 +52,17 @@ public class QuestionCatalog {
                 Map.Entry::getKey, e -> e.getValue().hints()));
         this.quizById = loaded.entrySet().stream().filter(e -> e.getValue().quiz() != null)
                 .collect(java.util.stream.Collectors.toUnmodifiableMap(Map.Entry::getKey, e -> e.getValue().quiz()));
+        this.assessmentById = loaded.entrySet().stream().filter(e -> e.getValue().assessment() != null)
+                .collect(java.util.stream.Collectors.toUnmodifiableMap(
+                        Map.Entry::getKey, e -> e.getValue().assessment()));
+    }
+
+    /**
+     * Reviewer notes for a question (the after-assessment report). Served only through AssessmentService, and only
+     * after the learner has submitted the question. Empty when the item has no assessment block.
+     */
+    public Optional<AssessmentNotes> assessment(String id) {
+        return Optional.ofNullable(assessmentById.get(id));
     }
 
     /** All hints for a question, in release order. Learners only see them through the hint service. */
@@ -90,7 +104,8 @@ public class QuestionCatalog {
     private static final ObjectMapper JSON = new ObjectMapper();
 
     /** A parsed file: the learner view and the grading data, kept apart. */
-    private record Loaded(QuestionView view, Grading grading, List<String> hints, QuizKey quiz) {
+    private record Loaded(QuestionView view, Grading grading, List<String> hints, QuizKey quiz,
+            AssessmentNotes assessment) {
     }
 
     private static Map<String, Loaded> load(Path dir, boolean includeDrafts) {
@@ -103,11 +118,14 @@ public class QuestionCatalog {
                 Map<String, Object> raw = read(file);
                 // Checked for every file, drafts included, so a malformed quiz stops startup.
                 QuizKey quiz = QuizParser.parse(raw);
+                // Checked for every file too, so a malformed assessment block stops startup.
+                AssessmentNotes assessment = AssessmentParser.parse(raw);
                 QuestionView view = toView(raw);
                 boolean visible = PUBLIC_STATUSES.contains(view.status())
                         || (includeDrafts && "DRAFT".equals(view.status()));
                 if (visible) {
-                    if (result.put(view.id(), new Loaded(view, toGrading(raw, view), toHints(raw), quiz)) != null) {
+                    Loaded entry = new Loaded(view, toGrading(raw, view), toHints(raw), quiz, assessment);
+                    if (result.put(view.id(), entry) != null) {
                         throw new IllegalStateException("duplicate question id " + view.id());
                     }
                 }

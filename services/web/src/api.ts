@@ -1,4 +1,5 @@
 import type {
+  AssessmentNotes,
   CustomRunResult,
   Dashboard,
   Question,
@@ -138,6 +139,11 @@ export const api = {
       method: 'POST',
       body: { body },
     });
+  },
+
+  /** Report notes for a question. Refused (403 ASSESSMENT_LOCKED) until the learner has submitted it. */
+  assessmentNotes(id: string): Promise<AssessmentNotes> {
+    return request<AssessmentNotes>(`/api/v1/questions/${encodeURIComponent(id)}/assessment`);
   },
 
   selfReview(answerId: number, verdict: SelfVerdict): Promise<void> {

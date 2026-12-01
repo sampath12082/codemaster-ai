@@ -35,6 +35,19 @@ export interface QuizView {
 /** A quiz answer. The shape depends on the quiz type: index, indexes, boolean or text. */
 export type QuizAnswer = number | number[] | boolean | string;
 
+/**
+ * Reviewer notes for the after-assessment report. The server sends them only after the learner has submitted
+ * the question (403 ASSESSMENT_LOCKED before that, 404 NO_ASSESSMENT when none are written).
+ */
+export interface AssessmentNotes {
+  probes: string;
+  concepts: string[];
+  timeComplexity: string;
+  spaceComplexity: string;
+  edgeCases: string[];
+  followUps: string[];
+}
+
 /** A compile error in the learner's code, located and explained. */
 export interface CompileIssueView {
   line: number;
