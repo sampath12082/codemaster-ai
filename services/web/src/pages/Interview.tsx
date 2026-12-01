@@ -26,6 +26,7 @@ import {
 } from '../timing';
 import { techLabel } from '../components/QuestionCard';
 import { Editor } from '../components/Editor';
+import { springStarter } from '../starter';
 import type { Question } from '../types';
 
 type Phase = 'setup' | 'running' | 'scoring' | 'done';

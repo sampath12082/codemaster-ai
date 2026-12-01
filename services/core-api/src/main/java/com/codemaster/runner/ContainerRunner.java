@@ -13,4 +13,14 @@ public interface ContainerRunner {
      * Blocks the calling thread.
      */
     ExecutionResult run(ExecutionSpec spec);
+
+    /**
+     * Grades a Spring MockMvc submission. The learner's container gets the requests only, and the server
+     * compares the reported responses with the expectations. Runners that cannot grade Spring report an
+     * internal error, never a pass.
+     */
+    default ExecutionResult runSpring(SpringExecutionSpec spec) {
+        return new ExecutionResult(ExecutionResult.Status.INTERNAL_ERROR, false, 0, spec.requests().size(),
+                0, 0, "", "Spring grading is not available in this runner mode.", java.util.List.of());
+    }
 }
