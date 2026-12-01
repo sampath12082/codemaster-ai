@@ -73,6 +73,47 @@ test.describe('Sign-in and registration (React app)', () => {
     await expect(page.getByRole('searchbox', { name: 'Search questions' })).toBeVisible();
   });
 
+  test('forgot password asks for an email and gives the same answer for any address', async ({ page }) => {
+    await page.goto('/#/login');
+    await page.getByRole('button', { name: 'Forgot password?' }).click();
+    await expect(page.getByRole('heading', { name: 'Reset your password' })).toBeVisible();
+
+    await page.getByLabel('Email').fill(uniqueEmail('nobody'));
+    await page.getByRole('button', { name: 'Send reset link' }).click();
+
+    await expect(page.getByRole('status')).toContainText('If that address has an account, a reset link is on its way.');
+    await page.getByRole('button', { name: 'Back to sign in' }).click();
+    await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
+  });
+
+  test('a reset link that is not valid says so and offers a way back', async ({ page }) => {
+    await page.goto('/#/reset-password?token=not-a-real-token');
+    await expect(page.getByRole('heading', { name: 'Choose a new password' })).toBeVisible();
+    await expect(page).toHaveURL(/#\/reset-password$/);
+
+    await page.getByLabel('New password (12 to 72 characters)').fill('a brand new passphrase');
+    await page.getByLabel('Type it again').fill('a brand new passphrase');
+    await page.getByRole('button', { name: 'Change password' }).click();
+
+    await expect(page.getByRole('alert')).toContainText('This reset link has expired or was already used.');
+    await page.getByRole('link', { name: 'Back to sign in' }).click();
+    await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
+  });
+
+  test('the reset page checks that the two passwords match', async ({ page }) => {
+    await page.goto('/#/reset-password?token=anything');
+    await page.getByLabel('New password (12 to 72 characters)').fill('a brand new passphrase');
+    await page.getByLabel('Type it again').fill('a different passphrase');
+    await page.getByRole('button', { name: 'Change password' }).click();
+
+    await expect(page.getByRole('alert')).toHaveText('The two passwords are not the same.');
+  });
+
+  test('the reset page without a link explains what is needed', async ({ page }) => {
+    await page.goto('/#/reset-password');
+    await expect(page.getByRole('alert')).toContainText('This page needs the link from your reset email.');
+  });
+
   test('sign out clears the session and blocks the library again', async ({ page, request }) => {
     const token = await registerAndLogin(request, uniqueEmail('signout'));
     await signInWithToken(page, token);

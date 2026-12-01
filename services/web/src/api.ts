@@ -133,6 +133,14 @@ export const api = {
     return request<TokenResponse>('/api/v1/auth/login', { method: 'POST', body: { email, password } });
   },
 
+  async forgotPassword(email: string): Promise<void> {
+    await request('/api/v1/auth/forgot-password', { method: 'POST', body: { email } });
+  },
+
+  async resetPassword(token: string, password: string): Promise<void> {
+    await request('/api/v1/auth/reset-password', { method: 'POST', body: { token, password } });
+  },
+
   async logout(refreshToken: string | null): Promise<void> {
     await request('/api/v1/auth/logout', { method: 'POST', body: { refreshToken: refreshToken ?? '' } });
   },
