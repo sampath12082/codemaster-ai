@@ -1,0 +1,70 @@
+id: java-154-reachable-from-roots
+technology: JAVA
+versions: ["17", "21"]
+type: CODING
+difficulty: HARD
+title: Objects Reachable from GC Roots
+skills: [garbage-collection, graphs, reachability]
+objectives:
+  - Reason about which objects a tracing collector keeps, using only the reference graph.
+  - Traverse a directed graph without visiting a node twice.
+signature: "public int reachableCount(int nodeCount, int[][] edges, int[] roots)"
+statement: |
+  An object graph has nodeCount objects, numbered from 0 to nodeCount - 1. Each edge {from, to} means that object from
+  holds a strong reference to object to. The array roots lists the GC roots. Return how many objects can be reached from
+  at least one root by following edges, counting the roots themselves. Objects that no root reaches are garbage.
+  Edges are directed: a reference from A to B does not make A reachable from B.
+constraints:
+  - 0 <= nodeCount <= 10000
+  - every index in edges and roots is between 0 and nodeCount - 1
+  - a root may appear more than once
+examples:
+  - input: 'nodeCount = 5, edges = {{0, 1}, {1, 2}, {3, 4}}, roots = {0}'
+    output: "3"
+    explanation: "From root 0 you reach 1 and then 2. Objects 3 and 4 are not reached from 0, so they are garbage."
+hints:
+  - "A breadth-first search from all the roots at once visits every reachable object exactly once."
+  - "Keep a visited flag for each object so that cycles do not loop forever."
+reference_links:
+  - https://docs.oracle.com/en/java/javase/21/gctuning/
+tests:
+  - { args: '5, new int[][] {{0, 1}, {1, 2}, {3, 4}}, new int[] {0}', expected: '3', hidden: false }
+  - { args: '0, new int[][] {}, new int[] {}', expected: '0', hidden: true }
+  - { args: '4, new int[][] {{0, 1}, {1, 0}}, new int[] {}', expected: '0', hidden: true }
+  - { args: '4, new int[][] {{1, 0}, {2, 1}}, new int[] {0}', expected: '1', hidden: true }
+  - { args: '6, new int[][] {{0, 1}, {2, 3}, {3, 2}, {4, 0}}, new int[] {0, 2}', expected: '4', hidden: true }
+  - { args: '3, new int[][] {{0, 1}, {1, 2}, {2, 0}}, new int[] {2}', expected: '3', hidden: true }
+  - { args: '3, new int[][] {{0, 1}}, new int[] {0, 0}', expected: '2', hidden: true }
+reference_solution: |
+  public int reachableCount(int nodeCount, int[][] edges, int[] roots) {
+      List<List<Integer>> next = new ArrayList<>();
+      for (int i = 0; i < nodeCount; i++) {
+          next.add(new ArrayList<>());
+      }
+      for (int[] edge : edges) {
+          next.get(edge[0]).add(edge[1]);
+      }
+      boolean[] seen = new boolean[nodeCount];
+      Deque<Integer> queue = new ArrayDeque<>();
+      for (int root : roots) {
+          if (!seen[root]) {
+              seen[root] = true;
+              queue.add(root);
+          }
+      }
+      int count = 0;
+      while (!queue.isEmpty()) {
+          int node = queue.poll();
+          count++;
+          for (int target : next.get(node)) {
+              if (!seen[target]) {
+                  seen[target] = true;
+                  queue.add(target);
+              }
+          }
+      }
+      return count;
+  }
+concepts: [JAVA.reachability]
+grader: java-driver
+status: PUBLISHED
