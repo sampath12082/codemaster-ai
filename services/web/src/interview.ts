@@ -1,10 +1,16 @@
 import type { Question } from './types';
+import { limitSeconds, type ExtraTime } from './timing';
+
+// 'perQuestion': each question has its own limit and closes when it reaches zero.
+// 'wholeRound': one budget (the sum of the drawn questions' limits), free movement, auto-submit at zero.
+export type Timing = 'perQuestion' | 'wholeRound';
 
 export interface InterviewConfig {
   technology: string;
   difficulty: string; // '' means mixed
   count: number;
-  minutesPerQuestion: number;
+  timing: Timing;
+  extraTime: ExtraTime;
 }
 
 export interface Scored {
@@ -13,6 +19,8 @@ export interface Scored {
   passed: number;
   failed: number;
   passedAll: boolean;
+  usedSeconds: number;
+  limitSeconds: number;
 }
 
 export interface InterviewReport {
@@ -20,6 +28,14 @@ export interface InterviewReport {
   solved: number;
   total: number;
   score: number; // percent of questions fully solved, rounded
+  usedSeconds: number;
+  budgetSeconds: number;
+}
+
+export function eligibleQuestions(pool: Question[], config: Pick<InterviewConfig, 'technology' | 'difficulty'>): Question[] {
+  return pool.filter(
+    (q) => q.technology === config.technology && (config.difficulty === '' || q.difficulty === config.difficulty),
+  );
 }
 
 // Random sample of published questions for the chosen technology and level, without repeats.
@@ -28,10 +44,7 @@ export function pickInterviewSet(
   config: InterviewConfig,
   random: () => number = Math.random,
 ): Question[] {
-  const eligible = pool.filter(
-    (q) => q.technology === config.technology && (config.difficulty === '' || q.difficulty === config.difficulty),
-  );
-  const shuffled = [...eligible];
+  const shuffled = [...eligibleQuestions(pool, config)];
   for (let i = shuffled.length - 1; i > 0; i--) {
     const j = Math.floor(random() * (i + 1));
     [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
@@ -39,11 +52,43 @@ export function pickInterviewSet(
   return shuffled.slice(0, Math.max(0, Math.min(config.count, shuffled.length)));
 }
 
+/**
+ * Total time shown on the setup form before the questions are drawn: the smallest and largest totals
+ * that the chosen count could produce from the matching questions. Equal when the draw cannot vary.
+ */
+export function totalTimeRange(pool: Question[], config: InterviewConfig): { minSeconds: number; maxSeconds: number; questions: number } {
+  const secs = eligibleQuestions(pool, config)
+    .map((q) => limitSeconds(q.timeLimitMinutes, config.extraTime))
+    .sort((a, b) => a - b);
+  const n = Math.min(config.count, secs.length);
+  if (n <= 0) return { minSeconds: 0, maxSeconds: 0, questions: 0 };
+  const minSeconds = secs.slice(0, n).reduce((a, b) => a + b, 0);
+  const maxSeconds = secs.slice(secs.length - n).reduce((a, b) => a + b, 0);
+  return { minSeconds, maxSeconds, questions: n };
+}
+
+/** The whole-round budget for a drawn set: the sum of each question's limit with extra time applied. */
+export function roundBudgetSeconds(queue: Question[], extraTime: number): number {
+  return queue.reduce((sum, q) => sum + limitSeconds(q.timeLimitMinutes, extraTime), 0);
+}
+
+/** Returns a function that is true on its first call only. Guards against submitting twice. */
+export function oncePerSession(): () => boolean {
+  let taken = false;
+  return () => {
+    if (taken) return false;
+    taken = true;
+    return true;
+  };
+}
+
 export function scoreInterview(rows: Scored[]): InterviewReport {
   const total = rows.length;
   const solved = rows.filter((r) => r.passedAll).length;
   const score = total === 0 ? 0 : Math.round((solved / total) * 100);
-  return { rows, solved, total, score };
+  const usedSeconds = rows.reduce((sum, r) => sum + r.usedSeconds, 0);
+  const budgetSeconds = rows.reduce((sum, r) => sum + r.limitSeconds, 0);
+  return { rows, solved, total, score, usedSeconds, budgetSeconds };
 }
 
 // The starter text shown in the editor for a question. Shared by the problem page and the interview.

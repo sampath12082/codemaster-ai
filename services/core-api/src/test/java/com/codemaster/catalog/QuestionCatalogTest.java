@@ -72,6 +72,35 @@ class QuestionCatalogTest {
     }
 
     @Test
+    void views_carry_the_default_time_limit_when_the_file_has_no_override() {
+        QuestionView java = QuestionCatalog.fromDirectory(CONTENT, true).find("java-004-two-sum").orElseThrow();
+
+        assertThat(java.timeLimitMinutes()).isEqualTo(10);
+    }
+
+    @Test
+    void an_override_in_the_yaml_is_served_as_the_time_limit(@TempDir Path dir) throws Exception {
+        String published = Files.readString(CONTENT.resolve("java/java-004-two-sum.yml"));
+        Files.writeString(dir.resolve("override.yml"),
+                published.replace("status: PUBLISHED", "status: PUBLISHED\ntime_limit_minutes: 25"));
+
+        assertThat(QuestionCatalog.fromDirectory(dir, false).find("java-004-two-sum").orElseThrow()
+                .timeLimitMinutes()).isEqualTo(25);
+    }
+
+    @Test
+    void an_invalid_override_stops_the_catalog_and_names_the_question(@TempDir Path dir) throws Exception {
+        String published = Files.readString(CONTENT.resolve("java/java-004-two-sum.yml"));
+        Files.writeString(dir.resolve("bad.yml"),
+                published.replace("status: PUBLISHED", "status: PUBLISHED\ntime_limit_minutes: 200"));
+
+        assertThatThrownBy(() -> QuestionCatalog.fromDirectory(dir, false))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("java-004-two-sum")
+                .hasMessageContaining("1 to 180");
+    }
+
+    @Test
     void unknownIdIsEmpty() {
         assertThat(QuestionCatalog.fromDirectory(CONTENT, true).find("nope")).isEmpty();
     }

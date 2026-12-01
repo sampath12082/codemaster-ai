@@ -1,32 +1,83 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '../api';
-import { isUnanswered, pickInterviewSet, scoreInterview, starterCode, type InterviewConfig, type InterviewReport } from '../interview';
+import {
+  isUnanswered,
+  oncePerSession,
+  pickInterviewSet,
+  starterCode,
+  roundBudgetSeconds,
+  scoreInterview,
+  totalTimeRange,
+  type InterviewConfig,
+  type InterviewReport,
+  type Scored,
+} from '../interview';
+import {
+  checkWarning,
+  chargeSpent,
+  EXTRA_TIME_OPTIONS,
+  formatCountdown,
+  formatSeconds,
+  limitSeconds,
+  remainingMs,
+  urgency,
+  type ExtraTime,
+  type WarningReached,
+} from '../timing';
 import { techLabel } from '../components/QuestionCard';
 import { Editor } from '../components/Editor';
 import type { Question } from '../types';
 
-type Phase = 'setup' | 'running' | 'done';
+type Phase = 'setup' | 'running' | 'scoring' | 'done';
+
+interface Session {
+  mode: InterviewConfig['timing'];
+  extraTime: ExtraTime;
+  queue: Question[];
+  index: number;
+  viewSince: number; // ms when the current question was last shown
+  spentMs: Record<string, number>; // time shown per question, for the summary
+  deadline: number; // per question: this question's end. Whole round: the round's end.
+}
+
+const DEFAULT_CONFIG: InterviewConfig = {
+  technology: 'JAVA',
+  difficulty: '',
+  count: 5,
+  timing: 'perQuestion',
+  extraTime: 1,
+};
 
 export function Interview() {
   const [pool, setPool] = useState<Question[] | null>(null);
   const [phase, setPhase] = useState<Phase>('setup');
-  const [config, setConfig] = useState<InterviewConfig>({ technology: 'JAVA', difficulty: '', count: 5, minutesPerQuestion: 10 });
-  const [queue, setQueue] = useState<Question[]>([]);
-  const [index, setIndex] = useState(0);
+  const [config, setConfig] = useState<InterviewConfig>(DEFAULT_CONFIG);
+  const [session, setSession] = useState<Session | null>(null);
   const [answers, setAnswers] = useState<Record<string, string>>({});
-  const [secondsLeft, setSecondsLeft] = useState(0);
+  const [now, setNow] = useState(() => Date.now());
+  const [warned, setWarned] = useState<WarningReached>('none');
+  const [announcement, setAnnouncement] = useState('');
   const [report, setReport] = useState<InterviewReport | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
   const answersRef = useRef(answers);
   answersRef.current = answers;
+  const claimFinish = useRef(oncePerSession());
 
   useEffect(() => {
     api.questions().then(setPool).catch((err) => setError((err as Error).message));
   }, []);
 
   const technologies = useMemo(() => Array.from(new Set((pool ?? []).map((q) => q.technology))), [pool]);
-  const current = queue[index];
+  const total = useMemo(() => (pool ? totalTimeRange(pool, config) : null), [pool, config]);
+  const current = session?.queue[session.index];
+
+  // The clock redraws a few times a second. The time left always comes from the deadline, not from counting ticks.
+  useEffect(() => {
+    if (phase !== 'running') return;
+    setNow(Date.now());
+    const t = window.setInterval(() => setNow(Date.now()), 250);
+    return () => window.clearInterval(t);
+  }, [phase]);
 
   function start() {
     if (!pool) return;
@@ -35,54 +86,80 @@ export function Interview() {
       setError('No published questions match this setup. Try another level or technology.');
       return;
     }
+    const t = Date.now();
+    const deadline = config.timing === 'wholeRound'
+      ? t + roundBudgetSeconds(set, config.extraTime) * 1000
+      : t + limitSeconds(set[0].timeLimitMinutes, config.extraTime) * 1000;
+    claimFinish.current = oncePerSession();
     setError(null);
-    setQueue(set);
-    setIndex(0);
+    setSession({ mode: config.timing, extraTime: config.extraTime, queue: set, index: 0, viewSince: t, spentMs: {}, deadline });
     setAnswers({});
     setReport(null);
-    setSecondsLeft(config.minutesPerQuestion * 60);
+    setWarned('none');
+    setAnnouncement('');
+    setNow(t);
     setPhase('running');
   }
 
-  // Advances past the current question. Used by Next, Skip, and the timer.
+  // Moves to another question. Time on the question being left is recorded for the summary.
+  function goTo(target: number) {
+    const t = Date.now();
+    setSession((s) => {
+      if (!s) return s;
+      const spentMs = chargeSpent(s.spentMs, s.queue[s.index].id, s.viewSince, t);
+      const deadline = s.mode === 'perQuestion'
+        ? t + limitSeconds(s.queue[target].timeLimitMinutes, s.extraTime) * 1000
+        : s.deadline;
+      return { ...s, index: target, viewSince: t, spentMs, deadline };
+    });
+    setWarned('none');
+    setAnnouncement('');
+  }
+
+  // Next, Skip, and the per-question timer all come here. The last question ends the interview.
   function advance() {
-    if (index + 1 < queue.length) {
-      setIndex(index + 1);
-      setSecondsLeft(config.minutesPerQuestion * 60);
-    } else {
-      void finish();
-    }
+    if (!session) return;
+    if (session.index + 1 < session.queue.length) goTo(session.index + 1);
+    else void finish();
   }
 
   async function finish() {
-    setBusy(true);
-    const scored = await Promise.all(queue.map(async (q) => {
+    if (!session || !claimFinish.current()) return;
+    const t = Date.now();
+    setPhase('scoring');
+    const spentMs = chargeSpent(session.spentMs, session.queue[session.index].id, session.viewSince, t);
+    const scored: Scored[] = await Promise.all(session.queue.map(async (q) => {
+      const usedSeconds = Math.round((spentMs[q.id] ?? 0) / 1000);
+      const limit = limitSeconds(q.timeLimitMinutes, session.extraTime);
       const code = answersRef.current[q.id] ?? '';
-      if (isUnanswered(q, code)) return { question: q, passed: 0, failed: 0, passedAll: false, answered: false };
+      if (isUnanswered(q, code)) return { question: q, answered: false, passed: 0, failed: 0, passedAll: false, usedSeconds, limitSeconds: limit };
       try {
         const r = await api.submit(q.id, code);
-        return { question: q, passed: r.passed, failed: r.failed, passedAll: r.passedAll, answered: true };
+        return { question: q, answered: true, passed: r.passed, failed: r.failed, passedAll: r.passedAll, usedSeconds, limitSeconds: limit };
       } catch {
-        return { question: q, passed: 0, failed: 0, passedAll: false, answered: true };
+        return { question: q, answered: true, passed: 0, failed: 0, passedAll: false, usedSeconds, limitSeconds: limit };
       }
     }));
     setReport(scoreInterview(scored));
-    setBusy(false);
     setPhase('done');
   }
 
-  // Countdown for the current question. When it reaches zero the question is closed and the next one opens.
+  // Running clock: when time is up, a per-question clock moves on and the round clock submits everything.
+  // Each deadline check uses the latest redraw time, so a clock that just reset cannot fire twice.
   useEffect(() => {
-    if (phase !== 'running') return;
-    if (secondsLeft <= 0) {
-      advance();
+    if (phase !== 'running' || !session) return;
+    const left = remainingMs(session.deadline, now);
+    if (left <= 0) {
+      if (session.mode === 'perQuestion') advance();
+      else void finish();
       return;
     }
-    const t = window.setTimeout(() => setSecondsLeft((s) => s - 1), 1000);
-    return () => window.clearTimeout(t);
-    // advance is recreated each render; the timer only needs secondsLeft and phase.
+    const next = checkWarning(warned, left);
+    if (next.reached !== warned) setWarned(next.reached);
+    if (next.announce) setAnnouncement(next.announce === 'one' ? '1 minute left' : '5 minutes left');
+    // advance and finish are rebuilt on every render; the deadline check only needs the values below.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [phase, secondsLeft]);
+  }, [phase, session, now, warned]);
 
   // Starts each question with its own starter code the first time it is shown.
   useEffect(() => {
@@ -92,23 +169,22 @@ export function Interview() {
     }
   }, [phase, current]);
 
-  if (error && phase === 'setup') {
-    return (
-      <section className="interview">
-        <h1>Timed mock interview</h1>
-        <p role="alert" className="error">{error}</p>
-        <Setup config={config} setConfig={setConfig} technologies={technologies} onStart={start} />
-      </section>
-    );
-  }
-  if (!pool) return <p>Loading questions…</p>;
-
   if (phase === 'setup') {
     return (
       <section className="interview">
         <h1>Timed mock interview</h1>
-        <p className="muted">Random questions, a countdown per question, and tests run only when you submit. You get a scored summary at the end.</p>
-        <Setup config={config} setConfig={setConfig} technologies={technologies} onStart={start} />
+        <p className="muted">Random questions with a time limit. Tests run only when you submit, and you get a scored summary at the end.</p>
+        {error && <p role="alert" className="error">{error}</p>}
+        {!pool && !error && <p>Loading questions…</p>}
+        {pool && (
+          <Setup
+            config={config}
+            setConfig={setConfig}
+            technologies={technologies}
+            totalLabel={total ? totalLabel(total) : ''}
+            onStart={start}
+          />
+        )}
       </section>
     );
   }
@@ -118,11 +194,13 @@ export function Interview() {
       <section className="interview">
         <h1>Interview summary</h1>
         <p className="score">{report.score}% <span className="muted">({report.solved} of {report.total} fully solved)</span></p>
+        <p className="time-total">Time used {formatSeconds(report.usedSeconds)} of {formatSeconds(report.budgetSeconds)}</p>
         <ul className="report">
           {report.rows.map((r) => (
             <li key={r.question.id}>
               <a href={`#/q/${encodeURIComponent(r.question.id)}`}>{r.question.title}</a>
               <span>{!r.answered ? 'Skipped' : r.passedAll ? 'Passed' : `${r.passed} passed, ${r.failed} failed`}</span>
+              <span className="time-used">Time {formatSeconds(r.usedSeconds)} of {formatSeconds(r.limitSeconds)}</span>
             </li>
           ))}
         </ul>
@@ -131,17 +209,53 @@ export function Interview() {
     );
   }
 
-  if (!current) return null;
-  const mm = Math.floor(secondsLeft / 60).toString().padStart(2, '0');
-  const ss = (secondsLeft % 60).toString().padStart(2, '0');
+  if (phase === 'scoring' || !session || !current) {
+    return (
+      <section className="interview">
+        <p className="muted">Scoring your answers…</p>
+      </section>
+    );
+  }
+
+  const left = remainingMs(session.deadline, now);
+  const level = urgency(left);
+  const index = session.index;
+  const roundClock = session.mode === 'wholeRound';
 
   return (
     <section className="interview running">
       <div className="interview-bar">
-        <span>Question {index + 1} of {queue.length}</span>
-        <span className={`timer ${secondsLeft <= 30 ? 'low' : ''}`} aria-label="Time left">{mm}:{ss}</span>
-        <button type="button" onClick={() => void finish()} disabled={busy}>End and score</button>
+        <span>Question {index + 1} of {session.queue.length}</span>
+        <span
+          role="timer"
+          aria-label={roundClock ? 'Round time left' : 'Time left'}
+          className={`timer ${level}`}
+        >
+          {formatCountdown(left)}
+        </span>
+        <button type="button" onClick={() => void finish()}>End and score</button>
       </div>
+      <p className="muted">
+        {roundClock
+          ? 'One shared clock for the whole round. You can move between questions.'
+          : `This question's time limit is ${Math.round(limitSeconds(current.timeLimitMinutes, session.extraTime) / 60)} min. When it runs out, the next question opens.`}
+      </p>
+      {roundClock && (
+        <nav aria-label="Questions" className="question-nav">
+          {session.queue.map((q, i) => (
+            <button
+              key={q.id}
+              type="button"
+              className="step"
+              aria-current={i === index ? 'step' : undefined}
+              onClick={() => goTo(i)}
+             
+            >
+              {i + 1}
+            </button>
+          ))}
+        </nav>
+      )}
       <h2>{current.title}</h2>
       <p>{current.statement}</p>
       <pre className="example">{current.examples.map((ex) => `Input: ${ex.input}\nOutput: ${ex.output}`).join('\n\n')}</pre>
@@ -151,17 +265,34 @@ export function Interview() {
         onChange={(v) => setAnswers((a) => ({ ...a, [current.id]: v }))}
       />
       <div className="actions">
-        <button type="button" className="link" onClick={advance}>Skip</button>
-        <button type="button" onClick={advance}>{index + 1 < queue.length ? 'Next question' : 'Finish'}</button>
+        {roundClock && index > 0 && (
+          <button type="button" className="link" onClick={() => goTo(index - 1)}>Previous</button>
+        )}
+        {!roundClock && (
+          <button type="button" className="link" onClick={advance}>Skip</button>
+        )}
+        <button type="button" onClick={advance}>
+          {index + 1 < session.queue.length ? 'Next question' : 'Finish'}
+        </button>
       </div>
+      <div aria-live="polite" className="visually-hidden">{announcement}</div>
     </section>
   );
 }
 
-function Setup({ config, setConfig, technologies, onStart }: {
+function totalLabel(total: { minSeconds: number; maxSeconds: number; questions: number }): string {
+  if (total.questions === 0) return 'No matching questions for this setup.';
+  const lo = Math.round(total.minSeconds / 60);
+  const hi = Math.round(total.maxSeconds / 60);
+  const span = lo === hi ? `${lo} min` : `${lo} to ${hi} min`;
+  return `Total time: ${span} across ${total.questions} ${total.questions === 1 ? 'question' : 'questions'}. The exact total is set when you start.`;
+}
+
+function Setup({ config, setConfig, technologies, totalLabel: totalText, onStart }: {
   config: InterviewConfig;
   setConfig: (c: InterviewConfig) => void;
   technologies: string[];
+  totalLabel: string;
   onStart: () => void;
 }) {
   return (
@@ -182,9 +313,23 @@ function Setup({ config, setConfig, technologies, onStart }: {
       <label>Questions
         <input type="number" min={1} max={20} value={config.count} onChange={(e) => setConfig({ ...config, count: Number(e.target.value) })} />
       </label>
-      <label>Minutes per question
-        <input type="number" min={1} max={60} value={config.minutesPerQuestion} onChange={(e) => setConfig({ ...config, minutesPerQuestion: Number(e.target.value) })} />
+      <label>Timing
+        <select value={config.timing} onChange={(e) => setConfig({ ...config, timing: e.target.value as InterviewConfig['timing'] })}>
+          <option value="perQuestion">Per question</option>
+          <option value="wholeRound">Whole round</option>
+        </select>
       </label>
+      <label>Extra time
+        <select
+          value={String(config.extraTime)}
+          onChange={(e) => setConfig({ ...config, extraTime: Number(e.target.value) as ExtraTime })}
+        >
+          {EXTRA_TIME_OPTIONS.map((x) => (
+            <option key={x} value={String(x)}>{x === 1 ? 'None (1x)' : `${x}x`}</option>
+          ))}
+        </select>
+      </label>
+      <p className="total-time">{totalText}</p>
       <button type="submit">Start interview</button>
     </form>
   );

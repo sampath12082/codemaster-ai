@@ -65,3 +65,26 @@ test.describe('Problem page: submit code', () => {
     await expect(page.getByRole('textbox', { name: 'Solution code' })).toHaveCount(0);
   });
 });
+
+test.describe('Problem page: practice stopwatch', () => {
+  test.beforeEach(async ({ page, token }) => {
+    await signInWithToken(page, token);
+    await page.goto(`/#/q/${QUESTION}`);
+    await expect(page.getByRole('heading', { level: 1, name: 'Sum of Digits' })).toBeVisible();
+  });
+
+  test('shows the target and a stopwatch, which can be hidden and stays hidden after reload', async ({ page }) => {
+    await expect(page.getByText('Target 10 min')).toBeVisible();
+    await expect(page.getByRole('timer', { name: 'Elapsed time' })).toBeVisible();
+
+    await page.getByRole('button', { name: 'Hide timer' }).click();
+    await expect(page.getByRole('button', { name: 'Show timer' })).toBeVisible();
+    await expect(page.getByRole('timer', { name: 'Elapsed time' })).toHaveCount(0);
+
+    await page.reload();
+    await expect(page.getByRole('button', { name: 'Show timer' })).toBeVisible();
+
+    await page.getByRole('button', { name: 'Show timer' }).click();
+    await expect(page.getByRole('timer', { name: 'Elapsed time' })).toBeVisible();
+  });
+});

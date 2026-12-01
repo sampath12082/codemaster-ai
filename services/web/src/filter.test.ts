@@ -17,6 +17,7 @@ function q(partial: Partial<Question> & Pick<Question, 'id' | 'title'>): Questio
     referenceLinks: [],
     status: 'PUBLISHED',
     answerMode: 'CODE',
+    timeLimitMinutes: 10,
     ...partial,
   };
 }

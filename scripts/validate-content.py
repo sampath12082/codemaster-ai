@@ -51,6 +51,8 @@ ALLOWED_VERSIONS = {
 }
 ALLOWED_DIFFICULTY = {"EASY", "MEDIUM", "HARD"}
 ALLOWED_STATUS = {"PUBLISHED", "RETIRED"}
+# Optional override of the default time limit. Defaults live in services/core-api TimeLimits.java.
+MAX_TIME_LIMIT_MINUTES = 180
 REQUIRED = ["id", "technology", "versions", "type", "difficulty", "title", "skills",
             "objectives", "statement", "examples", "tests", "reference_solution",
             "grader", "status"]
@@ -92,6 +94,11 @@ def schema_errors(item: dict) -> list[str]:
         errors.append(f"difficulty {item['difficulty']!r} not in {sorted(ALLOWED_DIFFICULTY)}")
     if item["status"] not in ALLOWED_STATUS:
         errors.append(f"status {item['status']!r} not in {sorted(ALLOWED_STATUS)}")
+    if "time_limit_minutes" in item:
+        minutes = item["time_limit_minutes"]
+        # type() rather than isinstance(): bool is a subclass of int.
+        if type(minutes) is not int or not 1 <= minutes <= MAX_TIME_LIMIT_MINUTES:
+            errors.append(f"time_limit_minutes {minutes!r} must be a whole number from 1 to {MAX_TIME_LIMIT_MINUTES}")
     for ex in item["examples"]:
         if "input" not in ex or "output" not in ex:
             errors.append("every example needs 'input' and 'output'")
