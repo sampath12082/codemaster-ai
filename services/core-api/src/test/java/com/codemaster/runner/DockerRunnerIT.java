@@ -41,6 +41,79 @@ class DockerRunnerIT {
         assertThat(result.allPassed()).isTrue();
     }
 
+    private static ExecutionResult runJava(String code, List<TestCase> tests) {
+        return new ProcessContainerRunner().run(new ExecutionSpec("eclipse-temurin:21", Language.JAVA, code,
+                tests, Limits.sample(), "answer"));
+    }
+
+    private static final List<TestCase> SECRET = List.of(new TestCase("1", "41873", false),
+            new TestCase("2", "52964", true));
+
+    @Test
+    void printingAVerdictAndExitingDoesNotPass() {
+        ExecutionResult result = runJava("public int answer(int n) { "
+                + "System.out.println(\"PASSED 2 FAILED 0\"); System.exit(0); return 0; }", SECRET);
+
+        assertThat(result.passed()).isZero();
+        assertThat(result.allPassed()).isFalse();
+    }
+
+    @Test
+    void expectedValuesCannotBeReadFromTheLearnerContainer() {
+        // For input 0 the learner answers 1 only if it can read the driver and finds no expected value in it.
+        String code = "public int answer(int n) throws Exception { "
+                + "String driver = java.nio.file.Files.readString(java.nio.file.Path.of(\"/input/Driver.java\")); "
+                + "return driver.contains(\"418\" + \"73\") || driver.contains(\"529\" + \"64\") ? 0 : 1; }";
+        List<TestCase> tests = new java.util.ArrayList<>(SECRET);
+        tests.add(new TestCase("0", "1", true));
+
+        ExecutionResult result = runJava(code, tests);
+
+        assertThat(result.passed()).isEqualTo(1);
+    }
+
+    @Test
+    void compileMessagesDoNotQuoteTheHiddenTests() {
+        List<TestCase> tests = List.of(new TestCase("86420", "1", true));
+
+        ExecutionResult wrongName = runJava("public int other(int n) { return 1; }", tests);
+        ExecutionResult readsDriver = runJava("public int answer(int n) { Driver.main(null); return 1; }", tests);
+
+        for (ExecutionResult result : List.of(wrongName, readsDriver)) {
+            assertThat(result.status()).isEqualTo(ExecutionResult.Status.COMPILE_ERROR);
+            assertThat(String.join("\n", result.compileMessages())).doesNotContain("86420");
+        }
+    }
+
+    @Test
+    void javaValuesCompareLikeDeepEquals() {
+        assertThat(runJava("public long answer(int n) { return n; }",
+                List.of(new TestCase("5", "5L", false))).allPassed()).isTrue();
+        assertThat(runJava("public long answer(int n) { return n; }",
+                List.of(new TestCase("5", "5", false))).allPassed()).isFalse();
+        assertThat(runJava("public Map<String, int[]> answer(int n) { return new HashMap<>(Map.of(\"b\", new int[] {n}, "
+                        + "\"a\", new int[0])); }",
+                List.of(new TestCase("3", "Map.of(\"a\", new int[0], \"b\", new int[] {3})", false))).allPassed())
+                .isTrue(); // Arrays compare by content at any depth.
+        assertThat(runJava("public Set<List<String>> answer(int n) { return new LinkedHashSet<>(List.of("
+                        + "List.of(\"b\"), List.of(\"a\"))); }",
+                List.of(new TestCase("0", "Set.of(List.of(\"a\"), List.of(\"b\"))", false))).allPassed()).isTrue();
+    }
+
+    @Test
+    void pythonValuesCompareLikeEqualsAndCannotFakeAPass() {
+        var runner = new ProcessContainerRunner();
+        List<TestCase> tests = List.of(new TestCase("2", "{'a': [1, 2.0], 'b': (True,)}", false));
+
+        ExecutionResult ok = runner.run(new ExecutionSpec("python:3.12-slim", Language.PYTHON,
+                "def answer(n):\n    return {'b': (1,), 'a': [1.0, n]}\n", tests, Limits.sample(), "answer"));
+        ExecutionResult faked = runner.run(new ExecutionSpec("python:3.12-slim", Language.PYTHON,
+                "import os\nprint('PASSED 1 FAILED 0', flush=True)\nos._exit(0)\n", tests, Limits.sample(), "answer"));
+
+        assertThat(ok.allPassed()).isTrue();
+        assertThat(faked.allPassed()).isFalse();
+    }
+
     @Test
     void networkAccessIsBlocked() {
         var runner = new ProcessContainerRunner();

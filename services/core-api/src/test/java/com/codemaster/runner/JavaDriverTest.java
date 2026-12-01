@@ -7,18 +7,25 @@ import org.junit.jupiter.api.Test;
 
 class JavaDriverTest {
 
+    private static final ExecutionSpec SPEC = new ExecutionSpec("eclipse-temurin:21", Language.JAVA, "",
+            List.of(new TestCase("1234", "98765", false), new TestCase("new int[]{1,2}", "List.of(\"secret\")", true)),
+            Limits.hidden(), "sumOfDigits");
+
     @Test
-    void callsTheEntryMethodForEachTestAndUsesDeepEquals() {
-        ExecutionSpec spec = new ExecutionSpec("eclipse-temurin:21", Language.JAVA, "",
-                List.of(new TestCase("1234", "10", false), new TestCase("new int[]{1,2}", "new int[]{1,2}", true)),
-                Limits.hidden(), "sumOfDigits");
+    void learnerDriverCallsTheEntryMethodAndNeverHoldsExpectedValues() {
+        String driver = JavaDriver.source(SPEC);
 
-        String driver = JavaDriver.source(spec);
+        assertThat(driver).contains("new Solution().sumOfDigits(1234)").contains("new Solution().sumOfDigits(new int[]{1,2})");
+        assertThat(driver).doesNotContain("98765").doesNotContain("secret");
+    }
 
-        assertThat(driver).contains("new Solution().sumOfDigits(1234)");
-        assertThat(driver).contains("Object exp = 10;");
-        assertThat(driver).contains("java.util.Objects.deepEquals(got, exp)");
-        assertThat(driver).contains("PASSED ").contains(" FAILED ");
+    @Test
+    void expectedDriverEvaluatesExpectedValuesWithoutTouchingLearnerCode() {
+        String driver = JavaDriver.expectedSource(SPEC);
+
+        assertThat(driver).contains("Object value = 98765;").contains("List.of(\"secret\")");
+        assertThat(driver).doesNotContain("Solution");
+        assertThat(ProcessContainerRunner.expectedFiles(SPEC)).containsOnlyKeys("Driver.java");
     }
 
     @Test

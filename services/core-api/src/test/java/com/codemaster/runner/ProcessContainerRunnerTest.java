@@ -14,10 +14,16 @@ class ProcessContainerRunnerTest {
                 List.of(new TestCase("1", "1", false), new TestCase("2", "2", true)), Limits.hidden(), "main");
     }
 
+    private static final String ONE = "1".repeat(64);
+    private static final String TWO = "2".repeat(64);
+
+    private static ExecutionResult judge(int exitCode, String stdout) {
+        return ProcessContainerRunner.parseOutput(spec(Language.JAVA), List.of(ONE, TWO), exitCode, stdout, "", 5);
+    }
+
     @Test
-    void parsesPassAndFailCounts() {
-        ExecutionResult result = ProcessContainerRunner.parseOutput(spec(Language.JAVA), 0,
-                "PASSED 1 FAILED 1\n", "", 42);
+    void countsATestAsPassedOnlyWhenItsHashMatches() {
+        ExecutionResult result = judge(0, "CM-START\nCM-RESULT 0 " + ONE + "\nCM-RESULT 1 " + ONE + "\n");
 
         assertThat(result.status()).isEqualTo(ExecutionResult.Status.COMPLETED);
         assertThat(result.passed()).isEqualTo(1);
@@ -27,16 +33,30 @@ class ProcessContainerRunnerTest {
 
     @Test
     void allPassedOnlyWhenEveryTestPasses() {
-        ExecutionResult result = ProcessContainerRunner.parseOutput(spec(Language.JAVA), 0,
-                "PASSED 2 FAILED 0\n", "", 42);
+        ExecutionResult result = judge(0, "CM-START\r\nCM-RESULT 0 " + ONE + "\r\nCM-RESULT 1 " + TWO + "\r\n");
 
         assertThat(result.allPassed()).isTrue();
     }
 
     @Test
+    void aPrintedVerdictIsIgnored() {
+        ExecutionResult result = judge(0, "PASSED 2 FAILED 0\nCM-START\n");
+
+        assertThat(result.passed()).isZero();
+        assertThat(result.failed()).isEqualTo(2);
+    }
+
+    @Test
+    void reportingTheSameTestTwiceFailsIt() {
+        ExecutionResult result = judge(0,
+                "CM-START\nCM-RESULT 0 " + TWO + "\nCM-RESULT 0 " + ONE + "\nCM-RESULT 1 " + TWO + "\n");
+
+        assertThat(result.passed()).isEqualTo(1);
+    }
+
+    @Test
     void compileFailureIsReportedAsCompileErrorNotAsAFailedTest() {
-        ExecutionResult result = ProcessContainerRunner.parseOutput(spec(Language.JAVA), 3,
-                "COMPILE_FAILED\nSolution.java:1: error: ';' expected\n", "", 5);
+        ExecutionResult result = judge(3, "COMPILE_FAILED\nSolution.java:1: error: ';' expected\n");
 
         assertThat(result.status()).isEqualTo(ExecutionResult.Status.COMPILE_ERROR);
         assertThat(result.compiled()).isFalse();
@@ -46,7 +66,7 @@ class ProcessContainerRunnerTest {
 
     @Test
     void killedByTheRuntimeIsATimeout() {
-        ExecutionResult result = ProcessContainerRunner.parseOutput(spec(Language.JAVA), 124, "", "", 15000);
+        ExecutionResult result = judge(124, "");
 
         assertThat(result.status()).isEqualTo(ExecutionResult.Status.TIMEOUT);
         assertThat(result.allPassed()).isFalse();
@@ -54,7 +74,7 @@ class ProcessContainerRunnerTest {
 
     @Test
     void noDriverOutputIsAnInternalErrorNeverAPass() {
-        ExecutionResult result = ProcessContainerRunner.parseOutput(spec(Language.JAVA), 1, "", "boom", 5);
+        ExecutionResult result = judge(1, "");
 
         assertThat(result.status()).isEqualTo(ExecutionResult.Status.INTERNAL_ERROR);
         assertThat(result.allPassed()).isFalse();
