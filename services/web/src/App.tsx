@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api, getToken, setToken } from './api';
+import { loadTheme, saveTheme, type Theme } from './theme';
 import { AuthPage } from './pages/AuthPage';
 import { Library } from './pages/Library';
 import { Problem } from './pages/Problem';
@@ -17,6 +18,13 @@ function currentRoute(hash: string): { name: string; id?: string } {
 export function App() {
   const [hash, setHash] = useState(window.location.hash);
   const [signedIn, setSignedIn] = useState(getToken() !== null);
+  const [theme, setTheme] = useState<Theme>(loadTheme);
+
+  function toggleTheme() {
+    const next: Theme = theme === 'light' ? 'dark' : 'light';
+    saveTheme(next);
+    setTheme(next);
+  }
 
   useEffect(() => {
     const onHash = () => setHash(window.location.hash);
@@ -45,13 +53,18 @@ export function App() {
     <div className="shell">
       <header className="topbar">
         <a className="brand" href="#/library">CodeMaster AI</a>
-        {signedIn && (
-          <nav>
-            <a href="#/library" className={route.name === 'library' ? 'active' : ''}>Questions</a>
-            <a href="#/interview" className={route.name === 'interview' ? 'active' : ''}>Mock interview</a>
-            <button type="button" className="link" onClick={signOut}>Sign out</button>
-          </nav>
-        )}
+        <div className="topbar-end">
+          {signedIn && (
+            <nav>
+              <a href="#/library" className={route.name === 'library' ? 'active' : ''}>Questions</a>
+              <a href="#/interview" className={route.name === 'interview' ? 'active' : ''}>Mock interview</a>
+              <button type="button" className="link" onClick={signOut}>Sign out</button>
+            </nav>
+          )}
+          <button type="button" className="theme-switch" onClick={toggleTheme}>
+            {theme === 'light' ? 'Dark mode' : 'Light mode'}
+          </button>
+        </div>
       </header>
       <main>
         {route.name === 'auth' && <AuthPage onSignedIn={() => { setSignedIn(true); window.location.hash = '#/library'; }} />}
