@@ -3,7 +3,7 @@
 
 import { Annotation, EditorState, Prec, Transaction, type Extension } from '@codemirror/state';
 import { EditorView, drawSelection, highlightActiveLine, keymap, lineNumbers, type KeyBinding, type ViewUpdate } from '@codemirror/view';
-import { defaultKeymap, history, historyKeymap, indentLess, indentMore } from '@codemirror/commands';
+import { defaultKeymap, history, historyKeymap, indentLess, indentMore, redo } from '@codemirror/commands';
 import {
   HighlightStyle,
   bracketMatching,
@@ -154,6 +154,8 @@ export function codeEditorExtensions(opts: EditorOptions): Extension[] {
         return false;
       },
     },
+    // Windows keeps redo on Ctrl+Y; Ctrl+Shift+Z is the usual shortcut there too.
+    { key: 'Mod-Shift-z', run: redo, preventDefault: true },
     {
       key: 'Mod-Shift-f',
       run: (view) => {
