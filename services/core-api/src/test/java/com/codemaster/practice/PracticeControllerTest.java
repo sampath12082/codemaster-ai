@@ -31,7 +31,7 @@ class PracticeControllerTest {
     @Test
     void submissionReturnsCountsAndCompileMessages() throws Exception {
         when(attempts.submit(anyString(), anyString(), anyString()))
-                .thenReturn(new AttemptService.SubmissionResult("COMPLETED", false, 2, 1, List.of(), List.of(), List.of(), null));
+                .thenReturn(new AttemptService.SubmissionResult("COMPLETED", false, 2, 1, List.of(), List.of(), List.of(), List.of(), null));
 
         mvc.perform(post("/api/v1/questions/java-004-two-sum/submissions")
                         .principal(() -> "alice")

@@ -75,7 +75,7 @@ class ProcessContainerRunnerTest {
     @Test
     void visibleErrorsCarryTheLearnersLineAndTheExceptionText() {
         var run = judge(Language.JAVA, true, List.of(VISIBLE), List.of(ONE),
-                out(0, "CM-START\nCM-VALUE 0 " + b64("\"abc\"") + "\nCM-THREW 0\nCM-ERROR 0 7 "
+                out(0, "CM-START\nCM-THREW 0\nCM-ERROR 0 7 "
                         + b64("java.lang.ArithmeticException") + " " + b64("/ by zero")));
 
         TestReport report = run.reports().get(0);

@@ -68,6 +68,27 @@ public class ProcessContainerRunner implements ContainerRunner {
         return grade(spec, false);
     }
 
+    /**
+     * Runs the learner's code on the learner's own input. Only the learner's file and that input reach the
+     * container. There is no expected container, so no expected value is evaluated or compared.
+     */
+    @Override
+    public ExecutionResult runCustom(ExecutionSpec spec) {
+        try {
+            List<TestCase> tests = spec.tests();
+            ContainerOutput out = runContainer(spec.image(), Limits.sample(), learnerFiles(spec, tests, true),
+                    scriptFor(spec.language()));
+            LearnerRun run = judge(spec.language(), spec.code(), tests,
+                    tests.stream().map(t -> "").toList(), true, out);
+            if (run.status() == ExecutionResult.Status.INTERNAL_ERROR) {
+                return internalError(1, "the driver produced no result");
+            }
+            return combine(run, null, tests.size(), 0);
+        } catch (RunnerFailure e) {
+            return internalError(1, e.getMessage());
+        }
+    }
+
     private ExecutionResult grade(ExecutionSpec spec, boolean includeHidden) {
         if (learnerFiles(spec, List.of(), true) == null) {
             return internalError(spec.tests().size(), spec.language() + " is not supported by the Docker runner yet");

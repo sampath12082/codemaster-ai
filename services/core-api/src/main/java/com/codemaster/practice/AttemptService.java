@@ -64,8 +64,39 @@ public class AttemptService {
             int failed,
             List<String> compileMessages,
             List<SubmissionFeedback.CompileIssueView> compileIssues,
+            List<SubmissionFeedback.Diagnostic> diagnostics,
             List<SubmissionFeedback.TestView> tests,
             Explanations.Notice notice) {
+    }
+
+    /** Longest custom input a learner may type. The runner's output limit still applies to what it prints. */
+    static final int MAX_CUSTOM_INPUT_CHARS = 500;
+
+    /**
+     * Runs the learner's code on the input they typed. Records nothing. The container gets only the learner's
+     * code and that input: no expected value and no hidden test exists in this run.
+     */
+    public SubmissionFeedback.CustomRunResult runCustom(String questionId, String code, String input) {
+        view(questionId);
+        Grading grading = catalog.grading(questionId)
+                .orElseThrow(() -> new QuestionNotFoundException(questionId));
+        if (SPRING_BOOT.equals(grading.technology())) {
+            throw new UnsupportedQuestionException("Custom input is not available for this question yet.");
+        }
+        Target target = target(questionId, grading);
+        checkCode(code);
+        if (input == null || input.isBlank()) {
+            throw new InvalidSubmissionException("type an input to run, for example the arguments of the call");
+        }
+        if (input.length() > MAX_CUSTOM_INPUT_CHARS) {
+            throw new InvalidSubmissionException("the input must be at most " + MAX_CUSTOM_INPUT_CHARS + " characters");
+        }
+        ExecutionResult result = runner.runCustom(new ExecutionSpec(target.image(), target.language(), code,
+                List.of(new TestCase(input.strip(), "", false)), Limits.sample(), grading.entryMethod()));
+        if (result.status() == ExecutionResult.Status.INTERNAL_ERROR) {
+            throw new GraderUnavailableException(result.stderr());
+        }
+        return SubmissionFeedback.custom(result, target.language(), SAMPLE_TIMEOUT_SECONDS);
     }
 
     /** Language and image for a runner-graded technology. */
@@ -197,6 +228,7 @@ public class AttemptService {
     private static SubmissionResult toResult(ExecutionResult result, Language language, int timeoutSeconds) {
         return new SubmissionResult(result.status().name(), result.allPassed(), result.passed(), result.failed(),
                 result.compileMessages(), SubmissionFeedback.compileIssues(result.compileIssues(), language),
+                SubmissionFeedback.diagnostics(result.compileIssues()),
                 SubmissionFeedback.tests(result.testReports(), language),
                 SubmissionFeedback.notice(result, timeoutSeconds));
     }

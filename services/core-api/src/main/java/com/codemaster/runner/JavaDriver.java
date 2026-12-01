@@ -224,7 +224,7 @@ final class JavaDriver {
                         return "null";
                     }
                     if (value instanceof String s) {
-                        return "\"" + s + "\"";
+                        return "\\"" + s + "\\"";
                     }
                     if (value instanceof Character c) {
                         return "'" + c + "'";

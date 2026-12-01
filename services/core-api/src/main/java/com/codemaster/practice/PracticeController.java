@@ -58,7 +58,23 @@ public class PracticeController {
     /** Runs the visible tests only. Records no attempt and no progress. */
     @PostMapping("/sample-runs")
     public AttemptService.SubmissionResult sampleRun(@PathVariable String id, @RequestBody SubmitRequest request) {
+        if (quizzes.handles(id)) {
+            throw new AttemptService.UnsupportedQuestionException("Sample runs are for code questions only.");
+        }
         return attempts.runSamples(id, request.code());
+    }
+
+    public record CustomRunRequest(String code, String input) {
+    }
+
+    /** Runs the learner's code on an input they type. Records no attempt and no progress. */
+    @PostMapping("/custom-runs")
+    public com.codemaster.feedback.SubmissionFeedback.CustomRunResult customRun(@PathVariable String id,
+            @RequestBody CustomRunRequest request) {
+        if (quizzes.handles(id)) {
+            throw new AttemptService.UnsupportedQuestionException("Custom input is for code questions only.");
+        }
+        return attempts.runCustom(id, request.code(), request.input());
     }
 
     @ExceptionHandler(AttemptService.QuestionNotFoundException.class)

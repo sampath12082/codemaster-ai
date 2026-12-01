@@ -27,7 +27,48 @@ public final class SubmissionFeedback {
                            String error, Integer line, String explanation) {
     }
 
+    /** A compiler error position for the editor to underline. Line and column count from 1; 0 is unknown. */
+    public record Diagnostic(int line, int column, String message) {
+    }
+
+    /**
+     * The result of a custom-input run: the learner's own output or error, with its line. Nothing hidden is
+     * here: the container held only the learner's code and the input they typed.
+     */
+    public record CustomRunResult(String status, String output, String error, Integer line, String explanation,
+                                  List<CompileIssueView> compileIssues, List<Diagnostic> diagnostics,
+                                  List<String> compileMessages, Explanations.Notice notice) {
+    }
+
     private SubmissionFeedback() {
+    }
+
+    public static List<Diagnostic> diagnostics(List<CompileIssue> issues) {
+        List<Diagnostic> found = new ArrayList<>();
+        for (CompileIssue issue : issues) {
+            found.add(new Diagnostic(issue.line(), issue.column(), issue.message()));
+        }
+        return found;
+    }
+
+    public static CustomRunResult custom(ExecutionResult result, Language language, int timeoutSeconds) {
+        TestReport report = result.testReports().stream().filter(r -> !r.hidden()).findFirst().orElse(null);
+        String error = null;
+        Integer line = null;
+        String explanation = null;
+        String output = null;
+        if (report != null) {
+            output = report.actual();
+            if (report.errorType() != null) {
+                error = report.errorType() + (report.errorMessage() == null || report.errorMessage().isEmpty()
+                        ? "" : ": " + report.errorMessage());
+                explanation = Explanations.runtime(language, report.errorType(), report.errorMessage()).explanation();
+                line = report.line() > 0 ? report.line() : null;
+            }
+        }
+        return new CustomRunResult(result.status().name(), output, error, line, explanation,
+                compileIssues(result.compileIssues(), language), diagnostics(result.compileIssues()),
+                result.compileMessages(), notice(result, timeoutSeconds));
     }
 
     public static List<CompileIssueView> compileIssues(List<CompileIssue> issues, Language language) {
