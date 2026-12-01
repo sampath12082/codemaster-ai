@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '../api';
 import {
+  hasAnswer,
   isUnanswered,
   oncePerSession,
   pickInterviewSet,
@@ -28,6 +29,10 @@ import { techLabel } from '../components/QuestionCard';
 import { Editor } from '../components/Editor';
 import { languageFor } from '../indent';
 import { QuizForm } from '../components/Quiz';
+import { Statement } from '../components/Statement';
+import { SplitPanes } from '../components/SplitPanes';
+import { QuestionSidebar, type SideItem } from '../components/QuestionSidebar';
+import { loadSidebarOpen, saveSidebarOpen } from '../layoutPrefs';
 import { emptyAnswer, isAnswered, isCode, isWritten, quizTypeOf } from '../quiz';
 import type { Question, QuizAnswer } from '../types';
 
@@ -62,6 +67,7 @@ export function Interview() {
   const [announcement, setAnnouncement] = useState('');
   const [report, setReport] = useState<InterviewReport | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [sidebarOpen, setSidebarOpen] = useState(() => loadSidebarOpen());
   const answersRef = useRef(answers);
   answersRef.current = answers;
   const claimFinish = useRef(oncePerSession());
@@ -196,6 +202,12 @@ export function Interview() {
     }
   }, [phase, current]);
 
+  function toggleSidebar() {
+    const next = !sidebarOpen;
+    setSidebarOpen(next);
+    saveSidebarOpen(next);
+  }
+
   if (phase === 'setup') {
     return (
       <section className="interview">
@@ -258,6 +270,46 @@ export function Interview() {
   const level = urgency(left);
   const index = session.index;
   const roundClock = session.mode === 'wholeRound';
+  const value = answers[current.id];
+
+  // The question list: every question in the round, with whether it has an answer yet. Whole-round timing lets
+  // the learner jump between questions from the list; per-question timing moves on in order only.
+  const sideItems: SideItem[] = session.queue.map((q, i): SideItem => {
+    const done = hasAnswer(q, answers[q.id]);
+    return {
+      id: q.id,
+      title: q.title,
+      label: done ? 'Answered' : 'Not answered',
+      state: done ? 'done' : 'todo',
+      current: i === index,
+      onSelect: roundClock ? () => goTo(i) : undefined,
+    };
+  });
+
+  const answerControl = quizTypeOf(current) ? (
+    <QuizForm
+      question={current}
+      value={value ?? emptyAnswer(quizTypeOf(current)!)}
+      onChange={(v) => setAnswers((a) => ({ ...a, [current.id]: v }))}
+    />
+  ) : isWritten(current) ? (
+    <label className="written-answer">
+      Your answer (saved when the interview ends)
+      <textarea
+        rows={10}
+        spellCheck={false}
+        value={typeof value === 'string' ? value : ''}
+        onChange={(e) => setAnswers((a) => ({ ...a, [current.id]: e.target.value }))}
+      />
+    </label>
+  ) : (
+    <Editor
+      label="Answer"
+      language={languageFor(current.technology)}
+      value={typeof value === 'string' ? value : ''}
+      onChange={(v) => setAnswers((a) => ({ ...a, [current.id]: v }))}
+    />
+  );
 
   return (
     <section className="interview running">
@@ -277,61 +329,35 @@ export function Interview() {
           ? 'One shared clock for the whole round. You can move between questions.'
           : `This question's time limit is ${Math.round(limitSeconds(current.timeLimitMinutes, session.extraTime) / 60)} min. When it runs out, the next question opens.`}
       </p>
-      {roundClock && (
-        <nav aria-label="Questions" className="question-nav">
-          {session.queue.map((q, i) => (
-            <button
-              key={q.id}
-              type="button"
-              className="step"
-              aria-current={i === index ? 'step' : undefined}
-              onClick={() => goTo(i)}
-             
-            >
-              {i + 1}
-            </button>
-          ))}
-        </nav>
-      )}
-      <h2>{current.title}</h2>
-      <p>{current.statement}</p>
-      {current.examples.length > 0 && (
-        <pre className="example">{current.examples.map((ex) => `Input: ${ex.input}\nOutput: ${ex.output}`).join('\n\n')}</pre>
-      )}
-      {quizTypeOf(current) ? (
-        <QuizForm
-          question={current}
-          value={answers[current.id] ?? emptyAnswer(quizTypeOf(current)!)}
-          onChange={(v) => setAnswers((a) => ({ ...a, [current.id]: v }))}
-        />
-      ) : isWritten(current) ? (
-        <label className="written-answer">
-          Your answer (saved when the interview ends)
-          <textarea
-            rows={10}
-            spellCheck={false}
-            value={typeof answers[current.id] === 'string' ? (answers[current.id] as string) : ''}
-            onChange={(e) => setAnswers((a) => ({ ...a, [current.id]: e.target.value }))}
+      <div className={`interview-body${sidebarOpen ? '' : ' side-closed'}`}>
+        <QuestionSidebar items={sideItems} open={sidebarOpen} onToggle={toggleSidebar} heading="Questions" />
+        <div className="interview-main">
+          <SplitPanes
+            label="statement and answer"
+            left={
+              <section className="interview-statement">
+                <h2>{current.title}</h2>
+                <Statement question={current} headingLevel={3} />
+              </section>
+            }
+            right={
+              <div className="interview-answer">
+                {answerControl}
+                <div className="actions">
+                  {roundClock && index > 0 && (
+                    <button type="button" className="link" onClick={() => goTo(index - 1)}>Previous</button>
+                  )}
+                  {!roundClock && (
+                    <button type="button" className="link" onClick={advance}>Skip</button>
+                  )}
+                  <button type="button" onClick={advance}>
+                    {index + 1 < session.queue.length ? 'Next question' : 'Finish'}
+                  </button>
+                </div>
+              </div>
+            }
           />
-        </label>
-      ) : (
-        <Editor
-          label="Answer"
-          language={languageFor(current.technology)}
-          value={typeof answers[current.id] === 'string' ? (answers[current.id] as string) : ''}
-          onChange={(v) => setAnswers((a) => ({ ...a, [current.id]: v }))}
-        />
-      )}
-      <div className="actions">
-        {roundClock && index > 0 && (
-          <button type="button" className="link" onClick={() => goTo(index - 1)}>Previous</button>
-        )}
-        {!roundClock && (
-          <button type="button" className="link" onClick={advance}>Skip</button>
-        )}
-        <button type="button" onClick={advance}>
-          {index + 1 < session.queue.length ? 'Next question' : 'Finish'}
-        </button>
+        </div>
       </div>
       <div aria-live="polite" className="visually-hidden">{announcement}</div>
     </section>

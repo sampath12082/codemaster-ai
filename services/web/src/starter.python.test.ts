@@ -8,11 +8,15 @@ const java = { technology: 'JAVA', signature: 'public int sum(int n)', constrain
 
 describe('starter text by technology', () => {
   it('gives a Python def line with a colon and an indented placeholder body', () => {
-    expect(starterFor(py)).toBe('def count_words(text: str) -> dict[str, int]:\n    # your solution here');
+    expect(starterFor(py)).toBe(
+      '# Returns: dict[str, int]\n# Parameters: text (str)\ndef count_words(text: str) -> dict[str, int]:\n    # your solution here',
+    );
   });
 
   it('keeps the Java method body with braces', () => {
-    expect(starterFor(java)).toBe('public int sum(int n) {\n    // your solution here\n}');
+    expect(starterFor(java)).toBe(
+      '/**\n * Returns: int\n * Parameters: n (int)\n */\npublic int sum(int n) {\n    // your solution here\n}',
+    );
   });
 
   it('counts the untouched Python starter as unanswered and real Python code as answered', () => {

@@ -16,10 +16,19 @@ test.describe('Problem page: submit code', () => {
   const editor = (page: import('@playwright/test').Page) => page.getByRole('textbox', { name: 'Solution code' });
   const result = (page: import('@playwright/test').Page) => page.getByRole('status');
 
-  test('the editor starts with the method signature and a placeholder body', async ({ page }) => {
-    expect(await editorText(page)).toBe('public int sumOfDigits(int n) {\n    // your solution here\n}');
-    await expect(page.locator('.signature code')).toHaveText('public int sumOfDigits(int n)');
-    await expect(page.locator('.statement .example').first()).toContainText('n = 1234');
+  test('the editor starts with a doc comment, the method signature and a placeholder body', async ({ page }) => {
+    expect(await editorText(page)).toBe(
+      '/**\n * Returns: int\n * Parameters: n (int)\n */\npublic int sumOfDigits(int n) {\n    // your solution here\n}',
+    );
+    await expect(page.locator('.statement .signature code')).toHaveText('public int sumOfDigits(int n)');
+    await expect(page.locator('.statement .examples-table')).toContainText('1234');
+    await expect(page.locator('.statement .examples-table th').first()).toHaveText('n');
+  });
+
+  test('the statement has headings for its sections', async ({ page }) => {
+    await expect(page.getByRole('heading', { level: 2, name: 'Function' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 2, name: 'Examples' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 2, name: 'Constraints' })).toBeVisible();
   });
 
   test('a correct solution passes every test', async ({ page }) => {
