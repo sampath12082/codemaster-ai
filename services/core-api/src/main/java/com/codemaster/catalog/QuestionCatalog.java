@@ -12,7 +12,10 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import com.codemaster.runner.HttpCheck;
 import com.codemaster.runner.TestCase;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.Set;
 import java.util.stream.Stream;
 import org.springframework.beans.factory.annotation.Value;
@@ -72,6 +75,7 @@ public class QuestionCatalog {
     }
 
     private static final Set<String> PUBLIC_STATUSES = Set.of("PUBLISHED");
+    private static final ObjectMapper JSON = new ObjectMapper();
 
     /** A parsed file: the learner view and the grading data, kept apart. */
     private record Loaded(QuestionView view, Grading grading, List<String> hints) {
@@ -111,9 +115,18 @@ public class QuestionCatalog {
         return strings(raw.get("hints"));
     }
 
-    /** Hidden and sample tests with the entry method name taken from the signature. */
+    /**
+     * Hidden and sample tests with the entry method name taken from the signature. Spring MockMvc items keep
+     * their checks as HTTP requests and expectations instead.
+     */
     @SuppressWarnings("unchecked")
     static Grading toGrading(Map<String, Object> raw, QuestionView view) {
+        String grader = str(raw.get("grader"));
+        if (grader != null && grader.startsWith("spring-mockmvc")) {
+            return new Grading(view.id(), view.technology(), null, List.of(), grader,
+                    str(raw.get("reference_solution")),
+                    httpChecks((List<Object>) raw.getOrDefault("tests", List.of())));
+        }
         List<TestCase> tests = new ArrayList<>();
         for (Object o : (List<Object>) raw.getOrDefault("tests", List.of())) {
             Map<String, Object> t = (Map<String, Object>) o;
@@ -124,7 +137,38 @@ public class QuestionCatalog {
         Matcher m = Pattern.compile("(\\w+)\\s*\\(").matcher(signature);
         String entry = m.find() ? m.group(1) : null;
         return new Grading(view.id(), view.technology(), entry, List.copyOf(tests),
-                str(raw.get("grader")), str(raw.get("reference_solution")));
+                grader, str(raw.get("reference_solution")), List.of());
+    }
+
+    /** The MockMvc checks of a spring-mockmvc item, read with the keys scripts/validate-content.py uses. */
+    @SuppressWarnings("unchecked")
+    static List<HttpCheck> httpChecks(List<Object> tests) {
+        List<HttpCheck> checks = new ArrayList<>();
+        for (Object o : tests) {
+            Map<String, Object> t = (Map<String, Object>) o;
+            Object status = t.get("expect_status");
+            if (!(status instanceof Number)) {
+                throw new IllegalStateException("spring test without expect_status: " + t);
+            }
+            Map<String, Object> json = t.get("expect_json") == null ? Map.of()
+                    : (Map<String, Object>) t.get("expect_json");
+            checks.add(new HttpCheck(str(t.get("method")), str(t.get("path")), bodyText(t.get("body")),
+                    str(t.get("basic_auth")), str(t.get("bearer_subject")), str(t.get("bearer_token")),
+                    ((Number) status).intValue(), json, Boolean.TRUE.equals(t.get("hidden"))));
+        }
+        return List.copyOf(checks);
+    }
+
+    /** A body is JSON text. A string is used as written, and anything else is serialised. */
+    private static String bodyText(Object body) {
+        if (body == null || body instanceof String) {
+            return (String) body;
+        }
+        try {
+            return JSON.writeValueAsString(body);
+        } catch (JsonProcessingException e) {
+            throw new IllegalStateException("body is not representable as JSON: " + body, e);
+        }
     }
 
     @SuppressWarnings("unchecked")

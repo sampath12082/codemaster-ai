@@ -1,0 +1,32 @@
+import type { Question } from './types';
+
+/** Starter text for a Java or Python item: its signature with an empty body. */
+export function signatureStarter(signature: string): string {
+  return signature + ' {\n    // your solution here\n}';
+}
+
+/**
+ * Starter text for the editor. Items with a signature get a method body to fill in. Spring items have no
+ * signature: they are submitted as a full Java file, so they start from a file with the package line.
+ */
+export function starterFor(question: Pick<Question, 'signature' | 'constraints'>): string {
+  return question.signature ? signatureStarter(question.signature) : springStarter(question.constraints);
+}
+
+/** The package the constraints name, such as com.codemaster.catalog, or com.codemaster when none is named. */
+export function springPackage(constraints: string[]): string {
+  for (const line of constraints) {
+    const match = /com\.codemaster(?:\.[a-z][a-z0-9]*)*/.exec(line);
+    if (match) return match[0];
+  }
+  return 'com.codemaster';
+}
+
+/** Full-file starter for a Spring item: the package line the constraints name, then a comment. */
+export function springStarter(constraints: string[]): string {
+  return (
+    `package ${springPackage(constraints)};\n\n` +
+    '// Write the whole Java file here, with every class you need.\n' +
+    '// Keep the package line: Spring Boot scans com.codemaster.\n'
+  );
+}

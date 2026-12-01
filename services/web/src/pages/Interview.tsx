@@ -3,6 +3,7 @@ import { api } from '../api';
 import { pickInterviewSet, scoreInterview, type InterviewConfig, type InterviewReport } from '../interview';
 import { techLabel } from '../components/QuestionCard';
 import { Editor } from '../components/Editor';
+import { springStarter } from '../starter';
 import type { Question } from '../types';
 
 type Phase = 'setup' | 'running' | 'done';
@@ -88,7 +89,10 @@ export function Interview() {
   useEffect(() => {
     if (phase !== 'running' || !current) return;
     if (answersRef.current[current.id] === undefined) {
-      setAnswers((a) => ({ ...a, [current.id]: current.signature + '\n    // your solution here\n}' }));
+      const starter = current.signature
+        ? current.signature + '\n    // your solution here\n}'
+        : springStarter(current.constraints);
+      setAnswers((a) => ({ ...a, [current.id]: starter }));
     }
   }, [phase, current]);
 
