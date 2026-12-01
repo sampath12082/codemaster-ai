@@ -5,7 +5,7 @@ CREATE TABLE written_answer (
     id           BIGINT IDENTITY(1,1) PRIMARY KEY,
     user_id      NVARCHAR(64)   NOT NULL,
     question_id  NVARCHAR(100)  NOT NULL,
-    body         NVARCHAR(10000) NOT NULL,
+    body         NVARCHAR(MAX) NOT NULL,
     submitted_at DATETIME2(3)   NOT NULL,
     verdict      NVARCHAR(20)   NULL
         CHECK (verdict IN ('MET', 'PARTLY_MET', 'NOT_MET')),

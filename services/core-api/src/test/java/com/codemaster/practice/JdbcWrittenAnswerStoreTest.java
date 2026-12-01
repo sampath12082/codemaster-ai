@@ -3,6 +3,7 @@ package com.codemaster.practice;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.Instant;
+import com.codemaster.H2MigrationConfig;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
@@ -18,7 +19,7 @@ import org.springframework.test.context.TestPropertySource;
         "spring.datasource.username=sa",
         "spring.datasource.password="
 })
-@Import(JdbcWrittenAnswerStore.class)
+@Import({H2MigrationConfig.class, JdbcWrittenAnswerStore.class})
 class JdbcWrittenAnswerStoreTest {
 
     private static final Instant NOW = Instant.parse("2026-11-30T04:00:00Z");

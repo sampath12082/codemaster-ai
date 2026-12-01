@@ -1,6 +1,7 @@
 -- Roles on accounts, and refresh tokens. Refresh tokens are stored as SHA-256 hashes, never as the raw value.
 
 ALTER TABLE app_user ADD role_name NVARCHAR(20) NOT NULL DEFAULT 'LEARNER';
+GO
 ALTER TABLE app_user ADD CONSTRAINT ck_app_user_role CHECK (role_name IN ('LEARNER', 'ADMIN'));
 
 CREATE TABLE refresh_token (
