@@ -45,7 +45,12 @@ export function AssessmentReportView({ model }: { model: AssessmentReport }) {
           <div className="report-card">
             <h3>Not assessed by this set</h3>
             {overview.notAssessed.length > 0 ? (
-              <SkillList skills={overview.notAssessed} />
+              <details>
+                <summary>
+                  {overview.notAssessed.length} other {overview.notAssessed.length === 1 ? 'skill' : 'skills'}
+                </summary>
+                <SkillList skills={overview.notAssessed} />
+              </details>
             ) : (
               <p className="muted">This set touched every skill in the catalogue for this technology.</p>
             )}
