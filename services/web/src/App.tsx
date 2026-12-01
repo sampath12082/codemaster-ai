@@ -3,6 +3,7 @@ import { api, getRefreshToken, getToken, SESSION_ENDED, setSession, signedInEmai
 import { loadTheme, saveTheme, type Theme } from './theme';
 import { clearSession } from './navigation';
 import { AuthPage } from './pages/AuthPage';
+import { ResetPassword } from './pages/ResetPassword';
 import { Library } from './pages/Library';
 import { Problem } from './pages/Problem';
 import { Interview } from './pages/Interview';
@@ -15,6 +16,7 @@ function currentRoute(hash: string): { name: string; id?: string } {
   if (path === '/interview') return { name: 'interview' };
   if (path === '/progress') return { name: 'progress' };
   if (path === '/login' || path === '/register') return { name: 'auth' };
+  if (path.startsWith('/reset-password')) return { name: 'reset' };
   return { name: 'library' };
 }
 
@@ -61,7 +63,7 @@ export function App() {
   const route = currentRoute(hash);
 
   useEffect(() => {
-    if (!signedIn && route.name !== 'auth') window.location.hash = '#/login';
+    if (!signedIn && route.name !== 'auth' && route.name !== 'reset') window.location.hash = '#/login';
   }, [signedIn, route.name]);
 
   async function signOut() {
@@ -102,6 +104,7 @@ export function App() {
             onSignedIn={onSignedIn}
           />
         )}
+        {route.name === 'reset' && <ResetPassword hash={hash} />}
         {route.name === 'library' && signedIn && <Library />}
         {route.name === 'problem' && signedIn && route.id && <Problem key={route.id} id={route.id} />}
         {route.name === 'interview' && signedIn && <Interview />}

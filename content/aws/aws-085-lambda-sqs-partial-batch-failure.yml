@@ -1,0 +1,31 @@
+id: aws-085-lambda-sqs-partial-batch-failure
+technology: AWS
+versions: ["CURRENT"]
+type: MCQ
+difficulty: HARD
+title: Retrying Only the Bad Message From an SQS Batch
+skills: [lambda, sqs, event-source-mapping, partial-batch-response]
+objectives:
+  - Use partial batch responses so only failed messages are retried.
+  - Avoid silently dropping failed messages to stop retries.
+statement: |
+  A Lambda function reads an SQS standard queue with a batch size of 10. One message in each batch has bad data, and
+  the function throws an error for the whole batch, so all 10 messages are retried again and again. Which change makes
+  only the failing message retry?
+grader: quiz
+quiz:
+  options:
+    - "Catch every error and return normally, so SQS never redelivers the batch"
+    - "Enable ReportBatchItemFailures on the event source mapping, and return the IDs of the failed messages"
+    - "Raise the function timeout to the 15-minute maximum"
+    - "Set reserved concurrency to 1 on the function"
+  answer: 1
+  explanation: |
+    With a partial batch response, the function returns batchItemFailures that list the message IDs that failed, and SQS
+    redelivers only those. Returning success for everything drops the bad messages silently. A timeout change or a
+    concurrency setting does not change which messages are retried. Keep a redrive policy on the queue so the bad message
+    eventually moves to a dead-letter queue.
+reference_links:
+  - https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-errorhandling.html
+concepts: [AWS.lambda-event-sources]
+status: PUBLISHED
