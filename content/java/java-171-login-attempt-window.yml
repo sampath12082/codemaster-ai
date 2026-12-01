@@ -1,0 +1,45 @@
+id: java-171-login-attempt-window
+technology: JAVA
+versions: ["8", "11", "17", "21"]
+type: CODING
+difficulty: MEDIUM
+title: Sliding Window Limit on Failed Logins
+skills: [security, rate-limiting, sliding-window]
+objectives:
+  - Count failed attempts inside a sliding time window using a supplied clock.
+  - Get the window edges right, so that old and future failures are not counted.
+signature: "public boolean mayAttempt(long[] failedAttemptMillis, long nowMillis, int maxFailures, long windowMillis)"
+statement: |
+  An account allows another login attempt only while the number of failed attempts inside a sliding window stays below a limit. The clock is supplied as nowMillis, so that the result is repeatable.
+
+  A failure at time t counts when t is greater than nowMillis minus windowMillis, and t is at most nowMillis. Count the failures that qualify. Return true when that count is less than maxFailures.
+
+  maxFailures is at least 1, and windowMillis is positive.
+examples:
+  - input: "failures at 100 and 200, now 1000, at most 3 failures, window 60000"
+    output: "true"
+    explanation: "Two failures are inside the window and the limit is three, so another attempt is allowed."
+reference_links:
+  - https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html
+tests:
+  - { args: 'new long[]{100L, 200L}, 1000, 3, 60000', expected: 'true', hidden: false }
+  - { args: 'new long[]{}, 1000, 1, 60000', expected: 'true', hidden: true }
+  - { args: 'new long[]{100L, 200L, 300L}, 1000, 3, 60000', expected: 'false', hidden: true }
+  - { args: 'new long[]{40000L, 50000L, 60000L}, 100000, 3, 60000', expected: 'true', hidden: true }
+  - { args: 'new long[]{2000L, 500L, 600L}, 1000, 3, 10000', expected: 'true', hidden: true }
+  - { args: 'new long[]{1L, 2L, 3L}, 100, 3, 50', expected: 'true', hidden: true }
+  - { args: 'new long[]{900L, 950L, 1000L}, 1000, 3, 200', expected: 'false', hidden: true }
+reference_solution: |
+  public boolean mayAttempt(long[] failedAttemptMillis, long nowMillis, int maxFailures, long windowMillis) {
+      long windowStart = nowMillis - windowMillis;
+      int count = 0;
+      for (long t : failedAttemptMillis) {
+          if (t > windowStart && t <= nowMillis) {
+              count++;
+          }
+      }
+      return count < maxFailures;
+  }
+concepts: [JAVA.pw-lockout]
+grader: java-driver
+status: PUBLISHED

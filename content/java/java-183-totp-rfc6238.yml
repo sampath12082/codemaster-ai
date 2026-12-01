@@ -1,0 +1,70 @@
+id: java-183-totp-rfc6238
+technology: JAVA
+versions: ["8", "11", "17", "21"]
+type: CODING
+difficulty: HARD
+title: Implementing TOTP From RFC 6238
+skills: [security, totp, time-steps]
+objectives:
+  - Turn a Unix time into a 30-second counter.
+  - Reuse the HOTP construction of RFC 4226 for the time-based code.
+signature: "public String totp(String secret, long unixSeconds, int digits)"
+statement: |
+  Implement TOTP as RFC 6238 specifies, with HMAC-SHA1, a time step of 30 seconds and a start time T0 of 0.
+
+  The counter is unixSeconds divided by 30, rounded down. The code is then built exactly as RFC 4226 HOTP builds it. The key is the UTF-8 bytes of the secret, and the message is the counter as an 8-byte big-endian value. Apply dynamic truncation, take the result modulo 10 to the power of digits, and left-pad it with zeros to digits characters.
+
+  digits is 6, 7 or 8. unixSeconds is never negative. The secret is never empty. Return the code as a string.
+constraints:
+  - digits is 6, 7 or 8.
+  - unixSeconds is at least 0.
+examples:
+  - input: 'secret "12345678901234567890", unixSeconds 59, 6 digits'
+    output: '"287082"'
+    explanation: "Time 59 is in the second 30-second step (counter 1), so the code is the RFC 4226 code for counter 1."
+reference_links:
+  - https://www.rfc-editor.org/rfc/rfc6238
+  - https://www.rfc-editor.org/rfc/rfc4226
+tests:
+  - { args: '"12345678901234567890", 59, 6', expected: '"287082"', hidden: false }
+  - { args: '"12345678901234567890", 59, 8', expected: '"94287082"', hidden: true }
+  - { args: '"12345678901234567890", 1111111109, 8', expected: '"07081804"', hidden: true }
+  - { args: '"12345678901234567890", 1111111111, 8', expected: '"14050471"', hidden: true }
+  - { args: '"12345678901234567890", 1234567890, 8', expected: '"89005924"', hidden: true }
+  - { args: '"12345678901234567890", 2000000000, 8', expected: '"69279037"', hidden: true }
+  - { args: '"12345678901234567890", 20000000000L, 8', expected: '"65353130"', hidden: true }
+  - { args: '"12345678901234567890", 1700000000, 6', expected: '"921300"', hidden: true }
+  - { args: '"12345678901234567890", 0, 6', expected: '"755224"', hidden: true }
+reference_solution: |
+  public String totp(String secret, long unixSeconds, int digits) {
+      return hotpCode(secret, unixSeconds / 30, digits);
+  }
+
+  private String hotpCode(String secret, long counter, int digits) {
+      try {
+          javax.crypto.Mac mac = javax.crypto.Mac.getInstance("HmacSHA1");
+          mac.init(new javax.crypto.spec.SecretKeySpec(secret.getBytes(java.nio.charset.StandardCharsets.UTF_8), "HmacSHA1"));
+          byte[] message = java.nio.ByteBuffer.allocate(8).putLong(counter).array();
+          byte[] h = mac.doFinal(message);
+          int offset = h[h.length - 1] & 0x0f;
+          int binary = ((h[offset] & 0x7f) << 24)
+                  | ((h[offset + 1] & 0xff) << 16)
+                  | ((h[offset + 2] & 0xff) << 8)
+                  | (h[offset + 3] & 0xff);
+          int modulus = 1;
+          for (int i = 0; i < digits; i++) {
+              modulus *= 10;
+          }
+          String code = Integer.toString(binary % modulus);
+          StringBuilder padded = new StringBuilder();
+          for (int i = code.length(); i < digits; i++) {
+              padded.append('0');
+          }
+          return padded.append(code).toString();
+      } catch (java.security.GeneralSecurityException e) {
+          throw new IllegalStateException(e);
+      }
+  }
+concepts: [JAVA.pw-otp]
+grader: java-driver
+status: PUBLISHED
