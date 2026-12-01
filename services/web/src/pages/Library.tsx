@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { api, ApiError } from '../api';
-import { EMPTY_FILTERS, distinct, filterQuestions, skillsOf, type Filters } from '../filter';
+import { distinct, filterQuestions, skillsOf, type Filters } from '../filter';
+import { loadFilters, saveFilters } from '../navigation';
 import { FilterPanel } from '../components/FilterPanel';
 import { QuestionCard } from '../components/QuestionCard';
 import type { Question } from '../types';
@@ -8,7 +9,9 @@ import type { Question } from '../types';
 export function Library() {
   const [questions, setQuestions] = useState<Question[] | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [filters, setFilters] = useState<Filters>(EMPTY_FILTERS);
+  const [filters, setFilters] = useState<Filters>(loadFilters);
+
+  useEffect(() => saveFilters(filters), [filters]);
 
   useEffect(() => {
     api.questions()
