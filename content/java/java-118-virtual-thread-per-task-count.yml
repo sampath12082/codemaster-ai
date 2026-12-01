@@ -1,0 +1,56 @@
+id: java-118-virtual-thread-per-task-count
+technology: JAVA
+versions: ["21"]
+type: CODING
+difficulty: MEDIUM
+title: One Virtual Thread per Task
+skills: [concurrency, virtual-threads, executors]
+objectives:
+  - Start one virtual thread per task with the virtual-thread-per-task executor.
+  - Close the executor so that every task has finished before the method returns.
+signature: "public int countVirtualRuns(int tasks)"
+statement: |
+  Run one task for each whole number from one up to tasks, inclusive. Use the executor returned by
+  Executors.newVirtualThreadPerTaskExecutor(), which starts a new virtual thread for every task you
+  submit. Each task returns one if Thread.currentThread().isVirtual() is true on the thread that runs it,
+  and zero otherwise. Return the total of the results. Close the executor before you return, so that all
+  of the tasks have finished. A count of zero gives zero.
+constraints:
+  - tasks is never negative
+  - tasks is at most five thousand
+examples:
+  - input: 'tasks = 3'
+    output: "3"
+    explanation: "Three tasks each run on a virtual thread, so each returns one."
+hints:
+  - "ExecutorService implements AutoCloseable, so it can be used in a try-with-resources statement."
+  - "Collect the futures as you submit, then read each result with get()."
+reference_links:
+  - https://docs.oracle.com/en/java/javase/21/core/virtual-threads.html
+  - https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/Executors.html
+tests:
+  - { args: '3', expected: '3', hidden: false }
+  - { args: '0', expected: '0', hidden: true }
+  - { args: '1', expected: '1', hidden: true }
+  - { args: '10', expected: '10', hidden: true }
+  - { args: '500', expected: '500', hidden: true }
+  - { args: '3000', expected: '3000', hidden: true }
+reference_solution: |
+  public int countVirtualRuns(int tasks) {
+      try (ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor()) {
+          List<Future<Integer>> futures = new ArrayList<>();
+          for (int i = 0; i < tasks; i++) {
+              futures.add(executor.submit(() -> Thread.currentThread().isVirtual() ? 1 : 0));
+          }
+          int total = 0;
+          for (Future<Integer> future : futures) {
+              total += future.get();
+          }
+          return total;
+      } catch (InterruptedException | ExecutionException e) {
+          throw new IllegalStateException(e);
+      }
+  }
+concepts: [JAVA.virtual-thread-executor, JAVA.virtual-threads]
+grader: java-driver
+status: PUBLISHED

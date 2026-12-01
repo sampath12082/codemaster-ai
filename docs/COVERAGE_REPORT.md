@@ -8,9 +8,9 @@ Target for every metric: 95%. Metrics below target are flagged INCOMPLETE.
 
 | Technology | Concepts | Question types | Difficulty | Versions | Coding challenges | Tagged items | Status |
 |---|---|---|---|---|---|---|---|
-| Java | 19.0% | 1.4% | 3.1% | 15.7% | 19.0% | 77 / 97 | INCOMPLETE |
-| Spring Boot | 12.6% | 0.9% | 2.0% | 5.3% | 12.6% | 19 / 19 | INCOMPLETE |
-| AWS | 2.6% | 0.2% | 0.3% | 2.6% | 0.0% | 1 / 1 | INCOMPLETE |
+| Java | 23.9% | 1.5% | 3.8% | 21.1% | 21.1% | 97 / 127 | INCOMPLETE |
+| Spring Boot | 12.6% | 0.9% | 2.0% | 5.3% | 12.6% | 19 / 29 | INCOMPLETE |
+| AWS | 2.6% | 0.2% | 0.3% | 2.6% | 0.0% | 1 / 31 | INCOMPLETE |
 
 ## Metric definitions
 
@@ -46,7 +46,7 @@ Existing item types map to Level 2 formats as follows. Other types count in no f
 
 **Status: INCOMPLETE.** 5 of 5 metrics are below the 95% target.
 
-Published items: 97. Tagged: 77. Untagged: 20. Countable concepts: 289. Versions: 8, 11, 17, 21.
+Published items: 127. Tagged: 97. Untagged: 30. Countable concepts: 289. Versions: 8, 11, 17, 21.
 
 Untagged items are not counted, so every number below is a lower bound until they are tagged.
 
@@ -54,11 +54,11 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 | Metric | Achieved / possible | Value | Target | Status |
 |---|---|---|---|---|
-| Concept coverage | 55 / 289 | 19.0% | 95% | INCOMPLETE |
-| Question type coverage | 55 / 4046 | 1.4% | 95% | INCOMPLETE |
-| Difficulty coverage | 72 / 2312 | 3.1% | 95% | INCOMPLETE |
-| Version coverage | 171 / 1088 | 15.7% | 95% | INCOMPLETE |
-| Coding challenge coverage | 55 / 289 | 19.0% | 95% | INCOMPLETE |
+| Concept coverage | 69 / 289 | 23.9% | 95% | INCOMPLETE |
+| Question type coverage | 61 / 4046 | 1.5% | 95% | INCOMPLETE |
+| Difficulty coverage | 89 / 2312 | 3.8% | 95% | INCOMPLETE |
+| Version coverage | 230 / 1088 | 21.1% | 95% | INCOMPLETE |
+| Coding challenge coverage | 61 / 289 | 21.1% | 95% | INCOMPLETE |
 
 ### Question formats (Level 2)
 
@@ -71,7 +71,7 @@ Untagged items are not counted, so every number below is a lower bound until the
 | OUTPUT_PREDICTION | 0 | 0 | 289 |
 | DEBUGGING | 0 | 0 | 289 |
 | CODE_COMPLETION | 0 | 0 | 289 |
-| CODING_CHALLENGE | 77 | 55 | 234 |
+| CODING_CHALLENGE | 85 | 61 | 228 |
 | REFACTORING | 0 | 0 | 289 |
 | SCENARIO_INTERVIEW | 0 | 0 | 289 |
 | ARCHITECTURE_REVIEW | 0 | 0 | 289 |
@@ -79,14 +79,16 @@ Untagged items are not counted, so every number below is a lower bound until the
 | PRODUCTION_DIAGNOSIS | 0 | 0 | 289 |
 | CASE_STUDY | 0 | 0 | 289 |
 
+Item types with no format mapping (counted in no format): FILL_BLANK (2), MCQ (4), MULTI_SELECT (2), OUTPUT_PREDICTION (2), TRUE_FALSE (2).
+
 ### Difficulty levels (Level 3)
 
 | Level | Source | Items | Concepts with the level | Concepts without |
 |---|---|---|---|---|
 | L1 Beginner | not produced by the mapping | 0 | 0 | 289 |
-| L2 Basic | mapped from EASY | 41 | 30 | 259 |
-| L3 Intermediate | mapped from MEDIUM | 35 | 39 | 250 |
-| L4 Advanced | mapped from HARD | 1 | 3 | 286 |
+| L2 Basic | mapped from EASY | 46 | 35 | 254 |
+| L3 Intermediate | mapped from MEDIUM | 46 | 47 | 242 |
+| L4 Advanced | mapped from HARD | 5 | 7 | 282 |
 | L5 Senior Engineer | not produced by the mapping | 0 | 0 | 289 |
 | L6 Lead Engineer | not produced by the mapping | 0 | 0 | 289 |
 | L7 Architect | not produced by the mapping | 0 | 0 | 289 |
@@ -96,12 +98,12 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 | Version | Applicable concepts | Covered | Value |
 |---|---|---|---|
-| 8 | 252 | 32 | 12.7% |
-| 11 | 269 | 34 | 12.6% |
-| 17 | 279 | 50 | 17.9% |
-| 21 | 288 | 55 | 19.1% |
+| 8 | 252 | 48 | 19.0% |
+| 11 | 269 | 50 | 18.6% |
+| 17 | 279 | 63 | 22.6% |
+| 21 | 288 | 69 | 24.0% |
 
-### Missing concepts (234 of 289)
+### Missing concepts (220 of 289)
 
 
 **Core Language > Language fundamentals > Primitives and numbers**
@@ -371,7 +373,6 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 **Concurrency > Executors > Executor services**
 
-- `JAVA.executors-factory` Executors factory methods and their unbounded queues [8, 11, 17, 21]
 - `JAVA.scheduled-executor` ScheduledExecutorService: fixed rate versus fixed delay [8, 11, 17, 21]
 - `JAVA.callable-vs-runnable` Callable, Runnable and exceptions thrown by tasks [8, 11, 17, 21]
 - `JAVA.future-cancel` Future.get timeouts and cancellation [8, 11, 17, 21]
@@ -383,16 +384,11 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 **Concurrency > Futures and asynchronous composition > CompletableFuture**
 
-- `JAVA.completable-compose` thenApply, thenCompose and thenCombine [8, 11, 17, 21]
-- `JAVA.completable-exceptions` exceptionally, handle and CompletionException propagation [8, 11, 17, 21]
 - `JAVA.completable-timeouts` orTimeout and completeOnTimeout [11, 17, 21]
-- `JAVA.async-executor-choice` Passing an explicit executor to async stages [8, 11, 17, 21]
-- `JAVA.all-any-of` allOf and anyOf for fan-out and fan-in [8, 11, 17, 21]
 - `JAVA.blocking-in-async` Blocking calls inside asynchronous pipelines [8, 11, 17, 21]
 
 **Concurrency > Concurrent collections > Maps and lists**
 
-- `JAVA.concurrent-hashmap` ConcurrentHashMap: atomic per-key compute and merge [8, 11, 17, 21]
 - `JAVA.copy-on-write-list` CopyOnWriteArrayList for read-mostly listeners [8, 11, 17, 21]
 - `JAVA.concurrent-skiplist` ConcurrentSkipListMap and sorted concurrent access [8, 11, 17, 21]
 
@@ -407,7 +403,6 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 **Concurrency > Synchronizers > Coordination utilities**
 
-- `JAVA.countdown-latch` CountDownLatch for one-time events [8, 11, 17, 21]
 - `JAVA.cyclic-barrier` CyclicBarrier for repeated rendezvous [8, 11, 17, 21]
 - `JAVA.semaphore` Semaphore for bounded concurrency [8, 11, 17, 21]
 - `JAVA.phaser` Phaser with dynamic registration and phases [8, 11, 17, 21]
@@ -417,7 +412,6 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 - `JAVA.thread-builders` Thread.ofVirtual and Thread.ofPlatform builders [21]
 - `JAVA.virtual-thread-pinning` Pinning of virtual threads inside synchronized blocks [21]
-- `JAVA.virtual-thread-pooling` Why virtual threads should not be pooled [21]
 
 **Concurrency > Virtual threads and structured concurrency > Structured concurrency and scoped values**
 
@@ -457,7 +451,6 @@ Untagged items are not counted, so every number below is a lower bound until the
 - `JAVA.hb-volatile-write-read` A volatile write happens-before a later read of the same variable [8, 11, 17, 21] (micro-concept of JAVA.happens-before)
 - `JAVA.hb-thread-start-join` Thread.start and Thread.join create happens-before edges [8, 11, 17, 21] (micro-concept of JAVA.happens-before)
 - `JAVA.visibility` Visibility of writes across threads [8, 11, 17, 21]
-- `JAVA.volatile` volatile: visibility and ordering, not atomicity [8, 11, 17, 21]
 - `JAVA.reordering` Instruction reordering and unsynchronized code [8, 11, 17, 21]
 - `JAVA.final-field-semantics` Final field guarantees after construction [8, 11, 17, 21]
 - `JAVA.safe-publication` Safe publication of objects [8, 11, 17, 21]
@@ -465,7 +458,6 @@ Untagged items are not counted, so every number below is a lower bound until the
 **Multithreading > Java Memory Model > Atomicity and races**
 
 - `JAVA.race-condition` Data races versus race conditions (check-then-act) [8, 11, 17, 21]
-- `JAVA.compound-actions` Compound actions such as i++ and check-then-act [8, 11, 17, 21]
 - `JAVA.lost-update` Lost updates on shared state [8, 11, 17, 21]
 - `JAVA.non-atomic-long-double` Non-atomic 64-bit reads and writes without volatile [8, 11, 17, 21]
 
@@ -473,13 +465,11 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 - `JAVA.monitor-reentrancy` Reentrant acquisition of the same monitor by one thread [8, 11, 17, 21] (micro-concept of JAVA.synchronized-monitor)
 - `JAVA.monitor-hold-time` Keeping monitors short: no blocking I/O or callbacks under a lock [8, 11, 17, 21] (micro-concept of JAVA.synchronized-monitor)
-- `JAVA.wait-notify` wait, notify, notifyAll and spurious wakeups [8, 11, 17, 21]
 - `JAVA.lock-object-choice` Choosing a lock object and locking on public objects [8, 11, 17, 21]
 
 **Multithreading > Locks and monitors > Explicit locks**
 
 - `JAVA.reentrant-lock` ReentrantLock: tryLock, timed and interruptible acquisition [8, 11, 17, 21]
-- `JAVA.lock-unlock-finally` Releasing locks in finally [8, 11, 17, 21]
 - `JAVA.condition-variables` Condition objects with await and signal [8, 11, 17, 21]
 - `JAVA.readwrite-lock` ReentrantReadWriteLock and lock downgrading [8, 11, 17, 21]
 - `JAVA.stamped-lock` StampedLock optimistic reads [8, 11, 17, 21]
@@ -526,8 +516,6 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 **Multithreading > Liveness and diagnosis > Liveness failures**
 
-- `JAVA.deadlock` Deadlock: circular waits and ThreadMXBean detection [8, 11, 17, 21]
-- `JAVA.lock-ordering` Consistent lock ordering to prevent deadlock [8, 11, 17, 21]
 - `JAVA.livelock` Livelock [8, 11, 17, 21]
 - `JAVA.starvation` Thread starvation [8, 11, 17, 21]
 - `JAVA.timeouts-liveness` Timeouts on lock acquisition and blocking calls [8, 11, 17, 21]
@@ -591,6 +579,16 @@ Untagged items are not counted, so every number below is a lower bound until the
 - `java-095-overlap-time-windows-minutes`
 - `java-096-sum-numbers-bounded-wildcard`
 - `java-097-copy-numbers-super-wildcard`
+- `java-101-sealed-permits`
+- `java-102-concurrent-map-facts`
+- `java-103-record-extends`
+- `java-104-virtual-thread-executor`
+- `java-105-string-constant-identity`
+- `java-106-int-overflow-truth`
+- `java-107-list-remove-overload`
+- `java-108-virtual-thread-pinning`
+- `java-109-java21-features`
+- `java-110-optional-no-value`
 
 ### Not measurable yet
 
@@ -611,7 +609,9 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 **Status: INCOMPLETE.** 5 of 5 metrics are below the 95% target.
 
-Published items: 19. Tagged: 19. Untagged: 0. Countable concepts: 183. Versions: 2.5, 2.7, 3.0, 3.2, 3.5.
+Published items: 29. Tagged: 19. Untagged: 10. Countable concepts: 183. Versions: 2.5, 2.7, 3.0, 3.2, 3.5.
+
+Untagged items are not counted, so every number below is a lower bound until they are tagged.
 
 ### Metrics
 
@@ -984,6 +984,19 @@ Published items: 19. Tagged: 19. Untagged: 0. Countable concepts: 183. Versions:
 - `SPRING_BOOT.design-erp` Design an ERP system with Spring Boot services [2.5, 2.7, 3.0, 3.2, 3.5]
 - `SPRING_BOOT.design-hrms` Design an HRMS system with Spring Boot services [2.5, 2.7, 3.0, 3.2, 3.5]
 
+### Untagged published items
+
+- `spring-020-prototype-scope`
+- `spring-021-self-invocation`
+- `spring-022-actuator-exposure`
+- `spring-023-open-in-view`
+- `spring-024-no-content-status`
+- `spring-025-conditional-on-class`
+- `spring-026-env-over-properties`
+- `spring-027-checked-exception-rollback`
+- `spring-028-n-plus-one-fix`
+- `spring-029-validation-requirements`
+
 ### Not measurable yet
 
 - Level 1 (Beginner) is never reached: EASY is mapped to L2, and the schema has no level field.
@@ -1004,7 +1017,9 @@ Published items: 19. Tagged: 19. Untagged: 0. Countable concepts: 183. Versions:
 
 **Status: INCOMPLETE.** 5 of 5 metrics are below the 95% target.
 
-Published items: 1. Tagged: 1. Untagged: 0. Countable concepts: 117. Versions: CURRENT.
+Published items: 31. Tagged: 1. Untagged: 30. Countable concepts: 117. Versions: CURRENT.
+
+Untagged items are not counted, so every number below is a lower bound until they are tagged.
 
 ### Metrics
 
@@ -1290,6 +1305,39 @@ Published items: 1. Tagged: 1. Untagged: 0. Countable concepts: 117. Versions: C
 
 - `AWS.arch-event-driven` Event-driven processing with EventBridge, SQS and Lambda [CURRENT]
 - `AWS.arch-batch-processing` Batch processing with S3, queues and scalable workers [CURRENT]
+
+### Untagged published items
+
+- `aws-002-lambda-reserved-concurrency`
+- `aws-003-lambda-snapstart-java`
+- `aws-004-ecs-serverless-launch`
+- `aws-005-spread-placement`
+- `aws-006-spot-interruption-notice`
+- `aws-007-s3-minimum-storage-duration`
+- `aws-008-efs-shared-across-azs`
+- `aws-009-rds-standby-no-reads`
+- `aws-010-dynamodb-on-demand-capacity`
+- `aws-011-dynamodb-global-tables`
+- `aws-012-s3-versioning-recovery`
+- `aws-013-s3-crr-needs-versioning`
+- `aws-014-rds-backups-off-value`
+- `aws-015-sqs-visibility-cap`
+- `aws-016-s3-intelligent-tiering-threshold`
+- `aws-017-sns-filter-output`
+- `aws-018-eventbridge-rule-pattern`
+- `aws-019-websocket-api-push`
+- `aws-020-http-api-no-usage-plans`
+- `aws-021-iam-explicit-deny-output`
+- `aws-022-ec2-role-not-keys`
+- `aws-023-kms-automatic-rotation`
+- `aws-024-secrets-manager-rotation`
+- `aws-025-stateful-security-group`
+- `aws-026-cloudwatch-memory-agent`
+- `aws-027-cloudtrail-default-events`
+- `aws-028-s3-versioning-cannot-unset`
+- `aws-029-aurora-global-database-lag`
+- `aws-030-backup-vault-lock`
+- `aws-031-route53-latency-routing`
 
 ### Not measurable yet
 
