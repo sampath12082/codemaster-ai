@@ -28,7 +28,7 @@ Backend:
 cd C:\Users\sampa\codemaster-ai\services\core-api
 .\start-local.ps1
 ```
-This loads `MSSQL_SA_PASSWORD` and `JWT_SECRET` from `.env`, starts Docker (SQL Server, db-init, mailpit), and runs Spring Boot on port 8081. It sets `CODEMASTER_CONTENT_INCLUDEDRAFTS=true` (the owner's choice, so DRAFT items show).
+This loads `MSSQL_SA_PASSWORD` and `JWT_SECRET` from `.env`, starts Docker (SQL Server, db-init, mailpit), and runs Spring Boot on port 8081. All content is PUBLISHED, so the `CODEMASTER_CONTENT_INCLUDEDRAFTS` setting in the local script has no effect.
 
 If port 8081 is busy:
 ```powershell
@@ -55,10 +55,10 @@ Known harmless log line: `HHH90006001: Encountered incubating setting [hibernate
 
 ## 4. Security and exposure (owner has accepted the risks)
 
-- `CODEMASTER_CONTENT_INCLUDEDRAFTS=true` exposes 21+ DRAFT items publicly.
+- Every content item is public. The owner chose to publish new items directly, without a draft stage.
 - Registration is open on the public URL.
 - Never commit `.env`, `JWT_SECRET`, `MSSQL_SA_PASSWORD`, or `~/.cloudflared/*.json`.
-- Public hosting currently depends on the owner's PC. An EC2 deployment is a possible next step; it needs an instance-size and cost decision first.
+- Public hosting runs on the owner's PC. The owner decided to keep it there because it costs nothing.
 
 ## 5. Adding content (the main workload)
 
@@ -71,7 +71,7 @@ Rules that the validator enforces:
 - `versions` must be allowed for the technology:
   - JAVA: 8, 11, 17, 21
   - SPRING_BOOT: 2.5, 2.7, 3.0, 3.2, 3.5
-- `status` is DRAFT, REVIEW, PUBLISHED, or RETIRED. New items are DRAFT.
+- `status` is PUBLISHED or RETIRED. New items are PUBLISHED, so merging an item makes it live after the next restart.
 - Hidden test arguments must not appear in `statement`, or in any example's `input` or `output`. This includes digits. Example: if a hidden test uses `2`, the statement must not contain `2`, and a hidden argument `1` must not appear inside a visible example's text. The check is a plain substring test on the argument text, quotes included.
 - Java items (`java-driver`): the reference solution is the method body inside `public class Solution`, and tests call the method with `args`. The comparison is `Objects.deepEquals`, and the expected value is a Java expression.
   - Use `L` for long results (`55L`), or the comparison fails because `Integer` does not equal `Long`.
@@ -100,7 +100,7 @@ Batch workflow that has been used so far:
 - PR bodies end with `🤖 Generated with [Claude Code](https://claude.com/claude-code)` and the session link.
 - Open PRs with `gh api repos/sampath12082/codemaster-ai/pulls -f title=... -f head=... -f base=main -F body=@file`. GraphQL-based `gh pr create` failed in the earlier Claude Code session.
 - Feature branches come from `main`. Do not force-push shared branches.
-- Ask before publishing DRAFT content more widely or making the repo public.
+- Ask before making the repo public.
 
 ## 7. Pending work, in priority order
 
@@ -110,7 +110,7 @@ Batch workflow that has been used so far:
 4. Backend: per-test results on submission. The API returns only `passed` and `failed` counts. Add a per-case result list to `SubmissionResult`, then show it in the React problem page.
 5. React app: run end-to-end against the local API (library, problem submit, interview). Add Playwright tests for filters, cards, and the interview timer.
 6. Owner to confirm the local Hibernate and `created_at` fix on the PC. The schema validation passed in the log from 2026-12-01.
-7. Publishing: pull `main`, restart the backend and rebuild the web app, then run the tunnel steps from section 3. Decide whether to move hosting to EC2.
+7. Publishing: pull `main`, restart the backend and rebuild the web app, then run the tunnel steps from section 3.
 
 ## 8. Known gaps and notes
 

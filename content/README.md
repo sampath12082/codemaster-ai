@@ -33,7 +33,7 @@ content/
 | `tests` | yes | Hidden tests are not shown to learners |
 | `reference_solution` | yes | Must pass every test |
 | `grader` | yes | Which grader runs the tests (`java-driver`, `spring-mockmvc`, ...) |
-| `status` | yes | `DRAFT`, `REVIEW`, `PUBLISHED`, `RETIRED`. New items are `DRAFT`. |
+| `status` | yes | `PUBLISHED` or `RETIRED`. New items are `PUBLISHED`; run the validator before merging. |
 
 ### Java tests
 
@@ -46,7 +46,7 @@ Comparison uses `Objects.deepEquals`, so arrays and lists compare by content.
 
 ### Manual-review items (AWS and Engineering Management)
 
-These topics cannot be run in a sandbox. Their items use `grader: manual-review`, have no `tests`, and keep a model answer in `reference_solution` for the reviewer. The validator checks the schema, then reports SKIP with "schema checked, manual review pending, nothing was executed". A reviewer approves each item before it moves from DRAFT to PUBLISHED.
+These topics cannot be run in a sandbox. Their items use `grader: manual-review`, have no `tests`, and keep a model answer in `reference_solution` for the reviewer. The validator checks the schema, then reports SKIP with "schema checked, manual review pending, nothing was executed". Nothing checks the model answer automatically, so read it before merging.
 
 Technologies `AWS` and `ENGINEERING_MANAGEMENT` use the version `CURRENT`.
 ### Spring security tests

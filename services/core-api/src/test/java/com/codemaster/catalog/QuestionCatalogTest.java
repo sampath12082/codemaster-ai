@@ -10,6 +10,7 @@ import java.util.regex.Pattern;
 import java.util.Set;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 class QuestionCatalogTest {
 
@@ -17,9 +18,21 @@ class QuestionCatalogTest {
     private static final Path CONTENT = Path.of("../../content");
 
     @Test
-    void drafts_are_hidden_unless_explicitly_included() {
-        assertThat(QuestionCatalog.fromDirectory(CONTENT, false).list()).isEmpty();
-        assertThat(QuestionCatalog.fromDirectory(CONTENT, true).list()).isNotEmpty();
+    void every_shared_content_item_is_published() throws Exception {
+        long files;
+        try (var paths = Files.walk(CONTENT)) {
+            files = paths.filter(p -> p.toString().endsWith(".yml")).count();
+        }
+        assertThat(QuestionCatalog.fromDirectory(CONTENT, false).list()).hasSize((int) files).isNotEmpty();
+    }
+
+    @Test
+    void drafts_are_hidden_unless_explicitly_included(@TempDir Path dir) throws Exception {
+        String published = Files.readString(CONTENT.resolve("java/java-004-two-sum.yml"));
+        Files.writeString(dir.resolve("draft.yml"), published.replace("status: PUBLISHED", "status: DRAFT"));
+
+        assertThat(QuestionCatalog.fromDirectory(dir, false).list()).isEmpty();
+        assertThat(QuestionCatalog.fromDirectory(dir, true).list()).hasSize(1);
     }
 
     @Test

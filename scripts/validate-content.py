@@ -50,7 +50,7 @@ ALLOWED_VERSIONS = {
     "ENGINEERING_MANAGEMENT": {"CURRENT"},
 }
 ALLOWED_DIFFICULTY = {"EASY", "MEDIUM", "HARD"}
-ALLOWED_STATUS = {"DRAFT", "REVIEW", "PUBLISHED", "RETIRED"}
+ALLOWED_STATUS = {"PUBLISHED", "RETIRED"}
 REQUIRED = ["id", "technology", "versions", "type", "difficulty", "title", "skills",
             "objectives", "statement", "examples", "tests", "reference_solution",
             "grader", "status"]
@@ -246,7 +246,7 @@ def run_spring(item: dict, harness: Path) -> list[str]:
         test_dir.mkdir(parents=True, exist_ok=True)
         (test_dir / "GeneratedItemTest.java").write_text(spring_test_source(item), encoding="utf-8")
 
-        run = subprocess.run(["mvn", "-o", "-q", "-B", "test"], cwd=project,
+        run = subprocess.run([shutil.which("mvn") or "mvn", "-o", "-q", "-B", "test"], cwd=project,
                              capture_output=True, text=True, timeout=900)
         reports = list((project / "target/surefire-reports").glob("TEST-*GeneratedItemTest.xml"))
         if not reports:
