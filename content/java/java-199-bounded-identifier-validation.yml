@@ -1,0 +1,76 @@
+id: java-199-bounded-identifier-validation
+technology: JAVA
+versions: ["8", "11", "17", "21"]
+type: CODING
+difficulty: EASY
+title: Validating a Username with a Bounded Linear Check
+skills: [security, owasp, input-validation, regular-expressions]
+objectives:
+  - Validate input with an allow-list of characters and a length limit before it is used anywhere.
+  - Write a single-pass check whose running time grows in step with the input, with no backtracking.
+signature: "public boolean isValidUsername(String name)"
+statement: |
+  Usernames are stored and shown in several places. Write isValidUsername(name) that returns true only
+  for a username that follows these rules:
+
+  - it has at least 3 and at most 32 characters
+  - the first character is an ASCII letter
+  - every other character is an ASCII letter, an ASCII digit or an underscore
+
+  A null name is invalid. Do not use a regular expression: a single pass over the characters, stopping
+  at the first bad character, is enough and cannot backtrack. Check the length before you look at the
+  characters, so that very long input is refused quickly.
+constraints:
+  - no regular expression and no library call
+examples:
+  - input: 'name = "user_01"'
+    output: "true"
+    explanation: "It is 7 characters long, starts with a letter, and uses only letters, digits and underscores."
+  - input: 'name = "9lives"'
+    output: "false"
+    explanation: "The first character must be a letter."
+hints:
+  - "Check the length first, then the first character, then the rest."
+  - "Character.isLetter accepts non-ASCII letters, so compare with the ASCII ranges instead."
+reference_links:
+  - https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html
+  - https://owasp.org/www-community/attacks/Regular_expression_Denial_of_Service_-_ReDoS
+tests:
+  - { args: '(String) null', expected: 'false', hidden: true }
+  - { args: '""', expected: 'false', hidden: true }
+  - { args: '"ab"', expected: 'false', hidden: true }
+  - { args: '"ann"', expected: 'true', hidden: true }
+  - { args: 'new String(new char[32]).replace((char) 0, (char) 97)', expected: 'true', hidden: true }
+  - { args: 'new String(new char[33]).replace((char) 0, (char) 97)', expected: 'false', hidden: true }
+  - { args: '"1abc"', expected: 'false', hidden: true }
+  - { args: '"a_b_9"', expected: 'true', hidden: true }
+  - { args: '"a-b"', expected: 'false', hidden: true }
+  - { args: '"a.b"', expected: 'false', hidden: true }
+  - { args: '"Ann Lee"', expected: 'false', hidden: true }
+  - { args: '"élan"', expected: 'false', hidden: true }
+  - { args: '"a\nb"', expected: 'false', hidden: true }
+  - { args: '"admin'' --"', expected: 'false', hidden: true }
+  - { args: '"_root"', expected: 'false', hidden: true }
+  - { args: '"Root"', expected: 'true', hidden: false }
+reference_solution: |
+  public boolean isValidUsername(String name) {
+      if (name == null || name.length() < 3 || name.length() > 32) {
+          return false;
+      }
+      for (int i = 0; i < name.length(); i++) {
+          char c = name.charAt(i);
+          boolean letter = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z');
+          boolean digitOrUnderscore = (c >= '0' && c <= '9') || c == '_';
+          if (i == 0) {
+              if (!letter) {
+                  return false;
+              }
+          } else if (!letter && !digitOrUnderscore) {
+              return false;
+          }
+      }
+      return true;
+  }
+grader: java-driver
+status: PUBLISHED
+concepts: [JAVA.owasp-input-validation]

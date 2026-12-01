@@ -1,0 +1,78 @@
+id: java-184-jwt-hs256-verify
+technology: JAVA
+versions: ["8", "11", "17", "21"]
+type: CODING
+difficulty: HARD
+title: Verifying an HS256 JWT Signature and Expiry
+skills: [security, jwt, token-verification]
+objectives:
+  - Check the algorithm named in the header against a fixed value, and reject alg none.
+  - Verify the HMAC-SHA256 signature in constant time, and require an unexpired exp claim.
+signature: "public boolean verifyHs256(String token, String secret, long nowEpochSeconds)"
+statement: |
+  Check a compact JWT signed with HS256. A compact token has three segments separated by dots: the header, the payload and the signature. Each segment is base64url text (RFC 7515). Accept the token only when all of these hold, and return false otherwise:
+
+  - the token has exactly three segments, and the signature segment is not empty;
+  - the header is a JSON object whose "alg" member is exactly HS256, so that none and every other algorithm are rejected;
+  - the signature equals the HMAC-SHA256 of the text "header.payload", keyed with the UTF-8 bytes of the secret, and the two are compared in constant time;
+  - the payload is a JSON object with a numeric "exp" member, and the current time is before exp. At exp itself the token has expired.
+
+  A malformed token returns false and never throws. Use only java.util.Base64 and the javax.crypto and java.security classes. No JSON library is available, so read the members with a regular expression.
+constraints:
+  - The secret is never empty.
+examples:
+  - input: 'token "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJuYW1lIjoiQWRhIn0.A5TQ5TAYfBrUquvGqArGSkfBRSYt_-BPQVGQvTo-rHk", secret "k1", now 1700000000'
+    output: "false"
+    explanation: "The signature is valid, but the payload has no exp claim, so the token is rejected."
+reference_links:
+  - https://www.rfc-editor.org/rfc/rfc7519
+  - https://www.rfc-editor.org/rfc/rfc7515
+  - https://www.rfc-editor.org/rfc/rfc8725
+tests:
+  - { args: '"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJuYW1lIjoiQWRhIn0.A5TQ5TAYfBrUquvGqArGSkfBRSYt_-BPQVGQvTo-rHk", "k1", 1700000000', expected: 'false', hidden: false }
+  - { args: '"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhbGljZSIsImV4cCI6MjAwMDAwMDAwMH0.3ykRGHqAXtjb73dKm7xcinMo8Wls7Vo2AQ9VAtOkEiY", "s3cret-key", 1700000000', expected: 'true', hidden: true }
+  - { args: '"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhbGljZSIsImV4cCI6MjAwMDAwMDAwMH0.3ykRGHqAXtjb73dKm7xcinMo8Wls7Vo2AQ9VAtOkEiY", "s3cret-key", 1999999999', expected: 'true', hidden: true }
+  - { args: '"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhbGljZSIsImV4cCI6MjAwMDAwMDAwMH0.3ykRGHqAXtjb73dKm7xcinMo8Wls7Vo2AQ9VAtOkEiY", "s3cret-key", 2000000000', expected: 'false', hidden: true }
+  - { args: '"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhbGljZSIsImV4cCI6MjAwMDAwMDAwMH0.3ykRGHqAXtjb73dKm7xcinMo8Wls7Vo2AQ9VAtOkEiY", "s3cret-key", 2100000000', expected: 'false', hidden: true }
+  - { args: '"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhbGljZSIsImV4cCI6MjAwMDAwMDAwMH0.3ykRGHqAXtjb73dKm7xcinMo8Wls7Vo2AQ9VAtOkEiY", "wrong-key", 1700000000', expected: 'false', hidden: true }
+  - { args: '"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJib2IiLCJleHAiOjIwMDAwMDAwMDB9.3ykRGHqAXtjb73dKm7xcinMo8Wls7Vo2AQ9VAtOkEiY", "s3cret-key", 1700000000', expected: 'false', hidden: true }
+  - { args: '"eyJhbGciOiJIUzUxMiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhbGljZSIsImV4cCI6MjAwMDAwMDAwMH0.zcvVy8iMTcYUFVrtHKJXMtrCmwIMmVVb0Nvpfsyo3ew", "s3cret-key", 1700000000', expected: 'false', hidden: true }
+  - { args: '"eyJhbGciOiJub25lIn0.eyJzdWIiOiJhbGljZSIsImV4cCI6MjAwMDAwMDAwMH0.", "s3cret-key", 1700000000', expected: 'false', hidden: true }
+  - { args: '"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhbGljZSJ9.GvzCCCC1NQsMWNuDoyYP_N2vbti5FgRsJQxRgknKPzo", "s3cret-key", 1700000000', expected: 'false', hidden: true }
+  - { args: '"eyJhbGciOiJIUzI1NiJ9.eyJleHAiOjIwMDAwMDAwMDB9", "s3cret-key", 1700000000', expected: 'false', hidden: true }
+  - { args: '"abc", "s3cret-key", 1700000000', expected: 'false', hidden: true }
+reference_solution: |
+  public boolean verifyHs256(String token, String secret, long nowEpochSeconds) {
+      String[] parts = token.split("\\.", -1);
+      if (parts.length != 3 || parts[2].isEmpty()) {
+          return false;
+      }
+      try {
+          java.util.Base64.Decoder decoder = java.util.Base64.getUrlDecoder();
+          String header = new String(decoder.decode(parts[0]), java.nio.charset.StandardCharsets.UTF_8);
+          String payload = new String(decoder.decode(parts[1]), java.nio.charset.StandardCharsets.UTF_8);
+          byte[] signature = decoder.decode(parts[2]);
+
+          java.util.regex.Matcher alg = java.util.regex.Pattern.compile("\"alg\"\\s*:\\s*\"([^\"]*)\"").matcher(header);
+          if (!alg.find() || !alg.group(1).equals("HS256")) {
+              return false;
+          }
+          java.util.regex.Matcher exp = java.util.regex.Pattern.compile("\"exp\"\\s*:\\s*(-?\\d+)").matcher(payload);
+          if (!exp.find()) {
+              return false;
+          }
+
+          javax.crypto.Mac mac = javax.crypto.Mac.getInstance("HmacSHA256");
+          mac.init(new javax.crypto.spec.SecretKeySpec(secret.getBytes(java.nio.charset.StandardCharsets.UTF_8), "HmacSHA256"));
+          byte[] expected = mac.doFinal((parts[0] + "." + parts[1]).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+          if (!java.security.MessageDigest.isEqual(expected, signature)) {
+              return false;
+          }
+          return nowEpochSeconds < Long.parseLong(exp.group(1));
+      } catch (IllegalArgumentException | java.security.GeneralSecurityException e) {
+          return false;
+      }
+  }
+concepts: [JAVA.pw-jwt, JAVA.pw-constant-time, JAVA.pw-hmac]
+grader: java-driver
+status: PUBLISHED

@@ -1,0 +1,76 @@
+id: java-195-safe-download-file-name
+technology: JAVA
+versions: ["8", "11", "17", "21"]
+type: CODING
+difficulty: EASY
+title: Making a Download File Name Safe for a Response Header
+skills: [security, owasp, http-headers, file-names]
+objectives:
+  - Reduce a user-supplied file name to letters, digits, dots, hyphens and underscores.
+  - Remove leading dots so that a name cannot be hidden or point at a parent directory.
+signature: "public String safeDownloadName(String name)"
+statement: |
+  The application sends a file with a Content-Disposition header that carries a file name chosen by the
+  user. A name with a line break could inject another header, and a name with path parts could confuse
+  the browser or the file system. Write safeDownloadName(name) that returns a file name that is safe to
+  place in the header.
+
+  Apply these steps in order:
+
+  1. A null name is replaced by the empty string.
+  2. Every character that is not an ASCII letter, an ASCII digit, a dot, a hyphen or an underscore becomes an underscore.
+  3. Remove every dot from the start of the result.
+  4. Keep at most the first 100 characters.
+  5. If nothing is left, the result is download.
+constraints:
+  - the result is never longer than 100 characters
+  - the result never starts with a dot
+examples:
+  - input: 'name = "Q1 Report (final).pdf"'
+    output: '"Q1_Report__final_.pdf"'
+    explanation: "Spaces and brackets become underscores, and the dot before the extension is kept."
+  - input: 'name = "...hidden"'
+    output: '"hidden"'
+    explanation: "The leading dots are removed so that the file is not hidden and cannot point at a parent folder."
+hints:
+  - "Map each character with a single check against the four allowed kinds of character."
+  - "Strip leading dots only after the mapping, so that replaced characters are counted too."
+reference_links:
+  - https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html
+  - https://owasp.org/Top10/A05_2021-Security_Misconfiguration/
+tests:
+  - { args: '(String) null', expected: '"download"', hidden: true }
+  - { args: '""', expected: '"download"', hidden: true }
+  - { args: '"report.pdf"', expected: '"report.pdf"', hidden: true }
+  - { args: '"../../etc/passwd"', expected: '"_.._etc_passwd"', hidden: true }
+  - { args: '"..."', expected: '"download"', hidden: true }
+  - { args: '"a\r\nSet-Cookie: x=1"', expected: '"a__Set-Cookie__x_1"', hidden: true }
+  - { args: '"café.txt"', expected: '"caf_.txt"', hidden: true }
+  - { args: 'new String(new char[150]).replace((char) 0, (char) 97)', expected: 'new String(new char[100]).replace((char) 0, (char) 97)', hidden: true }
+  - { args: '".env"', expected: '"env"', hidden: true }
+  - { args: '"my_file-2.tar.gz"', expected: '"my_file-2.tar.gz"', hidden: false }
+reference_solution: |
+  public String safeDownloadName(String name) {
+      if (name == null) {
+          return "download";
+      }
+      StringBuilder out = new StringBuilder();
+      for (int i = 0; i < name.length(); i++) {
+          char c = name.charAt(i);
+          boolean ok = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9')
+                  || c == '.' || c == '-' || c == '_';
+          out.append(ok ? c : '_');
+      }
+      int start = 0;
+      while (start < out.length() && out.charAt(start) == '.') {
+          start++;
+      }
+      String result = out.substring(start);
+      if (result.length() > 100) {
+          result = result.substring(0, 100);
+      }
+      return result.isEmpty() ? "download" : result;
+  }
+grader: java-driver
+status: PUBLISHED
+concepts: [JAVA.owasp-security-headers]

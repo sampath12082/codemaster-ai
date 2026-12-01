@@ -1,0 +1,84 @@
+id: java-193-default-deny-route-authorisation
+technology: JAVA
+versions: ["8", "11", "17", "21"]
+type: CODING
+difficulty: MEDIUM
+title: Default-Deny Route Authorisation That Resists Forced Browsing
+skills: [security, owasp, authorisation, forced-browsing, default-deny]
+objectives:
+  - Deny every route that is not explicitly granted to the caller's role.
+  - Refuse request paths that could hide a protected route behind encoding, traversal or path parameters.
+signature: "public boolean isAllowed(String role, String path)"
+statement: |
+  A web application has three areas. The table below is the only grant list. Matching is exact and
+  case-sensitive, and it uses the prefix shown, which includes its trailing slash:
+
+  - /public/   any role, including a missing role (null)
+  - /account/  the roles user and admin
+  - /admin/    the role admin only
+
+  Write isAllowed(role, path). Before the table is checked, refuse the path, which means return false, when:
+
+  - the path is null or does not start with a slash
+  - it contains two consecutive slashes, a ".." segment, a percent sign, a semicolon or a backslash
+
+  A path that matches no prefix in the table is denied. A path such as /admin without the trailing slash
+  matches nothing and is denied as well.
+constraints:
+  - role may be null, which means no user is signed in
+examples:
+  - input: 'role = "user", path = "/account/profile"'
+    output: "true"
+    explanation: "The prefix /account/ is granted to user."
+  - input: 'role = "user", path = "/admin/users"'
+    output: "false"
+    explanation: "Only admin may enter /admin/, so the user is refused."
+hints:
+  - "Run the refusals on the raw path first, and only then compare prefixes."
+  - "Check the prefixes with startsWith, which is case-sensitive."
+reference_links:
+  - https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html
+  - https://owasp.org/Top10/A01_2021-Broken_Access_Control/
+tests:
+  - { args: '"anonymous", "/public/help"', expected: 'true', hidden: true }
+  - { args: 'null, "/public/help"', expected: 'true', hidden: true }
+  - { args: 'null, "/account/profile"', expected: 'false', hidden: true }
+  - { args: '"user", "/account/profile"', expected: 'true', hidden: true }
+  - { args: '"user", "/account/"', expected: 'true', hidden: true }
+  - { args: '"guest", "/account/profile"', expected: 'false', hidden: true }
+  - { args: '"user", "/admin/users"', expected: 'false', hidden: true }
+  - { args: '"admin", "/admin/users"', expected: 'true', hidden: true }
+  - { args: '"admin", "/admin"', expected: 'false', hidden: true }
+  - { args: '"admin", "/Admin/users"', expected: 'false', hidden: true }
+  - { args: '"admin", "/admin/../public/x"', expected: 'false', hidden: true }
+  - { args: '"user", "/account//profile"', expected: 'false', hidden: true }
+  - { args: '"admin", "/admin/users%2Fx"', expected: 'false', hidden: true }
+  - { args: '"user", "/account/x;.css"', expected: 'false', hidden: true }
+  - { args: '"user", "account/profile"', expected: 'false', hidden: true }
+  - { args: '"anonymous", "/public/../admin/users"', expected: 'false', hidden: true }
+  - { args: '"admin", "/admin/users\\x"', expected: 'false', hidden: true }
+  - { args: '"user", "/public"', expected: 'false', hidden: true }
+  - { args: '"admin", "/admin/reports"', expected: 'true', hidden: false }
+reference_solution: |
+  public boolean isAllowed(String role, String path) {
+      if (path == null || !path.startsWith("/")) {
+          return false;
+      }
+      if (path.contains("//") || path.contains("..") || path.contains("%")
+              || path.contains(";") || path.contains("\\")) {
+          return false;
+      }
+      if (path.startsWith("/public/")) {
+          return true;
+      }
+      if (path.startsWith("/account/")) {
+          return "user".equals(role) || "admin".equals(role);
+      }
+      if (path.startsWith("/admin/")) {
+          return "admin".equals(role);
+      }
+      return false;
+  }
+grader: java-driver
+status: PUBLISHED
+concepts: [JAVA.owasp-forced-browsing, JAVA.owasp-broken-access-control]

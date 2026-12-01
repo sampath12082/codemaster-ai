@@ -1,0 +1,58 @@
+id: java-168-pbkdf2-hex-derive
+technology: JAVA
+versions: ["8", "11", "17", "21"]
+type: CODING
+difficulty: MEDIUM
+title: Deriving a Key With PBKDF2WithHmacSHA256
+skills: [security, pbkdf2, key-derivation]
+objectives:
+  - Derive a key with SecretKeyFactory and PBEKeySpec.
+  - Use the iteration count and the output length the caller gives.
+signature: "public String pbkdf2Sha256Hex(String password, String salt, int iterations, int keyLengthBytes)"
+statement: |
+  Derive a key with PBKDF2 using HMAC-SHA256. Use the JCA algorithm name PBKDF2WithHmacSHA256 through a SecretKeyFactory. The characters of the password are the password, and the salt is the UTF-8 bytes of the salt text. Use the iteration count given, and produce keyLengthBytes bytes of key. Return the derived key as lower-case hexadecimal, two characters for each byte.
+
+  Fully qualified names such as javax.crypto.SecretKeyFactory work in any submission. An import line may also go above the method.
+constraints:
+  - The password is never empty.
+  - iterations is at least 1.
+  - keyLengthBytes is between 1 and 64.
+examples:
+  - input: 'password "pa55word", salt "pepper", 1 iteration, 16 bytes'
+    output: '"762d48301d4a6e15a48e7179f490c01c"'
+    explanation: "The key is 16 bytes, so the hexadecimal text has 32 characters."
+hints:
+  - "PBEKeySpec takes the key length in bits, so multiply keyLengthBytes by 8."
+  - "SecretKeyFactory.generateSecret returns a SecretKey, and getEncoded gives the derived bytes."
+reference_links:
+  - https://docs.oracle.com/en/java/javase/21/docs/api/java.base/javax/crypto/SecretKeyFactory.html
+  - https://docs.oracle.com/en/java/javase/21/docs/api/java.base/javax/crypto/spec/PBEKeySpec.html
+  - https://www.rfc-editor.org/rfc/rfc8018
+tests:
+  - { args: '"pa55word", "pepper", 1, 16', expected: '"762d48301d4a6e15a48e7179f490c01c"', hidden: false }
+  - { args: '"passwd", "salt", 1, 64', expected: '"55ac046e56e3089fec1691c22544b605f94185216dde0465e68b9d57c20dacbc49ca9cccf179b645991664b39d77ef317c71b845b1e30bd509112041d3a19783"', hidden: true }
+  - { args: '"password", "salt", 2, 32', expected: '"ae4d0c95af6b46d32d0adff928f06dd02a303f8ef3c251dfd6e2d85a95474c43"', hidden: true }
+  - { args: '"correct horse", "NaCl", 1000, 16', expected: '"cba50afb9ece1b6c899d921b4b713913"', hidden: true }
+  - { args: '"x", "y", 5, 20', expected: '"1188a7e69aa3272cfbf9ff78bfaf4e86cecf55c3"', hidden: true }
+reference_solution: |
+  public String pbkdf2Sha256Hex(String password, String salt, int iterations, int keyLengthBytes) {
+      try {
+          javax.crypto.SecretKeyFactory factory = javax.crypto.SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256");
+          javax.crypto.spec.PBEKeySpec spec = new javax.crypto.spec.PBEKeySpec(
+                  password.toCharArray(),
+                  salt.getBytes(java.nio.charset.StandardCharsets.UTF_8),
+                  iterations,
+                  keyLengthBytes * 8);
+          byte[] key = factory.generateSecret(spec).getEncoded();
+          StringBuilder hex = new StringBuilder();
+          for (byte b : key) {
+              hex.append(String.format("%02x", b & 0xff));
+          }
+          return hex.toString();
+      } catch (java.security.GeneralSecurityException e) {
+          throw new IllegalStateException(e);
+      }
+  }
+concepts: [JAVA.pw-pbkdf2, JAVA.pw-slow-hashes]
+grader: java-driver
+status: PUBLISHED

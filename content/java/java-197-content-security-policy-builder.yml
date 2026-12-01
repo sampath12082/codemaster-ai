@@ -1,0 +1,95 @@
+id: java-197-content-security-policy-builder
+technology: JAVA
+versions: ["8", "11", "17", "21"]
+type: CODING
+difficulty: MEDIUM
+title: Building a Content-Security-Policy Header from Approved Script Hosts
+skills: [security, owasp, csp, security-headers, configuration]
+objectives:
+  - Build a restrictive Content-Security-Policy from a fixed template and an approved list of script origins.
+  - Refuse any source that could widen the policy or break the header.
+signature: "public String buildCsp(List<String> scriptSources)"
+statement: |
+  The application sends a Content-Security-Policy header. The policy below is fixed, and only the
+  script sources change. Write buildCsp(scriptSources) that returns the complete header value.
+
+  The fixed template, with the script list filled in, is:
+
+  default-src 'self'; script-src SOURCES; object-src 'none'; base-uri 'self'; frame-ancestors 'none'
+
+  SOURCES is 'self' followed by each approved source, each preceded by one space, in the order given.
+
+  Each approved source must be an https origin: the text https:// followed by one or more characters that
+  are ASCII letters, digits, dots or hyphens. Paths, ports, wildcards and keywords are not allowed. If any
+  source is not valid, or the list is null, return null.
+constraints:
+  - the list may be empty, and then SOURCES is just 'self'
+  - sources are not de-duplicated
+examples:
+  - input: 'scriptSources = ["https://cdn.example.com"]'
+    output: "\"default-src 'self'; script-src 'self' https://cdn.example.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none'\""
+    explanation: "One approved origin is added after 'self' and the rest of the template is unchanged."
+  - input: 'scriptSources = ["*"]'
+    output: "null"
+    explanation: "A wildcard widens the policy, so the whole header is refused."
+hints:
+  - "Start the script list with 'self', then append each valid source with a leading space."
+  - "Validate each source before you append it, and return null as soon as one fails."
+reference_links:
+  - https://cheatsheetseries.owasp.org/cheatsheets/Content_Security_Policy_Cheat_Sheet.html
+  - https://owasp.org/Top10/A05_2021-Security_Misconfiguration/
+tests:
+  - { args: 'new ArrayList<String>()', expected: '"default-src ''self''; script-src ''self''; object-src ''none''; base-uri ''self''; frame-ancestors ''none''"', hidden: true }
+  - { args: 'Arrays.asList("https://static.example.net")', expected: '"default-src ''self''; script-src ''self'' https://static.example.net; object-src ''none''; base-uri ''self''; frame-ancestors ''none''"', hidden: true }
+  - { args: 'Arrays.asList("https://static.example.net", "https://js.example.org")', expected: '"default-src ''self''; script-src ''self'' https://static.example.net https://js.example.org; object-src ''none''; base-uri ''self''; frame-ancestors ''none''"', hidden: true }
+  - { args: '(List<String>) null', expected: 'null', hidden: true }
+  - { args: 'Arrays.asList("''unsafe-inline''")', expected: 'null', hidden: true }
+  - { args: 'Arrays.asList("''unsafe-eval''")', expected: 'null', hidden: true }
+  - { args: 'Arrays.asList("''self''")', expected: 'null', hidden: true }
+  - { args: 'Arrays.asList("*")', expected: 'null', hidden: true }
+  - { args: 'Arrays.asList("http://static.example.net")', expected: 'null', hidden: true }
+  - { args: 'Arrays.asList("https://")', expected: 'null', hidden: true }
+  - { args: 'Arrays.asList("https://static.example.net/lib.js")', expected: 'null', hidden: true }
+  - { args: 'Arrays.asList("https://static.example.net:8443")', expected: 'null', hidden: true }
+  - { args: 'Arrays.asList("https://static.example.net; script-src *")', expected: 'null', hidden: true }
+  - { args: 'Arrays.asList("https://static.example.net,https://evil.example")', expected: 'null', hidden: true }
+  - { args: 'Arrays.asList("https://static.example.net\r\nSet-Cookie: x=1")', expected: 'null', hidden: true }
+  - { args: 'Arrays.asList("https://static.example.net", "*")', expected: 'null', hidden: true }
+  - { args: 'Arrays.asList("https://cdn.example.com", "https://img.example.com/a.js")', expected: 'null', hidden: false }
+reference_solution: |
+  public String buildCsp(List<String> scriptSources) {
+      if (scriptSources == null) {
+          return null;
+      }
+      StringBuilder scripts = new StringBuilder("'self'");
+      for (String source : scriptSources) {
+          if (!isHttpsOrigin(source)) {
+              return null;
+          }
+          scripts.append(' ').append(source);
+      }
+      return "default-src 'self'; script-src " + scripts
+              + "; object-src 'none'; base-uri 'self'; frame-ancestors 'none'";
+  }
+
+  private static boolean isHttpsOrigin(String source) {
+      if (source == null || !source.startsWith("https://")) {
+          return false;
+      }
+      String host = source.substring("https://".length());
+      if (host.isEmpty()) {
+          return false;
+      }
+      for (int i = 0; i < host.length(); i++) {
+          char c = host.charAt(i);
+          boolean ok = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9')
+                  || c == '.' || c == '-';
+          if (!ok) {
+              return false;
+          }
+      }
+      return true;
+  }
+grader: java-driver
+status: PUBLISHED
+concepts: [JAVA.owasp-security-headers]

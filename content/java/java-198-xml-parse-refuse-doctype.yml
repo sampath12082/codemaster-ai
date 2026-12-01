@@ -1,0 +1,81 @@
+id: java-198-xml-parse-refuse-doctype
+technology: JAVA
+versions: ["8", "11", "17", "21"]
+type: CODING
+difficulty: HARD
+title: Parsing Untrusted XML Without External Entities
+skills: [security, owasp, xml, xxe, parser-configuration]
+objectives:
+  - Configure a DocumentBuilderFactory so that any document type declaration is rejected before entities are resolved.
+  - Turn parse failures into a refusal instead of leaking parser details or reading local files.
+signature: "public String rootText(String xml)"
+statement: |
+  A partner uploads XML. The service needs only the text content of the root element, and it must
+  never read a local file or call a URL that the document names. Write rootText(xml), which returns the
+  root element's text content, or null when the document is refused.
+
+  Use the JDK DocumentBuilderFactory with these settings:
+
+  - the feature http://apache.org/xml/features/disallow-doctype-decl is switched on, so any document
+    containing a DOCTYPE is rejected
+  - secure processing is switched on
+  - entity reference expansion is switched off and XInclude is not used
+
+  Return null when xml is null, when it is malformed, or when parsing raises any exception. Otherwise
+  return the root element's getTextContent(), which concatenates the text of all descendants and ignores
+  comments. CDATA sections keep their characters exactly.
+
+  Parse the text as UTF-8 bytes.
+constraints:
+  - no network or file access is needed, and none may happen
+  - only the JDK XML parser is used, no third-party library
+examples:
+  - input: 'xml = "<order><id>42</id><note>ship fast</note></order>"'
+    output: '"42ship fast"'
+    explanation: "getTextContent concatenates the text of the descendants in document order."
+  - input: 'xml = "<!DOCTYPE order><order>1</order>"'
+    output: "null"
+    explanation: "A document type declaration is refused, even one that declares nothing."
+hints:
+  - "Set the parser features before you call newDocumentBuilder."
+  - "Wrap the whole parse in one try block and return null from the catch."
+reference_links:
+  - https://docs.oracle.com/en/java/javase/21/docs/api/java.xml/javax/xml/parsers/DocumentBuilderFactory.html
+  - https://cheatsheetseries.owasp.org/cheatsheets/XML_External_Entity_Prevention_Cheat_Sheet.html
+  - https://owasp.org/Top10/A05_2021-Security_Misconfiguration/
+tests:
+  - { args: '(String) null', expected: 'null', hidden: true }
+  - { args: '""', expected: 'null', hidden: true }
+  - { args: '"<a>b</a>"', expected: '"b"', hidden: true }
+  - { args: '"<root><x>1</x><y>2</y></root>"', expected: '"12"', hidden: true }
+  - { args: '"<a>b"', expected: 'null', hidden: true }
+  - { args: '"<!DOCTYPE a><a>b</a>"', expected: 'null', hidden: true }
+  - { args: '"<?xml version=\"1.0\"?><!DOCTYPE r [<!ENTITY x SYSTEM \"file:///etc/passwd\">]><r>&x;</r>"', expected: 'null', hidden: true }
+  - { args: '"<!DOCTYPE r [<!ENTITY x \"boom\">]><r>&x;&x;</r>"', expected: 'null', hidden: true }
+  - { args: '"<a><![CDATA[<b>]]></a>"', expected: '"<b>"', hidden: true }
+  - { args: '"<!-- note --><a>x<!-- inner -->y</a>"', expected: '"xy"', hidden: true }
+  - { args: '"<a>café</a>"', expected: '"café"', hidden: true }
+  - { args: '"<a>b&amp;c</a>"', expected: '"b&c"', hidden: true }
+  - { args: '"<order><id>7</id></order>"', expected: '"7"', hidden: false }
+reference_solution: |
+  public String rootText(String xml) {
+      if (xml == null) {
+          return null;
+      }
+      try {
+          javax.xml.parsers.DocumentBuilderFactory factory = javax.xml.parsers.DocumentBuilderFactory.newInstance();
+          factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+          factory.setFeature(javax.xml.XMLConstants.FEATURE_SECURE_PROCESSING, true);
+          factory.setExpandEntityReferences(false);
+          factory.setXIncludeAware(false);
+          javax.xml.parsers.DocumentBuilder builder = factory.newDocumentBuilder();
+          org.w3c.dom.Document document = builder.parse(
+                  new java.io.ByteArrayInputStream(xml.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+          return document.getDocumentElement().getTextContent();
+      } catch (Exception e) {
+          return null;
+      }
+  }
+grader: java-driver
+status: PUBLISHED
+concepts: [JAVA.owasp-xxe]
