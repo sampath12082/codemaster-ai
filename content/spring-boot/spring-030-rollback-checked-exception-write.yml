@@ -1,0 +1,125 @@
+id: spring-030-rollback-checked-exception-write
+technology: SPRING_BOOT
+versions: ["3.2", "3.5"]
+type: SPRING_CHALLENGE
+difficulty: MEDIUM
+title: Roll Back a Write When a Checked Exception Is Thrown
+skills: [transactions, rollback, jpa, exceptions]
+objectives:
+  - Name the checked exception that a @Transactional method must roll back on.
+  - Keep a write out of the database when a business rule fails after the write.
+statement: |
+  Build a small ledger that stores one entry per reference. The table starts empty.
+
+  1. Create a JPA entity LedgerEntry with a String id (the reference) and an int amount.
+     Create a repository LedgerRepository extending JpaRepository<LedgerEntry, String>.
+  2. Create a checked exception InvalidAmountException that extends Exception.
+  3. Create a service method record(String ref, int amount) that saves a LedgerEntry and then throws
+     InvalidAmountException when amount is 0 or less. The save and the throw must be one transaction, and the
+     save must be undone when the exception is thrown, even though the exception is checked.
+  4. Add POST /api/v1/ledger/{ref}?amount=N.
+     - When amount is 1 or more, record the entry and return 201 with no body.
+     - When amount is 0 or less, return 422 with JSON {"persisted": <true or false>}. The value says whether an entry
+       with this reference is still in the database after the failure.
+constraints:
+  - Use the package com.codemaster.ledger.
+  - Put the transaction and its rollback rule on the service method, not in the controller.
+examples:
+  - input: "POST /api/v1/ledger/R-1?amount=10"
+    output: "201"
+  - input: "POST /api/v1/ledger/R-2?amount=-5"
+    output: '422 {"persisted":false}'
+hints:
+  - "Spring rolls back by default for runtime exceptions and errors only. Name the checked exception in rollbackFor."
+  - "Inject the repository into the controller and call existsById after the service has thrown."
+reference_links:
+  - https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/rolling-back.html
+tests:
+  - { method: POST, path: "/api/v1/ledger/R-1?amount=10", expect_status: 201, hidden: false }
+  - { method: POST, path: "/api/v1/ledger/R-2?amount=-5", expect_status: 422, expect_json: { persisted: false }, hidden: false }
+  - { method: POST, path: "/api/v1/ledger/R-3?amount=0", expect_status: 422, expect_json: { persisted: false }, hidden: true }
+  - { method: POST, path: "/api/v1/ledger/R-4?amount=7", expect_status: 201, hidden: true }
+reference_solution: |
+  package com.codemaster.ledger;
+
+  import jakarta.persistence.Entity;
+  import jakarta.persistence.Id;
+  import java.util.Map;
+  import org.springframework.data.jpa.repository.JpaRepository;
+  import org.springframework.http.ResponseEntity;
+  import org.springframework.stereotype.Service;
+  import org.springframework.transaction.annotation.Transactional;
+  import org.springframework.web.bind.annotation.PathVariable;
+  import org.springframework.web.bind.annotation.PostMapping;
+  import org.springframework.web.bind.annotation.RequestMapping;
+  import org.springframework.web.bind.annotation.RequestParam;
+  import org.springframework.web.bind.annotation.RestController;
+
+  @RestController
+  @RequestMapping("/api/v1/ledger")
+  class LedgerController {
+
+      private final LedgerService service;
+      private final LedgerRepository entries;
+
+      LedgerController(LedgerService service, LedgerRepository entries) {
+          this.service = service;
+          this.entries = entries;
+      }
+
+      @PostMapping("/{ref}")
+      ResponseEntity<Object> record(@PathVariable String ref, @RequestParam int amount) {
+          try {
+              service.record(ref, amount);
+              return ResponseEntity.status(201).build();
+          } catch (InvalidAmountException e) {
+              return ResponseEntity.unprocessableEntity().body(Map.of("persisted", entries.existsById(ref)));
+          }
+      }
+  }
+
+  @Service
+  class LedgerService {
+
+      private final LedgerRepository entries;
+
+      LedgerService(LedgerRepository entries) {
+          this.entries = entries;
+      }
+
+      @Transactional(rollbackFor = InvalidAmountException.class)
+      public void record(String ref, int amount) throws InvalidAmountException {
+          entries.save(new LedgerEntry(ref, amount));
+          if (amount <= 0) {
+              throw new InvalidAmountException();
+          }
+      }
+  }
+
+  class InvalidAmountException extends Exception {
+      InvalidAmountException() {
+          super("amount must be positive");
+      }
+  }
+
+  @Entity
+  class LedgerEntry {
+
+      @Id
+      private String ref;
+      private int amount;
+
+      protected LedgerEntry() {
+      }
+
+      LedgerEntry(String ref, int amount) {
+          this.ref = ref;
+          this.amount = amount;
+      }
+  }
+
+  interface LedgerRepository extends JpaRepository<LedgerEntry, String> {
+  }
+concepts: [SPRING_BOOT.transactional, SPRING_BOOT.rollback-rules]
+grader: spring-mockmvc
+status: PUBLISHED

@@ -1,0 +1,118 @@
+id: spring-031-paged-derived-query
+technology: SPRING_BOOT
+versions: ["3.2", "3.5"]
+type: SPRING_CHALLENGE
+difficulty: MEDIUM
+title: Return One Page of Questions From a Repository
+skills: [jpa, spring-data, pagination]
+objectives:
+  - Declare a derived repository method that takes a Pageable and returns a Page.
+  - Report page metadata that the client can use to build paging controls.
+statement: |
+  The application seeds three questions at startup: Two Sum (EASY), Sum of Digits (EASY) and Parallel Sum (MEDIUM).
+  The seeding code is provided. Do not change it.
+
+  Add GET /api/v1/questions/search with the query parameters difficulty (required), page (zero-based, default 0) and
+  size (default 10).
+
+  1. Add a repository method that takes the difficulty and a Pageable and returns Page<Question>. Let Spring Data
+     derive the query from the method name.
+  2. Return 200 with JSON {"totalElements": <matches in all pages>, "totalPages": <pages>,
+     "numberOfElements": <matches on this page>}.
+  3. A page past the end returns 200 with numberOfElements 0, not an error.
+constraints:
+  - Use the package com.codemaster.catalog.
+  - Do not write @Query SQL. Use the derived method name.
+examples:
+  - input: "GET /api/v1/questions/search?difficulty=EASY&page=0&size=1"
+    output: '200 {"totalElements":2,"totalPages":2,"numberOfElements":1}'
+hints:
+  - "A Page carries the total count, so Spring Data runs a count query for it."
+  - "PageRequest.of(page, size) builds the Pageable from the two query parameters."
+reference_links:
+  - https://docs.spring.io/spring-data/jpa/reference/repositories/query-methods-details.html
+tests:
+  - { method: GET, path: "/api/v1/questions/search?difficulty=EASY&page=0&size=1", expect_status: 200, expect_json: { totalElements: 2, totalPages: 2, numberOfElements: 1 }, hidden: false }
+  - { method: GET, path: "/api/v1/questions/search?difficulty=MEDIUM&page=0&size=5", expect_status: 200, expect_json: { totalElements: 1, numberOfElements: 1 }, hidden: false }
+  - { method: GET, path: "/api/v1/questions/search?difficulty=EASY&page=1&size=1", expect_status: 200, expect_json: { totalElements: 2, numberOfElements: 1 }, hidden: true }
+  - { method: GET, path: "/api/v1/questions/search?difficulty=EASY&page=9&size=1", expect_status: 200, expect_json: { totalElements: 2, numberOfElements: 0 }, hidden: true }
+  - { method: GET, path: "/api/v1/questions/search?difficulty=HARD&page=0&size=1", expect_status: 200, expect_json: { totalElements: 0 }, hidden: true }
+reference_solution: |
+  package com.codemaster.catalog;
+
+  import jakarta.persistence.Entity;
+  import jakarta.persistence.Id;
+  import java.util.Map;
+  import org.springframework.boot.CommandLineRunner;
+  import org.springframework.data.domain.Page;
+  import org.springframework.data.domain.PageRequest;
+  import org.springframework.data.domain.Pageable;
+  import org.springframework.data.jpa.repository.JpaRepository;
+  import org.springframework.stereotype.Component;
+  import org.springframework.web.bind.annotation.GetMapping;
+  import org.springframework.web.bind.annotation.RequestMapping;
+  import org.springframework.web.bind.annotation.RequestParam;
+  import org.springframework.web.bind.annotation.RestController;
+
+  @RestController
+  @RequestMapping("/api/v1/questions")
+  class QuestionSearchController {
+
+      private final QuestionRepository questions;
+
+      QuestionSearchController(QuestionRepository questions) {
+          this.questions = questions;
+      }
+
+      @GetMapping("/search")
+      Map<String, Object> search(@RequestParam String difficulty,
+                                 @RequestParam(defaultValue = "0") int page,
+                                 @RequestParam(defaultValue = "10") int size) {
+          Page<Question> result = questions.findByDifficulty(difficulty, PageRequest.of(page, size));
+          return Map.of("totalElements", result.getTotalElements(),
+                        "totalPages", result.getTotalPages(),
+                        "numberOfElements", result.getNumberOfElements());
+      }
+  }
+
+  @Entity
+  class Question {
+
+      @Id
+      private Long id;
+      private String title;
+      private String difficulty;
+
+      protected Question() {
+      }
+
+      Question(Long id, String title, String difficulty) {
+          this.id = id;
+          this.title = title;
+          this.difficulty = difficulty;
+      }
+  }
+
+  interface QuestionRepository extends JpaRepository<Question, Long> {
+      Page<Question> findByDifficulty(String difficulty, Pageable pageable);
+  }
+
+  @Component
+  class QuestionSeeder implements CommandLineRunner {
+
+      private final QuestionRepository questions;
+
+      QuestionSeeder(QuestionRepository questions) {
+          this.questions = questions;
+      }
+
+      @Override
+      public void run(String... args) {
+          questions.save(new Question(1L, "Two Sum", "EASY"));
+          questions.save(new Question(2L, "Sum of Digits", "EASY"));
+          questions.save(new Question(3L, "Parallel Sum", "MEDIUM"));
+      }
+  }
+concepts: [SPRING_BOOT.jpa-repository, SPRING_BOOT.pagination]
+grader: spring-mockmvc
+status: PUBLISHED
