@@ -1,0 +1,64 @@
+import { useEffect, useState } from 'react';
+import { api, getToken, setToken } from './api';
+import { AuthPage } from './pages/AuthPage';
+import { Library } from './pages/Library';
+import { Problem } from './pages/Problem';
+import { Interview } from './pages/Interview';
+
+// Hash routes (#/library, #/q/<id>, #/interview) keep the app working on any static host with no server rewrites.
+function currentRoute(hash: string): { name: string; id?: string } {
+  const path = hash.replace(/^#/, '');
+  if (path.startsWith('/q/')) return { name: 'problem', id: decodeURIComponent(path.slice(3)) };
+  if (path === '/interview') return { name: 'interview' };
+  if (path === '/login' || path === '/register') return { name: 'auth' };
+  return { name: 'library' };
+}
+
+export function App() {
+  const [hash, setHash] = useState(window.location.hash);
+  const [signedIn, setSignedIn] = useState(getToken() !== null);
+
+  useEffect(() => {
+    const onHash = () => setHash(window.location.hash);
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+
+  const route = currentRoute(hash);
+
+  useEffect(() => {
+    if (!signedIn && route.name !== 'auth') window.location.hash = '#/login';
+  }, [signedIn, route.name]);
+
+  async function signOut() {
+    try {
+      await api.logout(null);
+    } catch {
+      // Sign-out is local even if the server call fails.
+    }
+    setToken(null);
+    setSignedIn(false);
+    window.location.hash = '#/login';
+  }
+
+  return (
+    <div className="shell">
+      <header className="topbar">
+        <a className="brand" href="#/library">CodeMaster AI</a>
+        {signedIn && (
+          <nav>
+            <a href="#/library" className={route.name === 'library' ? 'active' : ''}>Questions</a>
+            <a href="#/interview" className={route.name === 'interview' ? 'active' : ''}>Mock interview</a>
+            <button type="button" className="link" onClick={signOut}>Sign out</button>
+          </nav>
+        )}
+      </header>
+      <main>
+        {route.name === 'auth' && <AuthPage onSignedIn={() => { setSignedIn(true); window.location.hash = '#/library'; }} />}
+        {route.name === 'library' && signedIn && <Library />}
+        {route.name === 'problem' && signedIn && route.id && <Problem id={route.id} />}
+        {route.name === 'interview' && signedIn && <Interview />}
+      </main>
+    </div>
+  );
+}
