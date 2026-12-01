@@ -132,7 +132,7 @@ export function CodeEditor({ value, onChange, label, language, diagnostics = [] 
           Autocomplete
         </label>
       </div>
-      <p role="status" aria-live="polite" className="visually-hidden">{message}</p>
+      <p aria-live="polite" className="visually-hidden editor-announcement">{message}</p>
     </div>
   );
 }
