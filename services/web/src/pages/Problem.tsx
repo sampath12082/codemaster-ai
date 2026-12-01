@@ -4,6 +4,7 @@ import { Editor } from '../components/Editor';
 import { techLabel } from '../components/QuestionCard';
 import { PracticeTimer } from '../components/PracticeTimer';
 import { starterCode } from '../interview';
+import { loadDraft, loadFilters, neighbours, questionHref, saveDraft, type Neighbours } from '../navigation';
 import type { Question, SubmissionResult } from '../types';
 
 export function Problem({ id }: { id: string }) {
@@ -13,6 +14,7 @@ export function Problem({ id }: { id: string }) {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const attempted = useRef(false);
+  const [around, setAround] = useState<Neighbours | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -22,10 +24,18 @@ export function Problem({ id }: { id: string }) {
     api.question(id).then((q) => {
       if (cancelled) return;
       setQuestion(q);
-      setCode(starterCode(q));
+      setCode(loadDraft(q.id) ?? starterCode(q));
     }).catch((err) => !cancelled && setError((err as Error).message));
+    // Navigation is an extra: if the list cannot be loaded, the question still works without it.
+    api.questions().then((list) => !cancelled && setAround(neighbours(list, loadFilters(), id))).catch(() => {});
+    window.scrollTo(0, 0);
     return () => { cancelled = true; };
   }, [id]);
+
+  function edit(next: string) {
+    setCode(next);
+    if (question) saveDraft(question.id, next, starterCode(question));
+  }
 
   async function submit() {
     setBusy(true);
@@ -44,13 +54,20 @@ export function Problem({ id }: { id: string }) {
     }
   }
 
-  if (error && !question) return <p role="alert" className="error">{error}</p>;
+  if (error && !question) {
+    return (
+      <>
+        <a href="#/library" className="back">← All questions</a>
+        <p role="alert" className="error">{error}</p>
+      </>
+    );
+  }
   if (!question) return <p>Loading question…</p>;
 
   return (
     <div className="problem">
+      <QuestionPager around={around} />
       <section className="statement">
-        <a href="#/library" className="back">← All questions</a>
         <div className="card-top">
           <span className="tech">{techLabel(question.technology)}</span>
           <span className={`pill ${question.difficulty.toLowerCase()}`}>{question.difficulty.toLowerCase()}</span>
@@ -79,15 +96,45 @@ export function Problem({ id }: { id: string }) {
 
       <section className="workspace">
         <div className="signature"><code>{question.signature}</code></div>
-        <Editor label="Solution code" value={code} onChange={setCode} />
+        <Editor label="Solution code" value={code} onChange={edit} />
         <div className="actions">
+          {code !== starterCode(question) && (
+            <button type="button" className="link" onClick={() => edit(starterCode(question))} disabled={busy}>Reset code</button>
+          )}
           <button type="button" onClick={submit} disabled={busy}>{busy ? 'Running…' : 'Run tests'}</button>
         </div>
         {error && <p role="alert" className="error">{error}</p>}
         {result && <ResultPanel result={result} />}
+        {result && around?.next && (
+          <div className="actions">
+            <a className={result.passedAll ? 'button' : 'skip'} href={questionHref(around.next)}>
+              {result.passedAll ? 'Next question →' : 'Skip to next question'}
+            </a>
+          </div>
+        )}
       </section>
     </div>
   );
+}
+
+function QuestionPager({ around }: { around: Neighbours | null }) {
+  return (
+    <nav className="pager" aria-label="Question navigation">
+      <a href="#/library" className="back">← All questions</a>
+      {around && around.position > 0 && (
+        <div className="pager-steps">
+          <PagerLink id={around.previous}>‹ Previous</PagerLink>
+          <span>{around.position} of {around.total}{around.filtered ? ' filtered' : ''}</span>
+          <PagerLink id={around.next}>Next ›</PagerLink>
+        </div>
+      )}
+    </nav>
+  );
+}
+
+function PagerLink({ id, children }: { id: string | null; children: string }) {
+  if (!id) return <span className="pager-link" aria-disabled="true">{children}</span>;
+  return <a className="pager-link" href={questionHref(id)}>{children}</a>;
 }
 
 function ResultPanel({ result }: { result: SubmissionResult }) {

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api, getToken, setToken } from './api';
 import { loadTheme, saveTheme, type Theme } from './theme';
+import { clearSession } from './navigation';
 import { AuthPage } from './pages/AuthPage';
 import { Library } from './pages/Library';
 import { Problem } from './pages/Problem';
@@ -45,6 +46,7 @@ export function App() {
       // Sign-out is local even if the server call fails.
     }
     setToken(null);
+    clearSession();
     setSignedIn(false);
     window.location.hash = '#/login';
   }
@@ -69,7 +71,7 @@ export function App() {
       <main>
         {route.name === 'auth' && <AuthPage onSignedIn={() => { setSignedIn(true); window.location.hash = '#/library'; }} />}
         {route.name === 'library' && signedIn && <Library />}
-        {route.name === 'problem' && signedIn && route.id && <Problem id={route.id} />}
+        {route.name === 'problem' && signedIn && route.id && <Problem key={route.id} id={route.id} />}
         {route.name === 'interview' && signedIn && <Interview />}
       </main>
     </div>

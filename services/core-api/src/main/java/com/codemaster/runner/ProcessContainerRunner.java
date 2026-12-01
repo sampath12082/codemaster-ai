@@ -10,6 +10,7 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutionException;
@@ -37,6 +38,9 @@ public class ProcessContainerRunner implements ContainerRunner {
             + "Check that the method name, parameters and return type match the signature shown.";
     private static final Duration GRACE = Duration.ofSeconds(5);
 
+    /** Images already found on this host. Checked once, so a grading run pays for one inspect at most. */
+    private static final Set<String> READY_IMAGES = ConcurrentHashMap.newKeySet();
+
     private final Path scratchRoot;
     /** Expected hashes depend only on the content, so each set is evaluated once per application run. */
     private final Map<List<String>, List<String>> expectedCache = new ConcurrentHashMap<>();
@@ -57,7 +61,7 @@ public class ProcessContainerRunner implements ContainerRunner {
         }
         try {
             List<String> expected = expectedHashes(spec);
-            ContainerOutput out = runContainer(spec, files, scriptFor(spec));
+            ContainerOutput out = runContainer(spec.image(), spec.limits(), files, scriptFor(spec));
             if (out.timedOut()) {
                 return new ExecutionResult(ExecutionResult.Status.TIMEOUT, true, 0, spec.tests().size(),
                         out.runtimeMs(), 0, out.stdout(), out.stderr(), List.of());
@@ -66,6 +70,52 @@ public class ProcessContainerRunner implements ContainerRunner {
         } catch (RunnerFailure e) {
             return internalError(spec, e.getMessage());
         }
+    }
+
+    /**
+     * Grades a Spring submission. The container receives the learner's file and the requests only. The
+     * expectations stay here, and the judge compares them with what the container reported.
+     */
+    @Override
+    public ExecutionResult runSpring(SpringExecutionSpec spec) {
+        int total = spec.requests().size();
+        try {
+            requireImage(spec.image());
+            String fileName = SpringDriver.learnerFileName(spec.code());
+            ContainerOutput out = runContainer(spec.image(), spec.limits(), SpringDriver.inputFiles(spec),
+                    SpringDriver.script(fileName));
+            if (out.timedOut()) {
+                return new ExecutionResult(ExecutionResult.Status.TIMEOUT, true, 0, total, out.runtimeMs(), 0,
+                        out.stdout(), out.stderr(), List.of());
+            }
+            return SpringJudge.judge(spec, out.exitCode(), out.stdout(), out.stderr(), out.runtimeMs());
+        } catch (RunnerFailure e) {
+            return new ExecutionResult(ExecutionResult.Status.INTERNAL_ERROR, false, 0, total, 0, 0, "",
+                    e.getMessage(), List.of());
+        }
+    }
+
+    /** A missing image is a setup problem, reported as an internal error, never as a failed submission. */
+    private void requireImage(String image) throws RunnerFailure {
+        if (READY_IMAGES.contains(image)) {
+            return;
+        }
+        try {
+            Process process = new ProcessBuilder("docker", "image", "inspect", image)
+                    .redirectOutput(ProcessBuilder.Redirect.DISCARD)
+                    .redirectError(ProcessBuilder.Redirect.DISCARD)
+                    .start();
+            if (!process.waitFor(20, TimeUnit.SECONDS) || process.exitValue() != 0) {
+                throw new RunnerFailure("the grader image " + image + " is not built on this machine. "
+                        + "Run tools/spring-runner/build-images.ps1 to build it.");
+            }
+        } catch (IOException e) {
+            throw new RunnerFailure("docker is not available: " + e.getMessage());
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new RunnerFailure("interrupted while checking the grader image");
+        }
+        READY_IMAGES.add(image);
     }
 
     /** Files for the learner's container, or null when the runner has no driver for the language. */
@@ -112,12 +162,12 @@ public class ProcessContainerRunner implements ContainerRunner {
         };
     }
 
-    private static String copyInputs() {
+    static String copyInputs() {
         return "cp " + DockerCommand.INPUT_MOUNT + "/* " + DockerCommand.WORK_MOUNT + "/ && "
                 + "cd " + DockerCommand.WORK_MOUNT + " && ";
     }
 
-    private static String onCompileFailure(String explain) {
+    static String onCompileFailure(String explain) {
         return " || { echo " + COMPILE_FAILED + "; " + explain + "; exit 3; } && ";
     }
 
@@ -128,7 +178,7 @@ public class ProcessContainerRunner implements ContainerRunner {
         if (cached != null) {
             return cached;
         }
-        ContainerOutput out = runContainer(spec, expectedFiles(spec), expectedScriptFor(spec));
+        ContainerOutput out = runContainer(spec.image(), spec.limits(), expectedFiles(spec), expectedScriptFor(spec));
         Map<Integer, String> found = ResultProtocol.hashes(out.stdout());
         if (out.timedOut() || out.exitCode() != 0 || found.size() != spec.tests().size()) {
             throw new RunnerFailure("could not evaluate the expected values (exit " + out.exitCode() + "): "
@@ -139,7 +189,7 @@ public class ProcessContainerRunner implements ContainerRunner {
         return hashes;
     }
 
-    private ContainerOutput runContainer(ExecutionSpec spec, Map<String, String> files, String script)
+    private ContainerOutput runContainer(String image, Limits limits, Map<String, String> files, String script)
             throws RunnerFailure {
         try {
             Path dir = scratchRoot == null
@@ -154,7 +204,7 @@ public class ProcessContainerRunner implements ContainerRunner {
                     Files.writeString(path, file.getValue());
                     makeReadable(path);
                 }
-                return execute(spec, dir, script);
+                return execute(image, limits, dir, script);
             } finally {
                 deleteRecursively(dir);
             }
@@ -163,9 +213,9 @@ public class ProcessContainerRunner implements ContainerRunner {
         }
     }
 
-    private ContainerOutput execute(ExecutionSpec spec, Path dir, String script) throws RunnerFailure {
+    private ContainerOutput execute(String image, Limits limits, Path dir, String script) throws RunnerFailure {
         String name = "cm-" + UUID.randomUUID();
-        List<String> command = DockerCommand.build(name, spec.image(), dir, spec.limits(), script);
+        List<String> command = DockerCommand.build(name, image, dir, limits, script);
         Process process;
         try {
             process = new ProcessBuilder(command).redirectErrorStream(false).start();
@@ -174,8 +224,8 @@ public class ProcessContainerRunner implements ContainerRunner {
         }
 
         long started = System.nanoTime();
-        Duration limit = spec.limits().wallTime().plus(GRACE);
-        int maxBytes = Math.toIntExact(spec.limits().maxOutputKb() * 1024L);
+        Duration limit = limits.wallTime().plus(GRACE);
+        int maxBytes = Math.toIntExact(limits.maxOutputKb() * 1024L);
         // Read both streams in their own threads. Reading them on this thread would block until the
         // container exits, so a container that never exits would never reach the timeout below.
         FutureTask<String> stdoutTask = new FutureTask<>(() -> readCapped(process.getInputStream(), maxBytes));

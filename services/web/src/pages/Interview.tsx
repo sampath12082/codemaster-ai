@@ -212,7 +212,7 @@ export function Interview() {
   if (phase === 'scoring' || !session || !current) {
     return (
       <section className="interview">
-        <p className="muted" role="status">Scoring your answers…</p>
+        <p className="muted">Scoring your answers…</p>
       </section>
     );
   }
@@ -275,7 +275,7 @@ export function Interview() {
           {index + 1 < session.queue.length ? 'Next question' : 'Finish'}
         </button>
       </div>
-      <div role="status" aria-live="polite" className="visually-hidden">{announcement}</div>
+      <div aria-live="polite" className="visually-hidden">{announcement}</div>
     </section>
   );
 }
