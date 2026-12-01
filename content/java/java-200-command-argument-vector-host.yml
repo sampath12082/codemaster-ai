@@ -1,0 +1,82 @@
+id: java-200-command-argument-vector-host
+technology: JAVA
+versions: ["8", "11", "17", "21"]
+type: CODING
+difficulty: MEDIUM
+title: Building a Safe Argument Vector for a Ping Check
+skills: [security, owasp, command-injection, process-builder, input-validation]
+objectives:
+  - Pass external input to a process as separate argv elements, never as a shell string.
+  - Validate a host name against DNS label rules before it reaches the command.
+signature: "public List<String> buildPingArgs(String host, int count)"
+statement: |
+  An operations page lets a user ping a host a few times. The server runs the program directly through
+  ProcessBuilder, with one list element per argument, so no shell is involved. Write
+  buildPingArgs(host, count) that returns the argument list, or null when the request must be refused.
+
+  The list must be exactly: ping, -c, the count as text, the host. The count must be from 1 to 5.
+
+  The host must be a host name made of labels separated by single dots. Each label has 1 to 63 characters,
+  each one an ASCII letter, an ASCII digit or a hyphen. A label may not start or end with a hyphen. The whole
+  host has at most 253 characters, and it may not start or end with a dot. Refuse everything else: an empty
+  host, a host that starts with a hyphen (it would be read as an option), spaces, and shell characters.
+constraints:
+  - no process is started by this function, it only builds the list
+  - the list must not be altered by the caller after it is returned
+examples:
+  - input: 'host = "example.com", count = 2'
+    output: '["ping", "-c", "2", "example.com"]'
+    explanation: "Each argument is its own element, so the host is never parsed by a shell."
+  - input: 'host = "example.com; rm -rf /", count = 1'
+    output: "null"
+    explanation: "The semicolon and spaces are not allowed in a host name, so the request is refused."
+hints:
+  - "Split the host on dots with a negative limit so that an empty label is visible."
+  - "Check the label length and the first and last characters before you check each character."
+reference_links:
+  - https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/ProcessBuilder.html
+  - https://cheatsheetseries.owasp.org/cheatsheets/OS_Command_Injection_Defense_Cheat_Sheet.html
+  - https://owasp.org/Top10/A03_2021-Injection/
+tests:
+  - { args: '"example.com", 0', expected: 'null', hidden: true }
+  - { args: '"example.com", 6', expected: 'null', hidden: true }
+  - { args: '"example.com", 1', expected: 'Arrays.asList("ping", "-c", "1", "example.com")', hidden: true }
+  - { args: '"a", 5', expected: 'Arrays.asList("ping", "-c", "5", "a")', hidden: true }
+  - { args: '"-oProxyCommand=x", 1', expected: 'null', hidden: true }
+  - { args: '"-x.com", 1', expected: 'null', hidden: true }
+  - { args: '"example.com; rm -rf /", 1', expected: 'null', hidden: true }
+  - { args: '"example.com|id", 1', expected: 'null', hidden: true }
+  - { args: '"$(whoami).example.com", 1', expected: 'null', hidden: true }
+  - { args: '"a..b", 1', expected: 'null', hidden: true }
+  - { args: '".example.com", 1', expected: 'null', hidden: true }
+  - { args: '"example.com.", 1', expected: 'null', hidden: true }
+  - { args: '"exa_mple.com", 1', expected: 'null', hidden: true }
+  - { args: '"x-.com", 1', expected: 'null', hidden: true }
+  - { args: 'new String(new char[64]).replace((char) 0, (char) 97) + ".com", 1', expected: 'null', hidden: true }
+  - { args: 'null, 2', expected: 'null', hidden: true }
+  - { args: '"", 2', expected: 'null', hidden: true }
+  - { args: '"192-168-0-1.example", 3', expected: 'Arrays.asList("ping", "-c", "3", "192-168-0-1.example")', hidden: true }
+  - { args: '"host1.internal", 4', expected: 'Arrays.asList("ping", "-c", "4", "host1.internal")', hidden: false }
+reference_solution: |
+  public List<String> buildPingArgs(String host, int count) {
+      if (count < 1 || count > 5 || host == null || host.isEmpty() || host.length() > 253) {
+          return null;
+      }
+      for (String label : host.split("\\.", -1)) {
+          if (label.isEmpty() || label.length() > 63
+                  || label.charAt(0) == '-' || label.charAt(label.length() - 1) == '-') {
+              return null;
+          }
+          for (int i = 0; i < label.length(); i++) {
+              char c = label.charAt(i);
+              boolean ok = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '-';
+              if (!ok) {
+                  return null;
+              }
+          }
+      }
+      return Arrays.asList("ping", "-c", String.valueOf(count), host);
+  }
+grader: java-driver
+status: PUBLISHED
+concepts: [JAVA.owasp-command-injection, JAVA.owasp-input-validation]

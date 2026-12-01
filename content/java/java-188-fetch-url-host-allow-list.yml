@@ -1,0 +1,88 @@
+id: java-188-fetch-url-host-allow-list
+technology: JAVA
+versions: ["8", "11", "17", "21"]
+type: CODING
+difficulty: MEDIUM
+title: Deciding Whether a URL May Be Fetched by the Server
+skills: [security, owasp, ssrf, allow-list, url-parsing]
+objectives:
+  - Allow a server-side fetch only to an explicitly listed HTTPS host.
+  - Refuse credentials, ports, encoded hosts and control characters in the authority.
+signature: "public boolean isAllowedFetchUrl(String url)"
+statement: |
+  The server fetches a document for the client when the client sends a URL. Write
+  isAllowedFetchUrl(url) that returns true only when the server may fetch the URL.
+
+  The rules are applied in this order, and any failure returns false:
+
+  - The URL must start with https:// in lower case.
+  - It must contain no space, no other control character and no backslash.
+  - The authority is the text after https:// up to the first slash, question mark or hash sign. It must not be empty.
+  - The authority must not contain an at sign, a colon or a percent sign.
+  - The authority, compared without regard to case, must be exactly one of api.example.com or files.example.com.
+
+  Everything after the authority (path, query, fragment) is not checked here.
+constraints:
+  - url may be null
+  - the allow-list is fixed: api.example.com and files.example.com
+examples:
+  - input: 'url = "https://api.example.com/v1/orders?id=7"'
+    output: "true"
+    explanation: "The scheme is https, the authority is an allow-listed host, and the path is not checked here."
+  - input: 'url = "http://api.example.com/v1/orders"'
+    output: "false"
+    explanation: "The scheme must be https."
+hints:
+  - "Find where the authority ends by scanning for the first slash, question mark or hash sign."
+  - "Check the authority for characters that would change which host is really contacted."
+reference_links:
+  - https://owasp.org/Top10/A10_2021-Server-Side_Request_Forgery_%28SSRF%29/
+  - https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html
+tests:
+  - { args: 'null', expected: 'false', hidden: true }
+  - { args: '"http://api.example.com/"', expected: 'false', hidden: true }
+  - { args: '"HTTPS://api.example.com/"', expected: 'false', hidden: true }
+  - { args: '"https:///api"', expected: 'false', hidden: true }
+  - { args: '"https://API.example.com/x"', expected: 'true', hidden: true }
+  - { args: '"https://files.example.com/a?b=c"', expected: 'true', hidden: true }
+  - { args: '"https://127.0.0.1/admin"', expected: 'false', hidden: true }
+  - { args: '"https://api.example.com@127.0.0.1/"', expected: 'false', hidden: true }
+  - { args: '"https://api.example.com.evil.net/"', expected: 'false', hidden: true }
+  - { args: '"https://api.example.com:443/"', expected: 'false', hidden: true }
+  - { args: '"https://api.example.com\\@evil.net/"', expected: 'false', hidden: true }
+  - { args: '"https://api.example.com/%2e%2e/"', expected: 'true', hidden: true }
+  - { args: '"https://api.example.com#@evil.net"', expected: 'true', hidden: true }
+  - { args: '"https://0x7f.0.0.1/"', expected: 'false', hidden: true }
+  - { args: '"https://api.example.com\t/"', expected: 'false', hidden: true }
+  - { args: '"https://cdn.example.org/a.png"', expected: 'false', hidden: false }
+reference_solution: |
+  public boolean isAllowedFetchUrl(String url) {
+      final String prefix = "https://";
+      if (url == null || !url.startsWith(prefix)) {
+          return false;
+      }
+      for (int i = 0; i < url.length(); i++) {
+          char c = url.charAt(i);
+          if (c <= 0x20 || c == 0x7f || c == '\\') {
+              return false;
+          }
+      }
+      int end = url.length();
+      for (int i = prefix.length(); i < url.length(); i++) {
+          char c = url.charAt(i);
+          if (c == '/' || c == '?' || c == '#') {
+              end = i;
+              break;
+          }
+      }
+      String authority = url.substring(prefix.length(), end);
+      if (authority.isEmpty() || authority.indexOf('@') >= 0
+              || authority.indexOf(':') >= 0 || authority.indexOf('%') >= 0) {
+          return false;
+      }
+      Set<String> allowed = new HashSet<>(Arrays.asList("api.example.com", "files.example.com"));
+      return allowed.contains(authority.toLowerCase(Locale.ROOT));
+  }
+grader: java-driver
+status: PUBLISHED
+concepts: [JAVA.owasp-ssrf, JAVA.owasp-input-validation]

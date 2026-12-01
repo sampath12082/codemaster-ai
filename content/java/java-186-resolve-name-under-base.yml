@@ -1,0 +1,81 @@
+id: java-186-resolve-name-under-base
+technology: JAVA
+versions: ["8", "11", "17", "21"]
+type: CODING
+difficulty: MEDIUM
+title: Resolving a Client File Name Under a Base Directory
+skills: [security, owasp, path-traversal, java-nio]
+objectives:
+  - Resolve a user-supplied name against a base directory and reject any name that escapes it.
+  - Use Path normalize and startsWith to decide containment rather than string searches for dots.
+signature: "public String resolveUnderBase(String name)"
+statement: |
+  A download service keeps every file under the virtual base directory /srv/files. A client sends a
+  file name, and the service must find the file only if it lives inside that base directory.
+
+  Write resolveUnderBase(name). Return the path relative to the base, using "/" between the parts, with
+  any "." parts and repeated separators removed. Return null when the name must be refused:
+
+  - the name is null or empty, or it contains a backslash, a colon or a NUL character
+  - the name is absolute (it starts with "/")
+  - after normalising, the file would be outside /srv/files, or it would be /srv/files itself
+
+  The caller has already URL-decoded the name once. A percent sign is therefore an ordinary character.
+constraints:
+  - use java.nio.file.Path normalize and startsWith to check containment (fully qualified names, since only java.util and java.util.function are imported)
+  - the result must use "/" as separator on every operating system
+examples:
+  - input: 'name = "reports/2024/q1.csv"'
+    output: '"reports/2024/q1.csv"'
+    explanation: "Every part stays inside /srv/files, so the relative path is returned unchanged."
+  - input: 'name = "../config/app.yml"'
+    output: "null"
+    explanation: "The parent step leaves /srv/files, so the name is refused."
+hints:
+  - "Build the candidate with base.resolve(name) and normalise it before any comparison."
+  - "Compare the normalised candidate with the normalised base using startsWith, and refuse the base itself."
+  - "Path.relativize gives the parts you need to join with a slash."
+reference_links:
+  - https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html
+  - https://owasp.org/www-community/attacks/Path_Traversal
+  - https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html
+tests:
+  - { args: '""', expected: 'null', hidden: true }
+  - { args: '"report.pdf"', expected: '"report.pdf"', hidden: true }
+  - { args: '"../secrets.txt"', expected: 'null', hidden: true }
+  - { args: '"/etc/passwd"', expected: 'null', hidden: true }
+  - { args: '"a/./b.txt"', expected: '"a/b.txt"', hidden: true }
+  - { args: '"reports/2024/"', expected: '"reports/2024"', hidden: true }
+  - { args: '"..\\..\\windows"', expected: 'null', hidden: true }
+  - { args: '"C:secret.txt"', expected: 'null', hidden: true }
+  - { args: '"%2e%2e/secret"', expected: '"%2e%2e/secret"', hidden: true }
+  - { args: '"a/../../x"', expected: 'null', hidden: true }
+  - { args: '"./."', expected: 'null', hidden: true }
+  - { args: '"a\0b"', expected: 'null', hidden: true }
+  - { args: '"../files/x"', expected: '"x"', hidden: true }
+  - { args: '"invoices/acme.pdf"', expected: '"invoices/acme.pdf"', hidden: false }
+reference_solution: |
+  public String resolveUnderBase(String name) {
+      if (name == null || name.isEmpty()) {
+          return null;
+      }
+      if (name.indexOf('\\') >= 0 || name.indexOf(':') >= 0 || name.indexOf('\0') >= 0) {
+          return null;
+      }
+      if (name.startsWith("/")) {
+          return null;
+      }
+      java.nio.file.Path base = java.nio.file.Paths.get("/srv/files").normalize();
+      java.nio.file.Path resolved = base.resolve(name).normalize();
+      if (resolved.equals(base) || !resolved.startsWith(base)) {
+          return null;
+      }
+      List<String> parts = new ArrayList<>();
+      for (java.nio.file.Path part : base.relativize(resolved)) {
+          parts.add(part.toString());
+      }
+      return String.join("/", parts);
+  }
+grader: java-driver
+status: PUBLISHED
+concepts: [JAVA.owasp-path-traversal, JAVA.owasp-input-validation]

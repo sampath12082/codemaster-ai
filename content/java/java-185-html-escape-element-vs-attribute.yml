@@ -1,0 +1,81 @@
+id: java-185-html-escape-element-vs-attribute
+technology: JAVA
+versions: ["8", "11", "17", "21"]
+type: CODING
+difficulty: EASY
+title: HTML Escaping for Element Text and Attribute Values
+skills: [security, owasp, xss, output-encoding]
+objectives:
+  - Escape the five HTML-significant characters before text is placed in a page.
+  - Encode quotes as well when the value sits inside a quoted attribute.
+signature: "public String escapeHtml(String text, boolean inAttribute)"
+statement: |
+  Write escapeHtml(text, inAttribute) that makes a value safe to place in an HTML page. Always encode
+  the ampersand, the less-than sign and the greater-than sign as &amp;, &lt; and &gt;.
+
+  When inAttribute is false, the value goes into the body of an element, so leave double and single
+  quotes unchanged. When inAttribute is true, the value goes inside a quoted attribute, so also encode a
+  double quote as &quot; and a single quote as &#x27;.
+
+  A null text is treated as the empty string. Encode in a single pass, so an ampersand you produce is
+  never encoded again.
+constraints:
+  - text may be null or empty
+  - the result must contain no raw <, > or & characters
+examples:
+  - input: 'text = "Tom & <Jerry>", inAttribute = false'
+    output: '"Tom &amp; &lt;Jerry&gt;"'
+    explanation: "The ampersand and both angle brackets are encoded. Quotes are not special in element text."
+  - input: 'text = "say \"hi\"", inAttribute = true'
+    output: '"say &quot;hi&quot;"'
+    explanation: "Inside an attribute, the double quote must be encoded or it would end the attribute early."
+hints:
+  - "Walk the string one character at a time and append either the character or its replacement."
+  - "The rule for quotes depends only on the inAttribute flag."
+reference_links:
+  - https://owasp.org/Top10/A03_2021-Injection/
+  - https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html
+tests:
+  - { args: 'null, false', expected: '""', hidden: true }
+  - { args: '"", true', expected: '""', hidden: true }
+  - { args: '"Tom & Jerry", false', expected: '"Tom &amp; Jerry"', hidden: true }
+  - { args: '"it''s", false', expected: '"it''s"', hidden: true }
+  - { args: '"it''s", true', expected: '"it&#x27;s"', hidden: true }
+  - { args: '"a\"b", true', expected: '"a&quot;b"', hidden: true }
+  - { args: '"<script>alert(1)</script>", false', expected: '"&lt;script&gt;alert(1)&lt;/script&gt;"', hidden: true }
+  - { args: '"5 > 3 && 2 < 4", false', expected: '"5 &gt; 3 &amp;&amp; 2 &lt; 4"', hidden: true }
+  - { args: '"x&amp;y", false', expected: '"x&amp;amp;y"', hidden: true }
+  - { args: '"plain text", true', expected: '"plain text"', hidden: false }
+reference_solution: |
+  public String escapeHtml(String text, boolean inAttribute) {
+      if (text == null) {
+          return "";
+      }
+      StringBuilder out = new StringBuilder(text.length());
+      for (int i = 0; i < text.length(); i++) {
+          char c = text.charAt(i);
+          switch (c) {
+              case '&':
+                  out.append("&amp;");
+                  break;
+              case '<':
+                  out.append("&lt;");
+                  break;
+              case '>':
+                  out.append("&gt;");
+                  break;
+              case '"':
+                  out.append(inAttribute ? "&quot;" : "\"");
+                  break;
+              case '\'':
+                  out.append(inAttribute ? "&#x27;" : "'");
+                  break;
+              default:
+                  out.append(c);
+          }
+      }
+      return out.toString();
+  }
+grader: java-driver
+status: PUBLISHED
+concepts: [JAVA.owasp-xss-output-encoding]
