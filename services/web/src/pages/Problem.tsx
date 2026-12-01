@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { api } from '../api';
 import { Editor } from '../components/Editor';
 import { techLabel } from '../components/QuestionCard';
+import { PracticeTimer } from '../components/PracticeTimer';
 import type { Question, SubmissionResult } from '../types';
 
 export function Problem({ id }: { id: string }) {
@@ -53,8 +54,10 @@ export function Problem({ id }: { id: string }) {
           <span className="tech">{techLabel(question.technology)}</span>
           <span className={`pill ${question.difficulty.toLowerCase()}`}>{question.difficulty.toLowerCase()}</span>
           {question.versions.length > 0 && <span className="chip">{question.versions.join(', ')}</span>}
+          <span className="time-limit">Time limit {question.timeLimitMinutes} min</span>
         </div>
         <h1>{question.title}</h1>
+        <PracticeTimer key={question.id} targetMinutes={question.timeLimitMinutes} />
         <p>{question.statement}</p>
         {question.constraints.length > 0 && (
           <>
