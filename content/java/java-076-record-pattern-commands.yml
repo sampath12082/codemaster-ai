@@ -1,0 +1,60 @@
+id: java-076-record-pattern-commands
+technology: JAVA
+versions: ["21"]
+type: CODING
+difficulty: HARD
+title: Run Commands with Record Patterns
+skills: [pattern-matching, switch, sealed-types]
+objectives:
+  - Deconstruct records inside a switch.
+  - Rely on exhaustiveness checking for a sealed hierarchy.
+signature: "public int run(int start, List<String> commands)"
+statement: |
+  Begin with start and apply the commands from left to right. "add N" adds N, "mul N" multiplies
+  by N, and "neg" flips the sign, where N is a whole number. Return the final value. Try parsing
+  each command into a record of a sealed interface and applying it with a switch over record
+  patterns.
+constraints:
+  - every command is well formed
+  - all intermediate values fit in an int
+examples:
+  - input: 'start = 2, commands = ["add 3", "mul 4"]'
+    output: "20"
+hints:
+  - "A switch over a sealed type needs no default branch when every variant has a case."
+  - "A case can name the record components directly."
+reference_links:
+  - https://docs.oracle.com/en/java/javase/21/language/record-patterns.html
+tests:
+  - { args: '2, List.of("add 3","mul 4")', expected: '20', hidden: false }
+  - { args: '9, List.of()', expected: '9', hidden: true }
+  - { args: '5, List.of("neg","add 8")', expected: '3', hidden: true }
+  - { args: '6, List.of("mul 7","neg","neg","add -2")', expected: '40', hidden: true }
+reference_solution: |
+  sealed interface Command { }
+  record Add(int amount) implements Command { }
+  record Mul(int factor) implements Command { }
+  record Neg() implements Command { }
+
+  Command parse(String text) {
+      String[] parts = text.split(" ");
+      return switch (parts[0]) {
+          case "add" -> new Add(Integer.parseInt(parts[1]));
+          case "mul" -> new Mul(Integer.parseInt(parts[1]));
+          default -> new Neg();
+      };
+  }
+
+  public int run(int start, List<String> commands) {
+      int value = start;
+      for (String text : commands) {
+          value = switch (parse(text)) {
+              case Add(int amount) -> value + amount;
+              case Mul(int factor) -> value * factor;
+              case Neg() -> -value;
+          };
+      }
+      return value;
+  }
+grader: java-driver
+status: DRAFT
