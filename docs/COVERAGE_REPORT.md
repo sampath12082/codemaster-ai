@@ -10,7 +10,7 @@ Target for every metric: 95%. Metrics below target are flagged INCOMPLETE.
 |---|---|---|---|---|---|---|---|
 | Java | 31.5% | 2.5% | 4.9% | 25.2% | 22.5% | 121 / 151 | INCOMPLETE |
 | Spring Boot | 18.6% | 1.6% | 3.0% | 7.9% | 14.8% | 35 / 45 | INCOMPLETE |
-| AWS | 2.6% | 0.2% | 0.3% | 2.6% | 0.0% | 1 / 31 | INCOMPLETE |
+| AWS | 22.2% | 1.8% | 3.2% | 22.2% | 0.0% | 27 / 61 | INCOMPLETE |
 
 ## Metric definitions
 
@@ -981,7 +981,7 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 **Status: INCOMPLETE.** 5 of 5 metrics are below the 95% target.
 
-Published items: 31. Tagged: 1. Untagged: 30. Countable concepts: 117. Versions: CURRENT.
+Published items: 61. Tagged: 27. Untagged: 34. Countable concepts: 117. Versions: CURRENT.
 
 Untagged items are not counted, so every number below is a lower bound until they are tagged.
 
@@ -989,21 +989,21 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 | Metric | Achieved / possible | Value | Target | Status |
 |---|---|---|---|---|
-| Concept coverage | 3 / 117 | 2.6% | 95% | INCOMPLETE |
-| Question type coverage | 3 / 1638 | 0.2% | 95% | INCOMPLETE |
-| Difficulty coverage | 3 / 936 | 0.3% | 95% | INCOMPLETE |
-| Version coverage | 3 / 117 | 2.6% | 95% | INCOMPLETE |
+| Concept coverage | 26 / 117 | 22.2% | 95% | INCOMPLETE |
+| Question type coverage | 29 / 1638 | 1.8% | 95% | INCOMPLETE |
+| Difficulty coverage | 30 / 936 | 3.2% | 95% | INCOMPLETE |
+| Version coverage | 26 / 117 | 22.2% | 95% | INCOMPLETE |
 | Coding challenge coverage | 0 / 117 | 0.0% | 95% | INCOMPLETE |
 
 ### Question formats (Level 2)
 
 | Format | Items | Concepts with the format | Concepts without |
 |---|---|---|---|
-| MCQ | 0 | 0 | 117 |
-| MULTI_SELECT | 0 | 0 | 117 |
-| FILL_BLANK | 0 | 0 | 117 |
-| TRUE_FALSE | 0 | 0 | 117 |
-| OUTPUT_PREDICTION | 0 | 0 | 117 |
+| MCQ | 18 | 18 | 99 |
+| MULTI_SELECT | 3 | 3 | 114 |
+| FILL_BLANK | 1 | 1 | 116 |
+| TRUE_FALSE | 3 | 3 | 114 |
+| OUTPUT_PREDICTION | 1 | 1 | 116 |
 | DEBUGGING | 0 | 0 | 117 |
 | CODE_COMPLETION | 0 | 0 | 117 |
 | CODING_CHALLENGE | 0 | 0 | 117 |
@@ -1019,9 +1019,9 @@ Untagged items are not counted, so every number below is a lower bound until the
 | Level | Source | Items | Concepts with the level | Concepts without |
 |---|---|---|---|---|
 | L1 Beginner | not produced by the mapping | 0 | 0 | 117 |
-| L2 Basic | mapped from EASY | 0 | 0 | 117 |
-| L3 Intermediate | mapped from MEDIUM | 1 | 3 | 114 |
-| L4 Advanced | mapped from HARD | 0 | 0 | 117 |
+| L2 Basic | mapped from EASY | 9 | 9 | 108 |
+| L3 Intermediate | mapped from MEDIUM | 11 | 13 | 104 |
+| L4 Advanced | mapped from HARD | 7 | 8 | 109 |
 | L5 Senior Engineer | not produced by the mapping | 0 | 0 | 117 |
 | L6 Lead Engineer | not produced by the mapping | 0 | 0 | 117 |
 | L7 Architect | not produced by the mapping | 0 | 0 | 117 |
@@ -1031,18 +1031,10 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 | Version | Applicable concepts | Covered | Value |
 |---|---|---|---|
-| CURRENT | 117 | 3 | 2.6% |
+| CURRENT | 117 | 26 | 22.2% |
 
-### Missing concepts (114 of 117)
+### Missing concepts (91 of 117)
 
-
-**Compute > Virtual machines > EC2 capacity**
-
-- `AWS.ec2-instance-families` EC2 instance families and right-sizing [CURRENT]
-- `AWS.ec2-purchase-options` On-Demand, Savings Plans, Reserved Instances and Spot [CURRENT]
-- `AWS.ec2-auto-scaling` Auto Scaling groups and target tracking policies [CURRENT]
-- `AWS.launch-templates` Launch templates and AMI-based immutable deployments [CURRENT]
-- `AWS.alb-target-groups` Application Load Balancer target groups and health checks [CURRENT]
 
 **Compute > Containers > ECS and Fargate**
 
@@ -1071,16 +1063,11 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 **Storage and databases > Object storage > S3 behaviour**
 
-- `AWS.s3-storage-classes` S3 storage classes and lifecycle transitions [CURRENT]
 - `AWS.s3-versioning` S3 versioning and object recovery [CURRENT]
-- `AWS.s3-presigned-urls` Presigned URLs and their expiry [CURRENT]
-- `AWS.s3-encryption` S3 default encryption (SSE-S3 and SSE-KMS) [CURRENT]
-- `AWS.s3-consistency` S3 strong read-after-write consistency [CURRENT]
 - `AWS.s3-event-notifications` S3 event notifications to Lambda, SQS and EventBridge [CURRENT]
 
 **Storage and databases > Block and file storage > Volumes and file systems**
 
-- `AWS.ebs-volumes` EBS volume types, snapshots and attachment limits [CURRENT]
 - `AWS.efs-shared-storage` EFS shared POSIX file systems [CURRENT]
 
 **Storage and databases > Relational databases > RDS and Aurora**
@@ -1148,10 +1135,6 @@ Untagged items are not counted, so every number below is a lower bound until the
 **Security > Identity and access > IAM**
 
 - `AWS.iam-policy-evaluation` IAM identity-based and resource-based policies and evaluation [CURRENT]
-- `AWS.iam-roles-sts` IAM roles, temporary credentials and STS AssumeRole [CURRENT]
-- `AWS.iam-least-privilege` Least privilege and permission boundaries [CURRENT]
-- `AWS.iam-execution-roles` Execution roles for Lambda and ECS tasks [CURRENT]
-- `AWS.iam-identity-center` IAM Identity Center for workforce access [CURRENT]
 
 **Security > Encryption and secrets > KMS**
 
@@ -1166,9 +1149,7 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 **Security > Network security > VPC controls**
 
-- `AWS.vpc-subnet-design` VPC subnets, route tables and public versus private placement [CURRENT]
 - `AWS.security-groups-nacls` Security groups (stateful) versus network ACLs (stateless) [CURRENT]
-- `AWS.vpc-endpoints` Gateway and interface VPC endpoints [CURRENT]
 
 **Security > Network security > Edge protection**
 
@@ -1177,7 +1158,6 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 **Security > Governance > Organisation controls**
 
-- `AWS.organizations-scps` AWS Organizations and service control policies [CURRENT]
 - `AWS.config-conformance` AWS Config rules and conformance packs [CURRENT]
 - `AWS.guardduty-detection` GuardDuty threat detection findings [CURRENT]
 
@@ -1206,15 +1186,9 @@ Untagged items are not counted, so every number below is a lower bound until the
 **Networking and edge > DNS and content delivery > Route 53**
 
 - `AWS.route53-routing-policies` Route 53 routing policies: weighted, latency and failover [CURRENT]
-- `AWS.route53-health-checks` Route 53 health checks and DNS failover [CURRENT]
-
-**Networking and edge > DNS and content delivery > CloudFront**
-
-- `AWS.cloudfront-origins` CloudFront origins, cache behaviours and origin access control [CURRENT]
 
 **Networking and edge > Connectivity > Private and hybrid networks**
 
-- `AWS.transit-gateway` Transit Gateway hub-and-spoke routing [CURRENT]
 - `AWS.vpc-peering` VPC peering and its non-transitive routing [CURRENT]
 - `AWS.direct-connect-vpn` Direct Connect and site-to-site VPN [CURRENT]
 - `AWS.private-link` AWS PrivateLink and endpoint services [CURRENT]
@@ -1226,7 +1200,6 @@ Untagged items are not counted, so every number below is a lower bound until the
 - `AWS.cost-data-transfer` Data transfer costs: NAT gateways, cross-AZ and cross-region [CURRENT]
 - `AWS.cost-storage-tiering` Storage tiering and lifecycle costs [CURRENT]
 - `AWS.cost-serverless-break-even` Serverless cost break-even against steady workloads [CURRENT]
-- `AWS.cost-allocation-tags` Cost allocation tags and accountability [CURRENT]
 
 **Architecture concerns > Scalability > Scaling patterns**
 
@@ -1237,7 +1210,6 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 **Architecture concerns > Reliability > Fault tolerance**
 
-- `AWS.reliability-multi-az` Multi-AZ design and surviving an AZ failure [CURRENT]
 - `AWS.reliability-self-healing` Health checks and self-healing fleets [CURRENT]
 - `AWS.reliability-retries` Retries with exponential backoff and jitter [CURRENT]
 - `AWS.reliability-timeouts` Timeouts and circuit breaking at service integration points [CURRENT]
@@ -1262,7 +1234,6 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 **Reference architectures > Common designs > Web and API tiers**
 
-- `AWS.arch-three-tier-web` Three-tier web application with load balancer, compute and database [CURRENT]
 - `AWS.arch-serverless-api` Serverless API with API Gateway, Lambda and DynamoDB [CURRENT]
 
 **Reference architectures > Common designs > Event-driven and batch**
@@ -1302,6 +1273,10 @@ Untagged items are not counted, so every number below is a lower bound until the
 - `aws-029-aurora-global-database-lag`
 - `aws-030-backup-vault-lock`
 - `aws-031-route53-latency-routing`
+- `aws-039-shared-responsibility-ec2-patching`
+- `aws-042-gateway-lb-inline-firewall`
+- `aws-044-replication-existing-objects`
+- `aws-046-bucket-owner-enforced`
 
 ### Not measurable yet
 
