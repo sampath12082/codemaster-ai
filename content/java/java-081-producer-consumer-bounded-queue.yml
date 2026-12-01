@@ -1,0 +1,71 @@
+id: java-081-producer-consumer-bounded-queue
+technology: JAVA
+versions: ["8", "11", "17", "21"]
+type: CODING
+difficulty: HARD
+title: Producer-Consumer Sum with a Bounded Queue
+skills: [concurrency, blocking-queue, producer-consumer]
+objectives:
+  - Hand values between two threads through a bounded BlockingQueue.
+  - Stop a consumer cleanly with a sentinel value and join the producer.
+signature: "public long pipelineSum(int count)"
+statement: |
+  Start a producer thread that puts the whole numbers from one to count into an ArrayBlockingQueue
+  with room for four items. After the last number, the producer puts the sentinel Integer.MIN_VALUE,
+  which no input number uses, so the consumer knows to stop. The consumer runs on the calling thread.
+  It takes items until it sees the sentinel and returns the sum of the numbers it took, as a long so
+  that large sums do not overflow. Join the producer thread before you return. A count of zero gives zero.
+constraints:
+  - count is never negative
+  - count is at most 65536
+examples:
+  - input: 'count = 3'
+    output: "6"
+    explanation: "The consumer receives 1, 2 and 3 and then the sentinel."
+hints:
+  - "The queue's put blocks when it is full, so the producer waits for the consumer."
+  - "Add the numbers in a long variable. An int sum overflows for the larger counts."
+reference_links:
+  - https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ArrayBlockingQueue.html
+  - https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/BlockingQueue.html
+tests:
+  - { args: '0', expected: '0L', hidden: true }
+  - { args: '1', expected: '1L', hidden: true }
+  - { args: '10', expected: '55L', hidden: true }
+  - { args: '100', expected: '5050L', hidden: true }
+  - { args: '1000', expected: '500500L', hidden: true }
+  - { args: '65536', expected: '2147516416L', hidden: true }
+  - { args: '3', expected: '6L', hidden: false }
+reference_solution: |
+  public long pipelineSum(int count) {
+      BlockingQueue<Integer> queue = new ArrayBlockingQueue<>(4);
+      final int sentinel = Integer.MIN_VALUE;
+      Thread producer = new Thread(() -> {
+          try {
+              for (int i = 1; i <= count; i++) {
+                  queue.put(i);
+              }
+              queue.put(sentinel);
+          } catch (InterruptedException e) {
+              Thread.currentThread().interrupt();
+          }
+      });
+      producer.start();
+      long sum = 0;
+      try {
+          while (true) {
+              int value = queue.take();
+              if (value == sentinel) {
+                  break;
+              }
+              sum += value;
+          }
+          producer.join();
+      } catch (InterruptedException e) {
+          Thread.currentThread().interrupt();
+          throw new IllegalStateException(e);
+      }
+      return sum;
+  }
+grader: java-driver
+status: PUBLISHED

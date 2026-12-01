@@ -1,0 +1,50 @@
+id: java-079-sum-parsed-with-fallback
+technology: JAVA
+versions: ["8", "11", "17", "21"]
+type: CODING
+difficulty: MEDIUM
+title: Sum of Parsed Numbers with Fallbacks
+skills: [concurrency, completable-future, exception-handling]
+objectives:
+  - Run independent work with CompletableFuture.supplyAsync and wait for all of it.
+  - Turn a failed stage into a fallback value with exceptionally.
+signature: "public int sumParsed(List<String> values)"
+statement: |
+  Each string should hold an int. Parse every string in parallel with CompletableFuture.supplyAsync.
+  A string that cannot be parsed as an int counts as zero, and so does a number too large for an int.
+  Return the sum of all the parsed values. Wait for every future to finish before you add the results.
+constraints:
+  - values is never null and may be empty
+  - the sum of the parsed values fits in an int
+examples:
+  - input: 'values = ["5", "oops", "7"]'
+    output: "12"
+    explanation: "oops cannot be parsed, so it counts as zero."
+hints:
+  - "A failed supplyAsync stage can be replaced with a value using exceptionally."
+  - "CompletableFuture.allOf takes an array of futures and completes when all of them have completed."
+reference_links:
+  - https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/CompletableFuture.html
+tests:
+  - { args: 'new ArrayList<String>()', expected: '0', hidden: true }
+  - { args: 'Arrays.asList("20", "abc", "-4")', expected: '16', hidden: true }
+  - { args: 'Arrays.asList("", "+9", "x1")', expected: '9', hidden: true }
+  - { args: 'Arrays.asList("1000000", "1000000")', expected: '2000000', hidden: true }
+  - { args: 'Arrays.asList("99999999999", "3")', expected: '3', hidden: true }
+  - { args: 'Arrays.asList("5", "oops", "7")', expected: '12', hidden: false }
+reference_solution: |
+  public int sumParsed(List<String> values) {
+      List<CompletableFuture<Integer>> futures = new ArrayList<>();
+      for (String s : values) {
+          futures.add(CompletableFuture.supplyAsync(() -> Integer.parseInt(s))
+                  .exceptionally(ex -> 0));
+      }
+      CompletableFuture.allOf(futures.toArray(new CompletableFuture[0])).join();
+      int sum = 0;
+      for (CompletableFuture<Integer> f : futures) {
+          sum += f.join();
+      }
+      return sum;
+  }
+grader: java-driver
+status: PUBLISHED

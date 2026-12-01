@@ -5,6 +5,7 @@ import java.util.List;
 /**
  * The learner-facing view of a question. It has no tests, no reference solution and no hints.
  * {@code answerMode} is CODE when the learner submits code, or WRITTEN for a manual-review written answer.
+ * {@code timeLimitMinutes} is the effective limit: the YAML override, or the default from {@link TimeLimits}.
  * Hidden tests must never leave the server, so they are not fields here at all.
  */
 public record QuestionView(
@@ -22,7 +23,8 @@ public record QuestionView(
         List<Example> examples,
         List<String> referenceLinks,
         String status,
-        String answerMode) {
+        String answerMode,
+        int timeLimitMinutes) {
 
     public record Example(String input, String output, String explanation) {
     }

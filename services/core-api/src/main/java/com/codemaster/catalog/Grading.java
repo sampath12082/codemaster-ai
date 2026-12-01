@@ -1,5 +1,6 @@
 package com.codemaster.catalog;
 
+import com.codemaster.runner.HttpCheck;
 import com.codemaster.runner.TestCase;
 import java.util.List;
 
@@ -13,7 +14,8 @@ import java.util.List;
  * @param tests       sample and hidden tests
  * @param grader      how the answer is graded: a runner grader name, or "manual-review" for written answers
  * @param referenceSolution the model answer, shown to the learner only after a written answer is submitted
+ * @param httpChecks  MockMvc checks for spring-mockmvc graders; empty for every other grader
  */
 public record Grading(String questionId, String technology, String entryMethod, List<TestCase> tests,
-                      String grader, String referenceSolution) {
+                      String grader, String referenceSolution, List<HttpCheck> httpChecks) {
 }

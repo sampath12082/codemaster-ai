@@ -9,7 +9,7 @@ A HackerRank-style practice platform for senior Java and Spring Boot engineers.
 - Backend: `services/core-api` (Java 21, Spring Boot 3.5, Spring Security JWT, Spring Data JPA, Hibernate 6.6, Flyway, SQL Server 2022 in Docker). Code grading runs in Docker with no network.
 - Front end: `services/web` (React 18, Vite 5, TypeScript strict). Routes use hash URLs (`#/library`, `#/q/<id>`, `#/interview`).
 - Content: YAML files in `content/<topic>/`, validated by `scripts/validate-content.py`.
-- Graders: `java-driver` (compiles and runs Java against hidden tests), `python-unittest`, `spring-mockmvc` (runs MockMvc tests against a Spring reference solution under `tools/spring-grader`), `sql-server-docker` (not implemented).
+- Graders: `java-driver` (compiles and runs Java against hidden tests), `python-unittest`, `spring-mockmvc` and `spring-mockmvc-security` (MockMvc checks; the app grades them in Docker, see section 9, and the validator runs them from `tools/spring-grader` and `tools/spring-grader-security`), `sql-server-docker` (not implemented).
 
 ## 2. Branches and PR state (as of 2026-12-01)
 
@@ -53,6 +53,8 @@ The script is local to the PC (not in git). It creates the tunnel `codemaster`, 
 
 Known harmless log line: `HHH90006001: Encountered incubating setting [hibernate.type.preferred_instant_jdbc_type]`. Schema validation passes with it.
 
+Spring grading needs two offline images, built once per grading host: `powershell -ExecutionPolicy Bypass -File tools\spring-runner\build-images.ps1 -Mvn C:\Users\sampa\.m2\wrapper\dists\apache-maven-3.9.16\56ba1f9f\bin\mvn.cmd`. PowerShell cannot run the extensionless `mvn` script, so pass `mvn.cmd`; omit `-Mvn` if `mvn` is on PATH. Without them, Spring submissions return "the grader is not available". See section 9.
+
 ## 4. Security and exposure (owner has accepted the risks)
 
 - Every content item is public. The owner chose to publish new items directly, without a draft stage.
@@ -77,6 +79,12 @@ Rules that the validator enforces:
   - Use `L` for long results (`55L`), or the comparison fails because `Integer` does not equal `Long`.
   - Arrays and lists compare by content (`new int[] {1,2}`, `List.of(1,2)`).
 - Spring items (`spring-mockmvc`): the reference solution is a full Java file with `package com.codemaster.<area>;`. Tests are `{method, path, body, expect_status, expect_json, hidden}`. Keep the packages separate per item. The MockMvc grader targets Spring Boot 3.5 with `jakarta.*` imports. Spring Boot 2.x items need `javax.*` and a different harness; none exist yet.
+
+Time limits (optional field `time_limit_minutes`):
+- A whole number from 1 to 180 that overrides the default time limit for this question. The validator and the catalog both reject anything else (a string, a fraction, a boolean, or a number outside the range).
+- Leave it out for almost every item. The default is set in `services/core-api/.../catalog/TimeLimits.java`, and the backend exposes the effective value as `timeLimitMinutes` on each question.
+- Defaults (minutes): Java, Python and SQL Server items: Easy 10, Medium 20, Hard 35. Spring Boot items: Easy 15, Medium 30, Hard 45. Written-answer items (`grader: manual-review`): 15 whatever the level. Other technologies use the Java column.
+- Do not add the field to existing content files just to set a value. Add it only when an item really needs a different limit.
 
 Validate (needs PyYAML: `python -m pip install pyyaml`; Spring items also need `mvn` on PATH):
 ```powershell
@@ -108,13 +116,41 @@ Batch workflow that has been used so far:
 2. Spring Boot 2.x items (tags 2.5 and 2.7). These need a separate `javax` grader or a grader variant. Decide the harness first.
 3. SQL Server grader (`sql-server-docker`). Two SQL items are skipped now.
 4. Backend: per-test results on submission. The API returns only `passed` and `failed` counts. Add a per-case result list to `SubmissionResult`, then show it in the React problem page.
-5. React app: run end-to-end against the local API (library, problem submit, interview). Add Playwright tests for filters, cards, and the interview timer.
+5. React app end-to-end: done. Run `npm run test:react` from `e2e/` (32 Playwright tests: sign-in, theme switch, library filters and cards, problem submit, interview timer). The run starts its own SQL Server (compose project `cme2e`, port 14334), the core-api on port 8095 with the Docker runner, and the web build on port 5183, then removes its containers and volume. It needs Docker, JDK 21, Maven (set `MVN` if `mvn` is not on PATH), and the Playwright Chromium. It refuses ports 8081, 5173 and 1433. The old `e2e/` suite (`npm test`) still targets 8081 and does not include the React tests.
 6. Publishing: pull `main`, restart the backend and rebuild the web app, then run the tunnel steps from section 3.
+
+## 9. Spring grading in the app
+
+Spring submissions are a full Java file. The app compiles it and runs the item's MockMvc checks in a container, then compares the results on the server. Expected values never reach the container.
+
+How it works:
+- `catalog/QuestionCatalog` reads each `spring-mockmvc*` item's tests into `HttpCheck` records (`runner/HttpCheck`). They hold the expected status and JSON, so they stay on the server.
+- `AttemptService.submitSpring` builds one `HttpRequest` per check (method, path, Authorization, body) and one `HttpExpectation` (status, expect_json). Auth follows the validator: `basic_auth` gives `Basic base64(...)`, `bearer_token` is sent as given, and `bearer_subject` gives an HS256 JWT (1 hour) signed with the secret that the spring-010 statement names (`SpringAuth`).
+- `ProcessContainerRunner.runSpring` copies the learner's file (named after its public type) and `requests.json` into the container. `tools/spring-runner/driver/.../CmSpringDriver` boots `GraderApplication` with `@SpringBootTest` and `@AutoConfigureMockMvc`, using the same bootstrap as the validator. It performs each request and prints `CM-RESULT index status base64(body)`. It holds no expected values.
+- `runner/SpringJudge` parses those lines and compares them on the host, using Spring's `JsonPathExpectationsHelper` for `expect_json`, which is the matcher `jsonPath(...).value(...)` uses. A duplicate index, a missing index or a malformed line counts as a failed check. A printed verdict is ignored. A context that fails to start fails every check. A compile error returns the learner's javac log only.
+- The sandbox flags are the same as for Java (`DockerCommand`): no network, read-only root, input mounted read-only, dropped capabilities, uid 65534, and memory, CPU, process and output limits.
+
+Images (`tools/spring-runner`):
+- `build-images.ps1` (or `build-images.sh`) resolves each harness's dependencies with Maven on the host, stages them with the driver and the harness sources, and builds `codemaster/spring-runner:3.5` (spring-grader) and `codemaster/spring-runner-security:3.5` (spring-grader-security). Run it once on the grading host and again after changing a harness pom or the driver. Maven needs network access the first time.
+- A missing image returns an internal error (`grader is not available`), never a pass or a fail.
+
+Limits (`Limits.spring()`): memory 512 MB, unchanged. All 19 references pass at 512 MB with the JVM heap capped at 256 MB. Wall time 30 s, up from 15 s: javac plus Spring startup took 6 to 11 s per item here, and 15 s left too little margin. Output 512 KB, up from 64 KB, so JSON bodies are not cut off. CPU is unchanged at 1.0.
+
+Tests:
+- Unit: `SpringJudgeTest`, `SpringAuthTest`, `SpringDriverTest`, `AttemptServiceSpringTest`, `SpringGradingCatalogTest`.
+- Docker (`CM_DOCKER_TESTS=1`): `DockerSpringRunnerIT` runs every Spring reference through `AttemptService`, checks a wrong solution, a solution that prints fake result lines, that no expected values are readable in the container, and that a missing image is an internal error. Run it with `mvn -o test -Dtest='*Test,*IT'` after building the images.
+
+Known limits:
+- Expected values never enter the container, but learner code runs in the same process as the driver, so it can print result lines. Duplicate indexes fail the check, so a submission cannot add or replace a driver line. A submission that hardcodes the expected output for the visible examples can still pass those checks, as it can for Java items. Stopping that needs process isolation between the app and the driver, which is not built.
+- Tokens for `bearer_subject` checks are sent to the container, so a learner's code can read a valid token for the subject it names. The token is valid only for that one run.
+- Spring Boot 2.x items are not supported.
 
 ## 8. Known gaps and notes
 
-- The app cannot grade Spring items. `AttemptService.submit` accepts only JAVA and PYTHON, so a Spring submission is rejected as unsupported. The `spring-mockmvc` graders run only in the content validator. Wire them into the runner before adding many more Spring items.
+- Spring Boot 2.x items still have no harness (section 7, item 2).
+- Spring grading in the app works for the 19 Spring 3.5 items (section 9). The content validator still runs the same checks with `mvn`, as before.
 - Grading uses two containers. The learner's gets test inputs only and prints a hash of each result; a second one, with no learner code, hashes the expected values, and the server compares them. Keep expected values out of the learner container. Learner code can still see hidden inputs while it runs. The first submission of a question after a restart is slower.
 - The old `app.js` UI (served by core-api) still has a stray "null" above the sign-in fields. The React app replaces it. Do not spend time fixing the old UI.
 - Python, AWS, and engineering-management content directories exist but have few or no new items.
 - The Chrome-based checks used earlier are not needed for handover work. Use the Playwright suite in `e2e/`.
+- Timers are client-side only (step 1 of the timer plan). The server does not enforce deadlines or record time used, and a refresh during an interview loses it. Practice mode is a count-up stopwatch that never blocks or submits. Interview mode has two timing options: per question (each limit closes that question) and whole round (one shared budget that submits everything at zero). Extra time is 1x, 1.25x or 1.5x, chosen before start. Warnings are announced at 5 and 1 minute left through a polite live region.

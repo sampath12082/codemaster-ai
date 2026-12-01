@@ -1,0 +1,69 @@
+id: java-092-summarize-sealed-results
+technology: JAVA
+versions: ["17", "21"]
+type: CODING
+difficulty: MEDIUM
+title: Summarize Sealed Results
+skills: [sealed-types, records, pattern-matching]
+objectives:
+  - Model a closed result type with a sealed interface and two record variants.
+  - Handle each variant with an instanceof pattern and keep the totals correct.
+signature: "public String summarize(List<String> entries)"
+statement: |
+  Each entry is either a success or a failure. A success has the form ok:N, where N is a whole number.
+  A failure has the form err:TEXT, where TEXT is any text with no colon in it, and may start with a space.
+  Return a string of the form sum=S failures=F, where S is the total of all the success numbers and F is
+  how many entries are failures.
+constraints:
+  - entries is never null and may be empty
+  - the total of the success numbers fits in an int
+examples:
+  - input: 'entries = ["ok:4", "err:disk full", "ok:5"]'
+    output: '"sum=9 failures=1"'
+    explanation: "The successes add up to 9, and one entry is a failure."
+hints:
+  - "Split each entry at its first colon. The part before it says which variant it is."
+  - "Use an instanceof pattern for each record type, for example if (outcome instanceof Success s)."
+reference_links:
+  - https://docs.oracle.com/en/java/javase/21/language/sealed-classes-and-interfaces.html
+  - https://docs.oracle.com/en/java/javase/21/language/pattern-matching.html
+tests:
+  - { args: 'new ArrayList<String>()', expected: '"sum=0 failures=0"', hidden: true }
+  - { args: 'Arrays.asList("ok:3", "ok:6")', expected: '"sum=9 failures=0"', hidden: true }
+  - { args: 'Arrays.asList("err:timeout", "err:timeout")', expected: '"sum=0 failures=2"', hidden: true }
+  - { args: 'Arrays.asList("ok:0", "err: spaced reason ", "ok:8")', expected: '"sum=8 failures=1"', hidden: true }
+  - { args: 'Arrays.asList("ok:2147483647", "ok:0")', expected: '"sum=2147483647 failures=0"', hidden: true }
+  - { args: 'Arrays.asList("ok:7", "err:x", "ok:7", "err:y", "err:z")', expected: '"sum=14 failures=3"', hidden: true }
+  - { args: 'Arrays.asList("ok:4", "err:disk full", "ok:5")', expected: '"sum=9 failures=1"', hidden: false }
+reference_solution: |
+  sealed interface Outcome permits Success, Failure {}
+
+  record Success(int value) implements Outcome {}
+
+  record Failure(String reason) implements Outcome {}
+
+  Outcome parse(String entry) {
+      int colon = entry.indexOf(':');
+      String kind = entry.substring(0, colon);
+      String rest = entry.substring(colon + 1);
+      if (kind.equals("ok")) {
+          return new Success(Integer.parseInt(rest));
+      }
+      return new Failure(rest);
+  }
+
+  public String summarize(List<String> entries) {
+      int sum = 0;
+      int failures = 0;
+      for (String entry : entries) {
+          Outcome outcome = parse(entry);
+          if (outcome instanceof Success s) {
+              sum += s.value();
+          } else if (outcome instanceof Failure) {
+              failures++;
+          }
+      }
+      return "sum=" + sum + " failures=" + failures;
+  }
+grader: java-driver
+status: PUBLISHED
