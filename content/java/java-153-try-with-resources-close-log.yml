@@ -1,0 +1,65 @@
+id: java-153-try-with-resources-close-log
+technology: JAVA
+versions: ["17", "21"]
+type: CODING
+difficulty: MEDIUM
+title: Resource Open and Close Log
+skills: [exceptions, try-with-resources, resource-management]
+objectives:
+  - Release resources with a single try-with-resources statement.
+  - Handle a failure while opening the resources without leaking the ones already open.
+signature: "public String openAndClose(String first, String second)"
+statement: |
+  Simulate two resources that write to a shared log. Opening a resource named n appends "open n;" to the log and returns
+  a resource whose close appends "close n;" to the log. If the name is bad, opening throws an IllegalStateException and
+  nothing is appended.
+
+  Write openAndClose(first, second). Open first and then second in one try-with-resources statement. If an
+  IllegalStateException is thrown, append "failed;" to the log. Return the whole log as a String.
+constraints:
+  - first and second are never null
+  - names are non-empty
+examples:
+  - input: 'first = "x", second = "y"'
+    output: '"open x;open y;close y;close x;"'
+    explanation: "Both resources open first, and the log then records both closes."
+  - input: 'first = "x", second = "bad"'
+    output: '"open x;close x;failed;"'
+    explanation: "The second resource cannot open, so the first one is still closed before the failure is handled."
+hints:
+  - "AutoCloseable.close() declares Exception, so declare your own interface that extends AutoCloseable and overrides close() without it."
+reference_links:
+  - https://docs.oracle.com/javase/specs/jls/se21/html/jls-14.html#jls-14.20.3
+  - https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/AutoCloseable.html
+tests:
+  - { args: '"x", "y"', expected: '"open x;open y;close y;close x;"', hidden: false }
+  - { args: '"x", "bad"', expected: '"open x;close x;failed;"', hidden: false }
+  - { args: '"bad", "y"', expected: '"failed;"', hidden: true }
+  - { args: '"alpha", "beta"', expected: '"open alpha;open beta;close beta;close alpha;"', hidden: true }
+  - { args: '"bad", "bad"', expected: '"failed;"', hidden: true }
+reference_solution: |
+  private interface Resource extends AutoCloseable {
+      @Override
+      void close();
+  }
+
+  private static Resource open(String name, StringBuilder log) {
+      if (name.equals("bad")) {
+          throw new IllegalStateException("cannot open " + name);
+      }
+      log.append("open ").append(name).append(';');
+      return () -> log.append("close ").append(name).append(';');
+  }
+
+  public String openAndClose(String first, String second) {
+      StringBuilder log = new StringBuilder();
+      try (Resource a = open(first, log); Resource b = open(second, log)) {
+          // nothing to do inside the block; the log records opening and closing
+      } catch (IllegalStateException e) {
+          log.append("failed;");
+      }
+      return log.toString();
+  }
+concepts: [JAVA.try-with-resources]
+grader: java-driver
+status: PUBLISHED

@@ -8,9 +8,9 @@ Target for every metric: 95%. Metrics below target are flagged INCOMPLETE.
 
 | Technology | Concepts | Question types | Difficulty | Versions | Coding challenges | Tagged items | Status |
 |---|---|---|---|---|---|---|---|
-| Java | 23.9% | 1.8% | 3.8% | 21.1% | 21.1% | 97 / 127 | INCOMPLETE |
+| Java | 31.5% | 2.5% | 4.9% | 25.2% | 22.5% | 121 / 151 | INCOMPLETE |
 | Spring Boot | 18.6% | 1.6% | 3.0% | 7.9% | 14.8% | 35 / 45 | INCOMPLETE |
-| AWS | 28.2% | 2.1% | 3.6% | 28.2% | 0.0% | 31 / 61 | INCOMPLETE |
+| AWS | 47.0% | 3.6% | 6.5% | 47.0% | 0.0% | 57 / 91 | INCOMPLETE |
 
 ## Metric definitions
 
@@ -51,7 +51,7 @@ Existing item types map to Level 2 formats as follows. Other types count in no f
 
 **Status: INCOMPLETE.** 5 of 5 metrics are below the 95% target.
 
-Published items: 127. Tagged: 97. Untagged: 30. Countable concepts: 289. Versions: 8, 11, 17, 21.
+Published items: 151. Tagged: 121. Untagged: 30. Countable concepts: 289. Versions: 8, 11, 17, 21.
 
 Untagged items are not counted, so every number below is a lower bound until they are tagged.
 
@@ -59,24 +59,24 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 | Metric | Achieved / possible | Value | Target | Status |
 |---|---|---|---|---|
-| Concept coverage | 69 / 289 | 23.9% | 95% | INCOMPLETE |
-| Question type coverage | 73 / 4046 | 1.8% | 95% | INCOMPLETE |
-| Difficulty coverage | 89 / 2312 | 3.8% | 95% | INCOMPLETE |
-| Version coverage | 230 / 1088 | 21.1% | 95% | INCOMPLETE |
-| Coding challenge coverage | 61 / 289 | 21.1% | 95% | INCOMPLETE |
+| Concept coverage | 91 / 289 | 31.5% | 95% | INCOMPLETE |
+| Question type coverage | 101 / 4046 | 2.5% | 95% | INCOMPLETE |
+| Difficulty coverage | 114 / 2312 | 4.9% | 95% | INCOMPLETE |
+| Version coverage | 274 / 1088 | 25.2% | 95% | INCOMPLETE |
+| Coding challenge coverage | 65 / 289 | 22.5% | 95% | INCOMPLETE |
 
 ### Question formats (Level 2)
 
 | Format | Items | Concepts with the format | Concepts without |
 |---|---|---|---|
-| MCQ | 4 | 4 | 285 |
-| MULTI_SELECT | 2 | 2 | 287 |
-| FILL_BLANK | 2 | 2 | 287 |
-| TRUE_FALSE | 2 | 2 | 287 |
-| OUTPUT_PREDICTION | 2 | 2 | 287 |
+| MCQ | 12 | 12 | 277 |
+| MULTI_SELECT | 5 | 6 | 283 |
+| FILL_BLANK | 5 | 7 | 282 |
+| TRUE_FALSE | 6 | 7 | 282 |
+| OUTPUT_PREDICTION | 4 | 4 | 285 |
 | DEBUGGING | 0 | 0 | 289 |
 | CODE_COMPLETION | 0 | 0 | 289 |
-| CODING_CHALLENGE | 85 | 61 | 228 |
+| CODING_CHALLENGE | 89 | 65 | 224 |
 | REFACTORING | 0 | 0 | 289 |
 | SCENARIO_INTERVIEW | 0 | 0 | 289 |
 | ARCHITECTURE_REVIEW | 0 | 0 | 289 |
@@ -89,9 +89,9 @@ Untagged items are not counted, so every number below is a lower bound until the
 | Level | Source | Items | Concepts with the level | Concepts without |
 |---|---|---|---|---|
 | L1 Beginner | not produced by the mapping | 0 | 0 | 289 |
-| L2 Basic | mapped from EASY | 46 | 35 | 254 |
-| L3 Intermediate | mapped from MEDIUM | 46 | 47 | 242 |
-| L4 Advanced | mapped from HARD | 5 | 7 | 282 |
+| L2 Basic | mapped from EASY | 54 | 44 | 245 |
+| L3 Intermediate | mapped from MEDIUM | 56 | 57 | 232 |
+| L4 Advanced | mapped from HARD | 11 | 13 | 276 |
 | L5 Senior Engineer | not produced by the mapping | 0 | 0 | 289 |
 | L6 Lead Engineer | not produced by the mapping | 0 | 0 | 289 |
 | L7 Architect | not produced by the mapping | 0 | 0 | 289 |
@@ -103,10 +103,10 @@ Untagged items are not counted, so every number below is a lower bound until the
 |---|---|---|---|
 | 8 | 252 | 48 | 19.0% |
 | 11 | 269 | 50 | 18.6% |
-| 17 | 279 | 63 | 22.6% |
-| 21 | 288 | 69 | 24.0% |
+| 17 | 279 | 85 | 30.5% |
+| 21 | 288 | 91 | 31.6% |
 
-### Missing concepts (220 of 289)
+### Missing concepts (198 of 289)
 
 
 **Core Language > Language fundamentals > Primitives and numbers**
@@ -116,7 +116,6 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 **Core Language > Language fundamentals > Strings and text**
 
-- `JAVA.string-immutability` String immutability and the string pool [8, 11, 17, 21]
 - `JAVA.string-formatted-text` String.format and formatted text [8, 11, 17, 21]
 - `JAVA.text-blocks` Text blocks for multi-line literals [17, 21]
 
@@ -203,7 +202,6 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 - `JAVA.hashmap-treeify` Hash collisions and bin treeification (Java 8 and later) [8, 11, 17, 21]
 - `JAVA.treemap` TreeMap and NavigableMap navigation [8, 11, 17, 21]
-- `JAVA.linkedhashmap` LinkedHashMap ordering and access-order LRU caches [8, 11, 17, 21]
 
 **Core Language > Collections > Sets**
 
@@ -299,23 +297,17 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 **JVM > Class loading and bytecode > Class loading**
 
-- `JAVA.class-loading` Class loader hierarchy and parent delegation [8, 11, 17, 21]
-- `JAVA.class-initialization` Class initialization order and static initializers [8, 11, 17, 21]
 - `JAVA.classloader-leaks` ClassLoader leaks on redeploy [8, 11, 17, 21]
 
 **JVM > Memory areas > Runtime data areas**
 
 - `JAVA.heap` Heap, object allocation and thread-local allocation buffers [8, 11, 17, 21]
 - `JAVA.object-layout` Object header, field layout and compressed oops [8, 11, 17, 21]
-- `JAVA.metaspace` Metaspace replacing PermGen [8, 11, 17, 21]
-- `JAVA.thread-stacks` Thread stacks and -Xss [8, 11, 17, 21]
 - `JAVA.code-cache` Code cache for JIT-compiled code [8, 11, 17, 21]
 - `JAVA.direct-memory` Direct (off-heap) buffers and MaxDirectMemorySize [8, 11, 17, 21]
 
 **JVM > Execution engine > Compilation**
 
-- `JAVA.interpreter-jit` Interpreter and tiered C1/C2 JIT compilation [8, 11, 17, 21]
-- `JAVA.escape-analysis` Escape analysis and scalar replacement [8, 11, 17, 21]
 - `JAVA.jit-warmup` JIT warm-up and microbenchmark pitfalls [8, 11, 17, 21]
 
 **JVM > Execution engine > Safepoints**
@@ -324,9 +316,7 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 **JVM > JVM configuration > Heap and container sizing**
 
-- `JAVA.heap-flags` -Xms, -Xmx and default heap sizing [8, 11, 17, 21]
 - `JAVA.container-awareness` JVM ergonomics in containers (cgroup limits, MaxRAMPercentage) [8, 11, 17, 21]
-- `JAVA.ergonomics` Ergonomics and automatic selection of collector and heap [8, 11, 17, 21]
 
 **JVM > JVM configuration > Flags**
 
@@ -336,32 +326,19 @@ Untagged items are not counted, so every number below is a lower bound until the
 **JVM > Diagnostics > Tools**
 
 - `JAVA.thread-dump` Thread dumps with jstack and jcmd [8, 11, 17, 21]
-- `JAVA.heap-dump` Heap dumps with jmap and jcmd, and analysing them [8, 11, 17, 21]
-- `JAVA.jcmd` jcmd for runtime diagnostics [8, 11, 17, 21]
 - `JAVA.jfr` Java Flight Recorder events and recordings [11, 17, 21]
-- `JAVA.gc-logging` GC logs with unified logging (-Xlog:gc*) [11, 17, 21]
 - `JAVA.native-memory-tracking` Native Memory Tracking [8, 11, 17, 21]
-
-**JVM > Diagnostics > Failure signatures**
-
-- `JAVA.oom-errors` OutOfMemoryError kinds (heap, metaspace, native thread, direct buffers) [8, 11, 17, 21]
 
 **JVM > Garbage collection > GC fundamentals**
 
-- `JAVA.reachability` GC roots and object reachability [8, 11, 17, 21]
 - `JAVA.generational-hypothesis` Generational hypothesis and young and old generations [8, 11, 17, 21]
 - `JAVA.gc-pause-kinds` Minor, mixed, full collections and stop-the-world pauses [8, 11, 17, 21]
-- `JAVA.reference-types` Strong, soft, weak and phantom references [8, 11, 17, 21]
-- `JAVA.finalization-deprecation` finalize() deprecated for removal (JEP 421) and Cleaner [8, 11, 17, 21]
-- `JAVA.memory-leaks` Memory leaks in managed heaps (static caches, listeners, ThreadLocal) [8, 11, 17, 21]
 - `JAVA.allocation-rate` Allocation rate and GC pressure [8, 11, 17, 21]
 
 **JVM > Garbage collection > Collectors**
 
 - `JAVA.serial-gc` Serial collector for small heaps [8, 11, 17, 21]
 - `JAVA.parallel-gc` Parallel (throughput) collector [8, 11, 17, 21]
-- `JAVA.g1-gc` G1: regions, mixed collections and pause goals [8, 11, 17, 21]
-- `JAVA.zgc` ZGC: concurrent, low-pause collection and generational mode [17, 21]
 - `JAVA.shenandoah-gc` Shenandoah: concurrent compaction [17, 21]
 - `JAVA.epsilon-gc` Epsilon no-op collector for testing [11, 17, 21]
 - `JAVA.gc-selection` Choosing a collector for throughput or latency goals [8, 11, 17, 21]
@@ -372,7 +349,6 @@ Untagged items are not counted, so every number below is a lower bound until the
 - `JAVA.gc-pause-goal` Pause-time goals and MaxGCPauseMillis [8, 11, 17, 21]
 - `JAVA.heap-sizing` Heap sizing from the live set [8, 11, 17, 21]
 - `JAVA.explicit-gc` System.gc() and why it is not a tuning tool [8, 11, 17, 21]
-- `JAVA.gc-log-analysis` Reading GC logs: allocation failures and G1 humongous objects [11, 17, 21]
 
 **Concurrency > Executors > Executor services**
 
@@ -510,7 +486,6 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 - `JAVA.thread-confinement` Thread confinement and stack confinement [8, 11, 17, 21]
 - `JAVA.immutability-thread-safety` Immutability as a thread-safety strategy [8, 11, 17, 21]
-- `JAVA.threadlocal` ThreadLocal, initial values and leaks in pooled threads [8, 11, 17, 21]
 
 **Multithreading > Thread safety design > Designing thread-safe classes**
 
@@ -1006,7 +981,7 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 **Status: INCOMPLETE.** 5 of 5 metrics are below the 95% target.
 
-Published items: 61. Tagged: 31. Untagged: 30. Countable concepts: 117. Versions: CURRENT.
+Published items: 91. Tagged: 57. Untagged: 34. Countable concepts: 117. Versions: CURRENT.
 
 Untagged items are not counted, so every number below is a lower bound until they are tagged.
 
@@ -1014,21 +989,21 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 | Metric | Achieved / possible | Value | Target | Status |
 |---|---|---|---|---|
-| Concept coverage | 33 / 117 | 28.2% | 95% | INCOMPLETE |
-| Question type coverage | 34 / 1638 | 2.1% | 95% | INCOMPLETE |
-| Difficulty coverage | 34 / 936 | 3.6% | 95% | INCOMPLETE |
-| Version coverage | 33 / 117 | 28.2% | 95% | INCOMPLETE |
+| Concept coverage | 55 / 117 | 47.0% | 95% | INCOMPLETE |
+| Question type coverage | 59 / 1638 | 3.6% | 95% | INCOMPLETE |
+| Difficulty coverage | 61 / 936 | 6.5% | 95% | INCOMPLETE |
+| Version coverage | 55 / 117 | 47.0% | 95% | INCOMPLETE |
 | Coding challenge coverage | 0 / 117 | 0.0% | 95% | INCOMPLETE |
 
 ### Question formats (Level 2)
 
 | Format | Items | Concepts with the format | Concepts without |
 |---|---|---|---|
-| MCQ | 22 | 22 | 95 |
-| MULTI_SELECT | 2 | 2 | 115 |
-| FILL_BLANK | 2 | 3 | 114 |
-| TRUE_FALSE | 4 | 4 | 113 |
-| OUTPUT_PREDICTION | 0 | 0 | 117 |
+| MCQ | 40 | 39 | 78 |
+| MULTI_SELECT | 5 | 5 | 112 |
+| FILL_BLANK | 3 | 4 | 113 |
+| TRUE_FALSE | 7 | 7 | 110 |
+| OUTPUT_PREDICTION | 1 | 1 | 116 |
 | DEBUGGING | 0 | 0 | 117 |
 | CODE_COMPLETION | 0 | 0 | 117 |
 | CODING_CHALLENGE | 0 | 0 | 117 |
@@ -1044,9 +1019,9 @@ Untagged items are not counted, so every number below is a lower bound until the
 | Level | Source | Items | Concepts with the level | Concepts without |
 |---|---|---|---|---|
 | L1 Beginner | not produced by the mapping | 0 | 0 | 117 |
-| L2 Basic | mapped from EASY | 10 | 10 | 107 |
-| L3 Intermediate | mapped from MEDIUM | 14 | 16 | 101 |
-| L4 Advanced | mapped from HARD | 7 | 8 | 109 |
+| L2 Basic | mapped from EASY | 19 | 19 | 98 |
+| L3 Intermediate | mapped from MEDIUM | 24 | 26 | 91 |
+| L4 Advanced | mapped from HARD | 14 | 16 | 101 |
 | L5 Senior Engineer | not produced by the mapping | 0 | 0 | 117 |
 | L6 Lead Engineer | not produced by the mapping | 0 | 0 | 117 |
 | L7 Architect | not produced by the mapping | 0 | 0 | 117 |
@@ -1056,18 +1031,10 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 | Version | Applicable concepts | Covered | Value |
 |---|---|---|---|
-| CURRENT | 117 | 33 | 28.2% |
+| CURRENT | 117 | 55 | 47.0% |
 
-### Missing concepts (84 of 117)
+### Missing concepts (62 of 117)
 
-
-**Compute > Virtual machines > EC2 capacity**
-
-- `AWS.ec2-instance-families` EC2 instance families and right-sizing [CURRENT]
-- `AWS.ec2-purchase-options` On-Demand, Savings Plans, Reserved Instances and Spot [CURRENT]
-- `AWS.ec2-auto-scaling` Auto Scaling groups and target tracking policies [CURRENT]
-- `AWS.launch-templates` Launch templates and AMI-based immutable deployments [CURRENT]
-- `AWS.alb-target-groups` Application Load Balancer target groups and health checks [CURRENT]
 
 **Compute > Containers > ECS and Fargate**
 
@@ -1093,16 +1060,11 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 **Storage and databases > Object storage > S3 behaviour**
 
-- `AWS.s3-storage-classes` S3 storage classes and lifecycle transitions [CURRENT]
 - `AWS.s3-versioning` S3 versioning and object recovery [CURRENT]
-- `AWS.s3-presigned-urls` Presigned URLs and their expiry [CURRENT]
-- `AWS.s3-encryption` S3 default encryption (SSE-S3 and SSE-KMS) [CURRENT]
-- `AWS.s3-consistency` S3 strong read-after-write consistency [CURRENT]
 - `AWS.s3-event-notifications` S3 event notifications to Lambda, SQS and EventBridge [CURRENT]
 
 **Storage and databases > Block and file storage > Volumes and file systems**
 
-- `AWS.ebs-volumes` EBS volume types, snapshots and attachment limits [CURRENT]
 - `AWS.efs-shared-storage` EFS shared POSIX file systems [CURRENT]
 
 **Storage and databases > Relational databases > RDS and Aurora**
@@ -1144,10 +1106,6 @@ Untagged items are not counted, so every number below is a lower bound until the
 **Security > Identity and access > IAM**
 
 - `AWS.iam-policy-evaluation` IAM identity-based and resource-based policies and evaluation [CURRENT]
-- `AWS.iam-roles-sts` IAM roles, temporary credentials and STS AssumeRole [CURRENT]
-- `AWS.iam-least-privilege` Least privilege and permission boundaries [CURRENT]
-- `AWS.iam-execution-roles` Execution roles for Lambda and ECS tasks [CURRENT]
-- `AWS.iam-identity-center` IAM Identity Center for workforce access [CURRENT]
 
 **Security > Encryption and secrets > KMS**
 
@@ -1161,7 +1119,6 @@ Untagged items are not counted, so every number below is a lower bound until the
 **Security > Network security > VPC controls**
 
 - `AWS.security-groups-nacls` Security groups (stateful) versus network ACLs (stateless) [CURRENT]
-- `AWS.vpc-endpoints` Gateway and interface VPC endpoints [CURRENT]
 
 **Security > Network security > Edge protection**
 
@@ -1169,7 +1126,6 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 **Security > Governance > Organisation controls**
 
-- `AWS.organizations-scps` AWS Organizations and service control policies [CURRENT]
 - `AWS.config-conformance` AWS Config rules and conformance packs [CURRENT]
 
 **Monitoring and operations > Metrics, logs and alarms > CloudWatch**
@@ -1196,15 +1152,9 @@ Untagged items are not counted, so every number below is a lower bound until the
 **Networking and edge > DNS and content delivery > Route 53**
 
 - `AWS.route53-routing-policies` Route 53 routing policies: weighted, latency and failover [CURRENT]
-- `AWS.route53-health-checks` Route 53 health checks and DNS failover [CURRENT]
-
-**Networking and edge > DNS and content delivery > CloudFront**
-
-- `AWS.cloudfront-origins` CloudFront origins, cache behaviours and origin access control [CURRENT]
 
 **Networking and edge > Connectivity > Private and hybrid networks**
 
-- `AWS.transit-gateway` Transit Gateway hub-and-spoke routing [CURRENT]
 - `AWS.vpc-peering` VPC peering and its non-transitive routing [CURRENT]
 - `AWS.direct-connect-vpn` Direct Connect and site-to-site VPN [CURRENT]
 - `AWS.private-link` AWS PrivateLink and endpoint services [CURRENT]
@@ -1216,7 +1166,6 @@ Untagged items are not counted, so every number below is a lower bound until the
 - `AWS.cost-data-transfer` Data transfer costs: NAT gateways, cross-AZ and cross-region [CURRENT]
 - `AWS.cost-storage-tiering` Storage tiering and lifecycle costs [CURRENT]
 - `AWS.cost-serverless-break-even` Serverless cost break-even against steady workloads [CURRENT]
-- `AWS.cost-allocation-tags` Cost allocation tags and accountability [CURRENT]
 
 **Architecture concerns > Scalability > Scaling patterns**
 
@@ -1227,7 +1176,6 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 **Architecture concerns > Reliability > Fault tolerance**
 
-- `AWS.reliability-multi-az` Multi-AZ design and surviving an AZ failure [CURRENT]
 - `AWS.reliability-self-healing` Health checks and self-healing fleets [CURRENT]
 - `AWS.reliability-retries` Retries with exponential backoff and jitter [CURRENT]
 - `AWS.reliability-timeouts` Timeouts and circuit breaking at service integration points [CURRENT]
@@ -1248,7 +1196,6 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 **Reference architectures > Common designs > Web and API tiers**
 
-- `AWS.arch-three-tier-web` Three-tier web application with load balancer, compute and database [CURRENT]
 - `AWS.arch-serverless-api` Serverless API with API Gateway, Lambda and DynamoDB [CURRENT]
 
 **Reference architectures > Common designs > Event-driven and batch**
@@ -1288,6 +1235,10 @@ Untagged items are not counted, so every number below is a lower bound until the
 - `aws-029-aurora-global-database-lag`
 - `aws-030-backup-vault-lock`
 - `aws-031-route53-latency-routing`
+- `aws-039-shared-responsibility-ec2-patching`
+- `aws-042-gateway-lb-inline-firewall`
+- `aws-044-replication-existing-objects`
+- `aws-046-bucket-owner-enforced`
 
 ### Not measurable yet
 
