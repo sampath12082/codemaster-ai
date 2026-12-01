@@ -1,0 +1,73 @@
+id: java-182-hotp-rfc4226
+technology: JAVA
+versions: ["8", "11", "17", "21"]
+type: CODING
+difficulty: HARD
+title: Implementing HOTP From RFC 4226
+skills: [security, otp, hmac, dynamic-truncation]
+objectives:
+  - Build the HMAC-SHA1 message from a counter and apply dynamic truncation.
+  - Format the code with the requested number of digits, padded with leading zeros.
+signature: "public String hotp(String secret, long counter, int digits)"
+statement: |
+  Implement HOTP as RFC 4226 specifies.
+
+  1. Compute HMAC-SHA1. The key is the UTF-8 bytes of the secret text. The message is the counter as an 8-byte big-endian value.
+  2. Dynamic truncation: let offset be the low four bits of the last byte of the HMAC. Take the four bytes that start at offset and read them as one big-endian 32-bit integer, then clear the top bit.
+  3. The code is that integer modulo 10 to the power of digits. Write it in decimal, and left-pad it with zeros to exactly digits characters.
+
+  digits is between 6 and 8. counter is never negative. The secret is never empty. Return the code as a string.
+
+  Fully qualified names such as javax.crypto.Mac work in any submission.
+constraints:
+  - digits is 6, 7 or 8.
+  - counter is at least 0.
+examples:
+  - input: 'secret "12345678901234567890", counter 1, 6 digits'
+    output: '"287082"'
+    explanation: "This is the RFC 4226 code for counter 1."
+reference_links:
+  - https://www.rfc-editor.org/rfc/rfc4226
+tests:
+  - { args: '"12345678901234567890", 1, 6', expected: '"287082"', hidden: false }
+  - { args: '"12345678901234567890", 0, 6', expected: '"755224"', hidden: true }
+  - { args: '"12345678901234567890", 2, 6', expected: '"359152"', hidden: true }
+  - { args: '"12345678901234567890", 3, 6', expected: '"969429"', hidden: true }
+  - { args: '"12345678901234567890", 4, 6', expected: '"338314"', hidden: true }
+  - { args: '"12345678901234567890", 5, 6', expected: '"254676"', hidden: true }
+  - { args: '"12345678901234567890", 6, 6', expected: '"287922"', hidden: true }
+  - { args: '"12345678901234567890", 7, 6', expected: '"162583"', hidden: true }
+  - { args: '"12345678901234567890", 8, 6', expected: '"399871"', hidden: true }
+  - { args: '"12345678901234567890", 9, 6', expected: '"520489"', hidden: true }
+  - { args: '"12345678901234567890", 30, 6', expected: '"026920"', hidden: true }
+  - { args: '"12345678901234567890", 36, 6', expected: '"003784"', hidden: true }
+  - { args: '"12345678901234567890", 0, 8', expected: '"84755224"', hidden: true }
+reference_solution: |
+  public String hotp(String secret, long counter, int digits) {
+      try {
+          javax.crypto.Mac mac = javax.crypto.Mac.getInstance("HmacSHA1");
+          mac.init(new javax.crypto.spec.SecretKeySpec(secret.getBytes(java.nio.charset.StandardCharsets.UTF_8), "HmacSHA1"));
+          byte[] message = java.nio.ByteBuffer.allocate(8).putLong(counter).array();
+          byte[] h = mac.doFinal(message);
+          int offset = h[h.length - 1] & 0x0f;
+          int binary = ((h[offset] & 0x7f) << 24)
+                  | ((h[offset + 1] & 0xff) << 16)
+                  | ((h[offset + 2] & 0xff) << 8)
+                  | (h[offset + 3] & 0xff);
+          int modulus = 1;
+          for (int i = 0; i < digits; i++) {
+              modulus *= 10;
+          }
+          String code = Integer.toString(binary % modulus);
+          StringBuilder padded = new StringBuilder();
+          for (int i = code.length(); i < digits; i++) {
+              padded.append('0');
+          }
+          return padded.append(code).toString();
+      } catch (java.security.GeneralSecurityException e) {
+          throw new IllegalStateException(e);
+      }
+  }
+concepts: [JAVA.pw-otp]
+grader: java-driver
+status: PUBLISHED

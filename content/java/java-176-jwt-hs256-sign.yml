@@ -1,0 +1,48 @@
+id: java-176-jwt-hs256-sign
+technology: JAVA
+versions: ["8", "11", "17", "21"]
+type: CODING
+difficulty: MEDIUM
+title: Signing a Compact JWT With HS256
+skills: [security, jwt, hmac]
+objectives:
+  - Build the three segments of a compact JWT with base64url encoding.
+  - Sign the header and payload with HMAC-SHA256.
+signature: "public String signHs256(String payloadJson, String secret)"
+statement: |
+  Build a compact JWT signed with HS256, as RFC 7515 describes. The header is exactly the text {"alg":"HS256","typ":"JWT"}. Encode the header and the payload text with base64url, without padding. The payload text is used exactly as given, with no reformatting.
+
+  The signature is the HMAC-SHA256 of the ASCII text "header.payload", where header and payload are the two encoded segments joined by a dot. The key is the UTF-8 bytes of the secret. Encode the signature with base64url, without padding. Return the three segments joined by dots.
+constraints:
+  - The secret is never empty.
+examples:
+  - input: 'payload {"name":"Ada"}, secret "k1"'
+    output: '"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJuYW1lIjoiQWRhIn0.A5TQ5TAYfBrUquvGqArGSkfBRSYt_-BPQVGQvTo-rHk"'
+    explanation: "The header and payload are encoded, and the signature is appended after the second dot."
+reference_links:
+  - https://www.rfc-editor.org/rfc/rfc7515
+  - https://www.rfc-editor.org/rfc/rfc7519
+tests:
+  - { args: '"{\"name\":\"Ada\"}", "k1"', expected: '"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJuYW1lIjoiQWRhIn0.A5TQ5TAYfBrUquvGqArGSkfBRSYt_-BPQVGQvTo-rHk"', hidden: false }
+  - { args: '"{\"sub\":\"alice\",\"exp\":2000000000}", "s3cret-key"', expected: '"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhbGljZSIsImV4cCI6MjAwMDAwMDAwMH0.3ykRGHqAXtjb73dKm7xcinMo8Wls7Vo2AQ9VAtOkEiY"', hidden: true }
+  - { args: '"{\"name\":\"Ada?>~\"}", "k1"', expected: '"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJuYW1lIjoiQWRhPz5-In0.N5lFLIA9R9C6VPtpf1vqZwyZSdOaDSIRYzlfGTyzOVw"', hidden: true }
+  - { args: '"{}", "k"', expected: '"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.e30.sdq8hlcnGupCQofW8T3WXS8lMHPKjY78f7plDHoTsoI"', hidden: true }
+  - { args: '"{\"role\":\"admin\",\"exp\":2100000000}", "s3cret-key"', expected: '"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYWRtaW4iLCJleHAiOjIxMDAwMDAwMDB9.z-r2ZiKGKLtsBqotjAftCi7KVTP5S84FXIELBHNnbdI"', hidden: true }
+reference_solution: |
+  public String signHs256(String payloadJson, String secret) {
+      java.util.Base64.Encoder encoder = java.util.Base64.getUrlEncoder().withoutPadding();
+      String header = encoder.encodeToString("{\"alg\":\"HS256\",\"typ\":\"JWT\"}".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+      String payload = encoder.encodeToString(payloadJson.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+      String signingInput = header + "." + payload;
+      try {
+          javax.crypto.Mac mac = javax.crypto.Mac.getInstance("HmacSHA256");
+          mac.init(new javax.crypto.spec.SecretKeySpec(secret.getBytes(java.nio.charset.StandardCharsets.UTF_8), "HmacSHA256"));
+          byte[] tag = mac.doFinal(signingInput.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+          return signingInput + "." + encoder.encodeToString(tag);
+      } catch (java.security.GeneralSecurityException e) {
+          throw new IllegalStateException(e);
+      }
+  }
+concepts: [JAVA.pw-jwt, JAVA.pw-hmac]
+grader: java-driver
+status: PUBLISHED

@@ -1,0 +1,52 @@
+id: java-175-webhook-signature-verify
+technology: JAVA
+versions: ["8", "11", "17", "21"]
+type: CODING
+difficulty: MEDIUM
+title: Verifying a Webhook HMAC Signature
+skills: [security, hmac, webhooks]
+objectives:
+  - Recompute an HMAC-SHA256 signature over a request body.
+  - Compare a received signature with the expected one in constant time.
+signature: "public boolean verifyWebhook(String secret, String body, String hexSignature)"
+statement: |
+  A provider signs each webhook body with HMAC-SHA256. The key is the UTF-8 bytes of the shared secret, and the 32-byte tag is sent as lower-case hexadecimal in a request header. Check a received signature. Return true only when hexSignature is exactly 64 hexadecimal characters, in either case, and it equals the tag computed over the body. Compare the two values in constant time, so the position of the first mismatch does not leak through timing. Any other input returns false.
+constraints:
+  - The secret is never empty.
+examples:
+  - input: 'secret "whsec-test", body {"id":1}, signature in upper case'
+    output: "true"
+    explanation: "Hex digits are accepted in either case, so the upper-case form of the tag matches."
+reference_links:
+  - https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/security/MessageDigest.html
+tests:
+  - { args: '"whsec-test", "{\"id\":1}", "3FC6E37B64266B81D918ACD44A0A1BF3E32B57A44BEA6236B0638642FA711811"', expected: 'true', hidden: false }
+  - { args: '"whsec-test", "{\"id\":1}", "3fc6e37b64266b81d918acd44a0a1bf3e32b57a44bea6236b0638642fa711811"', expected: 'true', hidden: true }
+  - { args: '"whsec-test", "{\"id\":2}", "3fc6e37b64266b81d918acd44a0a1bf3e32b57a44bea6236b0638642fa711811"', expected: 'false', hidden: true }
+  - { args: '"whsec-other", "{\"id\":1}", "3fc6e37b64266b81d918acd44a0a1bf3e32b57a44bea6236b0638642fa711811"', expected: 'false', hidden: true }
+  - { args: '"whsec-test", "{\"id\":1}", "3fc6e37b64266b81d918acd44a0a1bf3e32b57a44bea6236b0638642fa7118"', expected: 'false', hidden: true }
+  - { args: '"whsec-test", "{\"id\":1}", "gfc6e37b64266b81d918acd44a0a1bf3e32b57a44bea6236b0638642fa711811"', expected: 'false', hidden: true }
+  - { args: '"whsec-test", "{\"id\":1}", ""', expected: 'false', hidden: true }
+reference_solution: |
+  public boolean verifyWebhook(String secret, String body, String hexSignature) {
+      if (hexSignature.length() != 64) {
+          return false;
+      }
+      try {
+          javax.crypto.Mac mac = javax.crypto.Mac.getInstance("HmacSHA256");
+          mac.init(new javax.crypto.spec.SecretKeySpec(secret.getBytes(java.nio.charset.StandardCharsets.UTF_8), "HmacSHA256"));
+          byte[] tag = mac.doFinal(body.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+          StringBuilder hex = new StringBuilder();
+          for (byte b : tag) {
+              hex.append(String.format("%02x", b & 0xff));
+          }
+          byte[] expected = hex.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8);
+          byte[] received = hexSignature.toLowerCase(Locale.ROOT).getBytes(java.nio.charset.StandardCharsets.UTF_8);
+          return java.security.MessageDigest.isEqual(expected, received);
+      } catch (java.security.GeneralSecurityException e) {
+          throw new IllegalStateException(e);
+      }
+  }
+concepts: [JAVA.pw-hmac, JAVA.pw-constant-time]
+grader: java-driver
+status: PUBLISHED

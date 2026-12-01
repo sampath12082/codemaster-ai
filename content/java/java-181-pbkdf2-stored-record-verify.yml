@@ -1,0 +1,88 @@
+id: java-181-pbkdf2-stored-record-verify
+technology: JAVA
+versions: ["8", "11", "17", "21"]
+type: CODING
+difficulty: HARD
+title: Verifying a Password Against a Stored PBKDF2 Record
+skills: [security, pbkdf2, password-verification]
+objectives:
+  - Parse a stored password-hash record and reject malformed records without throwing.
+  - Recompute a PBKDF2-HMAC-SHA256 key with the stored salt and iteration count, then compare it in constant time.
+signature: "public boolean verifyPassword(String stored, String password)"
+statement: |
+  Check a password against a stored record in this format:
+
+  pbkdf2_sha256$ITERATIONS$SALT_HEX$HASH_HEX
+
+  The record has exactly four parts separated by $. The first part must be pbkdf2_sha256. ITERATIONS is a positive decimal integer written with digits only. SALT_HEX is the salt as hexadecimal, with a non-zero, even length. HASH_HEX is the expected derived key as hexadecimal, and it has a non-zero, even length. Hexadecimal digits may be written in either case.
+
+  To verify, decode the salt bytes from SALT_HEX. Derive a key from the password, using its characters with the salt bytes, the stored iteration count, and a key length equal to the number of bytes in HASH_HEX. The algorithm is PBKDF2WithHmacSHA256. Compare the derived key with the decoded HASH_HEX in constant time, and return true only when they match.
+
+  A malformed record returns false. The method never throws because of a bad record.
+constraints:
+  - The password is never empty.
+  - The stored record is at most 300 characters.
+examples:
+  - input: 'stored "pbkdf2_sha256$1000$4e61436c$5be8797f179c609e63ea4714a2e2b7c032cdcf494125e1f14e619178caf0a2bf", password "tiger"'
+    output: "true"
+    explanation: "The salt and iteration count in the record reproduce the stored key for this password."
+reference_links:
+  - https://docs.oracle.com/en/java/javase/21/docs/api/java.base/javax/crypto/SecretKeyFactory.html
+  - https://www.rfc-editor.org/rfc/rfc8018
+tests:
+  - { args: '"pbkdf2_sha256$1000$4e61436c$5be8797f179c609e63ea4714a2e2b7c032cdcf494125e1f14e619178caf0a2bf", "tiger"', expected: 'true', hidden: false }
+  - { args: '"pbkdf2_sha256$1000$4e61436c$f04a691a54c8857cf85a88e8c37b31c6528cfbcf2c3ce3e00a18cc6ff90a721c", "correct horse battery"', expected: 'true', hidden: true }
+  - { args: '"pbkdf2_sha256$1000$4e61436c$F04A691A54C8857CF85A88E8C37B31C6528CFBCF2C3CE3E00A18CC6FF90A721C", "correct horse battery"', expected: 'true', hidden: true }
+  - { args: '"pbkdf2_sha256$1000$4e61436c$f04a691a54c8857cf85a88e8c37b31c6528cfbcf2c3ce3e00a18cc6ff90a721c", "correct horse"', expected: 'false', hidden: true }
+  - { args: '"pbkdf2_sha256$1001$4e61436c$f04a691a54c8857cf85a88e8c37b31c6528cfbcf2c3ce3e00a18cc6ff90a721c", "correct horse battery"', expected: 'false', hidden: true }
+  - { args: '"pbkdf2_sha256$1000$4e61436c", "correct horse battery"', expected: 'false', hidden: true }
+  - { args: '"pbkdf2_sha1$1000$4e61436c$f04a691a54c8857cf85a88e8c37b31c6528cfbcf2c3ce3e00a18cc6ff90a721c", "correct horse battery"', expected: 'false', hidden: true }
+  - { args: '"pbkdf2_sha256$1000$4e6$f04a691a54c8857cf85a88e8c37b31c6528cfbcf2c3ce3e00a18cc6ff90a721c", "correct horse battery"', expected: 'false', hidden: true }
+  - { args: '"pbkdf2_sha256$1000$4e61436c$g04a691a54c8857cf85a88e8c37b31c6528cfbcf2c3ce3e00a18cc6ff90a721c", "correct horse battery"', expected: 'false', hidden: true }
+  - { args: '"pbkdf2_sha256$0$4e61436c$f04a691a54c8857cf85a88e8c37b31c6528cfbcf2c3ce3e00a18cc6ff90a721c", "correct horse battery"', expected: 'false', hidden: true }
+reference_solution: |
+  public boolean verifyPassword(String stored, String password) {
+      String[] parts = stored.split("\\$", -1);
+      if (parts.length != 4 || !parts[0].equals("pbkdf2_sha256") || !parts[1].matches("[0-9]+")) {
+          return false;
+      }
+      int iterations;
+      try {
+          iterations = Integer.parseInt(parts[1]);
+      } catch (NumberFormatException e) {
+          return false;
+      }
+      byte[] salt = hexToBytes(parts[2]);
+      byte[] expected = hexToBytes(parts[3]);
+      if (iterations < 1 || salt == null || salt.length == 0 || expected == null) {
+          return false;
+      }
+      try {
+          javax.crypto.SecretKeyFactory factory = javax.crypto.SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256");
+          javax.crypto.spec.PBEKeySpec spec = new javax.crypto.spec.PBEKeySpec(
+                  password.toCharArray(), salt, iterations, expected.length * 8);
+          byte[] actual = factory.generateSecret(spec).getEncoded();
+          return java.security.MessageDigest.isEqual(actual, expected);
+      } catch (java.security.GeneralSecurityException e) {
+          return false;
+      }
+  }
+
+  private static byte[] hexToBytes(String hex) {
+      if (hex.isEmpty() || hex.length() % 2 != 0) {
+          return null;
+      }
+      byte[] out = new byte[hex.length() / 2];
+      for (int i = 0; i < out.length; i++) {
+          int hi = Character.digit(hex.charAt(2 * i), 16);
+          int lo = Character.digit(hex.charAt(2 * i + 1), 16);
+          if (hi < 0 || lo < 0) {
+              return null;
+          }
+          out[i] = (byte) ((hi << 4) | lo);
+      }
+      return out;
+  }
+concepts: [JAVA.pw-pbkdf2, JAVA.pw-constant-time]
+grader: java-driver
+status: PUBLISHED

@@ -1,0 +1,56 @@
+id: java-169-token-from-random-bytes
+technology: JAVA
+versions: ["8", "11", "17", "21"]
+type: CODING
+difficulty: MEDIUM
+title: Building a Token From Bytes Without Modulo Bias
+skills: [security, tokens, random-bytes]
+objectives:
+  - Map random bytes to a fixed alphabet without favouring some characters.
+  - Skip the byte values that would bias the result.
+signature: "public String tokenFromBytes(byte[] source, int length)"
+statement: |
+  A token generator must draw each character from random bytes without bias. This method stands in for a secure random source: it takes bytes in order from source, instead of drawing them from a random generator, so that the result can be repeated.
+
+  Use this 62-character alphabet, in this order: A to Z, then a to z, then 0 to 9.
+
+  Read the bytes in order. Take each byte as an unsigned value from 0 to 255. A byte whose unsigned value is 248 or more is skipped, because 248 is the largest multiple of 62 that fits in a byte, and keeping the larger values would make some characters more likely. For every other byte, append the alphabet character at index value mod 62. Stop when the result has length characters. If source runs out first, throw IllegalArgumentException.
+constraints:
+  - length is never negative.
+  - length is at most 64.
+examples:
+  - input: "source bytes 0, 1, 2 and length 3"
+    output: '"ABC"'
+    explanation: "Each byte maps to the alphabet character at its own index."
+reference_links:
+  - https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/security/SecureRandom.html
+tests:
+  - { args: 'new byte[]{0, 1, 2}, 3', expected: '"ABC"', hidden: false }
+  - { args: 'new byte[]{(byte) 247}, 1', expected: '"9"', hidden: true }
+  - { args: 'new byte[]{(byte) 248, 5}, 1', expected: '"F"', hidden: true }
+  - { args: 'new byte[]{(byte) 255, 62}, 1', expected: '"A"', hidden: true }
+  - { args: 'new byte[]{(byte) 248, (byte) 249, (byte) 250, (byte) 251, (byte) 252, (byte) 253, (byte) 254, (byte) 255, 26}, 1', expected: '"a"', hidden: true }
+  - { args: 'new byte[]{60, 61, 26, 0}, 4', expected: '"89aA"', hidden: true }
+  - { args: 'new byte[]{0, 1, 2, 3, 4, 5}, 5', expected: '"ABCDE"', hidden: true }
+  - { args: 'new byte[]{}, 0', expected: '""', hidden: true }
+reference_solution: |
+  private static final String ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+
+  public String tokenFromBytes(byte[] source, int length) {
+      StringBuilder token = new StringBuilder();
+      int next = 0;
+      while (token.length() < length) {
+          if (next >= source.length) {
+              throw new IllegalArgumentException("source ran out of bytes");
+          }
+          int value = source[next++] & 0xff;
+          if (value >= 248) {
+              continue;
+          }
+          token.append(ALPHABET.charAt(value % 62));
+      }
+      return token.toString();
+  }
+concepts: [JAVA.crypto-apis, JAVA.pw-tokens]
+grader: java-driver
+status: PUBLISHED

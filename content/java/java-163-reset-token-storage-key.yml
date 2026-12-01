@@ -1,0 +1,41 @@
+id: java-163-reset-token-storage-key
+technology: JAVA
+versions: ["8", "11", "17", "21"]
+type: CODING
+difficulty: EASY
+title: Storing a Reset Token as a SHA-256 Hash
+skills: [security, tokens, hashing]
+objectives:
+  - Derive the value stored in place of a reset token with SHA-256.
+  - Keep the token itself out of the database.
+signature: "public String tokenStorageKey(String token)"
+statement: |
+  Return the value the server stores in its database in place of a reset token. Use the SHA-256 digest of the token's UTF-8 bytes, written as 64 lower-case hexadecimal characters. The token itself is never stored, so a leaked database does not reveal a usable token.
+examples:
+  - input: '"hello"'
+    output: '"2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824"'
+    explanation: "This is the SHA-256 digest of the five bytes of hello."
+reference_links:
+  - https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/security/MessageDigest.html
+tests:
+  - { args: '"hello"', expected: '"2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824"', hidden: false }
+  - { args: '"abc"', expected: '"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"', hidden: true }
+  - { args: '""', expected: '"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"', hidden: true }
+  - { args: '"token-A-42"', expected: '"1f5529d2dabce3a3ea13ad6518d4d5b69baa2b89b5e77f13a7c3e433fbca1b8a"', hidden: true }
+reference_solution: |
+  public String tokenStorageKey(String token) {
+      try {
+          java.security.MessageDigest sha256 = java.security.MessageDigest.getInstance("SHA-256");
+          byte[] digest = sha256.digest(token.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+          StringBuilder hex = new StringBuilder();
+          for (byte b : digest) {
+              hex.append(String.format("%02x", b & 0xff));
+          }
+          return hex.toString();
+      } catch (java.security.NoSuchAlgorithmException e) {
+          throw new IllegalStateException(e);
+      }
+  }
+concepts: [JAVA.pw-tokens]
+grader: java-driver
+status: PUBLISHED
