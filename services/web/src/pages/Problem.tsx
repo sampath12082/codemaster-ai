@@ -7,12 +7,17 @@ import { QuizForm, QuizOutcome } from '../components/Quiz';
 import { StatusBadge } from '../components/StatusBadge';
 import { WrittenAnswer } from '../components/WrittenAnswer';
 import { TestResults } from '../components/TestResults';
+import { Statement } from '../components/Statement';
+import { SplitPanes } from '../components/SplitPanes';
+import { QuestionSidebar, type SideItem } from '../components/QuestionSidebar';
 import { friendlyError } from '../testResults';
-import { statusOf, type Status } from '../progress';
+import { STATUS_LABEL, statusOf, type ProgressMap, type Status } from '../progress';
 import { starterCode } from '../interview';
 import { languageFor } from '../indent';
 import { loadDraft, loadFilters, neighbours, questionHref, saveDraft, type Neighbours } from '../navigation';
 import { emptyAnswer, isAnswered, isCode, isWritten, quizTypeOf } from '../quiz';
+import { filterQuestions } from '../filter';
+import { loadSidebarOpen, saveSidebarOpen } from '../layoutPrefs';
 import type { Question, QuizAnswer, QuizResult, SelfVerdict, SubmissionResult } from '../types';
 
 export function Problem({ id }: { id: string }) {
@@ -27,6 +32,9 @@ export function Problem({ id }: { id: string }) {
   const attempted = useRef(false);
   const [around, setAround] = useState<Neighbours | null>(null);
   const [status, setStatus] = useState<Status>('todo');
+  const [list, setList] = useState<Question[] | null>(null);
+  const [progress, setProgress] = useState<ProgressMap>({});
+  const [sidebarOpen, setSidebarOpen] = useState(() => loadSidebarOpen());
 
   useEffect(() => {
     let cancelled = false;
@@ -35,6 +43,7 @@ export function Problem({ id }: { id: string }) {
     setQuizAnswer(null);
     setQuizResult(null);
     setReviewed(false);
+    setList(null);
     attempted.current = false;
     api.question(id).then((q) => {
       if (cancelled) return;
@@ -46,11 +55,13 @@ export function Problem({ id }: { id: string }) {
     }).catch((err) => !cancelled && setError((err as Error).message));
     // Navigation is an extra: if the list cannot be loaded, the question still works without it.
     Promise.all([api.questions(), api.progress().then((d) => d.questions ?? {}).catch(() => ({}))])
-      .then(([list, progress]) => {
+      .then(([all, loaded]) => {
         if (cancelled) return;
-        setAround(neighbours(list, loadFilters(), id, progress));
+        setList(all);
+        setProgress(loaded);
+        setAround(neighbours(all, loadFilters(), id, loaded));
         // A submission made while this was loading is newer than what was fetched.
-        setStatus((now) => (now === 'todo' ? statusOf(progress, id) : now));
+        setStatus((now) => (now === 'todo' ? statusOf(loaded, id) : now));
       })
       .catch(() => {});
     window.scrollTo(0, 0);
@@ -124,6 +135,31 @@ export function Problem({ id }: { id: string }) {
     [result],
   );
 
+  // The library's filtered list when this question is in it, otherwise the whole list. The current question's
+  // status is the live one, so it changes as soon as a submission is graded.
+  const sideItems = useMemo<SideItem[]>(() => {
+    if (!list) return [];
+    const filtered = filterQuestions(list, loadFilters(), progress);
+    const shown = filtered.some((q) => q.id === id) ? filtered : list;
+    return shown.map((q): SideItem => {
+      const st = q.id === id ? status : statusOf(progress, q.id);
+      return {
+        id: q.id,
+        title: q.title,
+        label: STATUS_LABEL[st],
+        state: st === 'solved' ? 'done' : st === 'attempted' ? 'partial' : 'todo',
+        current: q.id === id,
+        href: questionHref(q.id),
+      };
+    });
+  }, [list, progress, id, status]);
+
+  function toggleSidebar() {
+    const next = !sidebarOpen;
+    setSidebarOpen(next);
+    saveSidebarOpen(next);
+  }
+
   if (error && !question) {
     return (
       <>
@@ -137,45 +173,28 @@ export function Problem({ id }: { id: string }) {
   const quiz = quizTypeOf(question);
   const answered = quiz !== null && quizAnswer !== null && isAnswered(quiz, quizAnswer);
 
-  return (
-    <div className="problem">
-      <QuestionPager around={around} />
-      <section className="statement">
-        <div className="card-top">
-          <span className="tech">{techLabel(question.technology)}</span>
-          <span className={`pill ${question.difficulty.toLowerCase()}`}>{question.difficulty.toLowerCase()}</span>
-          {question.versions.length > 0 && <span className="chip">{question.versions.join(', ')}</span>}
-          <span className="time-limit">Time limit {question.timeLimitMinutes} min</span>
-          <StatusBadge status={status} />
-        </div>
-        <h1>{question.title}</h1>
-        <PracticeTimer key={question.id} targetMinutes={question.timeLimitMinutes} />
-        <p>{question.statement}</p>
-        {question.constraints.length > 0 && (
-          <>
-            <h3>Constraints</h3>
-            <ul>{question.constraints.map((c) => <li key={c}><code>{c}</code></li>)}</ul>
-          </>
-        )}
-        {question.examples.length > 0 && (
-          <>
-            <h3>Examples</h3>
-            {question.examples.map((ex, i) => (
-              <pre className="example" key={i}>
-                <strong>Input</strong> {ex.input}{'\n'}
-                <strong>Output</strong> {ex.output}
-                {ex.explanation && `\nExplanation: ${ex.explanation}`}
-              </pre>
-            ))}
-          </>
-        )}
-        <div className="chips">{question.skills.map((s) => <span className="chip" key={s}>{s}</span>)}</div>
-      </section>
+  const statementPane = (
+    <section className="statement">
+      <div className="card-top">
+        <span className="tech">{techLabel(question.technology)}</span>
+        <span className={`pill ${question.difficulty.toLowerCase()}`}>{question.difficulty.toLowerCase()}</span>
+        {question.versions.length > 0 && <span className="chip">{question.versions.join(', ')}</span>}
+        <span className="time-limit">Time limit {question.timeLimitMinutes} min</span>
+        <StatusBadge status={status} />
+      </div>
+      <h1>{question.title}</h1>
+      <PracticeTimer key={question.id} targetMinutes={question.timeLimitMinutes} />
+      <Statement question={question} />
+      <div className="chips">{question.skills.map((s) => <span className="chip" key={s}>{s}</span>)}</div>
+    </section>
+  );
 
+  const answerPane = (
+    <>
       {isCode(question) && (
         <section className="workspace">
           {question.signature
-            ? <div className="signature"><code>{question.signature}</code></div>
+            ? <p className="muted">Write the body of the method below. Its signature and parameters are in the statement.</p>
             : <p className="muted">Write the whole Java file, with its package line. Your code runs against the requests in the statement.</p>}
           <Editor label={question.signature ? 'Solution code' : 'Full Java file'} value={code} onChange={edit} language={languageFor(question.technology)} diagnostics={diagnostics} />
           <div className="actions">
@@ -240,6 +259,16 @@ export function Problem({ id }: { id: string }) {
           )}
         </section>
       )}
+    </>
+  );
+
+  return (
+    <div className={`problem-page${sidebarOpen ? '' : ' side-closed'}`}>
+      {list && <QuestionSidebar items={sideItems} open={sidebarOpen} onToggle={toggleSidebar} heading="Questions" />}
+      <div className="problem-main">
+        <QuestionPager around={around} />
+        <SplitPanes label="statement and answer" left={statementPane} right={answerPane} />
+      </div>
     </div>
   );
 }
@@ -263,4 +292,3 @@ function PagerLink({ id, children }: { id: string | null; children: string }) {
   if (!id) return <span className="pager-link" aria-disabled="true">{children}</span>;
   return <a className="pager-link" href={questionHref(id)}>{children}</a>;
 }
-

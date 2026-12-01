@@ -17,10 +17,19 @@ test.describe('Problem page: submit code', () => {
   const panel = (page: import('@playwright/test').Page) => page.getByRole('region', { name: 'Test results' });
   const banner = (page: import('@playwright/test').Page) => panel(page).locator('.results-banner');
 
-  test('the editor starts with the method signature and a placeholder body', async ({ page }) => {
-    expect(await editorText(page)).toBe('public int sumOfDigits(int n) {\n    // your solution here\n}');
-    await expect(page.locator('.signature code')).toHaveText('public int sumOfDigits(int n)');
-    await expect(page.locator('.statement .example').first()).toContainText('n = 1234');
+  test('the editor starts with a doc comment, the method signature and a placeholder body', async ({ page }) => {
+    expect(await editorText(page)).toBe(
+      '/**\n * Returns: int\n * Parameters: n (int)\n */\npublic int sumOfDigits(int n) {\n    // your solution here\n}',
+    );
+    await expect(page.locator('.statement .signature code')).toHaveText('public int sumOfDigits(int n)');
+    await expect(page.locator('.statement .examples-table')).toContainText('1234');
+    await expect(page.locator('.statement .examples-table th').first()).toHaveText('n');
+  });
+
+  test('the statement has headings for its sections', async ({ page }) => {
+    await expect(page.getByRole('heading', { level: 2, name: 'Function' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 2, name: 'Examples' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 2, name: 'Constraints' })).toBeVisible();
   });
 
   test('a correct solution passes every test', async ({ page }) => {
@@ -33,6 +42,18 @@ test.describe('Problem page: submit code', () => {
     await expect(cases.first()).toBeVisible();
     for (const text of await cases.allInnerTexts()) expect(text).toContain('passed');
     await expect(page.getByRole('button', { name: 'Run tests' })).toBeEnabled();
+  });
+
+  test('the starter with its doc comment filled in is accepted by the real grader', async ({ page }) => {
+    const filled = (await editorText(page)).replace(
+      '    // your solution here',
+      '    int sum = 0;\n    for (; n > 0; n /= 10) sum += n % 10;\n    return sum;',
+    );
+    expect(filled.startsWith('/**')).toBe(true);
+    await setCode(page, filled);
+    await page.getByRole('button', { name: 'Run tests' }).click();
+
+    await expect(banner(page)).toHaveText('All cases passed');
   });
 
   test('a wrong solution reports the failed cases and keeps hidden ones locked', async ({ page }) => {

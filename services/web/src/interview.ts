@@ -1,4 +1,6 @@
 import { starterFor } from './starter';
+import { isAnswered, isWritten, quizTypeOf } from './quiz';
+import type { QuizAnswer } from './types';
 import type { Question } from './types';
 import { limitSeconds, type ExtraTime } from './timing';
 
@@ -108,4 +110,13 @@ export function starterCode(q: Question): string {
 // A question counts as unanswered when its editor is empty or still holds the untouched starter text.
 export function isUnanswered(q: Question, code: string): boolean {
   return code.trim() === '' || code === starterCode(q);
+}
+
+// Whether a question has an answer worth showing as done in the question list: quiz answers that are complete,
+// written answers with text, and code that is not the untouched starter. Nothing is graded here.
+export function hasAnswer(q: Question, value: QuizAnswer | undefined): boolean {
+  const quiz = quizTypeOf(q);
+  if (quiz) return value !== undefined && isAnswered(quiz, value);
+  if (isWritten(q)) return typeof value === 'string' && value.trim() !== '';
+  return typeof value === 'string' && !isUnanswered(q, value);
 }

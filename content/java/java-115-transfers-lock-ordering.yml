@@ -1,0 +1,86 @@
+id: java-115-transfers-lock-ordering
+technology: JAVA
+versions: ["8", "11", "17", "21"]
+type: CODING
+difficulty: HARD
+title: Concurrent Transfers Without Deadlock
+skills: [concurrency, synchronized, deadlock-avoidance]
+objectives:
+  - Protect shared balances with one lock object per account.
+  - Avoid deadlock when two transfers take the same pair of locks in opposite directions.
+signature: "public int[] applyTransfers(int[] balances, int[][] transfers)"
+statement: |
+  Each transfer is an array of three values: the source account index, the destination account index, and
+  the amount to move. Apply every transfer to the balances and return the final balances as a new array.
+  Give each account its own lock object, for example one Object per account in an array. Run the transfers
+  on a fixed thread pool of two threads. Each transfer must hold the lock of its source account and the
+  lock of its destination account while it moves the money, using nested synchronized blocks. It must take
+  the two locks in ascending order of account index, whatever the direction of the transfer. Taking them in
+  any other order can deadlock when two transfers run at the same time in opposite directions. Transfers
+  are not checked for funds, so a balance may become negative. A transfer whose source and destination are
+  the same account changes nothing. Wait for every transfer to finish, and shut the pool down, before you
+  return.
+constraints:
+  - balances has between one and sixteen accounts, and the input array is not modified
+  - every index in a transfer is a valid account index
+  - transfers may be empty
+examples:
+  - input: 'balances = [10, 0, 5], transfers = [[0, 1, 4], [1, 2, 3]]'
+    output: "[6, 1, 8]"
+    explanation: "The first transfer moves 4 from account 0 to account 1, and the second moves 3 from account 1 to account 2."
+hints:
+  - "Create the lock objects in an array indexed by account, and lock the smaller index first."
+  - "The final balances do not depend on the order of the transfers, because each one only adds or subtracts a fixed amount."
+  - "Copy the balances before you start, so the input array is not modified."
+reference_links:
+  - https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/Executors.html
+  - https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html#jls-17.1
+tests:
+  - { args: 'new int[] {10, 0, 5}, new int[][] {{0, 1, 4}, {1, 2, 3}}', expected: 'new int[] {6, 1, 8}', hidden: false }
+  - { args: 'new int[] {4, 9}, new int[][] {}', expected: 'new int[] {4, 9}', hidden: true }
+  - { args: 'new int[] {3}, new int[][] {{0, 0, 7}}', expected: 'new int[] {3}', hidden: true }
+  - { args: 'new int[] {1, 1}, new int[][] {{0, 1, 5}}', expected: 'new int[] {-4, 6}', hidden: true }
+  - { args: 'new int[] {5, 5, 5}, new int[][] {{0, 1, 2}, {1, 2, 2}, {2, 0, 2}}', expected: 'new int[] {5, 5, 5}', hidden: true }
+  - { args: 'new int[] {0, 0}, IntStream.range(0, 300).mapToObj(i -> new int[] {0, 1, 1}).toArray(int[][]::new)', expected: 'new int[] {-300, 300}', hidden: true }
+  - { args: 'new int[] {1000, 1000}, IntStream.range(0, 2000).mapToObj(i -> new int[] {i % 2, 1 - i % 2, 1}).toArray(int[][]::new)', expected: 'new int[] {1000, 1000}', hidden: true }
+reference_solution: |
+  public int[] applyTransfers(int[] balances, int[][] transfers) {
+      int[] result = balances.clone();
+      Object[] locks = new Object[result.length];
+      for (int i = 0; i < locks.length; i++) {
+          locks[i] = new Object();
+      }
+      ExecutorService pool = Executors.newFixedThreadPool(2);
+      try {
+          List<Future<?>> futures = new ArrayList<>();
+          for (int[] transfer : transfers) {
+              final int from = transfer[0];
+              final int to = transfer[1];
+              final int amount = transfer[2];
+              futures.add(pool.submit(() -> {
+                  if (from == to) {
+                      return;
+                  }
+                  Object first = locks[Math.min(from, to)];
+                  Object second = locks[Math.max(from, to)];
+                  synchronized (first) {
+                      synchronized (second) {
+                          result[from] -= amount;
+                          result[to] += amount;
+                      }
+                  }
+              }));
+          }
+          for (Future<?> future : futures) {
+              future.get();
+          }
+          return result;
+      } catch (InterruptedException | ExecutionException e) {
+          throw new IllegalStateException(e);
+      } finally {
+          pool.shutdown();
+      }
+  }
+concepts: [JAVA.lock-ordering, JAVA.deadlock]
+grader: java-driver
+status: PUBLISHED
