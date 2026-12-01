@@ -1,0 +1,74 @@
+id: java-090-prefix-expression-sealed-tree
+technology: JAVA
+versions: ["17", "21"]
+type: CODING
+difficulty: MEDIUM
+title: Evaluate a Prefix Expression with a Sealed Tree
+skills: [sealed-types, records, recursion, parsing]
+objectives:
+  - Model an expression tree with a sealed interface and records.
+  - Parse prefix notation recursively, where an operator takes the next two parsed expressions.
+signature: "public int evalPrefix(String expression)"
+statement: |
+  The expression is written in prefix notation: each operator comes before its two operands, and an
+  operand can itself be an operator with two operands of its own. Tokens are separated by single spaces.
+  The operators are + for addition, - for subtraction and * for multiplication. Every operand is a whole
+  number and may be negative, so a token such as a negative number is an operand, not an operator.
+  Return the value of the expression as an int. The result always fits in an int.
+constraints:
+  - the expression is always well formed
+examples:
+  - input: 'expression = "- * 9 2 4"'
+    output: "14"
+    explanation: "The minus takes the product 9 times 2 as its first operand and 4 as its second, so 18 minus 4 is 14."
+hints:
+  - "Read the tokens from left to right. An operator's two operands are the next two expressions that parse."
+  - "A sealed interface with a record for numbers and a record for operations lets the evaluator handle each case."
+reference_links:
+  - https://docs.oracle.com/en/java/javase/21/language/sealed-classes-and-interfaces.html
+  - https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Record.html
+tests:
+  - { args: '"5"', expected: '5', hidden: true }
+  - { args: '"+ 5 6"', expected: '11', hidden: true }
+  - { args: '"- -7 3"', expected: '-10', hidden: true }
+  - { args: '"* + 5 6 - 8 0"', expected: '88', hidden: true }
+  - { args: '"* -6 -7"', expected: '42', hidden: true }
+  - { args: '"* 46340 46340"', expected: '2147395600', hidden: true }
+  - { args: '"- * 9 2 4"', expected: '14', hidden: false }
+reference_solution: |
+  sealed interface Expr permits Num, Bin {}
+
+  record Num(int value) implements Expr {}
+
+  record Bin(String op, Expr left, Expr right) implements Expr {}
+
+  Expr parse(Deque<String> tokens) {
+      String t = tokens.pollFirst();
+      if (t.equals("+") || t.equals("-") || t.equals("*")) {
+          Expr left = parse(tokens);
+          Expr right = parse(tokens);
+          return new Bin(t, left, right);
+      }
+      return new Num(Integer.parseInt(t));
+  }
+
+  int eval(Expr e) {
+      if (e instanceof Num n) {
+          return n.value();
+      }
+      Bin b = (Bin) e;
+      int l = eval(b.left());
+      int r = eval(b.right());
+      return switch (b.op()) {
+          case "+" -> l + r;
+          case "-" -> l - r;
+          default -> l * r;
+      };
+  }
+
+  public int evalPrefix(String expression) {
+      Deque<String> tokens = new ArrayDeque<>(Arrays.asList(expression.split(" ")));
+      return eval(parse(tokens));
+  }
+grader: java-driver
+status: PUBLISHED

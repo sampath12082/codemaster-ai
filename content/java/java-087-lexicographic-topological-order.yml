@@ -1,0 +1,71 @@
+id: java-087-lexicographic-topological-order
+technology: JAVA
+versions: ["8", "11", "17", "21"]
+type: CODING
+difficulty: HARD
+title: Topological Order with Smallest-First Tie-Break
+skills: [collections, graphs, priority-queue]
+objectives:
+  - Track in-degrees and release tasks as their prerequisites finish.
+  - Use a PriorityQueue so that ties are broken in a fixed, deterministic way.
+signature: "public List<String> buildOrder(List<String> rules)"
+statement: |
+  Each rule has the form first>second and means that the task first must come before the task second.
+  Tasks are single lowercase letters. Return every task that appears in any rule, in an order that
+  satisfies all the rules. Whenever several tasks are ready to run, take the one that comes first
+  alphabetically. If the rules contain a cycle, return an empty list.
+constraints:
+  - rules is never null and may be empty
+  - a rule may be repeated
+examples:
+  - input: 'rules = ["c>a", "c>b", "a>d"]'
+    output: '["c", "a", "b", "d"]'
+    explanation: "Only c is ready first. After c, both a and b are ready, and a comes first. Then b, then d."
+hints:
+  - "Count how many prerequisites each task still has. A task with none left is ready."
+  - "A PriorityQueue<String> always gives back the alphabetically smallest ready task."
+reference_links:
+  - https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/PriorityQueue.html
+  - https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html
+tests:
+  - { args: 'new ArrayList<String>()', expected: 'new ArrayList<String>()', hidden: true }
+  - { args: 'Arrays.asList("p>q")', expected: 'Arrays.asList("p", "q")', hidden: true }
+  - { args: 'Arrays.asList("t>s", "t>r", "s>r")', expected: 'Arrays.asList("t", "s", "r")', hidden: true }
+  - { args: 'Arrays.asList("x>y", "y>x")', expected: 'new ArrayList<String>()', hidden: true }
+  - { args: 'Arrays.asList("z>w", "y>w", "x>v")', expected: 'Arrays.asList("x", "v", "y", "z", "w")', hidden: true }
+  - { args: 'Arrays.asList("p>q", "p>q", "q>r")', expected: 'Arrays.asList("p", "q", "r")', hidden: true }
+  - { args: 'Arrays.asList("u>v", "p>q")', expected: 'Arrays.asList("p", "q", "u", "v")', hidden: true }
+  - { args: 'Arrays.asList("c>a", "c>b", "a>d")', expected: 'Arrays.asList("c", "a", "b", "d")', hidden: false }
+reference_solution: |
+  public List<String> buildOrder(List<String> rules) {
+      Map<String, List<String>> next = new TreeMap<>();
+      Map<String, Integer> pending = new TreeMap<>();
+      for (String rule : rules) {
+          String[] parts = rule.split(">");
+          String first = parts[0];
+          String second = parts[1];
+          pending.putIfAbsent(first, 0);
+          pending.merge(second, 1, Integer::sum);
+          next.computeIfAbsent(first, k -> new ArrayList<>()).add(second);
+      }
+      PriorityQueue<String> ready = new PriorityQueue<>();
+      for (Map.Entry<String, Integer> e : pending.entrySet()) {
+          if (e.getValue() == 0) {
+              ready.add(e.getKey());
+          }
+      }
+      List<String> order = new ArrayList<>();
+      while (!ready.isEmpty()) {
+          String task = ready.poll();
+          order.add(task);
+          for (String after : next.getOrDefault(task, Collections.<String>emptyList())) {
+              int remaining = pending.merge(after, -1, Integer::sum);
+              if (remaining == 0) {
+                  ready.add(after);
+              }
+          }
+      }
+      return order.size() == pending.size() ? order : new ArrayList<String>();
+  }
+grader: java-driver
+status: PUBLISHED
