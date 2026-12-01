@@ -44,6 +44,18 @@ test.describe('Problem page: submit code', () => {
     await expect(page.getByRole('button', { name: 'Run tests' })).toBeEnabled();
   });
 
+  test('the starter with its doc comment filled in is accepted by the real grader', async ({ page }) => {
+    const filled = (await editorText(page)).replace(
+      '    // your solution here',
+      '    int sum = 0;\n    for (; n > 0; n /= 10) sum += n % 10;\n    return sum;',
+    );
+    expect(filled.startsWith('/**')).toBe(true);
+    await setCode(page, filled);
+    await page.getByRole('button', { name: 'Run tests' }).click();
+
+    await expect(banner(page)).toHaveText('All cases passed');
+  });
+
   test('a wrong solution reports the failed cases and keeps hidden ones locked', async ({ page }) => {
     await setCode(page, WRONG);
     await page.getByRole('button', { name: 'Run tests' }).click();
