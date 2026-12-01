@@ -15,13 +15,11 @@ A HackerRank-style practice platform for senior Java and Spring Boot engineers.
 
 Merged to `main`: #22 (Java 020-030), #23 (React app), #24 (Spring 011-013), #25 (Java 031-039), #26 (Java 040-045), #27 (Spring 014-016), #28 (Java 046-051), #29 (Java 052-057), #30 (Spring 017-019).
 
-Open:
-- #31: Java 058-063
-- #32: `preview` script for `services/web`
-- #33: `preview.allowedHosts` for the Cloudflare hostname (needed or the public URL returns 403)
-- #34: Java 064-069
+Also merged: #31 to #36. #36 fixed Java grading (common imports, method-only submissions).
 
-Check current state with `gh api repos/sampath12082/codemaster-ai/pulls`. Merge #32 and #33 before publishing again.
+Open when this was written: #37 (light theme and dark mode switch), #38 (Java 070-077).
+
+Check current state with `gh api repos/sampath12082/codemaster-ai/pulls`.
 
 ## 3. Run it locally (Windows PowerShell)
 
@@ -43,7 +41,7 @@ Front end:
 cd C:\Users\sampa\codemaster-ai\services\web
 npm install
 npm run build
-npm run preview -- --host --port 5173    # needs PR #32 merged, or: npx vite preview --host --port 5173
+npm run preview -- --host --port 5173
 ```
 
 Public URL (Cloudflare Tunnel, runs on the owner's PC):
@@ -80,7 +78,7 @@ Rules that the validator enforces:
   - Arrays and lists compare by content (`new int[] {1,2}`, `List.of(1,2)`).
 - Spring items (`spring-mockmvc`): the reference solution is a full Java file with `package com.codemaster.<area>;`. Tests are `{method, path, body, expect_status, expect_json, hidden}`. Keep the packages separate per item. The MockMvc grader targets Spring Boot 3.5 with `jakarta.*` imports. Spring Boot 2.x items need `javax.*` and a different harness; none exist yet.
 
-Validate:
+Validate (needs PyYAML: `python -m pip install pyyaml`; Spring items also need `mvn` on PATH):
 ```powershell
 python scripts\validate-content.py
 ```
@@ -112,10 +110,12 @@ Batch workflow that has been used so far:
 4. Backend: per-test results on submission. The API returns only `passed` and `failed` counts. Add a per-case result list to `SubmissionResult`, then show it in the React problem page.
 5. React app: run end-to-end against the local API (library, problem submit, interview). Add Playwright tests for filters, cards, and the interview timer.
 6. Owner to confirm the local Hibernate and `created_at` fix on the PC. The schema validation passed in the log from 2026-12-01.
-7. Publishing: merge #32 and #33, then run the tunnel steps from section 3. Decide whether to move hosting to EC2.
+7. Publishing: pull `main`, restart the backend and rebuild the web app, then run the tunnel steps from section 3. Decide whether to move hosting to EC2.
 
 ## 8. Known gaps and notes
 
+- The app cannot grade Spring items. `AttemptService.submit` accepts only JAVA and PYTHON, so a Spring submission is rejected as unsupported. The `spring-mockmvc` graders run only in the content validator. Wire them into the runner before adding many more Spring items.
+- A submission can probably fake a pass (found by reading the code, not reproduced). `ProcessContainerRunner.parseOutput` takes the first `PASSED n FAILED m` line on stdout, which learner code can print itself. The test sources are also readable inside the container. A proper fix runs learner code in a process separate from the one that judges results. Address this before relying on scores from the public site.
 - The old `app.js` UI (served by core-api) still has a stray "null" above the sign-in fields. The React app replaces it. Do not spend time fixing the old UI.
 - Python, AWS, and engineering-management content directories exist but have few or no new items.
 - The Chrome-based checks used earlier are not needed for handover work. Use the Playwright suite in `e2e/`.
