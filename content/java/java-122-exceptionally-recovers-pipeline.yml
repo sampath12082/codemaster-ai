@@ -1,0 +1,41 @@
+id: java-122-exceptionally-recovers-pipeline
+technology: JAVA
+versions: ["8", "11", "17", "21"]
+type: OUTPUT_PREDICTION
+difficulty: MEDIUM
+title: Recovery Skips Later Stages
+skills: [concurrency, completable-future, exception-handling]
+objectives:
+  - Predict which stage of a CompletableFuture chain runs after an upstream failure.
+statement: |
+  What does this program print?
+grader: quiz
+quiz:
+  options:
+    - "boom"
+    - "value:recovered"
+    - "IllegalStateException: boom"
+    - "recovered"
+  answer: 3
+  snippet: |
+    import java.util.concurrent.CompletableFuture;
+
+    public class Main {
+        public static void main(String[] args) {
+            CompletableFuture<String> f = CompletableFuture
+                    .supplyAsync(() -> {
+                        throw new IllegalStateException("boom");
+                    })
+                    .thenApply(s -> "value:" + s)
+                    .exceptionally(t -> "recovered");
+            System.out.println(f.join());
+        }
+    }
+  explanation: |
+    The supplier fails, so the thenApply stage is skipped and never sees a value. exceptionally handles the failure and
+    returns "recovered", and join returns that string. The exception message is never printed. The output is exactly
+    recovered, with no prefix or suffix.
+concepts: [JAVA.completable-exceptions]
+reference_links:
+  - https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/CompletableFuture.html
+status: PUBLISHED
