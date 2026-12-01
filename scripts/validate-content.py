@@ -33,6 +33,8 @@ from pathlib import Path
 
 import yaml
 
+import coverage_model
+
 SPRING_GRADER = Path(__file__).resolve().parent.parent / "tools" / "spring-grader"
 SPRING_SECURITY_GRADER = Path(__file__).resolve().parent.parent / "tools" / "spring-grader-security"
 SPRING_HARNESSES = {
@@ -270,6 +272,10 @@ def main() -> int:
 
     seen_ids: set[str] = set()
     failures = 0
+    maps, map_errors = coverage_model.load_maps()
+    for error in map_errors:
+        print(f"FAIL  coverage map: {error}")
+    failures += len(map_errors)
     for path in files:
         try:
             item = yaml.safe_load(path.read_text(encoding="utf-8"))
@@ -279,6 +285,7 @@ def main() -> int:
             continue
 
         problems = schema_errors(item)
+        problems += coverage_model.tag_problems(item, maps)
         item_id = item.get("id", path.stem)
         if item_id in seen_ids:
             problems.append("duplicate id")
