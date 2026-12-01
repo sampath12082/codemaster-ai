@@ -135,4 +135,106 @@ class DockerRunnerIT {
 
         assertThat(result.status()).isEqualTo(ExecutionResult.Status.TIMEOUT);
     }
+
+    private static List<TestReport> visibleReports(ExecutionResult result) {
+        return result.testReports().stream().filter(r -> !r.hidden()).toList();
+    }
+
+    @Test
+    void visibleRunCannotReadTheHiddenInputFromItsContainer() {
+        // The learner reads its own driver. The visible container was built without the hidden input.
+        String code = "public String answer(int n) throws Exception { "
+                + "return java.nio.file.Files.readString(java.nio.file.Path.of(\"/input/Driver.java\")); }";
+        ExecutionResult result = runJava(code, List.of(new TestCase("1", "\"x\"", false),
+                new TestCase("86420", "\"y\"", true)));
+
+        assertThat(visibleReports(result).get(0).actual()).isNotNull().doesNotContain("86420");
+    }
+
+    @Test
+    void visibleRunCannotRememberAHiddenInputFromAnotherRun() {
+        // The hidden run would store 86420 in a static field. It runs in a container of its own, so the
+        // visible run still sees only its own input.
+        String code = "static java.util.List<Integer> seen = new java.util.ArrayList<>(); "
+                + "public String answer(int n) { seen.add(n); return seen.toString(); }";
+        ExecutionResult result = runJava(code, List.of(new TestCase("1", "\"[1]\"", false),
+                new TestCase("86420", "\"[86420]\"", true)));
+
+        assertThat(visibleReports(result).get(0).actual()).isEqualTo("\"[1]\"");
+        assertThat(visibleReports(result).get(0).outcome()).isEqualTo(TestReport.Outcome.PASSED);
+    }
+
+    @Test
+    void pythonVisibleRunCannotReadTheHiddenInput() {
+        String code = "def answer(n):\n    return open('/input/driver.py').read()\n";
+        ExecutionResult result = new ProcessContainerRunner().run(new ExecutionSpec("python:3.12-slim",
+                Language.PYTHON, code, List.of(new TestCase("1", "'x'", false),
+                        new TestCase("86420", "'y'", true)), Limits.sample(), "answer"));
+
+        assertThat(visibleReports(result).get(0).actual()).isNotNull().doesNotContain("86420");
+    }
+
+    @Test
+    void sampleRunNeverRunsOrReportsHiddenTests() {
+        // The hidden input would loop forever. A sample run must not run it, so the run completes.
+        String code = "public int answer(int n) { if (n == 86420) { while (true) { } } return 1; }";
+        ExecutionResult result = new ProcessContainerRunner().runSamples(new ExecutionSpec("eclipse-temurin:21",
+                Language.JAVA, code, List.of(new TestCase("1", "1", false), new TestCase("86420", "1", true)),
+                Limits.sample(), "answer"));
+
+        assertThat(result.status()).isEqualTo(ExecutionResult.Status.COMPLETED);
+        assertThat(result.allPassed()).isTrue();
+        assertThat(result.testReports()).hasSize(1);
+        assertThat(result.testReports().get(0).hidden()).isFalse();
+    }
+
+    @Test
+    void hiddenTimeoutIsReportedAsACategoryOnly() {
+        String code = "public int answer(int n) { if (n == 86420) { while (true) { } } return 1; }";
+        ExecutionResult result = runJava(code, List.of(new TestCase("1", "1", false),
+                new TestCase("86420", "1", true)));
+
+        assertThat(result.status()).isEqualTo(ExecutionResult.Status.TIMEOUT);
+        assertThat(visibleReports(result).get(0).outcome()).isEqualTo(TestReport.Outcome.PASSED);
+        TestReport hidden = result.testReports().stream().filter(TestReport::hidden).findFirst().orElseThrow();
+        assertThat(hidden.outcome()).isEqualTo(TestReport.Outcome.TIMED_OUT);
+        assertThat(hidden.input()).isNull();
+    }
+
+    @Test
+    void javaCompileErrorPointsAtTheLearnersLine() {
+        ExecutionResult result = runJava("public int answer(int n) {\n    return n\n}",
+                List.of(new TestCase("1", "1", false)));
+
+        assertThat(result.status()).isEqualTo(ExecutionResult.Status.COMPILE_ERROR);
+        assertThat(result.compileIssues()).hasSize(1);
+        assertThat(result.compileIssues().get(0).line()).isEqualTo(2);
+        assertThat(result.compileIssues().get(0).message()).isEqualTo("';' expected");
+    }
+
+    @Test
+    void javaRuntimeErrorPointsAtTheLearnersLine() {
+        ExecutionResult result = runJava("public int answer(int n) {\n    int[] a = new int[1];\n"
+                + "    return a[n];\n}", List.of(new TestCase("5", "0", false)));
+
+        TestReport report = visibleReports(result).get(0);
+        assertThat(report.outcome()).isEqualTo(TestReport.Outcome.THREW_ERROR);
+        assertThat(report.errorType()).endsWith("ArrayIndexOutOfBoundsException");
+        assertThat(report.line()).isEqualTo(3);
+    }
+
+    @Test
+    void pythonSyntaxAndRuntimeErrorsPointAtTheLearnersLine() {
+        var runner = new ProcessContainerRunner();
+        ExecutionResult syntax = runner.run(new ExecutionSpec("python:3.12-slim", Language.PYTHON,
+                "def answer(n):\n    return (n\n", List.of(new TestCase("1", "1", false)), Limits.sample(), "answer"));
+        ExecutionResult runtime = runner.run(new ExecutionSpec("python:3.12-slim", Language.PYTHON,
+                "def answer(n):\n    return 1 / n\n", List.of(new TestCase("0", "1", false)), Limits.sample(), "answer"));
+
+        assertThat(syntax.status()).isEqualTo(ExecutionResult.Status.COMPILE_ERROR);
+        assertThat(syntax.compileIssues().get(0).line()).isEqualTo(2);
+        assertThat(syntax.compileIssues().get(0).message()).contains("never closed");
+        assertThat(visibleReports(runtime).get(0).errorType()).isEqualTo("ZeroDivisionError");
+        assertThat(visibleReports(runtime).get(0).line()).isEqualTo(2);
+    }
 }

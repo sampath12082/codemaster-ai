@@ -17,6 +17,7 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.FutureTask;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.IntStream;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
@@ -25,16 +26,18 @@ import org.springframework.stereotype.Component;
  * Runs learner code in a locked-down Docker container. This is the only class that starts Docker.
  * Java and Python are supported; SQL reports INTERNAL_ERROR until its driver exists.
  *
- * <p>Learner code is judged from outside its container. Its container receives only the test inputs. The
- * expected values are evaluated in a second container that holds no learner code, and the two sets of
- * hashes are compared here.
+ * <p>Learner code is judged from outside its container. Each run gets only the test inputs of its own
+ * tier. Visible tests run in a container that never receives a hidden input, so a learner's code cannot
+ * carry a hidden value into a visible result. The hidden run reports only server-chosen categories. The
+ * expected values are evaluated in a third container that holds no learner code, and the hashes are
+ * compared here.
  */
 @Component
 @ConditionalOnProperty(name = "codemaster.runner.mode", havingValue = "docker")
 public class ProcessContainerRunner implements ContainerRunner {
 
     static final String COMPILE_FAILED = "COMPILE_FAILED";
-    private static final String SIGNATURE_MISMATCH = "Your code compiled, but the tests could not call it. "
+    static final String SIGNATURE_MISMATCH = "Your code compiled, but the tests could not call it. "
             + "Check that the method name, parameters and return type match the signature shown.";
     private static final Duration GRACE = Duration.ofSeconds(5);
 
@@ -53,22 +56,45 @@ public class ProcessContainerRunner implements ContainerRunner {
         this.scratchRoot = scratchRoot;
     }
 
+    /** Grades every test: the visible run, then the hidden run in a container of its own. */
     @Override
     public ExecutionResult run(ExecutionSpec spec) {
-        Map<String, String> files = sourceFiles(spec);
-        if (files == null) {
-            return internalError(spec, spec.language() + " is not supported by the Docker runner yet");
+        return grade(spec, true);
+    }
+
+    /** Runs the visible tests only. Nothing from the hidden tests is run, read or reported. */
+    @Override
+    public ExecutionResult runSamples(ExecutionSpec spec) {
+        return grade(spec, false);
+    }
+
+    private ExecutionResult grade(ExecutionSpec spec, boolean includeHidden) {
+        if (learnerFiles(spec, List.of(), true) == null) {
+            return internalError(spec.tests().size(), spec.language() + " is not supported by the Docker runner yet");
         }
         try {
             List<String> expected = expectedHashes(spec);
-            ContainerOutput out = runContainer(spec.image(), spec.limits(), files, scriptFor(spec));
-            if (out.timedOut()) {
-                return new ExecutionResult(ExecutionResult.Status.TIMEOUT, true, 0, spec.tests().size(),
-                        out.runtimeMs(), 0, out.stdout(), out.stderr(), List.of());
+            List<Integer> visible = new ArrayList<>();
+            List<Integer> hidden = new ArrayList<>();
+            for (int i = 0; i < spec.tests().size(); i++) {
+                (spec.tests().get(i).hidden() ? hidden : visible).add(i);
             }
-            return parseOutput(spec, expected, out.exitCode(), out.stdout(), out.stderr(), out.runtimeMs());
+            LearnerRun visibleRun = visible.isEmpty() ? null
+                    : runLearner(spec, visible, expected, true, Limits.sample());
+            if (visibleRun != null && visibleRun.status() == ExecutionResult.Status.INTERNAL_ERROR) {
+                return internalError(spec.tests().size(), "the driver produced no result");
+            }
+            boolean compileFailed = visibleRun != null && visibleRun.status() == ExecutionResult.Status.COMPILE_ERROR;
+            LearnerRun hiddenRun = null;
+            if (includeHidden && !hidden.isEmpty() && !compileFailed) {
+                hiddenRun = runLearner(spec, hidden, expected, false, spec.limits());
+                if (hiddenRun.status() == ExecutionResult.Status.INTERNAL_ERROR) {
+                    return internalError(spec.tests().size(), "the driver produced no result");
+                }
+            }
+            return combine(visibleRun, hiddenRun, visible.size(), includeHidden ? hidden.size() : 0);
         } catch (RunnerFailure e) {
-            return internalError(spec, e.getMessage());
+            return internalError(spec.tests().size(), e.getMessage());
         }
     }
 
@@ -118,13 +144,17 @@ public class ProcessContainerRunner implements ContainerRunner {
         READY_IMAGES.add(image);
     }
 
-    /** Files for the learner's container, or null when the runner has no driver for the language. */
-    static Map<String, String> sourceFiles(ExecutionSpec spec) {
+    /**
+     * Files for the learner's container, for the given tests only. Visible runs get the visible reporting;
+     * hidden runs do not. Null when the runner has no driver for the language.
+     */
+    static Map<String, String> learnerFiles(ExecutionSpec spec, List<TestCase> tests, boolean visible) {
         return switch (spec.language()) {
-            case JAVA -> Map.of(JavaDriver.SOLUTION_CLASS + ".java",
-                    JavaDriver.solutionSource(spec.code()), "Driver.java", JavaDriver.source(spec));
-            case PYTHON -> Map.of(PythonDriver.SOLUTION_FILE, spec.code(), PythonDriver.DRIVER_FILE,
-                    PythonDriver.source(spec));
+            case JAVA -> Map.of(JavaDriver.SOLUTION_FILE, JavaDriver.solutionSource(spec.code()).text(),
+                    JavaDriver.DRIVER_FILE, JavaDriver.learnerSource(spec.entryMethod(), tests, visible));
+            case PYTHON -> Map.of(PythonDriver.SOLUTION_FILE, spec.code(),
+                    PythonDriver.DRIVER_FILE, PythonDriver.learnerSource(spec.entryMethod(), tests, visible),
+                    PythonDriver.CHECK_FILE, PythonDriver.CHECK_SOURCE);
             case SQL -> null;
         };
     }
@@ -132,31 +162,31 @@ public class ProcessContainerRunner implements ContainerRunner {
     /** Files for the container that evaluates the expected values. No learner code goes in it. */
     static Map<String, String> expectedFiles(ExecutionSpec spec) {
         return switch (spec.language()) {
-            case JAVA -> Map.of("Driver.java", JavaDriver.expectedSource(spec));
+            case JAVA -> Map.of(JavaDriver.DRIVER_FILE, JavaDriver.expectedSource(spec));
             case PYTHON -> Map.of(PythonDriver.DRIVER_FILE, PythonDriver.expectedSource(spec));
             case SQL -> throw new IllegalStateException("no driver for " + spec.language());
         };
     }
 
     /** Copies the inputs into the work directory, compiles the learner's code, then runs the driver. */
-    static String scriptFor(ExecutionSpec spec) {
-        return switch (spec.language()) {
+    static String scriptFor(Language language) {
+        return switch (language) {
             // The learner's file is compiled on its own, with no source path, so that compile messages can
-            // never quote the driver and its hidden test inputs.
-            case JAVA -> copyInputs() + "javac -d . -sourcepath /nonexistent " + JavaDriver.SOLUTION_CLASS
-                    + ".java > compile.log 2>&1" + onCompileFailure("cat compile.log")
-                    + "javac -d . -cp . Driver.java > /dev/null 2>&1"
-                    + onCompileFailure("echo '" + SIGNATURE_MISMATCH + "'")
+            // never quote the driver and its test inputs.
+            case JAVA -> copyInputs() + "javac -d . -sourcepath /nonexistent " + JavaDriver.SOLUTION_FILE
+                    + " > compile.log 2>&1" + onCompileFailure("cat compile.log")
+                    + "javac -d . -cp . " + JavaDriver.DRIVER_FILE + " > /dev/null 2>&1"
+                    + onCompileFailure("echo " + ResultProtocol.SIGNATURE)
                     + "java -cp . Driver";
-            case PYTHON -> copyInputs() + "python -m py_compile " + PythonDriver.SOLUTION_FILE + " > compile.log 2>&1"
+            case PYTHON -> copyInputs() + "python " + PythonDriver.CHECK_FILE + " > compile.log 2>&1"
                     + onCompileFailure("cat compile.log") + "python " + PythonDriver.DRIVER_FILE;
-            case SQL -> throw new IllegalStateException("no driver for " + spec.language());
+            case SQL -> throw new IllegalStateException("no driver for " + language);
         };
     }
 
     static String expectedScriptFor(ExecutionSpec spec) {
         return switch (spec.language()) {
-            case JAVA -> copyInputs() + "javac -d . Driver.java > compile.log 2>&1 && java -cp . Driver";
+            case JAVA -> copyInputs() + "javac -d . " + JavaDriver.DRIVER_FILE + " > compile.log 2>&1 && java -cp . Driver";
             case PYTHON -> copyInputs() + "python " + PythonDriver.DRIVER_FILE;
             case SQL -> throw new IllegalStateException("no driver for " + spec.language());
         };
@@ -181,12 +211,152 @@ public class ProcessContainerRunner implements ContainerRunner {
         ContainerOutput out = runContainer(spec.image(), spec.limits(), expectedFiles(spec), expectedScriptFor(spec));
         Map<Integer, String> found = ResultProtocol.hashes(out.stdout());
         if (out.timedOut() || out.exitCode() != 0 || found.size() != spec.tests().size()) {
-            throw new RunnerFailure("could not evaluate the expected values (exit " + out.exitCode() + "): "
-                    + out.stderr().strip());
+            throw new RunnerFailure("could not evaluate the expected values (exit " + out.exitCode() + ")");
         }
         List<String> hashes = IntStream.range(0, spec.tests().size()).mapToObj(found::get).toList();
         expectedCache.put(List.copyOf(key), hashes);
         return hashes;
+    }
+
+    /** One container run of the learner's code for a set of tests (by position in the spec). */
+    private LearnerRun runLearner(ExecutionSpec spec, List<Integer> positions, List<String> expectedAll,
+            boolean visible, Limits limits) throws RunnerFailure {
+        List<TestCase> tests = positions.stream().map(spec.tests()::get).toList();
+        List<String> expected = positions.stream().map(expectedAll::get).toList();
+        ContainerOutput out = runContainer(spec.image(), limits, learnerFiles(spec, tests, visible),
+                scriptFor(spec.language()));
+        return judge(spec.language(), spec.code(), tests, expected, visible, out);
+    }
+
+    /** Everything a learner run produced, judged. Package-private so it can be tested without Docker. */
+    record LearnerRun(ExecutionResult.Status status, List<CompileIssue> issues, List<String> messages,
+                      List<TestReport> reports, long runtimeMs) {
+    }
+
+    /**
+     * Judges one learner run. Hidden reports keep only the outcome. Visible reports keep the value and error,
+     * and their line numbers are the learner's own.
+     */
+    static LearnerRun judge(Language language, String code, List<TestCase> tests, List<String> expected,
+            boolean visible, ContainerOutput out) {
+        String stdout = out.stdout();
+        if (!out.timedOut() && out.exitCode() == 3 && stdout.startsWith(COMPILE_FAILED)) {
+            String log = stdout.substring(COMPILE_FAILED.length()).strip();
+            List<CompileIssue> issues = List.of();
+            List<String> messages = List.of(SIGNATURE_MISMATCH);
+            if (!log.contains(ResultProtocol.SIGNATURE)) {
+                issues = language == Language.JAVA
+                        ? CompileDiagnostics.javac(log, JavaDriver.solutionSource(code), code)
+                        : CompileDiagnostics.python(log, code);
+                messages = CompileDiagnostics.messages(issues);
+                if (messages.isEmpty()) {
+                    messages = List.of("Your code did not compile.");
+                }
+            }
+            return new LearnerRun(ExecutionResult.Status.COMPILE_ERROR, issues, messages,
+                    notRun(tests, visible), 0);
+        }
+        boolean started = ResultProtocol.started(stdout);
+        ResultProtocol.Parsed parsed = ResultProtocol.parse(stdout);
+        if (started && parsed.noEntry()) {
+            return new LearnerRun(ExecutionResult.Status.COMPILE_ERROR, List.of(), List.of(SIGNATURE_MISMATCH),
+                    notRun(tests, visible), 0);
+        }
+        ExecutionResult.Status status;
+        if (out.outputOverflow()) {
+            status = ExecutionResult.Status.OUTPUT_LIMIT;
+        } else if (out.timedOut()) {
+            status = ExecutionResult.Status.TIMEOUT;
+        } else if (out.exitCode() == 137) {
+            // Docker sends SIGKILL when the memory limit is hit.
+            status = ExecutionResult.Status.MEMORY_LIMIT;
+        } else if (!started) {
+            return new LearnerRun(ExecutionResult.Status.INTERNAL_ERROR, List.of(), List.of(), List.of(), 0);
+        } else {
+            status = ExecutionResult.Status.COMPLETED;
+        }
+
+        List<TestReport> reports = new ArrayList<>();
+        for (int i = 0; i < tests.size(); i++) {
+            String actual = parsed.hashes().get(i);
+            TestReport.Outcome outcome;
+            if (actual != null) {
+                outcome = expected.get(i).equals(actual) ? TestReport.Outcome.PASSED
+                        : TestReport.Outcome.WRONG_ANSWER;
+            } else if (parsed.threw().contains(i)) {
+                outcome = TestReport.Outcome.THREW_ERROR;
+            } else if (out.timedOut() && !out.outputOverflow()) {
+                outcome = TestReport.Outcome.TIMED_OUT;
+            } else {
+                outcome = TestReport.Outcome.DID_NOT_FINISH;
+            }
+            if (visible) {
+                TestCase test = tests.get(i);
+                ResultProtocol.ErrorReport error = parsed.errors().get(i);
+                reports.add(TestReport.visible(i + 1, outcome, test.input(), test.expectedOutput(),
+                        parsed.values().get(i), error == null ? null : error.type(),
+                        error == null ? null : error.message(), error == null ? 0 : error.line()));
+            } else {
+                reports.add(TestReport.hidden(i + 1, outcome));
+            }
+        }
+        return new LearnerRun(status, List.of(), List.of(), reports, out.runtimeMs());
+    }
+
+    /** Reports for tests that were not run, after a compile error. */
+    private static List<TestReport> notRun(List<TestCase> tests, boolean visible) {
+        List<TestReport> reports = new ArrayList<>();
+        for (int i = 0; i < tests.size(); i++) {
+            reports.add(visible ? TestReport.visible(i + 1, TestReport.Outcome.DID_NOT_FINISH,
+                    tests.get(i).input(), tests.get(i).expectedOutput(), null, null, null, 0)
+                    : TestReport.hidden(i + 1, TestReport.Outcome.DID_NOT_FINISH));
+        }
+        return reports;
+    }
+
+    /** Combines the visible and hidden runs. The most serious status wins. */
+    private static ExecutionResult combine(LearnerRun visible, LearnerRun hidden, int visibleCount, int hiddenCount) {
+        List<TestReport> reports = new ArrayList<>();
+        if (visible != null) {
+            reports.addAll(visible.reports());
+        }
+        if (hidden != null) {
+            reports.addAll(hidden.reports());
+        } else if (hiddenCount > 0) {
+            for (int i = 0; i < hiddenCount; i++) {
+                reports.add(TestReport.hidden(i + 1, TestReport.Outcome.DID_NOT_FINISH));
+            }
+        }
+        ExecutionResult.Status status = ExecutionResult.Status.COMPLETED;
+        LearnerRun compiled = null;
+        for (LearnerRun run : java.util.Arrays.asList(visible, hidden)) {
+            if (run == null) {
+                continue;
+            }
+            if (severity(run.status()) > severity(status)) {
+                status = run.status();
+            }
+            if (compiled == null && run.status() == ExecutionResult.Status.COMPILE_ERROR) {
+                compiled = run;
+            }
+        }
+        int passed = (int) reports.stream().filter(r -> r.outcome() == TestReport.Outcome.PASSED).count();
+        long runtime = (visible == null ? 0 : visible.runtimeMs()) + (hidden == null ? 0 : hidden.runtimeMs());
+        List<CompileIssue> issues = compiled == null ? List.of() : compiled.issues();
+        List<String> messages = compiled == null ? List.of() : compiled.messages();
+        return new ExecutionResult(status, status != ExecutionResult.Status.COMPILE_ERROR, passed,
+                reports.size() - passed, runtime, 0, "", "", messages, issues, reports);
+    }
+
+    private static int severity(ExecutionResult.Status status) {
+        return switch (status) {
+            case COMPLETED -> 0;
+            case OUTPUT_LIMIT -> 1;
+            case MEMORY_LIMIT -> 2;
+            case TIMEOUT -> 3;
+            case COMPILE_ERROR -> 4;
+            case INTERNAL_ERROR -> 5;
+        };
     }
 
     private ContainerOutput runContainer(String image, Limits limits, Map<String, String> files, String script)
@@ -226,10 +396,14 @@ public class ProcessContainerRunner implements ContainerRunner {
         long started = System.nanoTime();
         Duration limit = limits.wallTime().plus(GRACE);
         int maxBytes = Math.toIntExact(limits.maxOutputKb() * 1024L);
+        AtomicBoolean overflow = new AtomicBoolean();
         // Read both streams in their own threads. Reading them on this thread would block until the
-        // container exits, so a container that never exits would never reach the timeout below.
-        FutureTask<String> stdoutTask = new FutureTask<>(() -> readCapped(process.getInputStream(), maxBytes));
-        FutureTask<String> stderrTask = new FutureTask<>(() -> readCapped(process.getErrorStream(), maxBytes));
+        // container exits, so a container that never exits would never reach the timeout below. Output past
+        // the limit is discarded but still read, so the program is not blocked and reports OUTPUT_LIMIT.
+        FutureTask<String> stdoutTask = new FutureTask<>(
+                () -> readCapped(process.getInputStream(), maxBytes, overflow));
+        FutureTask<String> stderrTask = new FutureTask<>(
+                () -> readCapped(process.getErrorStream(), maxBytes, overflow));
         Thread.startVirtualThread(stdoutTask);
         Thread.startVirtualThread(stderrTask);
         try {
@@ -237,12 +411,13 @@ public class ProcessContainerRunner implements ContainerRunner {
                 // Killing the docker CLI does not always stop the container, so ask Docker to remove it too.
                 process.destroyForcibly();
                 killContainer(name);
-                return new ContainerOutput(true, -1, "", "", (System.nanoTime() - started) / 1_000_000);
+                return new ContainerOutput(true, -1, "", "", (System.nanoTime() - started) / 1_000_000,
+                        overflow.get());
             }
             String stdout = stdoutTask.get(GRACE.toMillis(), TimeUnit.MILLISECONDS);
             String stderr = stderrTask.get(GRACE.toMillis(), TimeUnit.MILLISECONDS);
             return new ContainerOutput(false, process.exitValue(), stdout, stderr,
-                    (System.nanoTime() - started) / 1_000_000);
+                    (System.nanoTime() - started) / 1_000_000, overflow.get());
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             process.destroyForcibly();
@@ -251,31 +426,6 @@ public class ProcessContainerRunner implements ContainerRunner {
             process.destroyForcibly();
             throw new RunnerFailure("could not read output: " + e.getMessage());
         }
-    }
-
-    /** Judges the learner container's output. Package-private so it can be tested without Docker. */
-    static ExecutionResult parseOutput(ExecutionSpec spec, List<String> expected, int exitCode, String stdout,
-            String stderr, long runtimeMs) {
-        if (exitCode == 3 && stdout.startsWith(COMPILE_FAILED)) {
-            String compileLog = stdout.substring(COMPILE_FAILED.length()).strip();
-            return new ExecutionResult(ExecutionResult.Status.COMPILE_ERROR, false, 0, spec.tests().size(),
-                    runtimeMs, 0, "", stderr, List.of(compileLog));
-        }
-        // 124 is timeout(1) and 137 is SIGKILL, which Docker sends when the memory limit is hit.
-        if (exitCode == 124 || exitCode == 137) {
-            return new ExecutionResult(ExecutionResult.Status.TIMEOUT, true, 0, spec.tests().size(),
-                    runtimeMs, 0, stdout, stderr, List.of());
-        }
-        if (!ResultProtocol.started(stdout)) {
-            return internalError(spec, "driver produced no result (exit " + exitCode + "): " + stderr.strip());
-        }
-        Map<Integer, String> actual = ResultProtocol.hashes(stdout);
-        // A test with no result, because it threw or the program exited early, counts as failed.
-        int passed = (int) IntStream.range(0, spec.tests().size())
-                .filter(i -> expected.get(i).equals(actual.get(i)))
-                .count();
-        return new ExecutionResult(ExecutionResult.Status.COMPLETED, true, passed, spec.tests().size() - passed,
-                runtimeMs, 0, stdout, stderr, List.of());
     }
 
     private void killContainer(String name) {
@@ -288,30 +438,34 @@ public class ProcessContainerRunner implements ContainerRunner {
         }
     }
 
-    private static String readCapped(InputStream in, int maxBytes) throws IOException {
+    private static String readCapped(InputStream in, int maxBytes, AtomicBoolean overflow) throws IOException {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         byte[] buf = new byte[8192];
         int n;
         while ((n = in.read(buf)) != -1) {
             int room = maxBytes - out.size();
-            if (room <= 0) {
-                break;
+            if (n > room) {
+                overflow.set(true);
             }
-            out.write(buf, 0, Math.min(n, room));
+            if (room > 0) {
+                out.write(buf, 0, Math.min(n, room));
+            }
         }
         return out.toString(StandardCharsets.UTF_8);
     }
 
-    private static ExecutionResult internalError(ExecutionSpec spec, String message) {
-        return new ExecutionResult(ExecutionResult.Status.INTERNAL_ERROR, false, 0, spec.tests().size(),
-                0, 0, "", message, List.of());
+    private static ExecutionResult internalError(int total, String message) {
+        return new ExecutionResult(ExecutionResult.Status.INTERNAL_ERROR, false, 0, total, 0, 0, "", message,
+                List.of());
     }
 
-    private record ContainerOutput(boolean timedOut, int exitCode, String stdout, String stderr, long runtimeMs) {
+    /** Raw facts about one container run. */
+    record ContainerOutput(boolean timedOut, int exitCode, String stdout, String stderr, long runtimeMs,
+                           boolean outputOverflow) {
     }
 
     /** The run could not be carried out, which says nothing about the learner's code. */
-    private static final class RunnerFailure extends Exception {
+    static final class RunnerFailure extends Exception {
         RunnerFailure(String message) {
             super(message);
         }

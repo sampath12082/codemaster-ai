@@ -1,6 +1,9 @@
 package com.codemaster.practice;
 
 import com.codemaster.catalog.Grading;
+import com.codemaster.feedback.Explanations;
+import com.codemaster.feedback.SubmissionFeedback;
+import com.codemaster.runner.TestCase;
 import com.codemaster.catalog.QuestionCatalog;
 import com.codemaster.catalog.QuestionView;
 import com.codemaster.progress.Difficulty;
@@ -50,13 +53,53 @@ public class AttemptService {
         this.clock = clock;
     }
 
-    /** The learner-facing result. Hidden test counts are included, but not which tests they were. */
+    /**
+     * The learner-facing result. Hidden tests appear only as a number and an outcome label, never with their
+     * input, value or error. Sample runs use the same shape and list only the visible tests.
+     */
     public record SubmissionResult(
             String status,
             boolean passedAll,
             int passed,
             int failed,
-            List<String> compileMessages) {
+            List<String> compileMessages,
+            List<SubmissionFeedback.CompileIssueView> compileIssues,
+            List<SubmissionFeedback.TestView> tests,
+            Explanations.Notice notice) {
+    }
+
+    /** Language and image for a runner-graded technology. */
+    private record Target(Language language, String image) {
+    }
+
+    /** Timeouts quoted to learners, in seconds: the sample run and the full grade use different limits. */
+    static final int SAMPLE_TIMEOUT_SECONDS = 10;
+    static final int GRADE_TIMEOUT_SECONDS = 15;
+
+    /**
+     * Runs only the visible tests, for the "run sample tests" action. Records no attempt and no progress, and
+     * the hidden tests are not sent to the runner at all.
+     */
+    public SubmissionResult runSamples(String questionId, String code) {
+        view(questionId);
+        Grading grading = catalog.grading(questionId)
+                .orElseThrow(() -> new QuestionNotFoundException(questionId));
+        if (SPRING_BOOT.equals(grading.technology())) {
+            throw new UnsupportedQuestionException("Sample runs are not available for this question yet. "
+                    + "Submit to grade it.");
+        }
+        Target target = target(questionId, grading);
+        checkCode(code);
+        List<TestCase> visible = grading.tests().stream().filter(t -> !t.hidden()).toList();
+        if (visible.isEmpty()) {
+            throw new UnsupportedQuestionException("This question has no sample tests. Submit to grade it.");
+        }
+        ExecutionResult result = runner.runSamples(new ExecutionSpec(target.image(), target.language(), code,
+                visible, Limits.sample(), grading.entryMethod()));
+        if (result.status() == ExecutionResult.Status.INTERNAL_ERROR) {
+            throw new GraderUnavailableException(result.stderr());
+        }
+        return toResult(result, target.language(), SAMPLE_TIMEOUT_SECONDS);
     }
 
     @Transactional
@@ -74,28 +117,24 @@ public class AttemptService {
         if (SPRING_BOOT.equals(grading.technology())) {
             return submitSpring(userId, questionId, view, grading, code);
         }
-        Language language;
-        String image;
-        switch (grading.technology()) {
-            case "JAVA" -> {
-                language = Language.JAVA;
-                image = JAVA_IMAGE;
-            }
-            case "PYTHON" -> {
-                language = Language.PYTHON;
-                image = PYTHON_IMAGE;
-            }
-            default -> throw new UnsupportedQuestionException(questionId + " is " + grading.technology()
-                    + ", which the runner cannot grade yet");
-        }
+        Target target = target(questionId, grading);
         if (grading.entryMethod() == null) {
             throw new IllegalStateException("question " + questionId + " has no entry method in its signature");
         }
         checkCode(code);
 
         ExecutionResult result = runner.run(new ExecutionSpec(
-                image, language, code, grading.tests(), Limits.hidden(), grading.entryMethod()));
-        return recordGraded(userId, questionId, view, result);
+                target.image(), target.language(), code, grading.tests(), Limits.hidden(), grading.entryMethod()));
+        return recordGraded(userId, questionId, view, result, target.language());
+    }
+
+    private static Target target(String questionId, Grading grading) {
+        return switch (grading.technology()) {
+            case "JAVA" -> new Target(Language.JAVA, JAVA_IMAGE);
+            case "PYTHON" -> new Target(Language.PYTHON, PYTHON_IMAGE);
+            default -> throw new UnsupportedQuestionException(questionId + " is " + grading.technology()
+                    + ", which the runner cannot grade yet");
+        };
     }
 
     /**
@@ -119,7 +158,7 @@ public class AttemptService {
         }
         ExecutionResult result = runner.runSpring(
                 new SpringExecutionSpec(image, code, requests, expectations, Limits.spring()));
-        return recordGraded(userId, questionId, view, result);
+        return recordGraded(userId, questionId, view, result, Language.JAVA);
     }
 
     private static String springImage(String questionId, Grading grading) {
@@ -141,7 +180,8 @@ public class AttemptService {
     }
 
     /** Records the attempt for a graded run. An internal error is not graded, so nothing is recorded. */
-    private SubmissionResult recordGraded(String userId, String questionId, QuestionView view, ExecutionResult result) {
+    private SubmissionResult recordGraded(String userId, String questionId, QuestionView view,
+            ExecutionResult result, Language language) {
         if (result.status() == ExecutionResult.Status.INTERNAL_ERROR) {
             // Nothing was graded, so nothing is recorded. The learner can try again.
             throw new GraderUnavailableException(result.stderr());
@@ -150,8 +190,15 @@ public class AttemptService {
         recorder.record(new ProgressEvent(userId,
                 passed ? EventType.SUBMISSION_PASSED : EventType.SUBMISSION_FAILED,
                 questionId, skillOf(view), null, difficultyOf(view), null, clock.instant()));
-        return new SubmissionResult(result.status().name(), passed, result.passed(), result.failed(),
-                result.compileMessages());
+        return toResult(result, language, GRADE_TIMEOUT_SECONDS);
+    }
+
+    /** Builds the learner-facing result. Used for graded runs and sample runs alike. */
+    private static SubmissionResult toResult(ExecutionResult result, Language language, int timeoutSeconds) {
+        return new SubmissionResult(result.status().name(), result.allPassed(), result.passed(), result.failed(),
+                result.compileMessages(), SubmissionFeedback.compileIssues(result.compileIssues(), language),
+                SubmissionFeedback.tests(result.testReports(), language),
+                SubmissionFeedback.notice(result, timeoutSeconds));
     }
 
     private QuestionView view(String questionId) {
