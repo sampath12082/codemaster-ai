@@ -55,18 +55,50 @@ public class PracticeController {
         return attempts.submit(principal.getName(), id, request.code());
     }
 
-    @ExceptionHandler(AttemptService.QuestionNotFoundException.class)
-    ResponseEntity<Map<String, String>> notFound(AttemptService.QuestionNotFoundException e) {
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", e.getMessage()));
+    /** Runs the visible tests only. Records no attempt and no progress. */
+    @PostMapping("/sample-runs")
+    public AttemptService.SubmissionResult sampleRun(@PathVariable String id, @RequestBody SubmitRequest request) {
+        if (quizzes.handles(id)) {
+            throw new AttemptService.UnsupportedQuestionException("Sample runs are for code questions only.");
+        }
+        return attempts.runSamples(id, request.code());
     }
 
-    @ExceptionHandler({AttemptService.UnsupportedQuestionException.class, AttemptService.InvalidSubmissionException.class})
-    ResponseEntity<Map<String, String>> badRequest(RuntimeException e) {
-        return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+    public record CustomRunRequest(String code, String input) {
+    }
+
+    /** Runs the learner's code on an input they type. Records no attempt and no progress. */
+    @PostMapping("/custom-runs")
+    public com.codemaster.feedback.SubmissionFeedback.CustomRunResult customRun(@PathVariable String id,
+            @RequestBody CustomRunRequest request) {
+        if (quizzes.handles(id)) {
+            throw new AttemptService.UnsupportedQuestionException("Custom input is for code questions only.");
+        }
+        return attempts.runCustom(id, request.code(), request.input());
+    }
+
+    @ExceptionHandler(AttemptService.QuestionNotFoundException.class)
+    ResponseEntity<Map<String, String>> notFound(AttemptService.QuestionNotFoundException e) {
+        return error(HttpStatus.NOT_FOUND, "QUESTION_NOT_FOUND", e.getMessage());
+    }
+
+    @ExceptionHandler(AttemptService.UnsupportedQuestionException.class)
+    ResponseEntity<Map<String, String>> unsupported(AttemptService.UnsupportedQuestionException e) {
+        return error(HttpStatus.BAD_REQUEST, "UNSUPPORTED_QUESTION", e.getMessage());
+    }
+
+    @ExceptionHandler(AttemptService.InvalidSubmissionException.class)
+    ResponseEntity<Map<String, String>> invalid(AttemptService.InvalidSubmissionException e) {
+        return error(HttpStatus.BAD_REQUEST, "INVALID_SUBMISSION", e.getMessage());
     }
 
     @ExceptionHandler(AttemptService.GraderUnavailableException.class)
     ResponseEntity<Map<String, String>> unavailable(AttemptService.GraderUnavailableException e) {
-        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(Map.of("error", e.getMessage()));
+        return error(HttpStatus.SERVICE_UNAVAILABLE, "GRADER_UNAVAILABLE", e.getMessage());
+    }
+
+    /** Every error body has a readable message and a stable code the web app maps to advice. */
+    static ResponseEntity<Map<String, String>> error(HttpStatus status, String code, String message) {
+        return ResponseEntity.status(status).body(Map.of("error", message, "code", code));
     }
 }

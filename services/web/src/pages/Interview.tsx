@@ -333,7 +333,7 @@ export function Interview() {
           {index + 1 < session.queue.length ? 'Next question' : 'Finish'}
         </button>
       </div>
-      <div aria-live="polite" className="visually-hidden">{announcement}</div>
+      <div aria-live="polite" className="visually-hidden interview-announcement">{announcement}</div>
     </section>
   );
 }

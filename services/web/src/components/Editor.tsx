@@ -1,11 +1,14 @@
 import { lazy, Suspense } from 'react';
 import type { Language } from '../indent';
+import type { EditorDiagnostic } from './cmExtras';
 
 interface Props {
   value: string;
   onChange: (value: string) => void;
   label: string;
   language: Language;
+  /** Problems to underline in the code (for example compile errors), with a 1-based line and column. */
+  diagnostics?: EditorDiagnostic[];
 }
 
 // The CodeMirror chunk is loaded on first use. Until it arrives, a plain textarea with the same label and

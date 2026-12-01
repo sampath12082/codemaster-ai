@@ -35,12 +35,70 @@ export interface QuizView {
 /** A quiz answer. The shape depends on the quiz type: index, indexes, boolean or text. */
 export type QuizAnswer = number | number[] | boolean | string;
 
+/** A compile error in the learner's code, located and explained. */
+export interface CompileIssueView {
+  line: number;
+  column: number;
+  message: string;
+  details: string[];
+  sourceLine: string | null;
+  title: string;
+  explanation: string;
+  fix: string;
+}
+
+/** Position of a compile error, for the editor to underline. */
+export interface Diagnostic {
+  line: number;
+  column: number;
+  message: string;
+}
+
+/**
+ * One test. Visible tests carry their details. Hidden tests carry only the number and the outcome label:
+ * the server never sends their input, value or error.
+ */
+export interface TestView {
+  hidden: boolean;
+  number: number;
+  outcome: string;
+  input: string | null;
+  expected: string | null;
+  actual: string | null;
+  error: string | null;
+  line: number | null;
+  explanation: string | null;
+}
+
+/** A run-level notice: what happened and likely causes. */
+export interface Notice {
+  title: string;
+  explanation: string;
+  causes: string[];
+}
+
 export interface SubmissionResult {
   status: string;
   passedAll: boolean;
   passed: number;
   failed: number;
   compileMessages: string[];
+  compileIssues?: CompileIssueView[];
+  diagnostics?: Diagnostic[];
+  tests?: TestView[];
+  notice?: Notice | null;
+}
+
+export interface CustomRunResult {
+  status: string;
+  output: string | null;
+  error: string | null;
+  line: number | null;
+  explanation: string | null;
+  compileIssues: CompileIssueView[];
+  diagnostics: Diagnostic[];
+  compileMessages: string[];
+  notice: Notice | null;
 }
 
 /** Result of a quiz submission: the correct answers and explanation are included because the learner submitted. */

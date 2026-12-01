@@ -48,6 +48,8 @@ class DockerSpringRunnerIT {
         List<String> ids = CATALOG.list().stream()
                 .filter(q -> "SPRING_BOOT".equals(q.technology()))
                 .map(QuestionView::id)
+                // Quiz items have no HTTP checks and never reach the runner.
+                .filter(id -> CATALOG.grading(id).map(g -> !g.httpChecks().isEmpty()).orElse(false))
                 .toList();
         assertThat(ids).hasSize(19);
 

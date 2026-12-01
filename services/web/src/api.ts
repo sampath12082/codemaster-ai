@@ -1,4 +1,5 @@
 import type {
+  CustomRunResult,
   Dashboard,
   Question,
   QuizAnswer,
@@ -32,8 +33,9 @@ export function signedInEmail(): string | null {
   }
 }
 
+/** An API failure. Status 0 means the request never got an answer (network). */
 export class ApiError extends Error {
-  constructor(public status: number, message: string) {
+  constructor(public status: number, message: string, public code: string | null = null) {
     super(message);
   }
 }
@@ -47,18 +49,24 @@ async function request<T>(
   if (token) headers.Authorization = `Bearer ${token}`;
   if (init.body !== undefined) headers['Content-Type'] = 'application/json';
 
-  const res = await fetch(path, {
-    method: init.method ?? 'GET',
-    headers,
-    body: init.body === undefined ? undefined : JSON.stringify(init.body),
-  });
+  let res: Response;
+  try {
+    res = await fetch(path, {
+      method: init.method ?? 'GET',
+      headers,
+      body: init.body === undefined ? undefined : JSON.stringify(init.body),
+    });
+  } catch {
+    throw new ApiError(0, 'Could not reach CodeMaster. Check your connection and try again.');
+  }
 
   if (res.status === 204) return undefined as T;
   const text = await res.text();
   const data = text ? JSON.parse(text) : undefined;
   if (!res.ok) {
+    const code = data && typeof data === 'object' && 'code' in data ? String(data.code) : null;
     const message = (data && typeof data === 'object' && 'error' in data && String(data.error)) || res.statusText;
-    throw new ApiError(res.status, message || `Request failed (${res.status})`);
+    throw new ApiError(res.status, message || `Request failed (${res.status})`, code);
   }
   return data as T;
 }
@@ -93,6 +101,22 @@ export const api = {
 
   startAttempt(id: string): Promise<void> {
     return request(`/api/v1/questions/${encodeURIComponent(id)}/attempts`, { method: 'POST' });
+  },
+
+  /** Runs the visible tests only. Records nothing. */
+  runSamples(id: string, code: string): Promise<SubmissionResult> {
+    return request<SubmissionResult>(`/api/v1/questions/${encodeURIComponent(id)}/sample-runs`, {
+      method: 'POST',
+      body: { code },
+    });
+  },
+
+  /** Runs the learner's code on an input they typed. Records nothing. */
+  runCustom(id: string, code: string, input: string): Promise<CustomRunResult> {
+    return request<CustomRunResult>(`/api/v1/questions/${encodeURIComponent(id)}/custom-runs`, {
+      method: 'POST',
+      body: { code, input },
+    });
   },
 
   submit(id: string, code: string): Promise<SubmissionResult> {
