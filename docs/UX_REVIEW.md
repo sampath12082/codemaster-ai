@@ -112,7 +112,7 @@ Effort: S under a day, M a few days, L about a week or more.
 
 1. **Sprint 1, speed and workspace:** P1, P2, P3, P4 (library speed), W1, W2, W4 (shortcuts, hints, quiz polish).
 2. **Sprint 2, finding and starting:** N1, N2, N3, N5 built; N4 (phone navigation) done in sprint 3.
-3. **Sprint 3, motivation and phone:** M1, M2, M4 and N4 built (this device only). Next: M3, and a server copy of bookmarks, notes and the review schedule.
+3. **Sprint 3, motivation and phone:** M1, M2, M4, N4 and M3 built (this device only). Interview v2 (M3): four presets, mixed technologies, practise my weak areas, pause and resume that survives a reload, a per-learner interview history with a score trend chart and a table, interview results fed to the review queue and the activity calendar, and a printable report (Download PDF uses the browser's print dialog). Next: a server copy of bookmarks, notes, the review schedule and the interview history.
 4. **Then:** P5 (faster runs), A1, A2, P6.
 
 Re-measure after each sprint with the same checks (library load, list size, page height, axe violations) and update the
