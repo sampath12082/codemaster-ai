@@ -23,11 +23,12 @@ import {
   type SortKey,
 } from '../libraryModel';
 import { loadFilters, saveFilters, saveLibraryView, takeLibraryView } from '../navigation';
-import { loadOnboarding, pathById } from '../paths';
+import { loadOnboarding, pathById, shouldOnboard } from '../paths';
 import { statusOf, type ProgressMap } from '../progress';
 import { preloadEditor } from '../components/Editor';
 import { FilterPanel, type FilterCounts } from '../components/FilterPanel';
 import { LibrarySections } from '../components/LibrarySections';
+import { Onboarding } from '../components/Onboarding';
 import { QuestionCard } from '../components/QuestionCard';
 import { whenIdle } from '../prefetch';
 import { useSummaries } from '../useSummaries';
@@ -39,6 +40,9 @@ export const PAGE_SIZE = 48;
 export function Library() {
   const { questions, error, stale } = useSummaries();
   const [progress, setProgress] = useState<ProgressMap>({});
+  // The first-run panel opens once the progress has loaded and shows there is none. `pathId` follows a choice made now.
+  const [onboarding, setOnboarding] = useState(false);
+  const [pathId, setPathId] = useState<string | null>(() => loadOnboarding(signedInEmail())?.path ?? null);
   // The address wins (a shared or bookmarked link), then the filters kept for this tab.
   const [initial] = useState(() => fromQuery(queryOfHash(window.location.hash)));
   const [filters, setFilters] = useState<Filters>(() => initial?.filters ?? loadFilters());
@@ -62,7 +66,14 @@ export function Library() {
 
   // Completion marks are an extra: the library still works if they cannot be loaded.
   useEffect(() => {
-    api.progress().then((d) => setProgress(d.questions ?? {})).catch(() => {});
+    api
+      .progress()
+      .then((d) => {
+        const loaded = d.questions ?? {};
+        setProgress(loaded);
+        if (shouldOnboard(loadOnboarding(signedInEmail()), loaded)) setOnboarding(true);
+      })
+      .catch(() => {});
   }, []);
 
   // The editor is the largest chunk a learner will need next. Fetch it when the list has settled.
@@ -100,9 +111,9 @@ export function Library() {
   // The sections at the top show on the plain library only: a search or filter shows just the results.
   const sections = useMemo(() => {
     if (!questions || active) return null;
-    const pathTech = pathById(loadOnboarding(signedInEmail())?.path)?.technology ?? null;
+    const pathTech = pathById(pathId)?.technology ?? null;
     return buildSections(questions, progress, pathTech ?? latestTechnology(questions, progress));
-  }, [questions, progress, active]);
+  }, [questions, progress, active, pathId]);
 
   // A changed filter or search starts again from the first page.
   const changeFilters = useCallback((next: Filters) => {
@@ -166,6 +177,17 @@ export function Library() {
 
   return (
     <div className="library">
+      {onboarding && (
+        <Onboarding
+          questions={questions}
+          progress={progress}
+          onChosen={setPathId}
+          onClose={() => {
+            setOnboarding(false);
+            searchBox.current?.focus();
+          }}
+        />
+      )}
       <FilterPanel
         filters={filters}
         onChange={changeFilters}
