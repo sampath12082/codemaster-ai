@@ -199,3 +199,9 @@ The tokens CSS includes legacy variable names (`--bg`, `--panel`, `--text`, `--a
 **Maintained by**: Claude Haiku 4.5  
 **Last updated**: 2026-12-03  
 **Reference**: docs/BRAND.md
+
+## Updates 2026-12-03
+- Disabled buttons are flat, dashed and use muted text (AA). They are never a faded amber button.
+- Heatmap: legend reads Less to More; cells have `aria-label` and a hover/focus tooltip.
+- Review empty state: heading "Nothing to review", body "Missed questions will land here."
+- Brand preview (`#/brand-preview`) shows logo, computed contrast, type and button states.
