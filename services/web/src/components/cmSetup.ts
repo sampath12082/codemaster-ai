@@ -242,6 +242,18 @@ export function codeEditorExtensions(opts: EditorOptions): Extension[] {
   ];
 }
 
+/** Syntax colours and theme for code that is shown but not edited, such as a reference solution. */
+export function readOnlyCodeExtensions(language: Language, label: string): Extension[] {
+  return [
+    EditorState.readOnly.of(true),
+    EditorView.editable.of(false),
+    languageSupport(language),
+    syntaxHighlighting(highlight),
+    theme,
+    EditorView.contentAttributes.of({ 'aria-label': label }),
+  ];
+}
+
 /** Formats the whole document and reports the outcome for screen readers. The caret stays on the same code. */
 export function formatInView(view: EditorView, language: Language, onMessage: (message: string) => void): void {
   const doc = view.state.doc.toString();

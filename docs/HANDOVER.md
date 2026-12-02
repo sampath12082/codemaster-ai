@@ -94,6 +94,7 @@ Quiz items (`grader: quiz`), auto-graded on the server with no containers:
 - The answer key and explanation never leave the server before a submission. The learner view has only `options` and `snippet`. The submission result adds `correct`, `correctAnswers` and `explanation`.
 - In the interview, quiz answers are graded at the end, and the explanation appears only in the summary.
 - Written answers (`grader: manual-review`) get a save-then-reveal flow: the learner saves an answer, then sees the model answer and records a self-assessment. The interview saves written answers at the end, shows the model answer in the summary, and leaves them out of the percentage.
+- Reference solutions: `GET /api/v1/questions/{id}/reference-solution` returns `{ language, code }` for Java, Spring Boot and Python coding items. It is refused with 403 `SOLUTION_LOCKED` until the learner has a `SUBMISSION_PASSED` event for that question (failed or sample-only does not count), and 404 `NO_REFERENCE_SOLUTION` for quiz, written and SQL items. The page shows it collapsed after a pass, and the report does the same for passed coding questions. Hidden tests are never returned. Known content issue: the reference solutions of `java-035-parse-command`, `java-087-lexicographic-topological-order` and `java-114-pipeline-root-cause` quote a hidden test value literally; `ReferenceSolutionServiceTest.KNOWN_QUOTES` lists them until the items are reworded.
 
 Validate (needs PyYAML: `python -m pip install pyyaml`; Spring items also need `mvn` on PATH):
 ```powershell
