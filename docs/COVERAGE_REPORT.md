@@ -10,7 +10,7 @@ Target for every metric: 95%. Metrics below target are flagged INCOMPLETE.
 |---|---|---|---|---|---|---|---|
 | Java | 39.4% | 3.5% | 6.7% | 34.3% | 29.2% | 181 / 211 | INCOMPLETE |
 | Spring Boot | 18.6% | 1.6% | 3.0% | 7.9% | 14.8% | 35 / 45 | INCOMPLETE |
-| AWS | 64.8% | 5.3% | 9.7% | 64.8% | 0.0% | 117 / 151 | INCOMPLETE |
+| AWS | 69.0% | 5.5% | 10.0% | 69.0% | 0.0% | 147 / 181 | INCOMPLETE |
 | Distributed systems | 99.0% | 7.8% | 13.8% | 99.0% | 0.0% | 96 / 96 | INCOMPLETE |
 
 ## Metric definitions
@@ -979,7 +979,7 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 **Status: INCOMPLETE.** 5 of 5 metrics are below the 95% target.
 
-Published items: 151. Tagged: 117. Untagged: 34. Countable concepts: 162. Versions: CURRENT.
+Published items: 181. Tagged: 147. Untagged: 34. Countable concepts: 203. Versions: CURRENT.
 
 Untagged items are not counted, so every number below is a lower bound until they are tagged.
 
@@ -987,51 +987,51 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 | Metric | Achieved / possible | Value | Target | Status |
 |---|---|---|---|---|
-| Concept coverage | 105 / 162 | 64.8% | 95% | INCOMPLETE |
-| Question type coverage | 121 / 2268 | 5.3% | 95% | INCOMPLETE |
-| Difficulty coverage | 126 / 1296 | 9.7% | 95% | INCOMPLETE |
-| Version coverage | 105 / 162 | 64.8% | 95% | INCOMPLETE |
-| Coding challenge coverage | 0 / 162 | 0.0% | 95% | INCOMPLETE |
+| Concept coverage | 140 / 203 | 69.0% | 95% | INCOMPLETE |
+| Question type coverage | 156 / 2842 | 5.5% | 95% | INCOMPLETE |
+| Difficulty coverage | 163 / 1624 | 10.0% | 95% | INCOMPLETE |
+| Version coverage | 140 / 203 | 69.0% | 95% | INCOMPLETE |
+| Coding challenge coverage | 0 / 203 | 0.0% | 95% | INCOMPLETE |
 
 ### Question formats (Level 2)
 
 | Format | Items | Concepts with the format | Concepts without |
 |---|---|---|---|
-| MCQ | 75 | 73 | 89 |
-| MULTI_SELECT | 13 | 14 | 148 |
-| FILL_BLANK | 9 | 11 | 151 |
-| TRUE_FALSE | 14 | 14 | 148 |
-| OUTPUT_PREDICTION | 5 | 6 | 156 |
-| DEBUGGING | 0 | 0 | 162 |
-| CODE_COMPLETION | 0 | 0 | 162 |
-| CODING_CHALLENGE | 0 | 0 | 162 |
-| REFACTORING | 0 | 0 | 162 |
-| SCENARIO_INTERVIEW | 1 | 3 | 159 |
-| ARCHITECTURE_REVIEW | 0 | 0 | 162 |
-| DESIGN_DECISION | 0 | 0 | 162 |
-| PRODUCTION_DIAGNOSIS | 0 | 0 | 162 |
-| CASE_STUDY | 0 | 0 | 162 |
+| MCQ | 92 | 91 | 112 |
+| MULTI_SELECT | 19 | 24 | 179 |
+| FILL_BLANK | 12 | 14 | 189 |
+| TRUE_FALSE | 18 | 18 | 185 |
+| OUTPUT_PREDICTION | 5 | 6 | 197 |
+| DEBUGGING | 0 | 0 | 203 |
+| CODE_COMPLETION | 0 | 0 | 203 |
+| CODING_CHALLENGE | 0 | 0 | 203 |
+| REFACTORING | 0 | 0 | 203 |
+| SCENARIO_INTERVIEW | 1 | 3 | 200 |
+| ARCHITECTURE_REVIEW | 0 | 0 | 203 |
+| DESIGN_DECISION | 0 | 0 | 203 |
+| PRODUCTION_DIAGNOSIS | 0 | 0 | 203 |
+| CASE_STUDY | 0 | 0 | 203 |
 
 ### Difficulty levels (Level 3)
 
 | Level | Source | Items | Concepts with the level | Concepts without |
 |---|---|---|---|---|
-| L1 Beginner | not produced by the mapping | 0 | 0 | 162 |
-| L2 Basic | mapped from EASY | 39 | 38 | 124 |
-| L3 Intermediate | mapped from MEDIUM | 48 | 52 | 110 |
-| L4 Advanced | mapped from HARD | 30 | 36 | 126 |
-| L5 Senior Engineer | not produced by the mapping | 0 | 0 | 162 |
-| L6 Lead Engineer | not produced by the mapping | 0 | 0 | 162 |
-| L7 Architect | not produced by the mapping | 0 | 0 | 162 |
-| L8 Engineering Manager | not produced by the mapping | 0 | 0 | 162 |
+| L1 Beginner | not produced by the mapping | 0 | 0 | 203 |
+| L2 Basic | mapped from EASY | 49 | 48 | 155 |
+| L3 Intermediate | mapped from MEDIUM | 60 | 67 | 136 |
+| L4 Advanced | mapped from HARD | 38 | 48 | 155 |
+| L5 Senior Engineer | not produced by the mapping | 0 | 0 | 203 |
+| L6 Lead Engineer | not produced by the mapping | 0 | 0 | 203 |
+| L7 Architect | not produced by the mapping | 0 | 0 | 203 |
+| L8 Engineering Manager | not produced by the mapping | 0 | 0 | 203 |
 
 ### Versions
 
 | Version | Applicable concepts | Covered | Value |
 |---|---|---|---|
-| CURRENT | 162 | 105 | 64.8% |
+| CURRENT | 203 | 140 | 69.0% |
 
-### Missing concepts (57 of 162)
+### Missing concepts (63 of 203)
 
 
 **Compute > Containers > ECS and Fargate**
@@ -1192,6 +1192,21 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 - `AWS.arch-event-driven` Event-driven processing with EventBridge, SQS and Lambda [CURRENT]
 - `AWS.arch-batch-processing` Batch processing with S3, queues and scalable workers [CURRENT]
+
+**Security frameworks > Security services > Data and network protection**
+
+- `AWS.secfw-macie` Macie sensitive-data discovery in S3 [CURRENT]
+- `AWS.secfw-firewall-manager` Firewall Manager policies across accounts [CURRENT]
+- `AWS.secfw-network-firewall` Network Firewall inspection of VPC traffic [CURRENT]
+- `AWS.secfw-audit-manager` Audit Manager evidence collection [CURRENT]
+
+**Security frameworks > Data protection > Keys and certificates**
+
+- `AWS.secfw-encryption-in-transit` TLS and enforcing HTTPS on S3 and load balancers [CURRENT]
+
+**Security frameworks > Incident response > Containment**
+
+- `AWS.secfw-credential-exposure` Rotating exposed IAM access keys [CURRENT]
 
 ### Untagged published items
 
