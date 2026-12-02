@@ -1,10 +1,12 @@
 package com.codemaster.identity;
 
+import java.time.Clock;
 import java.util.Map;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -25,11 +27,16 @@ public class AuthController {
     private final AccountService accounts;
     private final TokenService tokens;
     private final RefreshTokenService refreshTokens;
+    private final JdbcAccountDataStore activity;
+    private final Clock clock;
 
-    public AuthController(AccountService accounts, TokenService tokens, RefreshTokenService refreshTokens) {
+    public AuthController(AccountService accounts, TokenService tokens, RefreshTokenService refreshTokens,
+            JdbcAccountDataStore activity, Clock clock) {
         this.accounts = accounts;
         this.tokens = tokens;
         this.refreshTokens = refreshTokens;
+        this.activity = activity;
+        this.clock = clock;
     }
 
     @PostMapping("/register")
@@ -40,8 +47,11 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<Map<String, Object>> login(@RequestBody LoginRequest request) {
+    public ResponseEntity<Map<String, Object>> login(@RequestBody LoginRequest request,
+            @RequestHeader(value = "User-Agent", required = false) String userAgent) {
         AppUser user = accounts.authenticate(request.email(), request.password());
+        // Only a short device label is kept, never the raw header or the address.
+        activity.recordSignIn(user.getId(), clock.instant(), DeviceSummary.of(userAgent));
         return ResponseEntity.ok(tokenResponse(user));
     }
 

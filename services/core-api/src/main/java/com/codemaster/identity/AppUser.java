@@ -42,6 +42,10 @@ public class AppUser {
         this.createdAt = createdAt;
     }
 
+    void rename(String displayName) {
+        this.displayName = displayName;
+    }
+
     void changePasswordHash(String passwordHash) {
         this.passwordHash = passwordHash;
     }

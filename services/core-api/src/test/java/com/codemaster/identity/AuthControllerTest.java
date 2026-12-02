@@ -30,7 +30,8 @@ class AuthControllerTest {
     private final AccountService accounts = mock(AccountService.class);
     private final TokenService tokens = mock(TokenService.class);
     private final RefreshTokenService refreshTokens = mock(RefreshTokenService.class);
-    private final MockMvc mvc = MockMvcBuilders.standaloneSetup(new AuthController(accounts, tokens, refreshTokens))
+    private final MockMvc mvc = MockMvcBuilders.standaloneSetup(new AuthController(accounts, tokens, refreshTokens,
+            mock(JdbcAccountDataStore.class), java.time.Clock.systemUTC()))
             .build();
 
     @Test
