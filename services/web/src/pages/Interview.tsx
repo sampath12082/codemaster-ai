@@ -8,6 +8,7 @@ import {
   isUnanswered,
   oncePerSession,
   pickInterviewSet,
+  pickPresetSet,
   roundBudgetSeconds,
   scoreInterview,
   starterCode,
@@ -37,7 +38,8 @@ import { SplitPanes } from '../components/SplitPanes';
 import { QuestionSidebar, type SideItem } from '../components/QuestionSidebar';
 import { loadSidebarOpen, saveSidebarOpen } from '../layoutPrefs';
 import { emptyAnswer, isAnswered, isCode, isWritten, quizTypeOf } from '../quiz';
-import type { Question, QuizAnswer } from '../types';
+import { FollowUpList, ResumePlanPanel } from '../components/ResumePlan';
+import type { Question, QuizAnswer, ResumePlan } from '../types';
 
 type Phase = 'setup' | 'running' | 'scoring' | 'done';
 
@@ -59,7 +61,8 @@ const DEFAULT_CONFIG: InterviewConfig = {
   extraTime: 1,
 };
 
-export function Interview() {
+/** With a plan, the questions come from the candidate's resume instead of a random draw, and the setup form is skipped. */
+export function Interview({ preset }: { preset?: ResumePlan } = {}) {
   // The pool is the light list. Full questions are fetched only for the set that is drawn.
   const { questions: pool, error: poolError } = useSummaries();
   const [starting, setStarting] = useState(false);
@@ -93,9 +96,11 @@ export function Interview() {
 
   async function start() {
     if (!pool || starting) return;
-    const picked = pickInterviewSet(pool, config);
+    const picked = preset ? pickPresetSet(pool, preset.questionIds) : pickInterviewSet(pool, config);
     if (picked.length === 0) {
-      setError('No published questions match this setup. Try another level or technology.');
+      setError(preset
+        ? 'None of the questions chosen for this resume are available right now.'
+        : 'No published questions match this setup. Try another level or technology.');
       return;
     }
     setStarting(true);
@@ -225,6 +230,17 @@ export function Interview() {
     saveSidebarOpen(next);
   }
 
+  if (phase === 'setup' && preset) {
+    return (
+      <section className="interview">
+        <h1>Resume-based interview</h1>
+        {(error ?? poolError) && <p role="alert" className="error">{error ?? poolError}</p>}
+        {!pool && !(error ?? poolError) && <p>Loading questions…</p>}
+        {pool && <ResumePlanPanel plan={preset} starting={starting} onStart={start} />}
+      </section>
+    );
+  }
+
   if (phase === 'setup') {
     return (
       <section className="interview">
@@ -252,6 +268,7 @@ export function Interview() {
         <p className="score">{report.score}% <span className="muted">({report.solved} of {report.total} fully solved)</span></p>
         <p className="time-total">Time used {formatSeconds(report.usedSeconds)} of {formatSeconds(report.budgetSeconds)}</p>
         <AssessmentReportView model={buildAssessmentReport(report.rows, pool ?? [], outcomes)} />
+        {preset && <FollowUpList followUps={preset.followUps} heading="Talk through these next" />}
         <button type="button" onClick={() => setPhase('setup')}>New interview</button>
       </section>
     );

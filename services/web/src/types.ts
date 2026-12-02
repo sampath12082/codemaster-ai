@@ -164,3 +164,60 @@ export interface TokenResponse {
   refreshToken: string;
   refreshExpiresInSeconds: number;
 }
+
+// ---- Resume-based interviews ----
+
+export interface ResumeEntry {
+  title: string;
+  details: string[];
+}
+
+/** What was read from the resume. Shown to the learner so they can see what the interview is based on. */
+export interface ResumeSummary {
+  skills: string[];
+  technologies: string[];
+  experience: ResumeEntry[];
+  projects: ResumeEntry[];
+  education: ResumeEntry[];
+  yearsOfExperience: number;
+}
+
+export type ResumeStatus = 'PENDING' | 'VERIFIED' | 'REJECTED';
+
+export interface ResumeView {
+  id: string;
+  status: ResumeStatus;
+  reason: string | null;
+  mimeType: string;
+  sizeBytes: number;
+  summary: ResumeSummary | null;
+  createdAt: string;
+}
+
+export interface ResumeIngested {
+  resumeId: string;
+  status: ResumeStatus;
+  summary: ResumeSummary | null;
+}
+
+export interface FollowUp {
+  topic: string;
+  prompt: string;
+  basis: 'Project' | 'Experience' | 'Skill';
+}
+
+export interface ResumePlan {
+  seniority: 'JUNIOR' | 'MID' | 'SENIOR';
+  matchedSkills: string[];
+  questionIds: string[];
+  codingExerciseIds: string[];
+  followUps: FollowUp[];
+  note: string | null;
+}
+
+export interface ResumeInterview {
+  id: string;
+  resumeId: string;
+  plan: ResumePlan;
+  createdAt: string;
+}
