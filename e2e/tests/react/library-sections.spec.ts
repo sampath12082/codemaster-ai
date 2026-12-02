@@ -114,7 +114,7 @@ test.describe('Library: sections, sort, view and saved filters', () => {
     await select(page, 'Level').selectOption('EASY');
     await expect(page).toHaveURL(/tech=SPRING_BOOT/);
     await expect(page).toHaveURL(/level=EASY/);
-    await page.getByRole('button', { name: 'Clear' }).click();
+    await page.getByRole('button', { name: 'Clear', exact: true }).click();
     await expect(page).toHaveURL(/#\/library$/);
   });
 
@@ -129,7 +129,7 @@ test.describe('Library: sections, sort, view and saved filters', () => {
 
     const chip = page.getByRole('list', { name: 'Saved filters' }).getByRole('button', { name: 'Java warm-up', exact: true });
     await expect(chip).toBeVisible();
-    await page.getByRole('button', { name: 'Clear' }).click();
+    await page.getByRole('button', { name: 'Clear', exact: true }).click();
     await page.reload();
     await chip.click();
     const expected = questions.filter((q) => q.technology === 'JAVA' && q.difficulty === 'EASY').length;

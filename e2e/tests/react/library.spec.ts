@@ -70,7 +70,11 @@ const cards = (page: import('@playwright/test').Page) => page.locator('section.g
   test('skill filter keeps questions that have that skill', async ({ page, questions }) => {
     const skill = questions.find((q) => q.technology === 'JAVA')!.skills[0];
     const expected = questions.filter((q) => q.skills.includes(skill));
-    await filterSelect(page, 'Skill').selectOption(skill);
+    // The skill filter is a searchable combobox: type the skill, then pick it from the list.
+    const box = page.getByRole('combobox', { name: 'Skill' });
+    await box.click();
+    await box.fill(skill);
+    await page.getByRole('option').filter({ hasText: `${skill} (` }).first().click();
 
     await expect(countText(page)).toHaveText(`${expected.length} of ${questions.length} questions`);
     await expect(cards(page)).toHaveCount(Math.min(expected.length, PAGE_SIZE));
@@ -104,13 +108,13 @@ const cards = (page: import('@playwright/test').Page) => page.locator('section.g
     await page.getByRole('searchbox', { name: 'Search questions' }).fill('zz-no-such-question-zz');
     await expect(cards(page)).toHaveCount(0);
 
-    await page.getByRole('button', { name: 'Clear' }).click();
+    await page.getByRole('button', { name: 'Clear', exact: true }).click();
 
     await expect(page.getByRole('searchbox', { name: 'Search questions' })).toHaveValue('');
     await expect(filterSelect(page, 'Technology')).toHaveValue('');
     await expect(filterSelect(page, 'Level')).toHaveValue('');
     await expect(countText(page)).toHaveText(`${questions.length} of ${questions.length} questions`);
-    await expect(page.getByRole('button', { name: 'Clear' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Clear', exact: true })).toHaveCount(0);
   });
 
   test('clicking a card opens its question page', async ({ page }) => {
