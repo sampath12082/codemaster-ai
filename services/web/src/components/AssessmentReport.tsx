@@ -2,6 +2,7 @@ import type { AssessmentReport, ReportEntry } from '../report';
 import { skillLabel } from '../report';
 import { formatSeconds } from '../timing';
 import { techLabel } from './QuestionCard';
+import { ReferenceSolution } from './ReferenceSolution';
 
 const LEVEL_LABELS: Record<string, string> = { EASY: 'Easy', MEDIUM: 'Medium', HARD: 'Hard' };
 
@@ -98,6 +99,7 @@ function QuestionEntry({ entry: e }: { entry: ReportEntry }) {
         </>
       )}
       {e.notice && <p className="report-notice">{e.notice}</p>}
+      {e.passed && e.referenceAvailable && <ReferenceSolution questionId={e.id} />}
       {e.notes ? (
         <div className="report-notes">
           <h4>What it probes</h4>
