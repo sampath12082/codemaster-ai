@@ -1,0 +1,52 @@
+id: java-228-lww-register-tie-break
+technology: JAVA
+versions: ["17", "21"]
+type: CODING
+difficulty: MEDIUM
+title: Last-Writer-Wins Register with a Deterministic Tie-Break
+skills: [distributed-systems, crdt, lww-register]
+objectives:
+  - Pick the winning write of a last-writer-wins register from timestamps and writer ids.
+  - Resolve equal timestamps with a fixed, documented rule so that every replica agrees.
+signature: "public String lwwValue(long[] timestamps, String[] values, String[] writerIds)"
+statement: |
+  A last-writer-wins register keeps one value. Each write carries a timestamp, the value written and the id of the writer. Every replica must pick the same winner from the same set of writes, so the rule has no dependence on arrival order.
+
+  The winner is the write with the largest timestamp. When two writes have the same largest timestamp, the winner is the one whose writer id is larger under String.compareTo. That comparison works character by character, so "node-10" sorts before "node-2".
+
+  Write i is described by timestamps[i], values[i] and writerIds[i]. Return the value of the winning write, or null when there are no writes.
+constraints:
+  - The three arrays have the same length, which may be zero.
+examples:
+  - input: "timestamps = [3, 8], values = [old, new], writerIds = [n1, n2]"
+    output: "new"
+    explanation: "The write at timestamp 8 is the latest, so its value wins."
+hints:
+  - "Scan once and keep the index of the best write so far."
+  - "Compare the timestamps first, then the writer ids only when the timestamps are equal."
+reference_links:
+  - https://crdt.tech
+tests:
+  - { args: 'new long[]{3L, 8L}, new String[]{"old", "new"}, new String[]{"n1", "n2"}', expected: '"new"', hidden: false }
+  - { args: 'new long[]{1L, 5L, 3L}, new String[]{"a", "b", "c"}, new String[]{"w1", "w1", "w1"}', expected: '"b"', hidden: true }
+  - { args: 'new long[]{5L, 5L}, new String[]{"x", "y"}, new String[]{"alpha", "beta"}', expected: '"y"', hidden: true }
+  - { args: 'new long[]{5L, 5L}, new String[]{"x", "y"}, new String[]{"beta", "alpha"}', expected: '"x"', hidden: true }
+  - { args: 'new long[]{}, new String[]{}, new String[]{}', expected: 'null', hidden: true }
+  - { args: 'new long[]{7L}, new String[]{"only"}, new String[]{"z"}', expected: '"only"', hidden: true }
+  - { args: 'new long[]{2L, 9L, 9L, 4L}, new String[]{"p", "q", "r", "s"}, new String[]{"m", "a", "zz", "k"}', expected: '"r"', hidden: true }
+  - { args: 'new long[]{10L, 10L, 10L}, new String[]{"a", "b", "c"}, new String[]{"node-2", "node-10", "node-1"}', expected: '"a"', hidden: true }
+reference_solution: |
+  public String lwwValue(long[] timestamps, String[] values, String[] writerIds) {
+      int best = -1;
+      for (int i = 0; i < timestamps.length; i++) {
+          if (best < 0
+                  || timestamps[i] > timestamps[best]
+                  || (timestamps[i] == timestamps[best] && writerIds[i].compareTo(writerIds[best]) > 0)) {
+              best = i;
+          }
+      }
+      return best < 0 ? null : values[best];
+  }
+concepts: [JAVA.dsb-lww-register]
+grader: java-driver
+status: PUBLISHED

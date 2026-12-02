@@ -1,0 +1,49 @@
+id: java-220-two-phase-set-merge
+technology: JAVA
+versions: ["17", "21"]
+type: CODING
+difficulty: EASY
+title: Merging Two Replicas of a Two-Phase Set
+skills: [distributed-systems, crdt, two-phase-set]
+objectives:
+  - Merge two replicas of a two-phase set by taking the union of their add sets and their remove sets.
+  - Explain why a removed element never comes back.
+signature: "public List<String> twoPhaseSetMerge(String[] addsA, String[] removesA, String[] addsB, String[] removesB)"
+statement: |
+  A two-phase set keeps two grow-only sets for each replica: the elements ever added, and the elements ever removed. An element is a member when it is in the add set and not in the remove set. The remove set is a tombstone, so an element that was removed cannot be added back, even after a merge.
+
+  To merge two replicas, take the union of the add sets and the union of the remove sets. Then the members are the added elements that are not removed.
+
+  Return the members of the merged set, sorted in natural String order. Each element appears once.
+constraints:
+  - Any of the four arrays may be empty.
+examples:
+  - input: "addsA = [apple, pear], removesA = [pear], addsB = [kiwi], removesB = []"
+    output: "[apple, kiwi]"
+    explanation: "pear was removed on replica A, so it is a tombstone after the merge. apple and kiwi are members."
+hints:
+  - "Build the union of the adds and the union of the removes separately, then subtract."
+  - "Use a sorted collection for the result so the order is fixed."
+reference_links:
+  - https://crdt.tech
+tests:
+  - { args: 'new String[]{"a", "b"}, new String[]{}, new String[]{"b", "c"}, new String[]{}', expected: 'Arrays.asList("a", "b", "c")', hidden: true }
+  - { args: 'new String[]{"a", "b"}, new String[]{"a"}, new String[]{}, new String[]{}', expected: 'Arrays.asList("b")', hidden: true }
+  - { args: 'new String[]{"a"}, new String[]{}, new String[]{}, new String[]{"a"}', expected: 'Arrays.asList()', hidden: true }
+  - { args: 'new String[]{"x"}, new String[]{"x"}, new String[]{"x"}, new String[]{}', expected: 'Arrays.asList()', hidden: true }
+  - { args: 'new String[]{}, new String[]{}, new String[]{}, new String[]{}', expected: 'Arrays.asList()', hidden: true }
+  - { args: 'new String[]{"z", "m"}, new String[]{}, new String[]{"a"}, new String[]{"m"}', expected: 'Arrays.asList("a", "z")', hidden: true }
+  - { args: 'new String[]{"q"}, new String[]{}, new String[]{"q"}, new String[]{}', expected: 'Arrays.asList("q")', hidden: true }
+reference_solution: |
+  public List<String> twoPhaseSetMerge(String[] addsA, String[] removesA, String[] addsB, String[] removesB) {
+      Set<String> added = new HashSet<>(Arrays.asList(addsA));
+      added.addAll(Arrays.asList(addsB));
+      Set<String> removed = new HashSet<>(Arrays.asList(removesA));
+      removed.addAll(Arrays.asList(removesB));
+      TreeSet<String> members = new TreeSet<>(added);
+      members.removeAll(removed);
+      return new ArrayList<>(members);
+  }
+concepts: [JAVA.dsb-crdt-set]
+grader: java-driver
+status: PUBLISHED

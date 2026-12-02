@@ -1,0 +1,60 @@
+id: java-223-token-bucket-decisions
+technology: JAVA
+versions: ["17", "21"]
+type: CODING
+difficulty: MEDIUM
+title: Token Bucket Decisions from Supplied Timestamps
+skills: [distributed-systems, rate-limiting, token-bucket]
+objectives:
+  - Refill a token bucket from elapsed time without reading the real clock.
+  - Cap the refill at the bucket capacity and consume one token per admitted request.
+signature: "public List<Boolean> tokenBucketDecisions(long[] requestMillis, int capacity, long refillIntervalMillis)"
+statement: |
+  A token bucket holds at most capacity tokens. It starts full at time 0. One token is added at each multiple of refillIntervalMillis (at time refillIntervalMillis, then at twice that, and so on), up to the capacity. A token added while the bucket is already full is lost.
+
+  Requests arrive at the supplied times, which are non-decreasing. Before deciding a request, add every token whose refill time is at or before the request time. A request is admitted when at least one token is available, and it then uses one token. Return true for each admitted request and false for each refused one.
+
+  Do not use the real clock or threads. The result must depend only on the arguments.
+constraints:
+  - capacity is at least 1 and refillIntervalMillis is positive.
+  - Request times are non-negative.
+examples:
+  - input: "requestMillis = [0, 50, 100], capacity = 1, refillIntervalMillis = 100"
+    output: "[true, false, true]"
+    explanation: "The bucket starts with one token and it is used at time 0. At time 100 the refill at time 100 adds a token, so that request is admitted."
+hints:
+  - "Keep the time of the next refill. When a request arrives after it, count the refill points it has passed in one step."
+  - "Cap the token count at the capacity after adding the refills."
+reference_links:
+  - https://learn.microsoft.com/en-us/azure/architecture/patterns/throttling
+tests:
+  - { args: 'new long[]{0L, 50L, 100L}, 1, 100L', expected: 'Arrays.asList(true, false, true)', hidden: false }
+  - { args: 'new long[]{0L, 0L, 0L}, 2, 100L', expected: 'Arrays.asList(true, true, false)', hidden: true }
+  - { args: 'new long[]{0L, 0L, 100L}, 2, 100L', expected: 'Arrays.asList(true, true, true)', hidden: true }
+  - { args: 'new long[]{0L, 0L, 0L, 99L, 100L, 250L}, 2, 100L', expected: 'Arrays.asList(true, true, false, false, true, true)', hidden: true }
+  - { args: 'new long[]{500L}, 2, 100L', expected: 'Arrays.asList(true)', hidden: true }
+  - { args: 'new long[]{0L, 0L, 0L, 0L, 0L, 0L, 0L}, 1, 1000L', expected: 'Arrays.asList(true, false, false, false, false, false, false)', hidden: true }
+  - { args: 'new long[]{10L, 20L, 30L, 40L, 50L}, 1, 10L', expected: 'Arrays.asList(true, true, true, true, true)', hidden: true }
+  - { args: 'new long[]{5L, 15L, 16L}, 1, 10L', expected: 'Arrays.asList(true, true, false)', hidden: true }
+reference_solution: |
+  public List<Boolean> tokenBucketDecisions(long[] requestMillis, int capacity, long refillIntervalMillis) {
+      List<Boolean> decisions = new ArrayList<>();
+      long tokens = capacity;
+      long nextRefill = refillIntervalMillis;
+      for (long t : requestMillis) {
+          if (nextRefill <= t) {
+              long added = (t - nextRefill) / refillIntervalMillis + 1;
+              tokens = Math.min((long) capacity, tokens + added);
+              nextRefill += added * refillIntervalMillis;
+          }
+          boolean allow = tokens > 0;
+          if (allow) {
+              tokens--;
+          }
+          decisions.add(allow);
+      }
+      return decisions;
+  }
+concepts: [JAVA.dsb-token-bucket]
+grader: java-driver
+status: PUBLISHED

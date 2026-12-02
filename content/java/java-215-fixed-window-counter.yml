@@ -1,0 +1,59 @@
+id: java-215-fixed-window-counter
+technology: JAVA
+versions: ["17", "21"]
+type: CODING
+difficulty: EASY
+title: Fixed Window Counter with Aligned Windows
+skills: [distributed-systems, rate-limiting, fixed-window]
+objectives:
+  - Map a timestamp to its fixed window with integer division.
+  - Reset the count when a request enters a new window, and not before.
+signature: "public List<Boolean> fixedWindowDecisions(long[] requestMillis, long windowMillis, int limit)"
+statement: |
+  A fixed window counter divides time into windows that start at multiples of windowMillis. Window number t / windowMillis holds every request whose timestamp t falls inside it. The windows do not start at the first request; they are aligned to time zero.
+
+  Each window admits at most limit requests. Process the requests in the order given, and for each one return true when it is admitted and false when it is refused. Only admitted requests count toward the limit of their window.
+
+  The timestamps are non-negative and in non-decreasing order. windowMillis is positive and limit is at least 1.
+constraints:
+  - Timestamps are at most 1000000000000 milliseconds.
+  - Fixed windows are aligned to time zero, not to the first request.
+examples:
+  - input: "requestMillis = [0, 10, 20], windowMillis = 100, limit = 2"
+    output: "[true, true, false]"
+    explanation: "All three requests fall in window 0. The first two are admitted and the third is refused."
+hints:
+  - "The window number of a timestamp is the timestamp divided by the window length, using integer division."
+  - "Remember which window the previous request was in, and clear the count when the window number changes."
+reference_links:
+  - https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html
+tests:
+  - { args: 'new long[]{0L, 10L, 20L}, 100L, 2', expected: 'Arrays.asList(true, true, false)', hidden: false }
+  - { args: 'new long[]{99L, 100L, 101L}, 100L, 1', expected: 'Arrays.asList(true, true, false)', hidden: true }
+  - { args: 'new long[]{}, 100L, 5', expected: 'Arrays.asList()', hidden: true }
+  - { args: 'new long[]{50L, 150L, 250L, 350L}, 100L, 1', expected: 'Arrays.asList(true, true, true, true)', hidden: true }
+  - { args: 'new long[]{300L, 301L, 302L, 400L, 401L}, 100L, 2', expected: 'Arrays.asList(true, true, false, true, true)', hidden: true }
+  - { args: 'new long[]{1000L, 1099L, 1100L}, 100L, 2', expected: 'Arrays.asList(true, true, true)', hidden: true }
+  - { args: 'new long[]{5L, 6L}, 1000L, 1', expected: 'Arrays.asList(true, false)', hidden: true }
+reference_solution: |
+  public List<Boolean> fixedWindowDecisions(long[] requestMillis, long windowMillis, int limit) {
+      List<Boolean> decisions = new ArrayList<>();
+      long currentWindow = -1;
+      int admitted = 0;
+      for (long t : requestMillis) {
+          long window = t / windowMillis;
+          if (window != currentWindow) {
+              currentWindow = window;
+              admitted = 0;
+          }
+          boolean allow = admitted < limit;
+          if (allow) {
+              admitted++;
+          }
+          decisions.add(allow);
+      }
+      return decisions;
+  }
+concepts: [JAVA.dsb-fixed-window]
+grader: java-driver
+status: PUBLISHED

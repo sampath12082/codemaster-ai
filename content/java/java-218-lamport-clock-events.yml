@@ -1,0 +1,54 @@
+id: java-218-lamport-clock-events
+technology: JAVA
+versions: ["17", "21"]
+type: CODING
+difficulty: EASY
+title: Lamport Clock Values Across Local Events and Receives
+skills: [distributed-systems, logical-clocks, lamport]
+objectives:
+  - Advance a Lamport clock on a local event by one.
+  - On receive, jump to the larger of the local clock and the message stamp, then add one.
+signature: "public long[] lamportAfter(long start, long[] events)"
+statement: |
+  A Lamport clock is a counter kept by each process. It orders events without real time. Two rules apply:
+
+  - A local event adds one to the clock.
+  - A receive of a message carrying the stamp m sets the clock to the larger of the current clock and m, then adds one.
+
+  The events array lists what happens in order. A value of -1 marks a local event. Any other value is the stamp of a received message, and stamps are never negative. Starting from start, apply each event and record the clock value after it.
+constraints:
+  - start and every stamp are at most 1000000000000000.
+examples:
+  - input: "start = 2, events = [-1, 9]"
+    output: "[3, 10]"
+    explanation: "The local event moves the clock from 2 to 3. The receive of stamp 9 moves it to max(3, 9) + 1, which is 10."
+hints:
+  - "A receive must consider both the local clock and the stamp, so take their maximum before adding one."
+reference_links:
+  - https://lamport.azurewebsites.net/pubs/time-clocks.pdf
+tests:
+  - { args: '2L, new long[]{-1L, 9L}', expected: 'new long[]{3L, 10L}', hidden: false }
+  - { args: '0L, new long[]{}', expected: 'new long[]{}', hidden: true }
+  - { args: '0L, new long[]{-1L, -1L}', expected: 'new long[]{1L, 2L}', hidden: true }
+  - { args: '5L, new long[]{3L}', expected: 'new long[]{6L}', hidden: true }
+  - { args: '5L, new long[]{10L}', expected: 'new long[]{11L}', hidden: true }
+  - { args: '5L, new long[]{10L, -1L, 2L}', expected: 'new long[]{11L, 12L, 13L}', hidden: true }
+  - { args: '100L, new long[]{-1L, 50L, -1L}', expected: 'new long[]{101L, 102L, 103L}', hidden: true }
+  - { args: '7L, new long[]{7L}', expected: 'new long[]{8L}', hidden: true }
+reference_solution: |
+  public long[] lamportAfter(long start, long[] events) {
+      long[] clocks = new long[events.length];
+      long clock = start;
+      for (int i = 0; i < events.length; i++) {
+          if (events[i] < 0) {
+              clock = clock + 1;
+          } else {
+              clock = Math.max(clock, events[i]) + 1;
+          }
+          clocks[i] = clock;
+      }
+      return clocks;
+  }
+concepts: [JAVA.dsb-lamport-clock]
+grader: java-driver
+status: PUBLISHED

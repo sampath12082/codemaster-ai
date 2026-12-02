@@ -1,0 +1,64 @@
+id: java-235-saga-compensation-order
+technology: JAVA
+versions: ["17", "21"]
+type: CODING
+difficulty: HARD
+title: Saga Orchestrator with Reverse Compensation
+skills: [distributed-systems, sagas, compensation, orchestration]
+objectives:
+  - Run saga steps in order and stop at the first failed step.
+  - Run the compensations of the completed steps in reverse order, and keep going when one compensation fails.
+signature: "public List<String> runSaga(BooleanSupplier[] actions, BooleanSupplier[] compensations)"
+statement: |
+  A saga runs a business transaction as a sequence of local steps. Each step has an action, which returns true on success and false on failure. Each step also has a compensation, which undoes the step. The two arrays are aligned by index: actions[i] and compensations[i] belong to step i.
+
+  Run the actions in order. Record "ok:i" after an action succeeds. When an action returns false, record "failed:i" and stop running actions. Steps after the failed one are never run.
+
+  If a step failed, compensate the steps that completed, in reverse order. Start with the last completed step and go back to step 0. Only completed steps are compensated, never the failed step. For each compensation, record "undone:j" when it returns true and "undo-failed:j" when it returns false. A failed compensation does not stop the others.
+
+  If every action succeeds, no compensation runs. Return the recorded entries in the order they happened.
+constraints:
+  - actions and compensations have the same length, which may be zero.
+examples:
+  - input: "actions = [succeeds, fails, succeeds], compensations = [succeeds, succeeds, succeeds]"
+    output: "[ok:0, failed:1, undone:0]"
+    explanation: "Step 0 completed and is compensated. Step 1 failed, so it is not compensated, and step 2 never runs."
+hints:
+  - "Count how many steps completed before the failure, then walk back from that count minus one."
+  - "Call the compensation with getAsBoolean, and use the result to choose the entry text."
+reference_links:
+  - https://learn.microsoft.com/en-us/azure/architecture/reference-architectures/saga/saga
+tests:
+  - { args: 'new BooleanSupplier[]{() -> true, () -> false, () -> true}, new BooleanSupplier[]{() -> true, () -> true, () -> true}', expected: 'Arrays.asList("ok:0", "failed:1", "undone:0")', hidden: false }
+  - { args: 'new BooleanSupplier[]{() -> true, () -> true, () -> true}, new BooleanSupplier[]{() -> true, () -> true, () -> true}', expected: 'Arrays.asList("ok:0", "ok:1", "ok:2")', hidden: true }
+  - { args: 'new BooleanSupplier[]{() -> true, () -> true, () -> false}, new BooleanSupplier[]{() -> true, () -> true, () -> true}', expected: 'Arrays.asList("ok:0", "ok:1", "failed:2", "undone:1", "undone:0")', hidden: true }
+  - { args: 'new BooleanSupplier[]{() -> false}, new BooleanSupplier[]{() -> true}', expected: 'Arrays.asList("failed:0")', hidden: true }
+  - { args: 'new BooleanSupplier[]{}, new BooleanSupplier[]{}', expected: 'Arrays.asList()', hidden: true }
+  - { args: 'new BooleanSupplier[]{() -> true, () -> true, () -> false}, new BooleanSupplier[]{() -> true, () -> false, () -> true}', expected: 'Arrays.asList("ok:0", "ok:1", "failed:2", "undo-failed:1", "undone:0")', hidden: true }
+  - { args: 'new BooleanSupplier[]{() -> true, () -> true}, new BooleanSupplier[]{() -> false, () -> true}', expected: 'Arrays.asList("ok:0", "ok:1")', hidden: true }
+reference_solution: |
+  public List<String> runSaga(BooleanSupplier[] actions, BooleanSupplier[] compensations) {
+      List<String> log = new ArrayList<>();
+      int completed = 0;
+      boolean failed = false;
+      for (int i = 0; i < actions.length; i++) {
+          if (actions[i].getAsBoolean()) {
+              log.add("ok:" + i);
+              completed++;
+          } else {
+              log.add("failed:" + i);
+              failed = true;
+              break;
+          }
+      }
+      if (failed) {
+          for (int j = completed - 1; j >= 0; j--) {
+              boolean undone = compensations[j].getAsBoolean();
+              log.add((undone ? "undone:" : "undo-failed:") + j);
+          }
+      }
+      return log;
+  }
+concepts: [JAVA.dsb-saga]
+grader: java-driver
+status: PUBLISHED

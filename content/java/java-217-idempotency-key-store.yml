@@ -1,0 +1,53 @@
+id: java-217-idempotency-key-store
+technology: JAVA
+versions: ["17", "21"]
+type: CODING
+difficulty: EASY
+title: Replaying the Stored Result for a Repeated Idempotency Key
+skills: [distributed-systems, idempotency, maps]
+objectives:
+  - Store the result of the first request for each idempotency key.
+  - Return the stored result for every repeat of a key, without running the request again.
+signature: "public List<String> idempotentResults(String[] keys, String[] payloads)"
+statement: |
+  A client that retries a request sends the same idempotency key again. The server must run the operation only once per key. The first request with a key runs and its result is stored. Every later request with that key receives the stored result, and its own payload is ignored.
+
+  Requests are processed in the order given. keys[i] and payloads[i] describe request i. For each request, return the result the client receives: the payload of the first request that used the same key, or the request's own payload when the key is new.
+
+  Keys are compared exactly, so "A" and "a" are different keys. An empty payload is a valid result.
+constraints:
+  - keys and payloads have the same length.
+examples:
+  - input: "keys = [order-1, order-2, order-1], payloads = [charged, charged, refunded]"
+    output: "[charged, charged, charged]"
+    explanation: "The third request reuses order-1, so it receives the stored result of the first request, not refunded."
+hints:
+  - "A map from key to stored result is enough."
+  - "Only store a result the first time you see a key."
+reference_links:
+  - https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html
+tests:
+  - { args: 'new String[]{"a", "b", "a"}, new String[]{"x", "y", "z"}', expected: 'Arrays.asList("x", "y", "x")', hidden: false }
+  - { args: 'new String[]{}, new String[]{}', expected: 'Arrays.asList()', hidden: true }
+  - { args: 'new String[]{"k"}, new String[]{"v"}', expected: 'Arrays.asList("v")', hidden: true }
+  - { args: 'new String[]{"k", "k", "k"}, new String[]{"1", "2", "3"}', expected: 'Arrays.asList("1", "1", "1")', hidden: true }
+  - { args: 'new String[]{"A", "a"}, new String[]{"p", "q"}', expected: 'Arrays.asList("p", "q")', hidden: true }
+  - { args: 'new String[]{"a", "b", "a", "b", "c"}, new String[]{"1", "2", "3", "4", "5"}', expected: 'Arrays.asList("1", "2", "1", "2", "5")', hidden: true }
+  - { args: 'new String[]{"x", "x"}, new String[]{"", "new"}', expected: 'Arrays.asList("", "")', hidden: true }
+reference_solution: |
+  public List<String> idempotentResults(String[] keys, String[] payloads) {
+      Map<String, String> stored = new HashMap<>();
+      List<String> results = new ArrayList<>();
+      for (int i = 0; i < keys.length; i++) {
+          String result = stored.get(keys[i]);
+          if (result == null) {
+              result = payloads[i];
+              stored.put(keys[i], result);
+          }
+          results.add(result);
+      }
+      return results;
+  }
+concepts: [JAVA.dsb-idempotency-store]
+grader: java-driver
+status: PUBLISHED

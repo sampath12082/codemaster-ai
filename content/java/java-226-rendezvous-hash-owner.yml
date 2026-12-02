@@ -1,0 +1,75 @@
+id: java-226-rendezvous-hash-owner
+technology: JAVA
+versions: ["17", "21"]
+type: CODING
+difficulty: MEDIUM
+title: Choosing an Owner with Rendezvous Hashing
+skills: [distributed-systems, hashing, rendezvous-hashing]
+objectives:
+  - Score every node for a key with a documented hash and pick the highest score.
+  - Explain why removing a node moves only the keys that node owned.
+signature: "public String rendezvousOwner(List<String> nodes, String key)"
+statement: |
+  Rendezvous hashing (highest random weight) assigns a key to the node with the highest score. The score of a node for a key is computed as follows:
+
+  1. Build the text node + "|" + key, where + joins the strings. Encode it as UTF-8.
+  2. Take the SHA-256 digest of those bytes.
+  3. Read the first 8 bytes as one unsigned 64-bit number, most significant byte first. That number is the score.
+
+  Return the node with the highest score. If two nodes have equal scores, return the one whose name is smaller under String.compareTo. Return null when the list of nodes is empty.
+
+  Fully qualified names such as java.security.MessageDigest work in any submission.
+constraints:
+  - Node names and keys are non-null and do not contain the character |.
+examples:
+  - input: "nodes = [alpha, beta, gamma], key = user-42"
+    output: "alpha"
+    explanation: "alpha has the highest score for this key among the three nodes."
+hints:
+  - "Compare unsigned values with Long.compareUnsigned, not with the signed comparison operator."
+  - "Each node is scored independently, so no state is needed between nodes."
+reference_links:
+  - https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/security/MessageDigest.html
+tests:
+  - { args: 'Arrays.asList("alpha", "beta", "gamma"), "user-42"', expected: '"alpha"', hidden: false }
+  - { args: 'Arrays.asList("alpha", "beta", "gamma"), "zebra"', expected: '"gamma"', hidden: true }
+  - { args: 'Arrays.asList("alpha", "beta"), "zebra"', expected: '"beta"', hidden: true }
+  - { args: 'Arrays.asList("alpha", "gamma"), "zebra"', expected: '"gamma"', hidden: true }
+  - { args: 'Arrays.asList("alpha", "beta", "gamma"), "order-7"', expected: '"gamma"', hidden: true }
+  - { args: 'Arrays.asList("alpha", "beta"), "order-7"', expected: '"alpha"', hidden: true }
+  - { args: 'Arrays.asList("alpha", "beta", "gamma"), "k"', expected: '"beta"', hidden: true }
+  - { args: 'Arrays.asList("alpha", "gamma"), "k"', expected: '"gamma"', hidden: true }
+  - { args: 'Arrays.asList("alpha"), "sku-100"', expected: '"alpha"', hidden: true }
+  - { args: 'new ArrayList<String>(), "k"', expected: 'null', hidden: true }
+reference_solution: |
+  public String rendezvousOwner(List<String> nodes, String key) {
+      String best = null;
+      long bestWeight = 0;
+      for (String node : nodes) {
+          long weight = rendezvousWeight(node + "|" + key);
+          if (best == null
+                  || Long.compareUnsigned(weight, bestWeight) > 0
+                  || (weight == bestWeight && node.compareTo(best) < 0)) {
+              best = node;
+              bestWeight = weight;
+          }
+      }
+      return best;
+  }
+
+  private static long rendezvousWeight(String text) {
+      try {
+          byte[] digest = java.security.MessageDigest.getInstance("SHA-256")
+                  .digest(text.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+          long weight = 0;
+          for (int i = 0; i < 8; i++) {
+              weight = (weight << 8) | (digest[i] & 0xFFL);
+          }
+          return weight;
+      } catch (java.security.NoSuchAlgorithmException e) {
+          throw new IllegalStateException(e);
+      }
+  }
+concepts: [JAVA.dsb-rendezvous-hashing]
+grader: java-driver
+status: PUBLISHED

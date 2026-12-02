@@ -1,0 +1,51 @@
+id: java-222-quorum-overlap-report
+technology: JAVA
+versions: ["17", "21"]
+type: CODING
+difficulty: EASY
+title: Quorum Overlap and Whether Reads See the Latest Write
+skills: [distributed-systems, replication, quorum]
+objectives:
+  - Compute the guaranteed overlap between a read quorum and a write quorum.
+  - Decide from R and W whether a read is guaranteed to see the latest write.
+signature: "public String quorumReport(int replicas, int readQuorum, int writeQuorum)"
+statement: |
+  A replicated store has N replicas. A write is acknowledged once W replicas store it. A read asks R replicas and returns the newest value it sees. Any set of W replicas and any set of R replicas, both chosen from the N replicas, must share at least R + W - N replicas. When that number is zero or less, the sets may not share any replica.
+
+  Return a report in exactly this form:
+  overlap=K latest=BOOL
+
+  K is the guaranteed overlap, which is R + W - N when that is positive, and 0 otherwise. BOOL is true when R + W is greater than N, and false otherwise. Use lowercase true and false.
+
+  All of N, R and W are at least 1, and R and W are each at most N.
+constraints:
+  - 1 <= readQuorum <= replicas and 1 <= writeQuorum <= replicas.
+examples:
+  - input: "replicas = 4, readQuorum = 3, writeQuorum = 2"
+    output: '"overlap=1 latest=true"'
+    explanation: "3 + 2 - 4 = 1 replica must be in both quorums, so a read sees the latest write."
+hints:
+  - "Pigeonhole: two groups of R and W chosen from N replicas must share at least R + W - N members."
+reference_links:
+  - https://cassandra.apache.org/doc/latest/cassandra/architecture/dynamo.html
+tests:
+  - { args: '3, 2, 2', expected: '"overlap=1 latest=true"', hidden: false }
+  - { args: '3, 1, 1', expected: '"overlap=0 latest=false"', hidden: true }
+  - { args: '5, 2, 2', expected: '"overlap=0 latest=false"', hidden: true }
+  - { args: '5, 3, 3', expected: '"overlap=1 latest=true"', hidden: true }
+  - { args: '1, 1, 1', expected: '"overlap=1 latest=true"', hidden: true }
+  - { args: '5, 1, 5', expected: '"overlap=1 latest=true"', hidden: true }
+  - { args: '6, 2, 3', expected: '"overlap=0 latest=false"', hidden: true }
+  - { args: '5, 4, 4', expected: '"overlap=3 latest=true"', hidden: true }
+  - { args: '10, 5, 6', expected: '"overlap=1 latest=true"', hidden: true }
+  - { args: '9, 4, 6', expected: '"overlap=1 latest=true"', hidden: true }
+reference_solution: |
+  public String quorumReport(int replicas, int readQuorum, int writeQuorum) {
+      int sum = readQuorum + writeQuorum;
+      int overlap = Math.max(0, sum - replicas);
+      boolean latest = sum > replicas;
+      return "overlap=" + overlap + " latest=" + latest;
+  }
+concepts: [JAVA.dsb-quorum]
+grader: java-driver
+status: PUBLISHED

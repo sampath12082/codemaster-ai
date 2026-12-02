@@ -1,0 +1,64 @@
+id: java-216-retry-decision-helper
+technology: JAVA
+versions: ["17", "21"]
+type: CODING
+difficulty: EASY
+title: Deciding Whether a Failed Call Should Be Retried
+skills: [distributed-systems, retries, error-handling]
+objectives:
+  - Retry only the failures that can succeed on a later attempt.
+  - Stop retrying when the attempt budget is spent, even for a retryable failure.
+signature: "public boolean shouldRetry(int statusCode, int attemptsMade, int maxAttempts)"
+statement: |
+  Decide whether a failed HTTP call should be sent again. The status code is the response status, or 0 when no response arrived at all, for example after a connection failure. attemptsMade counts every call already made, including the one that just failed. maxAttempts is the total budget of calls.
+
+  Return true only when both conditions hold:
+  - attemptsMade is less than maxAttempts.
+  - The status is retryable. The retryable statuses are 0 (no response), 408 (Request Timeout), 429 (Too Many Requests), 500, 502, 503 and 504.
+
+  Every other status is not retryable. That includes 2xx success codes, 4xx client errors other than 408 and 429, and 501 (Not Implemented), which will not succeed on a later attempt.
+constraints:
+  - attemptsMade is zero or more, and maxAttempts is at least one.
+examples:
+  - input: "status 503, 1 attempt made, maximum 3 attempts"
+    output: "true"
+    explanation: "The status is retryable and the budget is not spent yet."
+hints:
+  - "Check the attempt budget first, then check the status."
+  - "A status of 0 means no response was received at all."
+reference_links:
+  - https://datatracker.ietf.org/doc/html/rfc9110#section-15.6.4
+tests:
+  - { args: '503, 1, 3', expected: 'true', hidden: false }
+  - { args: '400, 1, 3', expected: 'false', hidden: true }
+  - { args: '429, 3, 3', expected: 'false', hidden: true }
+  - { args: '0, 1, 2', expected: 'true', hidden: true }
+  - { args: '501, 1, 5', expected: 'false', hidden: true }
+  - { args: '504, 4, 5', expected: 'true', hidden: true }
+  - { args: '408, 2, 2', expected: 'false', hidden: true }
+  - { args: '200, 1, 3', expected: 'false', hidden: true }
+  - { args: '502, 1, 1', expected: 'false', hidden: true }
+  - { args: '500, 2, 4', expected: 'true', hidden: true }
+reference_solution: |
+  public boolean shouldRetry(int statusCode, int attemptsMade, int maxAttempts) {
+      if (attemptsMade >= maxAttempts) {
+          return false;
+      }
+      if (statusCode == 0) {
+          return true;
+      }
+      switch (statusCode) {
+          case 408:
+          case 429:
+          case 500:
+          case 502:
+          case 503:
+          case 504:
+              return true;
+          default:
+              return false;
+      }
+  }
+concepts: [JAVA.dsb-retry-policy]
+grader: java-driver
+status: PUBLISHED

@@ -1,0 +1,65 @@
+id: java-237-leader-election-heartbeats
+technology: JAVA
+versions: ["17", "21"]
+type: CODING
+difficulty: HARD
+title: Leader Election by Lowest Alive Id with Heartbeat Timeouts
+skills: [distributed-systems, coordination, leader-election, heartbeats]
+objectives:
+  - Track the last heartbeat of each node from a supplied timeline, without a real clock.
+  - Elect the lowest id among the nodes that are alive at each query, and report -1 when none is alive.
+signature: "public List<Integer> leaderTimeline(long timeoutMillis, long[] times, int[] nodeIds)"
+statement: |
+  Nodes elect a leader by taking the lowest node id that is still alive. A node is alive at time now when it has sent a heartbeat and now minus the time of its most recent heartbeat is at most timeoutMillis. A node that has never sent a heartbeat is not alive.
+
+  The timeline mixes heartbeats and queries, and it is processed in order:
+  - When nodeIds[i] is zero or more, event i is a heartbeat from that node at time times[i]. It replaces the node's previous heartbeat time.
+  - When nodeIds[i] is -1, event i is a leader query at time times[i]. Record the lowest alive node id at that time, or -1 when no node is alive.
+
+  The times are non-decreasing. Return one value for each query, in order. Do not read the real clock.
+constraints:
+  - Node ids are zero or more, or -1 for a query.
+  - timeoutMillis is positive.
+examples:
+  - input: "timeoutMillis = 10, times = [0, 4, 12], nodeIds = [5, 3, -1]"
+    output: "[3]"
+    explanation: "At time 12, node 5 last beat at time 0 and has timed out. Node 3 beat at time 4, is still alive, and is the lowest alive id."
+hints:
+  - "Store the last heartbeat time of each node in a map keyed by node id."
+  - "For each query, check every known node. Take the lowest id that passes the check, and use -1 when none passes."
+reference_links:
+  - https://raft.github.io/
+tests:
+  - { args: '10L, new long[]{0L, 4L, 12L}, new int[]{5, 3, -1}', expected: 'Arrays.asList(3)', hidden: false }
+  - { args: '100L, new long[]{0L, 10L, 50L}, new int[]{2, 1, -1}', expected: 'Arrays.asList(1)', hidden: true }
+  - { args: '100L, new long[]{0L, 100L, 101L}, new int[]{1, -1, -1}', expected: 'Arrays.asList(1, -1)', hidden: true }
+  - { args: '100L, new long[]{0L, 90L, 120L}, new int[]{3, 2, -1}', expected: 'Arrays.asList(2)', hidden: true }
+  - { args: '100L, new long[]{0L, 200L, 200L, 210L}, new int[]{1, -1, 1, -1}', expected: 'Arrays.asList(-1, 1)', hidden: true }
+  - { args: '100L, new long[]{5L}, new int[]{-1}', expected: 'Arrays.asList(-1)', hidden: true }
+  - { args: '100L, new long[]{0L, 0L, 0L, 10L}, new int[]{7, 4, 9, -1}', expected: 'Arrays.asList(4)', hidden: true }
+  - { args: '10L, new long[]{0L, 5L, 12L, 12L, 20L}, new int[]{1, 2, -1, 1, -1}', expected: 'Arrays.asList(2, 1)', hidden: true }
+  - { args: '100L, new long[]{}, new int[]{}', expected: 'Arrays.asList()', hidden: true }
+reference_solution: |
+  public List<Integer> leaderTimeline(long timeoutMillis, long[] times, int[] nodeIds) {
+      Map<Integer, Long> lastBeat = new HashMap<>();
+      List<Integer> leaders = new ArrayList<>();
+      for (int i = 0; i < times.length; i++) {
+          long now = times[i];
+          if (nodeIds[i] >= 0) {
+              lastBeat.put(nodeIds[i], now);
+              continue;
+          }
+          int leader = -1;
+          for (Map.Entry<Integer, Long> entry : lastBeat.entrySet()) {
+              boolean alive = now - entry.getValue() <= timeoutMillis;
+              if (alive && (leader == -1 || entry.getKey() < leader)) {
+                  leader = entry.getKey();
+              }
+          }
+          leaders.add(leader);
+      }
+      return leaders;
+  }
+concepts: [JAVA.dsb-leader-election]
+grader: java-driver
+status: PUBLISHED

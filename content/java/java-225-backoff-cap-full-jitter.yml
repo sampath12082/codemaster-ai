@@ -1,0 +1,51 @@
+id: java-225-backoff-cap-full-jitter
+technology: JAVA
+versions: ["17", "21"]
+type: CODING
+difficulty: MEDIUM
+title: Exponential Backoff with a Cap and Full Jitter
+skills: [distributed-systems, retries, backoff, jitter]
+objectives:
+  - Compute an exponential backoff ceiling without overflowing long.
+  - Apply a supplied jitter fraction the way full jitter does, without a random number generator.
+signature: "public long fullJitterDelay(int attempt, long baseMillis, long capMillis, double jitterFraction)"
+statement: |
+  Retries wait longer after each failure. Attempt 0 is the first retry. The ceiling for an attempt is baseMillis multiplied by 2 to the power attempt, but never more than capMillis.
+
+  Full jitter spreads the waits by picking a delay between zero and the ceiling. Randomness is not allowed here, so the caller supplies jitterFraction, which is between 0.0 and 1.0 inclusive. The delay is the ceiling multiplied by jitterFraction, rounded down to a whole number of milliseconds.
+
+  The attempt can be large, such as 40. The doubling must stop once the ceiling reaches the cap, so that the calculation never overflows.
+constraints:
+  - attempt is zero or more. baseMillis is at least 1 and capMillis is at least baseMillis.
+  - capMillis is at most 1000000000000000.
+examples:
+  - input: "attempt = 3, baseMillis = 100, capMillis = 1000, jitterFraction = 0.5"
+    output: "400"
+    explanation: "The ceiling is 100 times 2 to the power 3, which is 800. Half of 800 is 400."
+hints:
+  - "Double the base in a loop that stops when the value reaches the cap."
+  - "Multiply the ceiling by the fraction last, then round down with a cast to long."
+reference_links:
+  - https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/
+tests:
+  - { args: '3, 100L, 1000L, 0.5', expected: '400L', hidden: false }
+  - { args: '0, 100L, 1000L, 1.0', expected: '100L', hidden: true }
+  - { args: '2, 100L, 1000L, 0.5', expected: '200L', hidden: true }
+  - { args: '2, 100L, 1000L, 0.0', expected: '0L', hidden: true }
+  - { args: '10, 100L, 1000L, 0.25', expected: '250L', hidden: true }
+  - { args: '3, 100L, 1000L, 0.75', expected: '600L', hidden: true }
+  - { args: '1, 3L, 1000L, 0.5', expected: '3L', hidden: true }
+  - { args: '1, 3L, 1000L, 0.25', expected: '1L', hidden: true }
+  - { args: '40, 1L, 500L, 1.0', expected: '500L', hidden: true }
+reference_solution: |
+  public long fullJitterDelay(int attempt, long baseMillis, long capMillis, double jitterFraction) {
+      long delay = baseMillis;
+      for (int i = 0; i < attempt && delay < capMillis; i++) {
+          delay *= 2;
+      }
+      long ceiling = Math.min(delay, capMillis);
+      return (long) Math.floor(ceiling * jitterFraction);
+  }
+concepts: [JAVA.dsb-backoff-jitter]
+grader: java-driver
+status: PUBLISHED
