@@ -1,5 +1,8 @@
 import { expect, test, signInWithToken, type Question } from './helpers';
 
+// The library draws this many cards at first, then more on scroll or with the show-more button.
+const PAGE_SIZE = 48;
+
 // The expected numbers come from the API's own question list, so the tests keep passing when content changes.
 // Card and filter checks only use the DOM and the raw data, not the app's filter code.
 
@@ -19,9 +22,9 @@ const filterSelect = (page: import('@playwright/test').Page, name: string) =>
 const cards = (page: import('@playwright/test').Page) => page.locator('section.grid a.card');
   const countText = (page: import('@playwright/test').Page) => page.locator('.filter-foot span');
 
-  test('shows one card per published question and the total count', async ({ page, questions }) => {
+  test('shows the first page of cards and the total count', async ({ page, questions }) => {
     await expect(countText(page)).toHaveText(`${questions.length} of ${questions.length} questions`);
-    await expect(cards(page)).toHaveCount(questions.length);
+    await expect(cards(page)).toHaveCount(Math.min(questions.length, PAGE_SIZE));
   });
 
   test('each card links to its question page', async ({ page, questions }) => {
@@ -37,7 +40,7 @@ const cards = (page: import('@playwright/test').Page) => page.locator('section.g
     await filterSelect(page, 'Technology').selectOption({ label: 'Spring Boot' });
 
     await expect(countText(page)).toHaveText(`${expected.length} of ${questions.length} questions`);
-    await expect(cards(page)).toHaveCount(expected.length);
+    await expect(cards(page)).toHaveCount(Math.min(expected.length, PAGE_SIZE));
     for (const tech of await cards(page).locator('.tech').allTextContents()) {
       expect(tech).toBe('Spring Boot');
     }
@@ -48,7 +51,7 @@ const cards = (page: import('@playwright/test').Page) => page.locator('section.g
     await filterSelect(page, 'Level').selectOption('HARD');
 
     await expect(countText(page)).toHaveText(`${expected.length} of ${questions.length} questions`);
-    await expect(cards(page)).toHaveCount(expected.length);
+    await expect(cards(page)).toHaveCount(Math.min(expected.length, PAGE_SIZE));
     for (const pill of await cards(page).locator('.pill').allTextContents()) {
       expect(pill).toBe('hard');
     }
@@ -60,7 +63,7 @@ const cards = (page: import('@playwright/test').Page) => page.locator('section.g
     await filterSelect(page, 'Level').selectOption('EASY');
 
     await expect(countText(page)).toHaveText(`${expected.length} of ${questions.length} questions`);
-    await expect(cards(page)).toHaveCount(expected.length);
+    await expect(cards(page)).toHaveCount(Math.min(expected.length, PAGE_SIZE));
     expect(expected.length).toBeGreaterThan(0);
   });
 
@@ -70,7 +73,7 @@ const cards = (page: import('@playwright/test').Page) => page.locator('section.g
     await filterSelect(page, 'Skill').selectOption({ label: skill });
 
     await expect(countText(page)).toHaveText(`${expected.length} of ${questions.length} questions`);
-    await expect(cards(page)).toHaveCount(expected.length);
+    await expect(cards(page)).toHaveCount(Math.min(expected.length, PAGE_SIZE));
   });
 
   test('search matches title text and is case-insensitive', async ({ page, questions }) => {
@@ -84,7 +87,7 @@ const cards = (page: import('@playwright/test').Page) => page.locator('section.g
     await page.getByRole('searchbox', { name: 'Search questions' }).fill(term);
 
     await expect(countText(page)).toHaveText(`${expected.length} of ${questions.length} questions`);
-    await expect(cards(page)).toHaveCount(expected.length);
+    await expect(cards(page)).toHaveCount(Math.min(expected.length, PAGE_SIZE));
     await expect(cards(page).filter({ hasText: target.title })).toHaveCount(1);
   });
 

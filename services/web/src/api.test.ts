@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { api, ApiError, getRefreshToken, getToken, SESSION_ENDED, setSession } from './api';
+import { toSummaries, api, ApiError, getRefreshToken, getToken, SESSION_ENDED, setSession } from './api';
 
 const tokens = (name: string) => ({
   token: `access-${name}`,
@@ -25,7 +25,7 @@ function server(valid: string, renewable: string | null) {
       return sent === renewable ? reply(200, tokens('new')) : reply(401, { error: 'invalid' });
     }
     if (path === '/api/v1/auth/login') return reply(200, tokens('new'));
-    return authorization === `Bearer ${valid}` ? reply(200, []) : reply(401);
+    return authorization === `Bearer ${valid}` ? reply(200, { fields: [], rows: [] }) : reply(401);
   });
   return calls;
 }
@@ -78,5 +78,26 @@ describe('sign-in session', () => {
     expect(getToken()).toBeNull();
     expect(getRefreshToken()).toBeNull();
     expect(ended).toBe(1);
+  });
+});
+
+describe('question summaries', () => {
+  it('decodes the column table into one object per question', () => {
+    const items = toSummaries({
+      fields: ['id', 'technology', 'skills', 'timeLimitMinutes'],
+      rows: [
+        ['java-001', 'JAVA', ['streams'], 15],
+        ['aws-001', 'AWS', [], 30],
+      ],
+    });
+
+    expect(items).toEqual([
+      { id: 'java-001', technology: 'JAVA', skills: ['streams'], timeLimitMinutes: 15 },
+      { id: 'aws-001', technology: 'AWS', skills: [], timeLimitMinutes: 30 },
+    ]);
+  });
+
+  it('decodes an empty table to an empty list', () => {
+    expect(toSummaries({ fields: ['id'], rows: [] })).toEqual([]);
   });
 });

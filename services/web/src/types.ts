@@ -13,18 +13,18 @@ export interface Example {
 export interface QuestionSummary {
   id: string;
   technology: string;
-  versions: string[];
   type: string;
   difficulty: string;
   title: string;
   skills: string[];
-  status: string;
   answerMode: string;
   timeLimitMinutes: number;
 }
 
 /** The full question from GET /api/v1/questions/{id}. */
 export interface Question extends QuestionSummary {
+  versions: string[];
+  status: string;
   objectives: string[];
   statement: string;
   signature: string | null;

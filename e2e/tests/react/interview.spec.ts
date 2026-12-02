@@ -37,10 +37,12 @@ test.describe('Timed mock interview', () => {
     await signInWithToken(page, token);
     // The timer assertions rely on the 10 minute default of Easy coding questions. Quiz and written
     // questions have their own limits, so the interview draws from coding questions only.
-    await page.route('**/api/v1/questions', async (route) => {
+    // The pool is the light list: a column table of fields and rows (see QuestionSummary.java).
+    await page.route('**/api/v1/questions/summaries', async (route) => {
       const response = await route.fetch();
-      const all: { answerMode: string }[] = await response.json();
-      await route.fulfill({ response, json: all.filter((q) => q.answerMode === 'CODE') });
+      const table: { fields: string[]; rows: unknown[][] } = await response.json();
+      const mode = table.fields.indexOf('answerMode');
+      await route.fulfill({ response, json: { fields: table.fields, rows: table.rows.filter((r) => r[mode] === 'CODE') } });
     });
     await page.goto('/#/interview');
     await expect(page.getByRole('heading', { name: 'Timed mock interview' })).toBeVisible();

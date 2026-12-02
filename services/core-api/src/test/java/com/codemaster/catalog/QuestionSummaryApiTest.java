@@ -10,7 +10,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.nio.file.Path;
-import java.util.Iterator;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.web.servlet.MockMvc;
@@ -21,8 +20,7 @@ class QuestionSummaryApiTest {
 
     private static final Path CONTENT = Path.of("../../content");
     private static final Set<String> SUMMARY_FIELDS = Set.of(
-            "id", "technology", "versions", "type", "difficulty", "title", "skills", "status", "answerMode",
-            "timeLimitMinutes");
+            "id", "technology", "type", "difficulty", "title", "skills", "answerMode", "timeLimitMinutes");
     private static final QuestionCatalog CATALOG = QuestionCatalog.fromDirectory(CONTENT, false);
     private final MockMvc mvc = MockMvcBuilders.standaloneSetup(new QuestionController(CATALOG)).build();
 
@@ -32,20 +30,21 @@ class QuestionSummaryApiTest {
                 .andExpect(status().isOk())
                 .andExpect(header().string("Cache-Control", "no-cache"))
                 .andReturn();
-        JsonNode items = new ObjectMapper().readTree(result.getResponse().getContentAsByteArray());
+        JsonNode table = new ObjectMapper().readTree(result.getResponse().getContentAsByteArray());
 
-        assertThat(items.isArray()).isTrue();
-        assertThat(items).hasSize(CATALOG.list().size()).isNotEmpty();
-        for (JsonNode item : items) {
-            Iterator<String> names = item.fieldNames();
-            while (names.hasNext()) {
-                assertThat(SUMMARY_FIELDS).contains(names.next());
-            }
+        JsonNode fields = table.get("fields");
+        assertThat(fields.isArray()).isTrue();
+        for (JsonNode field : fields) {
+            assertThat(SUMMARY_FIELDS).contains(field.asText());
         }
-        // Nothing learner-detail or grading-related, in any item.
+        assertThat(table.get("rows")).hasSize(CATALOG.list().size()).isNotEmpty();
+        for (JsonNode row : table.get("rows")) {
+            assertThat(row).hasSize(fields.size());
+        }
+        // Nothing learner-detail or grading-related appears anywhere in the body.
         String body = result.getResponse().getContentAsString();
         for (String detail : new String[] {"statement", "examples", "objectives", "constraints", "referenceLinks",
-                "signature", "quiz", "options", "tests", "hints", "referenceSolution", "expected", "answer"}) {
+                "signature", "quiz", "versions", "status", "tests", "hints", "referenceSolution", "expected", "answer"}) {
             assertThat(body).doesNotContain("\"" + detail + "\"");
         }
     }
@@ -53,11 +52,9 @@ class QuestionSummaryApiTest {
     @Test
     void summariesKeepTheFieldsThatCardsFiltersAndTheInterviewUse() throws Exception {
         mvc.perform(get("/api/v1/questions/summaries"))
-                .andExpect(jsonPath("$[0].id").isNotEmpty())
-                .andExpect(jsonPath("$[0].technology").isNotEmpty())
-                .andExpect(jsonPath("$[0].title").isNotEmpty())
-                .andExpect(jsonPath("$[0].answerMode").isNotEmpty())
-                .andExpect(jsonPath("$[0].timeLimitMinutes").isNumber());
+                .andExpect(jsonPath("$.fields.length()").value(SUMMARY_FIELDS.size()))
+                .andExpect(jsonPath("$.rows[0].length()").value(SUMMARY_FIELDS.size()))
+                .andExpect(jsonPath("$.rows[0][0]").isNotEmpty());
     }
 
     @Test

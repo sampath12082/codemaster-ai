@@ -50,12 +50,13 @@ public class QuestionCatalog {
                 Map.Entry::getKey, e -> e.getValue().view()));
         // The light list is serialised once here. Its ETag is a hash of those exact bytes, so a repeat load can
         // answer 304 until the content changes (a redeploy is the only way it can change).
-        List<QuestionSummary> summaries = byId.values().stream()
+        List<List<Object>> rows = byId.values().stream()
                 .sorted(Comparator.comparing(QuestionView::id))
                 .map(QuestionSummary::of)
+                .map(QuestionSummary::row)
                 .toList();
         try {
-            this.summariesJson = JSON.writeValueAsBytes(summaries);
+            this.summariesJson = JSON.writeValueAsBytes(Map.of("fields", QuestionSummary.FIELDS, "rows", rows));
         } catch (JsonProcessingException e) {
             throw new IllegalStateException("cannot serialise question summaries", e);
         }

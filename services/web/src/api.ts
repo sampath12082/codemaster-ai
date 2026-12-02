@@ -147,6 +147,22 @@ export type SummaryLoad =
   | { changed: false }
   | { changed: true; etag: string | null; items: QuestionSummary[] };
 
+/** The wire form: field names once, then one array of values per question (see QuestionSummary.java). */
+export interface SummaryTable {
+  fields: (keyof QuestionSummary)[];
+  rows: unknown[][];
+}
+
+export function toSummaries(table: SummaryTable): QuestionSummary[] {
+  return table.rows.map((row) => {
+    const item: Record<string, unknown> = {};
+    table.fields.forEach((field, i) => {
+      item[field] = row[i];
+    });
+    return item as unknown as QuestionSummary;
+  });
+}
+
 export const api = {
   async register(email: string, displayName: string, password: string): Promise<void> {
     await request('/api/v1/auth/register', { method: 'POST', body: { email, displayName, password } });
@@ -174,7 +190,7 @@ export const api = {
       headers: etag ? { 'If-None-Match': etag } : undefined,
     });
     if (res.status === 304) return { changed: false };
-    const items = await parse<QuestionSummary[]>(res);
+    const items = toSummaries(await parse<SummaryTable>(res));
     return { changed: true, etag: res.headers.get('ETag'), items };
   },
 
