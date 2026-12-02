@@ -3,7 +3,7 @@ import { expect, test, signInWithToken, type Question } from './helpers';
 // The expected numbers come from the API's own question list, so the tests keep passing when content changes.
 // Card and filter checks only use the DOM and the raw data, not the app's filter code.
 
-const TECH_LABEL: Record<string, string> = { JAVA: 'Java', SPRING_BOOT: 'Spring Boot', SQL_SERVER: 'SQL Server', PYTHON: 'Python', AWS: 'AWS', ENGINEERING_MANAGEMENT: 'Engineering management' };
+const TECH_LABEL: Record<string, string> = { JAVA: 'Java', SPRING_BOOT: 'Spring Boot', SQL_SERVER: 'SQL Server', PYTHON: 'Python', AWS: 'AWS', ENGINEERING_MANAGEMENT: 'Engineering management', DISTRIBUTED_SYSTEMS: 'Microservices and distributed systems' };
 
 test.describe('Question library: filters and cards', () => {
   test.beforeEach(async ({ page, token }) => {

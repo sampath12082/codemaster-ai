@@ -10,6 +10,7 @@ const TECH_LABEL: Record<string, string> = {
   PYTHON: 'Python',
   AWS: 'AWS',
   ENGINEERING_MANAGEMENT: 'Engineering management',
+  DISTRIBUTED_SYSTEMS: 'Microservices and distributed systems',
 };
 
 export function techLabel(tech: string): string {
