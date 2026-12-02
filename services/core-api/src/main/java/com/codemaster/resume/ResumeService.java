@@ -188,6 +188,26 @@ public class ResumeService {
         }
     }
 
+    /** Deletes the learner's own resume: the stored file, the record and the interviews built from it. */
+    public void deleteOwned(long userId, String id) {
+        erase(owned(userId, id));
+    }
+
+    /** Deletes every resume created before the cutoff, with its file. Returns how many were removed. */
+    public int purgeCreatedBefore(Instant cutoff) {
+        var expired = repository.findCreatedBefore(cutoff);
+        expired.forEach(this::erase);
+        return expired.size();
+    }
+
+    private void erase(ResumeRepository.Row row) {
+        // The record goes first: a file left behind by a failed delete is harmless, a record without a file is not.
+        repository.delete(row.id());
+        if (row.storageKey() != null) {
+            storage.delete(row.storageKey());
+        }
+    }
+
     private ResumeRepository.Row owned(long userId, String id) {
         return repository.find(id)
                 .filter(r -> r.userId() != null && r.userId() == userId)

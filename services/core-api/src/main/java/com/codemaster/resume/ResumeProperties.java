@@ -11,7 +11,13 @@ public record ResumeProperties(
         @DefaultValue("5242880") long maxBytes,
         @DefaultValue("") String portalApiKey,
         @DefaultValue("") String portalHmacSecret,
-        @DefaultValue Clamav clamav) {
+        @DefaultValue Clamav clamav,
+        @DefaultValue UploadLimit uploadLimit,
+        @DefaultValue("30") int retentionDays) {
+
+    /** At most {@code max} uploads per user (or per portal candidate) in any {@code windowMinutes}. */
+    public record UploadLimit(@DefaultValue("5") int max, @DefaultValue("10") int windowMinutes) {
+    }
 
     public record Clamav(
             @DefaultValue("false") boolean enabled,

@@ -47,6 +47,8 @@ export default defineConfig({
         SPRING_DATASOURCE_PASSWORD: E2E_SECRETS.MSSQL_SA_PASSWORD,
         JWT_SECRET: E2E_SECRETS.JWT_SECRET,
         CODEMASTER_RUNNER_MODE: 'docker',
+        // The suite uploads many files with one account; the limit has its own server tests.
+        CODEMASTER_RESUME_UPLOADS_MAX: '1000',
         CODEMASTER_PORTAL_API_KEY: E2E_SECRETS.PORTAL_API_KEY,
         CODEMASTER_PORTAL_HMAC_SECRET: E2E_SECRETS.PORTAL_HMAC_SECRET,
         // Verified resumes of the throwaway run go to the system temp folder, not into the repository.

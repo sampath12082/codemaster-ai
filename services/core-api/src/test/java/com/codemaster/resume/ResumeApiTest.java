@@ -58,6 +58,7 @@ class ResumeApiTest {
         registry.add("codemaster.resume.storage-dir", STORAGE::toString);
         registry.add("codemaster.resume.portal-api-key", () -> PORTAL_KEY);
         registry.add("codemaster.resume.portal-hmac-secret", () -> PORTAL_SECRET);
+        registry.add("codemaster.resume.upload-limit.max", () -> "100");
         registry.add("codemaster.public-url", () -> "https://codemaster.test");
     }
 

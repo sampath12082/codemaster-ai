@@ -94,6 +94,17 @@ public class ResumeRepository {
                 + "WHERE id = ? AND launch_token_hash = ? AND user_id IS NULL", userId, id, launchHash) == 1;
     }
 
+    /** Resumes created before the cutoff, whatever their status. */
+    public List<Row> findCreatedBefore(Instant cutoff) {
+        return jdbc.query("SELECT " + COLUMNS + " FROM resume WHERE created_at < ?", ROW, Timestamp.from(cutoff));
+    }
+
+    /** Removes a resume and the interviews built from it. */
+    public void delete(String id) {
+        jdbc.update("DELETE FROM resume_interview WHERE resume_id = ?", id);
+        jdbc.update("DELETE FROM resume WHERE id = ?", id);
+    }
+
     public void insertInterview(String id, String resumeId, long userId, String planJson, Instant now) {
         jdbc.update("INSERT INTO resume_interview (id, resume_id, user_id, plan_json, created_at) VALUES (?, ?, ?, ?, ?)",
                 id, resumeId, userId, planJson, Timestamp.from(now));

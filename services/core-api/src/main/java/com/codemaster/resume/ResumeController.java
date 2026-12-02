@@ -10,6 +10,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -32,17 +33,22 @@ public class ResumeController {
     }
 
     private final ResumeService resumes;
+    private final UploadRateLimiter limiter;
     private final String publicUrl;
 
-    public ResumeController(ResumeService resumes,
+    public ResumeController(ResumeService resumes, UploadRateLimiter limiter,
                             @Value("${codemaster.public-url:https://codemaster.chaitrasmicrogreens.com}") String publicUrl) {
         this.resumes = resumes;
+        this.limiter = limiter;
         this.publicUrl = publicUrl.endsWith("/") ? publicUrl.substring(0, publicUrl.length() - 1) : publicUrl;
     }
 
     @PostMapping(path = "/resumes/ingest", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<Map<String, Object>> ingest(@RequestPart("file") MultipartFile file,
                                                       Authentication authentication) throws IOException {
+        // Counted before the file is read, so every attempt uses up the caller's allowance.
+        limiter.acquire(authentication instanceof PortalAuthenticationFilter.PortalAuthentication p
+                ? "portal:" + p.candidateRef() : "user:" + authentication.getName());
         byte[] data = file.getBytes();
         ResumeService.Upload upload;
         if (authentication instanceof PortalAuthenticationFilter.PortalAuthentication portal) {
@@ -76,6 +82,12 @@ public class ResumeController {
     @PostMapping("/resumes/claim")
     public ResumeService.ResumeView claim(@RequestBody ClaimRequest request, Authentication authentication) {
         return resumes.claim(userId(authentication), request.token());
+    }
+
+    @DeleteMapping("/resumes/{id}")
+    public ResponseEntity<Void> delete(@PathVariable String id, Authentication authentication) {
+        resumes.deleteOwned(userId(authentication), id);
+        return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/resumes/{id}")
@@ -117,6 +129,13 @@ public class ResumeController {
     @ExceptionHandler(ResumeService.FileTooLargeException.class)
     ResponseEntity<Map<String, String>> tooLarge(ResumeService.FileTooLargeException e) {
         return error(HttpStatus.PAYLOAD_TOO_LARGE, "FILE_TOO_LARGE", e.getMessage());
+    }
+
+    @ExceptionHandler(UploadRateLimiter.LimitExceededException.class)
+    ResponseEntity<Map<String, String>> rateLimited(UploadRateLimiter.LimitExceededException e) {
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                .header("Retry-After", String.valueOf(e.retryAfterSeconds()))
+                .body(Map.of("error", e.getMessage(), "code", "UPLOAD_RATE_LIMITED"));
     }
 
     @ExceptionHandler(PortalHashMismatchException.class)

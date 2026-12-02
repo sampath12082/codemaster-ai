@@ -35,6 +35,8 @@ Resume files arrive from an **external portal** (or a signed-in learner's upload
 | `CODEMASTER_RESUME_MAX_BYTES` | `5242880` | Upload limit |
 | `CODEMASTER_PORTAL_API_KEY` | empty (portal disabled) | Portal key id sent in `X-Portal-Key` |
 | `CODEMASTER_PORTAL_HMAC_SECRET` | empty (portal disabled) | HMAC secret, 32+ bytes |
+| `CODEMASTER_RESUME_UPLOADS_MAX` / `CODEMASTER_RESUME_UPLOADS_WINDOW_MINUTES` | `5` / `10` | Upload attempts allowed per learner (or portal candidate) per window |
+| `CODEMASTER_RESUME_RETENTION_DAYS` | `30` | Resumes older than this are deleted daily at 03:30 (0 keeps them) |
 | `CLAMAV_ENABLED` | `false` | Use the ClamAV daemon |
 | `CLAMAV_HOST` / `CLAMAV_PORT` | `localhost` / `3310` | ClamAV daemon |
 
@@ -42,11 +44,12 @@ Resume files arrive from an **external portal** (or a signed-in learner's upload
 
 | Call | Who | Result |
 |---|---|---|
-| `POST /api/v1/resumes/ingest` (multipart field `file`) | learner JWT, or the portal (signed headers) | `201 {resumeId, status:"VERIFIED", summary, launchToken?, launchUrl?}`; `422 {code:"SCAN_REJECTED", reason}`; `400 UNSUPPORTED_FILE_TYPE / INVALID_FILENAME / EMPTY_FILE / FILE_MISSING`; `413 FILE_TOO_LARGE`; `401 PORTAL_AUTH_FAILED`; `503 SCANNER_UNAVAILABLE` |
+| `POST /api/v1/resumes/ingest` (multipart field `file`) | learner JWT, or the portal (signed headers) | `201 {resumeId, status:"VERIFIED", summary, launchToken?, launchUrl?}`; `422 {code:"SCAN_REJECTED", reason}`; `400 UNSUPPORTED_FILE_TYPE / INVALID_FILENAME / EMPTY_FILE / FILE_MISSING`; `413 FILE_TOO_LARGE`; `401 PORTAL_AUTH_FAILED`; `503 SCANNER_UNAVAILABLE`; `429 UPLOAD_RATE_LIMITED` (with `Retry-After`) |
 | `POST /api/v1/resumes/claim {token}` | learner | binds a portal resume to the learner; the token works once for 30 minutes |
 | `GET /api/v1/resumes/{id}` | owner | status, reason, summary |
 | `POST /api/v1/resumes/{id}/interview` | owner, VERIFIED only | `201 {id, plan}`; `409 RESUME_NOT_VERIFIED` otherwise |
 | `GET /api/v1/resume-interviews/{id}` | owner | the stored plan |
+| `DELETE /api/v1/resumes/{id}` | owner | `204`; removes the file, the record and its interviews |
 
 Portal request headers: `X-Portal-Key`, `X-Portal-Timestamp` (epoch seconds, within 5 minutes), `X-Portal-Candidate` (1-100 chars of `A-Za-z0-9._@:-`), `X-Portal-Content-Sha256` (hex SHA-256 of the file) and `X-Portal-Signature` = hex HMAC-SHA256 over `timestamp \n candidate \n sha256` with `CODEMASTER_PORTAL_HMAC_SECRET`. Each signature works once. The portal credential is accepted on the ingest path only.
 
@@ -56,4 +59,5 @@ Portal request headers: `X-Portal-Key`, `X-Portal-Timestamp` (epoch seconds, wit
 - Encrypted PDFs are refused because they cannot be inspected.
 - The local fallback scanner knows only the EICAR string. On the owner's PC without ClamAV it proves the pipeline blocks a detected file but is not antivirus protection; run the compose stack (ClamAV on) for that.
 - The replay cache for portal signatures is in memory, so it resets when the API restarts (the 5 minute clock window still applies).
-- Rejected files leave a row (reason, hashes) but no file. Verified files are kept until someone deletes them; there is no retention job yet.
+- Rejected files leave a row (reason, hashes) but no file. Every resume, with its file and interview plans, is deleted after `retention-days`, or at once by its owner (`DELETE`). Deleting a resume also deletes the interviews built from it.
+- The upload limit counts every attempt (rejected ones too) and is kept in memory, so it resets when the API restarts.
