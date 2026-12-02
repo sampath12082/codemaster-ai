@@ -12,7 +12,8 @@ async function signInWithForm(page: Page, email: string, password = PASSWORD): P
   await page.getByLabel('Email').fill(email);
   await page.getByLabel(PASSWORD_LABEL).fill(password);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();
+  // On a phone the Sign out button sits inside the collapsed menu, so leaving the login page is the signal.
+  await expect(page).not.toHaveURL(/#\/login/);
 }
 
 async function newLearner(request: APIRequestContext, page: Page): Promise<string> {
