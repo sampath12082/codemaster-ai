@@ -59,6 +59,15 @@ export function eligibleQuestions<T extends QuestionSummary>(
   );
 }
 
+// The questions a resume-based plan chose, in the plan's order. An id the pool no longer has is left out.
+export function pickPresetSet<T extends QuestionSummary>(pool: T[], ids: string[]): T[] {
+  const byId = new Map(pool.map((q) => [q.id, q]));
+  return ids.flatMap((id) => {
+    const found = byId.get(id);
+    return found ? [found] : [];
+  });
+}
+
 // Random sample of published questions for the chosen technology and level, without repeats.
 export function pickInterviewSet<T extends QuestionSummary>(
   pool: T[],

@@ -25,6 +25,7 @@ export function tabForRoute(route: string): Tab['id'] | null {
     case 'review':
       return 'progress';
     case 'interview':
+    case 'resume':
       return 'interview';
     default:
       return null;

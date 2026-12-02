@@ -10,6 +10,9 @@ import type {
   ReferenceSolution,
   SelfVerdict,
   SubmissionResult,
+  ResumeIngested,
+  ResumeInterview,
+  ResumeView,
   TokenResponse,
   WrittenSubmitted,
 } from './types';
@@ -58,7 +61,7 @@ export class ApiError extends Error {
 
 type RequestOptions = {
   method?: string;
-  body?: unknown;
+  body?: unknown | FormData;
   headers?: Record<string, string>;
   /** Lets a caller cancel a request it no longer needs (a prefetch the learner walked away from). */
   signal?: AbortSignal;
@@ -67,13 +70,15 @@ type RequestOptions = {
 async function send(path: string, init: RequestOptions, token: string | null): Promise<Response> {
   const headers: Record<string, string> = { ...init.headers };
   if (token) headers.Authorization = `Bearer ${token}`;
-  if (init.body !== undefined) headers['Content-Type'] = 'application/json';
+  // A FormData body is sent as it is: the browser sets the multipart type and its boundary.
+  const multipart = typeof FormData !== 'undefined' && init.body instanceof FormData;
+  if (init.body !== undefined && !multipart) headers['Content-Type'] = 'application/json';
 
   try {
     return await fetch(path, {
       method: init.method ?? 'GET',
       headers,
-      body: init.body === undefined ? undefined : JSON.stringify(init.body),
+      body: init.body === undefined ? undefined : multipart ? (init.body as FormData) : JSON.stringify(init.body),
       signal: init.signal,
     });
   } catch {
@@ -250,6 +255,27 @@ export const api = {
       method: 'POST',
       body: { body },
     });
+  },
+
+  /** Uploads a resume to be scanned. A file that fails the scan is an ApiError (422, code SCAN_REJECTED) with the reason. */
+  ingestResume(file: File): Promise<ResumeIngested> {
+    const form = new FormData();
+    form.append('file', file, file.name);
+    return request<ResumeIngested>('/api/v1/resumes/ingest', { method: 'POST', body: form });
+  },
+
+  /** Binds a resume the external portal uploaded to this learner, using the one-time token from the portal link. */
+  claimResume(token: string): Promise<ResumeView> {
+    return request<ResumeView>('/api/v1/resumes/claim', { method: 'POST', body: { token } });
+  },
+
+  resume(id: string): Promise<ResumeView> {
+    return request<ResumeView>(`/api/v1/resumes/${encodeURIComponent(id)}`);
+  },
+
+  /** Builds the interview for a verified resume. Refused (409 RESUME_NOT_VERIFIED) for any other resume. */
+  startResumeInterview(id: string): Promise<ResumeInterview> {
+    return request<ResumeInterview>(`/api/v1/resumes/${encodeURIComponent(id)}/interview`, { method: 'POST' });
   },
 
   /** Report notes for a question. Refused (403 ASSESSMENT_LOCKED) until the learner has submitted it. */

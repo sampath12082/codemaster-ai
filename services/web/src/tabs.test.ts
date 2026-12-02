@@ -15,6 +15,7 @@ describe('phone tab bar', () => {
     expect(tabForRoute('progress')).toBe('progress');
     expect(tabForRoute('review')).toBe('progress');
     expect(tabForRoute('interview')).toBe('interview');
+    expect(tabForRoute('resume')).toBe('interview');
     expect(tabForRoute('problem')).toBeNull();
     expect(tabForRoute('auth')).toBeNull();
   });

@@ -16,6 +16,9 @@ export const API_URL = process.env.CM_API_URL ?? `http://127.0.0.1:${API_PORT}`;
 export const E2E_SECRETS = {
   MSSQL_SA_PASSWORD: 'E2e-Sa-Pass-2026!',
   JWT_SECRET: 'e2e-only-jwt-secret-0123456789-abcdefghijkl',
+  // The external resume portal's credentials for the throwaway backend. The secret must be 32+ bytes.
+  PORTAL_API_KEY: 'e2e-portal-key',
+  PORTAL_HMAC_SECRET: 'e2e-only-portal-hmac-secret-0123456789-abcdef',
 };
 
 // Throws when a URL points at a live-site port. Called by the orchestrator and by the Playwright config.

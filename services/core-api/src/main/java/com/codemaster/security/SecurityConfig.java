@@ -19,7 +19,10 @@ import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.security.oauth2.server.resource.web.BearerTokenResolver;
 import org.springframework.security.oauth2.server.resource.web.DefaultBearerTokenResolver;
+import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter;
 import org.springframework.security.web.SecurityFilterChain;
+import com.codemaster.resume.PortalAuthenticationFilter;
+import com.codemaster.resume.ResumeProperties;
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
 
 @Configuration
@@ -29,13 +32,16 @@ public class SecurityConfig {
     static final int MIN_SECRET_BYTES = 32;
 
     @Bean
-    SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+    SecurityFilterChain filterChain(HttpSecurity http, ResumeProperties resumeProperties, Clock clock) throws Exception {
         http.csrf(csrf -> csrf.disable())
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/", "/index.html", "/app.js", "/editor-indent.js", "/app.css", "/favicon.ico").permitAll()
                 .requestMatchers("/api/v1/auth/**", "/actuator/health").permitAll()
+                // The portal's signed request is accepted on the ingest path only (see PortalAuthenticationFilter).
+                .requestMatchers(PortalAuthenticationFilter.PATH).authenticated()
                 .anyRequest().authenticated())
+            .addFilterBefore(new PortalAuthenticationFilter(resumeProperties, clock), BearerTokenAuthenticationFilter.class)
             .oauth2ResourceServer(oauth -> oauth
                 .bearerTokenResolver(tokensOutsideSignIn())
                 .jwt(Customizer.withDefaults()));

@@ -11,6 +11,8 @@ import { Tracks } from './pages/Tracks';
 import { TrackPage } from './pages/TrackPage';
 import { Problem } from './pages/Problem';
 import { Interview } from './pages/Interview';
+import { ResumeInterview } from './pages/ResumeInterview';
+import { hasStashedLaunchToken, launchTokenFromHash, stashLaunchToken } from './resume';
 import { dueReviews, loadReview, todayKey } from './review';
 import { TabBar } from './components/TabBar';
 import { showsTabBar } from './tabs';
@@ -27,6 +29,7 @@ function currentRoute(hash: string): { name: string; id?: string } {
   if (path.startsWith('/tracks/')) return { name: 'track', id: decodeURIComponent(path.slice(8)) };
   if (path.startsWith('/q/')) return { name: 'problem', id: decodeURIComponent(path.slice(3)) };
   if (path === '/interview') return { name: 'interview' };
+  if (path === '/resume-interview') return { name: 'resume' };
   if (path === '/progress') return { name: 'progress' };
   if (path === '/review') return { name: 'review' };
   if (path === '/login' || path === '/register') return { name: 'auth' };
@@ -70,6 +73,11 @@ export function App() {
     if (ended && !sameLearner) clearSession();
     setEnded(null);
     setSignedIn(true);
+    // A portal link opened while signed out is waiting for the learner on the resume page.
+    if (hasStashedLaunchToken()) {
+      window.location.hash = '#/resume-interview';
+      return;
+    }
     const back = sameLearner && !/^#\/(login|register)$/.test(ended.returnTo) ? ended.returnTo : '';
     window.location.hash = back || '#/library';
   }
@@ -79,7 +87,14 @@ export function App() {
   const dueCount = signedIn ? dueReviews(loadReview(signedInEmail()), todayKey()).length : 0;
 
   useEffect(() => {
-    if (!signedIn && route.name !== 'auth' && route.name !== 'reset') window.location.hash = '#/login';
+    if (!signedIn && route.name !== 'auth' && route.name !== 'reset') {
+      if (route.name === 'resume') {
+        const token = launchTokenFromHash(hash);
+        if (token) stashLaunchToken(token);
+      }
+      window.location.hash = '#/login';
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [signedIn, route.name]);
 
   const tabBar = showsTabBar(route.name, signedIn);
@@ -145,6 +160,7 @@ export function App() {
                   Review{dueCount > 0 ? <span className="nav-count"> ({dueCount})</span> : null}
                 </a>
                 <a href="#/interview" className={route.name === 'interview' ? 'active' : ''}>Mock interview</a>
+                <a href="#/resume-interview" className={route.name === 'resume' ? 'active' : ''}>Resume interview</a>
                 <a href="#/progress" className={route.name === 'progress' ? 'active' : ''}>My progress</a>
                 <button type="button" className="link" onClick={signOut}>Sign out</button>
               </nav>
@@ -169,6 +185,7 @@ export function App() {
         {route.name === 'track' && signedIn && route.id && <TrackPage key={route.id} id={route.id} />}
         {route.name === 'problem' && signedIn && route.id && <Problem key={route.id} id={route.id} trackId={trackOfHash(hash)} />}
         {route.name === 'interview' && signedIn && <Interview />}
+        {route.name === 'resume' && signedIn && <ResumeInterview hash={hash} />}
         <Suspense fallback={<p>Loading…</p>}>
           {route.name === 'progress' && signedIn && <MyProgress />}
           {route.name === 'review' && signedIn && <Review />}
