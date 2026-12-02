@@ -1,0 +1,33 @@
+id: aws-117-sqs-duplicate-charge-idempotency
+technology: AWS
+versions: ["CURRENT"]
+type: MCQ
+difficulty: HARD
+title: A Payment Message Redelivered After a Crash
+skills: [sqs, at-least-once, idempotency, visibility-timeout, payments]
+objectives:
+  - Explain why redelivery happens after a consumer crash.
+  - Design an idempotent side effect that is safe to repeat.
+statement: |
+  A consumer reads a payment message from a standard queue, charges the card, and crashes before it deletes the message.
+  The message then reappears after the visibility timeout, and a second consumer charges the card again. Which design
+  prevents the double charge?
+grader: quiz
+quiz:
+  options:
+    - "Set the visibility timeout to 0, so the message is never redelivered"
+    - "Give the charge call a stable idempotency key derived from the payment ID, so a repeated request is not charged twice"
+    - "Move the consumer to a FIFO queue, which makes redelivery impossible"
+    - "Delete the message before charging, so a crash cannot repeat the work"
+  answer: 1
+  explanation: |
+    Standard queues deliver at least once, and a message that is not deleted in time comes back, so a consumer must expect
+    the same message more than once. A stable idempotency key on the charge request lets the payment side recognise the
+    repeat and not charge again. A visibility timeout of 0 causes more redeliveries. Deleting before the work can lose a
+    payment if the charge fails. A FIFO queue limits duplicate sends within its deduplication interval, but it still
+    redelivers a message after a consumer crashes.
+reference_links:
+  - https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues.html
+  - https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html
+concepts: [AWS.at-least-once-consumers, AWS.sqs-visibility-timeout]
+status: PUBLISHED

@@ -39,6 +39,12 @@ export type QuizAnswer = number | number[] | boolean | string;
  * Reviewer notes for the after-assessment report. The server sends them only after the learner has submitted
  * the question (403 ASSESSMENT_LOCKED before that, 404 NO_ASSESSMENT when none are written).
  */
+/** One possible answer to a coding question, served only after the learner has passed it. */
+export interface ReferenceSolution {
+  language: string;
+  code: string;
+}
+
 export interface AssessmentNotes {
   probes: string;
   concepts: string[];

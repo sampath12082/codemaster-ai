@@ -1,0 +1,30 @@
+id: ds-092-distributed-rate-limiter
+technology: DISTRIBUTED_SYSTEMS
+versions: ["CURRENT"]
+type: MULTI_SELECT
+difficulty: HARD
+title: Limiting Requests Per API Key Across Many Instances
+skills: [rate-limiting, distributed-counters, failure-policy, system-design]
+objectives:
+  - Choose where a per-key counter must live when many instances serve the key.
+  - State the fail-open and fail-closed trade-off of a shared limiter.
+statement: |
+  A public API runs on 40 stateless instances and must allow at most 100 requests per minute for each API key. Which design choices are correct? Select all that apply.
+quiz:
+  options:
+    - "Keep one counter per API key in a shared, fast store that supports atomic increments, so every instance sees the same count"
+    - "Keep a separate in-memory counter on each instance and give each one the full 100 requests per minute"
+    - "Decide explicitly whether to fail open or fail closed when the shared counter store is unavailable, since each choice trades availability against protection"
+    - "Limit by client IP address only, because each API key is used from exactly one IP address"
+  answer: [0, 2]
+  explanation: |
+    A per-key limit must be counted across instances, so the counter belongs in a shared store with atomic increments.
+    Separate in-memory counters would allow up to 40 times the limit. When the store is down, failing open keeps the API
+    available but unprotected, and failing closed protects the backend but rejects legitimate traffic, so the policy must be
+    chosen on purpose. API keys are not tied to IP addresses: one key can come from many addresses, and many clients can
+    share one address behind NAT.
+concepts: [DISTRIBUTED_SYSTEMS.design-rate-limiter]
+reference_links:
+  - https://aws.amazon.com/builders-library/
+grader: quiz
+status: PUBLISHED
