@@ -157,6 +157,19 @@ export interface Dashboard {
   questions: Record<string, QuestionProgress>;
 }
 
+/** The signed-in learner's account, from GET /api/v1/account. */
+export interface AccountProfile {
+  email: string;
+  displayName: string;
+  createdAt: string;
+  activeSessions: number;
+}
+
+export interface SignIn {
+  at: string;
+  device: string;
+}
+
 export interface TokenResponse {
   token: string;
   tokenType: string;

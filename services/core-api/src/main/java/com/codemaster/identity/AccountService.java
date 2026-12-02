@@ -30,14 +30,12 @@ public class AccountService {
     @Transactional
     public AppUser register(String email, String displayName, String password) {
         String normalised = normaliseEmail(email);
-        if (displayName == null || displayName.isBlank() || displayName.length() > 100) {
-            throw new InvalidRegistrationException("displayName must be 1 to 100 characters");
-        }
+        String cleanName = cleanDisplayName(displayName);
         validatePassword(password);
         if (users.findByEmail(normalised).isPresent()) {
             throw new EmailAlreadyRegisteredException();
         }
-        return users.save(new AppUser(normalised, displayName.trim(),
+        return users.save(new AppUser(normalised, cleanName,
                 passwords.encode(password), clock.instant()));
     }
 
@@ -49,6 +47,13 @@ public class AccountService {
             throw new InvalidCredentialsException();
         }
         return user;
+    }
+
+    static String cleanDisplayName(String displayName) {
+        if (displayName == null || displayName.isBlank() || displayName.trim().length() > 100) {
+            throw new InvalidRegistrationException("displayName must be 1 to 100 characters");
+        }
+        return displayName.trim();
     }
 
     static String normaliseEmail(String email) {

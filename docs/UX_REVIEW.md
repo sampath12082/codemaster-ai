@@ -104,8 +104,8 @@ Effort: S under a day, M a few days, L about a week or more.
 ### Account and trust
 | # | Idea | Effort |
 |---|---|---|
-| A1 | **Account page:** change password, display name, sign out of other devices, export or delete my data | M |
-| A2 | **Email verification** and a visible sign-in activity list | M |
+| A1 | **Account page** (built, `#/account`): change password, display name, sign out everywhere, export or delete my data | M |
+| A2 | **Email verification** (not built) and a visible sign-in activity list (built: last 10 sign-ins, short device name and time only) | M |
 | A3 | Keep accessibility at zero violations: skip link, focus moved on route change, reduced-motion support, follow the system dark mode by default | S |
 
 ## Suggested order

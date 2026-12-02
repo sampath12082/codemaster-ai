@@ -17,6 +17,7 @@ import { showsTabBar } from './tabs';
 
 // Pages most visits never open load as their own chunks.
 const MyProgress = lazy(() => import('./pages/MyProgress').then((m) => ({ default: m.MyProgress })));
+const Account = lazy(() => import('./pages/Account').then((m) => ({ default: m.Account })));
 const Review = lazy(() => import('./pages/Review').then((m) => ({ default: m.Review })));
 
 // Hash routes (#/library, #/tracks, #/tracks/<id>, #/q/<id>, #/interview, #/progress) keep the app working on any static host with no server rewrites.
@@ -29,6 +30,7 @@ function currentRoute(hash: string): { name: string; id?: string } {
   if (path === '/interview') return { name: 'interview' };
   if (path === '/progress') return { name: 'progress' };
   if (path === '/review') return { name: 'review' };
+  if (path === '/account') return { name: 'account' };
   if (path === '/login' || path === '/register') return { name: 'auth' };
   if (path.startsWith('/reset-password')) return { name: 'reset' };
   return { name: 'library' };
@@ -146,6 +148,7 @@ export function App() {
                 </a>
                 <a href="#/interview" className={route.name === 'interview' ? 'active' : ''}>Mock interview</a>
                 <a href="#/progress" className={route.name === 'progress' ? 'active' : ''}>My progress</a>
+                <a href="#/account" className={route.name === 'account' ? 'active' : ''}>Account</a>
                 <button type="button" className="link" onClick={signOut}>Sign out</button>
               </nav>
             </>
@@ -172,6 +175,7 @@ export function App() {
         <Suspense fallback={<p>Loading…</p>}>
           {route.name === 'progress' && signedIn && <MyProgress />}
           {route.name === 'review' && signedIn && <Review />}
+          {route.name === 'account' && signedIn && <Account />}
         </Suspense>
       </main>
       {tabBar && <TabBar route={route.name} />}

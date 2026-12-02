@@ -1,5 +1,6 @@
 import type { HintState } from './hints';
 import type {
+  AccountProfile,
   AssessmentNotes,
   CustomRunResult,
   Dashboard,
@@ -9,6 +10,7 @@ import type {
   QuizResult,
   ReferenceSolution,
   SelfVerdict,
+  SignIn,
   SubmissionResult,
   TokenResponse,
   WrittenSubmitted,
@@ -260,6 +262,41 @@ export const api = {
   /** One possible answer to a coding question. Refused (403 SOLUTION_LOCKED) until the learner has passed it. */
   referenceSolution(id: string): Promise<ReferenceSolution> {
     return request<ReferenceSolution>(`/api/v1/questions/${encodeURIComponent(id)}/reference-solution`);
+  },
+
+  account(): Promise<AccountProfile> {
+    return request<AccountProfile>('/api/v1/account');
+  },
+
+  renameAccount(displayName: string): Promise<AccountProfile> {
+    return request<AccountProfile>('/api/v1/account/display-name', { method: 'PUT', body: { displayName } });
+  },
+
+  /** Other devices are signed out; this browser's refresh token is sent so that its own sign-in is kept. */
+  changePassword(currentPassword: string, newPassword: string): Promise<void> {
+    return request('/api/v1/account/change-password', {
+      method: 'POST',
+      body: { currentPassword, newPassword, refreshToken: getRefreshToken() },
+    });
+  },
+
+  signOutEverywhere(): Promise<void> {
+    return request('/api/v1/account/sign-out-everywhere', { method: 'POST' });
+  },
+
+  signIns(): Promise<SignIn[]> {
+    return request<SignIn[]>('/api/v1/account/sign-ins');
+  },
+
+  deleteAccount(password: string): Promise<void> {
+    return request('/api/v1/account', { method: 'DELETE', body: { password } });
+  },
+
+  /** The learner's own data as the JSON text the server sends, ready to save as a file. */
+  async exportData(): Promise<string> {
+    const res = await exchange('/api/v1/account/export');
+    if (!res.ok) await parse(res);
+    return res.text();
   },
 
   selfReview(answerId: number, verdict: SelfVerdict): Promise<void> {
