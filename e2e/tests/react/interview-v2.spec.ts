@@ -27,6 +27,8 @@ const codeOnly = (row: unknown[], fields: string[]) => row[fields.indexOf('answe
 
 async function openSetup(page: Page) {
   await page.goto('/#/interview');
+  // Going to the same hash does not leave a finished round's summary, so a reload gives the setup form.
+  await page.reload();
   await expect(page.getByRole('heading', { name: 'Timed mock interview' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Start interview' })).toBeEnabled();
 }
