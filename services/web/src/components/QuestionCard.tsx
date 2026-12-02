@@ -1,6 +1,7 @@
 import { formatLabel } from '../quiz';
 import type { Status } from '../progress';
-import type { Question } from '../types';
+import type { QuestionSummary } from '../types';
+import { preloadEditor } from './Editor';
 import { StatusBadge } from './StatusBadge';
 
 const TECH_LABEL: Record<string, string> = {
@@ -17,9 +18,15 @@ export function techLabel(tech: string): string {
   return TECH_LABEL[tech] ?? tech;
 }
 
-export function QuestionCard({ question, status = 'todo' }: { question: Question; status?: Status }) {
+export function QuestionCard({ question, status = 'todo' }: { question: QuestionSummary; status?: Status }) {
+  // Hovering or focusing a card is a good hint that the learner is about to open it: the editor is fetched then.
   return (
-    <a className={`card ${status}`} href={`#/q/${encodeURIComponent(question.id)}`}>
+    <a
+      className={`card ${status}`}
+      href={`#/q/${encodeURIComponent(question.id)}`}
+      onMouseEnter={preloadEditor}
+      onFocus={preloadEditor}
+    >
       <div className="card-top">
         <span className="tech">{techLabel(question.technology)}</span>
         <span className={`pill ${question.difficulty.toLowerCase()}`}>{question.difficulty.toLowerCase()}</span>

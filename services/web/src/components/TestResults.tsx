@@ -25,7 +25,14 @@ export function TestResults({ questionId, code, result, busy, onRun }: {
         <button type="button" className="link results-toggle" aria-expanded={open} onClick={() => setOpen(!open)}>
           {open ? '▾' : '▸'} Test results
         </button>
-        <button type="button" className="secondary" onClick={onRun} disabled={busy}>
+        <button
+          type="button"
+          className="secondary"
+          onClick={onRun}
+          disabled={busy}
+          title="Ctrl+Enter (Cmd+Enter on a Mac)"
+          aria-keyshortcuts="Control+Enter Meta+Enter"
+        >
           {busy ? 'Running…' : 'Run sample tests'}
         </button>
       </div>

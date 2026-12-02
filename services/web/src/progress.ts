@@ -1,4 +1,4 @@
-import type { Question, QuestionProgress } from './types';
+import type { QuestionProgress, QuestionSummary } from './types';
 
 export type ProgressMap = Record<string, QuestionProgress>;
 export type Status = 'solved' | 'attempted' | 'todo';
@@ -19,7 +19,7 @@ export interface Tally {
 }
 
 // Counts per group, over the questions that exist now. History for removed questions is not counted.
-export function tally(questions: Question[], progress: ProgressMap, groupOf: (q: Question) => string): Tally[] {
+export function tally(questions: QuestionSummary[], progress: ProgressMap, groupOf: (q: QuestionSummary) => string): Tally[] {
   const groups = new Map<string, Tally>();
   for (const q of questions) {
     const key = groupOf(q);
@@ -34,12 +34,12 @@ export function tally(questions: Question[], progress: ProgressMap, groupOf: (q:
 }
 
 export interface Recent {
-  question: Question;
+  question: QuestionSummary;
   progress: QuestionProgress;
 }
 
 // The latest submissions first.
-export function recent(questions: Question[], progress: ProgressMap, limit: number): Recent[] {
+export function recent(questions: QuestionSummary[], progress: ProgressMap, limit: number): Recent[] {
   return questions
     .filter((q) => progress[q.id])
     .map((question) => ({ question, progress: progress[question.id] }))
@@ -48,7 +48,7 @@ export function recent(questions: Question[], progress: ProgressMap, limit: numb
 }
 
 // What to do next: the latest unsolved attempt, otherwise the first question not yet tried.
-export function suggestion(questions: Question[], progress: ProgressMap): Question | null {
+export function suggestion(questions: QuestionSummary[], progress: ProgressMap): QuestionSummary | null {
   const unfinished = recent(questions, progress, questions.length).find((r) => !r.progress.solved);
   return unfinished?.question ?? questions.find((q) => !progress[q.id]) ?? null;
 }

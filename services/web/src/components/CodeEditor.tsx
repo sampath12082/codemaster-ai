@@ -4,6 +4,9 @@ import { EditorView } from '@codemirror/view';
 import type { Language } from '../indent';
 import { External, codeEditorExtensions, completionExtension, formatInView, initialSelection } from './cmSetup';
 import { setDiagnostics, type EditorDiagnostic } from './cmExtras';
+import type { CodeAction } from '../shortcuts';
+import { loadFontSize, nextFontSize, saveFontSize, type FontChange } from '../editorFont';
+import '../workspace.css';
 
 const AUTOCOMPLETE_KEY = 'codemaster.autocomplete';
 
@@ -31,23 +34,34 @@ interface Props {
   language: Language;
   /** Problems to underline in the code, for example compile errors. Each has a 1-based line and column. */
   diagnostics?: EditorDiagnostic[];
+  /** Ctrl+Enter (run the samples) and Ctrl+Shift+Enter (submit), pressed while the cursor is in the editor. */
+  onShortcut?: (action: CodeAction) => void;
 }
 
 // The CodeMirror editor. Loaded on demand by Editor.tsx, so the page's first paint does not wait for it.
 // Typing reports changes through onChange; a new value from the page replaces the text without being
 // reported back or added to the undo history.
-export function CodeEditor({ value, onChange, label, language, diagnostics = [] }: Props) {
+export function CodeEditor({ value, onChange, label, language, diagnostics = [], onShortcut }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView | null>(null);
   const completion = useRef<Compartment | null>(null);
   const latestOnChange = useRef(onChange);
   latestOnChange.current = onChange;
+  const latestShortcut = useRef(onShortcut);
+  latestShortcut.current = onShortcut;
   const hintId = useId();
   const [message, setMessage] = useState('');
   const [cursor, setCursor] = useState({ line: 1, column: 1 });
   const [autocomplete, setAutocomplete] = useState(loadAutocomplete);
   const autocompleteNow = useRef(autocomplete);
   autocompleteNow.current = autocomplete;
+  const [fontSize, setFontSize] = useState(loadFontSize);
+
+  function changeFont(change: FontChange) {
+    const next = nextFontSize(fontSize, change);
+    saveFontSize(next);
+    setFontSize(next);
+  }
 
   // Built once per language and label. The initial value is the one present at that moment.
   useEffect(() => {
@@ -68,6 +82,7 @@ export function CodeEditor({ value, onChange, label, language, diagnostics = [] 
           completion: compartment,
           autocomplete: autocompleteNow.current,
           onCursor: (line, column) => setCursor({ line, column }),
+          onShortcut: (action) => latestShortcut.current?.(action),
         }),
       }),
     });
@@ -108,7 +123,7 @@ export function CodeEditor({ value, onChange, label, language, diagnostics = [] 
   }
 
   return (
-    <div className="code-editor">
+    <div className="code-editor" style={{ ['--editor-font-size' as string]: `${fontSize}px` }}>
       <div className="code-toolbar">
         <button
           type="button"
@@ -119,8 +134,13 @@ export function CodeEditor({ value, onChange, label, language, diagnostics = [] 
         >
           Format code
         </button>
+        <div role="group" aria-label="Editor text size" className="font-controls">
+          <button type="button" className="secondary compact" onClick={() => changeFont('smaller')} disabled={fontSize <= 12}>Smaller</button>
+          <button type="button" className="secondary compact" onClick={() => changeFont('larger')} disabled={fontSize >= 20}>Larger</button>
+          <button type="button" className="secondary compact" onClick={() => changeFont('reset')} disabled={fontSize === 14}>Reset size</button>
+        </div>
         <span id={hintId} className="muted editor-hint">
-          Ctrl+Space suggests. Ctrl+Shift+F formats. To leave the editor, press Escape, then Tab.
+          Ctrl+Enter runs the samples, Ctrl+Shift+Enter submits, Ctrl+Space suggests, Ctrl+Shift+F formats. To leave the editor, press Escape, then Tab.
         </span>
       </div>
       <div ref={host} className="code-host" />
