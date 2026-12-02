@@ -112,13 +112,13 @@ test.describe('Review queue', () => {
     await page.goto(`/#/q/${q.id}`);
     await page.getByRole('button', { name: /Flag for review/ }).click();
     await page.goto('/#/review');
-    await expect(page.getByText('Nothing to review yet.')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Nothing to review' })).toBeVisible();
   });
 
   test('an empty queue says so', async ({ page, token }) => {
     await signInWithToken(page, token);
     await page.goto('/#/review');
-    await expect(page.getByText('Nothing to review yet. Questions you miss or flag will appear here.')).toBeVisible();
+    await expect(page.getByText('Missed questions will land here.')).toBeVisible();
     await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Review', exact: true })).toBeVisible();
   });
 });

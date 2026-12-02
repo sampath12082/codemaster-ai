@@ -180,7 +180,7 @@ test.describe('Loading and empty states', () => {
 
     await page.goto('/#/review');
     const review = page.locator('.empty-state');
-    await expect(review).toContainText('Nothing to review yet. Questions you miss or flag will appear here.');
+    await expect(review).toContainText('Missed questions will land here.');
     await expect(review.getByRole('link', { name: 'Browse questions' })).toHaveAttribute('href', '#/library');
 
     await page.goto('/#/library');
@@ -221,7 +221,7 @@ test.describe('Tracks and progress', () => {
     await signInWithToken(page, token);
     await page.goto('/#/progress');
     await expect(page.getByText(/darker square means more submissions/)).toBeVisible();
-    await expect(page.locator('.cal-legend')).toContainText('Fewer');
+    await expect(page.locator('.cal-legend')).toContainText('Less');
     const cell = await page.locator('.cal li[data-count]').first().boundingBox();
     expect(cell!.width).toBeGreaterThanOrEqual(24);
   });

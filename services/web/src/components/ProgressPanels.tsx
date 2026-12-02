@@ -1,3 +1,4 @@
+import { useRef, useState, type KeyboardEvent } from 'react';
 import { techLabel } from './QuestionCard';
 import { ProgressRing } from './ProgressRing';
 import type { CalendarDay } from '../activity';
@@ -49,6 +50,22 @@ export function WeeklyGoal({ goal, solved, onChange }: { goal: number; solved: n
 /** Submissions per day for the last 12 weeks, one square per day, a column per week, Monday at the top. */
 export function ActivityCalendar({ days }: { days: CalendarDay[] }) {
   const { activeDays, submissions } = summarize(days);
+  const listRef = useRef<HTMLOListElement>(null);
+  const firstReal = days.findIndex((d) => !d.future);
+  const lastReal = days.reduce((last, d, i) => (d.future ? last : i), firstReal);
+  const [active, setActive] = useState(lastReal);
+  const label = (d: CalendarDay) =>
+    `${longDay(d.day)}: ${d.count === 0 ? 'no submissions' : d.count === 1 ? '1 submission' : `${d.count} submissions`}`;
+  /** One tab stop for the grid. Arrow keys move by day (left/right ones by week), like a calendar. */
+  const onKeyDown = (e: KeyboardEvent<HTMLOListElement>) => {
+    const step = { ArrowUp: -1, ArrowDown: 1, ArrowLeft: -7, ArrowRight: 7 }[e.key];
+    if (step === undefined) return;
+    e.preventDefault();
+    const next = active + step;
+    if (next < firstReal || next > lastReal || days[next]?.future) return;
+    setActive(next);
+    listRef.current?.querySelector<HTMLElement>(`[data-index="${next}"]`)?.focus();
+  };
   return (
     <section className="panel" aria-labelledby="calendar-title">
       <h2 id="calendar-title">Activity</h2>
@@ -57,8 +74,8 @@ export function ActivityCalendar({ days }: { days: CalendarDay[] }) {
           ? 'No submissions in the last 12 weeks.'
           : `${activeDays} active ${activeDays === 1 ? 'day' : 'days'} and ${submissions} ${submissions === 1 ? 'submission' : 'submissions'} in the last 12 weeks.`}
       </p>
-      <ol className="cal" aria-label="Submissions per day, last 12 weeks">
-        {days.map((d) =>
+      <ol ref={listRef} className="cal" aria-label="Submissions per day, last 12 weeks" onKeyDown={onKeyDown}>
+        {days.map((d, i) =>
           d.future ? (
             <li key={d.day} className="cal-day future" aria-hidden="true" />
           ) : (
@@ -67,18 +84,21 @@ export function ActivityCalendar({ days }: { days: CalendarDay[] }) {
               className="cal-day"
               data-level={d.level}
               data-count={d.count}
-              aria-label={`${longDay(d.day)}: ${d.count === 0 ? 'no submissions' : d.count === 1 ? '1 submission' : `${d.count} submissions`}`}
-              title={`${longDay(d.day)}: ${d.count}`}
+              data-index={i}
+              data-tip={label(d)}
+              tabIndex={i === active ? 0 : -1}
+              aria-label={label(d)}
+              onFocus={() => setActive(i)}
             />
           ),
         )}
       </ol>
       <div className="cal-legend muted" aria-hidden="true">
-        Fewer
+        Less
         {[0, 1, 2, 3, 4].map((level) => <span key={level} className="cal-day" data-level={level} />)}
         More
       </div>
-      <p className="cal-key muted">Each square is a day, oldest week on the left and Monday at the top. A darker square means more submissions that day.</p>
+      <p className="cal-key muted">Each square is a day, oldest week on the left and Monday at the top. A darker square means more submissions that day. Use the arrow keys to move between days.</p>
     </section>
   );
 }

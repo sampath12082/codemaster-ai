@@ -23,7 +23,7 @@ describe('copy voice', () => {
   it('has strings to check', () => expect(strings.length).toBeGreaterThan(60));
   it('has no exclamation marks', () => expect(strings.filter((s) => s.includes('!'))).toEqual([]));
   it('uses the agreed lines', () => {
-    expect(copy.review.empty).toBe('Nothing to review. Missed questions will land here.');
+    expect(copy.review.empty).toBe('Missed questions will land here.');
     expect(copy.review.emptyAction).toBe('Browse questions');
     expect(copy.interview.historyEmpty).toBe('No sessions yet. Run your first 45-minute backend round.');
     expect(copy.progress.line(5, 3)).toBe('5 solved. 3-day streak. Keep the run going.');
