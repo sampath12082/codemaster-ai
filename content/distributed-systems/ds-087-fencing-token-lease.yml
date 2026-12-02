@@ -1,0 +1,30 @@
+id: ds-087-fencing-token-lease
+technology: DISTRIBUTED_SYSTEMS
+versions: ["CURRENT"]
+type: MCQ
+difficulty: HARD
+title: A Paused Lease Holder Writes After Losing the Lock
+skills: [distributed-locks, fencing-tokens, leases, leader-election]
+objectives:
+  - Explain why a lock with an expiry is unsafe without fencing.
+  - Describe a storage check that rejects writes from an old lock holder.
+statement: |
+  A worker takes a lock from a lock service with a 30-second lease. It then pauses for 40 seconds, for example in a long garbage collection, and afterwards writes to a storage system. Meanwhile the lease expired, and a second worker acquired the lock and wrote to the storage. Which change makes the storage safe against the first worker's late write?
+quiz:
+  options:
+    - "Make the lease longer, so that a pause can never outlast it"
+    - "Have the storage reject any write whose fencing token is lower than the highest token it has already accepted"
+    - "Have the first worker call the lock service again just before it writes"
+    - "Stamp each write with the local wall-clock time and let the newest timestamp win"
+  answer: 1
+  explanation: |
+    A lease cannot stop a paused process, which still believes it holds the lock. A fencing token is a number that the lock
+    service increases on every grant: the first worker holds token 33 and the second holds token 34. The storage accepts
+    34 from the second worker, so the first worker's late write with 33 is rejected. A longer lease only shrinks the
+    window, and a re-check just before the write can still be overtaken by the lease expiring between the check and the
+    write. Wall-clock stamps suffer from clock skew.
+concepts: [DISTRIBUTED_SYSTEMS.distributed-locks, DISTRIBUTED_SYSTEMS.leader-election]
+reference_links:
+  - https://martinfowler.com/articles/patterns-of-distributed-systems/
+grader: quiz
+status: PUBLISHED

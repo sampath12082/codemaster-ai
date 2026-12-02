@@ -1,0 +1,29 @@
+id: ds-020-outbox-lost-event
+technology: DISTRIBUTED_SYSTEMS
+versions: ["CURRENT"]
+type: MCQ
+difficulty: MEDIUM
+title: Losing an Event After a Successful Commit
+skills: [transactional-outbox, dual-write, messaging]
+objectives:
+  - Explain the dual-write problem and the transactional outbox fix.
+statement: |
+  An order service saves the order to its database, then publishes an OrderPlaced event to a message broker. Sometimes
+  the database commit succeeds, but the publish fails, and downstream services never learn about the order. Which change
+  fixes this in the usual way?
+grader: quiz
+quiz:
+  options:
+    - "Publish the event first, then save the order, so the event can never be lost"
+    - "Retry the publish in a tight loop in the request thread and leave the write as it is"
+    - "Add a database read replica so the publisher can read the order back before publishing"
+    - "Write the event to an outbox table in the same transaction as the order, and have a separate relay publish the outbox rows"
+  answer: 3
+  explanation: |
+    Saving to the database and publishing to the broker are two writes that cannot share one transaction, so one can
+    succeed without the other. The transactional outbox writes both facts in one local transaction, and a relay publishes
+    the rows afterwards. Delivery is then at least once, so consumers must tolerate duplicates.
+reference_links:
+  - https://microservices.io/patterns/
+concepts: [DISTRIBUTED_SYSTEMS.outbox-pattern]
+status: PUBLISHED

@@ -217,3 +217,19 @@ describe('buildAssessmentReport', () => {
     expect(model.overview.notDemonstrated).toEqual(['records']);
   });
 });
+
+describe('reference solutions in the report', () => {
+  it('offers the reference only for coding questions, never for quiz or written ones', () => {
+    const code = question({ id: 'code' });
+    const quiz = question({ id: 'quiz', answerMode: 'QUIZ', type: 'MCQ' });
+    const written = question({ id: 'written', answerMode: 'WRITTEN', type: 'WRITTEN' });
+    const rows = [
+      row(code, { passedAll: true, passed: 1 }),
+      row(quiz, { passedAll: true, passed: 1 }),
+      row(written, { passedAll: false, passed: 0 }),
+    ];
+    const model = buildAssessmentReport(rows, [code, quiz, written], {});
+
+    expect(model.entries.map((e) => e.referenceAvailable)).toEqual([true, false, false]);
+  });
+});

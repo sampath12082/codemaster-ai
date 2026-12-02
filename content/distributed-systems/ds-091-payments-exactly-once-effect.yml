@@ -1,0 +1,30 @@
+id: ds-091-payments-exactly-once-effect
+technology: DISTRIBUTED_SYSTEMS
+versions: ["CURRENT"]
+type: MCQ
+difficulty: HARD
+title: Charging a Card Once When the Client Retries
+skills: [payments, idempotency, exactly-once-effects, unique-constraints]
+objectives:
+  - Design a charge endpoint whose retries do not repeat the side effect.
+  - Explain why exactly-once effects come from idempotent processing.
+statement: |
+  A mobile client sends a "charge the customer" request to a payment API. The response times out, so the client retries the same request. The ledger must record exactly one charge. Which design gives exactly-once effects for this call?
+quiz:
+  options:
+    - "Deduplicate on the amount and card number alone, since identical requests are always duplicates"
+    - "Have the client send an idempotency key, store it with the charge in the same database transaction under a unique constraint, and return the stored result for any repeat of that key"
+    - "Use a message broker with at-most-once delivery, so the charge is never sent twice"
+    - "Add a random delay before each retry, so that duplicate requests are less likely"
+  answer: 1
+  explanation: |
+    A timeout does not tell the client whether the charge happened, so retries are normal. An idempotency key names one
+    logical operation. A unique constraint written in the same transaction as the ledger entry stops a second insert, and
+    repeats receive the stored result. Exactly-once effects come from idempotent processing on top of retries, not from a
+    network that delivers exactly once. Matching amounts can be genuine separate purchases, and at-most-once delivery can
+    lose the charge entirely, while random delays do not prevent duplicates.
+concepts: [DISTRIBUTED_SYSTEMS.design-payments]
+reference_links:
+  - https://aws.amazon.com/builders-library/
+grader: quiz
+status: PUBLISHED
