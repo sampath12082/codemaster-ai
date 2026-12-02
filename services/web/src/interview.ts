@@ -14,6 +14,15 @@ export interface InterviewConfig {
   count: number;
   timing: Timing;
   extraTime: ExtraTime;
+  // Interview v2 (see interviewPlus.ts). All optional, so a plain setup is unchanged.
+  /** Draw from several technologies in turn instead of `technology`. */
+  technologies?: string[];
+  /** Fill about this many minutes of question time (a preset). `count` is then only a cap. */
+  targetMinutes?: number;
+  /** Draw only from these question ids (practise my weak areas). */
+  focusIds?: string[];
+  /** Name shown in the history, for a preset or a weak-area round. */
+  label?: string;
 }
 
 export interface Scored {
