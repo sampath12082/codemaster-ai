@@ -1,3 +1,4 @@
+import { EmptyState } from './EmptyState';
 import { CHART, chartPoints, trendDescription, trendSummary, type HistoryEntry } from '../interviewPlus';
 import { formatSeconds } from '../timing';
 
@@ -16,7 +17,9 @@ export function InterviewHistory({ history, headingLevel = 2 }: { history: Histo
     return (
       <section className="interview-history" aria-labelledby="history-heading">
         <Heading id="history-heading">Interview history</Heading>
-        <p className="muted">No interviews yet. Your scores will appear here, on this device only.</p>
+        <EmptyState title="Take your first mock interview">
+          No interviews yet. Your scores will appear here, on this device only.
+        </EmptyState>
       </section>
     );
   }

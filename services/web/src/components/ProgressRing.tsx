@@ -1,6 +1,6 @@
 /** A small ring showing solved out of total. The label is for screen readers; the numbers are also drawn. */
 export function ProgressRing({ solved, attempted = 0, total, size = 56, label: given }: { solved: number; attempted?: number; total: number; size?: number; label?: string }) {
-  const stroke = 5;
+  const stroke = size >= 72 ? 8 : 5;
   const radius = (size - stroke) / 2;
   const circumference = 2 * Math.PI * radius;
   const solvedLength = total > 0 ? (solved / total) * circumference : 0;

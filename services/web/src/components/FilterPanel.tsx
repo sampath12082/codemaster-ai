@@ -2,6 +2,7 @@ import { useState, type FormEvent, type RefObject } from 'react';
 import { EMPTY_FILTERS, FORMAT_OPTIONS, type Filters } from '../filter';
 import type { CountedFilter, SavedFilter } from '../libraryModel';
 import { techLabel } from './QuestionCard';
+import { SearchableSelect } from './SearchableSelect';
 
 export type FilterCounts = Record<CountedFilter, Map<string, number>>;
 
@@ -118,13 +119,16 @@ export function FilterPanel({
           />
         </select>
       </label>
-      <label>
-        Skill
-        <select value={filters.skill} onChange={(e) => set({ skill: e.target.value })}>
-          <option value="">{all('skill', 'All skills')}</option>
-          <Options values={skills} label={(v) => v} counts={counts?.skill} current={filters.skill} />
-        </select>
-      </label>
+      <SearchableSelect
+        label="Skill"
+        value={filters.skill}
+        allLabel={all('skill', 'All skills')}
+        options={skills.map((value) => {
+          const n = counts?.skill.get(value) ?? 0;
+          return { value, label: value, count: counts ? n : undefined, disabled: counts !== undefined && n === 0 && value !== filters.skill };
+        })}
+        onChange={(skill) => set({ skill })}
+      />
       <div className="filter-foot">
         <span>{resultCount} of {totalCount} questions</span>
         {active && <button type="button" className="link" onClick={() => onChange(EMPTY_FILTERS)}>Clear</button>}

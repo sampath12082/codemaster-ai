@@ -74,10 +74,11 @@ export function ActivityCalendar({ days }: { days: CalendarDay[] }) {
         )}
       </ol>
       <div className="cal-legend muted" aria-hidden="true">
-        Less
+        Fewer
         {[0, 1, 2, 3, 4].map((level) => <span key={level} className="cal-day" data-level={level} />)}
         More
       </div>
+      <p className="cal-key muted">Each square is a day, oldest week on the left and Monday at the top. A darker square means more submissions that day.</p>
     </section>
   );
 }

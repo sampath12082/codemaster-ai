@@ -155,7 +155,7 @@ test.describe('Filters in a sheet', () => {
     await expect(page.getByRole('button', { name: 'Filters (1)', exact: true })).toBeFocused();
 
     await page.getByRole('button', { name: 'Filters (1)', exact: true }).click();
-    await page.getByRole('dialog', { name: 'Filters' }).getByRole('button', { name: 'Clear' }).click();
+    await page.getByRole('dialog', { name: 'Filters' }).getByRole('button', { name: 'Clear', exact: true }).click();
     await expect(page.getByRole('dialog', { name: 'Filters' }).getByRole('button', { name: `Show ${questions.length} questions` })).toBeVisible();
   });
 

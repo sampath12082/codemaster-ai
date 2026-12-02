@@ -12,6 +12,8 @@ import { todayKey } from '../review';
 import { loadTracks, type Track } from '../tracks';
 import { ActivityCalendar, MasteryPanel, WeakAreas, WeeklyGoal } from '../components/ProgressPanels';
 import type { Dashboard, QuestionSummary } from '../types';
+import { maskEmail } from '../mask';
+import { CardSkeletons, SkeletonRegion } from '../components/Skeleton';
 import '../tracks.css';
 import '../progress.css';
 
@@ -51,7 +53,16 @@ export function MyProgress() {
   );
 
   if (error) return <p role="alert" className="error">Could not load your progress: {error}</p>;
-  if (!data) return <p>Loading your progress…</p>;
+  if (!data) {
+    return (
+      <SkeletonRegion label="Loading your progress…" className="dashboard">
+        <span className="skeleton title" />
+        <div className="stats"><CardSkeletons count={4} /></div>
+        <span className="skeleton block" />
+        <span className="skeleton block" />
+      </SkeletonRegion>
+    );
+  }
 
   const { questions, dashboard } = data;
   const progress = dashboard.questions;
@@ -67,7 +78,12 @@ export function MyProgress() {
     <div className="dashboard">
       <header>
         <h1>My progress</h1>
-        {email && <p className="muted">Signed in as {email}</p>}
+        {email && (
+          <p className="muted">
+            Signed in as <span aria-hidden="true">{maskEmail(email)}</span>
+            <span className="visually-hidden">{email}</span>
+          </p>
+        )}
       </header>
 
       <section className="stats" aria-label="Summary">
