@@ -9,7 +9,7 @@ Target for every metric: 95%. Metrics below target are flagged INCOMPLETE.
 | Technology | Concepts | Question types | Difficulty | Versions | Coding challenges | Tagged items | Status |
 |---|---|---|---|---|---|---|---|
 | Java | 39.4% | 3.5% | 6.7% | 34.3% | 29.2% | 181 / 211 | INCOMPLETE |
-| Spring Boot | 18.6% | 1.6% | 3.0% | 7.9% | 14.8% | 35 / 45 | INCOMPLETE |
+| Spring Boot | 28.9% | 3.0% | 5.5% | 12.8% | 17.3% | 65 / 75 | INCOMPLETE |
 | AWS | 69.0% | 5.5% | 10.0% | 69.0% | 0.0% | 147 / 181 | INCOMPLETE |
 | Distributed systems | 99.0% | 7.8% | 13.8% | 99.0% | 0.0% | 96 / 96 | INCOMPLETE |
 
@@ -585,7 +585,7 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 **Status: INCOMPLETE.** 5 of 5 metrics are below the 95% target.
 
-Published items: 45. Tagged: 35. Untagged: 10. Countable concepts: 183. Versions: 2.5, 2.7, 3.0, 3.2, 3.5.
+Published items: 75. Tagged: 65. Untagged: 10. Countable concepts: 197. Versions: 2.5, 2.7, 3.0, 3.2, 3.5.
 
 Untagged items are not counted, so every number below is a lower bound until they are tagged.
 
@@ -593,43 +593,43 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 | Metric | Achieved / possible | Value | Target | Status |
 |---|---|---|---|---|
-| Concept coverage | 34 / 183 | 18.6% | 95% | INCOMPLETE |
-| Question type coverage | 40 / 2562 | 1.6% | 95% | INCOMPLETE |
-| Difficulty coverage | 44 / 1464 | 3.0% | 95% | INCOMPLETE |
-| Version coverage | 68 / 862 | 7.9% | 95% | INCOMPLETE |
-| Coding challenge coverage | 27 / 183 | 14.8% | 95% | INCOMPLETE |
+| Concept coverage | 57 / 197 | 28.9% | 95% | INCOMPLETE |
+| Question type coverage | 83 / 2758 | 3.0% | 95% | INCOMPLETE |
+| Difficulty coverage | 86 / 1576 | 5.5% | 95% | INCOMPLETE |
+| Version coverage | 114 / 890 | 12.8% | 95% | INCOMPLETE |
+| Coding challenge coverage | 34 / 197 | 17.3% | 95% | INCOMPLETE |
 
 ### Question formats (Level 2)
 
 | Format | Items | Concepts with the format | Concepts without |
 |---|---|---|---|
-| MCQ | 8 | 8 | 175 |
-| MULTI_SELECT | 1 | 1 | 182 |
-| FILL_BLANK | 1 | 1 | 182 |
-| TRUE_FALSE | 2 | 2 | 181 |
-| OUTPUT_PREDICTION | 1 | 1 | 182 |
-| DEBUGGING | 0 | 0 | 183 |
-| CODE_COMPLETION | 0 | 0 | 183 |
-| CODING_CHALLENGE | 22 | 27 | 156 |
-| REFACTORING | 0 | 0 | 183 |
-| SCENARIO_INTERVIEW | 0 | 0 | 183 |
-| ARCHITECTURE_REVIEW | 0 | 0 | 183 |
-| DESIGN_DECISION | 0 | 0 | 183 |
-| PRODUCTION_DIAGNOSIS | 0 | 0 | 183 |
-| CASE_STUDY | 0 | 0 | 183 |
+| MCQ | 19 | 24 | 173 |
+| MULTI_SELECT | 5 | 7 | 190 |
+| FILL_BLANK | 3 | 5 | 192 |
+| TRUE_FALSE | 8 | 11 | 186 |
+| OUTPUT_PREDICTION | 2 | 2 | 195 |
+| DEBUGGING | 0 | 0 | 197 |
+| CODE_COMPLETION | 0 | 0 | 197 |
+| CODING_CHALLENGE | 28 | 34 | 163 |
+| REFACTORING | 0 | 0 | 197 |
+| SCENARIO_INTERVIEW | 0 | 0 | 197 |
+| ARCHITECTURE_REVIEW | 0 | 0 | 197 |
+| DESIGN_DECISION | 0 | 0 | 197 |
+| PRODUCTION_DIAGNOSIS | 0 | 0 | 197 |
+| CASE_STUDY | 0 | 0 | 197 |
 
 ### Difficulty levels (Level 3)
 
 | Level | Source | Items | Concepts with the level | Concepts without |
 |---|---|---|---|---|
-| L1 Beginner | not produced by the mapping | 0 | 0 | 183 |
-| L2 Basic | mapped from EASY | 13 | 13 | 170 |
-| L3 Intermediate | mapped from MEDIUM | 16 | 19 | 164 |
-| L4 Advanced | mapped from HARD | 6 | 12 | 171 |
-| L5 Senior Engineer | not produced by the mapping | 0 | 0 | 183 |
-| L6 Lead Engineer | not produced by the mapping | 0 | 0 | 183 |
-| L7 Architect | not produced by the mapping | 0 | 0 | 183 |
-| L8 Engineering Manager | not produced by the mapping | 0 | 0 | 183 |
+| L1 Beginner | not produced by the mapping | 0 | 0 | 197 |
+| L2 Basic | mapped from EASY | 22 | 26 | 171 |
+| L3 Intermediate | mapped from MEDIUM | 28 | 34 | 163 |
+| L4 Advanced | mapped from HARD | 15 | 26 | 171 |
+| L5 Senior Engineer | not produced by the mapping | 0 | 0 | 197 |
+| L6 Lead Engineer | not produced by the mapping | 0 | 0 | 197 |
+| L7 Architect | not produced by the mapping | 0 | 0 | 197 |
+| L8 Engineering Manager | not produced by the mapping | 0 | 0 | 197 |
 
 ### Versions
 
@@ -638,10 +638,10 @@ Untagged items are not counted, so every number below is a lower bound until the
 | 2.5 | 164 | 0 | 0.0% |
 | 2.7 | 166 | 0 | 0.0% |
 | 3.0 | 173 | 0 | 0.0% |
-| 3.2 | 179 | 34 | 19.0% |
-| 3.5 | 180 | 34 | 18.9% |
+| 3.2 | 193 | 57 | 29.5% |
+| 3.5 | 194 | 57 | 29.4% |
 
-### Missing concepts (149 of 183)
+### Missing concepts (140 of 197)
 
 
 **Core container and dependency injection > Inversion of control > Bean definitions**
@@ -709,7 +709,6 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 - `SPRING_BOOT.response-status-exception` ResponseStatusException [2.5, 2.7, 3.0, 3.2, 3.5]
 - `SPRING_BOOT.problem-details` ProblemDetail error responses (RFC 7807 and RFC 9457) [3.0, 3.2, 3.5]
-- `SPRING_BOOT.error-leakage` Stack traces and internal details leaking in error responses [2.5, 2.7, 3.0, 3.2, 3.5]
 
 **Web and REST > Filters and interceptors > Request pipeline**
 
@@ -788,17 +787,6 @@ Untagged items are not counted, so every number below is a lower bound until the
 **Security > Authentication and authorisation > Filter chain**
 
 - `SPRING_BOOT.authentication-manager` AuthenticationManager and UserDetailsService [2.5, 2.7, 3.0, 3.2, 3.5]
-- `SPRING_BOOT.method-security` Method security with @PreAuthorize [2.5, 2.7, 3.0, 3.2, 3.5]
-
-**Security > Authentication and authorisation > Web protections**
-
-- `SPRING_BOOT.csrf` CSRF protection and when stateless APIs disable it [2.5, 2.7, 3.0, 3.2, 3.5]
-- `SPRING_BOOT.cors` CORS configuration [2.5, 2.7, 3.0, 3.2, 3.5]
-- `SPRING_BOOT.security-headers` Security response headers (HSTS, CSP) [2.5, 2.7, 3.0, 3.2, 3.5]
-
-**Security > OAuth2 and JWT > Resource server**
-
-- `SPRING_BOOT.jwt-claim-validation` Validating issuer, audience and expiry claims [2.5, 2.7, 3.0, 3.2, 3.5]
 
 **Security > OAuth2 and JWT > Login and tokens**
 
@@ -807,7 +795,6 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 **Security > Hardening > Secrets and reviews**
 
-- `SPRING_BOOT.secrets-management` Secrets outside source control (environment, vault, secrets manager) [2.5, 2.7, 3.0, 3.2, 3.5]
 - `SPRING_BOOT.security-review` Reviewing a Spring service for common vulnerabilities [2.5, 2.7, 3.0, 3.2, 3.5]
 
 **Observability and operations > Actuator > Endpoints**
@@ -830,7 +817,6 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 - `SPRING_BOOT.logging-levels` Logging levels and logger configuration [2.5, 2.7, 3.0, 3.2, 3.5]
 - `SPRING_BOOT.structured-logging` Structured (JSON) logging [3.5]
-- `SPRING_BOOT.log-sensitive-data` Keeping secrets and personal data out of logs [2.5, 2.7, 3.0, 3.2, 3.5]
 
 **Observability and operations > Lifecycle and shutdown > Shutdown**
 
@@ -905,7 +891,6 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 - `SPRING_BOOT.jakarta-namespace` javax.* to jakarta.* namespace (Boot 3.0) [2.5, 2.7, 3.0, 3.2, 3.5]
 - `SPRING_BOOT.java-17-baseline` Java 17 as the baseline for Boot 3 [3.0, 3.2, 3.5]
-- `SPRING_BOOT.security-6-dsl` Spring Security 6 changes: WebSecurityConfigurerAdapter removed, lambda DSL [2.7, 3.0, 3.2, 3.5]
 - `SPRING_BOOT.migration-2-to-3` Migrating a Boot 2.x application to 3.x [3.0, 3.2, 3.5]
 - `SPRING_BOOT.support-lifecycle` Choosing a supported Boot line and its support windows [2.5, 2.7, 3.0, 3.2, 3.5]
 
