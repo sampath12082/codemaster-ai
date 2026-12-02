@@ -1,11 +1,19 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { api, signedInEmail } from '../api';
 import { refreshSummaries } from '../summaries';
 import { techLabel } from '../components/QuestionCard';
 import { StatusBadge } from '../components/StatusBadge';
 import { questionHref } from '../navigation';
 import { recent, statusOf, suggestion, tally, type Tally } from '../progress';
+import { buildCalendar, countsFromProgress, loadActivity, mergeCounts } from '../activity';
+import { loadGoal, solvedThisWeek, storeGoal } from '../goal';
+import { areaMasteries, trackMasteries, weakTracks } from '../mastery';
+import { todayKey } from '../review';
+import { loadTracks, type Track } from '../tracks';
+import { ActivityCalendar, MasteryPanel, WeakAreas, WeeklyGoal } from '../components/ProgressPanels';
 import type { Dashboard, QuestionSummary } from '../types';
+import '../tracks.css';
+import '../progress.css';
 
 const LEVELS = ['EASY', 'MEDIUM', 'HARD'];
 
@@ -13,12 +21,34 @@ export function MyProgress() {
   // The progress figures need the dashboard and the light list. The list's last copy is used while it refreshes.
   const [data, setData] = useState<{ questions: QuestionSummary[]; dashboard: Dashboard } | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // The concept tracks are an extra: without them the mastery and weak-area panels are empty and the rest still works.
+  const [tracks, setTracks] = useState<Track[]>([]);
+  const email = signedInEmail();
+  const [goal, setGoal] = useState(() => loadGoal(email));
+  const today = todayKey();
 
   useEffect(() => {
     Promise.all([refreshSummaries(), api.progress()])
       .then(([questions, dashboard]) => setData({ questions, dashboard }))
       .catch((err) => setError((err as Error).message));
+    loadTracks().then(setTracks).catch(() => {});
   }, []);
+
+  const loadedQuestions = data?.questions;
+  const loadedProgress = data?.dashboard.questions;
+  const masteries = useMemo(
+    () => (loadedQuestions && loadedProgress ? areaMasteries(tracks, loadedQuestions, loadedProgress) : []),
+    [tracks, loadedQuestions, loadedProgress],
+  );
+  const weak = useMemo(
+    () => (loadedQuestions && loadedProgress ? weakTracks(trackMasteries(tracks, loadedQuestions, loadedProgress), 5) : []),
+    [tracks, loadedQuestions, loadedProgress],
+  );
+  // Days from the server's progress, and the days this device saw a submission. The larger count wins for each day.
+  const calendar = useMemo(
+    () => buildCalendar(mergeCounts(countsFromProgress(loadedProgress ?? {}), loadActivity(email)), today),
+    [loadedProgress, email, today],
+  );
 
   if (error) return <p role="alert" className="error">Could not load your progress: {error}</p>;
   if (!data) return <p>Loading your progress…</p>;
@@ -32,7 +62,6 @@ export function MyProgress() {
     .sort((a, b) => LEVELS.indexOf(a.key) - LEVELS.indexOf(b.key));
   const latest = recent(questions, progress, 10);
   const next = suggestion(questions, progress);
-  const email = signedInEmail();
 
   return (
     <div className="dashboard">
@@ -55,6 +84,18 @@ export function MyProgress() {
           </a>
         </p>
       )}
+
+      <WeeklyGoal
+        goal={goal}
+        solved={solvedThisWeek(progress, today)}
+        onChange={(value) => {
+          setGoal(value);
+          storeGoal(email, value);
+        }}
+      />
+      <ActivityCalendar days={calendar} />
+      <MasteryPanel areas={masteries} />
+      <WeakAreas rows={weak} />
 
       <Bars title="By technology" rows={byTechnology} label={techLabel} />
       <Bars title="By level" rows={byLevel} label={(key) => key.charAt(0) + key.slice(1).toLowerCase()} />
