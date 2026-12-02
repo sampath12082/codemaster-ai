@@ -1,5 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { api, getRefreshToken, getToken, SESSION_ENDED, setSession, signedInEmail } from './api';
+import { ShortcutsDialog } from './components/ShortcutsDialog';
+import './workspace.css';
 import { loadTheme, saveTheme, type Theme } from './theme';
 import { clearSession } from './navigation';
 import { AuthPage } from './pages/AuthPage';
@@ -79,24 +81,61 @@ export function App() {
     window.location.hash = '#/login';
   }
 
+  // On a phone the links sit in a menu panel. Escape closes it and returns focus to the Menu button.
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const topEnd = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onDown = (e: MouseEvent) => {
+      if (!topEnd.current?.contains(e.target as Node)) setMenuOpen(false);
+    };
+    document.addEventListener('mousedown', onDown);
+    return () => document.removeEventListener('mousedown', onDown);
+  }, [menuOpen]);
+
+  // Following a link closes the menu.
+  useEffect(() => setMenuOpen(false), [hash]);
+
+  function onHeaderKey(e: ReactKeyboardEvent<HTMLElement>) {
+    if (e.key === 'Escape' && menuOpen) {
+      setMenuOpen(false);
+      menuButton.current?.focus();
+    }
+  }
+
   return (
     <div className="shell">
-      <header className="topbar">
+      <header className="topbar" onKeyDown={onHeaderKey}>
         <a className="brand" href="#/library">CodeMaster AI</a>
-        <div className="topbar-end">
+        <div className="topbar-end" ref={topEnd}>
           {signedIn && (
-            <nav>
-              <a href="#/library" className={route.name === 'library' ? 'active' : ''}>Questions</a>
-              <a href="#/interview" className={route.name === 'interview' ? 'active' : ''}>Mock interview</a>
-              <a href="#/progress" className={route.name === 'progress' ? 'active' : ''}>My progress</a>
-              <button type="button" className="link" onClick={signOut}>Sign out</button>
-            </nav>
+            <>
+              <button
+                ref={menuButton}
+                type="button"
+                className="secondary nav-toggle"
+                aria-expanded={menuOpen}
+                aria-controls="site-nav"
+                onClick={() => setMenuOpen((open) => !open)}
+              >
+                Menu
+              </button>
+              <nav id="site-nav" aria-label="Main" className={menuOpen ? 'open' : undefined}>
+                <a href="#/library" className={route.name === 'library' ? 'active' : ''}>Questions</a>
+                <a href="#/interview" className={route.name === 'interview' ? 'active' : ''}>Mock interview</a>
+                <a href="#/progress" className={route.name === 'progress' ? 'active' : ''}>My progress</a>
+                <button type="button" className="link" onClick={signOut}>Sign out</button>
+              </nav>
+            </>
           )}
           <button type="button" className="theme-switch" onClick={toggleTheme}>
             {theme === 'light' ? 'Dark mode' : 'Light mode'}
           </button>
         </div>
       </header>
+      <ShortcutsDialog />
       <main>
         {route.name === 'auth' && (
           <AuthPage
