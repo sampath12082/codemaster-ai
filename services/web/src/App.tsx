@@ -12,6 +12,7 @@ import { TrackPage } from './pages/TrackPage';
 import { Problem } from './pages/Problem';
 import { Interview } from './pages/Interview';
 import { ResumeInterview } from './pages/ResumeInterview';
+import { BrandPreview } from './pages/BrandPreview';
 import { hasStashedLaunchToken, launchTokenFromHash, stashLaunchToken } from './resume';
 import { dueReviews, loadReview, todayKey } from './review';
 import { TabBar } from './components/TabBar';
@@ -30,6 +31,7 @@ const Review = lazy(() => import('./pages/Review').then((m) => ({ default: m.Rev
 function currentRoute(hash: string): { name: string; id?: string } {
   // A query after "?" (filters, a track) is read by the page that owns it, not by the router.
   const path = hash.replace(/^#/, '').split('?')[0];
+  if (path === '/brand-preview') return { name: 'brand-preview' };
   if (path === '/tracks') return { name: 'tracks' };
   if (path.startsWith('/tracks/')) return { name: 'track', id: decodeURIComponent(path.slice(8)) };
   if (path.startsWith('/q/')) return { name: 'problem', id: decodeURIComponent(path.slice(3)) };
@@ -189,6 +191,7 @@ export function App() {
       </header>
       <ShortcutsDialog />
       <main>
+        {route.name === 'brand-preview' && <BrandPreview />}
         {route.name === 'auth' && (
           <AuthPage
             notice={ended ? 'Your sign-in has ended. Sign in again to continue.' : null}
