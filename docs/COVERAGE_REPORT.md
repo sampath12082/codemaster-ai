@@ -8,7 +8,7 @@ Target for every metric: 95%. Metrics below target are flagged INCOMPLETE.
 
 | Technology | Concepts | Question types | Difficulty | Versions | Coding challenges | Tagged items | Status |
 |---|---|---|---|---|---|---|---|
-| Java | 39.4% | 3.5% | 6.7% | 34.3% | 29.2% | 181 / 211 | INCOMPLETE |
+| Java | 43.6% | 3.7% | 7.1% | 35.4% | 34.1% | 205 / 235 | INCOMPLETE |
 | Spring Boot | 28.9% | 3.0% | 5.5% | 12.8% | 17.3% | 65 / 75 | INCOMPLETE |
 | AWS | 69.0% | 5.5% | 10.0% | 69.0% | 0.0% | 147 / 181 | INCOMPLETE |
 | Distributed systems | 99.0% | 7.8% | 13.8% | 99.0% | 0.0% | 96 / 96 | INCOMPLETE |
@@ -52,7 +52,7 @@ Existing item types map to Level 2 formats as follows. Other types count in no f
 
 **Status: INCOMPLETE.** 5 of 5 metrics are below the 95% target.
 
-Published items: 211. Tagged: 181. Untagged: 30. Countable concepts: 322. Versions: 8, 11, 17, 21.
+Published items: 235. Tagged: 205. Untagged: 30. Countable concepts: 346. Versions: 8, 11, 17, 21.
 
 Untagged items are not counted, so every number below is a lower bound until they are tagged.
 
@@ -60,54 +60,54 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 | Metric | Achieved / possible | Value | Target | Status |
 |---|---|---|---|---|
-| Concept coverage | 127 / 322 | 39.4% | 95% | INCOMPLETE |
-| Question type coverage | 157 / 4508 | 3.5% | 95% | INCOMPLETE |
-| Difficulty coverage | 173 / 2576 | 6.7% | 95% | INCOMPLETE |
-| Version coverage | 418 / 1220 | 34.3% | 95% | INCOMPLETE |
-| Coding challenge coverage | 94 / 322 | 29.2% | 95% | INCOMPLETE |
+| Concept coverage | 151 / 346 | 43.6% | 95% | INCOMPLETE |
+| Question type coverage | 181 / 4844 | 3.7% | 95% | INCOMPLETE |
+| Difficulty coverage | 197 / 2768 | 7.1% | 95% | INCOMPLETE |
+| Version coverage | 466 / 1316 | 35.4% | 95% | INCOMPLETE |
+| Coding challenge coverage | 118 / 346 | 34.1% | 95% | INCOMPLETE |
 
 ### Question formats (Level 2)
 
 | Format | Items | Concepts with the format | Concepts without |
 |---|---|---|---|
-| MCQ | 26 | 26 | 296 |
-| MULTI_SELECT | 11 | 12 | 310 |
-| FILL_BLANK | 7 | 9 | 313 |
-| TRUE_FALSE | 9 | 11 | 311 |
-| OUTPUT_PREDICTION | 5 | 5 | 317 |
-| DEBUGGING | 0 | 0 | 322 |
-| CODE_COMPLETION | 0 | 0 | 322 |
-| CODING_CHALLENGE | 123 | 94 | 228 |
-| REFACTORING | 0 | 0 | 322 |
-| SCENARIO_INTERVIEW | 0 | 0 | 322 |
-| ARCHITECTURE_REVIEW | 0 | 0 | 322 |
-| DESIGN_DECISION | 0 | 0 | 322 |
-| PRODUCTION_DIAGNOSIS | 0 | 0 | 322 |
-| CASE_STUDY | 0 | 0 | 322 |
+| MCQ | 26 | 26 | 320 |
+| MULTI_SELECT | 11 | 12 | 334 |
+| FILL_BLANK | 7 | 9 | 337 |
+| TRUE_FALSE | 9 | 11 | 335 |
+| OUTPUT_PREDICTION | 5 | 5 | 341 |
+| DEBUGGING | 0 | 0 | 346 |
+| CODE_COMPLETION | 0 | 0 | 346 |
+| CODING_CHALLENGE | 147 | 118 | 228 |
+| REFACTORING | 0 | 0 | 346 |
+| SCENARIO_INTERVIEW | 0 | 0 | 346 |
+| ARCHITECTURE_REVIEW | 0 | 0 | 346 |
+| DESIGN_DECISION | 0 | 0 | 346 |
+| PRODUCTION_DIAGNOSIS | 0 | 0 | 346 |
+| CASE_STUDY | 0 | 0 | 346 |
 
 ### Difficulty levels (Level 3)
 
 | Level | Source | Items | Concepts with the level | Concepts without |
 |---|---|---|---|---|
-| L1 Beginner | not produced by the mapping | 0 | 0 | 322 |
-| L2 Basic | mapped from EASY | 73 | 61 | 261 |
-| L3 Intermediate | mapped from MEDIUM | 81 | 84 | 238 |
-| L4 Advanced | mapped from HARD | 27 | 28 | 294 |
-| L5 Senior Engineer | not produced by the mapping | 0 | 0 | 322 |
-| L6 Lead Engineer | not produced by the mapping | 0 | 0 | 322 |
-| L7 Architect | not produced by the mapping | 0 | 0 | 322 |
-| L8 Engineering Manager | not produced by the mapping | 0 | 0 | 322 |
+| L1 Beginner | not produced by the mapping | 0 | 0 | 346 |
+| L2 Basic | mapped from EASY | 81 | 69 | 277 |
+| L3 Intermediate | mapped from MEDIUM | 91 | 94 | 252 |
+| L4 Advanced | mapped from HARD | 33 | 34 | 312 |
+| L5 Senior Engineer | not produced by the mapping | 0 | 0 | 346 |
+| L6 Lead Engineer | not produced by the mapping | 0 | 0 | 346 |
+| L7 Architect | not produced by the mapping | 0 | 0 | 346 |
+| L8 Engineering Manager | not produced by the mapping | 0 | 0 | 346 |
 
 ### Versions
 
 | Version | Applicable concepts | Covered | Value |
 |---|---|---|---|
-| 8 | 285 | 84 | 29.5% |
-| 11 | 302 | 86 | 28.5% |
-| 17 | 312 | 121 | 38.8% |
-| 21 | 321 | 127 | 39.6% |
+| 8 | 309 | 84 | 27.2% |
+| 11 | 326 | 86 | 26.4% |
+| 17 | 336 | 145 | 43.2% |
+| 21 | 345 | 151 | 43.8% |
 
-### Missing concepts (195 of 322)
+### Missing concepts (195 of 346)
 
 
 **Core Language > Language fundamentals > Primitives and numbers**

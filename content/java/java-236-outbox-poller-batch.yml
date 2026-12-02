@@ -1,0 +1,70 @@
+id: java-236-outbox-poller-batch
+technology: JAVA
+versions: ["17", "21"]
+type: CODING
+difficulty: HARD
+title: Transactional Outbox Poller That Stops at the First Failed Publish
+skills: [distributed-systems, outbox, messaging, ordering]
+objectives:
+  - Publish unsent outbox rows in their stored order, and mark each published row as sent.
+  - Stop the poll at the first failed publish, so that later rows are never sent before an earlier one.
+signature: "public List<String> pollOutbox(String[] payloads, boolean[] sent, boolean[] publishOk, int batchSize)"
+statement: |
+  A transactional outbox stores each message in the same database transaction as the business change. A poller later reads the rows in insertion order and publishes the unsent ones. Each row is identified by its position: row i has payload payloads[i], a sent flag sent[i], and the publish result publishOk[i] that the broker would return if row i were published.
+
+  Run one poll over the rows in order. Each row produces exactly one entry in the result:
+  - "skipped:<payload>" when the row is already sent. Skipped rows do not use the batch budget.
+  - "published:<payload>" when the row is unsent, the batch budget is not used up, and publishOk[i] is true. The row is marked sent.
+  - "failed:<payload>" when the row is unsent, the batch budget is not used up, and publishOk[i] is false. The poll stops here.
+  - "pending:<payload>" when the row is unsent and was not attempted, because the batch budget is used up, or an earlier row failed.
+
+  batchSize is the number of publish attempts allowed in this poll, and a publish attempt is counted whether it succeeds or fails. A batch size of zero allows no attempts. Return the entries in row order.
+constraints:
+  - payloads, sent and publishOk have the same length, which may be zero.
+  - batchSize is any int.
+examples:
+  - input: "rows a, b, c with a already sent, publishing b succeeds, publishing c fails, batch size 10"
+    output: "[skipped:a, published:b, failed:c]"
+    explanation: "The sent row is skipped. Row b is published, and the failed publish of row c stops the poll."
+hints:
+  - "Use one counter for publish attempts in this poll, and one flag that records whether a publish has failed."
+  - "A row that is never attempted still gets an entry, with the word pending."
+reference_links:
+  - https://microservices.io/patterns/data/transactional-outbox.html
+tests:
+  - { args: 'new String[]{"a", "b", "c"}, new boolean[]{false, false, false}, new boolean[]{true, true, true}, 10', expected: 'Arrays.asList("published:a", "published:b", "published:c")', hidden: true }
+  - { args: 'new String[]{"a", "b", "c"}, new boolean[]{true, false, false}, new boolean[]{true, true, false}, 10', expected: 'Arrays.asList("skipped:a", "published:b", "failed:c")', hidden: false }
+  - { args: 'new String[]{"a", "b", "c", "d"}, new boolean[]{false, false, false, false}, new boolean[]{true, false, true, true}, 10', expected: 'Arrays.asList("published:a", "failed:b", "pending:c", "pending:d")', hidden: true }
+  - { args: 'new String[]{"a", "b", "c"}, new boolean[]{false, false, false}, new boolean[]{true, true, true}, 2', expected: 'Arrays.asList("published:a", "published:b", "pending:c")', hidden: true }
+  - { args: 'new String[]{"a", "b", "c"}, new boolean[]{true, false, false}, new boolean[]{true, true, true}, 1', expected: 'Arrays.asList("skipped:a", "published:b", "pending:c")', hidden: true }
+  - { args: 'new String[]{}, new boolean[]{}, new boolean[]{}, 5', expected: 'Arrays.asList()', hidden: true }
+  - { args: 'new String[]{"x", "y"}, new boolean[]{true, true}, new boolean[]{false, false}, 10', expected: 'Arrays.asList("skipped:x", "skipped:y")', hidden: true }
+  - { args: 'new String[]{"a", "b"}, new boolean[]{false, false}, new boolean[]{true, true}, 0', expected: 'Arrays.asList("pending:a", "pending:b")', hidden: true }
+  - { args: 'new String[]{"a", "b", "c", "d"}, new boolean[]{false, true, false, false}, new boolean[]{false, true, true, true}, 2', expected: 'Arrays.asList("failed:a", "skipped:b", "pending:c", "pending:d")', hidden: true }
+reference_solution: |
+  public List<String> pollOutbox(String[] payloads, boolean[] sent, boolean[] publishOk, int batchSize) {
+      List<String> log = new ArrayList<>();
+      int attempts = 0;
+      boolean stopped = false;
+      for (int i = 0; i < payloads.length; i++) {
+          if (sent[i]) {
+              log.add("skipped:" + payloads[i]);
+              continue;
+          }
+          if (stopped || attempts >= batchSize) {
+              log.add("pending:" + payloads[i]);
+              continue;
+          }
+          attempts++;
+          if (publishOk[i]) {
+              log.add("published:" + payloads[i]);
+          } else {
+              log.add("failed:" + payloads[i]);
+              stopped = true;
+          }
+      }
+      return log;
+  }
+concepts: [JAVA.dsb-outbox]
+grader: java-driver
+status: PUBLISHED

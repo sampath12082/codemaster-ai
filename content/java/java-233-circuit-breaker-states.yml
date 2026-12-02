@@ -1,0 +1,79 @@
+id: java-233-circuit-breaker-states
+technology: JAVA
+versions: ["17", "21"]
+type: CODING
+difficulty: HARD
+title: Circuit Breaker State Machine Driven by Supplied Timestamps
+skills: [distributed-systems, resilience, circuit-breaker, state-machine]
+objectives:
+  - Model the closed, open and half-open states of a circuit breaker with a failure threshold and a reset timeout.
+  - Handle the trial call after the reset timeout, and restart the timeout when the trial fails.
+signature: "public List<String> circuitStates(int failureThreshold, long resetTimeoutMillis, long[] callMillis, boolean[] succeeded)"
+statement: |
+  A circuit breaker protects a caller from a failing dependency. It has three states, and it starts CLOSED.
+
+  - CLOSED: calls are allowed. Each failed call adds one to the count of consecutive failures, and each successful call resets that count to zero. When the count reaches failureThreshold, the breaker becomes OPEN and records the time of that call.
+  - OPEN: calls are refused until resetTimeoutMillis has passed since the breaker opened. A call at time t is refused when t minus the opening time is less than resetTimeoutMillis.
+  - HALF_OPEN: once the reset timeout has passed, the next call is allowed as a trial. If the trial succeeds, the breaker becomes CLOSED with a count of zero. If the trial fails, the breaker becomes OPEN again and records the time of the trial, so the timeout starts again.
+
+  Process the calls in the order given. Call i happens at callMillis[i] and succeeds when succeeded[i] is true. The times are non-decreasing. Return one string per call:
+  - REJECTED when the breaker refused the call.
+  - Otherwise the state of the breaker after the call, which is CLOSED or OPEN.
+
+  Do not read the real clock. The output depends only on the arguments.
+constraints:
+  - failureThreshold is at least 1 and resetTimeoutMillis is positive.
+  - callMillis and succeeded have the same length, which may be zero.
+examples:
+  - input: "failureThreshold = 2, resetTimeoutMillis = 100, calls at 0, 10 and 50, all failing"
+    output: "[CLOSED, OPEN, REJECTED]"
+    explanation: "The second failure reaches the threshold and opens the breaker at time 10. The call at time 50 is inside the reset timeout, so it is refused."
+hints:
+  - "Keep the state, the failure count and the time the breaker opened in three variables."
+  - "Check the reset timeout first, before the state of the call is decided. A refused call does not change the count."
+reference_links:
+  - https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker
+tests:
+  - { args: '2, 100L, new long[]{0L, 10L, 50L}, new boolean[]{false, false, false}', expected: 'Arrays.asList("CLOSED", "OPEN", "REJECTED")', hidden: false }
+  - { args: '1, 100L, new long[]{5L, 6L, 200L, 300L}, new boolean[]{false, true, true, false}', expected: 'Arrays.asList("OPEN", "REJECTED", "CLOSED", "OPEN")', hidden: true }
+  - { args: '2, 100L, new long[]{0L, 10L, 110L}, new boolean[]{false, false, false}', expected: 'Arrays.asList("CLOSED", "OPEN", "OPEN")', hidden: true }
+  - { args: '2, 100L, new long[]{0L, 10L, 110L, 111L}, new boolean[]{false, false, true, false}', expected: 'Arrays.asList("CLOSED", "OPEN", "CLOSED", "CLOSED")', hidden: true }
+  - { args: '2, 100L, new long[]{0L, 10L, 110L, 111L, 112L, 113L}, new boolean[]{false, false, true, false, false, true}', expected: 'Arrays.asList("CLOSED", "OPEN", "CLOSED", "CLOSED", "OPEN", "REJECTED")', hidden: true }
+  - { args: '1, 50L, new long[]{0L, 50L, 60L, 101L}, new boolean[]{false, false, true, true}', expected: 'Arrays.asList("OPEN", "OPEN", "REJECTED", "CLOSED")', hidden: true }
+  - { args: '3, 100L, new long[]{0L, 1L, 2L, 3L, 4L, 5L}, new boolean[]{false, false, true, false, false, false}', expected: 'Arrays.asList("CLOSED", "CLOSED", "CLOSED", "CLOSED", "CLOSED", "OPEN")', hidden: true }
+  - { args: '2, 100L, new long[]{}, new boolean[]{}', expected: 'Arrays.asList()', hidden: true }
+reference_solution: |
+  public List<String> circuitStates(int failureThreshold, long resetTimeoutMillis, long[] callMillis, boolean[] succeeded) {
+      List<String> out = new ArrayList<>();
+      String state = "CLOSED";
+      int failures = 0;
+      long openedAt = 0;
+      for (int i = 0; i < callMillis.length; i++) {
+          long now = callMillis[i];
+          if (state.equals("OPEN")) {
+              if (now - openedAt < resetTimeoutMillis) {
+                  out.add("REJECTED");
+                  continue;
+              }
+              state = "HALF_OPEN";
+          }
+          if (succeeded[i]) {
+              state = "CLOSED";
+              failures = 0;
+          } else if (state.equals("HALF_OPEN")) {
+              state = "OPEN";
+              openedAt = now;
+          } else {
+              failures++;
+              if (failures >= failureThreshold) {
+                  state = "OPEN";
+                  openedAt = now;
+              }
+          }
+          out.add(state);
+      }
+      return out;
+  }
+concepts: [JAVA.dsb-circuit-breaker]
+grader: java-driver
+status: PUBLISHED

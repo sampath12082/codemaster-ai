@@ -1,0 +1,77 @@
+id: java-229-bloom-filter-membership
+technology: JAVA
+versions: ["17", "21"]
+type: CODING
+difficulty: MEDIUM
+title: Bloom Filter Membership with Double Hashing
+skills: [distributed-systems, probabilistic-data, bloom-filter]
+objectives:
+  - Derive k bit positions from two 32-bit values of one documented digest.
+  - Explain why a Bloom filter never reports a false negative but can report a false positive.
+signature: "public List<Boolean> bloomMembership(int bitSize, int hashCount, String[] inserted, String[] queries)"
+statement: |
+  A Bloom filter is a bit array of bitSize bits, all clear at the start, with hashCount positions per item. Use this documented hash so that every implementation sets the same bits:
+
+  1. Take the SHA-256 digest of the item's UTF-8 bytes.
+  2. Let h1 be the unsigned 32-bit number formed by bytes 0 to 3, most significant byte first.
+  3. Let h2 be the unsigned 32-bit number formed by bytes 4 to 7, most significant byte first.
+  4. For i from 0 to hashCount - 1, the position is (h1 + i * h2) mod bitSize. Compute it with long arithmetic.
+
+  First insert every item in inserted by setting its positions. Then, for each query in queries, return true when all of its positions are set, and false otherwise. A true answer means the item is possibly present. A false answer means it is definitely absent. An inserted item always gets true.
+constraints:
+  - bitSize is at least 1 and hashCount is at least 1.
+examples:
+  - input: "bitSize = 16, hashCount = 2, inserted = [cat, dog], queries = [cat, dog, cow, emu]"
+    output: "[true, true, false, false]"
+    explanation: "cat and dog set their positions, so they are reported as possibly present. cow and emu each have at least one clear position."
+hints:
+  - "Use a boolean array of bitSize elements as the bit set."
+  - "Compute each position with long arithmetic, then take the remainder."
+reference_links:
+  - https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/BitSet.html
+tests:
+  - { args: '16, 2, new String[]{"cat", "dog"}, new String[]{"cat", "dog", "cow", "emu"}', expected: 'Arrays.asList(true, true, false, false)', hidden: false }
+  - { args: '16, 2, new String[]{"cat", "dog"}, new String[]{"cat", "dog", "cow", "emu", "fox", "gnu", "hen", "ant"}', expected: 'Arrays.asList(true, true, false, false, false, false, true, false)', hidden: true }
+  - { args: '32, 3, new String[]{"red", "green"}, new String[]{"red", "green", "blue", "pink", "gold", "teal", "navy"}', expected: 'Arrays.asList(true, true, false, false, false, false, false)', hidden: true }
+  - { args: '64, 2, new String[]{"a1", "b2", "c3"}, new String[]{"a1", "b2", "c3", "d4", "e5", "f6", "g7"}', expected: 'Arrays.asList(true, true, true, false, false, false, false)', hidden: true }
+  - { args: '16, 2, new String[]{}, new String[]{"x"}', expected: 'Arrays.asList(false)', hidden: true }
+  - { args: '10, 3, new String[]{"ab"}, new String[]{"ab", "ba", "xy", "zz"}', expected: 'Arrays.asList(true, false, false, false)', hidden: true }
+reference_solution: |
+  public List<Boolean> bloomMembership(int bitSize, int hashCount, String[] inserted, String[] queries) {
+      boolean[] bits = new boolean[bitSize];
+      for (String item : inserted) {
+          for (int position : bloomPositions(item, bitSize, hashCount)) {
+              bits[position] = true;
+          }
+      }
+      List<Boolean> answers = new ArrayList<>();
+      for (String query : queries) {
+          boolean all = true;
+          for (int position : bloomPositions(query, bitSize, hashCount)) {
+              if (!bits[position]) {
+                  all = false;
+              }
+          }
+          answers.add(all);
+      }
+      return answers;
+  }
+
+  private static int[] bloomPositions(String item, int bitSize, int hashCount) {
+      try {
+          byte[] d = java.security.MessageDigest.getInstance("SHA-256")
+                  .digest(item.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+          long h1 = ((d[0] & 0xFFL) << 24) | ((d[1] & 0xFFL) << 16) | ((d[2] & 0xFFL) << 8) | (d[3] & 0xFFL);
+          long h2 = ((d[4] & 0xFFL) << 24) | ((d[5] & 0xFFL) << 16) | ((d[6] & 0xFFL) << 8) | (d[7] & 0xFFL);
+          int[] positions = new int[hashCount];
+          for (int i = 0; i < hashCount; i++) {
+              positions[i] = (int) ((h1 + i * h2) % bitSize);
+          }
+          return positions;
+      } catch (java.security.NoSuchAlgorithmException e) {
+          throw new IllegalStateException(e);
+      }
+  }
+concepts: [JAVA.dsb-bloom-filter]
+grader: java-driver
+status: PUBLISHED

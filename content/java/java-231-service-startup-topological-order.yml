@@ -1,0 +1,73 @@
+id: java-231-service-startup-topological-order
+technology: JAVA
+versions: ["17", "21"]
+type: CODING
+difficulty: MEDIUM
+title: Startup Order for Services with Dependencies and Cycle Detection
+skills: [distributed-systems, graphs, topological-sort]
+objectives:
+  - Order services so that every dependency starts before the services that need it.
+  - Detect a dependency cycle, including a service that depends on itself.
+signature: "public List<String> startupOrder(String[] services, String[][] dependencies)"
+statement: |
+  Each entry of dependencies is a pair {service, dependsOn}. It means that service cannot start until dependsOn has started. Every name in dependencies is also one of the services.
+
+  Return a startup order for all services. Use Kahn's method: repeatedly start the ready service that is first under String.compareTo, where a service is ready when all of its dependencies have started. Each service appears once.
+
+  When the dependencies contain a cycle, which includes a service that depends on itself, no order exists. Return null in that case.
+constraints:
+  - Service names are unique.
+examples:
+  - input: "services = [b, a], dependencies = [[b, a]]"
+    output: "[a, b]"
+    explanation: "b depends on a, so a starts first."
+hints:
+  - "Count the unmet dependencies of each service, and keep the ready services in a sorted set."
+  - "If the order has fewer entries than there are services, the leftover services form a cycle."
+reference_links:
+  - https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/TreeSet.html
+tests:
+  - { args: 'new String[]{"b", "a"}, new String[][]{{"b", "a"}}', expected: 'Arrays.asList("a", "b")', hidden: false }
+  - { args: 'new String[]{"api", "db", "cache"}, new String[][]{{"api", "db"}, {"api", "cache"}}', expected: 'Arrays.asList("cache", "db", "api")', hidden: true }
+  - { args: 'new String[]{"a"}, new String[][]{}', expected: 'Arrays.asList("a")', hidden: true }
+  - { args: 'new String[]{}, new String[][]{}', expected: 'Arrays.asList()', hidden: true }
+  - { args: 'new String[]{"a", "b"}, new String[][]{{"a", "b"}, {"b", "a"}}', expected: 'null', hidden: true }
+  - { args: 'new String[]{"a"}, new String[][]{{"a", "a"}}', expected: 'null', hidden: true }
+  - { args: 'new String[]{"web", "auth", "db"}, new String[][]{{"web", "auth"}, {"auth", "db"}}', expected: 'Arrays.asList("db", "auth", "web")', hidden: true }
+  - { args: 'new String[]{"c", "b", "a"}, new String[][]{}', expected: 'Arrays.asList("a", "b", "c")', hidden: true }
+  - { args: 'new String[]{"d", "b", "c", "a"}, new String[][]{{"d", "b"}, {"d", "c"}, {"b", "a"}, {"c", "a"}}', expected: 'Arrays.asList("a", "b", "c", "d")', hidden: true }
+  - { args: 'new String[]{"x", "y", "z"}, new String[][]{{"z", "x"}, {"y", "x"}}', expected: 'Arrays.asList("x", "y", "z")', hidden: true }
+reference_solution: |
+  public List<String> startupOrder(String[] services, String[][] dependencies) {
+      Map<String, Set<String>> needs = new HashMap<>();
+      Map<String, Set<String>> neededBy = new HashMap<>();
+      for (String service : services) {
+          needs.put(service, new HashSet<>());
+          neededBy.put(service, new HashSet<>());
+      }
+      for (String[] pair : dependencies) {
+          needs.get(pair[0]).add(pair[1]);
+          neededBy.get(pair[1]).add(pair[0]);
+      }
+      TreeSet<String> ready = new TreeSet<>();
+      for (String service : services) {
+          if (needs.get(service).isEmpty()) {
+              ready.add(service);
+          }
+      }
+      List<String> order = new ArrayList<>();
+      while (!ready.isEmpty()) {
+          String next = ready.pollFirst();
+          order.add(next);
+          for (String dependent : neededBy.get(next)) {
+              needs.get(dependent).remove(next);
+              if (needs.get(dependent).isEmpty()) {
+                  ready.add(dependent);
+              }
+          }
+      }
+      return order.size() == services.length ? order : null;
+  }
+concepts: [JAVA.dsb-startup-order]
+grader: java-driver
+status: PUBLISHED

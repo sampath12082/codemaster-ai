@@ -1,0 +1,71 @@
+id: java-230-snowflake-id-sequence
+technology: JAVA
+versions: ["17", "21"]
+type: CODING
+difficulty: MEDIUM
+title: Snowflake Ids from Supplied Timestamps and Sequence Overflow
+skills: [distributed-systems, identifiers, snowflake]
+objectives:
+  - Pack a timestamp, a machine id and a sequence into one 63-bit id.
+  - Handle more ids in one millisecond than the sequence can hold, without reading the clock.
+signature: "public long[] snowflakeIds(long[] timestampsMillis, int machineId)"
+statement: |
+  A snowflake-style id packs three fields into one long:
+
+  - the timestamp in milliseconds, in the bits from 22 upwards;
+  - the machine id, 10 bits, in bits 12 to 21;
+  - the sequence, 12 bits, in bits 0 to 11.
+
+  The machine id is machineId and is at most 1023. The timestamps are supplied by the caller, so the generator never reads the real clock. Each timestamp is less than 2 to the power 41.
+
+  Keep an effective time and a sequence. For each request:
+  - The effective time is the supplied timestamp, but never less than the effective time of the previous id. A clock that moves backwards therefore keeps the last effective time.
+  - If the effective time is unchanged from the previous id, the sequence increases by one.
+  - If the effective time is new, the sequence starts at 0.
+  - If the sequence would exceed 4095, move the effective time forward by one millisecond and start the sequence at 0.
+
+  Return one id for each supplied timestamp, in order.
+constraints:
+  - machineId is between 0 and 1023.
+  - Timestamps are non-negative.
+examples:
+  - input: "timestampsMillis = [3, 3], machineId = 2"
+    output: "[12591104, 12591105]"
+    explanation: "Both requests are in millisecond 3. The first has sequence 0 and the second has sequence 1."
+hints:
+  - "Shift the timestamp left by 22 bits and the machine id left by 12 bits, then OR the three fields."
+  - "Keep the last effective time and the last sequence in two variables."
+reference_links:
+  - https://github.com/twitter-archive/snowflake
+tests:
+  - { args: 'new long[]{3L, 3L}, 2', expected: 'new long[]{12591104L, 12591105L}', hidden: false }
+  - { args: 'new long[]{1L, 1L, 2L}, 1', expected: 'new long[]{4198400L, 4198401L, 8392704L}', hidden: true }
+  - { args: 'new long[]{}, 5', expected: 'new long[]{}', hidden: true }
+  - { args: 'new long[]{0L}, 0', expected: 'new long[]{0L}', hidden: true }
+  - { args: 'new long[]{9L, 4L, 9L}, 1023', expected: 'new long[]{(9L << 22) | (1023L << 12), (9L << 22) | (1023L << 12) | 1L, (9L << 22) | (1023L << 12) | 2L}', hidden: true }
+  - { args: 'LongStream.range(0, 4097).map(i -> 1000L).toArray(), 7', expected: 'LongStream.concat(LongStream.range(0, 4096).map(s -> (1000L << 22) | (7L << 12) | s), LongStream.of((1001L << 22) | (7L << 12))).toArray()', hidden: true }
+  - { args: 'LongStream.concat(LongStream.range(0, 4097).map(i -> 1000L), LongStream.of(1000L)).toArray(), 7', expected: 'LongStream.concat(LongStream.range(0, 4096).map(s -> (1000L << 22) | (7L << 12) | s), LongStream.of((1001L << 22) | (7L << 12), (1001L << 22) | (7L << 12) | 1L)).toArray()', hidden: true }
+reference_solution: |
+  public long[] snowflakeIds(long[] timestampsMillis, int machineId) {
+      long[] ids = new long[timestampsMillis.length];
+      long lastTime = -1;
+      long sequence = 0;
+      for (int i = 0; i < timestampsMillis.length; i++) {
+          long time = Math.max(timestampsMillis[i], lastTime);
+          if (time == lastTime) {
+              sequence++;
+              if (sequence > 4095) {
+                  time = lastTime + 1;
+                  sequence = 0;
+              }
+          } else {
+              sequence = 0;
+          }
+          lastTime = time;
+          ids[i] = (time << 22) | ((long) (machineId & 1023) << 12) | sequence;
+      }
+      return ids;
+  }
+concepts: [JAVA.dsb-snowflake-id]
+grader: java-driver
+status: PUBLISHED

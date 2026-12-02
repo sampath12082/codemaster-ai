@@ -1,0 +1,52 @@
+id: java-221-fencing-token-write-check
+technology: JAVA
+versions: ["17", "21"]
+type: CODING
+difficulty: EASY
+title: Rejecting Stale Writes with Fencing Tokens
+skills: [distributed-systems, locks, fencing-token]
+objectives:
+  - Track the highest fencing token seen by the storage service.
+  - Reject a write whose token is lower than the highest seen, even when it arrives late.
+signature: "public List<Boolean> fencedWrites(long[] tokens)"
+statement: |
+  A lock service hands out a fencing token that grows every time the lock is granted. A client that holds an old lock may pause, lose the lock, and still send a write later. The storage service prevents that by remembering the highest token it has seen and refusing any write with a lower token.
+
+  Process the writes in the order they arrive. For each write, return true when it is accepted and false when it is rejected. A write is accepted when its token is at least the highest token seen before it. An accepted write becomes the new highest token. A rejected write never changes the highest token.
+
+  A write with the same token as the highest seen is accepted, because it comes from the same lock holder.
+constraints:
+  - Tokens are non-negative.
+examples:
+  - input: "tokens = [4, 6, 5]"
+    output: "[true, true, false]"
+    explanation: "After the write with token 6, the highest token is 6, so the late write with token 5 is rejected."
+hints:
+  - "Keep one value for the highest token seen so far and compare each write against it."
+reference_links:
+  - https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html
+tests:
+  - { args: 'new long[]{33L, 34L, 33L}', expected: 'Arrays.asList(true, true, false)', hidden: true }
+  - { args: 'new long[]{4L, 6L, 5L}', expected: 'Arrays.asList(true, true, false)', hidden: false }
+  - { args: 'new long[]{}', expected: 'Arrays.asList()', hidden: true }
+  - { args: 'new long[]{1L}', expected: 'Arrays.asList(true)', hidden: true }
+  - { args: 'new long[]{5L, 5L, 5L}', expected: 'Arrays.asList(true, true, true)', hidden: true }
+  - { args: 'new long[]{10L, 9L, 11L, 10L}', expected: 'Arrays.asList(true, false, true, false)', hidden: true }
+  - { args: 'new long[]{7L, 3L, 2L, 8L, 8L, 6L}', expected: 'Arrays.asList(true, false, false, true, true, false)', hidden: true }
+  - { args: 'new long[]{100L, 200L, 150L, 200L}', expected: 'Arrays.asList(true, true, false, true)', hidden: true }
+reference_solution: |
+  public List<Boolean> fencedWrites(long[] tokens) {
+      List<Boolean> accepted = new ArrayList<>();
+      long highest = Long.MIN_VALUE;
+      for (long token : tokens) {
+          boolean ok = token >= highest;
+          if (ok) {
+              highest = token;
+          }
+          accepted.add(ok);
+      }
+      return accepted;
+  }
+concepts: [JAVA.dsb-fencing-token]
+grader: java-driver
+status: PUBLISHED

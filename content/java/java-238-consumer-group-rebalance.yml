@@ -1,0 +1,65 @@
+id: java-238-consumer-group-rebalance
+technology: JAVA
+versions: ["17", "21"]
+type: CODING
+difficulty: HARD
+title: Consumer Group Partition Assignment with Rebalance on Leave
+skills: [distributed-systems, messaging, partition-assignment, rebalance]
+objectives:
+  - Assign partitions to the live members of a consumer group with round-robin over sorted member names.
+  - Rebalance the assignment after every join and every leave, and show the owners after each event.
+signature: "public List<String> assignPartitions(int partitionCount, String[] events)"
+statement: |
+  A consumer group shares the partitions of a topic. Members join and leave, and after every event the group rebalances with round-robin assignment:
+
+  1. Sort the current members by name with String.compareTo.
+  2. Give partition p to the member at index p mod m, where m is the number of members.
+  3. When no member is present, every partition belongs to NONE.
+
+  Each event is either "+name", which adds a member, or "-name", which removes a member. Every join adds a member that is not already present, and every leave removes a member that is present.
+
+  After each event, record the owner of partitions 0 to partitionCount - 1 as one string, with the owners separated by commas. Return one string per event, in order.
+constraints:
+  - partitionCount is at least 1.
+  - Member names do not start with + or -.
+examples:
+  - input: "partitionCount = 3, events = [+p, +q]"
+    output: "[p,p,p, p,q,p]"
+    explanation: "With only p in the group, p owns every partition. When q joins, the sorted members are p and q, so the owners alternate."
+hints:
+  - "A TreeSet keeps the member names sorted, which gives the same order after every event."
+  - "Check the first character of an event to tell a join from a leave, and use the rest as the name."
+reference_links:
+  - https://kafka.apache.org/documentation/#intro_consumers
+tests:
+  - { args: '3, new String[]{"+p", "+q"}', expected: 'Arrays.asList("p,p,p", "p,q,p")', hidden: false }
+  - { args: '4, new String[]{"+bob", "+alice"}', expected: 'Arrays.asList("bob,bob,bob,bob", "alice,bob,alice,bob")', hidden: true }
+  - { args: '3, new String[]{"+c", "+a", "+b", "-a"}', expected: 'Arrays.asList("c,c,c", "a,c,a", "a,b,c", "b,c,b")', hidden: true }
+  - { args: '2, new String[]{"+a", "-a"}', expected: 'Arrays.asList("a,a", "NONE,NONE")', hidden: true }
+  - { args: '6, new String[]{"+b", "+a", "+c", "-b"}', expected: 'Arrays.asList("b,b,b,b,b,b", "a,b,a,b,a,b", "a,b,c,a,b,c", "a,c,a,c,a,c")', hidden: true }
+  - { args: '1, new String[]{"+x", "+y", "-x", "-y"}', expected: 'Arrays.asList("x", "x", "y", "NONE")', hidden: true }
+  - { args: '5, new String[]{}', expected: 'Arrays.asList()', hidden: true }
+  - { args: '4, new String[]{"+m", "+n", "-m", "+a"}', expected: 'Arrays.asList("m,m,m,m", "m,n,m,n", "n,n,n,n", "a,n,a,n")', hidden: true }
+reference_solution: |
+  public List<String> assignPartitions(int partitionCount, String[] events) {
+      TreeSet<String> members = new TreeSet<>();
+      List<String> snapshots = new ArrayList<>();
+      for (String event : events) {
+          String name = event.substring(1);
+          if (event.charAt(0) == '+') {
+              members.add(name);
+          } else {
+              members.remove(name);
+          }
+          List<String> sorted = new ArrayList<>(members);
+          List<String> owners = new ArrayList<>();
+          for (int p = 0; p < partitionCount; p++) {
+              owners.add(sorted.isEmpty() ? "NONE" : sorted.get(p % sorted.size()));
+          }
+          snapshots.add(String.join(",", owners));
+      }
+      return snapshots;
+  }
+concepts: [JAVA.dsb-consumer-group]
+grader: java-driver
+status: PUBLISHED

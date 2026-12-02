@@ -1,0 +1,58 @@
+id: java-224-sliding-window-log-limiter
+technology: JAVA
+versions: ["17", "21"]
+type: CODING
+difficulty: MEDIUM
+title: Sliding Window Log Limiter Where Refused Requests Are Not Logged
+skills: [distributed-systems, rate-limiting, sliding-window]
+objectives:
+  - Keep a log of admitted request times and drop the entries that have left the window.
+  - Understand why refused requests must not be written to the log.
+signature: "public List<Boolean> slidingLogDecisions(long[] requestMillis, long windowMillis, int limit)"
+statement: |
+  A sliding window log limiter keeps the times of the requests it has admitted. For a request at time t, the window is the interval after t minus windowMillis up to t. An entry at time e is inside the window when e is greater than t minus windowMillis. Entries at or before t minus windowMillis have left the window and must be removed.
+
+  For each request, in the order given:
+  1. Remove every logged entry that has left the window.
+  2. If fewer than limit entries remain, admit the request and log its time. Otherwise refuse it.
+
+  A refused request is not logged. Return true for each admitted request and false for each refused one. The request times are non-decreasing. windowMillis is positive and limit is at least 1.
+constraints:
+  - Request times are non-negative.
+examples:
+  - input: "requestMillis = [0, 30, 60], windowMillis = 60, limit = 1"
+    output: "[true, false, true]"
+    explanation: "The request at 30 is refused while the entry at 0 is inside the window. At 60 the entry at 0 has left the window (it is not greater than 60 minus 60), so the request is admitted."
+hints:
+  - "A deque of admitted times works well: the oldest entries sit at the front."
+  - "Compare with the boundary exactly: an entry exactly windowMillis old has left the window."
+reference_links:
+  - https://learn.microsoft.com/en-us/azure/architecture/patterns/throttling
+tests:
+  - { args: 'new long[]{0L, 30L, 60L}, 60L, 1', expected: 'Arrays.asList(true, false, true)', hidden: false }
+  - { args: 'new long[]{0L, 50L, 100L}, 100L, 2', expected: 'Arrays.asList(true, true, true)', hidden: true }
+  - { args: 'new long[]{0L, 10L, 20L, 30L}, 100L, 2', expected: 'Arrays.asList(true, true, false, false)', hidden: true }
+  - { args: 'new long[]{0L, 10L, 20L, 101L}, 100L, 2', expected: 'Arrays.asList(true, true, false, true)', hidden: true }
+  - { args: 'new long[]{0L, 10L, 20L, 110L}, 100L, 2', expected: 'Arrays.asList(true, true, false, true)', hidden: true }
+  - { args: 'new long[]{}, 100L, 3', expected: 'Arrays.asList()', hidden: true }
+  - { args: 'new long[]{5L}, 5L, 1', expected: 'Arrays.asList(true)', hidden: true }
+  - { args: 'new long[]{0L, 1L, 2L, 3L}, 10L, 3', expected: 'Arrays.asList(true, true, true, false)', hidden: true }
+reference_solution: |
+  public List<Boolean> slidingLogDecisions(long[] requestMillis, long windowMillis, int limit) {
+      Deque<Long> log = new ArrayDeque<>();
+      List<Boolean> decisions = new ArrayList<>();
+      for (long t : requestMillis) {
+          while (!log.isEmpty() && log.peekFirst() <= t - windowMillis) {
+              log.pollFirst();
+          }
+          boolean allow = log.size() < limit;
+          if (allow) {
+              log.addLast(t);
+          }
+          decisions.add(allow);
+      }
+      return decisions;
+  }
+concepts: [JAVA.dsb-sliding-window-log]
+grader: java-driver
+status: PUBLISHED
