@@ -18,9 +18,12 @@ test.describe('Question library: paging, saved list and prefetch', () => {
     await expect(countText(page)).toHaveText(`${questions.length} of ${questions.length} questions`);
     await expect(showMore(page)).toContainText(`${PAGE_SIZE} of ${questions.length} shown`);
 
-    await showMore(page).click();
+    // Reaching the end of the drawn cards (by scrolling or with the button) draws the next page. Scrolling also
+    // triggers the automatic loading, so the count after the first extra page is at least one more page.
+    await showMore(page).scrollIntoViewIfNeeded();
 
-    await expect(cards(page)).toHaveCount(Math.min(2 * PAGE_SIZE, questions.length));
+    await expect.poll(() => cards(page).count()).toBeGreaterThan(PAGE_SIZE);
+    expect(await cards(page).count()).toBeLessThanOrEqual(questions.length);
     await expect(countText(page)).toHaveText(`${questions.length} of ${questions.length} questions`);
   });
 
@@ -38,17 +41,18 @@ test.describe('Question library: paging, saved list and prefetch', () => {
     test.skip(questions.length <= PAGE_SIZE, 'needs more questions than one page');
     await signInWithToken(page, token);
     await page.goto('/#/library');
-    await showMore(page).click();
-    await expect(cards(page)).toHaveCount(2 * PAGE_SIZE);
+    await showMore(page).scrollIntoViewIfNeeded();
+    await expect.poll(() => cards(page).count()).toBeGreaterThan(PAGE_SIZE);
 
     const target = cards(page).nth(PAGE_SIZE + 10);
     await target.scrollIntoViewIfNeeded();
+    const drawn = await cards(page).count();
     const scrollBefore = await page.evaluate(() => window.scrollY);
     await target.click();
     await expect(page).toHaveURL(/#\/q\//);
     await page.goBack();
 
-    await expect(cards(page)).toHaveCount(2 * PAGE_SIZE);
+    await expect.poll(() => cards(page).count()).toBeGreaterThanOrEqual(drawn);
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(scrollBefore - 50);
   });
 

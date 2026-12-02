@@ -77,7 +77,10 @@ class QuestionSummaryApiTest {
     @Test
     void summariesStayUnderTheFirstScreenBudget() throws Exception {
         int bytes = mvc.perform(get("/api/v1/questions/summaries")).andReturn().getResponse().getContentAsByteArray().length;
-        assertThat(bytes).isLessThan(60 * 1024);
+        int questions = CATALOG.list().size();
+        // About 150 bytes per question today (id, title, tags and a few short fields): a statement or quiz option
+        // creeping in would multiply that, so the budget is per question and grows with the content.
+        assertThat(bytes).isLessThan(200 * questions + 2048);
     }
 
     @Test

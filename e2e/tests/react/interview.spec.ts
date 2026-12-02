@@ -40,6 +40,11 @@ test.describe('Timed mock interview', () => {
     // The pool is the light list: a column table of fields and rows (see QuestionSummary.java).
     await page.route('**/api/v1/questions/summaries', async (route) => {
       const response = await route.fetch();
+      // A repeat visit revalidates its saved list and gets 304 with no body: pass that through unchanged.
+      if (response.status() === 304) {
+        await route.fulfill({ response });
+        return;
+      }
       const table: { fields: string[]; rows: unknown[][] } = await response.json();
       const mode = table.fields.indexOf('answerMode');
       await route.fulfill({ response, json: { fields: table.fields, rows: table.rows.filter((r) => r[mode] === 'CODE') } });
