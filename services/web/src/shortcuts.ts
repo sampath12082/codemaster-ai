@@ -76,6 +76,7 @@ export const SHORTCUT_GROUPS: { title: string; entries: ShortcutEntry[] }[] = [
   {
     title: 'Anywhere',
     entries: [
+      { keys: '/', action: 'Search the question library (on the library page)' },
       { keys: '?', action: 'Show this list' },
       { keys: 'Escape', action: 'Close this list' },
     ],

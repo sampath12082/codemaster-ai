@@ -1,10 +1,33 @@
-import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
-import { api } from '../api';
-import { distinct, filterQuestions, skillsOf, type Filters } from '../filter';
+import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
+import { api, signedInEmail } from '../api';
+import { distinct, EMPTY_FILTERS, filterQuestions, skillsOf, type Filters } from '../filter';
+import {
+  buildSections,
+  fromQuery,
+  isSearchShortcut,
+  latestTechnology,
+  loadListMode,
+  loadSavedFilters,
+  loadSort,
+  optionCounts,
+  queryOfHash,
+  SORT_OPTIONS,
+  sortQuestions,
+  storeListMode,
+  storeSavedFilters,
+  storeSort,
+  toQuery,
+  withSaved,
+  type ListMode,
+  type SavedFilter,
+  type SortKey,
+} from '../libraryModel';
 import { loadFilters, saveFilters, saveLibraryView, takeLibraryView } from '../navigation';
+import { loadOnboarding, pathById } from '../paths';
 import { statusOf, type ProgressMap } from '../progress';
 import { preloadEditor } from '../components/Editor';
-import { FilterPanel } from '../components/FilterPanel';
+import { FilterPanel, type FilterCounts } from '../components/FilterPanel';
+import { LibrarySections } from '../components/LibrarySections';
 import { QuestionCard } from '../components/QuestionCard';
 import { whenIdle } from '../prefetch';
 import { useSummaries } from '../useSummaries';
@@ -16,14 +39,26 @@ export const PAGE_SIZE = 48;
 export function Library() {
   const { questions, error, stale } = useSummaries();
   const [progress, setProgress] = useState<ProgressMap>({});
-  const [filters, setFilters] = useState<Filters>(loadFilters);
+  // The address wins (a shared or bookmarked link), then the filters kept for this tab.
+  const [initial] = useState(() => fromQuery(queryOfHash(window.location.hash)));
+  const [filters, setFilters] = useState<Filters>(() => initial?.filters ?? loadFilters());
+  const [sort, setSort] = useState<SortKey>(() => (initial ? initial.sort : loadSort()));
+  const [mode, setMode] = useState<ListMode>(loadListMode);
+  const [saved, setSaved] = useState<SavedFilter[]>(loadSavedFilters);
   // Coming back from a question restores the cards shown and the scroll position. A fresh visit starts at the top.
   const [restore] = useState(() => takeLibraryView());
   const [shown, setShown] = useState(() => Math.max(PAGE_SIZE, restore?.shown ?? 0));
   const restored = useRef(false);
   const sentinel = useRef<HTMLDivElement>(null);
+  const searchBox = useRef<HTMLInputElement>(null);
 
-  useEffect(() => saveFilters(filters), [filters]);
+  // Filters and sort are kept for the tab and written into the address, so the page can be shared or bookmarked.
+  // replaceState does not add history entries and does not fire hashchange.
+  useEffect(() => {
+    saveFilters(filters);
+    const query = toQuery(filters, sort);
+    window.history.replaceState(window.history.state, '', `#/library${query ? `?${query}` : ''}`);
+  }, [filters, sort]);
 
   // Completion marks are an extra: the library still works if they cannot be loaded.
   useEffect(() => {
@@ -36,17 +71,66 @@ export function Library() {
     return whenIdle(preloadEditor);
   }, [questions]);
 
+  // "/" jumps to the search box, as long as the learner is not typing somewhere.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!isSearchShortcut(e) || document.querySelector('[aria-modal="true"]')) return;
+      e.preventDefault();
+      searchBox.current?.focus();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  const active = JSON.stringify(filters) !== JSON.stringify(EMPTY_FILTERS);
   const visible = useMemo(
-    () => (questions ? filterQuestions(questions, filters, progress) : []),
-    [questions, filters, progress],
+    () => (questions ? sortQuestions(filterQuestions(questions, filters, progress), sort, progress) : []),
+    [questions, filters, progress, sort],
   );
   const drawn = visible.slice(0, shown);
   const more = visible.length - drawn.length;
 
+  // Counts on every option, given the other filters. Five passes over the list: a few milliseconds for 350 questions.
+  const counts = useMemo<FilterCounts | undefined>(() => {
+    if (!questions) return undefined;
+    const of = (which: keyof FilterCounts) => optionCounts(questions, filters, progress, which);
+    return { technology: of('technology'), difficulty: of('difficulty'), format: of('format'), status: of('status'), skill: of('skill') };
+  }, [questions, filters, progress]);
+
+  // The sections at the top show on the plain library only: a search or filter shows just the results.
+  const sections = useMemo(() => {
+    if (!questions || active) return null;
+    const pathTech = pathById(loadOnboarding(signedInEmail())?.path)?.technology ?? null;
+    return buildSections(questions, progress, pathTech ?? latestTechnology(questions, progress));
+  }, [questions, progress, active]);
+
   // A changed filter or search starts again from the first page.
-  function changeFilters(next: Filters) {
+  const changeFilters = useCallback((next: Filters) => {
     setFilters(next);
     setShown(PAGE_SIZE);
+  }, []);
+
+  function changeSort(next: SortKey) {
+    setSort(next);
+    storeSort(next);
+    setShown(PAGE_SIZE);
+  }
+
+  function changeMode(next: ListMode) {
+    setMode(next);
+    storeListMode(next);
+  }
+
+  function saveCurrent(name: string) {
+    const next = withSaved(saved, { name, filters, sort });
+    setSaved(next);
+    storeSavedFilters(next);
+  }
+
+  function removeSaved(entry: SavedFilter) {
+    const next = saved.filter((s) => s.name !== entry.name);
+    setSaved(next);
+    storeSavedFilters(next);
   }
 
   // Load the next page when the end of the list comes into view. The button does the same for keyboard users
@@ -89,24 +173,55 @@ export function Library() {
         skills={skillsOf(questions)}
         resultCount={visible.length}
         totalCount={questions.length}
+        counts={counts}
+        searchRef={searchBox}
+        saved={saved}
+        onSave={saveCurrent}
+        onApplySaved={(s) => {
+          changeFilters(s.filters);
+          changeSort(s.sort);
+        }}
+        onRemoveSaved={removeSaved}
       />
-      {stale && (
-        <p role="status" className="library-note">Showing the saved list. Could not refresh it: {error}</p>
-      )}
-      <section className="grid" aria-label="Questions" onClick={rememberView}>
-        {visible.length === 0 && <p className="empty">No questions match these filters.</p>}
-        {drawn.map((q) => (
-          <QuestionCard key={q.id} question={q} status={statusOf(progress, q.id)} />
-        ))}
-      </section>
-      {more > 0 && (
-        <div className="library-more">
-          <div ref={sentinel} className="library-sentinel" aria-hidden="true" />
-          <button type="button" className="show-more" onClick={() => setShown((n) => n + PAGE_SIZE)}>
-            Show more ({drawn.length} of {visible.length} shown)
+      <div className="library-main">
+        {stale && (
+          <p role="status" className="library-note">Showing the saved list. Could not refresh it: {error}</p>
+        )}
+        {sections && <LibrarySections sections={sections} progress={progress} />}
+        <div className="library-toolbar">
+          <label className="sort-label">
+            Sort by
+            <select value={sort} onChange={(e) => changeSort(e.target.value as SortKey)}>
+              {SORT_OPTIONS.map((o) => (
+                <option key={o.value} value={o.value}>{o.label}</option>
+              ))}
+            </select>
+          </label>
+          <button
+            type="button"
+            className="secondary compact"
+            aria-pressed={mode === 'compact'}
+            onClick={() => changeMode(mode === 'compact' ? 'cards' : 'compact')}
+          >
+            Compact list
           </button>
+          <a href="#/tracks" className="library-tracks-link">Browse tracks</a>
         </div>
-      )}
+        <section className={`grid${mode === 'compact' ? ' compact' : ''}`} aria-label="Questions" onClick={rememberView}>
+          {visible.length === 0 && <p className="empty">No questions match these filters.</p>}
+          {drawn.map((q) => (
+            <QuestionCard key={q.id} question={q} status={statusOf(progress, q.id)} compact={mode === 'compact'} />
+          ))}
+        </section>
+        {more > 0 && (
+          <div className="library-more">
+            <div ref={sentinel} className="library-sentinel" aria-hidden="true" />
+            <button type="button" className="show-more" onClick={() => setShown((n) => n + PAGE_SIZE)}>
+              Show more ({drawn.length} of {visible.length} shown)
+            </button>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

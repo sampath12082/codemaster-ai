@@ -1,5 +1,6 @@
 import { EMPTY_FILTERS, FORMAT_OPTIONS, filterQuestions, type Filters } from './filter';
 import { recent, statusOf, type ProgressMap } from './progress';
+import { isTypingTarget } from './shortcuts';
 import type { QuestionSummary } from './types';
 
 // The pure part of the library page: sorting, the sections at the top, option counts, the URL and saved filters.
@@ -290,10 +291,7 @@ export function storeSort(sort: SortKey): void {
 }
 
 /** True when a key press should move focus to the search box: "/" typed outside any field. */
-export function isSearchShortcut(e: { key: string; ctrlKey?: boolean; metaKey?: boolean; altKey?: boolean; target: EventTarget | null }): boolean {
+export function isSearchShortcut(e: { key: string; ctrlKey?: boolean; metaKey?: boolean; altKey?: boolean; target: unknown }): boolean {
   if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return false;
-  const el = e.target as { tagName?: string; isContentEditable?: boolean } | null;
-  const tag = el?.tagName?.toLowerCase();
-  if (tag === 'input' || tag === 'textarea' || tag === 'select') return false;
-  return !el?.isContentEditable;
+  return !isTypingTarget(e.target as Parameters<typeof isTypingTarget>[0]);
 }
