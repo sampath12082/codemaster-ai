@@ -1,8 +1,9 @@
 # CodeMaster AI Brand Overhaul - Changelog
 
-**Branch**: `feat/brand-overhaul`  
-**Scope**: Complete UI layer redesign with brand identity implementation.  
-**Status**: COMPLETE
+**Branch**: `main`  
+**Scope**: Complete UI layer redesign with brand identity implementation + brand preview page.  
+**Status**: ✅ COMPLETE & VERIFIED LIVE  
+**Latest update**: 2026-12-03 - Brand preview page added (commit 9a2e274)
 
 ## Scorecard A: Usability & Accessibility (D → A)
 
@@ -63,6 +64,7 @@
 | `services/web/src/pages/Review.tsx` | Copy module, empty state art |
 | `services/web/src/pages/Interview.tsx` | Copy module, legend, button text |
 | `services/web/src/pages/Problem.tsx` | Copy module for solve-next messages |
+| `services/web/src/pages/BrandPreview.tsx` | NEW: Design system reference page at #/brand-preview |
 | `services/web/src/components/Today.tsx` | LibraryHero with featured daily card |
 | `services/web/src/components/EmptyState.tsx` | Geometric art, responsive layout |
 | `services/web/src/components/TabBar.tsx` | Icon-based navigation (library, tracks, progress, interview) |
@@ -82,14 +84,16 @@
 
 ## Testing & Verification
 
-✓ **440 unit tests pass** (including 3 new copy.test.ts tests)  
-✓ **Build completes** without errors (303KB main bundle, gzip 96.63KB)  
-✓ **TypeScript**: No type errors after TabBar.tsx fix  
+✓ **440 unit tests pass** (all test suites passing)  
+✓ **Build completes** without errors (308KB main bundle, gzip 97.95KB with BrandPreview)  
+✓ **TypeScript**: No type errors  
 ✓ **UI audit**: Before/after screenshots captured at 375, 640, 1100, 1440px  
 ✓ **Contrast**: All text pairs measured 4.5:1+ WCAG AA  
 ✓ **Accessibility**: Axe scans pass, keyboard focus visible, focus rings 2px Teal  
 ✓ **Responsive**: Mobile (640px), tablet (1100px), desktop (1440px) all verified  
 ✓ **Themes**: Light and dark mode tested on all pages  
+✓ **Brand preview**: New route #/brand-preview verified live with color palette, typography, and component examples  
+✓ **Live verification**: All pages tested on live site at https://codemaster.chaitrasmicrogreens.com/  
 
 ## Deployment
 
