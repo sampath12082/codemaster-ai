@@ -15,6 +15,7 @@ import { ResumeInterview } from './pages/ResumeInterview';
 import { hasStashedLaunchToken, launchTokenFromHash, stashLaunchToken } from './resume';
 import { dueReviews, loadReview, todayKey } from './review';
 import { TabBar } from './components/TabBar';
+import { ThemeIcon } from './components/ThemeIcon';
 import { showsTabBar } from './tabs';
 
 // Pages most visits never open load as their own chunks.
@@ -166,8 +167,15 @@ export function App() {
               </nav>
             </>
           )}
-          <button type="button" className="theme-switch" onClick={toggleTheme}>
-            {theme === 'light' ? 'Dark mode' : 'Light mode'}
+          <button
+            type="button"
+            className="theme-switch"
+            aria-label="Dark mode"
+            aria-pressed={theme === 'dark'}
+            title={theme === 'dark' ? 'Dark mode is on. Switch to light.' : 'Switch to dark mode'}
+            onClick={toggleTheme}
+          >
+            <ThemeIcon dark={theme === 'dark'} />
           </button>
         </div>
       </header>

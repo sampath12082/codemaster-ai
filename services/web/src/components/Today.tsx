@@ -19,6 +19,7 @@ export function DailyCard({ question, progress }: { question: QuestionSummary | 
         <span className="time-limit">{question.timeLimitMinutes} min</span>
         <StatusBadge status={statusOf(progress, question.id)} />
       </span>
+      <span className="daily-cta" aria-hidden="true">Start today&rsquo;s challenge &rarr;</span>
     </a>
   );
 }

@@ -651,7 +651,7 @@ function Setup({ config, setConfig, technologies, totalLabel: totalText, onStart
         </select>
       </label>
       <p className="total-time">{totalText}</p>
-      <button type="submit">Start interview</button>
+      <button type="submit" className="btn-lg">Start interview</button>
     </form>
   );
 }

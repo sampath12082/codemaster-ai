@@ -26,6 +26,8 @@ import { loadFilters, saveFilters, saveLibraryView, takeLibraryView } from '../n
 import { loadOnboarding, pathById, shouldOnboard } from '../paths';
 import { statusOf, type ProgressMap } from '../progress';
 import { preloadEditor } from '../components/Editor';
+import { EmptyState } from '../components/EmptyState';
+import { CardSkeletons, SkeletonRegion } from '../components/Skeleton';
 import { FilterPanel, type FilterCounts } from '../components/FilterPanel';
 import { LibrarySections } from '../components/LibrarySections';
 import { Onboarding } from '../components/Onboarding';
@@ -206,7 +208,14 @@ export function Library() {
   }
 
   if (!questions && error) return <p role="alert" className="error">Could not load questions: {error}</p>;
-  if (!questions) return <p>Loading questions…</p>;
+  if (!questions) {
+    return (
+      <SkeletonRegion label="Loading questions…" className="library">
+        <span className="skeleton block" style={{ height: 420, borderRadius: 22 }} />
+        <div className="grid"><CardSkeletons count={9} /></div>
+      </SkeletonRegion>
+    );
+  }
 
   // The same panel on a desktop (with its search box) and inside the phone sheet (the search box stays above the list).
   const filterPanel = (withSearch: boolean) => (
@@ -284,30 +293,36 @@ export function Library() {
               ))}
             </select>
           </label>
-          <button
-            type="button"
-            className="secondary compact"
-            aria-pressed={mode === 'compact'}
-            onClick={() => changeMode(mode === 'compact' ? 'cards' : 'compact')}
-          >
-            Compact list
-          </button>
-          <button
-            type="button"
-            className="secondary compact"
-            aria-pressed={savedOnly}
-            onClick={() => changeSavedOnly(!savedOnly)}
-          >
-            Saved ({marks.saved.bookmarks.length})
-          </button>
+          <div className="toolbar-group" role="group" aria-label="View">
+            <button
+              type="button"
+              className="secondary compact"
+              aria-pressed={mode === 'compact'}
+              onClick={() => changeMode(mode === 'compact' ? 'cards' : 'compact')}
+            >
+              Compact list
+            </button>
+            <button
+              type="button"
+              className="secondary compact"
+              aria-pressed={savedOnly}
+              onClick={() => changeSavedOnly(!savedOnly)}
+            >
+              Saved ({marks.saved.bookmarks.length})
+            </button>
+          </div>
           <a href="#/tracks" className="library-tracks-link">Browse tracks</a>
         </div>
         <section className={`grid${mode === 'compact' ? ' compact' : ''}`} aria-label="Questions" onClick={rememberView}>
           {visible.length === 0 && savedOnly && marks.saved.bookmarks.length === 0 && (
-            <p className="empty">Nothing saved yet. Press the star on a question to keep it here.</p>
+            <EmptyState title="No saved questions" action={{ label: 'Show all questions', onClick: () => changeSavedOnly(false) }}>
+              Nothing saved yet. Press the star on a question to keep it here.
+            </EmptyState>
           )}
           {visible.length === 0 && !(savedOnly && marks.saved.bookmarks.length === 0) && (
-            <p className="empty">No questions match these filters.</p>
+            <EmptyState title="No matching questions" action={active ? { label: 'Clear filters', onClick: () => changeFilters(EMPTY_FILTERS) } : undefined}>
+              No questions match these filters.
+            </EmptyState>
           )}
           {drawn.map((q) => (
             <QuestionCard

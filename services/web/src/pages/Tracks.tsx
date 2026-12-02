@@ -6,6 +6,7 @@ import { loadOnboarding, pathById } from '../paths';
 import { groupByTechnology, indexById, trackHref, trackProgress, trackQuestions } from '../tracks';
 import { useSummaries } from '../useSummaries';
 import { useTracksAndProgress } from '../useTracks';
+import { RowSkeletons, SkeletonRegion } from '../components/Skeleton';
 import '../tracks.css';
 
 /** All tracks, grouped by technology, each with a progress ring. The learner's chosen path comes first. */
@@ -27,7 +28,14 @@ export function Tracks() {
   }, [questions, tracks, progress]);
 
   if ((failed || error) && !groups) return <p role="alert" className="error">Could not load tracks: {error ?? 'try again'}</p>;
-  if (!groups) return <p>Loading tracks…</p>;
+  if (!groups) {
+    return (
+      <SkeletonRegion label="Loading tracks…" className="tracks">
+        <span className="skeleton title" />
+        <ul className="track-grid"><RowSkeletons count={9} /></ul>
+      </SkeletonRegion>
+    );
+  }
 
   return (
     <div className="tracks">
@@ -45,10 +53,13 @@ export function Tracks() {
             {group.cards.map(({ track, stats }) => (
               <li key={track.id}>
                 <a className="track-card" href={trackHref(track.id)}>
-                  <ProgressRing solved={stats.solved} attempted={stats.attempted} total={stats.total} />
+                  <ProgressRing solved={stats.solved} attempted={stats.attempted} total={stats.total} size={76} />
                   <span className="track-text">
                     <span className="track-title">{track.title}</span>
                     <span className="track-meta">{track.area} · {stats.solved} of {stats.total} solved</span>
+                    {(stats.solved > 0 || stats.attempted > 0) && stats.solved < stats.total && (
+                      <span className="track-continue-badge">Continue <span aria-hidden="true">&rarr;</span></span>
+                    )}
                   </span>
                 </a>
               </li>

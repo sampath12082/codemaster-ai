@@ -7,6 +7,8 @@ import type { ProgressMap } from '../progress';
 import { dueLabel, INTERVALS, type Scheduled } from '../review';
 import { useDaily, useReview } from '../useReview';
 import { useSummaries } from '../useSummaries';
+import { EmptyState } from '../components/EmptyState';
+import { SkeletonRegion } from '../components/Skeleton';
 import '../library.css';
 
 const UPCOMING_SHOWN = 12;
@@ -31,7 +33,15 @@ export function Review() {
   const byId = useMemo(() => new Map((questions ?? []).map((q) => [q.id, q])), [questions]);
 
   if (!questions && error) return <p role="alert" className="error">Could not load questions: {error}</p>;
-  if (!questions) return <p>Loading your review…</p>;
+  if (!questions) {
+    return (
+      <SkeletonRegion label="Loading your review…" className="review-page">
+        <span className="skeleton title" />
+        <span className="skeleton block" />
+        <span className="skeleton block" />
+      </SkeletonRegion>
+    );
+  }
 
   const row = ({ id, item }: Scheduled) => {
     const q = byId.get(id);
@@ -70,11 +80,13 @@ export function Review() {
       <section aria-labelledby="review-due">
         <h2 id="review-due">Due for review ({review.due.length})</h2>
         {review.due.length === 0 ? (
-          <p className="empty">
-            {review.upcoming.length === 0
-              ? 'Nothing to review yet. Questions you miss or flag will appear here.'
-              : 'Nothing is due today. Your next review is below.'}
-          </p>
+          review.upcoming.length === 0 ? (
+            <EmptyState title="Nothing to review yet" action={{ label: 'Browse questions', href: '#/library' }}>
+              Nothing to review yet. Questions you miss or flag will appear here.
+            </EmptyState>
+          ) : (
+            <p className="empty">Nothing is due today. Your next review is below.</p>
+          )
         ) : (
           <ul className="review-list">{review.due.map(row)}</ul>
         )}
