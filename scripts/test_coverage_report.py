@@ -259,7 +259,7 @@ class ConsistencyTests(unittest.TestCase):
         types = set()
         for path in (cm.CONTENT_DIR).rglob("*.yml"):
             data = yaml.safe_load(path.read_text(encoding="utf-8"))
-            if data.get("technology") in {"JAVA", "SPRING_BOOT", "AWS"} and data.get("status") == "PUBLISHED":
+            if data.get("technology") in {"JAVA", "SPRING_BOOT", "AWS", "DISTRIBUTED_SYSTEMS"} and data.get("status") == "PUBLISHED":
                 types.add(data["type"])
         self.assertTrue(types <= set(cm.ITEM_TYPE_FORMAT), types - set(cm.ITEM_TYPE_FORMAT))
 
