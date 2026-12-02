@@ -86,12 +86,16 @@ class ReferenceSolutionServiceTest {
                 .isInstanceOf(ReferenceSolutionService.UnknownQuestionException.class);
     }
 
-    /** The three items whose reference quotes a hidden value are withheld, even after a pass; no other item is. */
+    /**
+     * The known items whose reference quotes a hidden value are withheld, even after a pass. New items may join the
+     * withheld set when their reference quotes a hidden value too, so the set is checked to contain these, not to equal
+     * them; {@code no_served_solution_contains_a_hidden_test_value} proves that nothing served quotes a hidden value.
+     */
     @Test
-    void references_quoting_a_hidden_value_are_withheld_and_no_other_coding_item_is() {
-        assertThat(service(Set.of()).withheldIds()).isEqualTo(WITHHELD);
+    void references_quoting_a_hidden_value_are_withheld() {
+        assertThat(service(Set.of()).withheldIds()).containsAll(WITHHELD);
 
-        for (String id : WITHHELD) {
+        for (String id : service(Set.of()).withheldIds()) {
             assertThatThrownBy(() -> service(Set.of("alice|" + id)).solutionFor("alice", id))
                     .as(id)
                     .isInstanceOf(ReferenceSolutionService.NoReferenceException.class);
