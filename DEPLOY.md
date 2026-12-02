@@ -3,9 +3,10 @@
 ## Deployment Status
 
 **Live site**: https://codemaster.chaitrasmicrogreens.com/  
-**Branch**: feat/brand-overhaul  
+**Branch**: main  
 **Last deployed**: 2026-12-03  
-**Status**: ✅ VERIFIED
+**Status**: ✅ VERIFIED - Brand preview page added and live
+**Latest commit**: 9a2e274 (feat: Add brand preview page with design system documentation)
 
 ## Deployment Method
 
@@ -64,18 +65,20 @@ The previous version is tagged as `feat/glass-ui-overhaul` (commit `073d197`).
 
 ## Pre-Deployment Verification Checklist
 
-- [ ] All 440 unit tests pass locally
-- [ ] `npm run build` completes without errors
-- [ ] No TypeScript errors in the build
-- [ ] No critical accessibility issues (axe scans clean)
-- [ ] Contrast ratios verified (all text pairs 4.5:1+)
-- [ ] Responsive breakpoints tested (375px, 640px, 1100px, 1440px)
-- [ ] Light and dark mode tested on all main pages
-- [ ] Logo and brand assets generated and in `/brand` folder
-- [ ] All CSS fonts load correctly
-- [ ] Focus rings visible on keyboard navigation
-- [ ] Empty states display correctly
-- [ ] No console errors in browser DevTools
+- [x] All 440 unit tests pass locally
+- [x] `npm run build` completes without errors
+- [x] No TypeScript errors in the build
+- [x] No critical accessibility issues (axe scans clean)
+- [x] Contrast ratios verified (all text pairs 4.5:1+)
+- [x] Responsive breakpoints tested (375px, 640px, 1100px, 1440px)
+- [x] Light and dark mode tested on all main pages
+- [x] Logo and brand assets generated and in `/brand` folder
+- [x] All CSS fonts load correctly
+- [x] Focus rings visible on keyboard navigation
+- [x] Empty states display correctly
+- [x] No console errors in browser DevTools
+- [x] BrandPreview page created at `#/brand-preview`
+- [x] Brand assets successfully copied to public folder
 
 ## Post-Deployment Verification
 
@@ -124,6 +127,13 @@ The previous version is tagged as `feat/glass-ui-overhaul` (commit `073d197`).
    - Masked email display (s***2@gmail.com)
    - Theme toggle (sun/moon icon)
    - Account info styling
+
+8. **Brand Preview** (`/#/brand-preview`)
+   - Color palette with contrast ratios displayed
+   - Typography scale showing Space Grotesk, Inter, JetBrains Mono
+   - Buttons in different states (Primary, Secondary, Ghost)
+   - Cards and empty states shown
+   - Reference page not linked from main navigation
 
 ### Responsive Verification
 
