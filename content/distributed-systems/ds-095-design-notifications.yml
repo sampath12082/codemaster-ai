@@ -1,0 +1,30 @@
+id: ds-095-design-notifications
+technology: DISTRIBUTED_SYSTEMS
+versions: ["CURRENT"]
+type: MCQ
+difficulty: HARD
+title: Sending Order Notifications Without Slowing Checkout
+skills: [notifications, outbox, asynchronous-processing, retries, dead-letter-queues]
+objectives:
+  - Keep an order and its notification consistent without a cross-system transaction.
+  - Decouple checkout latency from a slow or failing provider.
+statement: |
+  An order service must send an email and a push notification after each checkout. The email provider sometimes fails or slows down, and checkout latency must not depend on it. Which design is the best fit?
+quiz:
+  options:
+    - "Call the email and push providers synchronously inside the checkout request, and fail the checkout if either call fails"
+    - "Write a notification record in the same transaction as the order, then have workers send it from a queue with retries, using a per-notification id so a retry does not send twice, and move repeated failures to a dead-letter queue"
+    - "Send notifications from a daily batch job that scans all orders"
+    - "Start a background thread for each notification and do not record whether it succeeded"
+  answer: 1
+  explanation: |
+    Writing the notification in the same transaction as the order, the transactional outbox idea, means the order and its
+    notification cannot drift apart. Workers consume the queue, so checkout latency no longer depends on the email
+    provider. Retries with backoff handle transient failures, a per-notification id stops a retry from sending twice, and a
+    dead-letter queue holds notifications that keep failing for inspection. Synchronous calls tie checkout to provider
+    health, a daily batch is too late for order confirmations, and untracked threads lose notifications silently.
+concepts: [DISTRIBUTED_SYSTEMS.design-notifications]
+reference_links:
+  - https://martinfowler.com/articles/patterns-of-distributed-systems/
+grader: quiz
+status: PUBLISHED

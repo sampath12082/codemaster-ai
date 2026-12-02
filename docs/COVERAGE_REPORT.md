@@ -11,7 +11,7 @@ Target for every metric: 95%. Metrics below target are flagged INCOMPLETE.
 | Java | 39.4% | 3.5% | 6.7% | 34.3% | 29.2% | 181 / 211 | INCOMPLETE |
 | Spring Boot | 18.6% | 1.6% | 3.0% | 7.9% | 14.8% | 35 / 45 | INCOMPLETE |
 | AWS | 47.0% | 3.6% | 6.5% | 47.0% | 0.0% | 57 / 91 | INCOMPLETE |
-| Distributed systems | 54.4% | 4.5% | 7.9% | 54.4% | 0.0% | 60 / 60 | INCOMPLETE |
+| Distributed systems | 99.0% | 7.8% | 13.8% | 99.0% | 0.0% | 96 / 96 | INCOMPLETE |
 
 ## Metric definitions
 
@@ -1255,29 +1255,29 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 ## Distributed systems
 
-**Status: INCOMPLETE.** 5 of 5 metrics are below the 95% target.
+**Status: INCOMPLETE.** 3 of 5 metrics are below the 95% target.
 
-Published items: 60. Tagged: 60. Untagged: 0. Countable concepts: 103. Versions: CURRENT.
+Published items: 96. Tagged: 96. Untagged: 0. Countable concepts: 103. Versions: CURRENT.
 
 ### Metrics
 
 | Metric | Achieved / possible | Value | Target | Status |
 |---|---|---|---|---|
-| Concept coverage | 56 / 103 | 54.4% | 95% | INCOMPLETE |
-| Question type coverage | 65 / 1442 | 4.5% | 95% | INCOMPLETE |
-| Difficulty coverage | 65 / 824 | 7.9% | 95% | INCOMPLETE |
-| Version coverage | 56 / 103 | 54.4% | 95% | INCOMPLETE |
+| Concept coverage | 102 / 103 | 99.0% | 95% | OK |
+| Question type coverage | 112 / 1442 | 7.8% | 95% | INCOMPLETE |
+| Difficulty coverage | 114 / 824 | 13.8% | 95% | INCOMPLETE |
+| Version coverage | 102 / 103 | 99.0% | 95% | OK |
 | Coding challenge coverage | 0 / 103 | 0.0% | 95% | INCOMPLETE |
 
 ### Question formats (Level 2)
 
 | Format | Items | Concepts with the format | Concepts without |
 |---|---|---|---|
-| MCQ | 33 | 36 | 67 |
-| MULTI_SELECT | 8 | 9 | 94 |
-| FILL_BLANK | 4 | 4 | 99 |
-| TRUE_FALSE | 8 | 9 | 94 |
-| OUTPUT_PREDICTION | 7 | 7 | 96 |
+| MCQ | 52 | 60 | 43 |
+| MULTI_SELECT | 15 | 22 | 81 |
+| FILL_BLANK | 5 | 5 | 98 |
+| TRUE_FALSE | 12 | 13 | 90 |
+| OUTPUT_PREDICTION | 12 | 12 | 91 |
 | DEBUGGING | 0 | 0 | 103 |
 | CODE_COMPLETION | 0 | 0 | 103 |
 | CODING_CHALLENGE | 0 | 0 | 103 |
@@ -1293,9 +1293,9 @@ Published items: 60. Tagged: 60. Untagged: 0. Countable concepts: 103. Versions:
 | Level | Source | Items | Concepts with the level | Concepts without |
 |---|---|---|---|---|
 | L1 Beginner | not produced by the mapping | 0 | 0 | 103 |
-| L2 Basic | mapped from EASY | 20 | 20 | 83 |
-| L3 Intermediate | mapped from MEDIUM | 24 | 26 | 77 |
-| L4 Advanced | mapped from HARD | 16 | 19 | 84 |
+| L2 Basic | mapped from EASY | 32 | 37 | 66 |
+| L3 Intermediate | mapped from MEDIUM | 38 | 46 | 57 |
+| L4 Advanced | mapped from HARD | 26 | 31 | 72 |
 | L5 Senior Engineer | not produced by the mapping | 0 | 0 | 103 |
 | L6 Lead Engineer | not produced by the mapping | 0 | 0 | 103 |
 | L7 Architect | not produced by the mapping | 0 | 0 | 103 |
@@ -1305,90 +1305,14 @@ Published items: 60. Tagged: 60. Untagged: 0. Countable concepts: 103. Versions:
 
 | Version | Applicable concepts | Covered | Value |
 |---|---|---|---|
-| CURRENT | 103 | 56 | 54.4% |
+| CURRENT | 103 | 102 | 99.0% |
 
-### Missing concepts (47 of 103)
+### Missing concepts (1 of 103)
 
 
 **Microservices architecture > Communication > Synchronous calls**
 
 - `DISTRIBUTED_SYSTEMS.client-side-load-balancing` Client-side load balancing and health-aware routing [CURRENT]
-
-**Distributed systems fundamentals > Models and failures > What can go wrong**
-
-- `DISTRIBUTED_SYSTEMS.fallacies` Fallacies of distributed computing [CURRENT]
-- `DISTRIBUTED_SYSTEMS.partial-failure` Partial failure and unreliable networks [CURRENT]
-- `DISTRIBUTED_SYSTEMS.network-partition` Network partitions and split brain [CURRENT]
-- `DISTRIBUTED_SYSTEMS.failure-detection` Failure detection with heartbeats and timeouts [CURRENT]
-- `DISTRIBUTED_SYSTEMS.latency-tail` Tail latency and percentiles [CURRENT]
-
-**Distributed systems fundamentals > Time and ordering > Clocks**
-
-- `DISTRIBUTED_SYSTEMS.clock-skew` Physical clocks, skew and why timestamps mislead [CURRENT]
-- `DISTRIBUTED_SYSTEMS.lamport-clocks` Lamport clocks and happens-before [CURRENT]
-- `DISTRIBUTED_SYSTEMS.vector-clocks` Vector clocks and concurrent updates [CURRENT]
-- `DISTRIBUTED_SYSTEMS.hybrid-logical-clocks` Hybrid logical clocks [CURRENT]
-
-**Distributed systems fundamentals > Consistency > Models and trade-offs**
-
-- `DISTRIBUTED_SYSTEMS.cap-theorem` CAP theorem and what it does and does not say [CURRENT]
-- `DISTRIBUTED_SYSTEMS.pacelc` PACELC and the latency trade-off [CURRENT]
-- `DISTRIBUTED_SYSTEMS.linearizability` Linearizability versus serializability [CURRENT]
-- `DISTRIBUTED_SYSTEMS.causal-eventual` Causal and eventual consistency [CURRENT]
-- `DISTRIBUTED_SYSTEMS.session-guarantees` Read-your-writes and monotonic reads [CURRENT]
-- `DISTRIBUTED_SYSTEMS.quorums` Quorum reads and writes (R + W > N) [CURRENT]
-- `DISTRIBUTED_SYSTEMS.conflict-resolution` Conflict resolution: last-write-wins and CRDTs [CURRENT]
-
-**Distributed systems fundamentals > Consensus and coordination > Agreeing on a value**
-
-- `DISTRIBUTED_SYSTEMS.consensus-raft` Consensus with Raft and Paxos: terms, leaders and majorities [CURRENT]
-- `DISTRIBUTED_SYSTEMS.leader-election` Leader election and leases [CURRENT]
-- `DISTRIBUTED_SYSTEMS.distributed-locks` Distributed locks and fencing tokens [CURRENT]
-- `DISTRIBUTED_SYSTEMS.two-phase-commit` Two-phase commit and its blocking problem [CURRENT]
-- `DISTRIBUTED_SYSTEMS.coordination-services` Coordination services (ZooKeeper, etcd) [CURRENT]
-
-**Distributed systems fundamentals > Replication and partitioning > Copies of data**
-
-- `DISTRIBUTED_SYSTEMS.leader-follower` Leader-follower replication, lag and failover [CURRENT]
-- `DISTRIBUTED_SYSTEMS.multi-leader` Multi-leader and leaderless replication [CURRENT]
-- `DISTRIBUTED_SYSTEMS.anti-entropy` Anti-entropy, read repair and gossip [CURRENT]
-
-**Distributed systems fundamentals > Replication and partitioning > Splitting data**
-
-- `DISTRIBUTED_SYSTEMS.sharding-strategies` Sharding: range, hash and directory [CURRENT]
-- `DISTRIBUTED_SYSTEMS.consistent-hashing` Consistent hashing and virtual nodes [CURRENT]
-- `DISTRIBUTED_SYSTEMS.hot-partitions` Hot partitions and rebalancing [CURRENT]
-- `DISTRIBUTED_SYSTEMS.unique-ids` Unique id generation (snowflake-style, UUIDs) [CURRENT]
-
-**Distributed systems fundamentals > Scale and availability > Performance and caching**
-
-- `DISTRIBUTED_SYSTEMS.horizontal-scaling` Horizontal scaling and stateless services [CURRENT]
-- `DISTRIBUTED_SYSTEMS.caching-strategies` Caching strategies and invalidation [CURRENT]
-- `DISTRIBUTED_SYSTEMS.cache-stampede` Cache stampede and thundering herd [CURRENT]
-- `DISTRIBUTED_SYSTEMS.cdn-edge` CDN and edge caching [CURRENT]
-- `DISTRIBUTED_SYSTEMS.load-balancing-algorithms` Load balancing algorithms and layers (L4 versus L7) [CURRENT]
-- `DISTRIBUTED_SYSTEMS.capacity-estimation` Back-of-envelope capacity estimation [CURRENT]
-
-**Distributed systems fundamentals > Scale and availability > Availability**
-
-- `DISTRIBUTED_SYSTEMS.availability-math` Availability maths: nines, series and parallel [CURRENT]
-- `DISTRIBUTED_SYSTEMS.multi-region` Multi-region designs: active-active and active-passive [CURRENT]
-- `DISTRIBUTED_SYSTEMS.disaster-recovery` RTO, RPO and recovery strategies [CURRENT]
-
-**Distributed systems fundamentals > Scale and availability > Data structures for scale**
-
-- `DISTRIBUTED_SYSTEMS.lsm-vs-btree` LSM trees versus B-trees [CURRENT]
-- `DISTRIBUTED_SYSTEMS.bloom-filters` Bloom filters and probabilistic structures [CURRENT]
-- `DISTRIBUTED_SYSTEMS.sql-vs-nosql` Choosing SQL, document, key-value, wide-column or graph stores [CURRENT]
-
-**Distributed systems fundamentals > System design practice > Design scenarios**
-
-- `DISTRIBUTED_SYSTEMS.design-url-shortener` Design: URL shortener [CURRENT]
-- `DISTRIBUTED_SYSTEMS.design-feed` Design: news feed or timeline [CURRENT]
-- `DISTRIBUTED_SYSTEMS.design-chat` Design: chat and presence [CURRENT]
-- `DISTRIBUTED_SYSTEMS.design-rate-limiter` Design: distributed rate limiter [CURRENT]
-- `DISTRIBUTED_SYSTEMS.design-payments` Design: payments with exactly-once effects [CURRENT]
-- `DISTRIBUTED_SYSTEMS.design-notifications` Design: notification service [CURRENT]
 
 ### Not measurable yet
 
