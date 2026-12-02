@@ -1,7 +1,7 @@
 import { starterFor } from './starter';
 import { isAnswered, isWritten, quizTypeOf } from './quiz';
 import type { QuizAnswer } from './types';
-import type { Question } from './types';
+import type { Question, QuestionSummary } from './types';
 import { limitSeconds, type ExtraTime } from './timing';
 
 // 'perQuestion': each question has its own limit and closes when it reaches zero.
@@ -41,18 +41,21 @@ export interface InterviewReport {
   budgetSeconds: number;
 }
 
-export function eligibleQuestions(pool: Question[], config: Pick<InterviewConfig, 'technology' | 'difficulty'>): Question[] {
+export function eligibleQuestions<T extends QuestionSummary>(
+  pool: T[],
+  config: Pick<InterviewConfig, 'technology' | 'difficulty'>,
+): T[] {
   return pool.filter(
     (q) => q.technology === config.technology && (config.difficulty === '' || q.difficulty === config.difficulty),
   );
 }
 
 // Random sample of published questions for the chosen technology and level, without repeats.
-export function pickInterviewSet(
-  pool: Question[],
+export function pickInterviewSet<T extends QuestionSummary>(
+  pool: T[],
   config: InterviewConfig,
   random: () => number = Math.random,
-): Question[] {
+): T[] {
   const shuffled = [...eligibleQuestions(pool, config)];
   for (let i = shuffled.length - 1; i > 0; i--) {
     const j = Math.floor(random() * (i + 1));
@@ -65,7 +68,7 @@ export function pickInterviewSet(
  * Total time shown on the setup form before the questions are drawn: the smallest and largest totals
  * that the chosen count could produce from the matching questions. Equal when the draw cannot vary.
  */
-export function totalTimeRange(pool: Question[], config: InterviewConfig): { minSeconds: number; maxSeconds: number; questions: number } {
+export function totalTimeRange(pool: QuestionSummary[], config: InterviewConfig): { minSeconds: number; maxSeconds: number; questions: number } {
   const secs = eligibleQuestions(pool, config)
     .map((q) => limitSeconds(q.timeLimitMinutes, config.extraTime))
     .sort((a, b) => a - b);

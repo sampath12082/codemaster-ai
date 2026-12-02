@@ -39,6 +39,8 @@ public class QuestionCatalog {
     private final Map<String, List<String>> hintsById;
     private final Map<String, QuizKey> quizById;
     private final Map<String, AssessmentNotes> assessmentById;
+    private final byte[] summariesJson;
+    private final String summariesEtag;
 
     public QuestionCatalog(
             @Value("${codemaster.content.dir:../../content}") String contentDir,
@@ -46,6 +48,18 @@ public class QuestionCatalog {
         Map<String, Loaded> loaded = load(Path.of(contentDir), includeDrafts);
         this.byId = loaded.entrySet().stream().collect(java.util.stream.Collectors.toUnmodifiableMap(
                 Map.Entry::getKey, e -> e.getValue().view()));
+        // The light list is serialised once here. Its ETag is a hash of those exact bytes, so a repeat load can
+        // answer 304 until the content changes (a redeploy is the only way it can change).
+        List<QuestionSummary> summaries = byId.values().stream()
+                .sorted(Comparator.comparing(QuestionView::id))
+                .map(QuestionSummary::of)
+                .toList();
+        try {
+            this.summariesJson = JSON.writeValueAsBytes(summaries);
+        } catch (JsonProcessingException e) {
+            throw new IllegalStateException("cannot serialise question summaries", e);
+        }
+        this.summariesEtag = "W/\"" + sha256Hex(summariesJson) + "\"";
         this.gradingById = loaded.entrySet().stream().collect(java.util.stream.Collectors.toUnmodifiableMap(
                 Map.Entry::getKey, e -> e.getValue().grading()));
         this.hintsById = loaded.entrySet().stream().collect(java.util.stream.Collectors.toUnmodifiableMap(
@@ -98,6 +112,29 @@ public class QuestionCatalog {
 
     public Optional<QuestionView> find(String id) {
         return Optional.ofNullable(byId.get(id));
+    }
+
+    /** The light list as JSON: the same bytes for every request, built once at startup. */
+    public byte[] summariesJson() {
+        return summariesJson;
+    }
+
+    /** The weak ETag of {@link #summariesJson()}. Weak because the body may be compressed in transit. */
+    public String summariesEtag() {
+        return summariesEtag;
+    }
+
+    private static String sha256Hex(byte[] bytes) {
+        try {
+            byte[] digest = java.security.MessageDigest.getInstance("SHA-256").digest(bytes);
+            StringBuilder hex = new StringBuilder(digest.length * 2);
+            for (byte b : digest) {
+                hex.append(String.format("%02x", b));
+            }
+            return hex.toString();
+        } catch (java.security.NoSuchAlgorithmException e) {
+            throw new IllegalStateException("SHA-256 is not available", e);
+        }
     }
 
     private static final Set<String> PUBLIC_STATUSES = Set.of("PUBLISHED");

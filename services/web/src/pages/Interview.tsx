@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '../api';
+import { useSummaries } from '../useSummaries';
 import { AssessmentReportView } from '../components/AssessmentReport';
 import { buildAssessmentReport, loadOutcomes, type NotesOutcome } from '../report';
 import {
@@ -59,7 +60,9 @@ const DEFAULT_CONFIG: InterviewConfig = {
 };
 
 export function Interview() {
-  const [pool, setPool] = useState<Question[] | null>(null);
+  // The pool is the light list. Full questions are fetched only for the set that is drawn.
+  const { questions: pool, error: poolError } = useSummaries();
+  const [starting, setStarting] = useState(false);
   const [phase, setPhase] = useState<Phase>('setup');
   const [config, setConfig] = useState<InterviewConfig>(DEFAULT_CONFIG);
   const [session, setSession] = useState<Session | null>(null);
@@ -76,10 +79,6 @@ export function Interview() {
   answersRef.current = answers;
   const claimFinish = useRef(oncePerSession());
 
-  useEffect(() => {
-    api.questions().then(setPool).catch((err) => setError((err as Error).message));
-  }, []);
-
   const technologies = useMemo(() => Array.from(new Set((pool ?? []).map((q) => q.technology))), [pool]);
   const total = useMemo(() => (pool ? totalTimeRange(pool, config) : null), [pool, config]);
   const current = session?.queue[session.index];
@@ -92,12 +91,22 @@ export function Interview() {
     return () => window.clearInterval(t);
   }, [phase]);
 
-  function start() {
-    if (!pool) return;
-    const set = pickInterviewSet(pool, config);
-    if (set.length === 0) {
+  async function start() {
+    if (!pool || starting) return;
+    const picked = pickInterviewSet(pool, config);
+    if (picked.length === 0) {
       setError('No published questions match this setup. Try another level or technology.');
       return;
+    }
+    setStarting(true);
+    let set: Question[];
+    try {
+      set = await Promise.all(picked.map((q) => api.question(q.id)));
+    } catch (err) {
+      setError((err as Error).message);
+      return;
+    } finally {
+      setStarting(false);
     }
     const t = Date.now();
     const deadline = config.timing === 'wholeRound'
@@ -221,8 +230,8 @@ export function Interview() {
       <section className="interview">
         <h1>Timed mock interview</h1>
         <p className="muted">Random questions with a time limit. Tests run only when you submit, and you get a scored summary at the end.</p>
-        {error && <p role="alert" className="error">{error}</p>}
-        {!pool && !error && <p>Loading questions…</p>}
+        {(error ?? poolError) && <p role="alert" className="error">{error ?? poolError}</p>}
+        {!pool && !(error ?? poolError) && <p>Loading questions…</p>}
         {pool && (
           <Setup
             config={config}

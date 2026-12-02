@@ -31,6 +31,14 @@ class SecuredEndpointsTest {
         mvc.perform(get("/api/v1/progress")).andExpect(status().isUnauthorized());
     }
 
+    /** The light list is for signed-in learners only, and a 304 must not be given without a token either. */
+    @Test
+    void questionSummariesRejectRequestsWithoutAToken() throws Exception {
+        mvc.perform(get("/api/v1/questions/summaries")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/v1/questions/summaries").header("If-None-Match", "W/\"anything\""))
+                .andExpect(status().isUnauthorized());
+    }
+
     @Test
     void progressRejectsAForgedToken() throws Exception {
         mvc.perform(get("/api/v1/progress").header("Authorization", "Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.bm90LWEtcmVhbC1zaWc"))

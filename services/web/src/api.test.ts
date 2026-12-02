@@ -61,7 +61,7 @@ describe('sign-in session', () => {
     setSession(tokens('old'));
     const calls = server('access-new', 'refresh-old');
 
-    await Promise.all([api.questions(), api.questions()]);
+    await Promise.all([api.questionSummaries(null), api.questionSummaries(null)]);
 
     expect(calls.filter((c) => c.path === '/api/v1/auth/refresh')).toHaveLength(1);
     expect(getToken()).toBe('access-new');
@@ -73,7 +73,7 @@ describe('sign-in session', () => {
     setSession(tokens('old'));
     server('access-new', null);
 
-    await expect(api.questions()).rejects.toThrow(ApiError);
+    await expect(api.questionSummaries(null)).rejects.toThrow(ApiError);
 
     expect(getToken()).toBeNull();
     expect(getRefreshToken()).toBeNull();

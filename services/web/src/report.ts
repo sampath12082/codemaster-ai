@@ -2,7 +2,7 @@
 // Pure functions only, so the rules are tested without rendering. The page is in components/AssessmentReport.tsx.
 import type { Scored } from './interview';
 import { quizTypeOf } from './quiz';
-import type { AssessmentNotes, Question } from './types';
+import type { AssessmentNotes, Question, QuestionSummary } from './types';
 
 /** What the server said for one question's notes. */
 export type NotesOutcome =
@@ -119,7 +119,7 @@ function noticeFor(r: Scored, outcome: NotesOutcome | undefined): { notes: Asses
  */
 export function buildAssessmentReport(
   rows: Scored[],
-  pool: Question[],
+  pool: QuestionSummary[],
   outcomes: Record<string, NotesOutcome>,
 ): AssessmentReport {
   const entries: ReportEntry[] = rows.map((r) => {

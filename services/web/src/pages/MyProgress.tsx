@@ -1,19 +1,21 @@
 import { useEffect, useState } from 'react';
 import { api, signedInEmail } from '../api';
+import { refreshSummaries } from '../summaries';
 import { techLabel } from '../components/QuestionCard';
 import { StatusBadge } from '../components/StatusBadge';
 import { questionHref } from '../navigation';
 import { recent, statusOf, suggestion, tally, type Tally } from '../progress';
-import type { Dashboard, Question } from '../types';
+import type { Dashboard, QuestionSummary } from '../types';
 
 const LEVELS = ['EASY', 'MEDIUM', 'HARD'];
 
 export function MyProgress() {
-  const [data, setData] = useState<{ questions: Question[]; dashboard: Dashboard } | null>(null);
+  // The progress figures need the dashboard and the light list. The list's last copy is used while it refreshes.
+  const [data, setData] = useState<{ questions: QuestionSummary[]; dashboard: Dashboard } | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    Promise.all([api.questions(), api.progress()])
+    Promise.all([refreshSummaries(), api.progress()])
       .then(([questions, dashboard]) => setData({ questions, dashboard }))
       .catch((err) => setError((err as Error).message));
   }, []);

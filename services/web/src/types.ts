@@ -6,7 +6,11 @@ export interface Example {
   explanation?: string | null;
 }
 
-export interface Question {
+/**
+ * The light view from GET /api/v1/questions/summaries: what the list, filters, sidebar, interview pool and
+ * progress use. The statement, examples, options and links come only with the full {@link Question}.
+ */
+export interface QuestionSummary {
   id: string;
   technology: string;
   versions: string[];
@@ -14,15 +18,19 @@ export interface Question {
   difficulty: string;
   title: string;
   skills: string[];
+  status: string;
+  answerMode: string;
+  timeLimitMinutes: number;
+}
+
+/** The full question from GET /api/v1/questions/{id}. */
+export interface Question extends QuestionSummary {
   objectives: string[];
   statement: string;
   signature: string | null;
   constraints: string[];
   examples: Example[];
   referenceLinks: string[];
-  status: string;
-  answerMode: string;
-  timeLimitMinutes: number;
   quiz?: QuizView | null;
 }
 

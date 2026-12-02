@@ -7,8 +7,26 @@ import react from '@vitejs/plugin-react';
 declare const process: { env: Record<string, string | undefined> };
 const apiTarget = process.env.CM_API_URL ?? 'http://localhost:8081';
 
+// Cache headers for `vite preview`. Build output under /assets/ has content hashes in its names, so a changed file
+// gets a new name and the old one can be cached for a year. index.html names those files, so it is always
+// revalidated. Dev server output is not touched.
+const previewCacheHeaders = {
+  name: 'codemaster-preview-cache-headers',
+  configurePreviewServer(server: { middlewares: { use: (fn: (req: { url?: string }, res: { setHeader: (k: string, v: string) => void }, next: () => void) => void) => void } }) {
+    server.middlewares.use((req, res, next) => {
+      const path = (req.url ?? '/').split('?')[0];
+      if (path.startsWith('/assets/')) {
+        res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      } else if (path === '/' || path.endsWith('.html')) {
+        res.setHeader('Cache-Control', 'no-cache');
+      }
+      next();
+    });
+  },
+};
+
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), previewCacheHeaders],
   server: {
     port: 5173,
     proxy: {

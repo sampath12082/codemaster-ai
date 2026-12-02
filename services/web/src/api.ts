@@ -3,6 +3,7 @@ import type {
   CustomRunResult,
   Dashboard,
   Question,
+  QuestionSummary,
   QuizAnswer,
   QuizResult,
   SelfVerdict,
@@ -53,7 +54,13 @@ export class ApiError extends Error {
   }
 }
 
-type RequestOptions = { method?: string; body?: unknown; headers?: Record<string, string> };
+type RequestOptions = {
+  method?: string;
+  body?: unknown;
+  headers?: Record<string, string>;
+  /** Lets a caller cancel a request it no longer needs (a prefetch the learner walked away from). */
+  signal?: AbortSignal;
+};
 
 async function send(path: string, init: RequestOptions, token: string | null): Promise<Response> {
   const headers: Record<string, string> = { ...init.headers };
@@ -65,6 +72,7 @@ async function send(path: string, init: RequestOptions, token: string | null): P
       method: init.method ?? 'GET',
       headers,
       body: init.body === undefined ? undefined : JSON.stringify(init.body),
+      signal: init.signal,
     });
   } catch {
     throw new ApiError(0, 'Could not reach CodeMaster. Check your connection and try again.');
@@ -98,7 +106,9 @@ async function withLock(work: () => Promise<boolean>): Promise<boolean> {
   return locks ? await locks.request('codemaster.refresh', work) : work();
 }
 
-async function request<T>(path: string, init: RequestOptions = {}): Promise<T> {
+// Sends a request with the sign-in, renewing it once if the server says it has expired. The response is returned
+// whatever its status, except that a sign-in the server has ended is reported as an ApiError.
+async function exchange(path: string, init: RequestOptions = {}): Promise<Response> {
   // Sign-in requests carry no access token: an old one must never get in the way of a new sign-in.
   const signingIn = path.startsWith(AUTH_PATH);
   const token = signingIn ? null : getToken();
@@ -112,7 +122,10 @@ async function request<T>(path: string, init: RequestOptions = {}): Promise<T> {
       throw new ApiError(401, 'Your sign-in has ended. Sign in again.');
     }
   }
+  return res;
+}
 
+async function parse<T>(res: Response): Promise<T> {
   if (res.status === 204) return undefined as T;
   const text = await res.text();
   const data = text ? JSON.parse(text) : undefined;
@@ -123,6 +136,15 @@ async function request<T>(path: string, init: RequestOptions = {}): Promise<T> {
   }
   return data as T;
 }
+
+async function request<T>(path: string, init: RequestOptions = {}): Promise<T> {
+  return parse<T>(await exchange(path, init));
+}
+
+/** The light list, or "unchanged" when the server answers 304 to the ETag the caller already holds. */
+export type SummaryLoad =
+  | { changed: false }
+  | { changed: true; etag: string | null; items: QuestionSummary[] };
 
 export const api = {
   async register(email: string, displayName: string, password: string): Promise<void> {
@@ -145,12 +167,18 @@ export const api = {
     await request('/api/v1/auth/logout', { method: 'POST', body: { refreshToken: refreshToken ?? '' } });
   },
 
-  questions(): Promise<Question[]> {
-    return request<Question[]>('/api/v1/questions');
+  /** The light list for cards, filters, the sidebar, the interview pool and progress. */
+  async questionSummaries(etag: string | null): Promise<SummaryLoad> {
+    const res = await exchange('/api/v1/questions/summaries', {
+      headers: etag ? { 'If-None-Match': etag } : undefined,
+    });
+    if (res.status === 304) return { changed: false };
+    const items = await parse<QuestionSummary[]>(res);
+    return { changed: true, etag: res.headers.get('ETag'), items };
   },
 
-  question(id: string): Promise<Question> {
-    return request<Question>(`/api/v1/questions/${encodeURIComponent(id)}`);
+  question(id: string, signal?: AbortSignal): Promise<Question> {
+    return request<Question>(`/api/v1/questions/${encodeURIComponent(id)}`, { signal });
   },
 
   // The time zone decides which calendar day a submission counts towards in streaks.

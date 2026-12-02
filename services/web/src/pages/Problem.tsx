@@ -15,10 +15,18 @@ import { STATUS_LABEL, statusOf, type ProgressMap, type Status } from '../progre
 import { starterCode } from '../interview';
 import { languageFor } from '../indent';
 import { loadDraft, loadFilters, neighbours, questionHref, saveDraft, type Neighbours } from '../navigation';
+import { cancelPrefetches, prefetchQuestion, takePrefetched } from '../prefetch';
+import { useSummaries } from '../useSummaries';
 import { emptyAnswer, isAnswered, isCode, isWritten, quizTypeOf } from '../quiz';
 import { filterQuestions } from '../filter';
 import { loadSidebarOpen, saveSidebarOpen } from '../layoutPrefs';
 import type { Question, QuizAnswer, QuizResult, SelfVerdict, SubmissionResult } from '../types';
+
+// The route is the question id, so the one worth keeping when the page closes is the one the hash now names.
+function questionIdInHash(): string | undefined {
+  const path = window.location.hash.replace(/^#/, '');
+  return path.startsWith('/q/') ? decodeURIComponent(path.slice(3)) : undefined;
+}
 
 export function Problem({ id }: { id: string }) {
   const [question, setQuestion] = useState<Question | null>(null);
@@ -30,10 +38,14 @@ export function Problem({ id }: { id: string }) {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const attempted = useRef(false);
-  const [around, setAround] = useState<Neighbours | null>(null);
   const [status, setStatus] = useState<Status>('todo');
-  const [list, setList] = useState<Question[] | null>(null);
+  // The light list (no statements) is all the navigation needs. Its copy from the last visit shows at once.
+  const { questions: list } = useSummaries();
   const [progress, setProgress] = useState<ProgressMap>({});
+  const around = useMemo<Neighbours | null>(
+    () => (list ? neighbours(list, loadFilters(), id, progress) : null),
+    [list, id, progress],
+  );
   const [sidebarOpen, setSidebarOpen] = useState(() => loadSidebarOpen());
 
   useEffect(() => {
@@ -43,9 +55,11 @@ export function Problem({ id }: { id: string }) {
     setQuizAnswer(null);
     setQuizResult(null);
     setReviewed(false);
-    setList(null);
     attempted.current = false;
-    api.question(id).then((q) => {
+    // The question may already be on its way from the previous page (the learner pressed next).
+    const prefetched = takePrefetched(id);
+    const load = prefetched ? prefetched.then((q) => q ?? api.question(id)) : api.question(id);
+    load.then((q) => {
       if (cancelled) return;
       setQuestion(q);
       // Only code questions have an editor, so only they have a draft and a starter.
@@ -53,20 +67,23 @@ export function Problem({ id }: { id: string }) {
       const quiz = quizTypeOf(q);
       if (quiz) setQuizAnswer(emptyAnswer(quiz));
     }).catch((err) => !cancelled && setError((err as Error).message));
-    // Navigation is an extra: if the list cannot be loaded, the question still works without it.
-    Promise.all([api.questions(), api.progress().then((d) => d.questions ?? {}).catch(() => ({}))])
-      .then(([all, loaded]) => {
-        if (cancelled) return;
-        setList(all);
-        setProgress(loaded);
-        setAround(neighbours(all, loadFilters(), id, loaded));
-        // A submission made while this was loading is newer than what was fetched.
-        setStatus((now) => (now === 'todo' ? statusOf(loaded, id) : now));
-      })
-      .catch(() => {});
+    // Completion marks are an extra: if they cannot be loaded, the question still works without them.
+    api.progress().then((d) => d.questions ?? {}).catch(() => ({})).then((loaded) => {
+      if (cancelled) return;
+      setProgress(loaded);
+      // A submission made while this was loading is newer than what was fetched.
+      setStatus((now) => (now === 'todo' ? statusOf(loaded, id) : now));
+    });
     window.scrollTo(0, 0);
     return () => { cancelled = true; };
   }, [id]);
+
+  // The next question in the list is fetched while this one is worked on. Leaving the page cancels that unless
+  // the learner is moving to it.
+  useEffect(() => {
+    if (around?.next) prefetchQuestion(around.next);
+  }, [around?.next]);
+  useEffect(() => () => cancelPrefetches(questionIdInHash()), []);
 
   function edit(next: string) {
     setCode(next);

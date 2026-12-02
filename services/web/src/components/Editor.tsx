@@ -15,6 +15,13 @@ interface Props {
 // value is shown, so the answer can be typed straight away.
 const CodeEditor = lazy(() => import('./CodeEditor').then((m) => ({ default: m.CodeEditor })));
 
+/** Starts loading the CodeMirror chunk ahead of use (hover or focus on a card, or idle). Safe to call repeatedly. */
+export function preloadEditor(): void {
+  void import('./CodeEditor').catch(() => {
+    // A failed preload is retried by the normal lazy load when a question opens.
+  });
+}
+
 export function Editor(props: Props) {
   return (
     <Suspense

@@ -1,5 +1,5 @@
 import { statusOf, type ProgressMap } from './progress';
-import type { Question } from './types';
+import type { QuestionSummary } from './types';
 
 export interface Filters {
   technology: string;
@@ -25,7 +25,7 @@ export const FORMAT_OPTIONS: { value: string; label: string }[] = [
 ];
 
 // A format filter matches the answer mode (code, quiz, written) or a single quiz type.
-function matchesFormat(q: Question, format: string | undefined): boolean {
+function matchesFormat(q: QuestionSummary, format: string | undefined): boolean {
   switch (format) {
     case undefined:
     case '':
@@ -42,7 +42,7 @@ function matchesFormat(q: Question, format: string | undefined): boolean {
 }
 
 // Matches a question against every active filter. Empty filter values match everything.
-export function filterQuestions(questions: Question[], f: Filters, progress: ProgressMap = {}): Question[] {
+export function filterQuestions(questions: QuestionSummary[], f: Filters, progress: ProgressMap = {}): QuestionSummary[] {
   const term = f.search.trim().toLowerCase();
   return questions.filter((q) => {
     if (f.technology && q.technology !== f.technology) return false;
@@ -65,6 +65,6 @@ export function distinct(values: string[]): string[] {
   return [...new Set(values)].sort((a, b) => a.localeCompare(b));
 }
 
-export function skillsOf(questions: Question[]): string[] {
+export function skillsOf(questions: QuestionSummary[]): string[] {
   return distinct(questions.flatMap((q) => q.skills));
 }
