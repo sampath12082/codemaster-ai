@@ -61,6 +61,11 @@ export function filterQuestions(questions: QuestionSummary[], f: Filters, progre
   });
 }
 
+/** How many of the filter choices are set. The search box is not counted: it is shown on its own. */
+export function countActiveFilters(f: Filters): number {
+  return [f.technology, f.difficulty, f.skill, f.status, f.format].filter((value) => value !== '').length;
+}
+
 export function distinct(values: string[]): string[] {
   return [...new Set(values)].sort((a, b) => a.localeCompare(b));
 }

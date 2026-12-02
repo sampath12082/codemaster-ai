@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
 import { api, signedInEmail } from '../api';
-import { distinct, EMPTY_FILTERS, filterQuestions, skillsOf, type Filters } from '../filter';
+import { countActiveFilters, distinct, EMPTY_FILTERS, filterQuestions, skillsOf, type Filters } from '../filter';
 import {
   buildSections,
   fromQuery,
@@ -34,6 +34,8 @@ import { whenIdle } from '../prefetch';
 import { bookmarkedIn, loadSavedOnly, storeSavedOnly } from '../saved';
 import { useSaved } from '../useSaved';
 import { useDaily, useReview } from '../useReview';
+import { Modal } from '../components/Modal';
+import { PHONE_QUERY, useMediaQuery } from '../useMediaQuery';
 import { TodayStrip } from '../components/Today';
 import { useSummaries } from '../useSummaries';
 import '../library.css';
@@ -64,6 +66,13 @@ export function Library() {
   const restored = useRef(false);
   const sentinel = useRef<HTMLDivElement>(null);
   const searchBox = useRef<HTMLInputElement>(null);
+  // On a phone the filters sit in a sheet that slides up, so the first screen shows questions, not five dropdowns.
+  const phone = useMediaQuery(PHONE_QUERY);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  // Widening the window past the phone layout closes the sheet, so it does not reappear on the way back.
+  useEffect(() => {
+    if (!phone) setSheetOpen(false);
+  }, [phone]);
 
   // Filters and sort are kept for the tab and written into the address, so the page can be shared or bookmarked.
   // replaceState does not add history entries and does not fire hashchange.
@@ -199,6 +208,28 @@ export function Library() {
   if (!questions && error) return <p role="alert" className="error">Could not load questions: {error}</p>;
   if (!questions) return <p>Loading questions…</p>;
 
+  // The same panel on a desktop (with its search box) and inside the phone sheet (the search box stays above the list).
+  const filterPanel = (withSearch: boolean) => (
+    <FilterPanel
+      filters={filters}
+      onChange={changeFilters}
+      technologies={distinct(questions.map((q) => q.technology))}
+      skills={skillsOf(questions)}
+      resultCount={visible.length}
+      totalCount={questions.length}
+      counts={counts}
+      searchRef={searchBox}
+      showSearch={withSearch}
+      saved={saved}
+      onSave={saveCurrent}
+      onApplySaved={(s) => {
+        changeFilters(s.filters);
+        changeSort(s.sort);
+      }}
+      onRemoveSaved={removeSaved}
+    />
+  );
+
   return (
     <div className="library">
       {onboarding && (
@@ -212,23 +243,32 @@ export function Library() {
           }}
         />
       )}
-      <FilterPanel
-        filters={filters}
-        onChange={changeFilters}
-        technologies={distinct(questions.map((q) => q.technology))}
-        skills={skillsOf(questions)}
-        resultCount={visible.length}
-        totalCount={questions.length}
-        counts={counts}
-        searchRef={searchBox}
-        saved={saved}
-        onSave={saveCurrent}
-        onApplySaved={(s) => {
-          changeFilters(s.filters);
-          changeSort(s.sort);
-        }}
-        onRemoveSaved={removeSaved}
-      />
+      {phone ? (
+        <div className="phone-filters">
+          <input
+            ref={searchBox}
+            type="search"
+            placeholder="Search by title or skill"
+            value={filters.search}
+            onChange={(e) => changeFilters({ ...filters, search: e.target.value })}
+            aria-label="Search questions"
+          />
+          <button type="button" className="secondary" aria-haspopup="dialog" onClick={() => setSheetOpen(true)}>
+            Filters{countActiveFilters(filters) > 0 ? ` (${countActiveFilters(filters)})` : ''}
+          </button>
+          <p className="phone-count" role="status">{visible.length} of {questions.length} questions</p>
+        </div>
+      ) : (
+        filterPanel(true)
+      )}
+      {phone && sheetOpen && (
+        <Modal title="Filters" variant="sheet" onClose={() => setSheetOpen(false)}>
+          {filterPanel(false)}
+          <div className="modal-actions">
+            <button type="button" onClick={() => setSheetOpen(false)}>Show {visible.length} questions</button>
+          </div>
+        </Modal>
+      )}
       <div className="library-main">
         {stale && (
           <p role="status" className="library-note">Showing the saved list. Could not refresh it: {error}</p>

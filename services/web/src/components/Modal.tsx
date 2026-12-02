@@ -13,6 +13,8 @@ interface Props {
   role?: 'dialog' | 'alertdialog';
   describedBy?: string;
   onClose: () => void;
+  /** "sheet" slides up from the bottom edge (used for the phone filters). */
+  variant?: 'sheet';
   children: ReactNode;
 }
 
@@ -21,7 +23,7 @@ interface Props {
  * focus returns to whatever had it before. The first control inside the dialog gets the focus, so put the
  * safe choice first in a confirmation.
  */
-export function Modal({ title, role = 'dialog', describedBy, onClose, children }: Props) {
+export function Modal({ title, role = 'dialog', describedBy, onClose, variant, children }: Props) {
   const panel = useRef<HTMLDivElement>(null);
   const titleId = useId();
 
@@ -68,7 +70,7 @@ export function Modal({ title, role = 'dialog', describedBy, onClose, children }
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={describedBy}
-        className="modal"
+        className={variant === 'sheet' ? 'modal sheet' : 'modal'}
         tabIndex={-1}
         onKeyDown={onKeyDown}
       >

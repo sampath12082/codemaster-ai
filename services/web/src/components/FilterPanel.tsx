@@ -15,6 +15,8 @@ interface Props {
   /** How many questions each option would show. Without it the options carry no number. */
   counts?: FilterCounts;
   searchRef?: RefObject<HTMLInputElement>;
+  /** False when the search box is shown elsewhere (the phone layout keeps it above the list). */
+  showSearch?: boolean;
   saved?: SavedFilter[];
   onSave?: (name: string) => void;
   onApplySaved?: (saved: SavedFilter) => void;
@@ -43,7 +45,7 @@ function Options({ values, label, counts, current }: {
 }
 
 export function FilterPanel({
-  filters, onChange, technologies, skills, resultCount, totalCount, counts, searchRef,
+  filters, onChange, technologies, skills, resultCount, totalCount, counts, searchRef, showSearch = true,
   saved = [], onSave, onApplySaved, onRemoveSaved,
 }: Props) {
   const set = (patch: Partial<Filters>) => onChange({ ...filters, ...patch });
@@ -62,15 +64,17 @@ export function FilterPanel({
 
   return (
     <aside className="filters" aria-label="Filter questions">
-      <input
-        ref={searchRef}
-        type="search"
-        placeholder="Search by title or skill  ( / )"
-        value={filters.search}
-        onChange={(e) => set({ search: e.target.value })}
-        aria-label="Search questions"
-        aria-keyshortcuts="/"
-      />
+      {showSearch && (
+        <input
+          ref={searchRef}
+          type="search"
+          placeholder="Search by title or skill  ( / )"
+          value={filters.search}
+          onChange={(e) => set({ search: e.target.value })}
+          aria-label="Search questions"
+          aria-keyshortcuts="/"
+        />
+      )}
       <label>
         Technology
         <select value={filters.technology} onChange={(e) => set({ technology: e.target.value })}>

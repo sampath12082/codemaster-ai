@@ -12,6 +12,8 @@ import { TrackPage } from './pages/TrackPage';
 import { Problem } from './pages/Problem';
 import { Interview } from './pages/Interview';
 import { dueReviews, loadReview, todayKey } from './review';
+import { TabBar } from './components/TabBar';
+import { showsTabBar } from './tabs';
 
 // Pages most visits never open load as their own chunks.
 const MyProgress = lazy(() => import('./pages/MyProgress').then((m) => ({ default: m.MyProgress })));
@@ -80,6 +82,8 @@ export function App() {
     if (!signedIn && route.name !== 'auth' && route.name !== 'reset') window.location.hash = '#/login';
   }, [signedIn, route.name]);
 
+  const tabBar = showsTabBar(route.name, signedIn);
+
   async function signOut() {
     try {
       await api.logout(getRefreshToken());
@@ -118,7 +122,7 @@ export function App() {
   }
 
   return (
-    <div className="shell">
+    <div className={`shell${tabBar ? ' has-tabbar' : ''}`}>
       <header className="topbar" onKeyDown={onHeaderKey}>
         <a className="brand" href="#/library">CodeMaster AI</a>
         <div className="topbar-end" ref={topEnd}>
@@ -170,6 +174,7 @@ export function App() {
           {route.name === 'review' && signedIn && <Review />}
         </Suspense>
       </main>
+      {tabBar && <TabBar route={route.name} />}
     </div>
   );
 }
