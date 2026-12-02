@@ -19,7 +19,8 @@ import { friendlyError } from '../testResults';
 import { STATUS_LABEL, statusOf, type ProgressMap, type Status } from '../progress';
 import { starterCode } from '../interview';
 import { languageFor } from '../indent';
-import { loadDraft, loadFilters, neighbours, questionHref, saveDraft, type Neighbours } from '../navigation';
+import { loadDraft, loadFilters, neighbours, neighboursInList, questionHref, saveDraft, type Neighbours } from '../navigation';
+import { findTrack, indexById, loadTracks, trackHref, trackQuestions, type Track } from '../tracks';
 import { cancelPrefetches, prefetchQuestion, takePrefetched } from '../prefetch';
 import { useSummaries } from '../useSummaries';
 import { emptyAnswer, isAnswered, isCode, isWritten, quizTypeOf } from '../quiz';
@@ -38,7 +39,7 @@ function questionIdInHash(): string | undefined {
   return path.startsWith('/q/') ? decodeURIComponent(path.slice(3)) : undefined;
 }
 
-export function Problem({ id }: { id: string }) {
+export function Problem({ id, trackId = null }: { id: string; trackId?: string | null }) {
   const [question, setQuestion] = useState<Question | null>(null);
   const [code, setCode] = useState('');
   const [result, setResult] = useState<SubmissionResult | null>(null);
@@ -54,9 +55,26 @@ export function Problem({ id }: { id: string }) {
   // The light list (no statements) is all the navigation needs. Its copy from the last visit shows at once.
   const { questions: list } = useSummaries();
   const [progress, setProgress] = useState<ProgressMap>({});
+  // A question opened from a track keeps that track's order in the sidebar and the pager. Without a track, or when
+  // the question is not in it, the library filters decide, as before.
+  const [tracks, setTracks] = useState<Track[] | null>(null);
+  useEffect(() => {
+    if (!trackId) return;
+    let live = true;
+    loadTracks().then((t) => live && setTracks(t)).catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [trackId]);
+  const track = useMemo(() => {
+    const found = tracks && findTrack(tracks, trackId);
+    if (!found || !list) return null;
+    const items = trackQuestions(found, indexById(list));
+    return items.some((q) => q.id === id) ? { title: found.title, items } : null;
+  }, [tracks, trackId, list, id]);
   const around = useMemo<Neighbours | null>(
-    () => (list ? neighbours(list, loadFilters(), id, progress) : null),
-    [list, id, progress],
+    () => (track ? neighboursInList(track.items, id) : list ? neighbours(list, loadFilters(), id, progress) : null),
+    [track, list, id, progress],
   );
   const [sidebarOpen, setSidebarOpen] = useState(() => loadSidebarOpen());
   const learner = signedInEmail();
@@ -216,7 +234,7 @@ export function Problem({ id }: { id: string }) {
   // status is the live one, so it changes as soon as a submission is graded. "Show only flagged" narrows it.
   const sideItems = useMemo<SideItem[]>(() => {
     if (!list) return [];
-    const filtered = filterQuestions(list, loadFilters(), progress);
+    const filtered = track ? track.items : filterQuestions(list, loadFilters(), progress);
     const base = filtered.some((q) => q.id === id) ? filtered : list;
     const shown = flaggedOnly ? base.filter((q) => flags.has(q.id)) : base;
     return shown.map((q): SideItem => {
@@ -228,10 +246,10 @@ export function Problem({ id }: { id: string }) {
         state: st === 'solved' ? 'done' : st === 'attempted' ? 'partial' : 'todo',
         current: q.id === id,
         flagged: flags.has(q.id),
-        href: questionHref(q.id),
+        href: questionHref(q.id, track ? trackId : null),
       };
     });
-  }, [list, progress, id, status, flags, flaggedOnly]);
+  }, [list, track, progress, id, status, flags, flaggedOnly]);
 
   function toggleSidebar() {
     const next = !sidebarOpen;
@@ -375,14 +393,14 @@ export function Problem({ id }: { id: string }) {
           items={sideItems}
           open={sidebarOpen}
           onToggle={toggleSidebar}
-          heading="Questions"
+          heading={track ? track.title : 'Questions'}
           flaggedOnly={flaggedOnly}
           onToggleFlaggedOnly={toggleFlaggedOnly}
         />
       )}
       <div className="problem-main">
         <div className="pager-row">
-          <QuestionPager around={around} />
+          <QuestionPager around={around} trackId={track ? trackId : null} trackTitle={track?.title ?? null} />
           <ShortcutsButton />
         </div>
         <SplitPanes label="statement and answer" left={statementPane} right={answerPane} />
@@ -427,22 +445,26 @@ export function Problem({ id }: { id: string }) {
   );
 }
 
-function QuestionPager({ around }: { around: Neighbours | null }) {
+function QuestionPager({ around, trackId, trackTitle }: { around: Neighbours | null; trackId: string | null; trackTitle: string | null }) {
   return (
     <nav className="pager" aria-label="Question navigation">
-      <a href="#/library" className="back">← All questions</a>
+      {trackId ? (
+        <a href={trackHref(trackId)} className="back">← {trackTitle}</a>
+      ) : (
+        <a href="#/library" className="back">← All questions</a>
+      )}
       {around && around.position > 0 && (
         <div className="pager-steps">
-          <PagerLink id={around.previous}>‹ Previous</PagerLink>
-          <span>{around.position} of {around.total}{around.filtered ? ' filtered' : ''}</span>
-          <PagerLink id={around.next}>Next ›</PagerLink>
+          <PagerLink id={around.previous} trackId={trackId}>‹ Previous</PagerLink>
+          <span>{around.position} of {around.total}{trackId ? ' in track' : around.filtered ? ' filtered' : ''}</span>
+          <PagerLink id={around.next} trackId={trackId}>Next ›</PagerLink>
         </div>
       )}
     </nav>
   );
 }
 
-function PagerLink({ id, children }: { id: string | null; children: string }) {
+function PagerLink({ id, trackId, children }: { id: string | null; trackId: string | null; children: string }) {
   if (!id) return <span className="pager-link" aria-disabled="true">{children}</span>;
-  return <a className="pager-link" href={questionHref(id)}>{children}</a>;
+  return <a className="pager-link" href={questionHref(id, trackId)}>{children}</a>;
 }

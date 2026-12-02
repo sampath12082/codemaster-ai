@@ -47,8 +47,32 @@ export function neighbours(
   };
 }
 
-export function questionHref(id: string): string {
-  return `#/q/${encodeURIComponent(id)}`;
+/** The address of a question. A question opened from a track carries `?track=<id>`, so its list follows the track. */
+export function questionHref(id: string, trackId?: string | null): string {
+  const base = `#/q/${encodeURIComponent(id)}`;
+  return trackId ? `${base}?track=${encodeURIComponent(trackId)}` : base;
+}
+
+/** The track named in a hash such as "#/q/aws-001?track=aws-sqs", or null. */
+export function trackOfHash(hash: string): string | null {
+  const i = hash.indexOf('?');
+  return i < 0 ? null : new URLSearchParams(hash.slice(i + 1)).get('track');
+}
+
+/**
+ * Previous and next inside a given ordered list, such as a track. Null when the question is not in the list, so the
+ * caller can fall back to the library list.
+ */
+export function neighboursInList(list: QuestionSummary[], id: string): Neighbours | null {
+  const index = list.findIndex((q) => q.id === id);
+  if (index < 0) return null;
+  return {
+    previous: list[index - 1]?.id ?? null,
+    next: list[index + 1]?.id ?? null,
+    position: index + 1,
+    total: list.length,
+    filtered: true,
+  };
 }
 
 // Storage can be unavailable (private windows, blocked site data); the app then simply forgets.

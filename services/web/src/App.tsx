@@ -3,17 +3,22 @@ import { api, getRefreshToken, getToken, SESSION_ENDED, setSession, signedInEmai
 import { ShortcutsDialog } from './components/ShortcutsDialog';
 import './workspace.css';
 import { loadTheme, saveTheme, type Theme } from './theme';
-import { clearSession } from './navigation';
+import { clearSession, trackOfHash } from './navigation';
 import { AuthPage } from './pages/AuthPage';
 import { ResetPassword } from './pages/ResetPassword';
 import { Library } from './pages/Library';
+import { Tracks } from './pages/Tracks';
+import { TrackPage } from './pages/TrackPage';
 import { Problem } from './pages/Problem';
 import { Interview } from './pages/Interview';
 import { MyProgress } from './pages/MyProgress';
 
-// Hash routes (#/library, #/q/<id>, #/interview, #/progress) keep the app working on any static host with no server rewrites.
+// Hash routes (#/library, #/tracks, #/tracks/<id>, #/q/<id>, #/interview, #/progress) keep the app working on any static host with no server rewrites.
 function currentRoute(hash: string): { name: string; id?: string } {
-  const path = hash.replace(/^#/, '');
+  // A query after "?" (filters, a track) is read by the page that owns it, not by the router.
+  const path = hash.replace(/^#/, '').split('?')[0];
+  if (path === '/tracks') return { name: 'tracks' };
+  if (path.startsWith('/tracks/')) return { name: 'track', id: decodeURIComponent(path.slice(8)) };
   if (path.startsWith('/q/')) return { name: 'problem', id: decodeURIComponent(path.slice(3)) };
   if (path === '/interview') return { name: 'interview' };
   if (path === '/progress') return { name: 'progress' };
@@ -124,6 +129,7 @@ export function App() {
               </button>
               <nav id="site-nav" aria-label="Main" className={menuOpen ? 'open' : undefined}>
                 <a href="#/library" className={route.name === 'library' ? 'active' : ''}>Questions</a>
+                <a href="#/tracks" className={route.name === 'tracks' || route.name === 'track' ? 'active' : ''}>Tracks</a>
                 <a href="#/interview" className={route.name === 'interview' ? 'active' : ''}>Mock interview</a>
                 <a href="#/progress" className={route.name === 'progress' ? 'active' : ''}>My progress</a>
                 <button type="button" className="link" onClick={signOut}>Sign out</button>
@@ -145,7 +151,9 @@ export function App() {
         )}
         {route.name === 'reset' && <ResetPassword hash={hash} />}
         {route.name === 'library' && signedIn && <Library />}
-        {route.name === 'problem' && signedIn && route.id && <Problem key={route.id} id={route.id} />}
+        {route.name === 'tracks' && signedIn && <Tracks />}
+        {route.name === 'track' && signedIn && route.id && <TrackPage key={route.id} id={route.id} />}
+        {route.name === 'problem' && signedIn && route.id && <Problem key={route.id} id={route.id} trackId={trackOfHash(hash)} />}
         {route.name === 'interview' && signedIn && <Interview />}
         {route.name === 'progress' && signedIn && <MyProgress />}
       </main>
