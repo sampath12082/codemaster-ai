@@ -11,7 +11,7 @@ Target for every metric: 95%. Metrics below target are flagged INCOMPLETE.
 | Java | 39.4% | 3.5% | 6.7% | 34.3% | 29.2% | 181 / 211 | INCOMPLETE |
 | Spring Boot | 18.6% | 1.6% | 3.0% | 7.9% | 14.8% | 35 / 45 | INCOMPLETE |
 | AWS | 47.0% | 3.6% | 6.5% | 47.0% | 0.0% | 57 / 91 | INCOMPLETE |
-| Distributed systems | 33.0% | 2.4% | 4.2% | 33.0% | 0.0% | 30 / 30 | INCOMPLETE |
+| Distributed systems | 54.4% | 4.5% | 7.9% | 54.4% | 0.0% | 60 / 60 | INCOMPLETE |
 
 ## Metric definitions
 
@@ -1257,27 +1257,27 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 **Status: INCOMPLETE.** 5 of 5 metrics are below the 95% target.
 
-Published items: 30. Tagged: 30. Untagged: 0. Countable concepts: 103. Versions: CURRENT.
+Published items: 60. Tagged: 60. Untagged: 0. Countable concepts: 103. Versions: CURRENT.
 
 ### Metrics
 
 | Metric | Achieved / possible | Value | Target | Status |
 |---|---|---|---|---|
-| Concept coverage | 34 / 103 | 33.0% | 95% | INCOMPLETE |
-| Question type coverage | 35 / 1442 | 2.4% | 95% | INCOMPLETE |
-| Difficulty coverage | 35 / 824 | 4.2% | 95% | INCOMPLETE |
-| Version coverage | 34 / 103 | 33.0% | 95% | INCOMPLETE |
+| Concept coverage | 56 / 103 | 54.4% | 95% | INCOMPLETE |
+| Question type coverage | 65 / 1442 | 4.5% | 95% | INCOMPLETE |
+| Difficulty coverage | 65 / 824 | 7.9% | 95% | INCOMPLETE |
+| Version coverage | 56 / 103 | 54.4% | 95% | INCOMPLETE |
 | Coding challenge coverage | 0 / 103 | 0.0% | 95% | INCOMPLETE |
 
 ### Question formats (Level 2)
 
 | Format | Items | Concepts with the format | Concepts without |
 |---|---|---|---|
-| MCQ | 19 | 23 | 80 |
-| MULTI_SELECT | 3 | 3 | 100 |
-| FILL_BLANK | 2 | 2 | 101 |
-| TRUE_FALSE | 4 | 5 | 98 |
-| OUTPUT_PREDICTION | 2 | 2 | 101 |
+| MCQ | 33 | 36 | 67 |
+| MULTI_SELECT | 8 | 9 | 94 |
+| FILL_BLANK | 4 | 4 | 99 |
+| TRUE_FALSE | 8 | 9 | 94 |
+| OUTPUT_PREDICTION | 7 | 7 | 96 |
 | DEBUGGING | 0 | 0 | 103 |
 | CODE_COMPLETION | 0 | 0 | 103 |
 | CODING_CHALLENGE | 0 | 0 | 103 |
@@ -1293,9 +1293,9 @@ Published items: 30. Tagged: 30. Untagged: 0. Countable concepts: 103. Versions:
 | Level | Source | Items | Concepts with the level | Concepts without |
 |---|---|---|---|---|
 | L1 Beginner | not produced by the mapping | 0 | 0 | 103 |
-| L2 Basic | mapped from EASY | 10 | 11 | 92 |
-| L3 Intermediate | mapped from MEDIUM | 12 | 13 | 90 |
-| L4 Advanced | mapped from HARD | 8 | 11 | 92 |
+| L2 Basic | mapped from EASY | 20 | 20 | 83 |
+| L3 Intermediate | mapped from MEDIUM | 24 | 26 | 77 |
+| L4 Advanced | mapped from HARD | 16 | 19 | 84 |
 | L5 Senior Engineer | not produced by the mapping | 0 | 0 | 103 |
 | L6 Lead Engineer | not produced by the mapping | 0 | 0 | 103 |
 | L7 Architect | not produced by the mapping | 0 | 0 | 103 |
@@ -1305,38 +1305,14 @@ Published items: 30. Tagged: 30. Untagged: 0. Countable concepts: 103. Versions:
 
 | Version | Applicable concepts | Covered | Value |
 |---|---|---|---|
-| CURRENT | 103 | 34 | 33.0% |
+| CURRENT | 103 | 56 | 54.4% |
 
-### Missing concepts (69 of 103)
+### Missing concepts (47 of 103)
 
 
 **Microservices architecture > Communication > Synchronous calls**
 
 - `DISTRIBUTED_SYSTEMS.client-side-load-balancing` Client-side load balancing and health-aware routing [CURRENT]
-
-**Microservices architecture > Data in microservices > Reliable change propagation**
-
-- `DISTRIBUTED_SYSTEMS.change-data-capture` Change data capture [CURRENT]
-- `DISTRIBUTED_SYSTEMS.saga-choreography` Saga: choreography [CURRENT]
-- `DISTRIBUTED_SYSTEMS.saga-orchestration` Saga: orchestration and compensating actions [CURRENT]
-- `DISTRIBUTED_SYSTEMS.inbox-idempotent-consumer` Idempotent consumers and the inbox pattern [CURRENT]
-
-**Microservices architecture > Resilience patterns > Failure handling in calls**
-
-- `DISTRIBUTED_SYSTEMS.timeouts` Timeouts and deadline propagation [CURRENT]
-- `DISTRIBUTED_SYSTEMS.retries-backoff-jitter` Retries with exponential backoff and jitter [CURRENT]
-- `DISTRIBUTED_SYSTEMS.retry-storm` Retry storms and retry budgets [CURRENT]
-- `DISTRIBUTED_SYSTEMS.idempotency-keys` Idempotency keys for safe retries [CURRENT]
-- `DISTRIBUTED_SYSTEMS.circuit-breaker` Circuit breaker states and tuning [CURRENT]
-- `DISTRIBUTED_SYSTEMS.bulkhead` Bulkheads and resource isolation [CURRENT]
-- `DISTRIBUTED_SYSTEMS.fallbacks-degradation` Fallbacks and graceful degradation [CURRENT]
-
-**Microservices architecture > Resilience patterns > Protecting capacity**
-
-- `DISTRIBUTED_SYSTEMS.rate-limiting` Rate limiting algorithms (token bucket, leaky bucket, windows) [CURRENT]
-- `DISTRIBUTED_SYSTEMS.load-shedding` Load shedding and backpressure [CURRENT]
-- `DISTRIBUTED_SYSTEMS.health-checks` Liveness, readiness and startup probes [CURRENT]
-- `DISTRIBUTED_SYSTEMS.chaos-engineering` Chaos engineering and game days [CURRENT]
 
 **Distributed systems fundamentals > Models and failures > What can go wrong**
 
@@ -1383,19 +1359,6 @@ Published items: 30. Tagged: 30. Untagged: 0. Countable concepts: 103. Versions:
 - `DISTRIBUTED_SYSTEMS.consistent-hashing` Consistent hashing and virtual nodes [CURRENT]
 - `DISTRIBUTED_SYSTEMS.hot-partitions` Hot partitions and rebalancing [CURRENT]
 - `DISTRIBUTED_SYSTEMS.unique-ids` Unique id generation (snowflake-style, UUIDs) [CURRENT]
-
-**Distributed systems fundamentals > Messaging and streaming > Delivery guarantees**
-
-- `DISTRIBUTED_SYSTEMS.delivery-semantics` At-most-once, at-least-once and exactly-once effects [CURRENT]
-- `DISTRIBUTED_SYSTEMS.ordering-guarantees` Ordering guarantees and partition keys [CURRENT]
-- `DISTRIBUTED_SYSTEMS.dead-letter-queues` Dead-letter queues and poison messages [CURRENT]
-
-**Distributed systems fundamentals > Messaging and streaming > Log-based brokers**
-
-- `DISTRIBUTED_SYSTEMS.kafka-partitions-groups` Kafka topics, partitions, consumer groups and offsets [CURRENT]
-- `DISTRIBUTED_SYSTEMS.kafka-delivery` Kafka producer acks, idempotence and transactions [CURRENT]
-- `DISTRIBUTED_SYSTEMS.log-compaction` Log retention and compaction [CURRENT]
-- `DISTRIBUTED_SYSTEMS.stream-processing` Stream processing, windows and late events [CURRENT]
 
 **Distributed systems fundamentals > Scale and availability > Performance and caching**
 
