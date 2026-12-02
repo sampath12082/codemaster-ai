@@ -1,24 +1,64 @@
-import { toggleChoice, quizTypeOf, type QuizType } from '../quiz';
+import { useEffect, type KeyboardEvent as ReactKeyboardEvent } from 'react';
+import { toggleChoice, quizTypeOf, isAnswered, type QuizType } from '../quiz';
+import { looksLikeCode } from '../optionText';
+import { choiceIndexForKey, isTypingTarget } from '../shortcuts';
 import type { Question, QuizAnswer, QuizResult } from '../types';
+import './workspace.css';
 
 interface FormProps {
   question: Question;
   value: QuizAnswer | null | undefined;
   onChange: (value: QuizAnswer) => void;
   disabled?: boolean;
+  /** Enter on a chosen option submits the answer. Not called while the answer is incomplete. */
+  onSubmit?: () => void;
+}
+
+/** An option's text: code in the monospace font, prose in the body font (see optionText). */
+function OptionText({ text }: { text: string }) {
+  return looksLikeCode(text) ? <code>{text}</code> : <span className="option-prose">{text}</span>;
 }
 
 /** One control per quiz format. The answer shape matches what the server grades. */
-export function QuizForm({ question, value, onChange, disabled = false }: FormProps) {
+export function QuizForm({ question, value, onChange, disabled = false, onSubmit }: FormProps) {
   const type: QuizType | null = quizTypeOf(question);
-  if (!type) return null;
   const options = question.quiz?.options ?? [];
   const name = `quiz-${question.id}`;
+  const picksByKey = type === 'MCQ' || type === 'OUTPUT_PREDICTION' || type === 'MULTI_SELECT';
+
+  // Keys 1 to 4 and A to D choose the matching option, unless the learner is typing or the answer is locked.
+  useEffect(() => {
+    if (!picksByKey || disabled) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey || isTypingTarget(e.target as HTMLElement | null)) return;
+      const index = choiceIndexForKey(e.key, options.length);
+      if (index === null) return;
+      e.preventDefault();
+      if (type === 'MULTI_SELECT') onChange(toggleChoice(Array.isArray(value) ? value : [], index));
+      else onChange(index);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [picksByKey, disabled, options.length, type, value, onChange]);
+
+  if (!type) return null;
+
+  function onChoiceEnter(e: ReactKeyboardEvent<HTMLFieldSetElement>) {
+    if (e.key !== 'Enter' || !onSubmit || disabled) return;
+    const target = e.target as HTMLInputElement;
+    if (target.tagName !== 'INPUT' || (target.type !== 'radio' && target.type !== 'checkbox')) return;
+    if (!isAnswered(type as QuizType, value)) return;
+    e.preventDefault();
+    onSubmit();
+  }
 
   return (
-    <fieldset className="quiz" disabled={disabled}>
+    <fieldset className="quiz" disabled={disabled} onKeyDown={onChoiceEnter}>
       <legend className="visually-hidden">Your answer</legend>
       {question.quiz?.snippet && <pre className="snippet">{question.quiz.snippet}</pre>}
+      {picksByKey && options.length > 0 && (
+        <p className="muted key-hint">Keys 1 to 4 (or A to D) choose an option. Enter submits when you have chosen.</p>
+      )}
 
       {(type === 'MCQ' || type === 'OUTPUT_PREDICTION') && (
         <div className="choices">
@@ -30,7 +70,7 @@ export function QuizForm({ question, value, onChange, disabled = false }: FormPr
                 checked={value === i}
                 onChange={() => onChange(i)}
               />
-              <span><code>{option}</code></span>
+              <span className="choice-text"><OptionText text={option} /></span>
             </label>
           ))}
         </div>
@@ -48,7 +88,7 @@ export function QuizForm({ question, value, onChange, disabled = false }: FormPr
                   checked={chosen.includes(i)}
                   onChange={() => onChange(toggleChoice(chosen, i))}
                 />
-                <span><code>{option}</code></span>
+                <span className="choice-text"><OptionText text={option} /></span>
               </label>
             );
           })}

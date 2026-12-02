@@ -19,6 +19,7 @@ import { tags } from '@lezer/highlight';
 import { enterEdit, formatDocument, pasteEdit, type Language } from '../indent';
 import { createJavaState, javaLine } from '../indent/java';
 import { completionFor } from '../complete';
+import type { CodeAction } from '../shortcuts';
 import { diagnosticsExtensions, indentGuideExtensions } from './cmExtras';
 
 /** The completion extension for a language. Only the editor text is read; see ../complete. */
@@ -127,6 +128,8 @@ export interface EditorOptions {
   autocomplete: boolean;
   /** Called with the caret's 1-based line and column after each change of selection or text. */
   onCursor: (line: number, column: number) => void;
+  /** Ctrl+Enter runs the samples and Ctrl+Shift+Enter submits, also while the cursor is in the editor. */
+  onShortcut?: (action: CodeAction) => void;
 }
 
 export function codeEditorExtensions(opts: EditorOptions): Extension[] {
@@ -177,6 +180,9 @@ export function codeEditorExtensions(opts: EditorOptions): Extension[] {
         return false;
       },
     },
+    // Run and submit. These replace the editor's own Ctrl+Enter (a blank line), as they do on the page.
+    { key: 'Mod-Enter', run: () => { opts.onShortcut?.('run'); return true; }, preventDefault: true },
+    { key: 'Mod-Shift-Enter', run: () => { opts.onShortcut?.('submit'); return true; }, preventDefault: true },
     // Windows keeps redo on Ctrl+Y; Ctrl+Shift+Z is the usual shortcut there too.
     { key: 'Mod-Shift-z', run: redo, preventDefault: true },
     {

@@ -1,3 +1,4 @@
+import type { HintState } from './hints';
 import type {
   AssessmentNotes,
   CustomRunResult,
@@ -158,6 +159,11 @@ export const api = {
     return request<Dashboard>('/api/v1/progress', {
       headers: { 'X-Time-Zone': Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC' },
     });
+  },
+
+  /** Hints released so far for this learner on one question. The server never sends the answer key. */
+  hints(id: string): Promise<HintState> {
+    return request<HintState>(`/api/v1/questions/${encodeURIComponent(id)}/hints`);
   },
 
   startAttempt(id: string): Promise<void> {
