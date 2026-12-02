@@ -16,6 +16,7 @@ import { Hints } from '../components/Hints';
 import { NoteBox } from '../components/NoteBox';
 import { isBookmarked, noteOf } from '../saved';
 import { useSaved } from '../useSaved';
+import { reviewResult } from '../review';
 import { Modal } from '../components/Modal';
 import { ShortcutsButton } from '../components/ShortcutsDialog';
 import { friendlyError } from '../testResults';
@@ -130,6 +131,8 @@ export function Problem({ id, trackId = null }: { id: string; trackId?: string |
 
   // Solved stays solved, whatever a later attempt does.
   function recordOutcome(passed: boolean) {
+    // The review schedule on this device: a miss joins it, a pass on the day it is due moves it on.
+    reviewResult(learner, id, passed);
     setStatus((now) => (passed || now === 'solved' ? 'solved' : 'attempted'));
   }
 

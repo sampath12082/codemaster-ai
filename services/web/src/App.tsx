@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { api, getRefreshToken, getToken, SESSION_ENDED, setSession, signedInEmail } from './api';
 import { ShortcutsDialog } from './components/ShortcutsDialog';
 import './workspace.css';
@@ -11,7 +11,11 @@ import { Tracks } from './pages/Tracks';
 import { TrackPage } from './pages/TrackPage';
 import { Problem } from './pages/Problem';
 import { Interview } from './pages/Interview';
-import { MyProgress } from './pages/MyProgress';
+import { dueReviews, loadReview, todayKey } from './review';
+
+// Pages most visits never open load as their own chunks.
+const MyProgress = lazy(() => import('./pages/MyProgress').then((m) => ({ default: m.MyProgress })));
+const Review = lazy(() => import('./pages/Review').then((m) => ({ default: m.Review })));
 
 // Hash routes (#/library, #/tracks, #/tracks/<id>, #/q/<id>, #/interview, #/progress) keep the app working on any static host with no server rewrites.
 function currentRoute(hash: string): { name: string; id?: string } {
@@ -22,6 +26,7 @@ function currentRoute(hash: string): { name: string; id?: string } {
   if (path.startsWith('/q/')) return { name: 'problem', id: decodeURIComponent(path.slice(3)) };
   if (path === '/interview') return { name: 'interview' };
   if (path === '/progress') return { name: 'progress' };
+  if (path === '/review') return { name: 'review' };
   if (path === '/login' || path === '/register') return { name: 'auth' };
   if (path.startsWith('/reset-password')) return { name: 'reset' };
   return { name: 'library' };
@@ -68,6 +73,8 @@ export function App() {
   }
 
   const route = currentRoute(hash);
+  // The number of reviews due, from the schedule kept on this device. It is read again whenever the page changes.
+  const dueCount = signedIn ? dueReviews(loadReview(signedInEmail()), todayKey()).length : 0;
 
   useEffect(() => {
     if (!signedIn && route.name !== 'auth' && route.name !== 'reset') window.location.hash = '#/login';
@@ -130,6 +137,9 @@ export function App() {
               <nav id="site-nav" aria-label="Main" className={menuOpen ? 'open' : undefined}>
                 <a href="#/library" className={route.name === 'library' ? 'active' : ''}>Questions</a>
                 <a href="#/tracks" className={route.name === 'tracks' || route.name === 'track' ? 'active' : ''}>Tracks</a>
+                <a href="#/review" className={route.name === 'review' ? 'active' : ''}>
+                  Review{dueCount > 0 ? <span className="nav-count"> ({dueCount})</span> : null}
+                </a>
                 <a href="#/interview" className={route.name === 'interview' ? 'active' : ''}>Mock interview</a>
                 <a href="#/progress" className={route.name === 'progress' ? 'active' : ''}>My progress</a>
                 <button type="button" className="link" onClick={signOut}>Sign out</button>
@@ -155,7 +165,10 @@ export function App() {
         {route.name === 'track' && signedIn && route.id && <TrackPage key={route.id} id={route.id} />}
         {route.name === 'problem' && signedIn && route.id && <Problem key={route.id} id={route.id} trackId={trackOfHash(hash)} />}
         {route.name === 'interview' && signedIn && <Interview />}
-        {route.name === 'progress' && signedIn && <MyProgress />}
+        <Suspense fallback={<p>Loading…</p>}>
+          {route.name === 'progress' && signedIn && <MyProgress />}
+          {route.name === 'review' && signedIn && <Review />}
+        </Suspense>
       </main>
     </div>
   );

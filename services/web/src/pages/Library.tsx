@@ -33,6 +33,8 @@ import { QuestionCard } from '../components/QuestionCard';
 import { whenIdle } from '../prefetch';
 import { bookmarkedIn, loadSavedOnly, storeSavedOnly } from '../saved';
 import { useSaved } from '../useSaved';
+import { useDaily, useReview } from '../useReview';
+import { TodayStrip } from '../components/Today';
 import { useSummaries } from '../useSummaries';
 import '../library.css';
 
@@ -42,6 +44,8 @@ export const PAGE_SIZE = 48;
 export function Library() {
   const { questions, error, stale } = useSummaries();
   const [progress, setProgress] = useState<ProgressMap>({});
+  // True once the progress has loaded. The review queue and the daily challenge wait for it.
+  const [progressReady, setProgressReady] = useState(false);
   // The first-run panel opens once the progress has loaded and shows there is none. `pathId` follows a choice made now.
   const [onboarding, setOnboarding] = useState(false);
   const [pathId, setPathId] = useState<string | null>(() => loadOnboarding(signedInEmail())?.path ?? null);
@@ -76,6 +80,7 @@ export function Library() {
       .then((d) => {
         const loaded = d.questions ?? {};
         setProgress(loaded);
+        setProgressReady(true);
         // Coming back from a question is not a first run: the panel stays closed so the scroll position holds.
         if (!restore && shouldOnboard(loadOnboarding(signedInEmail()), loaded)) setOnboarding(true);
       })
@@ -117,6 +122,9 @@ export function Library() {
     const of = (which: keyof FilterCounts) => optionCounts(questions, filters, progress, which);
     return { technology: of('technology'), difficulty: of('difficulty'), format: of('format'), status: of('status'), skill: of('skill') };
   }, [questions, filters, progress]);
+
+  const review = useReview(questions, progress, progressReady);
+  const daily = useDaily(questions, progress, progressReady);
 
   // The sections at the top show on the plain library only: a search or filter shows just the results.
   const sections = useMemo(() => {
@@ -225,6 +233,7 @@ export function Library() {
         {stale && (
           <p role="status" className="library-note">Showing the saved list. Could not refresh it: {error}</p>
         )}
+        {sections && progressReady && <TodayStrip daily={daily} progress={progress} dueCount={review.due.length} />}
         {sections && <LibrarySections sections={sections} progress={progress} />}
         <div className="library-toolbar">
           <label className="sort-label">
