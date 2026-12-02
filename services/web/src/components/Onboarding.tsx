@@ -22,7 +22,8 @@ export function Onboarding({ questions, progress, onChosen, onClose }: {
   const heading = useRef<HTMLHeadingElement>(null);
 
   // Focus the heading when the panel opens and when the step changes.
-  useEffect(() => heading.current?.focus(), [chosen]);
+  // Not scrolled into view when the learner is already down the page.
+  useEffect(() => heading.current?.focus({ preventScroll: window.scrollY > 0 }), [chosen]);
 
   function choose(path: PathOption) {
     saveOnboarding({ email: signedInEmail(), path: path.id });

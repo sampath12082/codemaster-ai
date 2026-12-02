@@ -71,7 +71,8 @@ export function Library() {
       .then((d) => {
         const loaded = d.questions ?? {};
         setProgress(loaded);
-        if (shouldOnboard(loadOnboarding(signedInEmail()), loaded)) setOnboarding(true);
+        // Coming back from a question is not a first run: the panel stays closed so the scroll position holds.
+        if (!restore && shouldOnboard(loadOnboarding(signedInEmail()), loaded)) setOnboarding(true);
       })
       .catch(() => {});
   }, []);
