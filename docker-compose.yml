@@ -43,6 +43,8 @@ services:
         condition: service_completed_successfully
       mailpit:
         condition: service_started
+      clamav:
+        condition: service_started
     environment:
       SPRING_DATASOURCE_URL: jdbc:sqlserver://sqlserver:1433;databaseName=codemaster;encrypt=true;trustServerCertificate=true
       SPRING_DATASOURCE_USERNAME: sa
@@ -50,8 +52,28 @@ services:
       SPRING_MAIL_HOST: mailpit
       SPRING_MAIL_PORT: 1025
       JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+      # Resume scanning. Uploads are refused (503) while the ClamAV daemon is still loading its signatures.
+      CLAMAV_ENABLED: ${CLAMAV_ENABLED:-true}
+      CLAMAV_HOST: clamav
+      CLAMAV_PORT: 3310
+      CODEMASTER_RESUME_STORAGE_DIR: /data/resumes
+      # External portal sign-in for resume ingestion. Leave both empty to keep the portal path closed.
+      CODEMASTER_PORTAL_API_KEY: ${CODEMASTER_PORTAL_API_KEY:-}
+      CODEMASTER_PORTAL_HMAC_SECRET: ${CODEMASTER_PORTAL_HMAC_SECRET:-}
+    volumes:
+      - resume-data:/data/resumes
     ports:
       - "127.0.0.1:8080:8080"
+
+  # Antivirus daemon for uploaded resumes (INSTREAM over TCP). Reachable only from the compose network.
+  clamav:
+    image: clamav/clamav:stable
+    healthcheck:
+      test: ["CMD-SHELL", "clamdscan --ping 1 || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 10
+      start_period: 120s
 
   mailpit:
     image: axllent/mailpit
@@ -60,3 +82,4 @@ services:
 
 volumes:
   sqlserver-data:
+  resume-data:

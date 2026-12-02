@@ -164,3 +164,7 @@ Known limits:
 - Python, AWS, and engineering-management content directories exist but have few or no new items.
 - The Chrome-based checks used earlier are not needed for handover work. Use the Playwright suite in `e2e/`.
 - Timers are client-side only (step 1 of the timer plan). The server does not enforce deadlines or record time used, and a refresh during an interview loses it. Practice mode is a count-up stopwatch that never blocks or submits. Interview mode has two timing options: per question (each limit closes that question) and whole round (one shared budget that submits everything at zero). Extra time is 1x, 1.25x or 1.5x, chosen before start. Warnings are announced at 5 and 1 minute left through a polite live region.
+
+## 10. Resume-based interviews
+
+Learners (or the external resume portal, signed) upload a `.pdf` or `.docx`; the file is scanned in memory before it is stored or parsed, and a verified resume tailors a mock interview. Requirements, API, portal signing, env variables and trade-offs: `docs/RESUME_INTERVIEW_REQUIREMENTS.md`. Code: `services/core-api/src/main/java/com/codemaster/resume/`, migration `V7`, page `#/resume-interview` (`services/web/src/pages/ResumeInterview.tsx`), Playwright `e2e/tests/react/resume-interview.spec.ts`. Verified resumes are written to `CODEMASTER_RESUME_STORAGE_DIR` (default `services/core-api/data/resumes`, git-ignored). Without ClamAV the API uses the built-in EICAR check only; docker compose starts ClamAV.
