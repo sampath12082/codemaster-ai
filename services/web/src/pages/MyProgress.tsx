@@ -14,6 +14,7 @@ import { ActivityCalendar, MasteryPanel, WeakAreas, WeeklyGoal } from '../compon
 import type { Dashboard, QuestionSummary } from '../types';
 import { maskEmail } from '../mask';
 import { CardSkeletons, SkeletonRegion } from '../components/Skeleton';
+import { copy } from '../copy';
 import '../tracks.css';
 import '../progress.css';
 
@@ -52,10 +53,10 @@ export function MyProgress() {
     [loadedProgress, email, today],
   );
 
-  if (error) return <p role="alert" className="error">Could not load your progress: {error}</p>;
+  if (error) return <p role="alert" className="error">{copy.progress.loadError(error)}</p>;
   if (!data) {
     return (
-      <SkeletonRegion label="Loading your progress…" className="dashboard">
+      <SkeletonRegion label={copy.progress.loading} className="dashboard">
         <span className="skeleton title" />
         <div className="stats"><CardSkeletons count={4} /></div>
         <span className="skeleton block" />
@@ -77,7 +78,8 @@ export function MyProgress() {
   return (
     <div className="dashboard">
       <header>
-        <h1>My progress</h1>
+        <h1>{copy.progress.title}</h1>
+        <p className="progress-line">{copy.progress.line(totals.solved, dashboard.currentStreak)}</p>
         {email && (
           <p className="muted">
             Signed in as <span aria-hidden="true">{maskEmail(email)}</span>
@@ -87,10 +89,10 @@ export function MyProgress() {
       </header>
 
       <section className="stats" aria-label="Summary">
-        <Stat label="Solved" value={`${totals.solved} of ${totals.total}`} />
-        <Stat label="Attempted, not solved" value={String(totals.attempted)} />
-        <Stat label="Current streak" value={days(dashboard.currentStreak)} />
-        <Stat label="Longest streak" value={days(dashboard.longestStreak)} />
+        <Stat label={copy.progress.solved} value={`${totals.solved} of ${totals.total}`} />
+        <Stat label={copy.progress.attempted} value={String(totals.attempted)} />
+        <Stat label={copy.progress.streak} value={days(dashboard.currentStreak)} />
+        <Stat label={copy.progress.longest} value={days(dashboard.longestStreak)} />
       </section>
 
       {next && (
@@ -101,6 +103,7 @@ export function MyProgress() {
         </p>
       )}
 
+      <ActivityCalendar days={calendar} />
       <WeeklyGoal
         goal={goal}
         solved={solvedThisWeek(progress, today)}
@@ -109,7 +112,6 @@ export function MyProgress() {
           storeGoal(email, value);
         }}
       />
-      <ActivityCalendar days={calendar} />
       <MasteryPanel areas={masteries} />
       <WeakAreas rows={weak} />
 
@@ -145,7 +147,7 @@ function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div className="stat">
       <span className="muted">{label}</span>
-      <strong>{value}</strong>
+      <strong className="mono">{value}</strong>
     </div>
   );
 }

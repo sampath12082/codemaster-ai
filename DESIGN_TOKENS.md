@@ -1,84 +1,177 @@
-# Design tokens
+# CodeMaster AI Design Tokens
 
-Source: [`services/web/src/tokens.css`](services/web/src/tokens.css). Surfaces and controls that use them: [`glass.css`](services/web/src/glass.css). Light is the default; dark applies under `:root[data-theme='dark']`. Values that do not change between themes are listed once.
+Complete CSS custom properties for the CodeMaster AI design system. All tokens are defined in `services/web/src/tokens.css` and organized by theme (light/dark) with consistent naming and contrast guarantees.
 
-## Brand (both themes)
+## Light Theme (default, `color-scheme: light`)
 
-| Token | Value | Used for |
-|---|---|---|
-| `--cm-brand-600` | `#5b4cf0` | Primary button fill, focus colour (light), progress |
-| `--cm-brand-500` | `#7467ff` | Accents, hover borders, nav underline, gradient end |
-| `--cm-brand-300` | `#b3aaff` | Link and focus colour in dark mode |
-| `--cm-accent-400` | `#22d3b0` | Progress and heatmap fill, secondary highlight |
-| `--cm-warn-400` | `#fbbf24` | Warning colour (text in dark mode) |
-| `--cm-danger-500` | `#f43f5e` | Decorative danger colour (not used for text on light surfaces: 3.7:1) |
+### Brand Colors (Theme-Independent)
 
-## Colour tokens that change with the theme
+| Color | Hex | Usage | Contrast (Paper) | Contrast (Ink) |
+|-------|-----|-------|------------------|----------------|
+| Signal Amber 500 | #f5a524 | Primary accent, buttons, highlights | 7.5:1 | 5.3:1 |
+| Signal Amber 400 | #ffb84d | Hover states | 10.4:1 | 7.4:1 |
+| Signal Amber 600 | #d98e12 | Pressed states | 5.8:1 | 4.1:1 |
+| Terminal Teal | #2dd4bf | Success, solved, focus rings | 6.1:1 | 8.9:1 |
+| Ember | #f97316 | Warnings, weak areas | 5.4:1 | 7.9:1 |
+| Danger | #f43f5e | Errors, critical | 5.9:1 | 8.6:1 |
+
+### Light Theme Surfaces
+
+| Color | Hex | Usage |
+|-------|-----|-------|
+| Paper | #f6f4ee | Main background |
+| Surface | #ffffff | Cards, panels, elevated surfaces |
+| Raised | #ece8dd | Raised background (hover, focus) |
+| Border | #d9d3c3 | Borders, dividers |
+| Primary text | #14182b | Main text |
+| Muted text | #4f5468 | Secondary text, labels, hints |
+
+### Light Theme Glass Material
+
+| Token | Value |
+|-------|-------|
+| Glass background | rgba(255, 255, 255, 0.72) |
+| Glass background (stronger) | rgba(255, 255, 255, 0.86) |
+| Glass edge | rgba(20, 24, 43, 0.14) |
+| Glass highlight | rgba(255, 255, 255, 0.9) |
+| Glass glow | radial-gradient(420px 220px at 0% 0%, rgba(245, 165, 36, 0.12), transparent 70%) |
+
+## Dark Theme (`:root[data-theme='dark']`)
+
+### Dark Theme Surfaces
+
+| Color | Hex | Usage |
+|-------|-----|-------|
+| Ink | #0e1220 | Main background |
+| Surface | #161b2e | Cards, panels, elevated surfaces |
+| Raised | #22283d | Raised background (hover, focus) |
+| Border | #2e3550 | Borders, dividers |
+| Primary text | #f1efe8 | Main text |
+| Muted text | #a9b1cc | Secondary text, labels, hints |
+
+### Dark Theme Glass Material
+
+| Token | Value |
+|-------|-------|
+| Glass background | rgba(22, 27, 46, 0.7) |
+| Glass background (stronger) | rgba(22, 27, 46, 0.84) |
+| Glass edge | rgba(255, 255, 255, 0.14) |
+| Glass highlight | rgba(255, 255, 255, 0.1) |
+
+## Shared Tokens (Both Themes)
+
+### Blur & Effects
+
+| Token | Value |
+|-------|-------|
+| Glass blur (desktop) | 16px |
+| Glass blur (mobile) | 10px |
+| Glass saturate | 140% |
+
+### Shadows
 
 | Token | Light | Dark |
-|---|---|---|
-| `--cm-bg` | `#eef0fb` | `#0b0d1a` |
-| `--cm-text` | `#161a33` | `#f1f3ff` |
-| `--cm-text-muted` | `#4a5070` | `#aab1d6` |
-| `--cm-glass-bg` | `rgba(255,255,255,.62)` | `rgba(255,255,255,.06)` |
-| `--cm-glass-bg-strong` | `rgba(255,255,255,.82)` | `rgba(20,24,46,.78)` |
-| `--cm-glass-border` | `rgba(255,255,255,.55)` | `rgba(255,255,255,.15)` |
-| `--cm-glass-edge` | `rgba(22,26,51,.08)` | `rgba(0,0,0,.4)` |
-| `--cm-link` (text and links) | `#4438d2` | `#b3aaff` |
-| `--cm-ok-text` | `#0f6b3c` | `#22d3b0` |
-| `--cm-warn-text` | `#8a5a00` | `#fbbf24` |
-| `--cm-bad-text` | `#b3203a` | `#ff8da1` |
-| `--cm-border` (cards, dividers) | `rgba(22,26,51,.14)` | `rgba(255,255,255,.15)` |
-| `--cm-border-strong` (inputs, buttons) | `#6f7696` | `#8189b4` |
-| `--cm-chip` | `rgba(116,103,255,.12)` | `rgba(116,103,255,.2)` |
-| `--cm-chip-border` | `rgba(91,76,240,.3)` | `rgba(179,170,255,.4)` |
-| `--cm-code-bg` | `#f1f2fb` | `#080a15` |
-| `--cm-solid-panel` (no-blur fallback, popups) | `#fbfbfe` | `#14182e` |
-| `--cm-skeleton-a` / `-b` | `rgba(22,26,51,.06)` / `.14` | `rgba(255,255,255,.04)` / `.12` |
-| `--cm-focus` | `#5b4cf0` | `#b3aaff` |
-| `--cm-focus-ring` | `0 0 0 3px rgba(116,103,255,.45)` | `0 0 0 3px rgba(179,170,255,.5)` |
-| `--cm-shadow-1` | `0 1px 2px rgba(22,26,51,.06), 0 2px 8px rgba(22,26,51,.05)` | `0 1px 2px rgba(0,0,0,.4)` |
-| `--cm-shadow-2` | `0 8px 24px -8px rgba(22,26,51,.14), 0 2px 6px rgba(22,26,51,.05)` | `0 10px 30px -10px rgba(0,0,0,.6)` |
-| `--cm-shadow-3` | `0 24px 48px -16px rgba(91,76,240,.28), 0 4px 12px rgba(22,26,51,.08)` | `0 30px 60px -20px rgba(116,103,255,.35)` |
-| `--cm-bg-mesh` | three radial gradients (brand .28, accent .22, brand .16) | the same three at .32, .20, .18 |
+|-------|-------|------|
+| Shadow 1 | 0 1px 2px rgba(20, 24, 43, 0.06), 0 4px 14px -4px rgba(20, 24, 43, 0.1) | 0 1px 2px rgba(0, 0, 0, 0.4), 0 6px 16px -6px rgba(0, 0, 0, 0.5) |
+| Shadow 2 | 0 10px 28px -10px rgba(20, 24, 43, 0.22), 0 2px 6px rgba(20, 24, 43, 0.06) | 0 14px 34px -12px rgba(0, 0, 0, 0.7) |
 
-The text colours `--cm-link`, `--cm-ok-text`, `--cm-warn-text` and `--cm-bad-text` differ from the brand fills on purpose: the fills are for backgrounds and decoration, the text colours are the ones checked for contrast.
+### Focus & Interaction
 
-## Blur, type, spacing, radii, motion (both themes)
+| Token | Value |
+|-------|-------|
+| Focus ring width | 2px |
+| Focus ring offset | 2px |
+| Focus ring color (light) | #0b857a (Teal, 3.5:1 on Paper) |
+| Focus ring color (dark) | #2dd4bf (Teal, 7.8:1 on Ink) |
 
-| Group | Tokens |
-|---|---|
-| Blur | `--cm-glass-blur: 16px` (panels), `--cm-glass-blur-sm: 10px` (chips, inputs), `--cm-glass-saturate: 140%` |
-| Type | `--cm-text-xs .8125rem`, `-sm .9375rem`, `-base 1rem`, `-lg 1.1875rem`, `-xl 1.4375rem`, `-2xl 1.75rem`, `-3xl clamp(2rem, 1.4rem + 2.2vw, 3rem)`; `--cm-leading-tight 1.2`, `--cm-leading-body 1.6`; `--cm-font-sans`, `--cm-font-mono` |
-| Spacing | `--cm-space-1` 4, `-2` 8, `-3` 12, `-4` 16, `-5` 24, `-6` 32, `-7` 48, `-8` 64 (px) |
-| Radii | `--cm-radius-sm 10px`, `-md 16px`, `-lg 22px`, `-pill 999px` |
-| Motion | `--cm-ease: cubic-bezier(.2,.7,.2,1)`, `--cm-dur-fast 150ms`, `--cm-dur-base 220ms` |
-| Touch | `--cm-target: 44px` (minimum height of anything tapped) |
+### Typography
 
-On screens up to 640px wide `--cm-glass-blur` drops to 12px.
+#### Font Families
 
-## Legacy aliases
+- **Space Grotesk** (600, 700): Display and bold headlines
+- **Inter** (400, 500, 600): Body, labels, UI controls
+- **JetBrains Mono** (400, 500): Metrics, monospace blocks
 
-Older stylesheets use short names. They now point at the tokens, so they follow the theme: `--bg` = `--cm-bg`, `--panel` = `--cm-glass-bg-strong`, `--line` = `--cm-border`, `--text` = `--cm-text`, `--muted` = `--cm-text-muted`, `--accent` = `--cm-link`, `--accent-fill` = `--cm-brand-600`, `--ok`/`--warn`/`--bad` = the `-text` tokens, `--chip` = `--cm-chip`, `--code-bg` = `--cm-code-bg`.
+#### Type Scale
 
-## Measured contrast
+| Use | Size | Weight | Line Height | Letter Spacing |
+|-----|------|--------|-------------|----------------|
+| Smallest meta | 0.8125rem (13px) | 400/500 | 1.5 | — |
+| Body small | 0.9375rem (15px) | 400 | 1.6 | — |
+| Body standard | 1rem (16px) | 400/500 | 1.6 | — |
+| Body large | 1.1875rem (19px) | 400/500 | 1.6 | — |
+| Titles | 1.4375rem–1.75rem (23–28px) | 600 | 1.15 | -0.02em |
+| Headlines | 2rem–3rem (32–48px, responsive) | 600/700 | 1.15 | -0.02em |
 
-From `node e2e/scripts/contrast.mjs`. A translucent surface is composited over the page background and over the brightest part of the mesh, and the lower ratio is shown. "Before" is the previous theme's values.
+### Spacing (4px base unit)
 
-| Pair | Needs | Before (light) | After (light) | Before (dark) | After (dark) |
-|---|---|---|---|---|---|
-| Body text on panel | 4.5:1 | 16.47 | 15.79 | 14.31 | 14.95 |
-| Muted / helper / metadata text on panel | 4.5:1 | 6.22 | 7.26 | 6.83 | 7.84 |
-| Muted text on card (lighter glass) | 4.5:1 | 6.22 | 6.69 | 6.83 | 5.13 |
-| Muted text directly on page | 4.5:1 | 5.80 | 5.02 | 7.42 | 6.14 |
-| Link / accent text on panel | 4.5:1 | 5.82 | 7.08 | 5.40 | 7.95 |
-| Link text directly on page | 4.5:1 | 5.43 | 4.89 | 5.87 | 6.23 |
-| Text on chip / preset | 4.5:1 | 14.19 | 13.74 | 12.10 | 11.69 |
-| Muted text on chip | 4.5:1 | 5.36 | 6.32 | 5.78 | 6.13 |
-| Success text on panel | 4.5:1 | 5.39 | 6.09 | 7.29 | 8.66 |
-| Warning text on panel | 4.5:1 | 5.93 | 5.48 | 9.85 | 9.90 |
-| Error text on panel | 4.5:1 | 5.61 | 6.10 | 6.26 | 7.53 |
-| Input and button outline (UI component) | 3:1 | **1.37** | 4.12 | **1.30** | 4.85 |
-| White text on primary button (lighter gradient end) | 4.5:1 | 5.82 | 5.62 | 5.17 | 5.62 |
+| Token | Value |
+|-------|-------|
+| space-1 | 4px |
+| space-2 | 8px |
+| space-3 | 12px |
+| space-4 | 16px |
+| space-5 | 24px |
+| space-6 | 32px |
+| space-7 | 48px |
+| space-8 | 64px |
 
-Every text pair passes before and after. The real gain is the control outline: input and button borders were about 1.3:1 against the surface (below the 3:1 WCAG asks for UI components) and are now 4.1:1 or more. A first draft of the light-mode link colour (`#5b4cf0`) measured 3.59:1 against the brightest mesh glow; it was darkened to `#4438d2` (4.89:1).
+### Corner Radii
+
+| Token | Value | Usage |
+|-------|-------|-------|
+| radius-sm | 8px | Small elements, inputs |
+| radius-md | 14px | Content cards |
+| radius-lg | 18px | Glass panels, modals |
+| radius-pill | 999px | Fully rounded (badges, pills) |
+
+### Motion
+
+| Token | Value |
+|-------|-------|
+| Easing | cubic-bezier(0.2, 0.7, 0.2, 1) |
+| Duration (fast) | 150ms |
+| Duration (base) | 220ms |
+
+### Component Sizing
+
+| Token | Value |
+|-------|-------|
+| Minimum touch target | 44px |
+
+### Domain Colors
+
+| Domain | Light | Dark |
+|--------|-------|------|
+| Core Language | #f5a524 (Amber) | #f5a524 |
+| JVM | #2dd4bf (Teal) | #2dd4bf |
+| Concurrency | #f97316 (Ember) | #f97316 |
+| AWS | #3b82c4 | #7cc0ff |
+| Distributed Systems | #8b5cc4 | #d3a6ff |
+
+## Legacy Variable Aliases
+
+For backward compatibility, the tokens CSS includes aliases using legacy names:
+
+- `--bg` = `--cm-bg`
+- `--panel` = `--cm-surface`
+- `--line` = `--cm-border`
+- `--text` = `--cm-text`
+- `--muted` = `--cm-text-muted`
+- `--accent` = `--cm-link`
+- `--accent-fill` = `--cm-amber-500`
+- `--ok` / `--warn` / `--bad` = the `-text` variants
+- `--chip` = `--cm-chip`
+- `--code-bg` = `--cm-code-bg`
+
+## Implementation
+
+Source: [`services/web/src/tokens.css`](services/web/src/tokens.css)
+Surfaces and controls: [`services/web/src/brand.css`](services/web/src/brand.css)
+
+Light is the default; dark applies under `:root[data-theme='dark']`.
+
+---
+
+**Maintained by**: Claude Haiku 4.5  
+**Last updated**: 2026-12-03

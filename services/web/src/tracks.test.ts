@@ -88,3 +88,23 @@ describe('generated tracks', () => {
     }
   });
 });
+
+describe('domains', () => {
+  it('maps tracks to the five domains and keeps the rest apart', async () => {
+    const { domainOf, groupByDomain } = await import('./tracks');
+    expect(domainOf({ technology: 'JAVA', area: 'Core Language' })).toBe('core');
+    expect(domainOf({ technology: 'JAVA', area: 'Advanced Java' })).toBe('core');
+    expect(domainOf({ technology: 'JAVA', area: 'JVM' })).toBe('jvm');
+    expect(domainOf({ technology: 'JAVA', area: 'Multithreading' })).toBe('concurrency');
+    expect(domainOf({ technology: 'JAVA', area: 'Distributed systems in Java' })).toBe('distributed');
+    expect(domainOf({ technology: 'AWS', area: 'Security' })).toBe('aws');
+    expect(domainOf({ technology: 'DISTRIBUTED_SYSTEMS', area: 'Microservices architecture' })).toBe('distributed');
+    expect(domainOf({ technology: 'SPRING_BOOT', area: 'Security' })).toBe('other');
+    const groups = groupByDomain([
+      { technology: 'AWS', area: 'Compute' },
+      { technology: 'JAVA', area: 'JVM' },
+      { technology: 'SPRING_BOOT', area: 'Data access' },
+    ]);
+    expect(groups.map((g) => g.domain.id)).toEqual(['jvm', 'aws', 'other']);
+  });
+});

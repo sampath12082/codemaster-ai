@@ -8,6 +8,7 @@ import { dueLabel, INTERVALS, type Scheduled } from '../review';
 import { useDaily, useReview } from '../useReview';
 import { useSummaries } from '../useSummaries';
 import { EmptyState } from '../components/EmptyState';
+import { copy } from '../copy';
 import { SkeletonRegion } from '../components/Skeleton';
 import '../library.css';
 
@@ -65,7 +66,7 @@ export function Review() {
   return (
     <div className="review-page">
       <header>
-        <h1>Review</h1>
+        <h1>{copy.review.title}</h1>
         <p className="muted">
           Questions you missed or flagged come back after 1, 3, 7 and 14 days. Pass one when it is due to move it on;
           miss it and it starts again. The schedule is kept on this device.
@@ -81,11 +82,11 @@ export function Review() {
         <h2 id="review-due">Due for review ({review.due.length})</h2>
         {review.due.length === 0 ? (
           review.upcoming.length === 0 ? (
-            <EmptyState title="Nothing to review yet" action={{ label: 'Browse questions', href: '#/library' }}>
-              Nothing to review yet. Questions you miss or flag will appear here.
+            <EmptyState art="review" title={copy.review.emptyTitle} action={{ label: copy.review.emptyAction, href: '#/library' }}>
+              {copy.review.empty}
             </EmptyState>
           ) : (
-            <p className="empty">Nothing is due today. Your next review is below.</p>
+            <p className="empty">{copy.review.nothingDue}</p>
           )
         ) : (
           <ul className="review-list">{review.due.map(row)}</ul>

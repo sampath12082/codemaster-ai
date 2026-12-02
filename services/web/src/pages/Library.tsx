@@ -38,7 +38,9 @@ import { useSaved } from '../useSaved';
 import { useDaily, useReview } from '../useReview';
 import { Modal } from '../components/Modal';
 import { PHONE_QUERY, useMediaQuery } from '../useMediaQuery';
-import { TodayStrip } from '../components/Today';
+import { LibraryHero } from '../components/Today';
+import { copy } from '../copy';
+import { Icon } from '../components/Icon';
 import { useSummaries } from '../useSummaries';
 import '../library.css';
 
@@ -134,6 +136,7 @@ export function Library() {
     return { technology: of('technology'), difficulty: of('difficulty'), format: of('format'), status: of('status'), skill: of('skill') };
   }, [questions, filters, progress]);
 
+  const solvedCount = useMemo(() => (questions ?? []).filter((q) => statusOf(progress, q.id) === 'solved').length, [questions, progress]);
   const review = useReview(questions, progress, progressReady);
   const daily = useDaily(questions, progress, progressReady);
 
@@ -207,10 +210,10 @@ export function Library() {
     }
   }
 
-  if (!questions && error) return <p role="alert" className="error">Could not load questions: {error}</p>;
+  if (!questions && error) return <p role="alert" className="error">{copy.library.loadError(error)}</p>;
   if (!questions) {
     return (
-      <SkeletonRegion label="Loading questions…" className="library">
+      <SkeletonRegion label={copy.library.loading} className="library">
         <span className="skeleton block" style={{ height: 420, borderRadius: 22 }} />
         <div className="grid"><CardSkeletons count={9} /></div>
       </SkeletonRegion>
@@ -282,25 +285,32 @@ export function Library() {
         {stale && (
           <p role="status" className="library-note">Showing the saved list. Could not refresh it: {error}</p>
         )}
-        {sections && progressReady && <TodayStrip daily={daily} progress={progress} dueCount={review.due.length} />}
+        <LibraryHero
+          daily={daily}
+          progress={progress}
+          dueCount={review.due.length}
+          total={questions.length}
+          solved={solvedCount}
+          showDaily={Boolean(sections) && progressReady}
+        />
         {sections && <LibrarySections sections={sections} progress={progress} />}
         <div className="library-toolbar">
           <label className="sort-label">
-            Sort by
+            {copy.library.sortBy}
             <select value={sort} onChange={(e) => changeSort(e.target.value as SortKey)}>
               {SORT_OPTIONS.map((o) => (
                 <option key={o.value} value={o.value}>{o.label}</option>
               ))}
             </select>
           </label>
-          <div className="toolbar-group" role="group" aria-label="View">
+          <div className="toolbar-group" role="group" aria-label={copy.library.viewGroup}>
             <button
               type="button"
               className="secondary compact"
               aria-pressed={mode === 'compact'}
               onClick={() => changeMode(mode === 'compact' ? 'cards' : 'compact')}
             >
-              Compact list
+              {copy.library.compact}
             </button>
             <button
               type="button"
@@ -308,20 +318,20 @@ export function Library() {
               aria-pressed={savedOnly}
               onClick={() => changeSavedOnly(!savedOnly)}
             >
-              Saved ({marks.saved.bookmarks.length})
+              {copy.library.saved(marks.saved.bookmarks.length)}
             </button>
           </div>
-          <a href="#/tracks" className="library-tracks-link">Browse tracks</a>
+          <a href="#/tracks" className="library-tracks-link">{copy.library.browseTracks} <Icon name="arrow" size={16} /></a>
         </div>
         <section className={`grid${mode === 'compact' ? ' compact' : ''}`} aria-label="Questions" onClick={rememberView}>
           {visible.length === 0 && savedOnly && marks.saved.bookmarks.length === 0 && (
-            <EmptyState title="No saved questions" action={{ label: 'Show all questions', onClick: () => changeSavedOnly(false) }}>
-              Nothing saved yet. Press the star on a question to keep it here.
+            <EmptyState art="saved" title={copy.library.emptySavedTitle} action={{ label: copy.library.emptySavedAction, onClick: () => changeSavedOnly(false) }}>
+              {copy.library.emptySaved}
             </EmptyState>
           )}
           {visible.length === 0 && !(savedOnly && marks.saved.bookmarks.length === 0) && (
-            <EmptyState title="No matching questions" action={active ? { label: 'Clear filters', onClick: () => changeFilters(EMPTY_FILTERS) } : undefined}>
-              No questions match these filters.
+            <EmptyState art="search" title={copy.library.emptyMatchTitle} action={active ? { label: copy.library.emptyMatchAction, onClick: () => changeFilters(EMPTY_FILTERS) } : undefined}>
+              {copy.library.emptyMatch}
             </EmptyState>
           )}
           {drawn.map((q) => (

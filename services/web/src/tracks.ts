@@ -86,3 +86,35 @@ export function groupByTechnology(tracks: Track[]): { technology: string; tracks
 export function trackHref(id: string): string {
   return `#/tracks/${encodeURIComponent(id)}`;
 }
+
+/** The five domains the tracks page groups by, each with a colour rule. Tracks outside them go to "More topics". */
+export const DOMAINS = [
+  { id: 'core', label: 'Core Language', color: 'var(--cm-domain-core)' },
+  { id: 'jvm', label: 'JVM', color: 'var(--cm-domain-jvm)' },
+  { id: 'concurrency', label: 'Concurrency', color: 'var(--cm-domain-concurrency)' },
+  { id: 'aws', label: 'AWS', color: 'var(--cm-domain-aws)' },
+  { id: 'distributed', label: 'Distributed systems', color: 'var(--cm-domain-distributed)' },
+] as const;
+
+export const OTHER_DOMAIN = { id: 'other', label: 'More topics', color: 'var(--cm-border-strong)' } as const;
+export type DomainId = (typeof DOMAINS)[number]['id'] | typeof OTHER_DOMAIN.id;
+
+/** Which domain a track belongs to, from its technology and concept-map area. */
+export function domainOf(track: Pick<Track, 'technology' | 'area'>): DomainId {
+  if (track.technology === 'AWS') return 'aws';
+  if (track.technology === 'DISTRIBUTED_SYSTEMS') return 'distributed';
+  if (track.technology === 'JAVA') {
+    if (track.area === 'JVM') return 'jvm';
+    if (track.area === 'Concurrency' || track.area === 'Multithreading') return 'concurrency';
+    if (track.area === 'Distributed systems in Java') return 'distributed';
+    return 'core';
+  }
+  return 'other';
+}
+
+/** Tracks grouped by domain in a fixed order. Empty domains are left out. */
+export function groupByDomain<T extends Pick<Track, 'technology' | 'area'>>(tracks: T[]): { domain: (typeof DOMAINS)[number] | typeof OTHER_DOMAIN; tracks: T[] }[] {
+  return [...DOMAINS, OTHER_DOMAIN]
+    .map((domain) => ({ domain, tracks: tracks.filter((t) => domainOf(t) === domain.id) }))
+    .filter((g) => g.tracks.length > 0);
+}

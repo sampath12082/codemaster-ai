@@ -10,7 +10,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const outDir = path.resolve(here, '../../screenshots');
+const outDir = process.env.CM_OUT_DIR ? path.resolve(process.env.CM_OUT_DIR) : path.resolve(here, '../../screenshots');
 const base = process.env.CM_BASE_URL ?? 'http://127.0.0.1:5183';
 const phase = process.env.PHASE ?? 'after';
 const PASSWORD = 'Ui-Audit-Password-2026!';
@@ -85,8 +85,8 @@ async function visit(name, hash, theme, width, signedIn) {
     sideways: await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1),
   };
   summary.push(row);
-  if (phase === 'after') {
-    const dir = path.join(outDir, `${theme}-${width}`);
+  if (process.env.CM_SHOTS || phase === 'after') {
+    const dir = path.join(outDir, phase, `${theme}-${width}`);
     mkdirSync(dir, { recursive: true });
     await page.screenshot({ path: path.join(dir, `${name}.png`), fullPage: true });
   }

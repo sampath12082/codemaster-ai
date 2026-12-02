@@ -24,6 +24,7 @@ import { friendlyError } from '../testResults';
 import { STATUS_LABEL, statusOf, type ProgressMap, type Status } from '../progress';
 import { starterCode } from '../interview';
 import { languageFor } from '../indent';
+import { copy } from '../copy';
 import { loadDraft, loadFilters, neighbours, neighboursInList, questionHref, saveDraft, type Neighbours } from '../navigation';
 import { findTrack, indexById, loadTracks, trackHref, trackQuestions, type Track } from '../tracks';
 import { cancelPrefetches, prefetchQuestion, takePrefetched } from '../prefetch';
@@ -81,6 +82,7 @@ export function Problem({ id, trackId = null }: { id: string; trackId?: string |
     () => (track ? neighboursInList(track.items, id) : list ? neighbours(list, loadFilters(), id, progress) : null),
     [track, list, id, progress],
   );
+  const nextTitle = useMemo(() => (around?.next && list ? list.find((q) => q.id === around.next)?.title ?? null : null), [around?.next, list]);
   const [sidebarOpen, setSidebarOpen] = useState(() => loadSidebarOpen());
   const learner = signedInEmail();
   const [flags, setFlags] = useState<Set<string>>(() => loadFlags(learner));
@@ -346,6 +348,9 @@ export function Problem({ id, trackId = null }: { id: string; trackId?: string |
           {offersReferenceSolution(question, status === 'solved') && (
             <ReferenceSolution questionId={question.id} />
           )}
+          {result && result.passedAll && (
+            <p role="status" className="solve-note">{nextTitle ? copy.solve.solvedNext(nextTitle) : copy.solve.solved}</p>
+          )}
           {result && around?.next && (
             <div className="actions">
               <a className={result.passedAll ? 'button' : 'skip'} href={questionHref(around.next)}>
@@ -375,6 +380,9 @@ export function Problem({ id, trackId = null }: { id: string; trackId?: string |
           )}
           {error && <p role="alert" className="error">{error}</p>}
           {quizResult && <QuizOutcome result={quizResult} />}
+          {quizResult && quizResult.correct && (
+            <p role="status" className="solve-note">{nextTitle ? copy.solve.solvedNext(nextTitle) : copy.solve.solved}</p>
+          )}
           {quizResult && around?.next && (
             <div className="actions">
               <a className={quizResult.correct ? 'button' : 'skip'} href={questionHref(around.next)}>

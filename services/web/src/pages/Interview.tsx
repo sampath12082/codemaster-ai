@@ -53,6 +53,7 @@ import {
   type PausedInterview,
 } from '../interviewPlus';
 import { loadTracks } from '../tracks';
+import { copy } from '../copy';
 import '../interview.css';
 import { Editor } from '../components/Editor';
 import { languageFor } from '../indent';
@@ -387,7 +388,7 @@ export function Interview({ preset }: { preset?: ResumePlan } = {}) {
     return (
       <section className="interview">
         <h1>Timed mock interview</h1>
-        <p className="muted">Random questions with a time limit. Tests run only when you submit, and you get a scored summary at the end.</p>
+        <p className="muted">{copy.interview.blurb}</p>
         {(error ?? poolError) && <p role="alert" className="error">{error ?? poolError}</p>}
         {!pool && !(error ?? poolError) && <p>Loading questions…</p>}
         {pool && (
@@ -584,7 +585,7 @@ function Setup({ config, setConfig, technologies, totalLabel: totalText, onStart
   return (
     <form className="setup" onSubmit={(e) => { e.preventDefault(); onStart(); }}>
       <fieldset className="presets">
-        <legend>Quick start</legend>
+        <legend>{copy.interview.quickStart}</legend>
         <div className="preset-row">
           {PRESETS.map((p) => (
             <button
@@ -651,7 +652,7 @@ function Setup({ config, setConfig, technologies, totalLabel: totalText, onStart
         </select>
       </label>
       <p className="total-time">{totalText}</p>
-      <button type="submit" className="btn-lg">Start interview</button>
+      <button type="submit" className="btn-lg primary-start">{copy.interview.start}</button>
     </form>
   );
 }

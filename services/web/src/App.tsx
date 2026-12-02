@@ -16,6 +16,9 @@ import { hasStashedLaunchToken, launchTokenFromHash, stashLaunchToken } from './
 import { dueReviews, loadReview, todayKey } from './review';
 import { TabBar } from './components/TabBar';
 import { ThemeIcon } from './components/ThemeIcon';
+import { Icon } from './components/Icon';
+import { Wordmark } from './components/Logo';
+import { copy } from './copy';
 import { showsTabBar } from './tabs';
 
 // Pages most visits never open load as their own chunks.
@@ -142,7 +145,7 @@ export function App() {
   return (
     <div className={`shell${tabBar ? ' has-tabbar' : ''}`}>
       <header className="topbar" onKeyDown={onHeaderKey}>
-        <a className="brand" href="#/library">CodeMaster AI</a>
+        <a className="brand" href="#/library" aria-label={copy.brand.name}><Wordmark /></a>
         <div className="topbar-end" ref={topEnd}>
           {signedIn && (
             <>
@@ -154,28 +157,30 @@ export function App() {
                 aria-controls="site-nav"
                 onClick={() => setMenuOpen((open) => !open)}
               >
-                Menu
+                <Icon name={menuOpen ? 'close' : 'menu'} size={18} /> {copy.nav.menu}
               </button>
-              <nav id="site-nav" aria-label="Main" className={menuOpen ? 'open' : undefined}>
-                <a href="#/library" className={route.name === 'library' ? 'active' : ''}>Questions</a>
-                <a href="#/tracks" className={route.name === 'tracks' || route.name === 'track' ? 'active' : ''}>Tracks</a>
-                <a href="#/review" className={route.name === 'review' ? 'active' : ''}>
-                  Review{dueCount > 0 ? <span className="nav-count"> ({dueCount})</span> : null}
-                </a>
-                <a href="#/interview" className={route.name === 'interview' ? 'active' : ''}>Mock interview</a>
-                <a href="#/resume-interview" className={route.name === 'resume' ? 'active' : ''}>Resume interview</a>
-                <a href="#/progress" className={route.name === 'progress' ? 'active' : ''}>My progress</a>
-                <a href="#/account" className={route.name === 'account' ? 'active' : ''}>Account</a>
-                <button type="button" className="link" onClick={signOut}>Sign out</button>
+              <nav id="site-nav" aria-label={copy.nav.label} className={menuOpen ? 'open' : undefined}>
+                <div className="segmented">
+                  <a href="#/library" className={route.name === 'library' ? 'active' : ''} aria-current={route.name === 'library' ? 'page' : undefined}>{copy.nav.questions}</a>
+                  <a href="#/tracks" className={route.name === 'tracks' || route.name === 'track' ? 'active' : ''} aria-current={route.name === 'tracks' || route.name === 'track' ? 'page' : undefined}>{copy.nav.tracks}</a>
+                  <a href="#/review" className={route.name === 'review' ? 'active' : ''} aria-current={route.name === 'review' ? 'page' : undefined}>
+                    {copy.nav.review}{dueCount > 0 ? <span className="nav-count mono"> ({dueCount})</span> : null}
+                  </a>
+                  <a href="#/interview" className={route.name === 'interview' ? 'active' : ''} aria-current={route.name === 'interview' ? 'page' : undefined}>{copy.nav.interview}</a>
+                  <a href="#/resume-interview" className={route.name === 'resume' ? 'active' : ''} aria-current={route.name === 'resume' ? 'page' : undefined}>{copy.nav.resume}</a>
+                  <a href="#/progress" className={route.name === 'progress' ? 'active' : ''} aria-current={route.name === 'progress' ? 'page' : undefined}>{copy.nav.progress}</a>
+                  <a href="#/account" className={route.name === 'account' ? 'active' : ''} aria-current={route.name === 'account' ? 'page' : undefined}>{copy.nav.account}</a>
+                </div>
+                <button type="button" className="ghost signout" onClick={signOut}><Icon name="signout" size={18} /> {copy.nav.signOut}</button>
               </nav>
             </>
           )}
           <button
             type="button"
             className="theme-switch"
-            aria-label="Dark mode"
+            aria-label={copy.nav.darkMode}
             aria-pressed={theme === 'dark'}
-            title={theme === 'dark' ? 'Dark mode is on. Switch to light.' : 'Switch to dark mode'}
+            title={theme === 'dark' ? copy.nav.darkOnHint : copy.nav.darkOffHint}
             onClick={toggleTheme}
           >
             <ThemeIcon dark={theme === 'dark'} />
@@ -197,7 +202,7 @@ export function App() {
         {route.name === 'problem' && signedIn && route.id && <Problem key={route.id} id={route.id} trackId={trackOfHash(hash)} />}
         {route.name === 'interview' && signedIn && <Interview />}
         {route.name === 'resume' && signedIn && <ResumeInterview hash={hash} />}
-        <Suspense fallback={<p>Loading…</p>}>
+        <Suspense fallback={<p>{copy.nav.loading}</p>}>
           {route.name === 'progress' && signedIn && <MyProgress />}
           {route.name === 'review' && signedIn && <Review />}
           {route.name === 'account' && signedIn && <Account />}

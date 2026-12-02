@@ -25,7 +25,7 @@ test.describe('Bottom tab bar', () => {
     await signInWithToken(page, token);
     await page.goto('/#/library');
     await expect(tabs(page)).toBeVisible();
-    await expect(tabs(page).getByRole('link')).toHaveText(['☰Library', '⇢Tracks', '◔Progress', '✎Interview']);
+    await expect(tabs(page).getByRole('link')).toHaveText(['Library', 'Tracks', 'Progress', 'Interview']);
     await expect(tabs(page).getByRole('link', { name: 'Library' })).toHaveAttribute('aria-current', 'page');
 
     await tabs(page).getByRole('link', { name: 'Tracks' }).click();
