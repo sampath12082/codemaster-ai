@@ -1,0 +1,41 @@
+id: aws-148-s3-abort-incomplete-uploads
+technology: AWS
+versions: ["CURRENT"]
+type: OUTPUT_PREDICTION
+difficulty: MEDIUM
+title: Lifecycle Rule for Abandoned Uploads
+skills: [s3, multipart-upload, lifecycle, storage-cost]
+objectives:
+  - Predict what an AbortIncompleteMultipartUpload lifecycle rule does to an upload that is never completed.
+statement: |
+  The bucket has the lifecycle rule below. A client started a multipart upload to uploads/video.mp4 after the rule was
+  created, sent some parts, and never completed the upload. Later, after that upload has been open for more than seven
+  days, what happens to its parts?
+grader: quiz
+quiz:
+  options:
+    - "The parts stay until the client completes the upload, because the rule only deletes finished objects"
+    - "The upload is aborted and its parts are removed by lifecycle processing, which can finish some time after the seven days"
+    - "The parts are merged into uploads/video.mp4 automatically once the seven days have passed"
+    - "The parts are deleted the moment the rule is created, because the rule covers every upload"
+  answer: 1
+  snippet: |
+    {
+      "Rules": [
+        {
+          "ID": "cleanup-uploads",
+          "Status": "Enabled",
+          "Filter": { "Prefix": "uploads/" },
+          "AbortIncompleteMultipartUpload": { "DaysAfterInitiation": 7 }
+        }
+      ]
+    }
+  explanation: |
+    The rule aborts incomplete multipart uploads under the uploads/ prefix seven days after they were started, and their
+    parts are then removed. Lifecycle actions run asynchronously, so the cleanup can happen some time after the threshold,
+    not at the exact moment. Completed objects are not affected, and parts are never merged into an object without a
+    complete request.
+concepts: [AWS.s3-multipart-upload]
+reference_links:
+  - https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html
+status: PUBLISHED
