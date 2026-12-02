@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api';
 import { hintLabel, hintPanel, loadShown, revealNext, saveShown, type HintState } from '../hints';
-import './workspace.css';
+import '../workspace.css';
 
 /**
  * "Need a hint?" for one question. The server releases hints one at a time, and the page reveals the released

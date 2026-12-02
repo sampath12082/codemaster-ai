@@ -3,7 +3,7 @@ import { toggleChoice, quizTypeOf, isAnswered, type QuizType } from '../quiz';
 import { looksLikeCode } from '../optionText';
 import { choiceIndexForKey, isTypingTarget } from '../shortcuts';
 import type { Question, QuizAnswer, QuizResult } from '../types';
-import './workspace.css';
+import '../workspace.css';
 
 interface FormProps {
   question: Question;

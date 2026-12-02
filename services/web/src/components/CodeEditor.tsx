@@ -6,7 +6,7 @@ import { External, codeEditorExtensions, completionExtension, formatInView, init
 import { setDiagnostics, type EditorDiagnostic } from './cmExtras';
 import type { CodeAction } from '../shortcuts';
 import { loadFontSize, nextFontSize, saveFontSize, type FontChange } from '../editorFont';
-import './workspace.css';
+import '../workspace.css';
 
 const AUTOCOMPLETE_KEY = 'codemaster.autocomplete';
 

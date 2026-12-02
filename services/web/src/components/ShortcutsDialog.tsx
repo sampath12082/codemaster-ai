@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { isHelpKey, isTypingTarget, SHORTCUT_GROUPS } from '../shortcuts';
 import { Modal } from './Modal';
-import './workspace.css';
+import '../workspace.css';
 
 const OPEN_EVENT = 'codemaster:open-shortcuts';
 

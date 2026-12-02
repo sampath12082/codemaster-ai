@@ -26,7 +26,7 @@ import { loadSidebarOpen, saveSidebarOpen } from '../layoutPrefs';
 import { codeAction, type CodeAction } from '../shortcuts';
 import { loadFlaggedOnly, loadFlags, saveFlaggedOnly, saveFlags, toggleFlag } from '../flags';
 import type { Question, QuizAnswer, QuizResult, SelfVerdict, SubmissionResult } from '../types';
-import './workspace.css';
+import '../workspace.css';
 
 const SUBMIT_KEYS = 'Control+Shift+Enter Meta+Shift+Enter';
 

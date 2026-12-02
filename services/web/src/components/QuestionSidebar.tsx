@@ -1,4 +1,4 @@
-import './workspace.css';
+import '../workspace.css';
 
 export type ItemState = 'done' | 'partial' | 'todo';
 
