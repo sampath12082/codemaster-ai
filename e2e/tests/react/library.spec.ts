@@ -37,7 +37,7 @@ const cards = (page: import('@playwright/test').Page) => page.locator('section.g
 
   test('technology filter keeps only that technology', async ({ page, questions }) => {
     const expected = questions.filter((q) => q.technology === 'SPRING_BOOT');
-    await filterSelect(page, 'Technology').selectOption({ label: 'Spring Boot' });
+    await filterSelect(page, 'Technology').selectOption('SPRING_BOOT');
 
     await expect(countText(page)).toHaveText(`${expected.length} of ${questions.length} questions`);
     await expect(cards(page)).toHaveCount(Math.min(expected.length, PAGE_SIZE));
@@ -59,7 +59,7 @@ const cards = (page: import('@playwright/test').Page) => page.locator('section.g
 
   test('technology and level filters combine', async ({ page, questions }) => {
     const expected = questions.filter((q) => q.technology === 'JAVA' && q.difficulty === 'EASY');
-    await filterSelect(page, 'Technology').selectOption({ label: 'Java' });
+    await filterSelect(page, 'Technology').selectOption('JAVA');
     await filterSelect(page, 'Level').selectOption('EASY');
 
     await expect(countText(page)).toHaveText(`${expected.length} of ${questions.length} questions`);
@@ -70,7 +70,7 @@ const cards = (page: import('@playwright/test').Page) => page.locator('section.g
   test('skill filter keeps questions that have that skill', async ({ page, questions }) => {
     const skill = questions.find((q) => q.technology === 'JAVA')!.skills[0];
     const expected = questions.filter((q) => q.skills.includes(skill));
-    await filterSelect(page, 'Skill').selectOption({ label: skill });
+    await filterSelect(page, 'Skill').selectOption(skill);
 
     await expect(countText(page)).toHaveText(`${expected.length} of ${questions.length} questions`);
     await expect(cards(page)).toHaveCount(Math.min(expected.length, PAGE_SIZE));
@@ -99,7 +99,7 @@ const cards = (page: import('@playwright/test').Page) => page.locator('section.g
   });
 
   test('Clear resets every filter and the count', async ({ page, questions }) => {
-    await filterSelect(page, 'Technology').selectOption({ label: 'Java' });
+    await filterSelect(page, 'Technology').selectOption('JAVA');
     await filterSelect(page, 'Level').selectOption('MEDIUM');
     await page.getByRole('searchbox', { name: 'Search questions' }).fill('zz-no-such-question-zz');
     await expect(cards(page)).toHaveCount(0);

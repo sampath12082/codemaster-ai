@@ -30,6 +30,10 @@ Cloudflare tunnel (about 0.7 s to first byte for a cold asset).
 | Caching on the public site | HTML `no-cache` (Brotli); hashed assets `max-age=14400` (4 h), not `immutable` | repeat visits revalidate more than needed |
 | Accessibility (axe, WCAG A and AA) | **0 violations** on library, practice (code and quiz), interview, progress, sign-in | a strength to protect |
 | Search with 352 cards | filters instantly (45 spring matches in 0.3 s) | fine today |
+| **Sprint 2 status (finding and starting)** | N2 tracks (74 generated from the concept maps, own lazy chunk, about 27 KB raw, loaded only on Tracks and track pages and on questions opened from a track), N3 library (Continue, Recommended next and New sections, sort, compact list, `/` for search, counts on every option, filters in the address and saved by name), N5 (sidebar and previous or next follow the track the question was opened from, falling back to the library filters), N1 (first-run "Choose your path", shown once, skippable, Escape closes it). N4 (phone navigation) not started | built, see the sprint 2 pull request |
+| JavaScript after sprint 2 | app 253 KB (80 KB gzip, was 217 KB / 69 KB); tracks data 26 KB (7.7 KB gzip) in its own chunk; editor chunk unchanged (483 KB) | the library and tracks code cost about 11 KB gzip on every visit |
+| Dark theme contrast | filled buttons use `--accent-fill` (#2563eb, white text 5.2:1) instead of `--accent` (3.1:1) | fixed in `styles.css` |
+| Accessibility on the new pages | axe (WCAG A and AA) checks in Playwright on Tracks, track page, library (with and without the path panel, compact list) and onboarding, light and dark | 0 violations required by the specs |
 
 ## Problems found (evidence in brackets)
 
@@ -102,7 +106,7 @@ Effort: S under a day, M a few days, L about a week or more.
 ## Suggested order
 
 1. **Sprint 1, speed and workspace:** P1, P2, P3, P4 (library speed), W1, W2, W4 (shortcuts, hints, quiz polish).
-2. **Sprint 2, finding and starting:** N1, N2, N3, N4, N5.
+2. **Sprint 2, finding and starting:** N1, N2, N3, N5 built; N4 (phone navigation) still to do.
 3. **Sprint 3, motivation:** M1, M2, M4, then M3.
 4. **Then:** P5 (faster runs), A1, A2, P6.
 

@@ -31,7 +31,7 @@ test.describe('Question library: paging, saved list and prefetch', () => {
     await signInWithToken(page, token);
     await page.goto('/#/library');
     const expected = questions.filter((q) => q.technology === 'SPRING_BOOT');
-    await page.locator('aside.filters label', { hasText: 'Technology' }).locator('select').selectOption({ label: 'Spring Boot' });
+    await page.locator('aside.filters label', { hasText: 'Technology' }).locator('select').selectOption('SPRING_BOOT');
 
     await expect(countText(page)).toHaveText(`${expected.length} of ${questions.length} questions`);
     await expect(cards(page)).toHaveCount(Math.min(expected.length, PAGE_SIZE));
