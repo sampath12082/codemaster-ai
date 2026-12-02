@@ -13,6 +13,9 @@ import { Statement } from '../components/Statement';
 import { SplitPanes } from '../components/SplitPanes';
 import { QuestionSidebar, type SideItem } from '../components/QuestionSidebar';
 import { Hints } from '../components/Hints';
+import { NoteBox } from '../components/NoteBox';
+import { isBookmarked, noteOf } from '../saved';
+import { useSaved } from '../useSaved';
 import { Modal } from '../components/Modal';
 import { ShortcutsButton } from '../components/ShortcutsDialog';
 import { friendlyError } from '../testResults';
@@ -81,6 +84,7 @@ export function Problem({ id, trackId = null }: { id: string; trackId?: string |
   const [flags, setFlags] = useState<Set<string>>(() => loadFlags(learner));
   const [flaggedOnly, setFlaggedOnly] = useState(() => loadFlaggedOnly());
   const [confirmReset, setConfirmReset] = useState(false);
+  const marks = useSaved();
 
   useEffect(() => {
     let cancelled = false;
@@ -285,10 +289,19 @@ export function Problem({ id, trackId = null }: { id: string; trackId?: string |
         <button type="button" className="secondary flag-toggle" aria-pressed={flagged} onClick={toggleFlagged}>
           <span aria-hidden="true">⚑</span> Flag for review
         </button>
+        <button
+          type="button"
+          className="secondary flag-toggle"
+          aria-pressed={isBookmarked(marks.saved, question.id)}
+          onClick={() => marks.toggle(question.id)}
+        >
+          <span aria-hidden="true">{isBookmarked(marks.saved, question.id) ? '★' : '☆'}</span> Save for later
+        </button>
       </div>
       <PracticeTimer key={question.id} targetMinutes={question.timeLimitMinutes} />
       <Statement question={question} />
       <Hints questionId={question.id} />
+      <NoteBox key={question.id} initial={noteOf(marks.saved, question.id)} onSave={(text) => marks.saveNote(question.id, text)} />
       <div className="chips">{question.skills.map((s) => <span className="chip" key={s}>{s}</span>)}</div>
     </section>
   );

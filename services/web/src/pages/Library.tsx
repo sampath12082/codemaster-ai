@@ -31,6 +31,8 @@ import { LibrarySections } from '../components/LibrarySections';
 import { Onboarding } from '../components/Onboarding';
 import { QuestionCard } from '../components/QuestionCard';
 import { whenIdle } from '../prefetch';
+import { bookmarkedIn, loadSavedOnly, storeSavedOnly } from '../saved';
+import { useSaved } from '../useSaved';
 import { useSummaries } from '../useSummaries';
 import '../library.css';
 
@@ -49,6 +51,9 @@ export function Library() {
   const [sort, setSort] = useState<SortKey>(() => (initial ? initial.sort : loadSort()));
   const [mode, setMode] = useState<ListMode>(loadListMode);
   const [saved, setSaved] = useState<SavedFilter[]>(loadSavedFilters);
+  // Bookmarks and notes are kept on this device. "Saved only" narrows the list to the bookmarked questions.
+  const marks = useSaved();
+  const [savedOnly, setSavedOnly] = useState(loadSavedOnly);
   // Coming back from a question restores the cards shown and the scroll position. A fresh visit starts at the top.
   const [restore] = useState(() => takeLibraryView());
   const [shown, setShown] = useState(() => Math.max(PAGE_SIZE, restore?.shown ?? 0));
@@ -96,8 +101,12 @@ export function Library() {
 
   const active = JSON.stringify(filters) !== JSON.stringify(EMPTY_FILTERS);
   const visible = useMemo(
-    () => (questions ? sortQuestions(filterQuestions(questions, filters, progress), sort, progress) : []),
-    [questions, filters, progress, sort],
+    () => {
+      if (!questions) return [];
+      const sorted = sortQuestions(filterQuestions(questions, filters, progress), sort, progress);
+      return savedOnly ? bookmarkedIn(sorted, marks.saved) : sorted;
+    },
+    [questions, filters, progress, sort, savedOnly, marks.saved],
   );
   const drawn = visible.slice(0, shown);
   const more = visible.length - drawn.length;
@@ -111,10 +120,10 @@ export function Library() {
 
   // The sections at the top show on the plain library only: a search or filter shows just the results.
   const sections = useMemo(() => {
-    if (!questions || active) return null;
+    if (!questions || active || savedOnly) return null;
     const pathTech = pathById(pathId)?.technology ?? null;
     return buildSections(questions, progress, pathTech ?? latestTechnology(questions, progress));
-  }, [questions, progress, active, pathId]);
+  }, [questions, progress, active, savedOnly, pathId]);
 
   // A changed filter or search starts again from the first page.
   const changeFilters = useCallback((next: Filters) => {
@@ -125,6 +134,12 @@ export function Library() {
   function changeSort(next: SortKey) {
     setSort(next);
     storeSort(next);
+    setShown(PAGE_SIZE);
+  }
+
+  function changeSavedOnly(on: boolean) {
+    setSavedOnly(on);
+    storeSavedOnly(on);
     setShown(PAGE_SIZE);
   }
 
@@ -228,12 +243,33 @@ export function Library() {
           >
             Compact list
           </button>
+          <button
+            type="button"
+            className="secondary compact"
+            aria-pressed={savedOnly}
+            onClick={() => changeSavedOnly(!savedOnly)}
+          >
+            Saved ({marks.saved.bookmarks.length})
+          </button>
           <a href="#/tracks" className="library-tracks-link">Browse tracks</a>
         </div>
         <section className={`grid${mode === 'compact' ? ' compact' : ''}`} aria-label="Questions" onClick={rememberView}>
-          {visible.length === 0 && <p className="empty">No questions match these filters.</p>}
+          {visible.length === 0 && savedOnly && marks.saved.bookmarks.length === 0 && (
+            <p className="empty">Nothing saved yet. Press the star on a question to keep it here.</p>
+          )}
+          {visible.length === 0 && !(savedOnly && marks.saved.bookmarks.length === 0) && (
+            <p className="empty">No questions match these filters.</p>
+          )}
           {drawn.map((q) => (
-            <QuestionCard key={q.id} question={q} status={statusOf(progress, q.id)} compact={mode === 'compact'} />
+            <QuestionCard
+              key={q.id}
+              question={q}
+              status={statusOf(progress, q.id)}
+              compact={mode === 'compact'}
+              bookmarked={marks.saved.bookmarks.includes(q.id)}
+              hasNote={q.id in marks.saved.notes}
+              onToggleBookmark={() => marks.toggle(q.id)}
+            />
           ))}
         </section>
         {more > 0 && (
