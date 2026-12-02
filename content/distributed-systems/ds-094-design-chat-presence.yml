@@ -1,0 +1,30 @@
+id: ds-094-design-chat-presence
+technology: DISTRIBUTED_SYSTEMS
+versions: ["CURRENT"]
+type: MCQ
+difficulty: HARD
+title: Presence for Ten Million Online Users
+skills: [presence, heartbeats, ttl, pub-sub, chat]
+objectives:
+  - Model presence as soft state that expires without heartbeats.
+  - Limit presence fan-out to the subscribers who need it.
+statement: |
+  A chat service has 10 million users online at peak. Each contact list must show whether each contact is online, and presence may be a few seconds out of date. Which design is the best fit for presence?
+quiz:
+  options:
+    - "Update one presence row per user in the primary relational database on every heartbeat, and query those rows for each contact list"
+    - "Keep presence only in the memory of the chat server each user is connected to, and ask every server on each query"
+    - "Store presence in a fast key-value store with a time-to-live that heartbeats refresh, and push changes only to subscribers who are watching that user"
+    - "Send every heartbeat from every user through one strictly ordered global log, so that presence is always exact"
+  answer: 2
+  explanation: |
+    Presence is soft state. Each heartbeat refreshes a key with a time-to-live, so a crashed server does not leave users
+    online forever once their heartbeats stop. A key-value store handles a very high write rate for small values. Pushing
+    changes only to subscribers avoids sending every change to millions of idle clients. A few seconds of staleness is
+    allowed, so a strictly ordered global log adds cost without a benefit the requirement needs. Querying every server
+    scatters each read, and a relational row per heartbeat creates heavy write load.
+concepts: [DISTRIBUTED_SYSTEMS.design-chat]
+reference_links:
+  - https://aws.amazon.com/builders-library/
+grader: quiz
+status: PUBLISHED
