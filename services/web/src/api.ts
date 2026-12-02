@@ -6,6 +6,7 @@ import type {
   QuestionSummary,
   QuizAnswer,
   QuizResult,
+  ReferenceSolution,
   SelfVerdict,
   SubmissionResult,
   TokenResponse,
@@ -232,6 +233,11 @@ export const api = {
   /** Report notes for a question. Refused (403 ASSESSMENT_LOCKED) until the learner has submitted it. */
   assessmentNotes(id: string): Promise<AssessmentNotes> {
     return request<AssessmentNotes>(`/api/v1/questions/${encodeURIComponent(id)}/assessment`);
+  },
+
+  /** One possible answer to a coding question. Refused (403 SOLUTION_LOCKED) until the learner has passed it. */
+  referenceSolution(id: string): Promise<ReferenceSolution> {
+    return request<ReferenceSolution>(`/api/v1/questions/${encodeURIComponent(id)}/reference-solution`);
   },
 
   selfReview(answerId: number, verdict: SelfVerdict): Promise<void> {

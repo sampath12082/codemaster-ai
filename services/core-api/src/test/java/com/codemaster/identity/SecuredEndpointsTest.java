@@ -40,6 +40,11 @@ class SecuredEndpointsTest {
     }
 
     @Test
+    void referenceSolutionRejectsRequestsWithoutAToken() throws Exception {
+        mvc.perform(get("/api/v1/questions/java-004-two-sum/reference-solution")).andExpect(status().isUnauthorized());
+    }
+
+    @Test
     void progressRejectsAForgedToken() throws Exception {
         mvc.perform(get("/api/v1/progress").header("Authorization", "Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.bm90LWEtcmVhbC1zaWc"))
                 .andExpect(status().isUnauthorized());

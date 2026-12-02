@@ -7,6 +7,8 @@ import { QuizForm, QuizOutcome } from '../components/Quiz';
 import { StatusBadge } from '../components/StatusBadge';
 import { WrittenAnswer } from '../components/WrittenAnswer';
 import { TestResults } from '../components/TestResults';
+import { ReferenceSolution } from '../components/ReferenceSolution';
+import { offersReferenceSolution } from '../referenceSolution';
 import { Statement } from '../components/Statement';
 import { SplitPanes } from '../components/SplitPanes';
 import { QuestionSidebar, type SideItem } from '../components/QuestionSidebar';
@@ -222,6 +224,10 @@ export function Problem({ id }: { id: string }) {
           </div>
           {error && <p role="alert" className="error">{error}</p>}
           <TestResults questionId={id} code={code} result={result} busy={busy} onRun={runSamples} />
+          {/* Solved means a graded submission passed, so sample runs never unlock it. The server checks the same. */}
+          {offersReferenceSolution(question, status === 'solved') && (
+            <ReferenceSolution questionId={question.id} />
+          )}
           {result && around?.next && (
             <div className="actions">
               <a className={result.passedAll ? 'button' : 'skip'} href={questionHref(around.next)}>

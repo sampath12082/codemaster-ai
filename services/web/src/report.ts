@@ -1,7 +1,7 @@
 // The after-assessment report: what each question showed, what the set assessed and what it did not.
 // Pure functions only, so the rules are tested without rendering. The page is in components/AssessmentReport.tsx.
 import type { Scored } from './interview';
-import { quizTypeOf } from './quiz';
+import { isCode, quizTypeOf } from './quiz';
 import type { AssessmentNotes, Question, QuestionSummary } from './types';
 
 /** What the server said for one question's notes. */
@@ -71,6 +71,8 @@ export interface ReportEntry {
   explanation: string | null;
   correctAnswers: string[];
   modelAnswer: string | null;
+  // Whether a reference solution can exist for this question (coding questions only). The page still asks the server.
+  referenceAvailable: boolean;
 }
 
 export interface DifficultyRow {
@@ -144,6 +146,7 @@ export function buildAssessmentReport(
       explanation: r.explanation ?? null,
       correctAnswers: r.correctAnswers ?? [],
       modelAnswer: r.modelAnswer ?? null,
+      referenceAvailable: isCode(r.question),
     };
   });
 
