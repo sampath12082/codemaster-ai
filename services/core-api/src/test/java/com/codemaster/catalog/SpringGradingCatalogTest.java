@@ -6,7 +6,7 @@ import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
-/** The 22 Spring coding items load as MockMvc checks, and their expectations never reach the learner's view. */
+/** The 28 Spring coding items load as MockMvc checks, and their expectations never reach the learner's view. */
 class SpringGradingCatalogTest {
 
     private static final QuestionCatalog CATALOG = QuestionCatalog.fromDirectory(Path.of("../../content"), true);
@@ -22,7 +22,7 @@ class SpringGradingCatalogTest {
     void everySpringItemHasMockMvcChecksAndNoJavaTests() {
         List<String> ids = springIds();
 
-        assertThat(ids).hasSize(22);
+        assertThat(ids).hasSize(28);
         for (String id : ids) {
             Grading grading = CATALOG.grading(id).orElseThrow();
             assertThat(grading.grader()).startsWith("spring-mockmvc");
@@ -34,12 +34,12 @@ class SpringGradingCatalogTest {
     }
 
     @Test
-    void twoItemsUseTheSecurityGrader() {
+    void eightItemsUseTheSecurityGrader() {
         long security = springIds().stream()
                 .filter(id -> "spring-mockmvc-security".equals(CATALOG.grading(id).orElseThrow().grader()))
                 .count();
 
-        assertThat(security).isEqualTo(2);
+        assertThat(security).isEqualTo(8);
     }
 
     @Test

@@ -9,9 +9,9 @@ Target for every metric: 95%. Metrics below target are flagged INCOMPLETE.
 | Technology | Concepts | Question types | Difficulty | Versions | Coding challenges | Tagged items | Status |
 |---|---|---|---|---|---|---|---|
 | Java | 43.6% | 3.7% | 7.1% | 35.4% | 34.1% | 205 / 235 | INCOMPLETE |
-| Spring Boot | 18.6% | 1.6% | 3.0% | 7.9% | 14.8% | 35 / 45 | INCOMPLETE |
-| AWS | 47.0% | 3.6% | 6.5% | 47.0% | 0.0% | 57 / 91 | INCOMPLETE |
-| Distributed systems | 33.0% | 2.4% | 4.2% | 33.0% | 0.0% | 30 / 30 | INCOMPLETE |
+| Spring Boot | 28.9% | 3.0% | 5.5% | 12.8% | 17.3% | 65 / 75 | INCOMPLETE |
+| AWS | 69.0% | 5.5% | 10.0% | 69.0% | 0.0% | 147 / 181 | INCOMPLETE |
+| Distributed systems | 99.0% | 7.8% | 13.8% | 99.0% | 0.0% | 96 / 96 | INCOMPLETE |
 
 ## Metric definitions
 
@@ -585,7 +585,7 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 **Status: INCOMPLETE.** 5 of 5 metrics are below the 95% target.
 
-Published items: 45. Tagged: 35. Untagged: 10. Countable concepts: 183. Versions: 2.5, 2.7, 3.0, 3.2, 3.5.
+Published items: 75. Tagged: 65. Untagged: 10. Countable concepts: 197. Versions: 2.5, 2.7, 3.0, 3.2, 3.5.
 
 Untagged items are not counted, so every number below is a lower bound until they are tagged.
 
@@ -593,43 +593,43 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 | Metric | Achieved / possible | Value | Target | Status |
 |---|---|---|---|---|
-| Concept coverage | 34 / 183 | 18.6% | 95% | INCOMPLETE |
-| Question type coverage | 40 / 2562 | 1.6% | 95% | INCOMPLETE |
-| Difficulty coverage | 44 / 1464 | 3.0% | 95% | INCOMPLETE |
-| Version coverage | 68 / 862 | 7.9% | 95% | INCOMPLETE |
-| Coding challenge coverage | 27 / 183 | 14.8% | 95% | INCOMPLETE |
+| Concept coverage | 57 / 197 | 28.9% | 95% | INCOMPLETE |
+| Question type coverage | 83 / 2758 | 3.0% | 95% | INCOMPLETE |
+| Difficulty coverage | 86 / 1576 | 5.5% | 95% | INCOMPLETE |
+| Version coverage | 114 / 890 | 12.8% | 95% | INCOMPLETE |
+| Coding challenge coverage | 34 / 197 | 17.3% | 95% | INCOMPLETE |
 
 ### Question formats (Level 2)
 
 | Format | Items | Concepts with the format | Concepts without |
 |---|---|---|---|
-| MCQ | 8 | 8 | 175 |
-| MULTI_SELECT | 1 | 1 | 182 |
-| FILL_BLANK | 1 | 1 | 182 |
-| TRUE_FALSE | 2 | 2 | 181 |
-| OUTPUT_PREDICTION | 1 | 1 | 182 |
-| DEBUGGING | 0 | 0 | 183 |
-| CODE_COMPLETION | 0 | 0 | 183 |
-| CODING_CHALLENGE | 22 | 27 | 156 |
-| REFACTORING | 0 | 0 | 183 |
-| SCENARIO_INTERVIEW | 0 | 0 | 183 |
-| ARCHITECTURE_REVIEW | 0 | 0 | 183 |
-| DESIGN_DECISION | 0 | 0 | 183 |
-| PRODUCTION_DIAGNOSIS | 0 | 0 | 183 |
-| CASE_STUDY | 0 | 0 | 183 |
+| MCQ | 19 | 24 | 173 |
+| MULTI_SELECT | 5 | 7 | 190 |
+| FILL_BLANK | 3 | 5 | 192 |
+| TRUE_FALSE | 8 | 11 | 186 |
+| OUTPUT_PREDICTION | 2 | 2 | 195 |
+| DEBUGGING | 0 | 0 | 197 |
+| CODE_COMPLETION | 0 | 0 | 197 |
+| CODING_CHALLENGE | 28 | 34 | 163 |
+| REFACTORING | 0 | 0 | 197 |
+| SCENARIO_INTERVIEW | 0 | 0 | 197 |
+| ARCHITECTURE_REVIEW | 0 | 0 | 197 |
+| DESIGN_DECISION | 0 | 0 | 197 |
+| PRODUCTION_DIAGNOSIS | 0 | 0 | 197 |
+| CASE_STUDY | 0 | 0 | 197 |
 
 ### Difficulty levels (Level 3)
 
 | Level | Source | Items | Concepts with the level | Concepts without |
 |---|---|---|---|---|
-| L1 Beginner | not produced by the mapping | 0 | 0 | 183 |
-| L2 Basic | mapped from EASY | 13 | 13 | 170 |
-| L3 Intermediate | mapped from MEDIUM | 16 | 19 | 164 |
-| L4 Advanced | mapped from HARD | 6 | 12 | 171 |
-| L5 Senior Engineer | not produced by the mapping | 0 | 0 | 183 |
-| L6 Lead Engineer | not produced by the mapping | 0 | 0 | 183 |
-| L7 Architect | not produced by the mapping | 0 | 0 | 183 |
-| L8 Engineering Manager | not produced by the mapping | 0 | 0 | 183 |
+| L1 Beginner | not produced by the mapping | 0 | 0 | 197 |
+| L2 Basic | mapped from EASY | 22 | 26 | 171 |
+| L3 Intermediate | mapped from MEDIUM | 28 | 34 | 163 |
+| L4 Advanced | mapped from HARD | 15 | 26 | 171 |
+| L5 Senior Engineer | not produced by the mapping | 0 | 0 | 197 |
+| L6 Lead Engineer | not produced by the mapping | 0 | 0 | 197 |
+| L7 Architect | not produced by the mapping | 0 | 0 | 197 |
+| L8 Engineering Manager | not produced by the mapping | 0 | 0 | 197 |
 
 ### Versions
 
@@ -638,10 +638,10 @@ Untagged items are not counted, so every number below is a lower bound until the
 | 2.5 | 164 | 0 | 0.0% |
 | 2.7 | 166 | 0 | 0.0% |
 | 3.0 | 173 | 0 | 0.0% |
-| 3.2 | 179 | 34 | 19.0% |
-| 3.5 | 180 | 34 | 18.9% |
+| 3.2 | 193 | 57 | 29.5% |
+| 3.5 | 194 | 57 | 29.4% |
 
-### Missing concepts (149 of 183)
+### Missing concepts (140 of 197)
 
 
 **Core container and dependency injection > Inversion of control > Bean definitions**
@@ -709,7 +709,6 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 - `SPRING_BOOT.response-status-exception` ResponseStatusException [2.5, 2.7, 3.0, 3.2, 3.5]
 - `SPRING_BOOT.problem-details` ProblemDetail error responses (RFC 7807 and RFC 9457) [3.0, 3.2, 3.5]
-- `SPRING_BOOT.error-leakage` Stack traces and internal details leaking in error responses [2.5, 2.7, 3.0, 3.2, 3.5]
 
 **Web and REST > Filters and interceptors > Request pipeline**
 
@@ -788,17 +787,6 @@ Untagged items are not counted, so every number below is a lower bound until the
 **Security > Authentication and authorisation > Filter chain**
 
 - `SPRING_BOOT.authentication-manager` AuthenticationManager and UserDetailsService [2.5, 2.7, 3.0, 3.2, 3.5]
-- `SPRING_BOOT.method-security` Method security with @PreAuthorize [2.5, 2.7, 3.0, 3.2, 3.5]
-
-**Security > Authentication and authorisation > Web protections**
-
-- `SPRING_BOOT.csrf` CSRF protection and when stateless APIs disable it [2.5, 2.7, 3.0, 3.2, 3.5]
-- `SPRING_BOOT.cors` CORS configuration [2.5, 2.7, 3.0, 3.2, 3.5]
-- `SPRING_BOOT.security-headers` Security response headers (HSTS, CSP) [2.5, 2.7, 3.0, 3.2, 3.5]
-
-**Security > OAuth2 and JWT > Resource server**
-
-- `SPRING_BOOT.jwt-claim-validation` Validating issuer, audience and expiry claims [2.5, 2.7, 3.0, 3.2, 3.5]
 
 **Security > OAuth2 and JWT > Login and tokens**
 
@@ -807,7 +795,6 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 **Security > Hardening > Secrets and reviews**
 
-- `SPRING_BOOT.secrets-management` Secrets outside source control (environment, vault, secrets manager) [2.5, 2.7, 3.0, 3.2, 3.5]
 - `SPRING_BOOT.security-review` Reviewing a Spring service for common vulnerabilities [2.5, 2.7, 3.0, 3.2, 3.5]
 
 **Observability and operations > Actuator > Endpoints**
@@ -830,7 +817,6 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 - `SPRING_BOOT.logging-levels` Logging levels and logger configuration [2.5, 2.7, 3.0, 3.2, 3.5]
 - `SPRING_BOOT.structured-logging` Structured (JSON) logging [3.5]
-- `SPRING_BOOT.log-sensitive-data` Keeping secrets and personal data out of logs [2.5, 2.7, 3.0, 3.2, 3.5]
 
 **Observability and operations > Lifecycle and shutdown > Shutdown**
 
@@ -905,7 +891,6 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 - `SPRING_BOOT.jakarta-namespace` javax.* to jakarta.* namespace (Boot 3.0) [2.5, 2.7, 3.0, 3.2, 3.5]
 - `SPRING_BOOT.java-17-baseline` Java 17 as the baseline for Boot 3 [3.0, 3.2, 3.5]
-- `SPRING_BOOT.security-6-dsl` Spring Security 6 changes: WebSecurityConfigurerAdapter removed, lambda DSL [2.7, 3.0, 3.2, 3.5]
 - `SPRING_BOOT.migration-2-to-3` Migrating a Boot 2.x application to 3.x [3.0, 3.2, 3.5]
 - `SPRING_BOOT.support-lifecycle` Choosing a supported Boot line and its support windows [2.5, 2.7, 3.0, 3.2, 3.5]
 
@@ -979,7 +964,7 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 **Status: INCOMPLETE.** 5 of 5 metrics are below the 95% target.
 
-Published items: 91. Tagged: 57. Untagged: 34. Countable concepts: 117. Versions: CURRENT.
+Published items: 181. Tagged: 147. Untagged: 34. Countable concepts: 203. Versions: CURRENT.
 
 Untagged items are not counted, so every number below is a lower bound until they are tagged.
 
@@ -987,51 +972,51 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 | Metric | Achieved / possible | Value | Target | Status |
 |---|---|---|---|---|
-| Concept coverage | 55 / 117 | 47.0% | 95% | INCOMPLETE |
-| Question type coverage | 59 / 1638 | 3.6% | 95% | INCOMPLETE |
-| Difficulty coverage | 61 / 936 | 6.5% | 95% | INCOMPLETE |
-| Version coverage | 55 / 117 | 47.0% | 95% | INCOMPLETE |
-| Coding challenge coverage | 0 / 117 | 0.0% | 95% | INCOMPLETE |
+| Concept coverage | 140 / 203 | 69.0% | 95% | INCOMPLETE |
+| Question type coverage | 156 / 2842 | 5.5% | 95% | INCOMPLETE |
+| Difficulty coverage | 163 / 1624 | 10.0% | 95% | INCOMPLETE |
+| Version coverage | 140 / 203 | 69.0% | 95% | INCOMPLETE |
+| Coding challenge coverage | 0 / 203 | 0.0% | 95% | INCOMPLETE |
 
 ### Question formats (Level 2)
 
 | Format | Items | Concepts with the format | Concepts without |
 |---|---|---|---|
-| MCQ | 40 | 39 | 78 |
-| MULTI_SELECT | 5 | 5 | 112 |
-| FILL_BLANK | 3 | 4 | 113 |
-| TRUE_FALSE | 7 | 7 | 110 |
-| OUTPUT_PREDICTION | 1 | 1 | 116 |
-| DEBUGGING | 0 | 0 | 117 |
-| CODE_COMPLETION | 0 | 0 | 117 |
-| CODING_CHALLENGE | 0 | 0 | 117 |
-| REFACTORING | 0 | 0 | 117 |
-| SCENARIO_INTERVIEW | 1 | 3 | 114 |
-| ARCHITECTURE_REVIEW | 0 | 0 | 117 |
-| DESIGN_DECISION | 0 | 0 | 117 |
-| PRODUCTION_DIAGNOSIS | 0 | 0 | 117 |
-| CASE_STUDY | 0 | 0 | 117 |
+| MCQ | 92 | 91 | 112 |
+| MULTI_SELECT | 19 | 24 | 179 |
+| FILL_BLANK | 12 | 14 | 189 |
+| TRUE_FALSE | 18 | 18 | 185 |
+| OUTPUT_PREDICTION | 5 | 6 | 197 |
+| DEBUGGING | 0 | 0 | 203 |
+| CODE_COMPLETION | 0 | 0 | 203 |
+| CODING_CHALLENGE | 0 | 0 | 203 |
+| REFACTORING | 0 | 0 | 203 |
+| SCENARIO_INTERVIEW | 1 | 3 | 200 |
+| ARCHITECTURE_REVIEW | 0 | 0 | 203 |
+| DESIGN_DECISION | 0 | 0 | 203 |
+| PRODUCTION_DIAGNOSIS | 0 | 0 | 203 |
+| CASE_STUDY | 0 | 0 | 203 |
 
 ### Difficulty levels (Level 3)
 
 | Level | Source | Items | Concepts with the level | Concepts without |
 |---|---|---|---|---|
-| L1 Beginner | not produced by the mapping | 0 | 0 | 117 |
-| L2 Basic | mapped from EASY | 19 | 19 | 98 |
-| L3 Intermediate | mapped from MEDIUM | 24 | 26 | 91 |
-| L4 Advanced | mapped from HARD | 14 | 16 | 101 |
-| L5 Senior Engineer | not produced by the mapping | 0 | 0 | 117 |
-| L6 Lead Engineer | not produced by the mapping | 0 | 0 | 117 |
-| L7 Architect | not produced by the mapping | 0 | 0 | 117 |
-| L8 Engineering Manager | not produced by the mapping | 0 | 0 | 117 |
+| L1 Beginner | not produced by the mapping | 0 | 0 | 203 |
+| L2 Basic | mapped from EASY | 49 | 48 | 155 |
+| L3 Intermediate | mapped from MEDIUM | 60 | 67 | 136 |
+| L4 Advanced | mapped from HARD | 38 | 48 | 155 |
+| L5 Senior Engineer | not produced by the mapping | 0 | 0 | 203 |
+| L6 Lead Engineer | not produced by the mapping | 0 | 0 | 203 |
+| L7 Architect | not produced by the mapping | 0 | 0 | 203 |
+| L8 Engineering Manager | not produced by the mapping | 0 | 0 | 203 |
 
 ### Versions
 
 | Version | Applicable concepts | Covered | Value |
 |---|---|---|---|
-| CURRENT | 117 | 55 | 47.0% |
+| CURRENT | 203 | 140 | 69.0% |
 
-### Missing concepts (62 of 117)
+### Missing concepts (63 of 203)
 
 
 **Compute > Containers > ECS and Fargate**
@@ -1056,10 +1041,9 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 - `AWS.compute-selection` Choosing EC2, ECS, EKS or Lambda for a workload [CURRENT]
 
-**Storage and databases > Object storage > S3 behaviour**
+**Storage and databases > Object storage > S3 configuration and access**
 
-- `AWS.s3-versioning` S3 versioning and object recovery [CURRENT]
-- `AWS.s3-event-notifications` S3 event notifications to Lambda, SQS and EventBridge [CURRENT]
+- `AWS.s3-mfa-delete` S3 MFA Delete and who can enable it [CURRENT]
 
 **Storage and databases > Block and file storage > Volumes and file systems**
 
@@ -1077,10 +1061,6 @@ Untagged items are not counted, so every number below is a lower bound until the
 **Storage and databases > NoSQL > DynamoDB global**
 
 - `AWS.dynamodb-global-tables` DynamoDB global tables and conflict behaviour [CURRENT]
-
-**Messaging and integration > Publish and subscribe > SNS**
-
-- `AWS.sns-filter-policies` SNS subscription filter policies [CURRENT]
 
 **Messaging and integration > Event buses > EventBridge**
 
@@ -1128,7 +1108,6 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 **Monitoring and operations > Metrics, logs and alarms > CloudWatch**
 
-- `AWS.cloudwatch-metrics` CloudWatch metrics, namespaces, dimensions and resolution [CURRENT]
 - `AWS.cloudwatch-logs` CloudWatch Logs groups, retention and Logs Insights [CURRENT]
 - `AWS.cloudwatch-alarms` CloudWatch alarms and composite alarms [CURRENT]
 - `AWS.embedded-metric-format` Embedded metric format for logs-based metrics [CURRENT]
@@ -1144,7 +1123,6 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 **Monitoring and operations > Operations > Fleet operations**
 
-- `AWS.ssm-operations` Systems Manager Session Manager, Run Command and Patch Manager [CURRENT]
 - `AWS.health-events` AWS Health events and responding to service incidents [CURRENT]
 
 **Networking and edge > DNS and content delivery > Route 53**
@@ -1168,7 +1146,6 @@ Untagged items are not counted, so every number below is a lower bound until the
 **Architecture concerns > Scalability > Scaling patterns**
 
 - `AWS.scale-stateless-services` Horizontal scaling of stateless services [CURRENT]
-- `AWS.scale-queue-leveling` Queue-based load leveling [CURRENT]
 - `AWS.scale-caching` Caching for read scalability [CURRENT]
 - `AWS.scale-databases` Scaling databases: replicas, sharding and DynamoDB partitions [CURRENT]
 
@@ -1200,6 +1177,21 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 - `AWS.arch-event-driven` Event-driven processing with EventBridge, SQS and Lambda [CURRENT]
 - `AWS.arch-batch-processing` Batch processing with S3, queues and scalable workers [CURRENT]
+
+**Security frameworks > Security services > Data and network protection**
+
+- `AWS.secfw-macie` Macie sensitive-data discovery in S3 [CURRENT]
+- `AWS.secfw-firewall-manager` Firewall Manager policies across accounts [CURRENT]
+- `AWS.secfw-network-firewall` Network Firewall inspection of VPC traffic [CURRENT]
+- `AWS.secfw-audit-manager` Audit Manager evidence collection [CURRENT]
+
+**Security frameworks > Data protection > Keys and certificates**
+
+- `AWS.secfw-encryption-in-transit` TLS and enforcing HTTPS on S3 and load balancers [CURRENT]
+
+**Security frameworks > Incident response > Containment**
+
+- `AWS.secfw-credential-exposure` Rotating exposed IAM access keys [CURRENT]
 
 ### Untagged published items
 
@@ -1255,29 +1247,29 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 ## Distributed systems
 
-**Status: INCOMPLETE.** 5 of 5 metrics are below the 95% target.
+**Status: INCOMPLETE.** 3 of 5 metrics are below the 95% target.
 
-Published items: 30. Tagged: 30. Untagged: 0. Countable concepts: 103. Versions: CURRENT.
+Published items: 96. Tagged: 96. Untagged: 0. Countable concepts: 103. Versions: CURRENT.
 
 ### Metrics
 
 | Metric | Achieved / possible | Value | Target | Status |
 |---|---|---|---|---|
-| Concept coverage | 34 / 103 | 33.0% | 95% | INCOMPLETE |
-| Question type coverage | 35 / 1442 | 2.4% | 95% | INCOMPLETE |
-| Difficulty coverage | 35 / 824 | 4.2% | 95% | INCOMPLETE |
-| Version coverage | 34 / 103 | 33.0% | 95% | INCOMPLETE |
+| Concept coverage | 102 / 103 | 99.0% | 95% | OK |
+| Question type coverage | 112 / 1442 | 7.8% | 95% | INCOMPLETE |
+| Difficulty coverage | 114 / 824 | 13.8% | 95% | INCOMPLETE |
+| Version coverage | 102 / 103 | 99.0% | 95% | OK |
 | Coding challenge coverage | 0 / 103 | 0.0% | 95% | INCOMPLETE |
 
 ### Question formats (Level 2)
 
 | Format | Items | Concepts with the format | Concepts without |
 |---|---|---|---|
-| MCQ | 19 | 23 | 80 |
-| MULTI_SELECT | 3 | 3 | 100 |
-| FILL_BLANK | 2 | 2 | 101 |
-| TRUE_FALSE | 4 | 5 | 98 |
-| OUTPUT_PREDICTION | 2 | 2 | 101 |
+| MCQ | 52 | 60 | 43 |
+| MULTI_SELECT | 15 | 22 | 81 |
+| FILL_BLANK | 5 | 5 | 98 |
+| TRUE_FALSE | 12 | 13 | 90 |
+| OUTPUT_PREDICTION | 12 | 12 | 91 |
 | DEBUGGING | 0 | 0 | 103 |
 | CODE_COMPLETION | 0 | 0 | 103 |
 | CODING_CHALLENGE | 0 | 0 | 103 |
@@ -1293,9 +1285,9 @@ Published items: 30. Tagged: 30. Untagged: 0. Countable concepts: 103. Versions:
 | Level | Source | Items | Concepts with the level | Concepts without |
 |---|---|---|---|---|
 | L1 Beginner | not produced by the mapping | 0 | 0 | 103 |
-| L2 Basic | mapped from EASY | 10 | 11 | 92 |
-| L3 Intermediate | mapped from MEDIUM | 12 | 13 | 90 |
-| L4 Advanced | mapped from HARD | 8 | 11 | 92 |
+| L2 Basic | mapped from EASY | 32 | 37 | 66 |
+| L3 Intermediate | mapped from MEDIUM | 38 | 46 | 57 |
+| L4 Advanced | mapped from HARD | 26 | 31 | 72 |
 | L5 Senior Engineer | not produced by the mapping | 0 | 0 | 103 |
 | L6 Lead Engineer | not produced by the mapping | 0 | 0 | 103 |
 | L7 Architect | not produced by the mapping | 0 | 0 | 103 |
@@ -1305,127 +1297,14 @@ Published items: 30. Tagged: 30. Untagged: 0. Countable concepts: 103. Versions:
 
 | Version | Applicable concepts | Covered | Value |
 |---|---|---|---|
-| CURRENT | 103 | 34 | 33.0% |
+| CURRENT | 103 | 102 | 99.0% |
 
-### Missing concepts (69 of 103)
+### Missing concepts (1 of 103)
 
 
 **Microservices architecture > Communication > Synchronous calls**
 
 - `DISTRIBUTED_SYSTEMS.client-side-load-balancing` Client-side load balancing and health-aware routing [CURRENT]
-
-**Microservices architecture > Data in microservices > Reliable change propagation**
-
-- `DISTRIBUTED_SYSTEMS.change-data-capture` Change data capture [CURRENT]
-- `DISTRIBUTED_SYSTEMS.saga-choreography` Saga: choreography [CURRENT]
-- `DISTRIBUTED_SYSTEMS.saga-orchestration` Saga: orchestration and compensating actions [CURRENT]
-- `DISTRIBUTED_SYSTEMS.inbox-idempotent-consumer` Idempotent consumers and the inbox pattern [CURRENT]
-
-**Microservices architecture > Resilience patterns > Failure handling in calls**
-
-- `DISTRIBUTED_SYSTEMS.timeouts` Timeouts and deadline propagation [CURRENT]
-- `DISTRIBUTED_SYSTEMS.retries-backoff-jitter` Retries with exponential backoff and jitter [CURRENT]
-- `DISTRIBUTED_SYSTEMS.retry-storm` Retry storms and retry budgets [CURRENT]
-- `DISTRIBUTED_SYSTEMS.idempotency-keys` Idempotency keys for safe retries [CURRENT]
-- `DISTRIBUTED_SYSTEMS.circuit-breaker` Circuit breaker states and tuning [CURRENT]
-- `DISTRIBUTED_SYSTEMS.bulkhead` Bulkheads and resource isolation [CURRENT]
-- `DISTRIBUTED_SYSTEMS.fallbacks-degradation` Fallbacks and graceful degradation [CURRENT]
-
-**Microservices architecture > Resilience patterns > Protecting capacity**
-
-- `DISTRIBUTED_SYSTEMS.rate-limiting` Rate limiting algorithms (token bucket, leaky bucket, windows) [CURRENT]
-- `DISTRIBUTED_SYSTEMS.load-shedding` Load shedding and backpressure [CURRENT]
-- `DISTRIBUTED_SYSTEMS.health-checks` Liveness, readiness and startup probes [CURRENT]
-- `DISTRIBUTED_SYSTEMS.chaos-engineering` Chaos engineering and game days [CURRENT]
-
-**Distributed systems fundamentals > Models and failures > What can go wrong**
-
-- `DISTRIBUTED_SYSTEMS.fallacies` Fallacies of distributed computing [CURRENT]
-- `DISTRIBUTED_SYSTEMS.partial-failure` Partial failure and unreliable networks [CURRENT]
-- `DISTRIBUTED_SYSTEMS.network-partition` Network partitions and split brain [CURRENT]
-- `DISTRIBUTED_SYSTEMS.failure-detection` Failure detection with heartbeats and timeouts [CURRENT]
-- `DISTRIBUTED_SYSTEMS.latency-tail` Tail latency and percentiles [CURRENT]
-
-**Distributed systems fundamentals > Time and ordering > Clocks**
-
-- `DISTRIBUTED_SYSTEMS.clock-skew` Physical clocks, skew and why timestamps mislead [CURRENT]
-- `DISTRIBUTED_SYSTEMS.lamport-clocks` Lamport clocks and happens-before [CURRENT]
-- `DISTRIBUTED_SYSTEMS.vector-clocks` Vector clocks and concurrent updates [CURRENT]
-- `DISTRIBUTED_SYSTEMS.hybrid-logical-clocks` Hybrid logical clocks [CURRENT]
-
-**Distributed systems fundamentals > Consistency > Models and trade-offs**
-
-- `DISTRIBUTED_SYSTEMS.cap-theorem` CAP theorem and what it does and does not say [CURRENT]
-- `DISTRIBUTED_SYSTEMS.pacelc` PACELC and the latency trade-off [CURRENT]
-- `DISTRIBUTED_SYSTEMS.linearizability` Linearizability versus serializability [CURRENT]
-- `DISTRIBUTED_SYSTEMS.causal-eventual` Causal and eventual consistency [CURRENT]
-- `DISTRIBUTED_SYSTEMS.session-guarantees` Read-your-writes and monotonic reads [CURRENT]
-- `DISTRIBUTED_SYSTEMS.quorums` Quorum reads and writes (R + W > N) [CURRENT]
-- `DISTRIBUTED_SYSTEMS.conflict-resolution` Conflict resolution: last-write-wins and CRDTs [CURRENT]
-
-**Distributed systems fundamentals > Consensus and coordination > Agreeing on a value**
-
-- `DISTRIBUTED_SYSTEMS.consensus-raft` Consensus with Raft and Paxos: terms, leaders and majorities [CURRENT]
-- `DISTRIBUTED_SYSTEMS.leader-election` Leader election and leases [CURRENT]
-- `DISTRIBUTED_SYSTEMS.distributed-locks` Distributed locks and fencing tokens [CURRENT]
-- `DISTRIBUTED_SYSTEMS.two-phase-commit` Two-phase commit and its blocking problem [CURRENT]
-- `DISTRIBUTED_SYSTEMS.coordination-services` Coordination services (ZooKeeper, etcd) [CURRENT]
-
-**Distributed systems fundamentals > Replication and partitioning > Copies of data**
-
-- `DISTRIBUTED_SYSTEMS.leader-follower` Leader-follower replication, lag and failover [CURRENT]
-- `DISTRIBUTED_SYSTEMS.multi-leader` Multi-leader and leaderless replication [CURRENT]
-- `DISTRIBUTED_SYSTEMS.anti-entropy` Anti-entropy, read repair and gossip [CURRENT]
-
-**Distributed systems fundamentals > Replication and partitioning > Splitting data**
-
-- `DISTRIBUTED_SYSTEMS.sharding-strategies` Sharding: range, hash and directory [CURRENT]
-- `DISTRIBUTED_SYSTEMS.consistent-hashing` Consistent hashing and virtual nodes [CURRENT]
-- `DISTRIBUTED_SYSTEMS.hot-partitions` Hot partitions and rebalancing [CURRENT]
-- `DISTRIBUTED_SYSTEMS.unique-ids` Unique id generation (snowflake-style, UUIDs) [CURRENT]
-
-**Distributed systems fundamentals > Messaging and streaming > Delivery guarantees**
-
-- `DISTRIBUTED_SYSTEMS.delivery-semantics` At-most-once, at-least-once and exactly-once effects [CURRENT]
-- `DISTRIBUTED_SYSTEMS.ordering-guarantees` Ordering guarantees and partition keys [CURRENT]
-- `DISTRIBUTED_SYSTEMS.dead-letter-queues` Dead-letter queues and poison messages [CURRENT]
-
-**Distributed systems fundamentals > Messaging and streaming > Log-based brokers**
-
-- `DISTRIBUTED_SYSTEMS.kafka-partitions-groups` Kafka topics, partitions, consumer groups and offsets [CURRENT]
-- `DISTRIBUTED_SYSTEMS.kafka-delivery` Kafka producer acks, idempotence and transactions [CURRENT]
-- `DISTRIBUTED_SYSTEMS.log-compaction` Log retention and compaction [CURRENT]
-- `DISTRIBUTED_SYSTEMS.stream-processing` Stream processing, windows and late events [CURRENT]
-
-**Distributed systems fundamentals > Scale and availability > Performance and caching**
-
-- `DISTRIBUTED_SYSTEMS.horizontal-scaling` Horizontal scaling and stateless services [CURRENT]
-- `DISTRIBUTED_SYSTEMS.caching-strategies` Caching strategies and invalidation [CURRENT]
-- `DISTRIBUTED_SYSTEMS.cache-stampede` Cache stampede and thundering herd [CURRENT]
-- `DISTRIBUTED_SYSTEMS.cdn-edge` CDN and edge caching [CURRENT]
-- `DISTRIBUTED_SYSTEMS.load-balancing-algorithms` Load balancing algorithms and layers (L4 versus L7) [CURRENT]
-- `DISTRIBUTED_SYSTEMS.capacity-estimation` Back-of-envelope capacity estimation [CURRENT]
-
-**Distributed systems fundamentals > Scale and availability > Availability**
-
-- `DISTRIBUTED_SYSTEMS.availability-math` Availability maths: nines, series and parallel [CURRENT]
-- `DISTRIBUTED_SYSTEMS.multi-region` Multi-region designs: active-active and active-passive [CURRENT]
-- `DISTRIBUTED_SYSTEMS.disaster-recovery` RTO, RPO and recovery strategies [CURRENT]
-
-**Distributed systems fundamentals > Scale and availability > Data structures for scale**
-
-- `DISTRIBUTED_SYSTEMS.lsm-vs-btree` LSM trees versus B-trees [CURRENT]
-- `DISTRIBUTED_SYSTEMS.bloom-filters` Bloom filters and probabilistic structures [CURRENT]
-- `DISTRIBUTED_SYSTEMS.sql-vs-nosql` Choosing SQL, document, key-value, wide-column or graph stores [CURRENT]
-
-**Distributed systems fundamentals > System design practice > Design scenarios**
-
-- `DISTRIBUTED_SYSTEMS.design-url-shortener` Design: URL shortener [CURRENT]
-- `DISTRIBUTED_SYSTEMS.design-feed` Design: news feed or timeline [CURRENT]
-- `DISTRIBUTED_SYSTEMS.design-chat` Design: chat and presence [CURRENT]
-- `DISTRIBUTED_SYSTEMS.design-rate-limiter` Design: distributed rate limiter [CURRENT]
-- `DISTRIBUTED_SYSTEMS.design-payments` Design: payments with exactly-once effects [CURRENT]
-- `DISTRIBUTED_SYSTEMS.design-notifications` Design: notification service [CURRENT]
 
 ### Not measurable yet
 

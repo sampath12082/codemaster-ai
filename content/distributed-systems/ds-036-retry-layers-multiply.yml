@@ -1,0 +1,34 @@
+id: ds-036-retry-layers-multiply
+technology: DISTRIBUTED_SYSTEMS
+versions: ["CURRENT"]
+type: OUTPUT_PREDICTION
+difficulty: HARD
+title: Calls Reaching a Database Through Three Retrying Layers
+skills: [retries, retry-storm, amplification]
+objectives:
+  - Count the attempts that reach the bottom of a chain of retrying callers.
+  - Explain why retries should be limited to one layer or budgeted.
+statement: |
+  An API calls an orders service, which calls an inventory service, which calls a database. Each caller retries a
+  failed call up to 3 times, as the snippet shows. The database fails every call during one user request. How many
+  calls reach the database for that one request?
+grader: quiz
+quiz:
+  options:
+    - "4"
+    - "12"
+    - "64"
+    - "81"
+  answer: 2
+  snippet: |
+    api       -> orders      maxRetries = 3   (one attempt plus 3 retries = 4 calls)
+    orders    -> inventory   maxRetries = 3
+    inventory -> database    maxRetries = 3
+  explanation: |
+    Each layer makes 4 attempts per call it receives. The API makes 4 calls to orders, each of which makes 4 calls to
+    inventory, and each of those makes 4 calls to the database: 4 x 4 x 4 = 64. Retries at every layer multiply, which
+    is why retries are normally kept at one layer or governed by a shared budget.
+concepts: [DISTRIBUTED_SYSTEMS.retry-storm]
+reference_links:
+  - https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/
+status: PUBLISHED

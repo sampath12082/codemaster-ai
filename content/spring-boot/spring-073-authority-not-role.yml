@@ -1,0 +1,100 @@
+id: spring-073-authority-not-role
+technology: SPRING_BOOT
+versions: ["3.2", "3.5"]
+type: SPRING_CHALLENGE
+difficulty: EASY
+title: Guard an Endpoint With an Authority, Not a Role
+skills: [spring-security, authorities, method-security]
+objectives:
+  - Tell a plain authority from a ROLE_ prefixed role.
+  - Protect a controller method with @PreAuthorize and hasAuthority.
+statement: |
+  An export endpoint is limited to users who hold the permission NOTES_WRITE. That permission is a plain authority with
+  no ROLE_ prefix.
+  1. Users in memory, with passwords stored hashed with BCrypt: writer with password writer-pass and the authority
+     NOTES_WRITE and no role, and reader with password reader-pass and role USER.
+  2. GET /api/v1/exports/notes returns 200 with JSON {"status": "exported"}. Only users with the NOTES_WRITE authority may
+     call it. Protect the controller method with @PreAuthorize.
+  3. Method security is enabled. Every other request needs an authenticated user.
+
+  Expected results:
+  - No credentials on /api/v1/exports/notes: 401.
+  - reader on /api/v1/exports/notes: 403.
+  - writer on /api/v1/exports/notes: 200 with {"status": "exported"}.
+constraints:
+  - Use the package com.codemaster.security.
+  - Use Spring Security 6 APIs (SecurityFilterChain, authorizeHttpRequests, @EnableMethodSecurity). Do not use WebSecurityConfigurerAdapter.
+examples:
+  - input: "GET /api/v1/exports/notes with writer credentials"
+    output: '200 {"status":"exported"}'
+  - input: "GET /api/v1/exports/notes with reader credentials"
+    output: "403"
+hints:
+  - "The hasRole expression adds the ROLE_ prefix before it compares. An authority with no prefix needs a different expression."
+  - "@EnableMethodSecurity turns on @PreAuthorize checks on your controller methods."
+reference_links:
+  - https://docs.spring.io/spring-security/reference/servlet/authorization/method-security.html
+  - https://docs.spring.io/spring-security/reference/servlet/authorization/authorize-http-requests.html
+tests:
+  - { method: GET, path: "/api/v1/exports/notes", expect_status: 401, hidden: false }
+  - { method: GET, path: "/api/v1/exports/notes", basic_auth: "reader:reader-pass", expect_status: 403, hidden: false }
+  - { method: GET, path: "/api/v1/exports/notes", basic_auth: "writer:writer-pass", expect_status: 200, expect_json: { status: "exported" }, hidden: false }
+  - { method: GET, path: "/api/v1/exports/notes", basic_auth: "writer:wrong-pass", expect_status: 401, hidden: true }
+reference_solution: |
+  package com.codemaster.security;
+
+  import java.util.Map;
+  import org.springframework.context.annotation.Bean;
+  import org.springframework.context.annotation.Configuration;
+  import org.springframework.security.access.prepost.PreAuthorize;
+  import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
+  import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+  import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+  import org.springframework.security.core.userdetails.User;
+  import org.springframework.security.core.userdetails.UserDetailsService;
+  import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+  import org.springframework.security.crypto.password.PasswordEncoder;
+  import org.springframework.security.provisioning.InMemoryUserDetailsManager;
+  import org.springframework.security.web.SecurityFilterChain;
+  import org.springframework.web.bind.annotation.GetMapping;
+  import org.springframework.web.bind.annotation.RequestMapping;
+  import org.springframework.web.bind.annotation.RestController;
+
+  @RestController
+  @RequestMapping("/api/v1/exports")
+  class ExportController {
+
+      @GetMapping("/notes")
+      @PreAuthorize("hasAuthority('NOTES_WRITE')")
+      Map<String, String> exportNotes() {
+          return Map.of("status", "exported");
+      }
+  }
+
+  @Configuration
+  @EnableWebSecurity
+  @EnableMethodSecurity
+  class ExportSecurityConfig {
+
+      @Bean
+      SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+          http.authorizeHttpRequests(auth -> auth.anyRequest().authenticated())
+              .httpBasic(basic -> { });
+          return http.build();
+      }
+
+      @Bean
+      PasswordEncoder passwordEncoder() {
+          return new BCryptPasswordEncoder();
+      }
+
+      @Bean
+      UserDetailsService userDetailsService(PasswordEncoder encoder) {
+          return new InMemoryUserDetailsManager(
+                  User.withUsername("writer").password(encoder.encode("writer-pass")).authorities("NOTES_WRITE").build(),
+                  User.withUsername("reader").password(encoder.encode("reader-pass")).roles("USER").build());
+      }
+  }
+concepts: [SPRING_BOOT.role-authorization, SPRING_BOOT.method-security]
+grader: spring-mockmvc-security
+status: PUBLISHED
