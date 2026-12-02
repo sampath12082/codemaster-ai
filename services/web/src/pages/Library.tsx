@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
 import { api, signedInEmail } from '../api';
-import { distinct, EMPTY_FILTERS, filterQuestions, skillsOf, type Filters } from '../filter';
+import { countActiveFilters, distinct, EMPTY_FILTERS, filterQuestions, skillsOf, type Filters } from '../filter';
 import {
   buildSections,
   fromQuery,
@@ -31,6 +31,12 @@ import { LibrarySections } from '../components/LibrarySections';
 import { Onboarding } from '../components/Onboarding';
 import { QuestionCard } from '../components/QuestionCard';
 import { whenIdle } from '../prefetch';
+import { bookmarkedIn, loadSavedOnly, storeSavedOnly } from '../saved';
+import { useSaved } from '../useSaved';
+import { useDaily, useReview } from '../useReview';
+import { Modal } from '../components/Modal';
+import { PHONE_QUERY, useMediaQuery } from '../useMediaQuery';
+import { TodayStrip } from '../components/Today';
 import { useSummaries } from '../useSummaries';
 import '../library.css';
 
@@ -40,6 +46,8 @@ export const PAGE_SIZE = 48;
 export function Library() {
   const { questions, error, stale } = useSummaries();
   const [progress, setProgress] = useState<ProgressMap>({});
+  // True once the progress has loaded. The review queue and the daily challenge wait for it.
+  const [progressReady, setProgressReady] = useState(false);
   // The first-run panel opens once the progress has loaded and shows there is none. `pathId` follows a choice made now.
   const [onboarding, setOnboarding] = useState(false);
   const [pathId, setPathId] = useState<string | null>(() => loadOnboarding(signedInEmail())?.path ?? null);
@@ -49,12 +57,22 @@ export function Library() {
   const [sort, setSort] = useState<SortKey>(() => (initial ? initial.sort : loadSort()));
   const [mode, setMode] = useState<ListMode>(loadListMode);
   const [saved, setSaved] = useState<SavedFilter[]>(loadSavedFilters);
+  // Bookmarks and notes are kept on this device. "Saved only" narrows the list to the bookmarked questions.
+  const marks = useSaved();
+  const [savedOnly, setSavedOnly] = useState(loadSavedOnly);
   // Coming back from a question restores the cards shown and the scroll position. A fresh visit starts at the top.
   const [restore] = useState(() => takeLibraryView());
   const [shown, setShown] = useState(() => Math.max(PAGE_SIZE, restore?.shown ?? 0));
   const restored = useRef(false);
   const sentinel = useRef<HTMLDivElement>(null);
   const searchBox = useRef<HTMLInputElement>(null);
+  // On a phone the filters sit in a sheet that slides up, so the first screen shows questions, not five dropdowns.
+  const phone = useMediaQuery(PHONE_QUERY);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  // Widening the window past the phone layout closes the sheet, so it does not reappear on the way back.
+  useEffect(() => {
+    if (!phone) setSheetOpen(false);
+  }, [phone]);
 
   // Filters and sort are kept for the tab and written into the address, so the page can be shared or bookmarked.
   // replaceState does not add history entries and does not fire hashchange.
@@ -71,6 +89,7 @@ export function Library() {
       .then((d) => {
         const loaded = d.questions ?? {};
         setProgress(loaded);
+        setProgressReady(true);
         // Coming back from a question is not a first run: the panel stays closed so the scroll position holds.
         if (!restore && shouldOnboard(loadOnboarding(signedInEmail()), loaded)) setOnboarding(true);
       })
@@ -96,8 +115,12 @@ export function Library() {
 
   const active = JSON.stringify(filters) !== JSON.stringify(EMPTY_FILTERS);
   const visible = useMemo(
-    () => (questions ? sortQuestions(filterQuestions(questions, filters, progress), sort, progress) : []),
-    [questions, filters, progress, sort],
+    () => {
+      if (!questions) return [];
+      const sorted = sortQuestions(filterQuestions(questions, filters, progress), sort, progress);
+      return savedOnly ? bookmarkedIn(sorted, marks.saved) : sorted;
+    },
+    [questions, filters, progress, sort, savedOnly, marks.saved],
   );
   const drawn = visible.slice(0, shown);
   const more = visible.length - drawn.length;
@@ -109,12 +132,15 @@ export function Library() {
     return { technology: of('technology'), difficulty: of('difficulty'), format: of('format'), status: of('status'), skill: of('skill') };
   }, [questions, filters, progress]);
 
+  const review = useReview(questions, progress, progressReady);
+  const daily = useDaily(questions, progress, progressReady);
+
   // The sections at the top show on the plain library only: a search or filter shows just the results.
   const sections = useMemo(() => {
-    if (!questions || active) return null;
+    if (!questions || active || savedOnly) return null;
     const pathTech = pathById(pathId)?.technology ?? null;
     return buildSections(questions, progress, pathTech ?? latestTechnology(questions, progress));
-  }, [questions, progress, active, pathId]);
+  }, [questions, progress, active, savedOnly, pathId]);
 
   // A changed filter or search starts again from the first page.
   const changeFilters = useCallback((next: Filters) => {
@@ -125,6 +151,12 @@ export function Library() {
   function changeSort(next: SortKey) {
     setSort(next);
     storeSort(next);
+    setShown(PAGE_SIZE);
+  }
+
+  function changeSavedOnly(on: boolean) {
+    setSavedOnly(on);
+    storeSavedOnly(on);
     setShown(PAGE_SIZE);
   }
 
@@ -176,6 +208,28 @@ export function Library() {
   if (!questions && error) return <p role="alert" className="error">Could not load questions: {error}</p>;
   if (!questions) return <p>Loading questions…</p>;
 
+  // The same panel on a desktop (with its search box) and inside the phone sheet (the search box stays above the list).
+  const filterPanel = (withSearch: boolean) => (
+    <FilterPanel
+      filters={filters}
+      onChange={changeFilters}
+      technologies={distinct(questions.map((q) => q.technology))}
+      skills={skillsOf(questions)}
+      resultCount={visible.length}
+      totalCount={questions.length}
+      counts={counts}
+      searchRef={searchBox}
+      showSearch={withSearch}
+      saved={saved}
+      onSave={saveCurrent}
+      onApplySaved={(s) => {
+        changeFilters(s.filters);
+        changeSort(s.sort);
+      }}
+      onRemoveSaved={removeSaved}
+    />
+  );
+
   return (
     <div className="library">
       {onboarding && (
@@ -189,27 +243,37 @@ export function Library() {
           }}
         />
       )}
-      <FilterPanel
-        filters={filters}
-        onChange={changeFilters}
-        technologies={distinct(questions.map((q) => q.technology))}
-        skills={skillsOf(questions)}
-        resultCount={visible.length}
-        totalCount={questions.length}
-        counts={counts}
-        searchRef={searchBox}
-        saved={saved}
-        onSave={saveCurrent}
-        onApplySaved={(s) => {
-          changeFilters(s.filters);
-          changeSort(s.sort);
-        }}
-        onRemoveSaved={removeSaved}
-      />
+      {phone ? (
+        <div className="phone-filters">
+          <input
+            ref={searchBox}
+            type="search"
+            placeholder="Search by title or skill"
+            value={filters.search}
+            onChange={(e) => changeFilters({ ...filters, search: e.target.value })}
+            aria-label="Search questions"
+          />
+          <button type="button" className="secondary" aria-haspopup="dialog" onClick={() => setSheetOpen(true)}>
+            Filters{countActiveFilters(filters) > 0 ? ` (${countActiveFilters(filters)})` : ''}
+          </button>
+          <p className="phone-count" role="status">{visible.length} of {questions.length} questions</p>
+        </div>
+      ) : (
+        filterPanel(true)
+      )}
+      {phone && sheetOpen && (
+        <Modal title="Filters" variant="sheet" onClose={() => setSheetOpen(false)}>
+          {filterPanel(false)}
+          <div className="modal-actions">
+            <button type="button" onClick={() => setSheetOpen(false)}>Show {visible.length} questions</button>
+          </div>
+        </Modal>
+      )}
       <div className="library-main">
         {stale && (
           <p role="status" className="library-note">Showing the saved list. Could not refresh it: {error}</p>
         )}
+        {sections && progressReady && <TodayStrip daily={daily} progress={progress} dueCount={review.due.length} />}
         {sections && <LibrarySections sections={sections} progress={progress} />}
         <div className="library-toolbar">
           <label className="sort-label">
@@ -228,12 +292,33 @@ export function Library() {
           >
             Compact list
           </button>
+          <button
+            type="button"
+            className="secondary compact"
+            aria-pressed={savedOnly}
+            onClick={() => changeSavedOnly(!savedOnly)}
+          >
+            Saved ({marks.saved.bookmarks.length})
+          </button>
           <a href="#/tracks" className="library-tracks-link">Browse tracks</a>
         </div>
         <section className={`grid${mode === 'compact' ? ' compact' : ''}`} aria-label="Questions" onClick={rememberView}>
-          {visible.length === 0 && <p className="empty">No questions match these filters.</p>}
+          {visible.length === 0 && savedOnly && marks.saved.bookmarks.length === 0 && (
+            <p className="empty">Nothing saved yet. Press the star on a question to keep it here.</p>
+          )}
+          {visible.length === 0 && !(savedOnly && marks.saved.bookmarks.length === 0) && (
+            <p className="empty">No questions match these filters.</p>
+          )}
           {drawn.map((q) => (
-            <QuestionCard key={q.id} question={q} status={statusOf(progress, q.id)} compact={mode === 'compact'} />
+            <QuestionCard
+              key={q.id}
+              question={q}
+              status={statusOf(progress, q.id)}
+              compact={mode === 'compact'}
+              bookmarked={marks.saved.bookmarks.includes(q.id)}
+              hasNote={q.id in marks.saved.notes}
+              onToggleBookmark={() => marks.toggle(q.id)}
+            />
           ))}
         </section>
         {more > 0 && (

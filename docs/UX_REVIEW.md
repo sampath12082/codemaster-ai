@@ -30,10 +30,15 @@ Cloudflare tunnel (about 0.7 s to first byte for a cold asset).
 | Caching on the public site | HTML `no-cache` (Brotli); hashed assets `max-age=14400` (4 h), not `immutable` | repeat visits revalidate more than needed |
 | Accessibility (axe, WCAG A and AA) | **0 violations** on library, practice (code and quiz), interview, progress, sign-in | a strength to protect |
 | Search with 352 cards | filters instantly (45 spring matches in 0.3 s) | fine today |
-| **Sprint 2 status (finding and starting)** | N2 tracks (74 generated from the concept maps, own lazy chunk, about 27 KB raw, loaded only on Tracks and track pages and on questions opened from a track), N3 library (Continue, Recommended next and New sections, sort, compact list, `/` for search, counts on every option, filters in the address and saved by name), N5 (sidebar and previous or next follow the track the question was opened from, falling back to the library filters), N1 (first-run "Choose your path", shown once, skippable, Escape closes it). N4 (phone navigation) not started | built, see the sprint 2 pull request |
+| **Sprint 2 status (finding and starting)** | N2 tracks (74 generated from the concept maps, own lazy chunk, about 27 KB raw, loaded only on Tracks and track pages and on questions opened from a track), N3 library (Continue, Recommended next and New sections, sort, compact list, `/` for search, counts on every option, filters in the address and saved by name), N5 (sidebar and previous or next follow the track the question was opened from, falling back to the library filters), N1 (first-run "Choose your path", shown once, skippable, Escape closes it). N4 (phone navigation) was left for sprint 3 | built, see the sprint 2 pull request |
 | JavaScript after sprint 2 | app 253 KB (80 KB gzip, was 217 KB / 69 KB); tracks data 26 KB (7.7 KB gzip) in its own chunk; editor chunk unchanged (483 KB) | the library and tracks code cost about 11 KB gzip on every visit |
 | Dark theme contrast | filled buttons use `--accent-fill` (#2563eb, white text 5.2:1) instead of `--accent` (3.1:1) | fixed in `styles.css` |
 | Accessibility on the new pages | axe (WCAG A and AA) checks in Playwright on Tracks, track page, library (with and without the path panel, compact list) and onboarding, light and dark | 0 violations required by the specs |
+| **Sprint 3 status (motivation and phone)** | M4 bookmarks and private notes (star on cards and the practice page, a note that autosaves, a Saved filter in the library), M2 review queue (missed or flagged questions return after 1, 3, 7 and 14 days) and a daily challenge (same question all day, from the learner's path), M1 progress v2 (weekly goal ring, 12-week activity calendar, mastery by concept from the tracks, weak-area links), N4 phone navigation (bottom tab bar, filters in a slide-up sheet with focus trap and Escape) | built, see the sprint 3 pull request |
+| Where sprint 3 data lives | Bookmarks, notes, the review schedule, the daily pick, the weekly goal and the activity log are kept in `localStorage`, one set per learner email, **on this device only** (no backend change, nothing synced between devices). The calendar also uses `firstSolvedAt` and `lastAttemptAt` from the progress API, so a new device still shows past solves | a server copy is the next step if learners want it on more than one device |
+| JavaScript after sprint 3 | app 265 KB (84 KB gzip, was 253 KB / 80 KB); My progress 8.2 KB (3.1 KB gzip) and Review 2.4 KB (1.0 KB gzip) are their own lazy chunks; tracks data and editor chunks unchanged | the main bundle grew about 4 KB gzip (storage, review and tab logic, cards) |
+| Unit and end-to-end tests after sprint 3 | 354 Vitest tests in 35 files (was 305 in 31); 149 Playwright specs (was 110): bookmarks and notes 7, review and daily challenge 9, progress v2 10, phone navigation 13 | all green |
+| Accessibility on the sprint 3 pages | axe (WCAG A and AA), light and dark: library with stars, compact list and Saved view, practice page with a note, Review page (queue and library strip), My progress with data, and the phone layout with the tab bar and the open filters sheet on library, tracks, progress, review and interview; 390 px no sideways scroll on each | 0 violations required by the specs |
 
 ## Problems found (evidence in brackets)
 
@@ -106,8 +111,8 @@ Effort: S under a day, M a few days, L about a week or more.
 ## Suggested order
 
 1. **Sprint 1, speed and workspace:** P1, P2, P3, P4 (library speed), W1, W2, W4 (shortcuts, hints, quiz polish).
-2. **Sprint 2, finding and starting:** N1, N2, N3, N5 built; N4 (phone navigation) still to do.
-3. **Sprint 3, motivation:** M1, M2, M4, then M3.
+2. **Sprint 2, finding and starting:** N1, N2, N3, N5 built; N4 (phone navigation) done in sprint 3.
+3. **Sprint 3, motivation and phone:** M1, M2, M4 and N4 built (this device only). Next: M3, and a server copy of bookmarks, notes and the review schedule.
 4. **Then:** P5 (faster runs), A1, A2, P6.
 
 Re-measure after each sprint with the same checks (library load, list size, page height, axe violations) and update the
