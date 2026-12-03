@@ -1,0 +1,63 @@
+id: ds-1078-refactor-cache-into-decorator
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Separate Cache Logic From the Loader
+skills:
+- system-design
+- caching
+objectives:
+- Separate Cache Logic From the Loader
+statement: |
+  UserRepo mixes loading and caching. Refactor so UserRepo only loads, and a CachingRepo wrapper (same interface) adds the cache. Keep the result: run returns the loaded names joined with commas, then a bar and the number of real loads.
+
+  ```
+  static int loads = 0;
+  static class UserRepo {
+      private final Map<Integer, String> cache = new HashMap<>();
+      String name(int id) {
+          String v = cache.get(id);
+          if (v == null) { loads++; v = "user" + id; cache.put(id, v); }
+          return v;
+      }
+  }
+  public String run(int[] ids) {
+      loads = 0; UserRepo r = new UserRepo(); List<String> out = new ArrayList<>();
+      for (int id : ids) out.add(r.name(id));
+      return String.join(",", out) + "|" + loads;
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public String run(int[] ids)
+signature: public String run(int[] ids)
+examples:
+- input: ids = [1, 2, 1]
+  output: user1,user2,user1|2
+reference_links:
+- https://aws.amazon.com/caching/best-practices/
+concepts:
+- DISTRIBUTED_SYSTEMS.sd-caching-design
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  static int loads = 0;
+  interface Names { String name(int id); }
+  static class UserRepo implements Names { public String name(int id) { loads++; return "user" + id; } }
+  static class CachingRepo implements Names {
+      private final Names inner; private final Map<Integer, String> cache = new HashMap<>();
+      CachingRepo(Names inner) { this.inner = inner; }
+      public String name(int id) { return cache.computeIfAbsent(id, inner::name); }
+  }
+  public String run(int[] ids) {
+      loads = 0; Names r = new CachingRepo(new UserRepo()); List<String> out = new ArrayList<>();
+      for (int id : ids) out.add(r.name(id));
+      return String.join(",", out) + "|" + loads;
+  }
+grader: manual-review
+status: PUBLISHED

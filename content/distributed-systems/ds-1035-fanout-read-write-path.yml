@@ -1,0 +1,49 @@
+id: ds-1035-fanout-read-write-path
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Simulate a Feed With Fan-Out on Write
+skills:
+- system-design
+- architecture
+objectives:
+- Simulate a Feed With Fan-Out on Write
+statement: |
+  Users follow other users. Commands: "follow:a:b" (a follows b), "post:b:text" (the post is copied to the feed of every current follower of b, in order), and "feed:a" (record a's feed as texts joined with a slash, or "-" if empty). Return the recorded feeds joined with a vertical bar. Following twice has no effect, and posts made before a follow do not appear.
+
+  Write the solution in Java, as a method with this signature:
+
+      public String run(String[] cmds)
+signature: public String run(String[] cmds)
+examples:
+- input: cmds = [follow:a:b, post:b:hi, post:b:yo, feed:a, feed:b]
+  output: hi/yo|-
+reference_links:
+- https://martinfowler.com/articles/microservices.html
+concepts:
+- DISTRIBUTED_SYSTEMS.sd-high-level-design
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public String run(String[] cmds) {
+      Map<String, Set<String>> followers = new HashMap<>();
+      Map<String, List<String>> feeds = new HashMap<>();
+      List<String> out = new ArrayList<>();
+      for (String c : cmds) {
+          String[] p = c.split(":", 3);
+          if (p[0].equals("follow")) followers.computeIfAbsent(p[2], k -> new LinkedHashSet<>()).add(p[1]);
+          else if (p[0].equals("post")) {
+              for (String f : followers.getOrDefault(p[1], Collections.emptySet())) feeds.computeIfAbsent(f, k -> new ArrayList<>()).add(p[2]);
+          } else if (p[0].equals("feed")) {
+              List<String> f = feeds.get(p[1]);
+              out.add(f == null || f.isEmpty() ? "-" : String.join("/", f));
+          }
+      }
+      return String.join("|", out);
+  }
+grader: manual-review
+status: PUBLISHED

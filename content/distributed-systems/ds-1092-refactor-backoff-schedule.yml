@@ -1,0 +1,48 @@
+id: ds-1092-refactor-backoff-schedule
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Make the Retry Delays Explicit
+skills:
+- system-design
+- messaging
+objectives:
+- Make the Retry Delays Explicit
+statement: |
+  Retry delays are hard-coded in a chain of conditions. Refactor to compute them: the delay for attempt k (from 1) is min(cap, base * 2^(k-1)). Keep results: base 100 and cap 1600 for attempts 1 to 6 give 100, 200, 400, 800, 1600, 1600.
+
+  ```
+  public int delay(int attempt) {
+      if (attempt == 1) return 100;
+      if (attempt == 2) return 200;
+      if (attempt == 3) return 400;
+      if (attempt == 4) return 800;
+      return 1600;
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public int delay(int attempt)
+signature: public int delay(int attempt)
+examples:
+- input: attempt = 3
+  output: '400'
+reference_links:
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html
+concepts:
+- DISTRIBUTED_SYSTEMS.sd-messaging-design
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  private static final int BASE = 100, CAP = 1600;
+  public int delay(int attempt) {
+      long d = (long) BASE << Math.min(attempt - 1, 20);
+      return (int) Math.min(CAP, d);
+  }
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,29 @@
+id: ds-1094-decision-queue-or-event-log
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: A Task Queue or an Event Log
+skills:
+- system-design
+- messaging
+objectives:
+- A Task Queue or an Event Log
+statement: A system must send emails (each once, any worker), and publish order events to several downstream teams who may need to replay history after outages. Decide the messaging technology approach for each.
+examples:
+- input: 'Scenario: A Task Queue or an Event Log'
+  output: A queue for competing work and a partitioned log with consumer groups for shared events, with schemas, retention and lag monitoring
+reference_links:
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html
+concepts:
+- DISTRIBUTED_SYSTEMS.sd-messaging-design
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Emails: a task queue with competing consumers, acknowledgements, retries and a dead-letter queue, since each message is work for one worker and replay is not needed.
+  Order events: a partitioned log with retention (days or weeks) and independent consumer groups per downstream team, since each team needs all events, at its own pace, with replay after an outage or a bug fix.
+  Using one technology for both is possible but forces compromises: queues delete after ack (no replay), logs make per-message retry and individual dead-lettering awkward.
+  Add: schemas for events with versioning, idempotent consumers, retention sized to the longest outage plus recovery time, and monitoring of consumer lag. Cost trade-off: logs store history, which costs money, but the replay capability pays for itself in incidents.
+grader: manual-review
+status: PUBLISHED

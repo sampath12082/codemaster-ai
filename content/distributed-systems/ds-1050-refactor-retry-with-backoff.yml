@@ -1,0 +1,51 @@
+id: ds-1050-refactor-retry-with-backoff
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace a Tight Retry Loop With Backoff
+skills:
+- system-design
+- algorithms
+objectives:
+- Replace a Tight Retry Loop With Backoff
+statement: |
+  A retry loop hammers a failing dependency. Refactor it to wait with exponential backoff: the delay before retry k (starting at k = 1) is base * 2^(k-1), capped at 1000. The method returns the total delay spent over the attempts that failed before the first success; attempts succeed at attempt number `successAt` (1 means the first call works). With at most `max` attempts; if none succeeds, include the delays for all failures except there is no wait after the last attempt.
+
+  ```
+  public int totalDelay(int successAt, int max, int base) {
+      int total = 0;
+      for (int attempt = 1; attempt <= max; attempt++) {
+          if (attempt == successAt) return total;
+      }
+      return total;
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public int totalDelay(int successAt, int max, int base)
+signature: public int totalDelay(int successAt, int max, int base)
+examples:
+- input: successAt = 3, max = 5, base = 100
+  output: '300'
+reference_links:
+- https://martinfowler.com/articles/patterns-of-distributed-systems/
+concepts:
+- DISTRIBUTED_SYSTEMS.sd-detailed-design
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public int totalDelay(int successAt, int max, int base) {
+      int total = 0;
+      for (int attempt = 1; attempt <= max; attempt++) {
+          if (attempt == successAt) return total;
+          if (attempt < max) total += Math.min(1000, base << (attempt - 1));
+      }
+      return total;
+  }
+grader: manual-review
+status: PUBLISHED

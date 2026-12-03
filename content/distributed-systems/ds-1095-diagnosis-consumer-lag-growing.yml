@@ -1,0 +1,29 @@
+id: ds-1095-diagnosis-consumer-lag-growing
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Consumer Lag Keeps Growing
+skills:
+- system-design
+- messaging
+objectives:
+- Consumer Lag Keeps Growing
+statement: Order processing lag has grown from seconds to 3 hours over a day. Producers send 2,000 messages per second, there are 8 consumers and 8 partitions, and CPU is low on all consumers. Diagnose and fix.
+examples:
+- input: 'Scenario: Consumer Lag Keeps Growing'
+  output: A diagnosis path from low CPU and growing lag to blocked I/O, hot or poison keys and partition limits
+reference_links:
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html
+concepts:
+- DISTRIBUTED_SYSTEMS.sd-messaging-design
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Likely cause: consumers are blocked on a slow dependency, not CPU. Low CPU with growing lag suggests waiting on I/O (a database lock, a slow external call) or one partition stuck behind a poison or slow message while others progress.
+  Investigation: per-partition lag (is it uniform or one partition?), consumer processing time per message, thread dumps, dependency latency, and error or retry rates.
+  Fixes by finding: a slow dependency, so add timeouts, bulkheads and batch the writes; one hot key or poison message, so dead-letter it and handle hot keys separately; insufficient parallelism, so increase partitions and consumers (partitions cap parallelism at 8 here) or process messages per key concurrently.
+  Recovery: temporarily scale, shed low-priority work, and replay after fixing. Prevent: alerts on lag growth rate (not just absolute), capacity tests, and runbooks.
+grader: manual-review
+status: PUBLISHED

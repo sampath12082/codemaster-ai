@@ -1,0 +1,29 @@
+id: ds-1081-diagnosis-stampede-after-flush
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Database Overload After a Cache Flush
+skills:
+- system-design
+- caching
+objectives:
+- Database Overload After a Cache Flush
+statement: After an operator flushed the cache to fix a bad entry, the database CPU hit 100 percent, response times rose to 30 seconds, and the application began timing out. Diagnose the cause, restore service and prevent a repeat.
+examples:
+- input: 'Scenario: Database Overload After a Cache Flush'
+  output: A diagnosis of a cold-cache stampede with recovery steps, coalescing, stale-while-revalidate and runbooks
+reference_links:
+- https://aws.amazon.com/caching/best-practices/
+concepts:
+- DISTRIBUTED_SYSTEMS.sd-caching-design
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Root cause: a cold cache. All traffic that used to be served from the cache went to the database at once, and many concurrent requests recomputed the same hot keys (a stampede), saturating the database.
+  Restore: enable request coalescing or throttle traffic (rate limit or shed), warm the hottest keys from a script or replica, scale the database temporarily, and let the system recover gradually rather than restarting.
+  Prevent: never flush globally; delete only the bad key; use single-flight loading per key, jittered TTLs, stale-while-revalidate (serve the old value while one request refreshes), and a database-protecting limiter.
+  Add a runbook for cache incidents and a load test that starts from a cold cache.
+grader: manual-review
+status: PUBLISHED

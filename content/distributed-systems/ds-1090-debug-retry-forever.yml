@@ -1,0 +1,56 @@
+id: ds-1090-debug-retry-forever
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: A Poison Message Blocks the Consumer
+skills:
+- system-design
+- messaging
+objectives:
+- A Poison Message Blocks the Consumer
+statement: |
+  process(messages, maxAttempts) handles messages in order. A message "bad" always fails. Each message is tried up to maxAttempts times; if all fail it is moved to the dead-letter list and processing continues. Return the processed messages in order, then a bar, then the dead-lettered ones. It loops forever on "bad". Fix it.
+
+  ```
+  public String process(String[] messages, int maxAttempts) {
+      List<String> ok = new ArrayList<>(), dead = new ArrayList<>();
+      for (String m : messages) {
+          while (true) {
+              if (!m.equals("bad")) { ok.add(m); break; }
+          }
+      }
+      return String.join(",", ok) + "|" + String.join(",", dead);
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public String process(String[] messages, int maxAttempts)
+signature: public String process(String[] messages, int maxAttempts)
+examples:
+- input: messages = [a, bad, c], maxAttempts = 3
+  output: a,c|bad
+reference_links:
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html
+concepts:
+- DISTRIBUTED_SYSTEMS.sd-messaging-design
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public String process(String[] messages, int maxAttempts) {
+      List<String> ok = new ArrayList<>(), dead = new ArrayList<>();
+      for (String m : messages) {
+          boolean done = false;
+          for (int attempt = 1; attempt <= maxAttempts && !done; attempt++) {
+              if (!m.equals("bad")) { ok.add(m); done = true; }
+          }
+          if (!done) dead.add(m);
+      }
+      return String.join(",", ok) + "|" + String.join(",", dead);
+  }
+grader: manual-review
+status: PUBLISHED

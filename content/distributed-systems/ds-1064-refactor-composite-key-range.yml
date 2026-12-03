@@ -1,0 +1,47 @@
+id: ds-1064-refactor-composite-key-range
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace a Scan With a Key Range Lookup
+skills:
+- system-design
+- database
+objectives:
+- Replace a Scan With a Key Range Lookup
+statement: |
+  Orders are stored in a list sorted by "customer#timestamp" keys. The method scans every key to find the orders of one customer. Refactor it to use the sorted structure with a range lookup (a TreeMap sub-map) while returning the same result: the matching keys joined with commas, in order.
+
+  ```
+  public String ordersOf(String[] sortedKeys, String customer) {
+      List<String> out = new ArrayList<>();
+      for (String k : sortedKeys) if (k.startsWith(customer + "#")) out.add(k);
+      return String.join(",", out);
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public String ordersOf(String[] sortedKeys, String customer)
+signature: public String ordersOf(String[] sortedKeys, String customer)
+examples:
+- input: sortedKeys = [a#1, a#2, b#1], customer = "a"
+  output: a#1,a#2
+reference_links:
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-partition-key-design.html
+concepts:
+- DISTRIBUTED_SYSTEMS.sd-database-design
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public String ordersOf(String[] sortedKeys, String customer) {
+      TreeSet<String> set = new TreeSet<>(Arrays.asList(sortedKeys));
+      String from = customer + "#";
+      String to = customer + "$";   // '$' is the next character after '#'
+      return String.join(",", set.subSet(from, true, to, false));
+  }
+grader: manual-review
+status: PUBLISHED

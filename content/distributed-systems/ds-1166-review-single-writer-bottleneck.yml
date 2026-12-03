@@ -1,0 +1,29 @@
+id: ds-1166-review-single-writer-bottleneck
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Reviewing a Design With a Global Counter
+skills:
+- system-design
+- scaling
+objectives:
+- Reviewing a Design With a Global Counter
+statement: A design assigns each order a sequential number from a single row updated under a lock, at 5,000 orders per second target. Review the design.
+examples:
+- input: 'Scenario: Reviewing a Design With a Global Counter'
+  output: A review of a serialised counter with block allocation or distributed ids and a gapless step only where legally needed
+reference_links:
+- https://docs.aws.amazon.com/wellarchitected/latest/performance-efficiency-pillar/welcome.html
+concepts:
+- DISTRIBUTED_SYSTEMS.sd-scaling-design
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  The single row is a serialisation point: each order waits for the lock, so throughput is limited by lock hold time plus round trip (hundreds to a few thousand per second at best), and it is a single point of failure and contention.
+  Options: if gaps and strict order are not required, generate ids without coordination (UUIDs, time-sorted ids like ULIDs or snowflake ids); allocate ranges to each application instance (each takes a block of 1,000 numbers and hands them out locally); use database sequences with a cache size.
+  If a gapless sequence is a legal requirement (some invoices), apply it at the invoicing step after the order is accepted, in a single writer queue, which is much lower volume.
+  Ask for the real requirement, test throughput, and describe failure behaviour. Measure: lock wait time and p99 order creation latency.
+grader: manual-review
+status: PUBLISHED

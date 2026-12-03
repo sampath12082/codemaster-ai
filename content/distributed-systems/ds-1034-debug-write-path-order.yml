@@ -1,0 +1,54 @@
+id: ds-1034-debug-write-path-order
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: A Write Path That Updates the Cache First
+skills:
+- system-design
+- architecture
+objectives:
+- A Write Path That Updates the Cache First
+statement: |
+  save(key, value) must write to the database first, and only then update the cache, so a failed database write never leaves a cached value that was not stored. The database write fails when the key is empty. It currently updates the cache first. Fix it. Return "OK" or "ERR". The final cache content for the key must be absent after a failure.
+
+  ```
+  static Map<String, String> db = new HashMap<>(), cache = new HashMap<>();
+  public String save(String key, String value) {
+      db.clear(); cache.clear();
+      cache.put(key, value);
+      if (key.isEmpty()) return "ERR";
+      db.put(key, value);
+      return "OK";
+  }
+  public String saveThenRead(String key, String value) { String r = save(key, value); return r + ":" + cache.get(key); }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public String saveThenRead(String key, String value)
+signature: public String saveThenRead(String key, String value)
+examples:
+- input: key = "a", value = "1"
+  output: OK:1
+reference_links:
+- https://martinfowler.com/articles/microservices.html
+concepts:
+- DISTRIBUTED_SYSTEMS.sd-high-level-design
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  static Map<String, String> db = new HashMap<>(), cache = new HashMap<>();
+  public String save(String key, String value) {
+      db.clear(); cache.clear();
+      if (key.isEmpty()) return "ERR";
+      db.put(key, value);
+      cache.put(key, value);
+      return "OK";
+  }
+  public String saveThenRead(String key, String value) { String r = save(key, value); return r + ":" + cache.get(key); }
+grader: manual-review
+status: PUBLISHED
