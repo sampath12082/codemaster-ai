@@ -1,0 +1,46 @@
+id: ds-2077-migration-linter
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Lint a Migration for Risky Statements
+skills:
+- ci-cd
+- db-migrations
+- safety
+objectives:
+- Lint a Migration for Risky Statements
+statement: |
+  Statements are checked in order (one string each), case-insensitively. A statement gets the first matching finding: contains "drop " or "truncate " gives "destructive"; contains "add column" and "not null" but no "default" gives "not-null-no-default"; contains "create index" but not "concurrently" gives "blocking-index". Return findings as "position:rule" (positions from 1) joined with commas, or "OK" when nothing is found.
+
+  Write the solution in Java, as a method with this signature:
+
+      public String lint(String[] statements)
+signature: public String lint(String[] statements)
+examples:
+- input: statements = [CREATE TABLE t (id int), ALTER TABLE t ADD COLUMN c int NOT NULL, DROP TABLE old]
+  output: 2:not-null-no-default,3:destructive
+reference_links:
+- https://martinfowler.com/articles/evodb.html
+concepts:
+- DISTRIBUTED_SYSTEMS.cicd-db-migration-safety
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public String lint(String[] statements) {
+      List<String> out = new ArrayList<>();
+      for (int i = 0; i < statements.length; i++) {
+          String s = statements[i].toLowerCase();
+          String rule = null;
+          if (s.contains("drop ") || s.contains("truncate ")) rule = "destructive";
+          else if (s.contains("add column") && s.contains("not null") && !s.contains("default")) rule = "not-null-no-default";
+          else if (s.contains("create index") && !s.contains("concurrently")) rule = "blocking-index";
+          if (rule != null) out.add((i + 1) + ":" + rule);
+      }
+      return out.isEmpty() ? "OK" : String.join(",", out);
+  }
+grader: manual-review
+status: PUBLISHED

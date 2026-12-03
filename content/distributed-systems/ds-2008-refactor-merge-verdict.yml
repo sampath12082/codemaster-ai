@@ -1,0 +1,51 @@
+id: ds-2008-refactor-merge-verdict
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Turn Nested Merge Checks Into Ordered Rules
+skills:
+- ci-cd
+- branch-protection
+- code-review
+objectives:
+- Turn Nested Merge Checks Into Ordered Rules
+statement: |
+  The verdict method uses nested ifs to return the first problem blocking a merge: "approvals" when there are too few, "checks" when status checks fail, "stale" when the branch is behind the base, otherwise "OK". Refactor it to a list of rules evaluated in order, so a new rule is one added entry, keeping results.
+
+  ```
+  public String verdict(int approvals, int required, boolean checksPass, boolean upToDate) {
+      if (approvals >= required) {
+          if (checksPass) {
+              if (upToDate) return "OK";
+              else return "stale";
+          } else return "checks";
+      } else return "approvals";
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public String verdict(int approvals, int required, boolean checksPass, boolean upToDate)
+signature: public String verdict(int approvals, int required, boolean checksPass, boolean upToDate)
+examples:
+- input: approvals = 1, required = 2, checksPass = false, upToDate = false
+  output: approvals
+reference_links:
+- https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches
+concepts:
+- DISTRIBUTED_SYSTEMS.cicd-branch-protection-reviews
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public String verdict(int approvals, int required, boolean checksPass, boolean upToDate) {
+      String[] names = {"approvals", "checks", "stale"};
+      boolean[] passes = {approvals >= required, checksPass, upToDate};
+      for (int i = 0; i < names.length; i++) if (!passes[i]) return names[i];
+      return "OK";
+  }
+grader: manual-review
+status: PUBLISHED

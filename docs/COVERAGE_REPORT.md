@@ -11,7 +11,7 @@ Target for every metric: 95%. Metrics below target are flagged INCOMPLETE.
 | Java | 52.3% | 15.6% | 18.7% | 45.1% | 43.5% | 849 / 879 | INCOMPLETE |
 | Spring Boot | 30.0% | 4.5% | 6.9% | 14.3% | 18.5% | 107 / 117 | INCOMPLETE |
 | AWS | 69.0% | 5.5% | 10.0% | 69.0% | 0.0% | 147 / 181 | INCOMPLETE |
-| Distributed systems | 89.5% | 25.7% | 30.0% | 89.5% | 20.3% | 499 / 499 | INCOMPLETE |
+| Distributed systems | 95.1% | 31.3% | 35.6% | 95.1% | 25.9% | 611 / 611 | INCOMPLETE |
 
 ## Focus areas (target 95% on all three)
 
@@ -22,7 +22,7 @@ Defined in `coverage/focus.yml`. Item counts are tag counts, so one item that ta
 | A. Object-oriented programming (Java) | 15 | 210 | 100.0% | 100.0% | 100.0% | OK |
 | B. SOLID, design patterns and architecture styles (Java and Spring) | 34 | 476 | 100.0% | 100.0% | 100.0% | OK |
 | C. System design (tracks, named systems, reviews, incidents) | 28 | 392 | 100.0% | 100.0% | 100.0% | OK |
-| D. CI/CD governance | 16 | 14 | 6.2% | 6.2% | 6.2% | INCOMPLETE |
+| D. CI/CD governance | 16 | 126 | 56.2% | 56.2% | 56.2% | INCOMPLETE |
 
 ## Metric definitions
 
@@ -1287,19 +1287,19 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 
 ## Distributed systems
 
-**Status: INCOMPLETE.** 5 of 5 metrics are below the 95% target.
+**Status: INCOMPLETE.** 3 of 5 metrics are below the 95% target.
 
-Published items: 499. Tagged: 499. Untagged: 0. Countable concepts: 143. Versions: CURRENT.
+Published items: 611. Tagged: 611. Untagged: 0. Countable concepts: 143. Versions: CURRENT.
 
 ### Metrics
 
 | Metric | Achieved / possible | Value | Target | Status |
 |---|---|---|---|---|
-| Concept coverage | 128 / 143 | 89.5% | 95% | INCOMPLETE |
-| Question type coverage | 515 / 2002 | 25.7% | 95% | INCOMPLETE |
-| Difficulty coverage | 343 / 1144 | 30.0% | 95% | INCOMPLETE |
-| Version coverage | 128 / 143 | 89.5% | 95% | INCOMPLETE |
-| Coding challenge coverage | 29 / 143 | 20.3% | 95% | INCOMPLETE |
+| Concept coverage | 136 / 143 | 95.1% | 95% | OK |
+| Question type coverage | 627 / 2002 | 31.3% | 95% | INCOMPLETE |
+| Difficulty coverage | 407 / 1144 | 35.6% | 95% | INCOMPLETE |
+| Version coverage | 136 / 143 | 95.1% | 95% | OK |
+| Coding challenge coverage | 37 / 143 | 25.9% | 95% | INCOMPLETE |
 
 ### Coverage by domain
 
@@ -1310,62 +1310,51 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 | Microservices architecture | 50 | 100.0% | 10.1% | 16.2% | INCOMPLETE |
 | Distributed systems fundamentals | 53 | 100.0% | 12.7% | 18.4% | INCOMPLETE |
 | System design programme | 24 | 100.0% | 100.0% | 100.0% | OK |
-| CI/CD and delivery governance | 16 | 6.2% | 6.2% | 6.2% | INCOMPLETE |
+| CI/CD and delivery governance | 16 | 56.2% | 56.2% | 56.2% | INCOMPLETE |
 
 ### Question formats (Level 2)
 
 | Format | Items | Concepts with the format | Concepts without |
 |---|---|---|---|
-| MCQ | 79 | 87 | 56 |
-| MULTI_SELECT | 43 | 50 | 93 |
-| FILL_BLANK | 34 | 34 | 109 |
-| TRUE_FALSE | 41 | 42 | 101 |
-| OUTPUT_PREDICTION | 41 | 41 | 102 |
-| DEBUGGING | 29 | 29 | 114 |
-| CODE_COMPLETION | 29 | 29 | 114 |
-| CODING_CHALLENGE | 29 | 29 | 114 |
-| REFACTORING | 29 | 29 | 114 |
-| SCENARIO_INTERVIEW | 29 | 29 | 114 |
-| ARCHITECTURE_REVIEW | 29 | 29 | 114 |
-| DESIGN_DECISION | 29 | 29 | 114 |
-| PRODUCTION_DIAGNOSIS | 29 | 29 | 114 |
-| CASE_STUDY | 29 | 29 | 114 |
+| MCQ | 87 | 95 | 48 |
+| MULTI_SELECT | 51 | 58 | 85 |
+| FILL_BLANK | 42 | 42 | 101 |
+| TRUE_FALSE | 49 | 50 | 93 |
+| OUTPUT_PREDICTION | 49 | 49 | 94 |
+| DEBUGGING | 37 | 37 | 106 |
+| CODE_COMPLETION | 37 | 37 | 106 |
+| CODING_CHALLENGE | 37 | 37 | 106 |
+| REFACTORING | 37 | 37 | 106 |
+| SCENARIO_INTERVIEW | 37 | 37 | 106 |
+| ARCHITECTURE_REVIEW | 37 | 37 | 106 |
+| DESIGN_DECISION | 37 | 37 | 106 |
+| PRODUCTION_DIAGNOSIS | 37 | 37 | 106 |
+| CASE_STUDY | 37 | 37 | 106 |
 
 ### Difficulty levels (Level 3)
 
 | Level | Source | Items | Concepts with the level | Concepts without |
 |---|---|---|---|---|
-| L1 Beginner | not produced by the mapping | 29 | 29 | 114 |
-| L2 Basic | mapped from EASY | 88 | 65 | 78 |
-| L3 Intermediate | mapped from MEDIUM | 95 | 75 | 68 |
-| L4 Advanced | mapped from HARD | 84 | 58 | 85 |
-| L5 Senior Engineer | not produced by the mapping | 87 | 29 | 114 |
-| L6 Lead Engineer | not produced by the mapping | 29 | 29 | 114 |
-| L7 Architect | not produced by the mapping | 58 | 29 | 114 |
-| L8 Engineering Manager | not produced by the mapping | 29 | 29 | 114 |
+| L1 Beginner | not produced by the mapping | 37 | 37 | 106 |
+| L2 Basic | mapped from EASY | 104 | 73 | 70 |
+| L3 Intermediate | mapped from MEDIUM | 111 | 83 | 60 |
+| L4 Advanced | mapped from HARD | 100 | 66 | 77 |
+| L5 Senior Engineer | not produced by the mapping | 111 | 37 | 106 |
+| L6 Lead Engineer | not produced by the mapping | 37 | 37 | 106 |
+| L7 Architect | not produced by the mapping | 74 | 37 | 106 |
+| L8 Engineering Manager | not produced by the mapping | 37 | 37 | 106 |
 
 ### Versions
 
 | Version | Applicable concepts | Covered | Value |
 |---|---|---|---|
-| CURRENT | 143 | 128 | 89.5% |
+| CURRENT | 143 | 136 | 95.1% |
 
-### Missing concepts (15 of 143)
+### Missing concepts (7 of 143)
 
-
-**CI/CD and delivery governance > Pipelines and release control > Pipeline design and promotion**
-
-- `DISTRIBUTED_SYSTEMS.cicd-branch-protection-reviews` Branch protection and required reviews [CURRENT]
-- `DISTRIBUTED_SYSTEMS.cicd-environment-promotion-approvals` Environment promotion and approvals [CURRENT]
-- `DISTRIBUTED_SYSTEMS.cicd-trunk-vs-gitflow` Trunk-based development versus gitflow [CURRENT]
-- `DISTRIBUTED_SYSTEMS.cicd-release-rollback` Release strategies and rollback policy [CURRENT]
-- `DISTRIBUTED_SYSTEMS.cicd-feature-flag-governance` Feature flag governance [CURRENT]
-- `DISTRIBUTED_SYSTEMS.cicd-db-migration-safety` Database migration safety in pipelines [CURRENT]
 
 **CI/CD and delivery governance > Pipelines and release control > Security, policy and compliance**
 
-- `DISTRIBUTED_SYSTEMS.cicd-secrets-handling` Secrets handling in pipelines [CURRENT]
-- `DISTRIBUTED_SYSTEMS.cicd-policy-as-code` Policy as code [CURRENT]
 - `DISTRIBUTED_SYSTEMS.cicd-supply-chain-security` Supply-chain security: SBOM, signing and dependency scanning [CURRENT]
 - `DISTRIBUTED_SYSTEMS.cicd-iac-review` Infrastructure as code review: change sets and drift [CURRENT]
 - `DISTRIBUTED_SYSTEMS.cicd-change-management-audit` Change management and audit trail [CURRENT]

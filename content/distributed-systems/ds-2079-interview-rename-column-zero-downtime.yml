@@ -1,0 +1,28 @@
+id: ds-2079-interview-rename-column-zero-downtime
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Rename a Column Without Downtime
+skills:
+- ci-cd
+- db-migrations
+- safety
+objectives:
+- Rename a Column Without Downtime
+statement: An interviewer asks you to rename the column customer_name to full_name in a table with 800 million rows, in a service that must stay available. Walk through the steps and the risks.
+examples:
+- input: 'Scenario: Rename a Column Without Downtime'
+  output: Expand with dual writes, throttled backfill with verification, switch reads, and contract in a later release, with lock and lag risks
+reference_links:
+- https://martinfowler.com/articles/evodb.html
+concepts:
+- DISTRIBUTED_SYSTEMS.cicd-db-migration-safety
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Never rename in place with old and new code both running. Steps: (1) expand: add full_name (nullable) with a migration that runs quickly; (2) deploy code that writes both columns and reads full_name with a fallback to customer_name; (3) backfill existing rows in small batches with throttling and monitoring of replication lag and locks, and verify counts; (4) switch reads to full_name only and watch metrics; (5) stop writing the old column; (6) contract in a later release: drop customer_name after the previous version can no longer be rolled back to.
+  Risks: long locks (use online schema change tools or batch updates), replication lag, writes between backfill and dual write (handle with the dual write started before the backfill), and ORMs or reporting jobs that still use the old name (search and test). Each step is separately reversible.
+grader: manual-review
+status: PUBLISHED
