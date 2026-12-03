@@ -1,0 +1,65 @@
+id: java-762-refactor-inject-rates
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Inject the Rates Instead of Reaching for a Singleton
+skills:
+- design-patterns
+- concurrency
+- testing
+objectives:
+- Inject the Rates Instead of Reaching for a Singleton
+statement: |
+  Checkout reads rates from the global Rates.get(). Refactor so Checkout receives a Rates object in its constructor (no static access), and quote builds it with a Rates that returns 2 for "EUR", 1 for "USD" and 0 otherwise. Keep results the same: price(cur, amount) is amount times the rate.
+
+  ```
+  static class Rates {
+      private static final Rates I = new Rates();
+      static Rates get() { return I; }
+      int rate(String cur) { return cur.equals("EUR") ? 2 : cur.equals("USD") ? 1 : 0; }
+  }
+  static class Checkout {
+      int price(String cur, int amount) { return amount * Rates.get().rate(cur); }
+  }
+  public int quote(String cur, int amount) { return new Checkout().price(cur, amount); }
+  ```
+signature: public int quote(String cur, int amount)
+examples:
+- input: cur = "EUR", amount = 10
+  output: '20'
+reference_links:
+- https://en.wikipedia.org/wiki/Double-checked_locking
+concepts:
+- JAVA.singleton-pitfalls
+tests:
+- args: '"EUR", 10'
+  expected: '20'
+  hidden: false
+- args: '"USD", 7'
+  expected: '7'
+  hidden: true
+- args: '"JPY", 5'
+  expected: '0'
+  hidden: true
+- args: '"EUR", 0'
+  expected: '0'
+  hidden: true
+reference_solution: |
+  interface Rates { int rate(String cur); }
+  static class FixedRates implements Rates {
+      public int rate(String cur) { return cur.equals("EUR") ? 2 : cur.equals("USD") ? 1 : 0; }
+  }
+  static class Checkout {
+      private final Rates rates;
+      Checkout(Rates rates) { this.rates = rates; }
+      int price(String cur, int amount) { return amount * rates.rate(cur); }
+  }
+  public int quote(String cur, int amount) { return new Checkout(new FixedRates()).price(cur, amount); }
+grader: java-driver
+status: PUBLISHED

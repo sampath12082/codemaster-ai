@@ -1,0 +1,68 @@
+id: java-748-refactor-synchronized-to-enum
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace a Hand-Written Singleton With an Enum
+skills:
+- design-patterns
+- creational
+objectives:
+- Replace a Hand-Written Singleton With an Enum
+statement: |
+  Refactor Gen into an enum singleton. Behaviour must stay the same: next returns 1, 2, 3 after a reset. The public method resets first, so results are repeatable.
+
+  ```
+  static class Gen {
+      private static Gen inst;
+      private int n;
+      private Gen() { }
+      static synchronized Gen get() { if (inst == null) inst = new Gen(); return inst; }
+      int next() { return ++n; }
+      void reset() { n = 0; }
+  }
+  public String ids(int count) {
+      Gen.get().reset();
+      StringBuilder sb = new StringBuilder();
+      for (int i = 0; i < count; i++) { if (i > 0) sb.append('-'); sb.append(Gen.get().next()); }
+      return sb.toString();
+  }
+  ```
+signature: public String ids(int count)
+examples:
+- input: count = 3
+  output: 1-2-3
+reference_links:
+- https://en.wikipedia.org/wiki/Singleton_pattern
+concepts:
+- JAVA.singleton-pattern
+tests:
+- args: '3'
+  expected: '"1-2-3"'
+  hidden: false
+- args: '0'
+  expected: '""'
+  hidden: false
+- args: '2'
+  expected: '"1-2"'
+  hidden: false
+reference_solution: |
+  enum Gen {
+      INSTANCE;
+      private int n;
+      int next() { return ++n; }
+      void reset() { n = 0; }
+  }
+  public String ids(int count) {
+      Gen.INSTANCE.reset();
+      StringBuilder sb = new StringBuilder();
+      for (int i = 0; i < count; i++) { if (i > 0) sb.append('-'); sb.append(Gen.INSTANCE.next()); }
+      return sb.toString();
+  }
+grader: java-driver
+status: PUBLISHED

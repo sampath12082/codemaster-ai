@@ -1,0 +1,56 @@
+id: java-719-db-dialect-factories
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Generate SQL for Two Database Families
+skills:
+- design-patterns
+- creational
+objectives:
+- Generate SQL for Two Database Families
+statement: 'Two families produce SQL text. Family "pg": limit(n) gives "LIMIT n" and quote(name) gives the name in double quotes. Family "ms": limit(n) gives "TOP n" and quote(name) gives the name in square brackets. Build one abstract factory per family and write query(family, table, n), which returns "SELECT * FROM " plus the quoted table, and then, for pg, " LIMIT n", or, for ms, the TOP form placed right after SELECT: "SELECT TOP n * FROM [t]". An unknown family throws IllegalArgumentException.'
+signature: public String query(String family, String table, int n)
+examples:
+- input: family = "pg", table = "t", n = 5
+  output: SELECT * FROM "t" LIMIT 5
+reference_links:
+- https://en.wikipedia.org/wiki/Abstract_factory_pattern
+concepts:
+- JAVA.abstract-factory
+tests:
+- args: '"pg", "t", 5'
+  expected: '"SELECT * FROM \"t\" LIMIT 5"'
+  hidden: false
+- args: '"ms", "t", 3'
+  expected: '"SELECT TOP 3 * FROM [t]"'
+  hidden: true
+- args: '"ms", "orders", 1'
+  expected: '"SELECT TOP 1 * FROM [orders]"'
+  hidden: true
+- args: '"pg", "a b", 2'
+  expected: '"SELECT * FROM \"a b\" LIMIT 2"'
+  hidden: true
+reference_solution: |
+  interface Dialect { String quote(String n); String build(String table, int n); }
+  static class Pg implements Dialect {
+      public String quote(String n) { return "\"" + n + "\""; }
+      public String build(String table, int n) { return "SELECT * FROM " + quote(table) + " LIMIT " + n; }
+  }
+  static class Ms implements Dialect {
+      public String quote(String n) { return "[" + n + "]"; }
+      public String build(String table, int n) { return "SELECT TOP " + n + " * FROM " + quote(table); }
+  }
+  static Dialect forFamily(String f) {
+      if (f.equals("pg")) return new Pg();
+      if (f.equals("ms")) return new Ms();
+      throw new IllegalArgumentException(f);
+  }
+  public String query(String family, String table, int n) { return forFamily(family).build(table, n); }
+grader: java-driver
+status: PUBLISHED
