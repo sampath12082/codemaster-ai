@@ -1,0 +1,39 @@
+id: ds-110-balancing-model-decision
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Library, Sidecar Mesh or Central Balancer for 40 Polyglot Services
+skills:
+- load-balancing
+- design-decision
+- platform
+objectives:
+- Choose a balancing model for a mixed-language estate.
+- Plan the rollout and exit conditions.
+statement: |
+  A company has 40 services in Java, Go and Node, running on Kubernetes, with 6 platform engineers. Latency is important (p99 target 150 ms end to end), calls between services average
+  4 hops, and the security team wants mutual TLS. Options: (a) a client library per language, (b) a service mesh with sidecars, (c) an internal load balancer per service. Decide, with
+  trade-offs and a rollout plan.
+examples:
+- input: 'Scenario: Library, Sidecar Mesh or Central Balancer for 40 Polyglot Services'
+  output: A decision comparing library, mesh and central balancer with cost, latency, operability and a staged rollout
+reference_links:
+- https://grpc.io/blog/grpc-load-balancing/
+- https://docs.spring.io/spring-cloud-commons/reference/spring-cloud-commons/loadbalancer.html
+concepts:
+- DISTRIBUTED_SYSTEMS.client-side-load-balancing
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Decision: (b) a service mesh with sidecar proxies, rolled out gradually, using client-side load balancing inside the proxy (least requests or power of two choices, outlier ejection, retry budgets, zone awareness).
+  Why. Three languages means three libraries to build, test and upgrade for 40 services; behaviour would drift. The mesh gives one implementation, mutual TLS as a by-product, and consistent telemetry. A
+  central balancer per service adds a hop on each of 4 hops per request, which hurts the 150 ms p99 and multiplies cost and failure points.
+  Costs. Sidecars add CPU and memory per pod, a small latency per hop (typically about a millisecond, to be measured), and operational complexity: upgrades, debugging through proxies, and the control plane
+  as a critical dependency. Six platform engineers must be able to run it; if not, use a managed offering.
+  Rollout. Pilot on three low-risk services with canary traffic and compare p99 and error rate. Then onboard by namespace. Keep the existing path available for rollback during the pilot. Set exit conditions:
+  p99 regression above 10 ms, or an unresolved control plane incident, pauses the rollout.
+  Revisit if the estate shrinks to one language, where a library may be simpler.
+grader: manual-review
+status: PUBLISHED

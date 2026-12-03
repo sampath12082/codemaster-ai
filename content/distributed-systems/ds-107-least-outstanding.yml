@@ -1,0 +1,66 @@
+id: ds-107-least-outstanding
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Route to the Instance With the Fewest In-Flight Requests
+skills:
+- load-balancing
+- least-requests
+- simulation
+objectives:
+- Track in-flight counts per instance.
+- Handle completions, including invalid ones.
+signature: public String route(int nodes, String[] events)
+statement: |
+  There are nodes instances numbered from 0. Each event is "S" (a new request arrives) or "D" followed by an instance number (a request on that instance completes). For "S", send the request to the
+  instance with the fewest in-flight requests, taking the lowest number on ties, and record that number. For "D<k>", reduce the in-flight count of instance k by one; ignore it if k is out of range or has
+  nothing in flight. Return the recorded instance numbers in order, separated by commas, or "" if there were none.
+constraints:
+- At least one instance exists.
+examples:
+- input: nodes = 2, events = [S, S, S, D0, S]
+  output: 0,1,0,0
+reference_links:
+- https://grpc.io/blog/grpc-load-balancing/
+- https://docs.spring.io/spring-cloud-commons/reference/spring-cloud-commons/loadbalancer.html
+concepts:
+- DISTRIBUTED_SYSTEMS.client-side-load-balancing
+tests:
+- args: 2, new String[]{"S","S","S","D0","S"}
+  expected: '"0,1,0,0"'
+  hidden: false
+- args: 3, new String[]{}
+  expected: '""'
+  hidden: true
+- args: 1, new String[]{"D0","S","S"}
+  expected: '"0,0"'
+  hidden: true
+- args: 3, new String[]{"S","S","S","D1","D9","S"}
+  expected: '"0,1,2,1"'
+  hidden: true
+- args: 2, new String[]{"S","D0","D0","S"}
+  expected: '"0,0"'
+  hidden: true
+reference_solution: |
+  public String route(int nodes, String[] events) {
+      int[] inflight = new int[nodes];
+      StringBuilder sb = new StringBuilder();
+      for (String e : events) {
+          if (e.equals("S")) {
+              int best = 0;
+              for (int i = 1; i < nodes; i++) if (inflight[i] < inflight[best]) best = i;
+              inflight[best]++;
+              if (sb.length() > 0) sb.append(',');
+              sb.append(best);
+          } else {
+              int k = Integer.parseInt(e.substring(1));
+              if (k >= 0 && k < nodes && inflight[k] > 0) inflight[k]--;
+          }
+      }
+      return sb.toString();
+  }
+grader: java-driver
+status: PUBLISHED

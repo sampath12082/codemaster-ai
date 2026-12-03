@@ -1,0 +1,41 @@
+id: ds-111-one-instance-hot-after-deploy
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: One Instance Takes 70 Percent of the Traffic
+skills:
+- load-balancing
+- production
+- diagnosis
+- grpc
+objectives:
+- Find why traffic concentrates on one backend after a deploy.
+- Fix balancing and add detection.
+statement: |
+  After a rolling deploy of the pricing service (10 pods), one pod runs at 90 percent CPU while the others idle; latency rises and that pod restarts under load. The caller, a gRPC service in another
+  team, created one channel at startup to the service's DNS name. The cluster DNS returns the pod addresses, and the client library default policy is pick_first. The caller was not redeployed.
+  Diagnose, fix, and prevent a repeat.
+examples:
+- input: 'Scenario: One Instance Takes 70 Percent of the Traffic'
+  output: A diagnosis of pick_first and long-lived connections, immediate relief, a round-robin or mesh fix, and monitoring of load imbalance
+reference_links:
+- https://grpc.io/blog/grpc-load-balancing/
+- https://docs.spring.io/spring-cloud-commons/reference/spring-cloud-commons/loadbalancer.html
+concepts:
+- DISTRIBUTED_SYSTEMS.client-side-load-balancing
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Root cause. With pick_first, a gRPC channel connects to the first address it gets and keeps that single HTTP/2 connection, multiplexing every call on it. After the rolling deploy, the caller's
+  connection moved to one surviving pod (the first address it could reach during the churn) and stayed there, so that pod got nearly all calls from this caller. DNS-based discovery is only refreshed on
+  connection failure and at intervals, and does not rebalance healthy connections.
+  Evidence. Per-pod request rate and connection counts from the service side show one pod with most connections from the caller's addresses; the caller's channel state logs show a single subchannel.
+  Relief. Restart or scale the callers to reconnect, and add pods temporarily; check that the hot pod's restarts did not drop in-flight work (use graceful shutdown and a readiness probe).
+  Fix. Configure the client with round_robin (or a headless service with a DNS resolver and a load balancing policy), set a max connection age on the server (so connections are recycled and
+  rebalanced), or use a mesh or proxy balancing per request. Also use xDS or a service-config for weighted policies if needed.
+  Prevent. Dashboards for request rate per pod with an alert on imbalance (for example the busiest pod above twice the median); a load test after changes to the client stack; and a platform default of
+  per-request balancing in client libraries.
+grader: manual-review
+status: PUBLISHED
