@@ -1,0 +1,58 @@
+id: java-747-per-key-singleton-registry
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: A Registry of Lazily Created Singletons
+skills:
+- design-patterns
+- creational
+objectives:
+- A Registry of Lazily Created Singletons
+statement: Events are "g:key" (get the shared instance for the key, creating it on first use) and "r:key" (remove the key's instance, so the next get creates a new one). Return the number of instances created per key, as "key=count" pairs sorted by key and joined with commas, or "" for no creations. Ignore events that are malformed (no colon or an unknown action).
+signature: public String creations(String[] events)
+examples:
+- input: events = [g:a, g:a, r:a, g:a, g:b]
+  output: a=2,b=1
+reference_links:
+- https://en.wikipedia.org/wiki/Singleton_pattern
+concepts:
+- JAVA.singleton-pattern
+tests:
+- args: new String[]{"g:a","g:a","r:a","g:a","g:b"}
+  expected: '"a=2,b=1"'
+  hidden: false
+- args: new String[]{}
+  expected: '""'
+  hidden: true
+- args: new String[]{"r:x","bad","q:z"}
+  expected: '""'
+  hidden: true
+- args: new String[]{"g:z","g:a","g:z"}
+  expected: '"a=1,z=1"'
+  hidden: true
+reference_solution: |
+  public String creations(String[] events) {
+      Map<String, Object> live = new HashMap<>();
+      Map<String, Integer> made = new TreeMap<>();
+      for (String e : events) {
+          int i = e.indexOf(':');
+          if (i < 0) continue;
+          String act = e.substring(0, i), key = e.substring(i + 1);
+          if (act.equals("g")) {
+              if (!live.containsKey(key)) { live.put(key, new Object()); made.merge(key, 1, Integer::sum); }
+          } else if (act.equals("r")) {
+              live.remove(key);
+          }
+      }
+      StringBuilder sb = new StringBuilder();
+      for (Map.Entry<String, Integer> en : made.entrySet()) { if (sb.length() > 0) sb.append(','); sb.append(en.getKey()).append('=').append(en.getValue()); }
+      return sb.toString();
+  }
+grader: java-driver
+status: PUBLISHED

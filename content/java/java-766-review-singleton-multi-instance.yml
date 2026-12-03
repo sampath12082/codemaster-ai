@@ -1,0 +1,33 @@
+id: java-766-review-singleton-multi-instance
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Reviewing Singletons in a Scaled-Out Service
+skills:
+- design-patterns
+- concurrency
+- testing
+objectives:
+- Reviewing Singletons in a Scaled-Out Service
+statement: A design relies on an in-memory singleton to enforce that only one job of a type runs at a time, and on a singleton cache of prices. The service is moving from 1 to 8 instances behind a load balancer. Review the design.
+examples:
+- input: 'Scenario: Reviewing Singletons in a Scaled-Out Service'
+  output: A review showing process-level singletons break at scale, with distributed locking, idempotency and cache invalidation
+reference_links:
+- https://en.wikipedia.org/wiki/Double-checked_locking
+concepts:
+- JAVA.singleton-pitfalls
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A singleton is one per process, not one per system. With eight instances, "one job at a time" becomes eight, and each price cache can disagree with the others.
+  Findings: the job exclusion is no longer correct (duplicate runs, double charges); the cache gives inconsistent results and stale reads after updates.
+  Recommendations: replace the in-memory guard with a distributed lock or a database-backed lease with a fencing token and a timeout, or make the job idempotent; move shared cache invalidation to events or use a shared cache with a short time to live and an accepted staleness bound.
+  Also review: start-up and shutdown behaviour, what happens when an instance dies mid-job, and tests that run with several instances. Approve only with a failure-mode analysis and a load test at the new scale.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,33 @@
+id: java-709-diagnosis-shared-cached-instance
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Customers See Each Other's Settings
+skills:
+- design-patterns
+- creational
+objectives:
+- Customers See Each Other's Settings
+statement: Intermittently, a customer sees another customer's currency format in invoices. A recent change made `FormatterFactory.forLocale` cache formatters for speed. The cached object is a SimpleDateFormat/NumberFormat. Diagnose the cause, find the impact, fix and prevent.
+examples:
+- input: 'Scenario: Customers See Each Other''s Settings'
+  output: A diagnosis of a cached non-thread-safe object returned by a factory, with a fix and prevention
+reference_links:
+- https://en.wikipedia.org/wiki/Factory_method_pattern
+concepts:
+- JAVA.factory-method
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Root cause: the factory now returns a shared instance, but the class is not thread-safe (NumberFormat and SimpleDateFormat keep mutable internal state). Concurrent requests mutate and read the same object, and code that calls setMaximumFractionDigits changes it for everyone.
+  Evidence: the problem appears under load only, correlates with the release, and disappears in single-threaded tests. A thread dump or a test with parallel calls reproduces it.
+  Impact: find invoices generated since the release with the wrong format, compare to the customer locale, and regenerate if needed.
+  Fix: return a new formatter per call (cheap) or use an immutable alternative (DateTimeFormatter, or a ThreadLocal), and never mutate cached objects. Document in the factory whether instances are shared.
+  Prevent: a concurrency test, a review rule that cached objects must be immutable, and metrics comparing format by locale.
+grader: manual-review
+status: PUBLISHED

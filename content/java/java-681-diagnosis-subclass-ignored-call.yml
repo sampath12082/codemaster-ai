@@ -1,0 +1,32 @@
+id: java-681-diagnosis-subclass-ignored-call
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: A Discount Disappeared for One Customer Type
+skills:
+- solid
+- code-review
+objectives:
+- A Discount Disappeared for One Customer Type
+statement: After a release, orders from wholesale customers stop receiving the volume discount while retail is unaffected. The only change was a new WholesaleCart extending Cart that overrides addItem to enforce a minimum quantity, and returns early when the quantity is too low, without calling super. Diagnose the cause, assess impact, fix, and prevent.
+examples:
+- input: 'Scenario: A Discount Disappeared for One Customer Type'
+  output: A diagnosis of a Liskov violation with impact analysis, an explicit-rejection fix and contract tests
+reference_links:
+- https://en.wikipedia.org/wiki/SOLID
+concepts:
+- JAVA.solid-violation-spotting
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Root cause: a subclass that skips the base behaviour (super.addItem) when its own rule triggers. Base code that updates the running quantity used by the discount rule is never run, so the volume threshold is never reached. It is a substitutability problem: callers treat WholesaleCart as a Cart and rely on addItem always recording the item.
+  Impact: query orders by customer type since the release, recompute the discount that should have applied, and quantify the shortfall. Decide with finance whether to refund.
+  Fix: reject low quantities explicitly (throw or return a result the caller must handle) instead of silently returning, and keep the base recording behaviour; or prefer composition (a validation step before the cart) over overriding.
+  Prevent: a contract test suite run against every Cart subtype, an alert on discount rate by customer type, and a review rule that overrides must not weaken base postconditions.
+grader: manual-review
+status: PUBLISHED

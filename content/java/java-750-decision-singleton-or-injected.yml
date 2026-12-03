@@ -1,0 +1,31 @@
+id: java-750-decision-singleton-or-injected
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: A Shared Configuration Object
+skills:
+- design-patterns
+- creational
+objectives:
+- A Shared Configuration Object
+statement: A service reads configuration in 60 places via Config.getInstance(). A new engineer proposes passing a Config object through constructors; a senior engineer says the singleton is fine. Decide, and describe how to migrate if you change.
+examples:
+- input: 'Scenario: A Shared Configuration Object'
+  output: A choice for injection with a shared instance, a staged migration and honest conditions for keeping the singleton
+reference_links:
+- https://en.wikipedia.org/wiki/Singleton_pattern
+concepts:
+- JAVA.singleton-pattern
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Prefer injection at the boundaries and keep one shared instance created at startup. Config is read-only, so there is no concurrency problem, but static access hides the dependency, makes tests depend on global state, and prevents running two configurations in one process (for example for tenants or parallel tests).
+  Migration: introduce a Config interface and a constructor parameter in the classes that matter most (those with tests or logic), leave Config.getInstance() delegating to the same instance during the transition, and remove callers module by module. A rule in the build blocks new uses of getInstance.
+  Trade-offs: constructors grow (a hint that a class has too many dependencies), and migration touches 60 places. If the application is small and has no tests needing alternate config, the singleton is acceptable, but record the decision. Measure: tests that need a global reset, and time to write a test for a class using config.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,71 @@
+id: java-691-split-report-pipeline
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Build the Split Reporting Pipeline
+skills:
+- solid
+- refactoring
+objectives:
+- Build the Split Reporting Pipeline
+statement: A one-method report was split into a reader, a rule and a writer. Each input line is "name,amount". Skip lines without a comma or with a non-integer amount. Keep only amounts of at least min. Output the remaining lines in input order as "name=amount" joined by ";", or "NONE" if none remain. Use separate small classes for the three steps.
+signature: public String report(String[] lines, int min)
+examples:
+- input: lines = [a,5, b,x, c, d,9], min = 6
+  output: d=9
+reference_links:
+- https://en.wikipedia.org/wiki/SOLID
+concepts:
+- JAVA.solid-refactoring
+tests:
+- args: new String[]{"a,5","b,x","c","d,9"}, 6
+  expected: '"d=9"'
+  hidden: false
+- args: new String[]{}, 1
+  expected: '"NONE"'
+  hidden: true
+- args: new String[]{"a,5","b,7","c,7"}, 5
+  expected: '"a=5;b=7;c=7"'
+  hidden: true
+- args: new String[]{"z,-4"}, 0
+  expected: '"NONE"'
+  hidden: true
+- args: new String[]{"k,3","k,3"}, 3
+  expected: '"k=3;k=3"'
+  hidden: true
+reference_solution: |
+  static class Row { final String name; final int amount; Row(String n, int a) { name = n; amount = a; } }
+  static class Reader {
+      List<Row> read(String[] lines) {
+          List<Row> out = new ArrayList<>();
+          for (String l : lines) {
+              int i = l.indexOf(',');
+              if (i < 0) continue;
+              try { out.add(new Row(l.substring(0, i), Integer.parseInt(l.substring(i + 1)))); } catch (NumberFormatException e) { }
+          }
+          return out;
+      }
+  }
+  static class MinRule { boolean keep(Row r, int min) { return r.amount >= min; } }
+  static class Writer {
+      String write(List<Row> rows) {
+          if (rows.isEmpty()) return "NONE";
+          StringBuilder sb = new StringBuilder();
+          for (Row r : rows) { if (sb.length() > 0) sb.append(';'); sb.append(r.name).append('=').append(r.amount); }
+          return sb.toString();
+      }
+  }
+  public String report(String[] lines, int min) {
+      List<Row> kept = new ArrayList<>();
+      MinRule rule = new MinRule();
+      for (Row r : new Reader().read(lines)) if (rule.keep(r, min)) kept.add(r);
+      return new Writer().write(kept);
+  }
+grader: java-driver
+status: PUBLISHED

@@ -1,0 +1,61 @@
+id: java-761-lazy-holder-retry
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: A Lazy Holder That Does Not Cache Failures
+skills:
+- design-patterns
+- concurrency
+- testing
+objectives:
+- A Lazy Holder That Does Not Cache Failures
+statement: 'Write a lazy value holder. get() calls the supplier the first time and caches the result. If the supplier throws, the failure is not cached: the next get() calls the supplier again. Simulate it: the supplier throws a RuntimeException on its first `failures` calls and then returns "ok#" plus its call number. run(failures, gets) makes `gets` calls to get() and returns one entry per call: "ERR" if that call threw, otherwise the value, joined with commas.'
+signature: public String run(int failures, int gets)
+examples:
+- input: failures = 2, gets = 4
+  output: ERR,ERR,ok#3,ok#3
+reference_links:
+- https://en.wikipedia.org/wiki/Double-checked_locking
+concepts:
+- JAVA.singleton-pitfalls
+tests:
+- args: 2, 4
+  expected: '"ERR,ERR,ok#3,ok#3"'
+  hidden: false
+- args: 0, 2
+  expected: '"ok#1,ok#1"'
+  hidden: true
+- args: 3, 3
+  expected: '"ERR,ERR,ERR"'
+  hidden: true
+- args: 1, 0
+  expected: '""'
+  hidden: true
+reference_solution: |
+  static class Lazy<T> {
+      private final Supplier<T> s; private T value; private boolean done;
+      Lazy(Supplier<T> s) { this.s = s; }
+      synchronized T get() { if (!done) { value = s.get(); done = true; } return value; }
+  }
+  public String run(int failures, int gets) {
+      int[] calls = {0};
+      Lazy<String> lazy = new Lazy<>(() -> {
+          int c = ++calls[0];
+          if (c <= failures) throw new RuntimeException("fail");
+          return "ok#" + c;
+      });
+      StringBuilder sb = new StringBuilder();
+      for (int i = 0; i < gets; i++) {
+          if (i > 0) sb.append(',');
+          try { sb.append(lazy.get()); } catch (RuntimeException e) { sb.append("ERR"); }
+      }
+      return sb.toString();
+  }
+grader: java-driver
+status: PUBLISHED

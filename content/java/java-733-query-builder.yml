@@ -1,0 +1,60 @@
+id: java-733-query-builder
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Build a Query String Step by Step
+skills:
+- design-patterns
+- creational
+objectives:
+- Build a Query String Step by Step
+statement: Build a query from parts given as "key=value" strings. Use a builder with where(key, value) steps, an orderBy(field) step, and build(). Parts with a blank value are skipped. The result is "WHERE k1='v1' AND k2='v2'" followed by " ORDER BY f" when an order field is given (a non-empty string), and an empty string when there are no conditions and no order. If only an order is given, the result is "ORDER BY f".
+signature: public String query(String[] parts, String orderBy)
+examples:
+- input: parts = [a=1, b=2], orderBy = "a"
+  output: WHERE a='1' AND b='2' ORDER BY a
+reference_links:
+- https://en.wikipedia.org/wiki/Builder_pattern
+concepts:
+- JAVA.builder-pattern
+tests:
+- args: new String[]{"a=1","b=2"}, "a"
+  expected: '"WHERE a=''1'' AND b=''2'' ORDER BY a"'
+  hidden: false
+- args: new String[]{}, ""
+  expected: '""'
+  hidden: true
+- args: new String[]{}, "z"
+  expected: '"ORDER BY z"'
+  hidden: true
+- args: new String[]{"k="}, ""
+  expected: '""'
+  hidden: true
+- args: new String[]{"x=9"}, ""
+  expected: '"WHERE x=''9''"'
+  hidden: true
+reference_solution: |
+  static class Builder {
+      private final List<String> conds = new ArrayList<>(); private String order = "";
+      Builder where(String k, String v) { if (!v.isEmpty()) conds.add(k + "='" + v + "'"); return this; }
+      Builder orderBy(String f) { order = f; return this; }
+      String build() {
+          StringBuilder sb = new StringBuilder();
+          if (!conds.isEmpty()) sb.append("WHERE ").append(String.join(" AND ", conds));
+          if (!order.isEmpty()) { if (sb.length() > 0) sb.append(' '); sb.append("ORDER BY ").append(order); }
+          return sb.toString();
+      }
+  }
+  public String query(String[] parts, String orderBy) {
+      Builder b = new Builder();
+      for (String p : parts) { int i = p.indexOf('='); if (i > 0) b.where(p.substring(0, i), p.substring(i + 1)); }
+      return b.orderBy(orderBy).build();
+  }
+grader: java-driver
+status: PUBLISHED

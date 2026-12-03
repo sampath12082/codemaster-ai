@@ -1,0 +1,33 @@
+id: java-737-diagnosis-builder-shared-list
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Orders Contain Items From Other Orders
+skills:
+- design-patterns
+- creational
+objectives:
+- Orders Contain Items From Other Orders
+statement: Support reports orders that include items from previous orders, and only in a batch job. A recent refactoring introduced an OrderBuilder as a Spring singleton bean reused across the loop, with a build() that passes its internal item list to the order. Diagnose, quantify, fix and prevent.
+examples:
+- input: 'Scenario: Orders Contain Items From Other Orders'
+  output: A diagnosis of builder state shared across products, with reconciliation, fix and prevention
+reference_links:
+- https://en.wikipedia.org/wiki/Builder_pattern
+concepts:
+- JAVA.builder-pattern
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Root cause: the builder is shared state. A singleton builder keeps its list between orders, and build() hands out the live list, so later orders contain earlier items (and earlier orders change after the fact). Online requests were fine because each request built one order and the builder was reset by luck of timing.
+  Evidence: reproduce with two orders in a loop; check that order ids differ but item lists overlap.
+  Impact: query orders created by the batch since the release where item counts exceed what the source had, compare to the source records, and correct or cancel them with finance and customer support.
+  Fix: create a new builder per order (prototype scope or a factory), copy the list in build(), and clear state.
+  Prevent: a unit test that builds two products from one builder, a code review rule against singleton builders, and a reconciliation job comparing item totals with the source.
+grader: manual-review
+status: PUBLISHED

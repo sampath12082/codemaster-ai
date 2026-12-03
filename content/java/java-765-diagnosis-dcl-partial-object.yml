@@ -1,0 +1,34 @@
+id: java-765-diagnosis-dcl-partial-object
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Rare NullPointerException After Startup
+skills:
+- design-patterns
+- concurrency
+- testing
+objectives:
+- Rare NullPointerException After Startup
+statement: After a performance optimisation replaced a synchronized getter with double-checked locking, a service throws a NullPointerException once in about a million requests, always in the first seconds after startup, from a field that is set in the singleton's constructor. Diagnose, quantify, fix and prevent.
+examples:
+- input: 'Scenario: Rare NullPointerException After Startup'
+  output: A diagnosis of unsafe publication in double-checked locking, with evidence, impact and safer alternatives
+reference_links:
+- https://en.wikipedia.org/wiki/Double-checked_locking
+concepts:
+- JAVA.singleton-pitfalls
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Root cause: the instance field is not volatile. Under the Java memory model another thread can see the non-null reference before the constructor's writes are visible, so it uses a partially constructed object. The window is tiny and only appears right after start when many threads race.
+  Evidence: the NPE site is a field set in the constructor; the timing matches startup; adding volatile or a synchronized getter in a test build removes it.
+  Impact: count failed requests, check whether partial objects wrote bad data (for example a cache populated with defaults), and decide on repairs.
+  Fix: use the holder idiom or an eager final field; if DCL is kept, declare the field volatile and keep fields final where possible (final field semantics add safety).
+  Prevent: concurrency stress tests (jcstress), avoiding hand-written locking in reviews, and a startup warm-up before the service accepts traffic.
+grader: manual-review
+status: PUBLISHED

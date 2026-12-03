@@ -1,0 +1,69 @@
+id: java-734-refactor-telescoping
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace a Telescoping Constructor With a Builder
+skills:
+- design-patterns
+- creational
+objectives:
+- Replace a Telescoping Constructor With a Builder
+statement: |
+  Server has overloaded constructors for optional settings. Refactor to a builder with named steps. Defaults: port 80, secure false. describe returns host + ":" + port, followed by " (tls)" if secure. Keep results the same.
+
+  ```
+  static class Server {
+      final String host; final int port; final boolean secure;
+      Server(String host) { this(host, 80); }
+      Server(String host, int port) { this(host, port, false); }
+      Server(String host, int port, boolean secure) { this.host = host; this.port = port; this.secure = secure; }
+      String describe() { return host + ":" + port + (secure ? " (tls)" : ""); }
+  }
+  public String describe(String host, int port, boolean secure) {
+      return port == 0 ? new Server(host).describe() : new Server(host, port, secure).describe();
+  }
+  ```
+signature: public String describe(String host, int port, boolean secure)
+examples:
+- input: host = "h", port = 443, secure = true
+  output: h:443 (tls)
+reference_links:
+- https://en.wikipedia.org/wiki/Builder_pattern
+concepts:
+- JAVA.builder-pattern
+tests:
+- args: '"h", 443, true'
+  expected: '"h:443 (tls)"'
+  hidden: false
+- args: '"h", 0, true'
+  expected: '"h:80"'
+  hidden: true
+- args: '"x", 8080, false'
+  expected: '"x:8080"'
+  hidden: true
+reference_solution: |
+  static class Server {
+      final String host; final int port; final boolean secure;
+      private Server(Builder b) { host = b.host; port = b.port; secure = b.secure; }
+      String describe() { return host + ":" + port + (secure ? " (tls)" : ""); }
+      static class Builder {
+          private final String host; private int port = 80; private boolean secure = false;
+          Builder(String host) { this.host = host; }
+          Builder port(int p) { port = p; return this; }
+          Builder secure(boolean s) { secure = s; return this; }
+          Server build() { return new Server(this); }
+      }
+  }
+  public String describe(String host, int port, boolean secure) {
+      Server.Builder b = new Server.Builder(host);
+      if (port != 0) b.port(port).secure(secure);
+      return b.build().describe();
+  }
+grader: java-driver
+status: PUBLISHED

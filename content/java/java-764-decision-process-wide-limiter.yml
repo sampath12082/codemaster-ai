@@ -1,0 +1,33 @@
+id: java-764-decision-process-wide-limiter
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Where a Process-Wide Resource Should Live
+skills:
+- design-patterns
+- concurrency
+- testing
+objectives:
+- Where a Process-Wide Resource Should Live
+statement: A connection pool, a metrics registry and a feature-flag client are each a singleton today. A platform team wants to remove all singletons. Another team says they are genuinely process-wide. Decide which of these should stay shared, and how they should be exposed.
+examples:
+- input: 'Scenario: Where a Process-Wide Resource Should Live'
+  output: A decision separating single-instance lifecycle from global access, with an explicit composition root
+reference_links:
+- https://en.wikipedia.org/wiki/Double-checked_locking
+concepts:
+- JAVA.singleton-pitfalls
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Distinguish between "one per process" as a fact and "global access" as a design choice. All three genuinely need a single instance per process (or per tenant), but none needs a static getInstance.
+  Decision: keep one instance each, created at startup by the application's composition root, and pass them in (constructor injection) or expose through narrow interfaces (a Metrics interface, a Flags interface). Static access stays only inside the composition root.
+  Why: tests can provide fakes, shutdown order is explicit (the pool closes after users), and per-tenant variants become possible.
+  Exception: a logging facade is conventionally static and acceptable. Trade-offs: more wiring code and constructor parameters. Measure: tests that need a global reset, and incidents caused by initialisation order.
+grader: manual-review
+status: PUBLISHED

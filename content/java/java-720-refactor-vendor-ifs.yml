@@ -1,0 +1,60 @@
+id: java-720-refactor-vendor-ifs
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace Repeated Vendor Checks With a Factory
+skills:
+- design-patterns
+- creational
+objectives:
+- Replace Repeated Vendor Checks With a Factory
+statement: |
+  The vendor check is repeated in two methods. Refactor so a single place chooses the vendor and both behaviours come from it. Keep results the same: for "a" the prefix is "A-" and the tax is 10; for "b" the prefix is "B-" and the tax is 20; anything else gives "?-" and 0.
+
+  ```
+  public String invoice(String vendor, int net) {
+      String prefix = vendor.equals("a") ? "A-" : vendor.equals("b") ? "B-" : "?-";
+      int tax = vendor.equals("a") ? 10 : vendor.equals("b") ? 20 : 0;
+      return prefix + (net + net * tax / 100);
+  }
+  ```
+signature: public String invoice(String vendor, int net)
+examples:
+- input: vendor = "b", net = 100
+  output: B-120
+reference_links:
+- https://en.wikipedia.org/wiki/Abstract_factory_pattern
+concepts:
+- JAVA.abstract-factory
+tests:
+- args: '"b", 100'
+  expected: '"B-120"'
+  hidden: false
+- args: '"a", 50'
+  expected: '"A-55"'
+  hidden: true
+- args: '"zzz", 40'
+  expected: '"?-40"'
+  hidden: true
+- args: '"a", 0'
+  expected: '"A-0"'
+  hidden: true
+reference_solution: |
+  interface Vendor { String prefix(); int tax(); }
+  static Vendor of(String v) {
+      if (v.equals("a")) return new Vendor() { public String prefix() { return "A-"; } public int tax() { return 10; } };
+      if (v.equals("b")) return new Vendor() { public String prefix() { return "B-"; } public int tax() { return 20; } };
+      return new Vendor() { public String prefix() { return "?-"; } public int tax() { return 0; } };
+  }
+  public String invoice(String vendor, int net) {
+      Vendor x = of(vendor);
+      return x.prefix() + (net + net * x.tax() / 100);
+  }
+grader: java-driver
+status: PUBLISHED

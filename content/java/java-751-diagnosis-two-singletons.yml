@@ -1,0 +1,33 @@
+id: java-751-diagnosis-two-singletons
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Two Instances of a Supposed Singleton
+skills:
+- design-patterns
+- creational
+objectives:
+- Two Instances of a Supposed Singleton
+statement: A rate limiter that is a singleton is allowing double the intended traffic in one application server. Logs show two different object ids for the limiter in the same JVM, after the app was deployed as a web application with a shared library in the server's lib folder. Diagnose, quantify, fix and prevent.
+examples:
+- input: 'Scenario: Two Instances of a Supposed Singleton'
+  output: A diagnosis of one-per-class-loader singletons, with evidence, impact and a distributed alternative
+reference_links:
+- https://en.wikipedia.org/wiki/Singleton_pattern
+concepts:
+- JAVA.singleton-pattern
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Root cause: a singleton is one per class loader. The limiter class exists in the shared library and also in the web application's own packaging (or two web applications each load it), so two class loaders each create their own instance. Each enforces the limit separately.
+  Evidence: print the class loader hash with the object id; check the packaging for duplicate jars.
+  Impact: compare actual request rates to the configured limit during the period, and check downstream effects (rate limit breaches, throttling by partners).
+  Fix: remove the duplicate jar so one loader owns the class, or move the limit into shared infrastructure (a distributed limiter using Redis or the gateway), which is correct if there are several instances anyway.
+  Prevent: a startup check that logs and asserts the loader, dependency convergence checks in the build, and an integration test that deploys as in production.
+grader: manual-review
+status: PUBLISHED

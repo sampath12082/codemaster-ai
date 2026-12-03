@@ -1,0 +1,72 @@
+id: java-776-refactor-clone-to-copy
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace clone With a Copy Factory
+skills:
+- design-patterns
+- creational
+- copying
+objectives:
+- Replace clone With a Copy Factory
+statement: |
+  Polygon implements Cloneable with a fragile clone method. Refactor to a static copy factory (copyOf) that does not rely on Cloneable, keeping behaviour: after adding a point to the copy, the original keeps its points.
+
+  ```
+  static class Polygon implements Cloneable {
+      List<Integer> pts = new ArrayList<>();
+      @Override public Polygon clone() {
+          try { Polygon p = (Polygon) super.clone(); p.pts = new ArrayList<>(pts); return p; }
+          catch (CloneNotSupportedException e) { throw new AssertionError(e); }
+      }
+  }
+  public String test(int[] pts) {
+      Polygon a = new Polygon();
+      for (int x : pts) a.pts.add(x);
+      Polygon b = a.clone();
+      b.pts.add(99);
+      return a.pts.size() + "," + b.pts.size();
+  }
+  ```
+signature: public String test(int[] pts)
+examples:
+- input: pts = [1, 2, 3]
+  output: 3,4
+reference_links:
+- https://en.wikipedia.org/wiki/Prototype_pattern
+concepts:
+- JAVA.prototype-pattern
+tests:
+- args: new int[]{1,2,3}
+  expected: '"3,4"'
+  hidden: false
+- args: new int[]{}
+  expected: '"0,1"'
+  hidden: true
+- args: new int[]{7}
+  expected: '"1,2"'
+  hidden: true
+reference_solution: |
+  static class Polygon {
+      List<Integer> pts = new ArrayList<>();
+      static Polygon copyOf(Polygon other) {
+          Polygon p = new Polygon();
+          p.pts = new ArrayList<>(other.pts);
+          return p;
+      }
+  }
+  public String test(int[] pts) {
+      Polygon a = new Polygon();
+      for (int x : pts) a.pts.add(x);
+      Polygon b = Polygon.copyOf(a);
+      b.pts.add(99);
+      return a.pts.size() + "," + b.pts.size();
+  }
+grader: java-driver
+status: PUBLISHED
