@@ -73,11 +73,34 @@ ITEM_TYPE_FORMAT = {
     "CODING": "CODING_CHALLENGE",
     "SPRING_CHALLENGE": "CODING_CHALLENGE",
     "SCENARIO": "SCENARIO_INTERVIEW",
+    # Formats added for the OOP, design, system design and CI/CD work. Quiz formats are auto-graded; the
+    # code formats use java-driver; the rest are written answers (grader: manual-review).
+    "SCENARIO_INTERVIEW": "SCENARIO_INTERVIEW",
+    "CODE_COMPLETION": "CODE_COMPLETION",
+    "DEBUGGING": "DEBUGGING",
+    "REFACTORING": "REFACTORING",
+    "CODING_CHALLENGE": "CODING_CHALLENGE",
+    "ARCHITECTURE_REVIEW": "ARCHITECTURE_REVIEW",
+    "DESIGN_DECISION": "DESIGN_DECISION",
+    "PRODUCTION_DIAGNOSIS": "PRODUCTION_DIAGNOSIS",
+    "CASE_STUDY": "CASE_STUDY",
 }
 
 # Existing difficulty values mapped to the Level 3 model. The mapping is an assumption:
 # EASY is treated as L2 (Basic) because the platform targets engineers, so L1 is never reached.
 DIFFICULTY_LEVEL = {"EASY": "L2", "MEDIUM": "L3", "HARD": "L4"}
+# An item may declare its level explicitly with `level: L1` .. `level: L8`. The declared level must agree with the
+# item's difficulty, so the three-value difficulty the server uses stays meaningful (checked by the validator).
+LEVEL_DIFFICULTY = {"L1": "EASY", "L2": "EASY", "L3": "MEDIUM", "L4": "HARD",
+                    "L5": "HARD", "L6": "HARD", "L7": "HARD", "L8": "HARD"}
+
+
+def item_level(item: dict) -> str | None:
+    """The Level 3 level of an item: its explicit `level` when valid, otherwise mapped from difficulty."""
+    declared = item.get("level")
+    if declared in LEVEL_DIFFICULTY:
+        return declared
+    return DIFFICULTY_LEVEL.get(item.get("difficulty"))
 LEVEL_NAMES = {
     "L1": "Beginner",
     "L2": "Basic",
@@ -357,7 +380,7 @@ def analyse(tech_map: TechMap, items: list[dict]) -> Analysis:
 
     for item in tagged_items:
         fmt = ITEM_TYPE_FORMAT.get(item.get("type"))
-        level = DIFFICULTY_LEVEL.get(item.get("difficulty"))
+        level = item_level(item)
         if fmt is None:
             unmapped[str(item.get("type"))] += 1
         else:
@@ -393,7 +416,7 @@ def analyse(tech_map: TechMap, items: list[dict]) -> Analysis:
         "difficulty": Metric(
             "Difficulty coverage", sum(len(leaf_levels[l.id]) for l in leaves),
             total_leaves * len(LEVEL_NAMES),
-            "Pairs (leaf, Level 3 level) reached through the EASY/MEDIUM/HARD mapping / (leaves x 8 levels)."),
+            "Pairs (leaf, Level 3 level) reached by an item, through its declared `level` or else the EASY/MEDIUM/HARD mapping / (leaves x 8 levels)."),
         "version": Metric(
             "Version coverage", sum(len(leaf_versions[l.id]) for l in leaves),
             sum(len(l.versions) for l in leaves),

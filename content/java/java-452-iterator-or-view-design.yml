@@ -1,0 +1,42 @@
+id: java-452-iterator-or-view-design
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Inner Class, Static Nested Class or Lambda for a Collection's Iterator
+skills:
+- inner-classes
+- design-decision
+- iterator
+objectives:
+- Choose how to implement an iterator and view classes for a custom collection.
+- Weigh coupling, memory and clarity.
+statement: |
+  You write a custom collection class RingBuffer. Its iterator needs access to the buffer array, head index and size. Options: (a) a private inner class
+  implementing Iterator; (b) a private static nested class receiving a snapshot or references; (c) an anonymous class or a lambda-based Spliterator.
+  The buffer is used in a service where iterators are sometimes stored for later and passed to other components. Decide.
+examples:
+- input: 'Scenario: Inner Class, Static Nested Class or Lambda for a Collection''s Iterator'
+  output: A decision on coupling, visibility to changes, fail-fast behaviour and lifetime of iterators
+reference_links:
+- https://docs.oracle.com/javase/tutorial/java/javaOO/innerclasses.html
+concepts:
+- JAVA.inner-classes
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Decision: (a), a private inner class, with a modification counter for fail-fast behaviour and clear documentation that iterators are not for long-term storage.
+  Why. The iterator is by nature a view of one RingBuffer instance and needs its internal state; the inner class gets this for free without exposing fields, and the code
+  stays short and readable. JDK collections (ArrayList.Itr) follow this pattern.
+  Risk: the hidden reference keeps the buffer alive if an iterator is stored. Mitigation: document it, and if components must keep iteration state, give them a snapshot
+  (toList) or a cursor object that copies the bounds, which is option (b).
+  Why not (c): an anonymous class has no name in stack traces and cannot be tested separately; use it for one-off cases.
+  Fail-fast: store modCount at creation, check it in next(), and throw ConcurrentModificationException. For concurrent use, use a copy-on-write or a locked structure
+  instead.
+  Test: iterate while adding (expect an exception), iterate an empty buffer, wrap-around positions, remove support (throw UnsupportedOperationException or implement it).
+grader: manual-review
+status: PUBLISHED

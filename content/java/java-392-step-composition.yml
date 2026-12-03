@@ -1,0 +1,67 @@
+id: java-392-step-composition
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Compose Steps With a Default Method
+skills:
+- default-methods
+- composition
+- functional
+objectives:
+- Write a default method that returns a composed behaviour.
+- Apply a pipeline of small steps in order.
+signature: public int run(String[] ops, int x)
+statement: |
+  Define an interface Step with one abstract method int apply(int x) and a default method Step then(Step next) that returns a step doing this one first, then next.
+  Each entry of ops is a sign and a number: "+k" adds k, "-k" subtracts k, "*k" multiplies by k. Build one Step per entry, combine them with then() in
+  order, and apply the result to x. With no operations, return x unchanged. Use int arithmetic with normal overflow.
+examples:
+- input: ops = [+3, *2], x = 4
+  output: '14'
+  explanation: (4 + 3) * 2
+reference_links:
+- https://docs.oracle.com/javase/tutorial/java/IandI/defaultmethods.html
+concepts:
+- JAVA.default-methods
+tests:
+- args: new String[]{"+3","*2"}, 4
+  expected: '14'
+  hidden: false
+- args: new String[]{}, 9
+  expected: '9'
+  hidden: true
+- args: new String[]{"*2","+3"}, 4
+  expected: '11'
+  hidden: true
+- args: new String[]{"-10","*-3","+1"}, 5
+  expected: '16'
+  hidden: true
+- args: new String[]{"*65536","*65536"}, 3
+  expected: '0'
+  hidden: true
+reference_solution: |
+  interface Step {
+      int apply(int x);
+      default Step then(Step next) { return x -> next.apply(apply(x)); }
+  }
+  static Step parse(String op) {
+      int k = Integer.parseInt(op.substring(1));
+      switch (op.charAt(0)) {
+          case '+': return x -> x + k;
+          case '-': return x -> x - k;
+          default: return x -> x * k;
+      }
+  }
+  public int run(String[] ops, int x) {
+      Step s = v -> v;
+      for (String op : ops) s = s.then(parse(op));
+      return s.apply(x);
+  }
+grader: java-driver
+status: PUBLISHED

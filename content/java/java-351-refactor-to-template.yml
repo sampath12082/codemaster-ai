@@ -1,0 +1,91 @@
+id: java-351-refactor-to-template
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Collapse Two Copies of an Algorithm Into a Template
+skills:
+- abstract-classes
+- refactoring
+- template-method
+objectives:
+- Extract the invariant algorithm into a final method.
+- Leave only the differences in subclasses.
+signature: public String export(String kind, String[] rows)
+statement: |
+  CsvExport and JsonExport repeat the same algorithm with different pieces. Refactor them so that one abstract class owns the algorithm in a
+  final method, and the subclasses supply only the header, the row format and the footer. Output must not change.
+
+  ```
+  static class CsvExport {
+      String run(String[] rows) {
+          StringBuilder sb = new StringBuilder("id,name\n");
+          for (String r : rows) sb.append(r).append("\n");
+          return sb.append("#").append(rows.length).toString();
+      }
+  }
+  static class JsonExport {
+      String run(String[] rows) {
+          StringBuilder sb = new StringBuilder("BEGIN\n");
+          for (String r : rows) sb.append("{\"v\":\"").append(r).append("\"}\n");
+          return sb.append("END").toString();
+      }
+  }
+  public String export(String kind, String[] rows) {
+      return kind.equals("CSV") ? new CsvExport().run(rows) : new JsonExport().run(rows);
+  }
+  ```
+examples:
+- input: kind = "CSV", rows = [a]
+  output: |-
+    id,name
+    a
+    #1
+reference_links:
+- https://docs.oracle.com/javase/tutorial/java/IandI/abstract.html
+concepts:
+- JAVA.abstract-classes
+tests:
+- args: '"CSV", new String[]{"a"}'
+  expected: '"id,name\na\n#1"'
+  hidden: false
+- args: '"JSON", new String[]{"x","y"}'
+  expected: '"BEGIN\n{\"v\":\"x\"}\n{\"v\":\"y\"}\nEND"'
+  hidden: true
+- args: '"CSV", new String[]{}'
+  expected: '"id,name\n#0"'
+  hidden: true
+- args: '"JSON", new String[]{}'
+  expected: '"BEGIN\nEND"'
+  hidden: true
+reference_solution: |
+  static abstract class Export {
+      abstract String header();
+      abstract String row(String r);
+      abstract String footer(int n);
+      final String run(String[] rows) {
+          StringBuilder sb = new StringBuilder(header()).append("\n");
+          for (String r : rows) sb.append(row(r)).append("\n");
+          return sb.append(footer(rows.length)).toString();
+      }
+  }
+  static class CsvExport extends Export {
+      String header() { return "id,name"; }
+      String row(String r) { return r; }
+      String footer(int n) { return "#" + n; }
+  }
+  static class JsonExport extends Export {
+      String header() { return "BEGIN"; }
+      String row(String r) { return "{\"v\":\"" + r + "\"}"; }
+      String footer(int n) { return "END"; }
+  }
+  public String export(String kind, String[] rows) {
+      return (kind.equals("CSV") ? new CsvExport() : new JsonExport()).run(rows);
+  }
+grader: java-driver
+status: PUBLISHED

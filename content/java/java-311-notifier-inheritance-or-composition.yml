@@ -1,0 +1,48 @@
+id: java-311-notifier-inheritance-or-composition
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Inherit From a Base Notifier or Compose It
+skills:
+- inheritance
+- composition
+- design-decision
+objectives:
+- Choose between extending a base class and holding a collaborator.
+- Name the fragile base class risk and a concrete test for it.
+statement: |
+  A payments team has an EmailNotifier class with send(Message). Product wants two variants: one that retries three times, and
+  one that also writes an audit record. The first suggestion is RetryingEmailNotifier extends EmailNotifier and
+  AuditedRetryingEmailNotifier extends RetryingEmailNotifier. Another engineer wants a Notifier interface with small
+  wrapper classes. Decide which to build. Write your decision, the trade-offs, and what would change your mind.
+examples:
+- input: 'Scenario: Inherit From a Base Notifier or Compose It'
+  output: A decision with trade-offs, the fragile base class risk, the combinatorial subclass problem and conditions that would change it
+reference_links:
+- https://docs.oracle.com/javase/tutorial/java/IandI/subclasses.html
+concepts:
+- JAVA.class-inheritance
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Decision: define a Notifier interface, keep EmailNotifier as the leaf implementation, and build RetryingNotifier and
+  AuditingNotifier as wrappers that hold a Notifier and delegate.
+  Why. (1) Variants combine in any order without a new class per combination: new Auditing(new Retrying(email)). The
+  inheritance chain fixes one order and needs a new subclass for each new mix, for example SMS plus retry. (2) A subclass is
+  coupled to how the base class calls its own methods. If EmailNotifier.send later calls this.sendBatch for every message,
+  an override of send in the subclass can retry twice or audit twice. (3) Wrappers are easy to test with a fake
+  Notifier, with no mail server.
+  Costs. More small types and one level of delegation per call. If the interface grows, every wrapper must forward each new
+  method, which is boilerplate unless the interface stays narrow.
+  What would change my mind. A genuine is-a relationship with shared protected state and a stable base class that we also own
+  and document for extension, such as a template-method base class. Or a strong need to avoid the wrapper allocation on a
+  measured hot path, which is rare for a notification call.
+  Mitigation if inheritance is chosen anyway: make the base class final, or document the self-use of overridable methods,
+  and add a test that counts calls.
+grader: manual-review
+status: PUBLISHED

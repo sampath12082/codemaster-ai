@@ -1,0 +1,48 @@
+id: java-512-authorisation-representation-review
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review Authorisation Data Shared as Enum Ordinals
+skills:
+- enum-collections
+- architecture-review
+- security
+objectives:
+- Find coupling and safety problems in a shared permission representation.
+- Recommend a safer contract.
+statement: |
+  Review. Five services check authorisation using EnumSet<Permission> loaded from a shared library, and exchange permissions as long bitmasks in an internal token and
+  in a Redis cache with a 24 hour TTL. Each service upgrades the library on its own schedule. A service on an older version ignores unknown bits. Tokens are signed but
+  not versioned. Assess the risks and recommend a design.
+examples:
+- input: 'Scenario: Review Authorisation Data Shared as Enum Ordinals'
+  output: A review of version skew, silent mis-decoding, cache lifetime, token format and a versioned code-based contract
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/EnumMap.html
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/EnumSet.html
+concepts:
+- JAVA.enum-collections
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Findings.
+  - Version skew. Services decode the same bits with different enum versions. With an inserted constant, meaning shifts; with an appended one, older services drop the new
+    bit silently, producing both over- and under-privileged decisions.
+  - A 24 hour cache keeps old encodings alive after a release, so incorrect decisions persist beyond the rollback.
+  - Tokens have no version or schema field, so a decoder cannot detect a mismatch. A signature protects integrity but not interpretation.
+  - Ignoring unknown bits means fail-open or fail-closed depends on the permission, which is not a deliberate decision.
+  - No central record of permission meaning, and no audit of changes.
+  Recommendations.
+  1. Define the contract as stable permission codes (strings) with a schema version in tokens and cache entries.
+  2. Decode strictly: unknown codes are logged and denied (fail closed), and a metric alerts on them.
+  3. Centralise permission definitions (a registry with owner and description), generated into each service, and compatibility-tested.
+  4. Shorten or version cache keys so a deploy invalidates old entries.
+  5. Add integration tests that run old and new decoders against the same tokens.
+  Trade-off: larger tokens and a small decoding cost, in return for safe evolution and auditability.
+grader: manual-review
+status: PUBLISHED

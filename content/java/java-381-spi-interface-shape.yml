@@ -1,0 +1,43 @@
+id: java-381-spi-interface-shape
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: One Fat Interface or Several Small Ones for a Public SPI
+skills:
+- interfaces
+- design-decision
+- interface-segregation
+objectives:
+- Choose the shape of a published extension interface.
+- Plan its evolution.
+statement: |
+  Your team publishes a storage SPI that 15 other teams implement for their own backends. Today it is one interface StorageProvider with 14 methods
+  (read, write, list, delete, metadata, locks, presigned links, and more). Most implementers support only some capabilities and throw
+  UnsupportedOperationException for the rest. Callers cannot tell what a provider supports. Decide how to reshape it and how to roll out the change.
+examples:
+- input: 'Scenario: One Fat Interface or Several Small Ones for a Public SPI'
+  output: A decision for small capability interfaces with a migration plan and compatibility trade-offs
+reference_links:
+- https://docs.oracle.com/javase/tutorial/java/IandI/createinterface.html
+concepts:
+- JAVA.interfaces
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Decision: split by capability: BlobReader, BlobWriter, BlobLister, LockProvider, LinkSigner, each small and cohesive, and let a provider implement
+  what it supports. Expose capabilities through a lookup (provider.as(LinkSigner.class) returning Optional) or a small descriptor, so callers query before use.
+  Why. UnsupportedOperationException moves a design error to runtime, and callers catch it in different ways. Small interfaces make support explicit at
+  compile time and make fakes tiny (the tests of a caller that needs only reading implement one method).
+  Costs. More types, and a lookup mechanism callers must learn. A composite StorageProvider interface that extends the small ones can remain for
+  compatibility during the transition.
+  Rollout. Release the new interfaces in a minor version, keep StorageProvider as a deprecated composite, provide an adapter that wraps old providers and answers
+  capability queries by probing, publish a migration guide, and add a compatibility test suite per interface that implementers run in their build. Set a
+  removal date a major version away and track how many implementers still use the old interface.
+  Alternative. Default methods that throw would keep one interface but would not fix the discoverability problem.
+grader: manual-review
+status: PUBLISHED

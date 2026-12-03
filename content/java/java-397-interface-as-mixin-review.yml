@@ -1,0 +1,46 @@
+id: java-397-interface-as-mixin-review
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review Interfaces Used as Mixins
+skills:
+- default-methods
+- architecture-review
+- coupling
+objectives:
+- Judge a design that puts business logic in default methods.
+- Recommend alternatives.
+statement: |
+  Review a codebase in which 12 interfaces carry 5 to 30 default methods each ("traits"). Domain classes implement 4 to 6 of them to "mix in" behaviour such as Auditable,
+  Priceable and Exportable. The defaults call each other and rely on getters in the implementing class; several rely on static helper state.
+  New developers cannot tell which code runs for a call. Assess maintainability, testing, evolution and risk, and propose changes.
+examples:
+- input: 'Scenario: Review Interfaces Used as Mixins'
+  output: A review of hidden control flow, implicit contracts, test cost and a move to explicit collaborators
+reference_links:
+- https://docs.oracle.com/javase/tutorial/java/IandI/defaultmethods.html
+concepts:
+- JAVA.default-methods
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Findings.
+  - Behaviour is spread across many interfaces, so understanding one call requires resolving the class, its interfaces and conflict rules. Debugging is slow.
+  - Implicit contracts: defaults assume getters behave in certain ways. An implementer that breaks an assumption breaks the default silently.
+  - Name conflicts between interfaces (defaults with the same name) are resolved ad hoc with X.super calls, an extra hidden coupling.
+  - Static state in helpers makes defaults order-dependent and harder to test in parallel.
+  - Evolution: adding to an interface changes every class using it; changing a default's behaviour is a silent break.
+  - Testing: to test a default, you need an implementing class; tests duplicate fixtures.
+  Recommendations.
+  1. Keep defaults for small convenience methods derived from the abstract ones (like Comparator.reversed).
+  2. Move business logic into explicit collaborators or services: PriceCalculator, AuditTrail, and inject them. Composition makes dependencies visible.
+  3. For shared state-based behaviour use an abstract class or delegation.
+  4. Migrate by extracting the largest interface first, with characterisation tests, then forbid defaults beyond a size limit with ArchUnit.
+  Trade-off: more classes, less magic; for stable, tiny traits defaults remain fine.
+grader: manual-review
+status: PUBLISHED

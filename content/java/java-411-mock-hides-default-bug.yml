@@ -1,0 +1,43 @@
+id: java-411-mock-hides-default-bug
+technology: JAVA
+versions:
+- '11'
+- '17'
+- '21'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: A Rounding Bug the Unit Tests Could Not See
+skills:
+- private-interface-methods
+- production
+- diagnosis
+- testing
+objectives:
+- Explain why mocking an interface hid a bug in its default and private logic.
+- Fix the test approach.
+statement: |
+  Customers are charged 5 cents too much on certain orders. The logic is in PricingRules, an interface with a default method total() that calls a private
+  method roundToNickel(). Tests for the checkout service pass; they use Mockito mock(PricingRules.class) with total() stubbed to return fixed values. A bug fix to
+  roundToNickel two releases ago introduced the error. Diagnose how it escaped, how you find the exact affected orders, and how you prevent it.
+examples:
+- input: 'Scenario: A Rounding Bug the Unit Tests Could Not See'
+  output: A diagnosis showing mocks bypass default methods, a way to find affected orders, a fix and a stronger test strategy
+reference_links:
+- https://openjdk.org/jeps/213
+- https://docs.oracle.com/javase/tutorial/java/IandI/defaultmethods.html
+concepts:
+- JAVA.private-interface-methods
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Why it escaped. A Mockito mock of an interface does not run default methods; it returns the stubbed values. The code in total() and roundToNickel()
+  never executed in any checkout test. PricingRules had no direct tests because the logic was assumed trivial.
+  Reproduce. Instantiate a trivial implementation (new PricingRules() {}) in a unit test and run totals across boundary values, such as amounts ending in
+  1 to 4 cents and 5 to 9 cents. A table test of expected rounding shows the off-by-5 pattern, for example a (v + 7) / 5 * 5 instead of (v + 2) / 5 * 5.
+  Find affected orders. Recompute the correct total for orders since the release from stored line items (read-only), compare with the charged amount, and list
+  differences. Group by customer and amount, and agree the refund process with finance and support. Do not edit billing data in place.
+  Fix. Correct the rounding, add the table test and a property test (result is a multiple of 5 and within 2 of the input).
+  Prevent. Test default and private logic through a real implementation; use mocks for collaborators across a boundary, not for the class under test. Add a check that
+  reconciles charged amounts with recomputed totals daily and alerts on any difference.
+grader: manual-review
+status: PUBLISHED

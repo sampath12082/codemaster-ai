@@ -1,0 +1,41 @@
+id: java-410-where-shared-logic-lives
+technology: JAVA
+versions:
+- '11'
+- '17'
+- '21'
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Private Interface Method, Utility Class or Abstract Skeleton
+skills:
+- private-interface-methods
+- design-decision
+- abstract-classes
+objectives:
+- Decide where shared logic for default methods should live.
+- Weigh visibility, testing and baseline Java version.
+statement: |
+  A library interface Exporter has 4 default methods that all need the same 40 lines of escaping and line-wrapping logic. The library supports Java 11 and later.
+  Options: a private interface method, a package-private final utility class, or an abstract class AbstractExporter that implementations extend. Choose and justify.
+examples:
+- input: 'Scenario: Private Interface Method, Utility Class or Abstract Skeleton'
+  output: A choice with testing, visibility, evolution and compatibility trade-offs
+reference_links:
+- https://openjdk.org/jeps/213
+- https://docs.oracle.com/javase/tutorial/java/IandI/defaultmethods.html
+concepts:
+- JAVA.private-interface-methods
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Decision: a package-private final utility class (EscapingUtil) with static methods and its own unit tests, called from the defaults. A single small private
+  method inside the interface is fine for a few lines.
+  Why. 40 lines of non-trivial logic deserve direct unit tests, which a private interface method makes impossible without going through
+  defaults. A utility class is not part of the public API, does not affect implementers, and can be refactored freely. The abstract class option
+  forces implementers to use their one superclass, hurting people who already extend something, and adds API.
+  Private interface method: best for two or three tiny shared lines, since it keeps the code next to its callers with no new file.
+  Costs of the utility class: logic lives in another file and is static, so it is not replaceable. If variations are needed, inject a strategy instead.
+  Java 11 baseline makes private interface methods available, so compatibility is not a reason to avoid them here; testability is.
+  Check. Mutation or branch coverage on the utility; an API-diff check showing no public additions.
+grader: manual-review
+status: PUBLISHED

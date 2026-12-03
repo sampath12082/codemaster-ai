@@ -1,0 +1,50 @@
+id: java-355-abstract-batch-job-review
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review an Abstract Base With Twenty Hooks
+skills:
+- abstract-classes
+- architecture-review
+- template-method
+objectives:
+- Judge a template-method framework that has grown too many hooks.
+- Propose an evolution path.
+statement: |
+  Review: AbstractBatchJob has a final run() with 12 steps and about 20 protected hook methods, some with default behaviour, some abstract. 60 jobs extend it. Jobs override
+  hooks in different combinations, and some override a hook only to disable it with an empty body. The ordering of three hooks is documented only in a wiki
+  page. The platform team cannot change the skeleton without breaking jobs. Assess it for evolvability, reliability, testing and team autonomy, and
+  recommend steps.
+examples:
+- input: 'Scenario: Review an Abstract Base With Twenty Hooks'
+  output: 'A review of a god base class: change risk, hidden ordering, testing, and a plan to move to composition'
+reference_links:
+- https://docs.oracle.com/javase/tutorial/java/IandI/abstract.html
+concepts:
+- JAVA.abstract-classes
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Findings.
+  - Rigid skeleton. 12 steps and 20 hooks make the base class the real application. Adding a step or changing order affects all 60 jobs. This is the
+    fragile base class problem on a large scale.
+  - Empty overrides signal that the skeleton does not fit. Jobs that disable hooks depend on hook ordering and on defaults staying as they are.
+  - Hidden ordering rules in a wiki are untestable and drift. Reliability risk: a job overriding hooks in the wrong order can skip commits or
+    double-process.
+  - Testing: each job test starts a big skeleton, or stubs protected methods. Slow and brittle.
+  - Autonomy: teams wait for the platform team to add hooks.
+  Recommendations.
+  1. Freeze new hooks. Document each hook's contract in Javadoc and add a contract test kit that every job runs.
+  2. Identify which hooks are really policy choices (retry, checkpoint, idempotency) and make them injected collaborators with defaults.
+  3. Provide a small step pipeline (list of Step objects) so jobs compose only the steps they need; adapt old jobs through a bridge class.
+  4. Migrate by risk and by frequency of change, measuring hooks used per job and the number of empty overrides.
+  5. Keep the template method for the genuinely fixed core: acquire lock, run, record result.
+  Trade-offs: a bridging period with two models, and some loss of compile-time enforcement of ordering, which the pipeline can regain by
+  validating step order at startup.
+grader: manual-review
+status: PUBLISHED

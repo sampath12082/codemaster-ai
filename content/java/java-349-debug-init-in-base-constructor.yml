@@ -1,0 +1,73 @@
+id: java-349-debug-init-in-base-constructor
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: NullPointerException From a Base Constructor Hook
+skills:
+- abstract-classes
+- constructors
+- debugging
+objectives:
+- Find why a field is null inside a method called from a base constructor.
+- Restructure so the hook runs after construction.
+signature: public List<String> build(String seed)
+statement: |
+  build(seed) should return a list containing the seed once, but it throws a NullPointerException. Fix the classes without changing build's
+  signature. The subclass must still be the one that decides what is added.
+
+  ```
+  static abstract class Base {
+      Base() { init(); }
+      abstract void init();
+  }
+  static class Sub extends Base {
+      final List<String> items = new ArrayList<>();
+      final String seed;
+      Sub(String seed) { this.seed = seed; }
+      void init() { items.add(seed); }
+  }
+  public List<String> build(String seed) { return new Sub(seed).items; }
+  ```
+examples:
+- input: seed = "a"
+  output: '[a]'
+hints:
+- When does the field initialiser of Sub run, compared with the constructor of Base?
+reference_links:
+- https://docs.oracle.com/javase/tutorial/java/IandI/abstract.html
+concepts:
+- JAVA.abstract-classes
+tests:
+- args: '"a"'
+  expected: Arrays.asList("a")
+  hidden: false
+- args: '"zz"'
+  expected: Arrays.asList("zz")
+  hidden: true
+- args: '""'
+  expected: Arrays.asList("")
+  hidden: true
+reference_solution: |
+  static abstract class Base {
+      abstract void init();
+      final void start() { init(); }
+  }
+  static class Sub extends Base {
+      final List<String> items = new ArrayList<>();
+      final String seed;
+      Sub(String seed) { this.seed = seed; }
+      void init() { items.add(seed); }
+  }
+  public List<String> build(String seed) {
+      Sub s = new Sub(seed);
+      s.start();
+      return s.items;
+  }
+grader: java-driver
+status: PUBLISHED

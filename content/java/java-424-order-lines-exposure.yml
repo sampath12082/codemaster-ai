@@ -1,0 +1,41 @@
+id: java-424-order-lines-exposure
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: How an Order Aggregate Exposes Its Lines
+skills:
+- encapsulation
+- design-decision
+- domain-model
+objectives:
+- Choose how a domain object exposes a collection of children.
+- State the cost of each option.
+statement: |
+  An Order holds 1 to 500 OrderLine objects. Rules: at most 100 lines for retail customers, the total must equal the sum of the lines, and lines cannot change after the order
+  is confirmed. Report code needs to iterate the lines frequently. Options: return the internal list, return a copy, return an unmodifiable view, or expose only
+  methods (addLine, lines() as a stream, lineCount). Choose and justify.
+examples:
+- input: 'Scenario: How an Order Aggregate Exposes Its Lines'
+  output: A decision protecting invariants, allowing efficient reads, and handling mutable line objects
+reference_links:
+- https://docs.oracle.com/javase/tutorial/java/javaOO/accesscontrol.html
+concepts:
+- JAVA.encapsulation
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Decision: expose behaviour for changes (addLine, removeLine, confirm) and an unmodifiable view for reads, with OrderLine immutable.
+  Why. The rules (line limit, total, freeze after confirm) can only hold if every change goes through Order. A returned mutable list would let any caller add the
+  101st line or alter lines after confirmation. A copy per read costs O(n) for each call, which matters when reports iterate frequently over hundreds of lines; the view is O(1).
+  Making OrderLine immutable closes the second leak: a view of mutable lines would still allow someone to change a quantity and desync the cached total.
+  Failure modes. A live view changes while a reader iterates, so another thread confirming an order can cause ConcurrentModificationException; if the order is
+  shared across threads, synchronise changes or hand out snapshots (copy) at the thread boundary. Compute the total on demand or update it in the same methods.
+  Alternative. For very large or lazily loaded line sets, return a Stream or Iterable and keep the list private.
+  Test. Property tests: after any sequence of operations, total equals the sum of lines and size is at most 100 for retail; attempts to modify the view throw.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,45 @@
+id: java-382-abstract-method-error-after-upgrade
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: AbstractMethodError After a Library Minor Upgrade
+skills:
+- interfaces
+- production
+- diagnosis
+- binary-compatibility
+objectives:
+- Explain a runtime error that compilation did not catch.
+- Prevent breaking changes to an interface.
+statement: |
+  After a minor-version upgrade of a shared "audit-sdk" jar in one service, requests that write audit events start failing with
+  java.lang.AbstractMethodError: com.acme.audit.AuditSink.flush(). The service has its own class FileSink implements AuditSink, compiled last month. The service's tests pass
+  because the CI build recompiles everything against the new jar; the deployed artifact was assembled from an older compiled FileSink plus the new SDK jar.
+  Diagnose the cause, explain why compile and test did not catch it, and describe the fix and the process change.
+examples:
+- input: 'Scenario: AbstractMethodError After a Library Minor Upgrade'
+  output: Binary incompatibility from an added abstract interface method, why CI missed it, an immediate fix and a compatibility policy
+reference_links:
+- https://docs.oracle.com/javase/tutorial/java/IandI/createinterface.html
+concepts:
+- JAVA.interfaces
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Root cause. The new SDK version added the abstract method flush() to AuditSink. FileSink was compiled against the old interface and lacks the method. The class loads
+  fine, since the JVM resolves interface methods lazily, and fails with AbstractMethodError the first time flush() is invoked.
+  Why it passed CI. CI recompiled FileSink against the new jar; that would have been a compile error, unless the module was built before the upgrade and its jar reused from a
+  cache. In this case, tests ran with the new jar and mock sinks, and no test called flush on a real FileSink.
+  Immediate fix. Roll back the SDK version, or rebuild and release the service with a FileSink implementing flush(). Check other consumers of AuditSink that
+  are compiled separately, such as plugins and sidecar code, with a dependency search.
+  Longer term. In the SDK, adding a method to a published interface must be a default method (with a safe implementation) so that old implementers still work. Add
+  a binary-compatibility check (japicmp or revapi) to the SDK build that fails on an added abstract method in a minor release. Consumers should build with
+  a clean rebuild (no stale module jars) and add a contract test that exercises every interface method on their implementation.
+  Detection. Alert on AbstractMethodError and NoSuchMethodError, which always indicate version skew.
+grader: manual-review
+status: PUBLISHED

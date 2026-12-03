@@ -1,0 +1,45 @@
+id: java-367-eager-static-or-lazy-holder
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Static Initialiser, Lazy Holder or Explicit Startup for Expensive Setup
+skills:
+- initialization
+- design-decision
+- singleton
+objectives:
+- Compare class-init-time work with explicit startup.
+- Weigh failure behaviour and testability.
+statement: |
+  A service has a ClientRegistry that loads partner credentials from a vault and opens connections. A developer put the loading in a static
+  block "so it is always ready". Another suggests the initialisation-on-demand holder idiom. A third wants dependency injection with an explicit start() at
+  application startup. Decide, covering failure behaviour, testing, startup time, and observability.
+examples:
+- input: 'Scenario: Static Initialiser, Lazy Holder or Explicit Startup for Expensive Setup'
+  output: A decision covering failure semantics of class initialisation, testability and operations
+reference_links:
+- https://docs.oracle.com/javase/tutorial/java/javaOO/initial.html
+- https://docs.oracle.com/javase/specs/jls/se17/html/jls-12.html#jls-12.4
+concepts:
+- JAVA.object-initialization
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Decision: dependency injection with an explicit, fail-fast start during application startup. A holder class is acceptable only for cheap, pure,
+  side-effect-free values.
+  Why. Work in a static initialiser runs on whichever thread first touches the class, at an unpredictable time, with the class lock held. If it throws, the class
+  becomes unusable: the first caller gets ExceptionInInitializerError, and every later caller gets NoClassDefFoundError without the cause. A transient
+  vault outage then breaks the process until restart. Class initialisation of two classes referencing each other from different threads can deadlock.
+  A holder idiom is lazy and thread-safe but keeps the same failure semantics, and hides expensive work behind a first request, adding latency
+  to a user call.
+  With an explicit start: startup fails visibly with the real exception, readiness probes reflect it, and retries with backoff are possible. Tests
+  inject a fake registry, with no static state to reset between tests. Startup time becomes visible and measurable as a metric.
+  Costs: more wiring, and the need to ensure nothing uses the registry before start (enforce through constructor injection of a started instance).
+  Exception: a static block is fine for a constant lookup table built from literals.
+grader: manual-review
+status: PUBLISHED

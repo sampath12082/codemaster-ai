@@ -1,0 +1,84 @@
+id: java-350-import-pipeline
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: A Template Method Import Pipeline
+skills:
+- abstract-classes
+- template-method
+- parsing
+objectives:
+- Build a fixed algorithm with format-specific steps.
+- Count good and bad lines without stopping at the first bad one.
+signature: public String importAll(String format, String[] lines)
+statement: |
+  Build an abstract class Importer whose final method run(lines) processes every line in order using an abstract method long parse(String line). parse
+  throws IllegalArgumentException for a bad line. A bad line is counted as rejected and processing continues. Otherwise the parsed value is added to a total.
+  Provide two subclasses:
+  - "CSV": the line is comma-separated integers, and the value is their sum. An empty line, or any field that is not an integer, is bad.
+  - "KV": the line is key=value where value is an integer, and the value is that integer. A line without = or with a non-integer value is bad.
+  importAll(format, lines) uses the subclass for the format and returns "ok=<good> rejected=<bad> total=<sum>". Use KV for any other format name.
+examples:
+- input: format = "CSV", lines = [1,2, 3, x,4]
+  output: ok=1 rejected=1 total=3
+  explanation: The first line sums to 3; the second line has a bad field.
+hints:
+- NumberFormatException is a subclass of IllegalArgumentException.
+reference_links:
+- https://docs.oracle.com/javase/tutorial/java/IandI/abstract.html
+concepts:
+- JAVA.abstract-classes
+tests:
+- args: '"CSV", new String[]{"1,2","x,4"}'
+  expected: '"ok=1 rejected=1 total=3"'
+  hidden: false
+- args: '"KV", new String[]{"a=5","b=7","c"}'
+  expected: '"ok=2 rejected=1 total=12"'
+  hidden: true
+- args: '"CSV", new String[]{"","10"}'
+  expected: '"ok=1 rejected=1 total=10"'
+  hidden: true
+- args: '"KV", new String[]{}'
+  expected: '"ok=0 rejected=0 total=0"'
+  hidden: true
+- args: '"KV", new String[]{"k=-4","k=z"}'
+  expected: '"ok=1 rejected=1 total=-4"'
+  hidden: true
+reference_solution: |
+  static abstract class Importer {
+      abstract long parse(String line);
+      final String run(String[] lines) {
+          int ok = 0, bad = 0; long total = 0;
+          for (String line : lines) {
+              try { total += parse(line); ok++; } catch (IllegalArgumentException e) { bad++; }
+          }
+          return "ok=" + ok + " rejected=" + bad + " total=" + total;
+      }
+  }
+  static class Csv extends Importer {
+      long parse(String line) {
+          if (line.isEmpty()) throw new IllegalArgumentException();
+          long sum = 0;
+          for (String f : line.split(",", -1)) sum += Long.parseLong(f.trim());
+          return sum;
+      }
+  }
+  static class Kv extends Importer {
+      long parse(String line) {
+          int i = line.indexOf('=');
+          if (i < 0) throw new IllegalArgumentException();
+          return Long.parseLong(line.substring(i + 1).trim());
+      }
+  }
+  public String importAll(String format, String[] lines) {
+      Importer imp = format.equals("CSV") ? new Csv() : new Kv();
+      return imp.run(lines);
+  }
+grader: java-driver
+status: PUBLISHED

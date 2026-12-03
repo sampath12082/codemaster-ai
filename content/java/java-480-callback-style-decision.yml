@@ -1,0 +1,43 @@
+id: java-480-callback-style-decision
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Anonymous Class, Lambda or Named Class for Callbacks in a Library
+skills:
+- anonymous-classes
+- design-decision
+- api-design
+objectives:
+- Choose the callback style for a public API and its internal implementation.
+- Weigh testing and memory.
+statement: |
+  A messaging client library offers a MessageHandler callback with two methods, onMessage and onError. Internally it registers handlers with a thread pool. Examples in the
+  docs use anonymous classes; a contributor wants lambdas, another wants named classes. The interface will probably get a third method. Decide for the public API and the
+  internal code.
+examples:
+- input: 'Scenario: Anonymous Class, Lambda or Named Class for Callbacks in a Library'
+  output: A decision on interface shape (functional or not), the style of examples and the internal implementation, with trade-offs
+reference_links:
+- https://docs.oracle.com/javase/tutorial/java/javaOO/anonymousclasses.html
+concepts:
+- JAVA.anonymous-classes
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Decision. Public API: keep MessageHandler with two methods, but give onError a default no-op implementation and make the primary interface functional by splitting: a
+  functional interface MessageListener (onMessage) plus an optional ErrorListener, so common use is a lambda, and add-ons are explicit. A future third method becomes
+  another default method or another small interface.
+  Docs: show a lambda for the simple case and a named class for stateful handlers; show an anonymous class only where the handler needs its own state or
+  to extend an adapter class.
+  Internal code: named classes for anything with logic or state, so it is testable and visible in stack traces and heap dumps, not Outer$3.
+  Why. Anonymous classes in an instance method silently keep the enclosing object alive, which matters for handlers registered for the life of a client. Lambdas that
+  avoid this are lighter. Named classes make behaviour testable by themselves.
+  Costs. Splitting interfaces increases the number of types and registration overloads; document the migration for existing implementers (the old interface can extend the new ones).
+  Test. A test that registers a handler, closes the client and verifies the handler can be garbage collected (weak reference check).
+grader: manual-review
+status: PUBLISHED

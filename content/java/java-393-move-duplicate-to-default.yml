@@ -1,0 +1,73 @@
+id: java-393-move-duplicate-to-default
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Move Shared Code Into a Default Method
+skills:
+- default-methods
+- refactoring
+- duplication
+objectives:
+- Replace copies of the same method with one default.
+- Preserve the output.
+signature: public String send(String channel, String msg)
+statement: |
+  Email, Sms and Push each contain the same format method. Refactor so the shared code lives once, as a default method of Channel, and each
+  class supplies only its name. Output must not change.
+
+  ```
+  interface Channel { String name(); String format(String m); }
+  static class Email implements Channel {
+      public String name() { return "EMAIL"; }
+      public String format(String m) { return "[" + name() + "] " + m.trim(); }
+  }
+  static class Sms implements Channel {
+      public String name() { return "SMS"; }
+      public String format(String m) { return "[" + name() + "] " + m.trim(); }
+  }
+  static class Push implements Channel {
+      public String name() { return "PUSH"; }
+      public String format(String m) { return "[" + name() + "] " + m.trim(); }
+  }
+  public String send(String channel, String msg) {
+      Channel c = channel.equals("EMAIL") ? new Email() : channel.equals("SMS") ? new Sms() : new Push();
+      return c.format(msg);
+  }
+  ```
+examples:
+- input: channel = "SMS", msg = " hi "
+  output: '[SMS] hi'
+reference_links:
+- https://docs.oracle.com/javase/tutorial/java/IandI/defaultmethods.html
+concepts:
+- JAVA.default-methods
+tests:
+- args: '"SMS", " hi "'
+  expected: '"[SMS] hi"'
+  hidden: false
+- args: '"EMAIL", "a b"'
+  expected: '"[EMAIL] a b"'
+  hidden: true
+- args: '"other", "  "'
+  expected: '"[PUSH] "'
+  hidden: true
+reference_solution: |
+  interface Channel {
+      String name();
+      default String format(String m) { return "[" + name() + "] " + m.trim(); }
+  }
+  static class Email implements Channel { public String name() { return "EMAIL"; } }
+  static class Sms implements Channel { public String name() { return "SMS"; } }
+  static class Push implements Channel { public String name() { return "PUSH"; } }
+  public String send(String channel, String msg) {
+      Channel c = channel.equals("EMAIL") ? new Email() : channel.equals("SMS") ? new Sms() : new Push();
+      return c.format(msg);
+  }
+grader: java-driver
+status: PUBLISHED

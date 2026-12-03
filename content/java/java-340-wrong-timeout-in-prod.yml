@@ -1,0 +1,47 @@
+id: java-340-wrong-timeout-in-prod
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Timeouts Differ Between Unit Tests and Production
+skills:
+- static-hiding
+- production
+- diagnosis
+objectives:
+- Trace a wrong value to a hidden static method.
+- Define a fix and detection.
+statement: |
+  A payment client library has BaseClient with static int timeoutMs() returning 30000, and SlowPartnerClient extends BaseClient with
+  static int timeoutMs() returning 2000. BaseClient.execute() reads timeoutMs() to set the socket timeout. Unit tests construct
+  SlowPartnerClient and call SlowPartnerClient.timeoutMs() directly and pass. In production the partner has a 40-second slowdown, request threads pile up for 30
+  seconds each, the pool is exhausted, and unrelated endpoints time out. Diagnose, prove it, fix it, and prevent it in future.
+examples:
+- input: 'Scenario: Timeouts Differ Between Unit Tests and Production'
+  output: A root cause from static hiding, a proof in test and thread dumps, an overridable fix, and prevention in review and monitoring
+reference_links:
+- https://docs.oracle.com/javase/tutorial/java/IandI/hidevariables.html
+- https://docs.oracle.com/javase/tutorial/java/IandI/override.html
+concepts:
+- JAVA.static-hiding
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Root cause. execute() is compiled in BaseClient, so its call to timeoutMs() is bound to BaseClient.timeoutMs() (30000). The
+  subclass method hides it and is never used on that path. Unit tests called the subclass method directly, so they proved a
+  value that execute() never reads.
+  Evidence. Thread dumps show many threads in socket read for about 30 seconds, matching the base value and not 2 seconds. The HTTP client
+  metrics show a p99 near 30 seconds for this partner. A one-line test that calls execute() against a stub that never responds and asserts it
+  returns in under 3 seconds fails.
+  Fix. Make timeoutMs() an instance method (or pass the timeout through the constructor), and keep SlowPartnerClient's value as an override
+  or constructor argument. Add the test that goes through execute().
+  Contain. Immediately set a per-route timeout and a bulkhead (a dedicated bounded pool) for this partner so a slow dependency cannot take
+  the whole service. A circuit breaker opens when failures or slow calls pass a threshold.
+  Prevent. Error Prone or ArchUnit rule against static methods that hide superclass statics; tests must exercise behaviour through the public
+  entry point; alert on dependency latency above its configured timeout, which is impossible if the timeout works.
+grader: manual-review
+status: PUBLISHED

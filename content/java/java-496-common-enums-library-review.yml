@@ -1,0 +1,48 @@
+id: java-496-common-enums-library-review
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review a Shared Enum Library Used by Twenty Services
+skills:
+- enums
+- architecture-review
+- coupling
+objectives:
+- Judge a shared enumeration library for coupling and safety.
+- Propose a governed vocabulary.
+statement: |
+  Review a company library common-enums with 60 enum types and 400 constants (order states, country codes, product categories, user roles) used by 20 services. A change
+  needs a new library version and the services adopt it at different times. Several services persist ordinal values. Some switch statements have default branches
+  that treat unknown values as the default. Release notes are not read. Assess and recommend.
+examples:
+- input: 'Scenario: Review a Shared Enum Library Used by Twenty Services'
+  output: A review of release coupling, compatibility, persistence of ordinals, silent defaults and a governance and tooling plan
+reference_links:
+- https://docs.oracle.com/javase/tutorial/java/javaOO/enum.html
+concepts:
+- JAVA.enums
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Findings.
+  - Release coupling: any new constant needs a version bump, and services on older versions disagree about which values exist, which is the root of rolling-deploy
+    failures.
+  - Persisted ordinals make inserting or reordering constants a data corruption risk across services.
+  - Silent defaults: switch defaults treat unknown values as a business case (for example "standard shipping"), so new categories are processed wrongly without an error.
+  - Mixed concerns: user roles (security) in the same library as display categories, with the same change process, which is risky for authorisation.
+  - No ownership: nobody owns each vocabulary, so changes are unreviewed.
+  Recommendations.
+  1. Classify vocabularies: closed and stable (country codes from ISO), owned (order states, owned by orders), and security-sensitive (roles). Move owned vocabularies into the
+     owning service's API contract; keep truly shared ones in a small library.
+  2. Ban ordinals for persistence with a lint rule, and require explicit codes.
+  3. Consumers parse tolerantly (an UNKNOWN value that triggers a safe path or an alert) and tests assert this.
+  4. Add owners and a change template (impact on consumers, rollout order) and a compatibility check in the build.
+  5. Migrate gradually: new values first via the owner's schema, then deprecate library enums.
+  Trade-off: duplicated enumerations across services in exchange for independent releases; contract tests control drift.
+grader: manual-review
+status: PUBLISHED

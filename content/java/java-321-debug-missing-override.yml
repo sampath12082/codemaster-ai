@@ -1,0 +1,77 @@
+id: java-321-debug-missing-override
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: The Override That Was Never an Override
+skills:
+- polymorphism
+- debugging
+- override-annotation
+objectives:
+- Find a method that looks like an override but is an overload.
+- Fix it and add the safeguard.
+signature: public String render(String format)
+statement: |
+  render(format) should print "<b>x</b>" for "html" and "**x**" for "md", using these classes, but it always prints "x". Fix the
+  classes so it behaves as described, and add the annotation that would have caused a compile error for the bug. For any
+  other format render returns "x".
+
+  ```
+  static class Formatter {
+      String wrap(String text) { return text; }
+  }
+  static class Html extends Formatter {
+      String wrap(Object text) { return "<b>" + text + "</b>"; }
+  }
+  static class Markdown extends Formatter {
+      String wrap(String text, int level) { return "**" + text + "**"; }
+  }
+  public String render(String format) {
+      Formatter f = format.equals("html") ? new Html() : format.equals("md") ? new Markdown() : new Formatter();
+      return f.wrap("x");
+  }
+  ```
+examples:
+- input: format = "html"
+  output: <b>x</b>
+hints:
+- Compare the parameter lists. Is Html.wrap the same method as Formatter.wrap?
+reference_links:
+- https://docs.oracle.com/javase/tutorial/java/IandI/polymorphism.html
+concepts:
+- JAVA.polymorphism
+tests:
+- args: '"html"'
+  expected: '"<b>x</b>"'
+  hidden: false
+- args: '"md"'
+  expected: '"**x**"'
+  hidden: false
+- args: '"txt"'
+  expected: '"x"'
+  hidden: true
+- args: '""'
+  expected: '"x"'
+  hidden: true
+reference_solution: |
+  static class Formatter {
+      String wrap(String text) { return text; }
+  }
+  static class Html extends Formatter {
+      @Override String wrap(String text) { return "<b>" + text + "</b>"; }
+  }
+  static class Markdown extends Formatter {
+      @Override String wrap(String text) { return "**" + text + "**"; }
+  }
+  public String render(String format) {
+      Formatter f = format.equals("html") ? new Html() : format.equals("md") ? new Markdown() : new Formatter();
+      return f.wrap("x");
+  }
+grader: java-driver
+status: PUBLISHED

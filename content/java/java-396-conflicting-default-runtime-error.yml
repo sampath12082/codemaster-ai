@@ -1,0 +1,44 @@
+id: java-396-conflicting-default-runtime-error
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: IncompatibleClassChangeError After a Dependency Bump
+skills:
+- default-methods
+- production
+- diagnosis
+- binary-compatibility
+objectives:
+- Explain a conflict that appears only at run time.
+- Prevent it.
+statement: |
+  After a routine dependency update, one service fails to handle requests: java.lang.IncompatibleClassChangeError: Conflicting default methods: com.v1.Auditable.id
+  com.v2.Identifiable.id. The service class Order implements both interfaces, and compiled without errors a month ago. Only the dependency jars changed. The build tool shows the update
+  pulled a new minor version of one library. Diagnose and fix.
+examples:
+- input: 'Scenario: IncompatibleClassChangeError After a Dependency Bump'
+  output: Separate compilation, a default added to a second interface, the runtime check, a fix with an explicit override and prevention
+reference_links:
+- https://docs.oracle.com/javase/tutorial/java/IandI/defaultmethods.html
+concepts:
+- JAVA.default-methods
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Root cause. Order was compiled when only one of the interfaces had a default id(); the other declared it abstract or not at all. In the new version of one library, the interface gained
+  a default id() with the same signature. Binary compatibility allows this, but when two unrelated defaults reach one class and the class does not override
+  the method, the JVM throws IncompatibleClassChangeError when the method is resolved, at run time, since the class file was not recompiled.
+  Confirm. javap -v on Order to see that it does not declare id(); compare the dependency tree before and after; reproduce by recompiling Order against the new
+  jars: javac then reports "inherits unrelated defaults".
+  Fix. Override id() in Order and choose explicitly: public String id() { return Auditable.super.id(); }. Rebuild and redeploy. Pin or roll back the library
+  for the hot fix if redeploy is slow.
+  Prevent. Use a clean full build in CI that fails when compile is run against the resolved production dependency set; use dependency locking and review
+  dependency updates with automated tests that load every class (a smoke test calling the methods). Libraries should avoid adding defaults with common
+  names (id, name) to widely implemented interfaces.
+grader: manual-review
+status: PUBLISHED

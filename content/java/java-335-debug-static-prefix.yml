@@ -1,0 +1,73 @@
+id: java-335-debug-static-prefix
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: A Prefix That Ignores the Subclass
+skills:
+- static-methods
+- hiding
+- debugging
+objectives:
+- Find why a base-class method uses the base static method.
+- Make the subclass behaviour take effect.
+signature: public String label(boolean child, String text)
+statement: |
+  label(child, text) should return "C-" + text when child is true, and "P-" + text otherwise. It currently always returns "P-" + text.
+  Fix the classes without changing label's signature.
+
+  ```
+  static class Parent {
+      static String prefix() { return "P-"; }
+      String label(String s) { return prefix() + s; }
+  }
+  static class Child extends Parent {
+      static String prefix() { return "C-"; }
+  }
+  public String label(boolean child, String text) {
+      Parent p = child ? new Child() : new Parent();
+      return p.label(text);
+  }
+  ```
+examples:
+- input: child = true, text = "x"
+  output: C-x
+hints:
+- A call to a static method inside Parent is bound to Parent's version when the code is compiled.
+reference_links:
+- https://docs.oracle.com/javase/tutorial/java/IandI/hidevariables.html
+- https://docs.oracle.com/javase/tutorial/java/IandI/override.html
+concepts:
+- JAVA.static-hiding
+tests:
+- args: true, "x"
+  expected: '"C-x"'
+  hidden: false
+- args: false, "x"
+  expected: '"P-x"'
+  hidden: false
+- args: true, ""
+  expected: '"C-"'
+  hidden: true
+- args: false, "ab"
+  expected: '"P-ab"'
+  hidden: true
+reference_solution: |
+  static class Parent {
+      String prefix() { return "P-"; }
+      String label(String s) { return prefix() + s; }
+  }
+  static class Child extends Parent {
+      @Override String prefix() { return "C-"; }
+  }
+  public String label(boolean child, String text) {
+      Parent p = child ? new Child() : new Parent();
+      return p.label(text);
+  }
+grader: java-driver
+status: PUBLISHED

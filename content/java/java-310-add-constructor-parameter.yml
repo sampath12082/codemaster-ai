@@ -1,0 +1,48 @@
+id: java-310-add-constructor-parameter
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Adding a Required Parameter to a Widely Extended Base Class
+skills:
+- inheritance
+- api-evolution
+- interview
+objectives:
+- Explain how constructor chaining breaks when a base class changes.
+- Propose a way to evolve the class that does not break its subclasses.
+statement: |
+  Interviewer: "We maintain a shared library with an abstract class BaseHandler(String name). Thirty subclasses in six
+  services extend it. We need every handler to also carry a Duration timeout. A teammate changed the constructor to
+  BaseHandler(String name, Duration timeout) and the library build passed. What goes wrong when the services upgrade, and what
+  would you do instead?" Answer as you would in the interview.
+examples:
+- input: 'Scenario: Adding a Required Parameter to a Widely Extended Base Class'
+  output: A model answer that covers compile breaks, binary compatibility, an overload with a default, deprecation and a migration plan
+reference_links:
+- https://docs.oracle.com/javase/tutorial/java/IandI/subclasses.html
+concepts:
+- JAVA.class-inheritance
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  1. What breaks. Every subclass constructor has an explicit or implicit super(name) call. Source compilation fails in all
+     thirty subclasses. Worse, services that are not recompiled but upgrade the jar fail at runtime with
+     NoSuchMethodError, because the old constructor signature is gone. The library's own build passed because it has no
+     subclasses of its own.
+  2. What I would do. Keep the old constructor and add the new one. The old one delegates with a documented default:
+     this(name, Duration.ofSeconds(30)). Existing subclasses compile and run unchanged, with the old behaviour.
+  3. Mark the one-argument constructor @Deprecated with a message and a removal release. Publish a migration note and a
+     search pattern teams can use to find subclasses.
+  4. Consider a different shape if more fields are coming: a protected constructor taking a small immutable config
+     object, or a builder, so adding the next field does not repeat this problem.
+  5. Prevent a repeat. Add a binary-compatibility check (for example japicmp or revapi) to the library build so
+     removing a constructor fails the pipeline, and publish the change as a minor version.
+  6. Trade-off. A default hides the new requirement, so teams may never set it. Log or metric the default usage so the
+     deprecation period ends with real data.
+grader: manual-review
+status: PUBLISHED

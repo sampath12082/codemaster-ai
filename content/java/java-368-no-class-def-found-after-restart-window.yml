@@ -1,0 +1,45 @@
+id: java-368-no-class-def-found-after-restart-window
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Every Call Fails With Could Not Initialize Class
+skills:
+- initialization
+- production
+- diagnosis
+- static-init
+objectives:
+- Find the first failure that poisoned a class.
+- Fix and prevent.
+statement: |
+  At 02:10 a Java service starts returning errors on one endpoint. The log shows thousands of NoClassDefFoundError: Could not initialize class
+  com.acme.RateTable, with no root cause. Other endpoints are fine, a restart fixes it, and it recurs two days later after a deploy. RateTable has a
+  static block that loads rates from a remote HTTP endpoint. Diagnose the cause, how you would find the original error, and how you would fix and prevent it.
+examples:
+- input: 'Scenario: Every Call Fails With Could Not Initialize Class'
+  output: A diagnosis of failed class initialisation, how to find the first stack trace, and a fix based on explicit loading with retry
+reference_links:
+- https://docs.oracle.com/javase/tutorial/java/javaOO/initial.html
+- https://docs.oracle.com/javase/specs/jls/se17/html/jls-12.html#jls-12.4
+concepts:
+- JAVA.object-initialization
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Root cause. The static block threw (the remote endpoint was unavailable at first use). The JVM records the class as erroneous. The first caller got
+  ExceptionInInitializerError with the real cause; every later attempt gets NoClassDefFoundError: Could not initialize class, with no cause attached. The class
+  stays unusable until the JVM restarts, which is why a restart fixed it and why it recurs whenever the endpoint is down at first use.
+  Find the original. Search the logs from the first occurrence of ExceptionInInitializerError for RateTable, which is often an hour or earlier and at a
+  different log level; it may be rotated or in a different log stream. A heap or thread dump will not show it; with -Xlog or JFR you can see class
+  loading errors. Correlate with the remote endpoint's availability metrics.
+  Fix. Remove network I/O from the static block. Load rates through an injected component with a timeout, retry and caching, with a last-known-good copy kept on disk
+  or in memory. Make startup load a warm-up step, and keep the readiness probe red until the first successful load, or serve stale data with an alert.
+  Prevent. A static-analysis or ArchUnit rule that forbids I/O in static initialisers; a test that simulates the remote failure and asserts that the service recovers
+  when it returns; alert on ExceptionInInitializerError and on NoClassDefFoundError, which should never occur in a healthy service.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,49 @@
+id: java-341-multi-tenant-config-review
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review a Tenant Configuration Hierarchy
+skills:
+- static-hiding
+- architecture-review
+- configuration
+objectives:
+- Find correctness and operability risks in per-tenant static overrides.
+- Suggest an externalised model.
+statement: |
+  Review this design of a multi-tenant SaaS: BaseTenant declares public static limits() and a public field region. About 40 tenant classes extend it
+  and redefine limits() and region. Shared services receive BaseTenant, and read limits() and region. Onboarding a tenant needs a code change,
+  a release, and a redeploy. Staging and production have different limits for the same tenant. What is wrong? Cover correctness, change
+  speed, security, operations and cost, and propose a replacement.
+examples:
+- input: 'Scenario: Review a Tenant Configuration Hierarchy'
+  output: A review that finds hiding-based bugs, release coupling, config drift and a data-driven alternative
+reference_links:
+- https://docs.oracle.com/javase/tutorial/java/IandI/hidevariables.html
+- https://docs.oracle.com/javase/tutorial/java/IandI/override.html
+concepts:
+- JAVA.static-hiding
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Problems.
+  - Correctness. Shared services see BaseTenant, so limits() and region bind to the base values. Tenant-specific limits are silently ignored,
+    which is a billing and fairness defect. Fields are also not polymorphic.
+  - Change speed. Every onboarding or limit change is a code release and deploy, with a chance of regression across 40 classes.
+  - Environment drift. Different values for staging and production require branches or flags in code, so what is tested differs from what runs.
+  - Security and tenancy. A mistaken region could route data to the wrong jurisdiction, a compliance risk. Public mutable fields are changeable
+    from anywhere.
+  - Operations. No audit trail of who changed limits and when; no way to roll back one tenant.
+  Replacement. A TenantConfig immutable value object loaded from a store (a database table or a config service) with schema validation,
+  cached with a short TTL and a change event, keyed by tenant id. Behaviour that really differs (not just numbers) uses a strategy
+  interface. Config changes go through review, are versioned and audited, and have per-tenant rollback.
+  Trade-offs. A runtime store adds a dependency and a cache invalidation path: keep a last-known-good copy for outages. Validate on load and
+  fail startup on invalid configuration.
+  Migration. Generate the table from the existing classes, run both paths and compare in shadow mode for a week, then switch, then delete the classes.
+grader: manual-review
+status: PUBLISHED

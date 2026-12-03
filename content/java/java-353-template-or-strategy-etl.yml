@@ -1,0 +1,47 @@
+id: java-353-template-or-strategy-etl
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Template Method or Strategy for ETL Jobs
+skills:
+- abstract-classes
+- template-method
+- design-decision
+- strategy
+objectives:
+- Compare inheritance-based and composition-based reuse for a job framework.
+- State when each wins.
+statement: |
+  A data team has 30 nightly ETL jobs that share a skeleton: extract, validate, transform, load, then report. Today each job copies the
+  skeleton. A framework author proposes an AbstractEtlJob with five abstract methods. A reviewer prefers a Job built from five small
+  interfaces (Extractor, Validator, Transformer, Loader, Reporter) passed to one runner. Pick one. Discuss testing, evolution and operations.
+examples:
+- input: 'Scenario: Template Method or Strategy for ETL Jobs'
+  output: A decision comparing template method and strategy composition on testing, evolution and operations
+reference_links:
+- https://docs.oracle.com/javase/tutorial/java/IandI/abstract.html
+concepts:
+- JAVA.abstract-classes
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Decision: a single JobRunner that takes the five collaborators, with an abstract convenience class only if many jobs share an identical
+  combination later.
+  Why. With 30 jobs the steps are mixed in different ways (the same loader with different extractors), which an inheritance tree cannot express without duplication or
+  deep chains. Collaborators are tested one by one with fakes, and the runner is tested once for ordering, retries and error handling. Cross-cutting
+  needs such as metrics, retry, and timeouts live in the runner, so no job can forget them.
+  When the template wins. If every job is the same shape and the framework owner wants to prevent skipping steps, a final run() method in an
+  abstract class enforces ordering at compile time with less wiring. It also reads well for 5 to 10 similar jobs.
+  Risks of the template. Adding a step (say, data quality checks) changes the skeleton for all subclasses; hooks multiply, and subclasses get tied to
+  protected state.
+  Risks of composition. More types and wiring; a mis-wired job (missing validator) is only caught at startup unless the runner demands every
+  collaborator in its constructor, so it should.
+  Operations. Both can emit step metrics. The runner makes it simple to add per-step timeouts and a dry-run mode.
+  Migration. Move one job at a time behind the runner, keep the old copy until outputs match for a week.
+grader: manual-review
+status: PUBLISHED

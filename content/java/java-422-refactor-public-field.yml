@@ -1,0 +1,68 @@
+id: java-422-refactor-public-field
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace a Public Field With a Guarded Property
+skills:
+- encapsulation
+- refactoring
+- invariants
+objectives:
+- Hide the field and enforce its rule in one place.
+- Keep the previous value when a change is refused.
+signature: public String set(int first, int second)
+statement: |
+  Sensor has a public field celsius that callers set freely. Refactor: make the field private and add set(int) and get(). Values below -273 are refused:
+  set returns false and keeps the old value. The initial value is 0. set(first, second) applies two updates in order and returns "<get after the first update>,<get after the second>".
+
+  ```
+  static class Sensor { public int celsius; }
+  public String set(int first, int second) {
+      Sensor s = new Sensor();
+      s.celsius = first;
+      String a = String.valueOf(s.celsius);
+      s.celsius = second;
+      return a + "," + s.celsius;
+  }
+  ```
+examples:
+- input: first = 20, second = -300
+  output: 20,20
+reference_links:
+- https://docs.oracle.com/javase/tutorial/java/javaOO/accesscontrol.html
+concepts:
+- JAVA.encapsulation
+tests:
+- args: 20, -300
+  expected: '"20,20"'
+  hidden: false
+- args: -273, 5
+  expected: '"-273,5"'
+  hidden: true
+- args: -500, -274
+  expected: '"0,0"'
+  hidden: true
+- args: -1, -273
+  expected: '"-1,-273"'
+  hidden: true
+reference_solution: |
+  static class Sensor {
+      private int celsius;
+      boolean set(int c) { if (c < -273) return false; celsius = c; return true; }
+      int get() { return celsius; }
+  }
+  public String set(int first, int second) {
+      Sensor s = new Sensor();
+      s.set(first);
+      String a = String.valueOf(s.get());
+      s.set(second);
+      return a + "," + s.get();
+  }
+grader: java-driver
+status: PUBLISHED

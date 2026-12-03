@@ -1,0 +1,48 @@
+id: java-369-startup-static-init-review
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review a Startup Path Built From Static Initialisers
+skills:
+- initialization
+- architecture-review
+- startup
+objectives:
+- Find ordering, deadlock and testability risks in static-initialiser-based wiring.
+- Recommend a controlled startup.
+statement: |
+  Review a service whose "framework" is 40 classes that each initialise themselves in static blocks: read environment variables, open connections, start
+  background threads and register themselves in static registries. Classes reference each other's static fields. Startup takes 70 seconds and sometimes hangs in
+  production with two threads blocked at class initialisation. Unit tests share state between them and must run in a fixed order. Assess the design and
+  propose a path forward.
+examples:
+- input: 'Scenario: Review a Startup Path Built From Static Initialisers'
+  output: A review covering init-order dependencies, class-init deadlocks, test isolation, startup time and a staged move to explicit lifecycle
+reference_links:
+- https://docs.oracle.com/javase/tutorial/java/javaOO/initial.html
+- https://docs.oracle.com/javase/specs/jls/se17/html/jls-12.html#jls-12.4
+concepts:
+- JAVA.object-initialization
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Findings.
+  - Hidden dependency order. Wiring depends on which class is touched first and on textual order. A refactor that changes the first access can change behaviour.
+  - Class initialisation deadlock. Class A's static init needs B, and B's needs A; two threads starting from different sides each hold one class's init lock
+    and wait for the other. This matches the production hangs, seen in thread dumps as threads blocked in the class initialiser (<clinit>) frames.
+  - Side effects at load: threads and connections created in static blocks cannot be stopped, configured per test, or retried.
+  - Failure semantics: one exception in a static block makes the class permanently unusable (NoClassDefFoundError for later callers).
+  - Testing: static state leaks between tests, forcing an order and blocking parallel runs.
+  - Startup time: everything is sequential and eager, with no visibility per component.
+  Proposal. (1) Add thread dump checks to confirm the deadlock. (2) Introduce a small lifecycle: components with start() and stop(), wired by a DI container, with
+  dependencies explicit in constructors. (3) Convert the classes in dependency order, starting with leaves; keep static facades delegating to the
+  new components during migration. (4) Measure per-component startup time and parallelise independent ones. (5) Forbid I/O and thread creation in static
+  initialisers with a build rule.
+  Trade-offs: time to migrate, and a transitional period with two wiring styles; protect with integration tests that start the whole service.
+grader: manual-review
+status: PUBLISHED

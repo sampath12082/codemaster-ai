@@ -1,0 +1,42 @@
+id: java-495-unknown-enum-value-rolling-deploy
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Errors for Some Requests During a Rolling Deploy
+skills:
+- enums
+- production
+- diagnosis
+- compatibility
+objectives:
+- Link failures to an enum constant unknown to the consumer.
+- Fix the immediate issue and the compatibility process.
+statement: |
+  During a rolling deploy of the orders service, the downstream billing service starts logging JsonMappingException: Cannot deserialize value of type OrderState from String
+  "PARTIALLY_SHIPPED": not one of the values accepted for Enum class. About 3 percent of messages go to the dead-letter queue, and billing falls behind. Orders added the constant in this release; billing has
+  not been deployed yet. Diagnose, give an immediate mitigation, and propose the permanent fix and process.
+examples:
+- input: 'Scenario: Errors for Some Requests During a Rolling Deploy'
+  output: A diagnosis of producer-first deployment with a new enum value, the mitigation (drain and replay), and tolerant readers plus a compatibility process
+reference_links:
+- https://docs.oracle.com/javase/tutorial/java/javaOO/enum.html
+concepts:
+- JAVA.enums
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Root cause. The producer (orders) began emitting a new enum value before the consumer (billing) knew it. Billing's strict deserialiser rejects unknown names, so
+  messages carrying the new state fail and retry until they are dead-lettered. It affects only those orders, matching about 3 percent.
+  Immediate mitigation. Pause or roll back the orders release if the new state can be avoided, or deploy billing first (it ignores or maps the new value). Keep the
+  DLQ messages; once billing is updated, replay them. Check ordering and idempotency before replay, because events may be applied after later ones.
+  Permanent fix. Make consumers tolerant: map unknown values to an UNKNOWN or default (for example Jackson READ_UNKNOWN_ENUM_VALUES_USING_DEFAULT_VALUE), log and
+  count them, and handle UNKNOWN deliberately (not as a default business case). Prefer string fields with an explicit documented set over strict enum binding for events.
+  Process. Adding a value to a shared vocabulary is a compatible change only if consumers are tolerant: roll out consumers first, then producers; add a contract test that
+  sends an unknown value to each consumer; and a schema registry check that flags enum changes. Alert on DLQ rate and deserialisation errors per field.
+grader: manual-review
+status: PUBLISHED

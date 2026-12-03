@@ -1,0 +1,71 @@
+id: java-508-refactor-ordinal-array
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace an Ordinal-Indexed Array With an EnumMap
+skills:
+- enum-collections
+- refactoring
+- ordinal
+objectives:
+- Remove ordinal indexing.
+- Keep the report text the same.
+signature: public String count(String[] names)
+statement: |
+  The code counts suits using an array indexed by ordinal(). Refactor to an EnumMap so that adding or reordering constants cannot corrupt the counts. The text must not change. Names that
+  are not suits are ignored.
+
+  ```
+  enum Suit { CLUBS, HEARTS, SPADES }
+  public String count(String[] names) {
+      int[] counts = new int[Suit.values().length];
+      for (String n : names)
+          for (Suit s : Suit.values()) if (s.name().equals(n)) counts[s.ordinal()]++;
+      StringBuilder sb = new StringBuilder();
+      for (Suit s : Suit.values()) {
+          if (sb.length() > 0) sb.append(' ');
+          sb.append(s).append(':').append(counts[s.ordinal()]);
+      }
+      return sb.toString();
+  }
+  ```
+examples:
+- input: names = [HEARTS, HEARTS]
+  output: CLUBS:0 HEARTS:2 SPADES:0
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/EnumMap.html
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/EnumSet.html
+concepts:
+- JAVA.enum-collections
+tests:
+- args: new String[]{"HEARTS","HEARTS"}
+  expected: '"CLUBS:0 HEARTS:2 SPADES:0"'
+  hidden: false
+- args: new String[]{}
+  expected: '"CLUBS:0 HEARTS:0 SPADES:0"'
+  hidden: true
+- args: new String[]{"SPADES","x","CLUBS","SPADES"}
+  expected: '"CLUBS:1 HEARTS:0 SPADES:2"'
+  hidden: true
+reference_solution: |
+  enum Suit { CLUBS, HEARTS, SPADES }
+  public String count(String[] names) {
+      EnumMap<Suit, Integer> counts = new EnumMap<>(Suit.class);
+      for (Suit s : Suit.values()) counts.put(s, 0);
+      for (String n : names)
+          for (Suit s : Suit.values()) if (s.name().equals(n)) counts.put(s, counts.get(s) + 1);
+      StringBuilder sb = new StringBuilder();
+      for (Map.Entry<Suit, Integer> e : counts.entrySet()) {
+          if (sb.length() > 0) sb.append(' ');
+          sb.append(e.getKey()).append(':').append(e.getValue());
+      }
+      return sb.toString();
+  }
+grader: java-driver
+status: PUBLISHED

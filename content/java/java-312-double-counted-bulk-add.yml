@@ -1,0 +1,51 @@
+id: java-312-double-counted-bulk-add
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Counter Doubles on Bulk Imports Only
+skills:
+- inheritance
+- production
+- fragile-base-class
+- diagnosis
+objectives:
+- Find why an overriding subclass double counts.
+- Give a fix and a guard against the same class of fault.
+statement: |
+  A service tracks how many items were added to an in-memory set. The class is
+  CountingSet extends HashSet<String>. It overrides add(e) to increment a counter, and overrides addAll(c) to
+  add c.size() to the counter and then call super.addAll(c). The dashboard shows a count that is correct for single adds and
+  exactly double for bulk imports. This has been the behaviour for a year, but nobody compared the number to the real set size until
+  a billing report disagreed. Diagnose the root cause, show how you would confirm it, fix it, and say how you would prevent
+  similar faults across the codebase.
+examples:
+- input: 'Scenario: Counter Doubles on Bulk Imports Only'
+  output: A root cause based on self-use of overridable methods in the superclass, a confirming test, a composition fix and a prevention plan
+reference_links:
+- https://docs.oracle.com/javase/tutorial/java/IandI/subclasses.html
+concepts:
+- JAVA.class-inheritance
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Root cause. HashSet.addAll is inherited from AbstractCollection, which loops and calls add(e) for every element. That call
+  is dispatched to the subclass override. The counter is therefore incremented once by addAll(c) with c.size(), and then
+  once more per element by the add override: double. Single adds go straight to add, which is why they look right.
+  This is the fragile base class problem: the subclass depends on an unwritten implementation detail of the superclass.
+  Why it was latent. Another JDK release, or a different base collection, could change whether addAll calls add. The fault
+  could appear or disappear on an upgrade.
+  Confirm. A unit test: add three items with addAll and assert both the counter and size() equal three. Print the stack trace
+  inside add during a bulk import to see AbstractCollection.addAll in it.
+  Fix. Do not inherit. Make CountingSet implement Set by wrapping a HashSet (or extend ForwardingSet from Guava). add increments
+  the counter on success, and addAll delegates to the wrapped addAll and counts the elements that were actually new, or counts via a
+  loop that calls the wrapped add. Count based on the return value of add, so duplicates are not counted.
+  Prevent. A code review rule: classes that extend collection classes from the JDK to intercept calls must not exist
+  unless the class documents self-use. Add an architecture test (ArchUnit) that flags subclasses of java.util collection
+  implementations. Reconcile the metric against size() in a periodic check so a mismatch pages someone.
+grader: manual-review
+status: PUBLISHED

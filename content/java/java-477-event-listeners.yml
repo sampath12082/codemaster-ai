@@ -1,0 +1,61 @@
+id: java-477-event-listeners
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: A Listener Registry Using Anonymous Classes
+skills:
+- anonymous-classes
+- listeners
+- observer
+objectives:
+- Register listeners as anonymous classes that capture local state.
+- Notify them in registration order.
+signature: public String fire(String[] events)
+statement: |
+  Define an interface Listener with a method void on(String event) and a class Bus with add(Listener) and publish(String). publish calls every listener in the order added. Then, inside fire,
+  use anonymous classes (not lambdas) to add three listeners: one appends "A:" plus the event to a StringBuilder followed by a semicolon; one counts events that are longer than 3
+  characters; one appends "!" to a second StringBuilder only for the event "stop". Publish every event in order, and return the first text, then a "|", then the count, then a "|", then the second text.
+examples:
+- input: events = [go, stop, start]
+  output: A:go;A:stop;A:start;|2|!
+  explanation: stop and start are longer than 3 characters, and stop adds one exclamation mark
+reference_links:
+- https://docs.oracle.com/javase/tutorial/java/javaOO/anonymousclasses.html
+concepts:
+- JAVA.anonymous-classes
+tests:
+- args: new String[]{"go","stop","start"}
+  expected: '"A:go;A:stop;A:start;|2|!"'
+  hidden: false
+- args: new String[]{}
+  expected: '"|0|"'
+  hidden: true
+- args: new String[]{"abc","abcd","stop","stop"}
+  expected: '"A:abc;A:abcd;A:stop;A:stop;|3|!!"'
+  hidden: true
+reference_solution: |
+  interface Listener { void on(String event); }
+  static class Bus {
+      private final List<Listener> ls = new ArrayList<>();
+      void add(Listener l) { ls.add(l); }
+      void publish(String e) { for (Listener l : ls) l.on(e); }
+  }
+  public String fire(String[] events) {
+      final StringBuilder a = new StringBuilder();
+      final StringBuilder b = new StringBuilder();
+      final int[] count = {0};
+      Bus bus = new Bus();
+      bus.add(new Listener() { public void on(String e) { a.append("A:").append(e).append(';'); } });
+      bus.add(new Listener() { public void on(String e) { if (e.length() > 3) count[0]++; } });
+      bus.add(new Listener() { public void on(String e) { if (e.equals("stop")) b.append('!'); } });
+      for (String e : events) bus.publish(e);
+      return a + "|" + count[0] + "|" + b;
+  }
+grader: java-driver
+status: PUBLISHED

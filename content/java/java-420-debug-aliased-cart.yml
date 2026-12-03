@@ -1,0 +1,65 @@
+id: java-420-debug-aliased-cart
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: A Cart Total That Changes After Checkout
+skills:
+- encapsulation
+- debugging
+- aliasing
+objectives:
+- Find the aliasing between caller and object.
+- Fix it at the boundary.
+signature: public int total(List<Integer> prices, int bump)
+statement: |
+  total(prices, bump) builds a Cart from the prices, then the caller adds bump to its own list, and the cart total is read. The total must only count
+  the prices the cart was created with, but the bump leaks in. Fix the Cart.
+
+  ```
+  static class Cart {
+      private final List<Integer> prices;
+      Cart(List<Integer> prices) { this.prices = prices; }
+      int total() { int t = 0; for (int p : prices) t += p; return t; }
+  }
+  public int total(List<Integer> prices, int bump) {
+      Cart c = new Cart(prices);
+      prices.add(bump);
+      return c.total();
+  }
+  ```
+examples:
+- input: prices = [10, 20], bump = 100
+  output: '30'
+reference_links:
+- https://docs.oracle.com/javase/tutorial/java/javaOO/accesscontrol.html
+concepts:
+- JAVA.encapsulation
+tests:
+- args: new ArrayList<>(Arrays.asList(10,20)), 100
+  expected: '30'
+  hidden: false
+- args: new ArrayList<>(), 5
+  expected: '0'
+  hidden: true
+- args: new ArrayList<>(Arrays.asList(1,2,3)), -9
+  expected: '6'
+  hidden: true
+reference_solution: |
+  static class Cart {
+      private final List<Integer> prices;
+      Cart(List<Integer> prices) { this.prices = new ArrayList<>(prices); }
+      int total() { int t = 0; for (int p : prices) t += p; return t; }
+  }
+  public int total(List<Integer> prices, int bump) {
+      Cart c = new Cart(prices);
+      prices.add(bump);
+      return c.total();
+  }
+grader: java-driver
+status: PUBLISHED

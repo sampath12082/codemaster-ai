@@ -1,0 +1,47 @@
+id: java-339-country-tax-rules-design
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Static Hiding or Instance Strategy for Country Tax Rules
+skills:
+- static-hiding
+- design-decision
+- strategy
+objectives:
+- Reject static hiding as an extension mechanism.
+- Pick a design that supports per-country behaviour.
+statement: |
+  A checkout library has a base class Tax with static double rate(), and the code for each country has class UkTax extends Tax with its own
+  static rate(). Shared code holds variables of type Tax and calls rate() on them. A developer proposes keeping it because
+  "static is faster and simple". Another suggests an instance method or a TaxPolicy strategy chosen by country code.
+  Decide, with trade-offs and a migration approach.
+examples:
+- input: 'Scenario: Static Hiding or Instance Strategy for Country Tax Rules'
+  output: A decision that explains why hiding fails here, the alternative, the cost and a safe migration
+reference_links:
+- https://docs.oracle.com/javase/tutorial/java/IandI/hidevariables.html
+- https://docs.oracle.com/javase/tutorial/java/IandI/override.html
+concepts:
+- JAVA.static-hiding
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Decision: replace the static methods with an interface TaxPolicy { BigDecimal rate(Money net); } and a registry keyed by country
+  code. Keep Tax as the name only if it is the strategy.
+  Why. Static hiding does not give per-country behaviour through a Tax variable: shared code calling rate() on a Tax variable always gets
+  the base version. The code looks polymorphic and is not, so UK customers would be taxed at the default rate, a financial and compliance fault. The
+  performance claim does not hold: dispatch on a monomorphic or bimorphic call site is inlined by the JIT, and tax calculation is not
+  a hot loop.
+  Trade-offs. A registry adds configuration, and a missing country must fail loudly, not fall back to a default rate.
+  Instance policies can hold state such as rate tables, so they need thread safety (immutable data) and a refresh strategy.
+  Migration. Write a characterisation test per country that records current outputs from the real call paths, introduce the interface, route
+  callers through the registry one module at a time, and delete the static methods last. Add Error Prone or ArchUnit rules that reject
+  static methods whose name and signature match a superclass static method.
+  Revisit if rates become time-dependent and need effective dates: add a date parameter to the interface.
+grader: manual-review
+status: PUBLISHED

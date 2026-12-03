@@ -1,0 +1,57 @@
+id: java-313-deep-service-hierarchy-review
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: What Is Wrong With a Six-Level Service Hierarchy
+skills:
+- inheritance
+- architecture-review
+- coupling
+objectives:
+- Spot the coupling, testing and release risks of a deep hierarchy.
+- Propose a staged way out.
+statement: |
+  Review this design from a payments platform. AbstractService > BaseTransactionalService > BaseAuditedService >
+  BasePaymentService > BaseCardService > VisaCardService. Each level adds protected fields (a logger, a repository, a
+  clock, a retry policy, a feature flags client) and hook methods such as beforeProcess(), afterProcess() and
+  onError(). Forty services extend some level of it. The base classes live in a shared module released monthly. What is
+  wrong with this design in terms of change, testing, reliability and team scaling? What would you propose, in stages?
+examples:
+- input: 'Scenario: What Is Wrong With a Six-Level Service Hierarchy'
+  output: A review that covers coupling, hook ordering, testing difficulty, release blast radius, and a staged move to composition
+reference_links:
+- https://docs.oracle.com/javase/tutorial/java/IandI/subclasses.html
+concepts:
+- JAVA.class-inheritance
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Problems.
+  - Change amplification. A change to any base class is a change to all forty services. The monthly shared release makes
+    every team's deploy depend on it, and a regression in BaseAuditedService hits payments and anything else below it.
+  - Hidden control flow. The order of beforeProcess/afterProcess/onError across six levels is only knowable by reading six
+    files. Overrides that forget to call super silently drop auditing or retries. That is a reliability and compliance risk.
+  - Fragile base class. Subclasses depend on protected fields and on which hook calls which. Adding a hook or changing a
+    call order is a breaking change that no compiler reports.
+  - Testing. A unit test of VisaCardService must construct a logger, repository, clock and flags client, or rely on
+    Spring context startup. Tests are slow, and cross-cutting behaviour is hard to isolate.
+  - Team scaling. Teams cannot adopt a new retry library or tracing approach without changing the shared base, so
+    everything is negotiated centrally.
+  Proposal, in stages.
+  1. Freeze: stop adding hooks and protected state; add ArchUnit rules to block new subclasses of the deepest levels.
+  2. Extract cross-cutting concerns (audit, retry, transaction) into collaborators or Spring AOP/decorators with narrow
+     interfaces, usable without inheritance.
+  3. Provide a thin adapter base class that wires those collaborators, so services migrate one at a time without changing
+     behaviour, and verify each move with a characterisation test.
+  4. Keep hierarchy only where it models a real is-a with a stable template, such as a card scheme strategy, expressed as
+     an interface plus implementations.
+  5. Track the number of services on the old base and the base-class change frequency as the migration metric.
+  Trade-off: the migration costs several quarters of team time and risks regressions. Doing it service by service, behind
+  characterisation tests, is slower but safe.
+grader: manual-review
+status: PUBLISHED

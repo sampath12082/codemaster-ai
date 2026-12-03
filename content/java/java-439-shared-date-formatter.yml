@@ -1,0 +1,44 @@
+id: java-439-shared-date-formatter
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Random Wrong Dates Under Load
+skills:
+- immutability
+- production
+- diagnosis
+- thread-safety
+objectives:
+- Trace intermittent wrong output to a shared mutable object.
+- Replace it with an immutable alternative.
+statement: |
+  An invoicing service occasionally prints invoices with wrong dates (a different day, sometimes an exception such as NumberFormatException: multiple points) during
+  peak hours. It cannot be reproduced on a developer machine or in single-threaded tests. A static final SimpleDateFormat is used by all request threads.
+  Diagnose, show evidence, fix, and prevent. Also assess customer impact.
+examples:
+- input: 'Scenario: Random Wrong Dates Under Load'
+  output: A root cause in a shared mutable formatter, evidence from a concurrent test, the immutable replacement and a remediation of affected invoices
+reference_links:
+- https://docs.oracle.com/javase/tutorial/essential/concurrency/immutable.html
+concepts:
+- JAVA.immutability
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Root cause. SimpleDateFormat is not thread-safe: it keeps parse and format state in internal fields (a shared Calendar). Concurrent threads corrupt that
+  state, producing wrong dates or odd exceptions. Because it is a static shared instance, the risk rises with concurrency, so only peak load shows it.
+  Evidence. A test that runs 50 threads formatting different dates in a loop and compares each result with the expected string fails within seconds. Correlate error
+  timestamps with request concurrency metrics.
+  Fix. Use java.time.format.DateTimeFormatter, which is immutable and thread-safe, and java.time types (LocalDate, Instant) which are immutable too. If the legacy type is
+  unavoidable, use a ThreadLocal or create an instance per call; a synchronized block is a last resort that hurts throughput.
+  Impact. Identify invoices issued since the formatter was introduced and recompute dates from the stored timestamps; compare with printed dates, list mismatches,
+  and agree with finance whether corrections or credit notes are required.
+  Prevent. A concurrency test in CI for shared utilities; static analysis (Error Prone, SpotBugs STCAL_STATIC_SIMPLE_DATE_FORMAT_INSTANCE) failing the build; coding
+  standard that shared objects are immutable or thread-safe by design.
+grader: manual-review
+status: PUBLISHED
