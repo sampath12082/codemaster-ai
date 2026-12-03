@@ -1,0 +1,48 @@
+id: ds-2007-codeowners-merge-check
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Check Required Reviews Against Code Ownership
+skills:
+- ci-cd
+- branch-protection
+- code-review
+objectives:
+- Check Required Reviews Against Code Ownership
+statement: |
+  Owner rules are "prefix=team". For each changed path, the owning team is the one with the longest matching prefix (paths with no owner need nothing extra). Approvals are given as the list of approving teams. The merge is blocked if there are fewer approvals than `required` ("BLOCKED:approvals"), or if a changed path's owning team has not approved ("BLOCKED:owner:<team>" for the first such path in order). Check the approval count first. Otherwise return "OK".
+
+  Write the solution in Java, as a method with this signature:
+
+      public String check(String[] changed, String[] owners, String[] approvedTeams, int required)
+signature: public String check(String[] changed, String[] owners, String[] approvedTeams, int required)
+examples:
+- input: changed = [src/pay/A.java, docs/x.md], owners = [src/pay=payments, docs=docs], approvedTeams = [docs], required = 1
+  output: BLOCKED:owner:payments
+reference_links:
+- https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches
+concepts:
+- DISTRIBUTED_SYSTEMS.cicd-branch-protection-reviews
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public String check(String[] changed, String[] owners, String[] approvedTeams, int required) {
+      if (approvedTeams.length < required) return "BLOCKED:approvals";
+      Set<String> approved = new HashSet<>(Arrays.asList(approvedTeams));
+      for (String path : changed) {
+          String team = null; int best = -1;
+          for (String o : owners) {
+              int i = o.indexOf('=');
+              String prefix = o.substring(0, i);
+              if (path.startsWith(prefix) && prefix.length() > best) { best = prefix.length(); team = o.substring(i + 1); }
+          }
+          if (team != null && !approved.contains(team)) return "BLOCKED:owner:" + team;
+      }
+      return "OK";
+  }
+grader: manual-review
+status: PUBLISHED

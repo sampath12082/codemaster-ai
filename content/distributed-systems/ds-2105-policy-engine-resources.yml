@@ -1,0 +1,53 @@
+id: ds-2105-policy-engine-resources
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Evaluate Resources Against Policies
+skills:
+- ci-cd
+- policy-as-code
+- guardrails
+objectives:
+- Evaluate Resources Against Policies
+statement: |
+  Resources are "name:type:public:encrypted" (public and encrypted are true or false). Rules, checked in this order per resource: a bucket that is public gives "public-bucket"; a bucket that is not encrypted gives "unencrypted-bucket"; a db that is not encrypted gives "unencrypted-db". Only the first violated rule is reported per resource. Resources named in `exempt` are skipped. Return the violations as "name:rule" sorted by name and joined with commas, or "OK".
+
+  Write the solution in Java, as a method with this signature:
+
+      public String evaluate(String[] resources, String[] exempt)
+signature: public String evaluate(String[] resources, String[] exempt)
+examples:
+- input: resources = [logs:bucket:true:true, db1:db:false:false, site:bucket:true:true], exempt = [site]
+  output: db1:unencrypted-db,logs:public-bucket
+reference_links:
+- https://www.openpolicyagent.org/docs/latest/
+- https://www.conftest.dev/
+concepts:
+- DISTRIBUTED_SYSTEMS.cicd-policy-as-code
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public String evaluate(String[] resources, String[] exempt) {
+      Set<String> skip = new HashSet<>(Arrays.asList(exempt));
+      TreeMap<String, String> violations = new TreeMap<>();
+      for (String r : resources) {
+          String[] p = r.split(":");
+          if (skip.contains(p[0])) continue;
+          boolean pub = Boolean.parseBoolean(p[2]), enc = Boolean.parseBoolean(p[3]);
+          String rule = null;
+          if (p[1].equals("bucket") && pub) rule = "public-bucket";
+          else if (p[1].equals("bucket") && !enc) rule = "unencrypted-bucket";
+          else if (p[1].equals("db") && !enc) rule = "unencrypted-db";
+          if (rule != null) violations.put(p[0], rule);
+      }
+      if (violations.isEmpty()) return "OK";
+      List<String> out = new ArrayList<>();
+      for (Map.Entry<String, String> v : violations.entrySet()) out.add(v.getKey() + ":" + v.getValue());
+      return String.join(",", out);
+  }
+grader: manual-review
+status: PUBLISHED

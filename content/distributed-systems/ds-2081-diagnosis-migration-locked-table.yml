@@ -1,0 +1,30 @@
+id: ds-2081-diagnosis-migration-locked-table
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: The Site Froze During a Deployment
+skills:
+- ci-cd
+- db-migrations
+- safety
+objectives:
+- The Site Froze During a Deployment
+statement: During a release, the site stopped responding for 25 minutes. The deployment ran a migration that added an index to a 300 million row table, holding a write lock while the index was built. Diagnose and improve.
+examples:
+- input: 'Scenario: The Site Froze During a Deployment'
+  output: A diagnosis of a blocking index build with cancellation, a concurrent build, linting, lock timeouts and rehearsal
+reference_links:
+- https://martinfowler.com/articles/evodb.html
+concepts:
+- DISTRIBUTED_SYSTEMS.cicd-db-migration-safety
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Root cause: a blocking index build on a hot table. Writes queued behind the lock, connection pools filled, health checks failed and instances were restarted, deepening the outage.
+  Immediate action: cancel the migration (kill the session), let the queue drain, and verify data. Retry the index using a non-blocking method (CREATE INDEX CONCURRENTLY, online DDL) in a controlled window.
+  Prevent: migration linting that rejects blocking index creation, lock timeouts so migrations fail fast rather than hold locks, rehearsal on production-sized data with timing, running risky migrations outside peak hours with the team watching, and separating the migration from the application rollout so a slow migration does not block deployment.
+  Add monitoring for lock waits and alerts when a DDL statement runs longer than expected.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,32 @@
+id: ds-2025-diagnosis-wrong-artifact-in-prod
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Production Behaves Differently From Staging
+skills:
+- ci-cd
+- promotion
+- approvals
+objectives:
+- Production Behaves Differently From Staging
+statement: A change passed all tests in staging, but production showed a bug that staging never had. Investigation shows the production deployment job rebuilt the code from the main branch at deployment time, and another change had merged in between. Diagnose and fix the process.
+examples:
+- input: 'Scenario: Production Behaves Differently From Staging'
+  output: A diagnosis of rebuilding at deploy time and moving branches, fixed by building once and promoting immutable digests
+reference_links:
+- https://martinfowler.com/bliki/DeploymentPipeline.html
+- https://docs.github.com/en/actions/deployment/targeting-different-environments/using-environments-for-deployment
+concepts:
+- DISTRIBUTED_SYSTEMS.cicd-environment-promotion-approvals
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Root cause: the production deployment built a new artifact instead of promoting the tested one, and the branch moved between the staging and production runs, so production ran untested code (and an untested combination of changes).
+  Evidence: compare the artifact digests or build ids deployed to each environment; the production build includes a commit not present in staging.
+  Fix: build once per commit and deploy by immutable artifact reference (a digest) to every environment; the production job accepts only artifacts that carry a record of passing the earlier stages; configuration is injected, not compiled in.
+  Prevent: a pipeline check that rejects deployments whose artifact has no passing evidence, an alert when environments differ in digest unexpectedly, and a deployment record showing the digest.
+  Also review whether the earlier change should be rolled back and how the bug escaped.
+grader: manual-review
+status: PUBLISHED
