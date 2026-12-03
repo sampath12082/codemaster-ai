@@ -1,0 +1,32 @@
+id: java-919-diagnosis-state-race-double-ship
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Orders Shipped Twice
+skills:
+- design-patterns
+- behavioural
+objectives:
+- Orders Shipped Twice
+statement: 'A few orders were shipped twice. Logs show two requests for the same order arrived within 50 ms: a user''s "ship now" click and a scheduled job. Both read the order as PAID, both moved it to SHIPPED and both created a shipment. Diagnose, quantify, fix and prevent.'
+examples:
+- input: 'Scenario: Orders Shipped Twice'
+  output: A diagnosis of a check-then-act race on workflow state, with atomic transition, constraint and tests
+reference_links:
+- https://en.wikipedia.org/wiki/State_pattern
+concepts:
+- JAVA.state-pattern
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Root cause: a check-then-act race on the state. Both transactions saw PAID, and neither enforced the transition atomically. The state check was in the application, with no lock or conditional update.
+  Impact: query shipments grouped by order id with count above one, compute duplicate shipping and goods costs, contact carriers and customers, and reconcile inventory.
+  Fix: perform the transition with a conditional update (where status = PAID) and create the shipment only when one row was updated, or use optimistic locking with a version; add a unique constraint on shipments per order.
+  Prevent: a concurrency test with two threads, an idempotency key on the shipping command, alerts on duplicate shipments, and a rule that transitions go through one method that enforces atomicity.
+grader: manual-review
+status: PUBLISHED

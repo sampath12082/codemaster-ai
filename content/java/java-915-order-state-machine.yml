@@ -1,0 +1,64 @@
+id: java-915-order-state-machine
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Run an Order Through Its States
+skills:
+- design-patterns
+- behavioural
+objectives:
+- Run an Order Through Its States
+statement: 'An order starts as NEW. Events: "pay" (NEW to PAID), "ship" (PAID to SHIPPED), "deliver" (SHIPPED to DELIVERED), "cancel" (from NEW or PAID to CANCELLED), and "refund" (from CANCELLED only, when it was paid before cancellation, to REFUNDED; if it was never paid the refund is illegal). Any event not allowed in the current state stops processing: return "ERR:" followed by the event. Otherwise return the final state.'
+signature: public String run(String[] events)
+examples:
+- input: events = [pay, ship, deliver]
+  output: DELIVERED
+reference_links:
+- https://en.wikipedia.org/wiki/State_pattern
+concepts:
+- JAVA.state-pattern
+tests:
+- args: new String[]{"pay","ship","deliver"}
+  expected: '"DELIVERED"'
+  hidden: false
+- args: new String[]{}
+  expected: '"NEW"'
+  hidden: true
+- args: new String[]{"pay","cancel","refund"}
+  expected: '"REFUNDED"'
+  hidden: true
+- args: new String[]{"cancel","refund"}
+  expected: '"ERR:refund"'
+  hidden: true
+- args: new String[]{"ship"}
+  expected: '"ERR:ship"'
+  hidden: true
+- args: new String[]{"pay","ship","cancel"}
+  expected: '"ERR:cancel"'
+  hidden: true
+reference_solution: |
+  public String run(String[] events) {
+      String s = "NEW"; boolean paid = false;
+      for (String e : events) {
+          String key = s + ":" + e;
+          switch (key) {
+              case "NEW:pay": s = "PAID"; paid = true; break;
+              case "PAID:ship": s = "SHIPPED"; break;
+              case "SHIPPED:deliver": s = "DELIVERED"; break;
+              case "NEW:cancel": case "PAID:cancel": s = "CANCELLED"; break;
+              case "CANCELLED:refund":
+                  if (!paid) return "ERR:" + e;
+                  s = "REFUNDED"; break;
+              default: return "ERR:" + e;
+          }
+      }
+      return s;
+  }
+grader: java-driver
+status: PUBLISHED

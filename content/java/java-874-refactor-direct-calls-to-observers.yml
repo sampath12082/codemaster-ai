@@ -1,0 +1,65 @@
+id: java-874-refactor-direct-calls-to-observers
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace Direct Calls With Observers
+skills:
+- design-patterns
+- behavioural
+- events
+objectives:
+- Replace Direct Calls With Observers
+statement: |
+  placeOrder calls email, stock and audit code directly, so adding a step means editing it. Refactor so the order publishes an event to registered listeners, and the three steps are listeners. Keep the output: the steps that run, in the order email, stock, audit, joined with commas; a step runs only when its flag is true.
+
+  ```
+  public String placeOrder(boolean email, boolean stock, boolean audit) {
+      List<String> steps = new ArrayList<>();
+      if (email) steps.add("email");
+      if (stock) steps.add("stock");
+      if (audit) steps.add("audit");
+      return String.join(",", steps);
+  }
+  ```
+signature: public String placeOrder(boolean email, boolean stock, boolean audit)
+examples:
+- input: email = true, stock = false, audit = true
+  output: email,audit
+reference_links:
+- https://en.wikipedia.org/wiki/Observer_pattern
+concepts:
+- JAVA.observer-pattern
+tests:
+- args: true, false, true
+  expected: '"email,audit"'
+  hidden: false
+- args: false, false, false
+  expected: '""'
+  hidden: true
+- args: true, true, true
+  expected: '"email,stock,audit"'
+  hidden: true
+- args: false, true, false
+  expected: '"stock"'
+  hidden: true
+reference_solution: |
+  interface Listener { void onPlaced(List<String> steps); }
+  static class Order {
+      final List<Listener> listeners = new ArrayList<>();
+      List<String> place() { List<String> steps = new ArrayList<>(); for (Listener l : listeners) l.onPlaced(steps); return steps; }
+  }
+  public String placeOrder(boolean email, boolean stock, boolean audit) {
+      Order o = new Order();
+      if (email) o.listeners.add(s -> s.add("email"));
+      if (stock) o.listeners.add(s -> s.add("stock"));
+      if (audit) o.listeners.add(s -> s.add("audit"));
+      return String.join(",", o.place());
+  }
+grader: java-driver
+status: PUBLISHED

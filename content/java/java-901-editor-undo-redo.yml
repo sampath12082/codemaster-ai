@@ -1,0 +1,72 @@
+id: java-901-editor-undo-redo
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: A Text Editor With Undo and Redo
+skills:
+- design-patterns
+- behavioural
+- undo
+objectives:
+- A Text Editor With Undo and Redo
+statement: Implement an editor using command objects. "add:text" appends text. "del:n" removes the last n characters (fewer if the text is shorter; a delete of nothing is not recorded). "undo" reverses the most recent recorded command, and "redo" re-applies the most recently undone one. Any new add or del clears the redo history. Ignore an undo or redo with nothing to do. Return the final text.
+signature: public String edit(String[] ops)
+examples:
+- input: ops = [add:abc, del:2, undo, add:Z]
+  output: abcZ
+reference_links:
+- https://en.wikipedia.org/wiki/Command_pattern
+concepts:
+- JAVA.command-pattern
+tests:
+- args: new String[]{"add:abc","del:2","undo","add:Z"}
+  expected: '"abcZ"'
+  hidden: false
+- args: new String[]{"add:abc","del:2","undo","redo"}
+  expected: '"a"'
+  hidden: true
+- args: new String[]{"add:ab","add:cd","undo","undo","redo"}
+  expected: '"ab"'
+  hidden: true
+- args: new String[]{"del:3","undo"}
+  expected: '""'
+  hidden: true
+- args: new String[]{"add:a","undo","add:b","redo"}
+  expected: '"b"'
+  hidden: true
+reference_solution: |
+  interface Cmd { void run(StringBuilder t); void undo(StringBuilder t); }
+  static class Add implements Cmd {
+      final String s; Add(String s) { this.s = s; }
+      public void run(StringBuilder t) { t.append(s); }
+      public void undo(StringBuilder t) { t.setLength(t.length() - s.length()); }
+  }
+  static class Del implements Cmd {
+      final int n; String removed = "";
+      Del(int n) { this.n = n; }
+      public void run(StringBuilder t) { int k = Math.min(n, t.length()); removed = t.substring(t.length() - k); t.setLength(t.length() - k); }
+      public void undo(StringBuilder t) { t.append(removed); }
+  }
+  public String edit(String[] ops) {
+      StringBuilder t = new StringBuilder();
+      Deque<Cmd> done = new ArrayDeque<>(), undone = new ArrayDeque<>();
+      for (String op : ops) {
+          if (op.startsWith("add:")) { Cmd c = new Add(op.substring(4)); c.run(t); done.push(c); undone.clear(); }
+          else if (op.startsWith("del:")) {
+              int n = Integer.parseInt(op.substring(4));
+              if (t.length() == 0 || n <= 0) continue;
+              Cmd c = new Del(n); c.run(t); done.push(c); undone.clear();
+          }
+          else if (op.equals("undo") && !done.isEmpty()) { Cmd c = done.pop(); c.undo(t); undone.push(c); }
+          else if (op.equals("redo") && !undone.isEmpty()) { Cmd c = undone.pop(); c.run(t); done.push(c); }
+      }
+      return t.toString();
+  }
+grader: java-driver
+status: PUBLISHED

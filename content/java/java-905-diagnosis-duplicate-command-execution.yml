@@ -1,0 +1,33 @@
+id: java-905-diagnosis-duplicate-command-execution
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Customers Charged Twice After a Queue Failover
+skills:
+- design-patterns
+- behavioural
+- undo
+objectives:
+- Customers Charged Twice After a Queue Failover
+statement: After a message broker failover, some customers were charged twice. Charges are executed by workers that read ChargeCommand messages. The broker redelivers unacknowledged messages after a failover, and the worker acknowledges only after finishing. Diagnose the cause, quantify the impact, fix and prevent.
+examples:
+- input: 'Scenario: Customers Charged Twice After a Queue Failover'
+  output: A diagnosis of redelivered non-idempotent commands, with refunds, idempotency keys and chaos testing
+reference_links:
+- https://en.wikipedia.org/wiki/Command_pattern
+concepts:
+- JAVA.command-pattern
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Root cause: at-least-once delivery combined with a non-idempotent command. A worker charged the card, then the broker failed over before the acknowledgement was recorded, so the message was delivered again and the charge executed again.
+  Impact: find charges with the same command id or order id, reconcile with the payment provider, refund duplicates, and notify customers. Quantify the window and count.
+  Fix: make the command idempotent (a unique command id stored with the result in the same transaction, and the provider's idempotency key), so a redelivery returns the earlier result.
+  Prevent: a chaos test that kills the broker during processing, reconciliation of orders to provider charges, alerts on duplicate keys, and a design rule that every command is either idempotent or guarded by a deduplication table.
+grader: manual-review
+status: PUBLISHED

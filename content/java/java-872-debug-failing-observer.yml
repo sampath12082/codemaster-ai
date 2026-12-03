@@ -1,0 +1,66 @@
+id: java-872-debug-failing-observer
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: One Observer Stops the Rest
+skills:
+- design-patterns
+- behavioural
+- events
+objectives:
+- One Observer Stops the Rest
+statement: |
+  notifyAll should call every observer even if one of them fails, and return the names of the observers that succeeded, joined with commas. The observer named "bad" throws an exception. Currently the exception escapes and later observers are never called. Fix it.
+
+  ```
+  public String notifyAll(String[] names) {
+      List<String> ok = new ArrayList<>();
+      for (String n : names) {
+          if (n.equals("bad")) throw new IllegalStateException("boom");
+          ok.add(n);
+      }
+      return String.join(",", ok);
+  }
+  ```
+signature: public String notifyAll(String[] names)
+examples:
+- input: names = [a, bad, c]
+  output: a,c
+reference_links:
+- https://en.wikipedia.org/wiki/Observer_pattern
+concepts:
+- JAVA.observer-pattern
+tests:
+- args: new String[]{"a","bad","c"}
+  expected: '"a,c"'
+  hidden: false
+- args: new String[]{}
+  expected: '""'
+  hidden: true
+- args: new String[]{"bad"}
+  expected: '""'
+  hidden: true
+- args: new String[]{"x","y"}
+  expected: '"x,y"'
+  hidden: true
+reference_solution: |
+  public String notifyAll(String[] names) {
+      List<String> ok = new ArrayList<>();
+      for (String n : names) {
+          try {
+              if (n.equals("bad")) throw new IllegalStateException("boom");
+              ok.add(n);
+          } catch (RuntimeException e) {
+              // log and continue so one failing observer does not block the rest
+          }
+      }
+      return String.join(",", ok);
+  }
+grader: java-driver
+status: PUBLISHED

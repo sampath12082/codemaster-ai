@@ -1,0 +1,56 @@
+id: java-929-support-escalation-chain
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: A Support Escalation Chain
+skills:
+- design-patterns
+- behavioural
+objectives:
+- A Support Escalation Chain
+statement: 'A ticket has a severity from 1 to 5. Level 1 support resolves severity 1 and 2, level 2 resolves up to 4, and engineering resolves 5. Each level also has a capacity: the number of tickets it can resolve in total (given as three numbers c1, c2 and c3). A handler that is out of capacity, or too junior for the ticket, passes it on. Process the tickets in order and return who resolved each ("L1", "L2", "ENG"), or "NONE" if nobody could, joined with commas.'
+signature: public String route(int[] severities, int c1, int c2, int c3)
+examples:
+- input: severities = [1, 4, 2, 5], c1 = 1, c2 = 1, c3 = 5
+  output: L1,L2,ENG,ENG
+reference_links:
+- https://en.wikipedia.org/wiki/Chain-of-responsibility_pattern
+concepts:
+- JAVA.chain-of-responsibility
+tests:
+- args: new int[]{1,4,2,5}, 1, 1, 5
+  expected: '"L1,L2,ENG,ENG"'
+  hidden: false
+- args: new int[]{}, 1, 1, 1
+  expected: '""'
+  hidden: true
+- args: new int[]{5,5}, 9, 9, 1
+  expected: '"ENG,NONE"'
+  hidden: true
+- args: new int[]{1,1,1}, 1, 1, 1
+  expected: '"L1,L2,ENG"'
+  hidden: true
+reference_solution: |
+  static class Handler {
+      final String name; final int max; int left; Handler next;
+      Handler(String name, int max, int left) { this.name = name; this.max = max; this.left = left; }
+      String handle(int sev) {
+          if (sev <= max && left > 0) { left--; return name; }
+          return next == null ? "NONE" : next.handle(sev);
+      }
+  }
+  public String route(int[] severities, int c1, int c2, int c3) {
+      Handler l1 = new Handler("L1", 2, c1), l2 = new Handler("L2", 4, c2), eng = new Handler("ENG", 5, c3);
+      l1.next = l2; l2.next = eng;
+      StringBuilder sb = new StringBuilder();
+      for (int i = 0; i < severities.length; i++) { if (i > 0) sb.append(','); sb.append(l1.handle(severities[i])); }
+      return sb.toString();
+  }
+grader: java-driver
+status: PUBLISHED

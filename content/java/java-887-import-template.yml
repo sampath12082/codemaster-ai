@@ -1,0 +1,62 @@
+id: java-887-import-template
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: A Data Import Template
+skills:
+- design-patterns
+- behavioural
+objectives:
+- A Data Import Template
+statement: 'Build an import with a template method: parse each line into fields, validate (exactly two fields, the second an integer), transform (upper-case the name, double the amount), and write "NAME=amount". The format decides the separator: "csv" uses a comma and "pipe" uses a vertical bar; an unknown format returns "BAD FORMAT". Return the written lines joined with semicolons, then " bad:" and the count of invalid lines.'
+signature: public String run(String format, String[] lines)
+examples:
+- input: format = "csv", lines = [ann,5, bo, cy,x]
+  output: ANN=10 bad:2
+reference_links:
+- https://en.wikipedia.org/wiki/Template_method_pattern
+concepts:
+- JAVA.template-method-pattern
+tests:
+- args: '"csv", new String[]{"ann,5","bo","cy,x"}'
+  expected: '"ANN=10 bad:2"'
+  hidden: false
+- args: '"pipe", new String[]{"a|1","b|2"}'
+  expected: '"A=2;B=4 bad:0"'
+  hidden: true
+- args: '"tab", new String[]{"a"}'
+  expected: '"BAD FORMAT"'
+  hidden: true
+- args: '"csv", new String[]{}'
+  expected: '" bad:0"'
+  hidden: true
+reference_solution: |
+  static abstract class Importer {
+      abstract String sep();
+      final String run(String[] lines) {
+          List<String> out = new ArrayList<>(); int bad = 0;
+          for (String l : lines) {
+              String[] f = l.split(java.util.regex.Pattern.quote(sep()), -1);
+              if (f.length != 2) { bad++; continue; }
+              int amt;
+              try { amt = Integer.parseInt(f[1]); } catch (NumberFormatException e) { bad++; continue; }
+              out.add(f[0].toUpperCase() + "=" + amt * 2);
+          }
+          return String.join(";", out) + " bad:" + bad;
+      }
+  }
+  public String run(String format, String[] lines) {
+      Importer imp;
+      if (format.equals("csv")) imp = new Importer() { String sep() { return ","; } };
+      else if (format.equals("pipe")) imp = new Importer() { String sep() { return "|"; } };
+      else return "BAD FORMAT";
+      return imp.run(lines);
+  }
+grader: java-driver
+status: PUBLISHED
