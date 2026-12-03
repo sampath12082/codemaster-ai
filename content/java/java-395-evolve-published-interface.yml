@@ -1,0 +1,41 @@
+id: java-395-evolve-published-interface
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Default Method, New Interface or Adapter to Add a Method
+skills:
+- default-methods
+- design-decision
+- api-evolution
+objectives:
+- Choose how to extend a published interface.
+- State the compatibility consequences.
+statement: |
+  A public library interface EventHandler { void handle(Event e); } is implemented by 80 external classes you do not control. You need to add
+  a method that lets handlers declare which event types they accept. Options: (a) add an abstract method, (b) add a default method returning true
+  for all, (c) create EventHandlerV2 extends EventHandler with the new method and a registration overload, (d) an adapter or annotation. Decide.
+examples:
+- input: 'Scenario: Default Method, New Interface or Adapter to Add a Method'
+  output: A decision weighing source and binary compatibility, defaults, a new interface and operational impact
+reference_links:
+- https://docs.oracle.com/javase/tutorial/java/IandI/defaultmethods.html
+concepts:
+- JAVA.default-methods
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Decision: (b), a default method boolean accepts(EventType t) returning true, plus Javadoc stating the contract, and the dispatcher calls it before handle.
+  Why. Old handlers keep source and binary compatibility and behave as before, since "accept everything" is today's behaviour. No registration changes. (a) breaks all 80
+  implementers (compile and AbstractMethodError at runtime). (c) splits the API and the dispatcher must handle two types for years.
+  Risks. The default is now part of the contract: changing it later is a behaviour change. The interface stays functional only if it keeps exactly one abstract method, which the default preserves.
+  Document thread-safety and that accepts must be fast and side-effect free, because it runs on the dispatch path.
+  Testing. A contract test kit for implementers, plus a compatibility test compiled against the old jar and run with the new one.
+  Rollout. Minor version, release notes, a japicmp check, and a metric on how many handlers override accepts after a quarter.
+  Choose (c) instead if the new method needs different semantics that the default cannot satisfy (for example, an async handler).
+grader: manual-review
+status: PUBLISHED

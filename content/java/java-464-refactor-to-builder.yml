@@ -1,0 +1,74 @@
+id: java-464-refactor-to-builder
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace a Long Constructor With a Nested Builder
+skills:
+- static-nested
+- builder
+- refactoring
+objectives:
+- Introduce a builder with defaults.
+- Keep the produced text the same.
+signature: public String make(String name, int age, String email)
+statement: |
+  Person has a constructor with four parameters, and callers pass null or 0 for the ones they do not have. Refactor: make the constructor private and add a static nested Builder with
+  defaults (phone "-", email "-", age 0, name ""), so callers set only what they know. describe() must return the same text as before. make(name, age, email) builds a Person
+  with those three values and no phone, and returns describe(). An email that is null stays "-".
+
+  ```
+  static class Person {
+      final String name; final int age; final String email; final String phone;
+      Person(String name, int age, String email, String phone) {
+          this.name = name; this.age = age;
+          this.email = email == null ? "-" : email;
+          this.phone = phone == null ? "-" : phone;
+      }
+      String describe() { return name + "/" + age + "/" + email + "/" + phone; }
+  }
+  public String make(String name, int age, String email) {
+      return new Person(name, age, email, null).describe();
+  }
+  ```
+examples:
+- input: name = "Ann", age = 30, email = "a@x"
+  output: Ann/30/a@x/-
+reference_links:
+- https://docs.oracle.com/javase/tutorial/java/javaOO/nested.html
+concepts:
+- JAVA.static-nested
+tests:
+- args: '"Ann", 30, "a@x"'
+  expected: '"Ann/30/a@x/-"'
+  hidden: false
+- args: '"Bo", 0, null'
+  expected: '"Bo/0/-/-"'
+  hidden: true
+- args: '"", 7, "q"'
+  expected: '"/7/q/-"'
+  hidden: true
+reference_solution: |
+  static class Person {
+      final String name; final int age; final String email; final String phone;
+      private Person(Builder b) { name = b.name; age = b.age; email = b.email; phone = b.phone; }
+      String describe() { return name + "/" + age + "/" + email + "/" + phone; }
+      static class Builder {
+          private String name = ""; private int age; private String email = "-"; private String phone = "-";
+          Builder name(String n) { name = n; return this; }
+          Builder age(int a) { age = a; return this; }
+          Builder email(String e) { if (e != null) email = e; return this; }
+          Builder phone(String p) { if (p != null) phone = p; return this; }
+          Person build() { return new Person(this); }
+      }
+  }
+  public String make(String name, int age, String email) {
+      return new Person.Builder().name(name).age(age).email(email).build().describe();
+  }
+grader: java-driver
+status: PUBLISHED

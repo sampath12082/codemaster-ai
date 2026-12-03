@@ -1,0 +1,45 @@
+id: java-440-mutable-events-review
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review an Event Bus With Mutable Event Objects
+skills:
+- immutability
+- architecture-review
+- event-driven
+objectives:
+- Find ordering and isolation problems from shared mutable messages.
+- Recommend an event contract.
+statement: |
+  Review an in-process event bus. Publishers create POJO events with setters and publish the same instance to 15 subscribers, some asynchronously on a thread pool. Several
+  subscribers enrich the event (setting fields) and others read those fields. Events are also written to an audit table after handlers run. Production shows
+  inconsistent audit records and rare handler failures depending on timing. Assess and recommend a design.
+examples:
+- input: 'Scenario: Review an Event Bus With Mutable Event Objects'
+  output: A review of data races, hidden coupling through mutation, audit integrity and an immutable event contract
+reference_links:
+- https://docs.oracle.com/javase/tutorial/essential/concurrency/immutable.html
+concepts:
+- JAVA.immutability
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Findings.
+  - Data races. Async subscribers read and write the same object without synchronisation, so they can see partial or stale values. Failures depend on timing.
+  - Hidden coupling. Subscribers that enrich events depend on the order subscribers run; an unrelated change in order or threading changes results.
+  - Audit integrity. The audit row is written after handlers mutate the event, so it records the event as changed by subscribers, not as published.
+  - Testing is hard because outcomes depend on execution order.
+  Recommendations.
+  1. Events are immutable facts: records or final classes with final fields, copied collections, and an id, timestamp and schema version.
+  2. Subscribers that derive data produce new events (or results) and do not mutate the original; enrichment becomes an explicit pipeline stage with a defined order.
+  3. Audit the event at publish time, before delivery, from the immutable object.
+  4. Add contract tests: publish the same event to subscribers in random order and with concurrent delivery, and assert the same results.
+  5. If events later cross process boundaries, immutability and versioning make the move to a broker straightforward.
+  Trade-off: more types and some copying; rewriting subscribers incrementally behind an adapter that gives them a copy.
+grader: manual-review
+status: PUBLISHED

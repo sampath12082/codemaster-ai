@@ -1,0 +1,41 @@
+id: java-494-enum-or-table-for-payment-types
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Enum, Class Hierarchy or Data Table for Business Types
+skills:
+- enums
+- design-decision
+- domain-model
+objectives:
+- Decide when a set of types should be code and when data.
+- Plan for change and compatibility.
+statement: |
+  A marketplace supports payment methods (card, bank transfer, wallet, and so on). Today there are 6, with different fee rules and validation. Business expects to add about
+  one a month, sometimes per country, and wants to enable them without deployments. Engineers propose: an enum PaymentMethod with behaviour, a class hierarchy with
+  a factory, or a database table with configuration plus strategy classes. Decide.
+examples:
+- input: 'Scenario: Enum, Class Hierarchy or Data Table for Business Types'
+  output: A decision with stability of the set, behaviour versus data, deployment and compatibility consequences
+reference_links:
+- https://docs.oracle.com/javase/tutorial/java/javaOO/enum.html
+concepts:
+- JAVA.enums
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Decision: a table (or configuration service) of payment methods keyed by a stable string code, holding enablement, country rules and fee parameters, with behaviour in a small
+  number of strategy classes selected by a "type" field. Keep an enum only for closed, internal categories.
+  Why. An enum fixes the set at compile time, so each new method is a code change and release, and every service that switches on it needs updating. The business
+  wants to enable per country without deployments, which is a data problem. Fee parameters are data; real behavioural differences (validation, protocol) stay in code.
+  Costs. Less compile-time safety: unknown codes appear at runtime, so parse with a tolerant lookup, validate configuration on load and alert on unknown codes. Configuration
+  changes need review, audit and rollback like code; version the table and test changes in staging.
+  Where the enum fits: the small stable set of strategy types (CARD_NETWORK, BANK_REDIRECT, WALLET), with explicit codes for persistence.
+  Check later. If the set stabilises and behaviour dominates, moving back to an enum is cheap.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,45 @@
+id: java-425-cache-shared-list-leak
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: One Customer's Items Show Up in Another's Response
+skills:
+- encapsulation
+- production
+- diagnosis
+- security
+objectives:
+- Trace a data leak to a shared mutable object returned from a cache.
+- Fix and add detection.
+statement: |
+  A multi-tenant API caches the result of getRecommendations(region) in a local in-memory map. The method returns the cached ArrayList. A request filter removes items the
+  current customer is not allowed to see by calling list.removeIf(...) on the returned list, then serialises it. Customers report that some items disappear for everyone in
+  their region, and a security review finds that one customer once saw another customer's private item. Diagnose the cause, the evidence, the fix, and how to
+  prevent similar leaks.
+examples:
+- input: 'Scenario: One Customer''s Items Show Up in Another''s Response'
+  output: A root cause of shared mutable cached state, evidence, a fix with immutable or copied results, and security follow-up
+reference_links:
+- https://docs.oracle.com/javase/tutorial/java/javaOO/accesscontrol.html
+concepts:
+- JAVA.encapsulation
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Root cause. The cache and every request hold the same ArrayList instance. removeIf mutates the shared cached list, so one customer's filtering removes items
+  for all later requests (disappearing items). A related path appends customer-specific items to the same list (for example a "pinned" item), which later
+  requests then see: a cross-tenant data leak, and a security incident.
+  Evidence. Log the identity hash of the list returned in two requests (the same), and a test that calls the method twice, mutates the first result and checks the second.
+  Heap dump or audit logs may show which customers saw the item.
+  Fix. Cache an immutable value (List.copyOf, or an unmodifiable list of immutable items) and make the filter build a new list with a stream. Defensive copy at
+  the cache boundary if the item type is mutable. Treat the leak as a security incident: determine the exposure window and affected customers from logs, follow the
+  data breach process, and notify as policy requires.
+  Prevent. Rule: cached values are immutable. Add a test helper that wraps cache values in unmodifiable collections in tests; use SpotBugs (EI_EXPOSE_REP) and
+  ArchUnit; add a multi-tenant isolation test in CI that runs two customers through the same path.
+grader: manual-review
+status: PUBLISHED

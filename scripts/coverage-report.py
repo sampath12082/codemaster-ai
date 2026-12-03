@@ -34,13 +34,13 @@ TECHNOLOGIES = (("JAVA", "Java"), ("SPRING_BOOT", "Spring Boot"), ("AWS", "AWS")
                 ("DISTRIBUTED_SYSTEMS", "Distributed systems"))
 
 NOT_MEASURABLE_COMMON = (
-    "Level 1 (Beginner) is never reached: EASY is mapped to L2, and the schema has no level field.",
-    "Levels L5 to L8 (Senior Engineer, Lead, Architect, Engineering Manager) cannot be recorded: "
-    "the schema has three difficulty values.",
-    "Level 2 formats other than coding challenge and scenario cannot be recorded: no field stores MCQ, "
-    "multi-select, fill in the blank, true/false, output prediction, debugging, code completion, "
-    "refactoring, architecture review, design decision, production diagnosis or case study. Quiz types "
-    "in progress need a row in ITEM_TYPE_FORMAT before they count.",
+    "Levels L1 and L5 to L8 are recorded only when an item declares `level` explicitly. Items without it map "
+    "EASY to L2, MEDIUM to L3 and HARD to L4, so older items never reach L1 or L5 to L8.",
+    "The server still has three difficulty values. A declared level must agree with its difficulty "
+    "(L1, L2 EASY; L3 MEDIUM; L4 to L8 HARD), so the app shows EASY, MEDIUM or HARD, not the finer level.",
+    "Formats other than the quiz types, coding and scenario are written-answer or java-driver items whose "
+    "`type` names the format. The `type` is a label: nothing checks that the item really is a debugging or "
+    "refactoring exercise except review.",
     "Level 5 practical dimensions (debugging, optimisation, performance, code review, security, production "
     "support) are not recorded per item.",
     "Level 6 interview company styles and categories are not recorded per item.",
@@ -165,6 +165,21 @@ def render_tech(tech: str, label: str, analysis: cm.Analysis, tech_map: cm.TechM
                      f"{cm.TARGET_PERCENT:.0f}%", _status(metric)])
     lines += _table(["Metric", "Achieved / possible", "Value", "Target", "Status"], rows)
 
+    lines += ["", "### Coverage by domain", "",
+              "The same three headline metrics, computed over the leaves of each domain, so a finished area is "
+              "not hidden by an unfinished one.", ""]
+    dom_rows = []
+    for domain in dict.fromkeys(leaf.domain for leaf in analysis.leaves):
+        dl = [leaf for leaf in analysis.leaves if leaf.domain == domain]
+        n = len(dl)
+        c = sum(1 for leaf in dl if analysis.leaf_items[leaf.id] > 0)
+        t = sum(len(analysis.leaf_formats[leaf.id]) for leaf in dl)
+        d = sum(len(analysis.leaf_levels[leaf.id]) for leaf in dl)
+        pc, pt, pd = 100.0 * c / n, 100.0 * t / (n * len(cm.L2_FORMATS)), 100.0 * d / (n * len(cm.LEVEL_NAMES))
+        ok = min(pc, pt, pd) >= cm.TARGET_PERCENT
+        dom_rows.append([domain, str(n), f"{pc:.1f}%", f"{pt:.1f}%", f"{pd:.1f}%", "OK" if ok else "INCOMPLETE"])
+    lines += _table(["Domain", "Concepts", "Concept coverage", "Question types", "Difficulty", "Status"], dom_rows)
+
     lines += ["", "### Question formats (Level 2)", ""]
     fmt_rows = []
     for fmt in cm.L2_FORMATS:
@@ -210,7 +225,31 @@ def render_tech(tech: str, label: str, analysis: cm.Analysis, tech_map: cm.TechM
     return lines
 
 
-def render(analyses: dict[str, cm.Analysis], maps: dict[str, cm.TechMap]) -> str:
+def focus_rows(analyses: dict[str, cm.Analysis], focus_path: Path) -> tuple[list[list[str]], list[str]]:
+    """One row per focus area in coverage/focus.yml. Returns (rows, errors); unknown leaf ids are errors."""
+    if not focus_path.exists():
+        return [], []
+    data = yaml.safe_load(focus_path.read_text(encoding="utf-8")) or {}
+    by_id = {leaf.id: (a, leaf) for a in analyses.values() for leaf in a.leaves}
+    rows, errors = [], []
+    for area in data.get("areas", []):
+        ids = area.get("leaves", [])
+        unknown = [i for i in ids if i not in by_id]
+        if unknown:
+            errors.append(f"focus.yml: area {area.get('name')!r} lists unknown leaves {unknown}")
+            continue
+        n = len(ids)
+        covered = sum(1 for i in ids if by_id[i][0].leaf_items[i] > 0)
+        pairs = sum(len(by_id[i][0].leaf_formats[i]) for i in ids)
+        levels = sum(len(by_id[i][0].leaf_levels[i]) for i in ids)
+        pc, pt, pl = 100.0 * covered / n, 100.0 * pairs / (n * len(cm.L2_FORMATS)), 100.0 * levels / (n * len(cm.LEVEL_NAMES))
+        items = sum(by_id[i][0].leaf_items[i] for i in ids)
+        ok = min(pc, pt, pl) >= cm.TARGET_PERCENT
+        rows.append([area["name"], str(n), str(items), f"{pc:.1f}%", f"{pt:.1f}%", f"{pl:.1f}%", "OK" if ok else "INCOMPLETE"])
+    return rows, errors
+
+
+def render(analyses: dict[str, cm.Analysis], maps: dict[str, cm.TechMap], focus_path: Path | None = None) -> str:
     lines = [
         "# Coverage report: Java, Spring Boot, AWS and Distributed systems",
         "",
@@ -233,6 +272,12 @@ def render(analyses: dict[str, cm.Analysis], maps: dict[str, cm.TechMap]) -> str
                      "INCOMPLETE" if any(not x.complete for x in m.values()) else "COMPLETE"])
     lines += _table(["Technology", "Concepts", "Question types", "Difficulty", "Versions",
                      "Coding challenges", "Tagged items", "Status"], rows)
+
+    frows, _ = focus_rows(analyses, focus_path or (cm.COVERAGE_DIR / "focus.yml"))
+    if frows:
+        lines += ["", "## Focus areas (target 95% on all three)", "",
+                  "Defined in `coverage/focus.yml`. Item counts are tag counts, so one item that tags two leaves counts twice.", ""]
+        lines += _table(["Area", "Leaves", "Tags", "Concepts", "Question types", "Difficulty", "Status"], frows)
 
     lines += ["", "## Metric definitions", ""]
     defs = [[x.name, x.definition] for x in analyses[next(iter(analyses))].metrics.values()] if analyses else []
@@ -276,7 +321,13 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     maps, _ = cm.load_maps(args.coverage)
-    report = render(analyses, maps)
+    focus_path = args.coverage / "focus.yml"
+    _, focus_errors = focus_rows(analyses, focus_path)
+    if focus_errors:
+        for error in focus_errors:
+            print(f"FAIL  {error}")
+        return 1
+    report = render(analyses, maps, focus_path)
     if args.out == "-":
         sys.stdout.write(report)
     else:

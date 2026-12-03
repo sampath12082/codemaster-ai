@@ -1,0 +1,45 @@
+id: java-354-base-constructor-npe-in-spring
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Metrics Registered Under a Null Name
+skills:
+- abstract-classes
+- production
+- diagnosis
+- constructors
+objectives:
+- Find why a base class constructor sees an uninitialised subclass field.
+- Propose a safe initialisation point.
+statement: |
+  A platform has AbstractPoller whose constructor calls an abstract method queueName() to register a gauge named "poller." + queueName(). The subclass
+  OrdersPoller returns a field queue that Spring sets from an @Value property through a setter. After a deploy, dashboards show a gauge called "poller.null",
+  several pollers share it, and alerts on lag never fire. Local tests pass, because they construct OrdersPoller with a constructor that sets queue.
+  Diagnose the root cause, show the evidence, fix it, and prevent a repeat.
+examples:
+- input: 'Scenario: Metrics Registered Under a Null Name'
+  output: A root cause involving constructor ordering, injection timing and a fix that moves registration after initialisation
+reference_links:
+- https://docs.oracle.com/javase/tutorial/java/IandI/abstract.html
+concepts:
+- JAVA.abstract-classes
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Root cause. The base class constructor runs before the subclass is initialised and before Spring injects properties through setters. At that time
+  queueName() returns the default value of the field, null. The meter is registered once with the name "poller.null". Registering the same name again
+  returns the same meter, which is why several pollers share it. Local tests passed because they used a test subclass whose queueName() returned a constant, so they never exercised the real wiring.
+  Evidence. Meter registry dump showing poller.null with a single series; a debugger or log in the base constructor showing queueName() as null; and a startup
+  log showing property binding after construction.
+  Fix. Do not call overridable methods in constructors. Pass the queue name through the constructor (super(queueName)) with constructor injection, or
+  register the gauge in an @PostConstruct or afterPropertiesSet method, when all properties are set. Fail fast if the name is blank.
+  Prevent. A static-analysis rule against calling overridable methods from constructors (Error Prone ConstructorInvokesOverridable); an integration
+  test that boots the real context and asserts the registered meter names; and an alert on meters whose name contains "null".
+  Customer impact. Lag went unmonitored for the period since the deploy; review queue backlogs and add a post-incident check.
+grader: manual-review
+status: PUBLISHED

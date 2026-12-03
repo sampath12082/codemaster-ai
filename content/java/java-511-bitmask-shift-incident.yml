@@ -1,0 +1,45 @@
+id: java-511-bitmask-shift-incident
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Users Suddenly Have Permissions They Never Had
+skills:
+- enum-collections
+- production
+- diagnosis
+- security
+objectives:
+- Trace a privilege escalation to an ordinal-based persistent format.
+- Contain, remediate and prevent.
+statement: |
+  After a release, support reports that some regular users can delete projects. Audit logs show deletions by accounts that only had READ and WRITE. The permissions are stored as a long
+  bitmask built from the ordinals of an enum Permission { READ, WRITE, DELETE, ADMIN }. The release added a new constant, SHARE, between WRITE and DELETE. Diagnose, contain the
+  incident, remediate the data, and prevent a repeat. Include communication.
+examples:
+- input: 'Scenario: Users Suddenly Have Permissions They Never Had'
+  output: A diagnosis of ordinal shifting, immediate containment, data repair from authoritative sources, an incident process with communication, and prevention
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/EnumMap.html
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/EnumSet.html
+concepts:
+- JAVA.enum-collections
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Root cause. Stored bits encode ordinals. Inserting SHARE at position 2 moved DELETE to bit 3 and ADMIN to bit 4. A user stored with bit 2 (previously DELETE) now holds SHARE,
+  and bit 3 (previously ADMIN) now reads as DELETE. Accounts that had old ADMIN gained DELETE or were mapped incorrectly, so users who previously could not delete can now do so.
+  Contain. Roll back the release immediately (or deploy a hotfix with the constant moved to the end, which restores the mapping), and disable destructive endpoints through a feature
+  flag while the state is verified. Revoke sessions or tokens issued since the release, as they may carry wrong permissions.
+  Remediate. Find affected users from the stored bitmask and the release time. Compare with the authoritative source (role assignments or the change history) and repair. Review
+  the audit log for deletions during the window, restore deleted projects from backups, and tell customers affected.
+  Communicate. Declare an incident with an owner, post status updates, notify security and legal, assess whether it is a reportable security event, and write a blameless
+  postmortem.
+  Prevent. Persist stable codes, not ordinals; golden-file tests of each constant's code; a lint rule against ordinal() in persisted formats; a migration test that loads data written
+  by the previous release; and a review checklist for security-sensitive enums.
+grader: manual-review
+status: PUBLISHED

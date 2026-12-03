@@ -24,6 +24,7 @@ content/
 | `title` | yes | Display title |
 | `skills` | yes | Skill tags used by progress tracking |
 | `objectives` | yes | What the learner should take away |
+| `level` | no | Explicit level `L1` to `L8` (Beginner, Basic, Intermediate, Advanced, Senior Engineer, Lead Engineer, Architect, Engineering Manager). Must agree with `difficulty`: L1 and L2 are EASY, L3 is MEDIUM, L4 to L8 are HARD. Without it the report maps EASY to L2, MEDIUM to L3 and HARD to L4. |
 | `concepts` | no | Concept ids from `coverage/` that the item exercises. See Concept tags below. |
 | `statement` | yes | Problem text. Must not include hidden test values. |
 | `signature` | Java | Method the learner must implement |
@@ -53,6 +54,23 @@ Technologies `AWS` and `ENGINEERING_MANAGEMENT` use the version `CURRENT`.
 ### Spring security tests
 
 `spring-mockmvc-security` items can send `basic_auth: "user:password"`, `bearer_subject: "<subject>"` (the harness mints an HS256 token signed with the shared test secret), or `bearer_token: "<raw token>"` for a token that should be rejected.
+
+### Question formats and levels
+
+The `type` field names the Level 2 format the coverage report counts. Quiz types (`MCQ`, `MULTI_SELECT`, `TRUE_FALSE`, `FILL_BLANK`,
+`OUTPUT_PREDICTION`) use `grader: quiz`. Code formats (`CODE_COMPLETION`, `DEBUGGING`, `REFACTORING`, `CODING_CHALLENGE`) use
+`grader: java-driver` for Java: the learner submits the whole solution (including any classes the statement gives) and the validator runs it. The
+written formats (`SCENARIO_INTERVIEW`, `DESIGN_DECISION`, `PRODUCTION_DIAGNOSIS`, `ARCHITECTURE_REVIEW`, `CASE_STUDY`) use `grader: manual-review` with a
+model answer. The type is a label: only review checks that an item really is a debugging or refactoring exercise.
+
+Rules learned while authoring:
+- A hidden test argument must not appear as a word in the statement. Show a value in a visible test (`hidden: false`) or pick another value.
+- A fill-in-the-blank answer must not appear in the statement or in the item id.
+- `reference_solution` of a java-driver item is placed inside `public class Solution { ... }`, so nested types can be declared in it.
+- Tag a concept with versions it applies to: items about `JAVA.private-interface-methods` list only 11, 17 and 21.
+- Items for a leaf should differ in scenario. Do not copy a scenario between levels.
+
+Focus areas that must reach 95% are listed in `coverage/focus.yml` and reported in `docs/COVERAGE_REPORT.md`.
 
 ### Concept tags
 

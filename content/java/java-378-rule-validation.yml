@@ -1,0 +1,72 @@
+id: java-378-rule-validation
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Validate Input Through an Interface of Rules
+skills:
+- interfaces
+- validation
+- polymorphism
+objectives:
+- Model each rule as an implementation of a small interface.
+- Collect every failure instead of stopping at the first.
+signature: public List<String> validate(String[] rules, String input)
+statement: |
+  Define an interface Rule with a method that returns null when the input passes, or a failure message. Implement these rules:
+  - NOTEMPTY fails with "empty" when the input has length 0.
+  - MAX5 fails with "too long" when the input has more than 5 characters.
+  - DIGITS fails with "not digits" when any character is not 0 to 9. An empty input passes this rule.
+  Any other rule name fails with "unknown rule " followed by the name.
+  validate returns the failure messages in the order the rules are given. It returns an empty list when everything passes.
+examples:
+- input: rules = [NOTEMPTY, DIGITS], input = "12a"
+  output: '[not digits]'
+reference_links:
+- https://docs.oracle.com/javase/tutorial/java/IandI/createinterface.html
+concepts:
+- JAVA.interfaces
+tests:
+- args: new String[]{"NOTEMPTY","DIGITS"}, "12a"
+  expected: Arrays.asList("not digits")
+  hidden: false
+- args: new String[]{"MAX5","DIGITS","NOTEMPTY"}, ""
+  expected: Arrays.asList("empty")
+  hidden: true
+- args: new String[]{"MAX5","DIGITS"}, "1234567x"
+  expected: Arrays.asList("too long","not digits")
+  hidden: true
+- args: new String[]{"ZIP","NOTEMPTY"}, "9"
+  expected: Arrays.asList("unknown rule ZIP")
+  hidden: true
+- args: new String[]{}, "anything"
+  expected: Arrays.asList()
+  hidden: true
+reference_solution: |
+  interface Rule { String check(String input); }
+  static Rule rule(String name) {
+      switch (name) {
+          case "NOTEMPTY": return in -> in.isEmpty() ? "empty" : null;
+          case "MAX5": return in -> in.length() > 5 ? "too long" : null;
+          case "DIGITS": return in -> {
+              for (char c : in.toCharArray()) if (c < '0' || c > '9') return "not digits";
+              return null;
+          };
+          default: return in -> "unknown rule " + name;
+      }
+  }
+  public List<String> validate(String[] rules, String input) {
+      List<String> failures = new ArrayList<>();
+      for (String r : rules) {
+          String msg = rule(r).check(input);
+          if (msg != null) failures.add(msg);
+      }
+      return failures;
+  }
+grader: java-driver
+status: PUBLISHED

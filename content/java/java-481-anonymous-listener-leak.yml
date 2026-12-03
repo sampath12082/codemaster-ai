@@ -1,0 +1,43 @@
+id: java-481-anonymous-listener-leak
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Screens Stay in Memory After Closing
+skills:
+- anonymous-classes
+- production
+- diagnosis
+- memory-leak
+objectives:
+- Find an anonymous listener that keeps a large object reachable.
+- Fix registration lifecycle.
+statement: |
+  A desktop-style admin tool built with Java keeps growing in memory as users open and close report windows. Each ReportWindow loads 80 MB of data. A heap histogram shows
+  dozens of ReportWindow instances after they were closed. The window constructor registers an anonymous PropertyChangeListener on a long-lived singleton
+  SettingsModel to react to theme changes, and nobody removes it. Diagnose and fix, and say how you would test and monitor for it.
+examples:
+- input: 'Scenario: Screens Stay in Memory After Closing'
+  output: A diagnosis of a long-lived registry holding an anonymous inner class, a lifecycle fix, a leak test and monitoring
+reference_links:
+- https://docs.oracle.com/javase/tutorial/java/javaOO/anonymousclasses.html
+concepts:
+- JAVA.anonymous-classes
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Root cause. The anonymous listener is an inner class instance holding this$0, the ReportWindow. SettingsModel (a singleton, so reachable for the life of the
+  process) keeps its listener list, so every closed window and its 80 MB of data stay strongly reachable. Closing the window does not unregister the listener.
+  Evidence. A heap dump path from SettingsModel to the listener list to the anonymous class to ReportWindow, with the retained size of one window near 80 MB. The
+  count of ReportWindow instances equals the number of windows opened.
+  Fix. Unregister in the window's close or dispose method (store the listener in a field). Make the listener a static nested class holding only what it needs (a weak reference to
+  the window or a callback that updates a small view model). Use weak listeners in SettingsModel if the toolkit supports it, or give registrations an
+  AutoCloseable token that must be closed.
+  Test. Open and close a window in a loop, force GC, and assert via WeakReference that the window is collected.
+  Monitor. Post-GC heap, and a debug counter of live windows. Add a review checklist: every register has a matching unregister.
+grader: manual-review
+status: PUBLISHED

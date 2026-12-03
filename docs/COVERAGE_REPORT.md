@@ -8,10 +8,18 @@ Target for every metric: 95%. Metrics below target are flagged INCOMPLETE.
 
 | Technology | Concepts | Question types | Difficulty | Versions | Coding challenges | Tagged items | Status |
 |---|---|---|---|---|---|---|---|
-| Java | 43.6% | 3.7% | 7.1% | 35.4% | 34.1% | 205 / 235 | INCOMPLETE |
+| Java | 48.0% | 8.1% | 11.5% | 39.9% | 38.4% | 415 / 445 | INCOMPLETE |
 | Spring Boot | 28.9% | 3.0% | 5.5% | 12.8% | 17.3% | 65 / 75 | INCOMPLETE |
 | AWS | 69.0% | 5.5% | 10.0% | 69.0% | 0.0% | 147 / 181 | INCOMPLETE |
 | Distributed systems | 99.0% | 7.8% | 13.8% | 99.0% | 0.0% | 96 / 96 | INCOMPLETE |
+
+## Focus areas (target 95% on all three)
+
+Defined in `coverage/focus.yml`. Item counts are tag counts, so one item that tags two leaves counts twice.
+
+| Area | Leaves | Tags | Concepts | Question types | Difficulty | Status |
+|---|---|---|---|---|---|---|
+| A. Object-oriented programming (Java) | 15 | 210 | 100.0% | 100.0% | 100.0% | OK |
 
 ## Metric definitions
 
@@ -19,7 +27,7 @@ Target for every metric: 95%. Metrics below target are flagged INCOMPLETE.
 |---|---|
 | Concept coverage | Countable leaves with at least one published, validly tagged item / all countable leaves. |
 | Question type coverage | Pairs (leaf, Level 2 format) with at least one item / (leaves x 14 formats). |
-| Difficulty coverage | Pairs (leaf, Level 3 level) reached through the EASY/MEDIUM/HARD mapping / (leaves x 8 levels). |
+| Difficulty coverage | Pairs (leaf, Level 3 level) reached by an item, through its declared `level` or else the EASY/MEDIUM/HARD mapping / (leaves x 8 levels). |
 | Version coverage | Pairs (leaf, applicable version) that an item covers / all applicable (leaf, version) pairs. |
 | Coding challenge coverage | Countable leaves with at least one CODING_CHALLENGE item / all countable leaves. |
 
@@ -47,12 +55,21 @@ Existing item types map to Level 2 formats as follows. Other types count in no f
 | CODING | CODING_CHALLENGE |
 | SPRING_CHALLENGE | CODING_CHALLENGE |
 | SCENARIO | SCENARIO_INTERVIEW |
+| SCENARIO_INTERVIEW | SCENARIO_INTERVIEW |
+| CODE_COMPLETION | CODE_COMPLETION |
+| DEBUGGING | DEBUGGING |
+| REFACTORING | REFACTORING |
+| CODING_CHALLENGE | CODING_CHALLENGE |
+| ARCHITECTURE_REVIEW | ARCHITECTURE_REVIEW |
+| DESIGN_DECISION | DESIGN_DECISION |
+| PRODUCTION_DIAGNOSIS | PRODUCTION_DIAGNOSIS |
+| CASE_STUDY | CASE_STUDY |
 
 ## Java
 
 **Status: INCOMPLETE.** 5 of 5 metrics are below the 95% target.
 
-Published items: 235. Tagged: 205. Untagged: 30. Countable concepts: 346. Versions: 8, 11, 17, 21.
+Published items: 445. Tagged: 415. Untagged: 30. Countable concepts: 346. Versions: 8, 11, 17, 21.
 
 Untagged items are not counted, so every number below is a lower bound until they are tagged.
 
@@ -60,54 +77,68 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 | Metric | Achieved / possible | Value | Target | Status |
 |---|---|---|---|---|
-| Concept coverage | 151 / 346 | 43.6% | 95% | INCOMPLETE |
-| Question type coverage | 181 / 4844 | 3.7% | 95% | INCOMPLETE |
-| Difficulty coverage | 197 / 2768 | 7.1% | 95% | INCOMPLETE |
-| Version coverage | 466 / 1316 | 35.4% | 95% | INCOMPLETE |
-| Coding challenge coverage | 118 / 346 | 34.1% | 95% | INCOMPLETE |
+| Concept coverage | 166 / 346 | 48.0% | 95% | INCOMPLETE |
+| Question type coverage | 391 / 4844 | 8.1% | 95% | INCOMPLETE |
+| Difficulty coverage | 317 / 2768 | 11.5% | 95% | INCOMPLETE |
+| Version coverage | 525 / 1316 | 39.9% | 95% | INCOMPLETE |
+| Coding challenge coverage | 133 / 346 | 38.4% | 95% | INCOMPLETE |
+
+### Coverage by domain
+
+The same three headline metrics, computed over the leaves of each domain, so a finished area is not hidden by an unfinished one.
+
+| Domain | Concepts | Concept coverage | Question types | Difficulty | Status |
+|---|---|---|---|---|---|
+| Core Language | 102 | 63.7% | 18.2% | 22.9% | INCOMPLETE |
+| Advanced Java | 62 | 59.7% | 6.6% | 12.1% | INCOMPLETE |
+| JVM | 45 | 42.2% | 4.0% | 6.1% | INCOMPLETE |
+| Concurrency | 37 | 35.1% | 2.9% | 5.4% | INCOMPLETE |
+| Multithreading | 67 | 11.9% | 1.1% | 1.5% | INCOMPLETE |
+| Architecture and distributed systems | 9 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
+| Distributed systems in Java | 24 | 100.0% | 7.1% | 12.5% | INCOMPLETE |
 
 ### Question formats (Level 2)
 
 | Format | Items | Concepts with the format | Concepts without |
 |---|---|---|---|
-| MCQ | 26 | 26 | 320 |
-| MULTI_SELECT | 11 | 12 | 334 |
-| FILL_BLANK | 7 | 9 | 337 |
-| TRUE_FALSE | 9 | 11 | 335 |
-| OUTPUT_PREDICTION | 5 | 5 | 341 |
-| DEBUGGING | 0 | 0 | 346 |
-| CODE_COMPLETION | 0 | 0 | 346 |
-| CODING_CHALLENGE | 147 | 118 | 228 |
-| REFACTORING | 0 | 0 | 346 |
-| SCENARIO_INTERVIEW | 0 | 0 | 346 |
-| ARCHITECTURE_REVIEW | 0 | 0 | 346 |
-| DESIGN_DECISION | 0 | 0 | 346 |
-| PRODUCTION_DIAGNOSIS | 0 | 0 | 346 |
-| CASE_STUDY | 0 | 0 | 346 |
+| MCQ | 41 | 41 | 305 |
+| MULTI_SELECT | 26 | 27 | 319 |
+| FILL_BLANK | 22 | 24 | 322 |
+| TRUE_FALSE | 24 | 26 | 320 |
+| OUTPUT_PREDICTION | 20 | 20 | 326 |
+| DEBUGGING | 15 | 15 | 331 |
+| CODE_COMPLETION | 15 | 15 | 331 |
+| CODING_CHALLENGE | 162 | 133 | 213 |
+| REFACTORING | 15 | 15 | 331 |
+| SCENARIO_INTERVIEW | 15 | 15 | 331 |
+| ARCHITECTURE_REVIEW | 15 | 15 | 331 |
+| DESIGN_DECISION | 15 | 15 | 331 |
+| PRODUCTION_DIAGNOSIS | 15 | 15 | 331 |
+| CASE_STUDY | 15 | 15 | 331 |
 
 ### Difficulty levels (Level 3)
 
 | Level | Source | Items | Concepts with the level | Concepts without |
 |---|---|---|---|---|
-| L1 Beginner | not produced by the mapping | 0 | 0 | 346 |
-| L2 Basic | mapped from EASY | 81 | 69 | 277 |
-| L3 Intermediate | mapped from MEDIUM | 91 | 94 | 252 |
-| L4 Advanced | mapped from HARD | 33 | 34 | 312 |
-| L5 Senior Engineer | not produced by the mapping | 0 | 0 | 346 |
-| L6 Lead Engineer | not produced by the mapping | 0 | 0 | 346 |
-| L7 Architect | not produced by the mapping | 0 | 0 | 346 |
-| L8 Engineering Manager | not produced by the mapping | 0 | 0 | 346 |
+| L1 Beginner | not produced by the mapping | 15 | 15 | 331 |
+| L2 Basic | mapped from EASY | 111 | 84 | 262 |
+| L3 Intermediate | mapped from MEDIUM | 121 | 109 | 237 |
+| L4 Advanced | mapped from HARD | 62 | 49 | 297 |
+| L5 Senior Engineer | not produced by the mapping | 46 | 15 | 331 |
+| L6 Lead Engineer | not produced by the mapping | 15 | 15 | 331 |
+| L7 Architect | not produced by the mapping | 30 | 15 | 331 |
+| L8 Engineering Manager | not produced by the mapping | 15 | 15 | 331 |
 
 ### Versions
 
 | Version | Applicable concepts | Covered | Value |
 |---|---|---|---|
-| 8 | 309 | 84 | 27.2% |
-| 11 | 326 | 86 | 26.4% |
-| 17 | 336 | 145 | 43.2% |
-| 21 | 345 | 151 | 43.8% |
+| 8 | 309 | 98 | 31.7% |
+| 11 | 326 | 101 | 31.0% |
+| 17 | 336 | 160 | 47.6% |
+| 21 | 345 | 166 | 48.1% |
 
-### Missing concepts (195 of 346)
+### Missing concepts (180 of 346)
 
 
 **Core Language > Language fundamentals > Primitives and numbers**
@@ -132,41 +163,11 @@ Untagged items are not counted, so every number below is a lower bound until the
 - `JAVA.method-overloading` Overload resolution and boxing during overload selection [8, 11, 17, 21]
 - `JAVA.var-inference` Local variable type inference with var [11, 17, 21]
 
-**Core Language > Object-oriented programming > Classes and inheritance**
-
-- `JAVA.class-inheritance` Inheritance, constructor chaining and super calls [8, 11, 17, 21]
-- `JAVA.polymorphism` Dynamic dispatch and method overriding [8, 11, 17, 21]
-- `JAVA.static-hiding` Field hiding and static method hiding [8, 11, 17, 21]
-- `JAVA.abstract-classes` Abstract classes and template methods [8, 11, 17, 21]
-- `JAVA.object-initialization` Initialization order: static blocks, instance initializers, constructors [8, 11, 17, 21]
-
-**Core Language > Object-oriented programming > Interfaces**
-
-- `JAVA.interfaces` Interfaces as contracts and multiple type inheritance [8, 11, 17, 21]
-- `JAVA.default-methods` Default and static interface methods [8, 11, 17, 21]
-- `JAVA.private-interface-methods` Private interface methods [11, 17, 21]
-
-**Core Language > Object-oriented programming > Object contracts**
-
-- `JAVA.encapsulation` Encapsulation and defensive copies [8, 11, 17, 21]
-- `JAVA.immutability` Immutable classes and final fields [8, 11, 17, 21]
-
-**Core Language > Object-oriented programming > Nested and anonymous types**
-
-- `JAVA.inner-classes` Inner classes and the captured outer instance [8, 11, 17, 21]
-- `JAVA.static-nested` Static nested classes [8, 11, 17, 21]
-- `JAVA.anonymous-classes` Anonymous classes and captured effectively final locals [8, 11, 17, 21]
-
 **Core Language > Types, generics and enums > Generics**
 
 - `JAVA.wildcards` Bounded and unbounded wildcards (PECS) [8, 11, 17, 21]
 - `JAVA.generic-bounds` Bounded type parameters and recursive bounds [8, 11, 17, 21]
 - `JAVA.type-erasure` Type erasure, reifiable types and their limits [8, 11, 17, 21]
-
-**Core Language > Types, generics and enums > Enums**
-
-- `JAVA.enums` Enums with fields, constructors and behaviour [8, 11, 17, 21]
-- `JAVA.enum-collections` EnumMap and EnumSet [8, 11, 17, 21]
 
 **Core Language > Types, generics and enums > Records and sealed types**
 
@@ -568,9 +569,9 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 ### Not measurable yet
 
-- Level 1 (Beginner) is never reached: EASY is mapped to L2, and the schema has no level field.
-- Levels L5 to L8 (Senior Engineer, Lead, Architect, Engineering Manager) cannot be recorded: the schema has three difficulty values.
-- Level 2 formats other than coding challenge and scenario cannot be recorded: no field stores MCQ, multi-select, fill in the blank, true/false, output prediction, debugging, code completion, refactoring, architecture review, design decision, production diagnosis or case study. Quiz types in progress need a row in ITEM_TYPE_FORMAT before they count.
+- Levels L1 and L5 to L8 are recorded only when an item declares `level` explicitly. Items without it map EASY to L2, MEDIUM to L3 and HARD to L4, so older items never reach L1 or L5 to L8.
+- The server still has three difficulty values. A declared level must agree with its difficulty (L1, L2 EASY; L3 MEDIUM; L4 to L8 HARD), so the app shows EASY, MEDIUM or HARD, not the finer level.
+- Formats other than the quiz types, coding and scenario are written-answer or java-driver items whose `type` names the format. The `type` is a label: nothing checks that the item really is a debugging or refactoring exercise except review.
 - Level 5 practical dimensions (debugging, optimisation, performance, code review, security, production support) are not recorded per item.
 - Level 6 interview company styles and categories are not recorded per item.
 - Level 8 learner analytics (mastery, accuracy and retention trends) are not implemented, so no learner data is measured here.
@@ -598,6 +599,23 @@ Untagged items are not counted, so every number below is a lower bound until the
 | Difficulty coverage | 86 / 1576 | 5.5% | 95% | INCOMPLETE |
 | Version coverage | 114 / 890 | 12.8% | 95% | INCOMPLETE |
 | Coding challenge coverage | 34 / 197 | 17.3% | 95% | INCOMPLETE |
+
+### Coverage by domain
+
+The same three headline metrics, computed over the leaves of each domain, so a finished area is not hidden by an unfinished one.
+
+| Domain | Concepts | Concept coverage | Question types | Difficulty | Status |
+|---|---|---|---|---|---|
+| Core container and dependency injection | 33 | 9.1% | 0.6% | 1.9% | INCOMPLETE |
+| Web and REST | 30 | 43.3% | 3.8% | 7.5% | INCOMPLETE |
+| Data access | 31 | 41.9% | 4.6% | 7.3% | INCOMPLETE |
+| Security | 30 | 86.7% | 10.0% | 17.9% | INCOMPLETE |
+| Observability and operations | 24 | 4.2% | 0.3% | 0.5% | INCOMPLETE |
+| Messaging and integration | 5 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
+| Testing | 9 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
+| Performance and startup | 5 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
+| Migration and versions | 5 | 20.0% | 1.4% | 2.5% | INCOMPLETE |
+| Architecture | 25 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
 
 ### Question formats (Level 2)
 
@@ -946,9 +964,9 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 ### Not measurable yet
 
-- Level 1 (Beginner) is never reached: EASY is mapped to L2, and the schema has no level field.
-- Levels L5 to L8 (Senior Engineer, Lead, Architect, Engineering Manager) cannot be recorded: the schema has three difficulty values.
-- Level 2 formats other than coding challenge and scenario cannot be recorded: no field stores MCQ, multi-select, fill in the blank, true/false, output prediction, debugging, code completion, refactoring, architecture review, design decision, production diagnosis or case study. Quiz types in progress need a row in ITEM_TYPE_FORMAT before they count.
+- Levels L1 and L5 to L8 are recorded only when an item declares `level` explicitly. Items without it map EASY to L2, MEDIUM to L3 and HARD to L4, so older items never reach L1 or L5 to L8.
+- The server still has three difficulty values. A declared level must agree with its difficulty (L1, L2 EASY; L3 MEDIUM; L4 to L8 HARD), so the app shows EASY, MEDIUM or HARD, not the finer level.
+- Formats other than the quiz types, coding and scenario are written-answer or java-driver items whose `type` names the format. The `type` is a label: nothing checks that the item really is a debugging or refactoring exercise except review.
 - Level 5 practical dimensions (debugging, optimisation, performance, code review, security, production support) are not recorded per item.
 - Level 6 interview company styles and categories are not recorded per item.
 - Level 8 learner analytics (mastery, accuracy and retention trends) are not implemented, so no learner data is measured here.
@@ -977,6 +995,23 @@ Untagged items are not counted, so every number below is a lower bound until the
 | Difficulty coverage | 163 / 1624 | 10.0% | 95% | INCOMPLETE |
 | Version coverage | 140 / 203 | 69.0% | 95% | INCOMPLETE |
 | Coding challenge coverage | 0 / 203 | 0.0% | 95% | INCOMPLETE |
+
+### Coverage by domain
+
+The same three headline metrics, computed over the leaves of each domain, so a finished area is not hidden by an unfinished one.
+
+| Domain | Concepts | Concept coverage | Question types | Difficulty | Status |
+|---|---|---|---|---|---|
+| Compute | 27 | 74.1% | 5.6% | 10.2% | INCOMPLETE |
+| Storage and databases | 31 | 80.6% | 6.9% | 12.1% | INCOMPLETE |
+| Messaging and integration | 42 | 83.3% | 7.5% | 14.0% | INCOMPLETE |
+| Security | 18 | 61.1% | 4.8% | 10.4% | INCOMPLETE |
+| Monitoring and operations | 10 | 30.0% | 2.1% | 3.8% | INCOMPLETE |
+| Networking and edge | 7 | 42.9% | 3.1% | 5.4% | INCOMPLETE |
+| Architecture concerns | 23 | 30.4% | 2.2% | 3.8% | INCOMPLETE |
+| Reference architectures | 4 | 25.0% | 1.8% | 3.1% | INCOMPLETE |
+| Security frameworks | 23 | 73.9% | 5.3% | 9.2% | INCOMPLETE |
+| AWS migration | 18 | 100.0% | 7.1% | 12.5% | INCOMPLETE |
 
 ### Question formats (Level 2)
 
@@ -1232,9 +1267,9 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 ### Not measurable yet
 
-- Level 1 (Beginner) is never reached: EASY is mapped to L2, and the schema has no level field.
-- Levels L5 to L8 (Senior Engineer, Lead, Architect, Engineering Manager) cannot be recorded: the schema has three difficulty values.
-- Level 2 formats other than coding challenge and scenario cannot be recorded: no field stores MCQ, multi-select, fill in the blank, true/false, output prediction, debugging, code completion, refactoring, architecture review, design decision, production diagnosis or case study. Quiz types in progress need a row in ITEM_TYPE_FORMAT before they count.
+- Levels L1 and L5 to L8 are recorded only when an item declares `level` explicitly. Items without it map EASY to L2, MEDIUM to L3 and HARD to L4, so older items never reach L1 or L5 to L8.
+- The server still has three difficulty values. A declared level must agree with its difficulty (L1, L2 EASY; L3 MEDIUM; L4 to L8 HARD), so the app shows EASY, MEDIUM or HARD, not the finer level.
+- Formats other than the quiz types, coding and scenario are written-answer or java-driver items whose `type` names the format. The `type` is a label: nothing checks that the item really is a debugging or refactoring exercise except review.
 - Level 5 practical dimensions (debugging, optimisation, performance, code review, security, production support) are not recorded per item.
 - Level 6 interview company styles and categories are not recorded per item.
 - Level 8 learner analytics (mastery, accuracy and retention trends) are not implemented, so no learner data is measured here.
@@ -1260,6 +1295,15 @@ Published items: 96. Tagged: 96. Untagged: 0. Countable concepts: 103. Versions:
 | Difficulty coverage | 114 / 824 | 13.8% | 95% | INCOMPLETE |
 | Version coverage | 102 / 103 | 99.0% | 95% | OK |
 | Coding challenge coverage | 0 / 103 | 0.0% | 95% | INCOMPLETE |
+
+### Coverage by domain
+
+The same three headline metrics, computed over the leaves of each domain, so a finished area is not hidden by an unfinished one.
+
+| Domain | Concepts | Concept coverage | Question types | Difficulty | Status |
+|---|---|---|---|---|---|
+| Microservices architecture | 50 | 98.0% | 8.1% | 14.2% | INCOMPLETE |
+| Distributed systems fundamentals | 53 | 100.0% | 7.4% | 13.4% | INCOMPLETE |
 
 ### Question formats (Level 2)
 
@@ -1308,9 +1352,9 @@ Published items: 96. Tagged: 96. Untagged: 0. Countable concepts: 103. Versions:
 
 ### Not measurable yet
 
-- Level 1 (Beginner) is never reached: EASY is mapped to L2, and the schema has no level field.
-- Levels L5 to L8 (Senior Engineer, Lead, Architect, Engineering Manager) cannot be recorded: the schema has three difficulty values.
-- Level 2 formats other than coding challenge and scenario cannot be recorded: no field stores MCQ, multi-select, fill in the blank, true/false, output prediction, debugging, code completion, refactoring, architecture review, design decision, production diagnosis or case study. Quiz types in progress need a row in ITEM_TYPE_FORMAT before they count.
+- Levels L1 and L5 to L8 are recorded only when an item declares `level` explicitly. Items without it map EASY to L2, MEDIUM to L3 and HARD to L4, so older items never reach L1 or L5 to L8.
+- The server still has three difficulty values. A declared level must agree with its difficulty (L1, L2 EASY; L3 MEDIUM; L4 to L8 HARD), so the app shows EASY, MEDIUM or HARD, not the finer level.
+- Formats other than the quiz types, coding and scenario are written-answer or java-driver items whose `type` names the format. The `type` is a label: nothing checks that the item really is a debugging or refactoring exercise except review.
 - Level 5 practical dimensions (debugging, optimisation, performance, code review, security, production support) are not recorded per item.
 - Level 6 interview company styles and categories are not recorded per item.
 - Level 8 learner analytics (mastery, accuracy and retention trends) are not implemented, so no learner data is measured here.

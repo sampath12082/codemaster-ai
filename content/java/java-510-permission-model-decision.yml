@@ -1,0 +1,44 @@
+id: java-510-permission-model-decision
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: EnumSet, Bitmask or String Set for a Permission Model
+skills:
+- enum-collections
+- design-decision
+- security
+objectives:
+- Choose the in-memory and stored representation for permissions.
+- Plan for growth and safe change.
+statement: |
+  A platform has 12 permissions today, expected to reach 60 within two years, some added by product teams. Permissions are held per user in memory, cached, and stored in a database
+  and in signed tokens. Options: an enum with EnumSet in memory and a long bitmask in storage; Set<String> of permission codes everywhere; a hybrid. Decide, covering
+  safety of change, size, speed and auditability.
+examples:
+- input: 'Scenario: EnumSet, Bitmask or String Set for a Permission Model'
+  output: A decision that separates the in-memory representation from the stored representation, with explicit codes and auditing
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/EnumMap.html
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/EnumSet.html
+concepts:
+- JAVA.enum-collections
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Decision: stable string codes as the stored and transported representation (database rows or a JSON array in tokens), and an EnumSet or a small immutable set class in memory after loading
+  for fast checks.
+  Why. A bitmask built from ordinals is compact, but the meaning of each bit depends on declaration order. Inserting or reordering a constant silently changes every user's rights, which
+  is a privilege escalation risk; with product teams adding permissions this will happen. Strings are self-describing, can be audited, diffed and reviewed, and unknown codes are
+  detected at load time.
+  Cost. Tokens are larger (60 short strings is a few hundred bytes; use a role claim and expand server-side if size matters), and parsing must handle unknown codes (reject
+  or ignore explicitly, and log).
+  In memory, EnumSet gives the speed of a bit test and ordered output. If product teams own permissions, an enum in a shared library couples releases; then use a registry
+  loaded from data, with the set class keyed by interned code objects.
+  Safeguards: a unit test that asserts the persisted code of every constant (a golden file), forbidding ordinal() in security code through a lint rule, and an audit log of permission changes.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,68 @@
+id: java-435-merge-ranges
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Merge Intervals With an Immutable Range
+skills:
+- immutability
+- value-objects
+- intervals
+objectives:
+- Model a range as an immutable value with a merge operation.
+- Merge overlapping or touching ranges.
+signature: public String merge(int[][] ranges)
+statement: |
+  Define an immutable class Range (final class, final fields) with a start and an end, a method overlaps(other) that is true when the two ranges share at least
+  one point (so [1,3] and [3,5] overlap), and a method merge(other) that returns a new Range covering both. merge(ranges) takes pairs {start, end} in any order, merges all
+  overlapping ranges, and returns them sorted by start as text like "[1,6][8,10]". An empty input gives "". Do not modify the input array.
+examples:
+- input: ranges = [[1,3],[2,6],[8,10]]
+  output: '[1,6][8,10]'
+reference_links:
+- https://docs.oracle.com/javase/tutorial/essential/concurrency/immutable.html
+concepts:
+- JAVA.immutability
+tests:
+- args: new int[][]{{1,3},{2,6},{8,10},{15,18}}
+  expected: '"[1,6][8,10][15,18]"'
+  hidden: false
+- args: new int[][]{}
+  expected: '""'
+  hidden: true
+- args: new int[][]{{5,7},{1,3},{3,4}}
+  expected: '"[1,4][5,7]"'
+  hidden: true
+- args: new int[][]{{1,10},{2,3},{4,5}}
+  expected: '"[1,10]"'
+  hidden: true
+- args: new int[][]{{-5,-1},{-1,0}}
+  expected: '"[-5,0]"'
+  hidden: true
+reference_solution: |
+  static final class Range {
+      final int start, end;
+      Range(int start, int end) { this.start = start; this.end = end; }
+      boolean overlaps(Range o) { return start <= o.end && o.start <= end; }
+      Range merge(Range o) { return new Range(Math.min(start, o.start), Math.max(end, o.end)); }
+  }
+  public String merge(int[][] ranges) {
+      List<Range> list = new ArrayList<>();
+      for (int[] r : ranges) list.add(new Range(r[0], r[1]));
+      list.sort((a, b) -> Integer.compare(a.start, b.start));
+      List<Range> out = new ArrayList<>();
+      for (Range r : list) {
+          if (!out.isEmpty() && out.get(out.size() - 1).overlaps(r)) out.set(out.size() - 1, out.get(out.size() - 1).merge(r));
+          else out.add(r);
+      }
+      StringBuilder sb = new StringBuilder();
+      for (Range r : out) sb.append('[').append(r.start).append(',').append(r.end).append(']');
+      return sb.toString();
+  }
+grader: java-driver
+status: PUBLISHED

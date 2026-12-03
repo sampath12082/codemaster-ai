@@ -1,0 +1,68 @@
+id: java-379-extract-mailer-interface
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Extract an Interface to Remove a Hard-Wired Dependency
+skills:
+- interfaces
+- refactoring
+- dependency-inversion
+objectives:
+- Introduce an interface for a collaborator and inject it.
+- Keep the observable output unchanged.
+signature: public String notifyUser(String channel, String to)
+statement: |
+  Notifier creates SmtpMailer directly, so it cannot be tested or switched to another channel. Refactor: introduce an interface Mailer, make Notifier receive a Mailer
+  through its constructor, and add a LogMailer that returns "LOG:" + to + ":hi". notifyUser uses SmtpMailer when channel is "SMTP" and LogMailer otherwise.
+  The text returned by the SMTP path must not change.
+
+  ```
+  static class SmtpMailer {
+      String deliver(String to, String body) { return "SMTP:" + to + ":" + body; }
+  }
+  static class Notifier {
+      String send(String to) { return new SmtpMailer().deliver(to, "hi"); }
+  }
+  public String notifyUser(String channel, String to) { return new Notifier().send(to); }
+  ```
+examples:
+- input: channel = "SMTP", to = "a@x"
+  output: SMTP:a@x:hi
+reference_links:
+- https://docs.oracle.com/javase/tutorial/java/IandI/createinterface.html
+concepts:
+- JAVA.interfaces
+tests:
+- args: '"SMTP", "a@x"'
+  expected: '"SMTP:a@x:hi"'
+  hidden: false
+- args: '"SLACK", "bob"'
+  expected: '"LOG:bob:hi"'
+  hidden: true
+- args: '"SMTP", ""'
+  expected: '"SMTP::hi"'
+  hidden: true
+reference_solution: |
+  interface Mailer { String deliver(String to, String body); }
+  static class SmtpMailer implements Mailer {
+      public String deliver(String to, String body) { return "SMTP:" + to + ":" + body; }
+  }
+  static class LogMailer implements Mailer {
+      public String deliver(String to, String body) { return "LOG:" + to + ":" + body; }
+  }
+  static class Notifier {
+      private final Mailer mailer;
+      Notifier(Mailer mailer) { this.mailer = mailer; }
+      String send(String to) { return mailer.deliver(to, "hi"); }
+  }
+  public String notifyUser(String channel, String to) {
+      return new Notifier(channel.equals("SMTP") ? new SmtpMailer() : new LogMailer()).send(to);
+  }
+grader: java-driver
+status: PUBLISHED

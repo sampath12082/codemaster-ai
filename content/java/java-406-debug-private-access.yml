@@ -1,0 +1,67 @@
+id: java-406-debug-private-access
+technology: JAVA
+versions:
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: A Private Helper the Class Cannot See
+skills:
+- private-interface-methods
+- debugging
+- encapsulation
+objectives:
+- Find why an implementing class cannot call an interface's private method.
+- Expose the behaviour the right way.
+signature: public int price(int net)
+statement: |
+  This code does not compile: round(int) has private access in Tax. price(net) should return net plus the VAT, where VAT is net * 21 / 100 (integer
+  division) rounded with round. Fix it without making round part of the public API of Tax.
+
+  ```
+  interface Tax {
+      private int round(int v) { return (v + 2) / 5 * 5; }
+      default int vat(int net) { return net * 21 / 100; }
+  }
+  static class Shop implements Tax {
+      int price(int net) { return net + round(vat(net)); }
+  }
+  public int price(int net) { return new Shop().price(net); }
+  ```
+examples:
+- input: net = 100
+  output: '120'
+  explanation: VAT 21 is rounded to 20
+hints:
+- A default method of the interface can call its private method, and the class can call the default method.
+reference_links:
+- https://openjdk.org/jeps/213
+- https://docs.oracle.com/javase/tutorial/java/IandI/defaultmethods.html
+concepts:
+- JAVA.private-interface-methods
+tests:
+- args: '100'
+  expected: '120'
+  hidden: false
+- args: '50'
+  expected: '60'
+  hidden: true
+- args: '1000'
+  expected: '1210'
+  hidden: true
+- args: '7'
+  expected: '7'
+  hidden: true
+reference_solution: |
+  interface Tax {
+      private int round(int v) { return (v + 2) / 5 * 5; }
+      default int vat(int net) { return round(net * 21 / 100); }
+  }
+  static class Shop implements Tax {
+      int price(int net) { return net + vat(net); }
+  }
+  public int price(int net) { return new Shop().price(net); }
+grader: java-driver
+status: PUBLISHED

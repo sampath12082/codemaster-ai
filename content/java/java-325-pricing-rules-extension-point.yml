@@ -1,0 +1,47 @@
+id: java-325-pricing-rules-extension-point
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Subtype Polymorphism, Enum or Strategy for Pricing Rules
+skills:
+- polymorphism
+- design-decision
+- strategy
+objectives:
+- Compare class hierarchy, enum with behaviour and injected strategies.
+- Choose with evidence about change rate.
+statement: |
+  A billing service has 6 price rules today (flat, tiered, per-seat, and so on). Product expects 2 to 3 new rules per quarter, and
+  some rules are customer-specific, loaded from configuration. Engineers propose: (a) an abstract class PriceRule with a subclass
+  per rule, (b) an enum PricingType with a calculate method in each constant, (c) a PriceRule interface with beans wired by
+  Spring and chosen by key. Pick one and explain the trade-offs, failure modes and how you would test it.
+examples:
+- input: 'Scenario: Subtype Polymorphism, Enum or Strategy for Pricing Rules'
+  output: A decision with trade-offs on extension, configuration, testing and failure modes
+reference_links:
+- https://docs.oracle.com/javase/tutorial/java/IandI/polymorphism.html
+concepts:
+- JAVA.polymorphism
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Decision: (c), a PriceRule interface (small, one method) with implementations registered by key, for example in a Map<String, PriceRule>
+  built from Spring beans. Keep the dispatch as polymorphic calls on the interface.
+  Why. New rules arrive every quarter and some are customer-specific, so adding a rule should mean adding a class and a bean, not editing a
+  central enum or switch. The interface avoids an inheritance chain, so rules do not share hidden base-class state.
+  Why not (b). An enum fixes the set of constants at compile time and every new rule edits one file used by every
+  caller. It is a good fit for a closed, stable set such as payment status, not for a growing one.
+  Why not (a). An abstract class suits shared helper code, but with 6 unrelated rules it will gather protected helpers and lead to
+  fragile subclasses. If shared code appears, put it in a utility or a package-private helper.
+  Failure modes. A missing key at runtime: fail fast at startup by validating configuration against the registry, and return a
+  clear error, never a default price. Floating rounding: use BigDecimal or integer minor units for all rules.
+  Testing. A table-driven contract test that runs every registered rule with shared edge cases (zero, maximum quantity,
+  rounding), plus rule-specific unit tests, plus one test that every configured key resolves.
+  Revisit if rules need shared state or the registry grows to hundreds with versioning, when a rules engine may fit better.
+grader: manual-review
+status: PUBLISHED

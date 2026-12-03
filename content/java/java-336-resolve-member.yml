@@ -1,0 +1,76 @@
+id: java-336-resolve-member
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Resolve Which Class Supplies a Member
+skills:
+- static-hiding
+- dispatch
+- field-hiding
+- simulation
+objectives:
+- Apply the lookup rule for fields, static methods and instance methods.
+- Handle inherited and absent members.
+signature: public String resolve(String[] chain, String[] declares, String declared, String runtime, char kind, String member)
+statement: |
+  Model the lookup rules of a single-inheritance chain. chain lists class names from the root to the most derived class, so chain[i+1]
+  extends chain[i]. declares[i] lists the members declared by chain[i], separated by commas, or is empty. A member is written as
+  F:name for a field, I:name for an instance method, and S:name for a static method.
+
+  A call has a declared type (the type of the variable), a runtime type (the class of the object), a kind (F, I or S) and a member name.
+  Return the name of the class whose member is used:
+  - For a field (F) or a static method (S): start at the declared type and move toward the root.
+  - For an instance method (I): start at the runtime type and move toward the root.
+  Return the first class on that path that declares the member (kind and name must both match), or NONE if no class declares it.
+  The runtime type is the declared type or one of its subclasses.
+examples:
+- input: chain = [P, C], declares = [F:n,S:s,I:m ; F:n,S:s,I:m], declared = P, runtime = C, kind = F, member = n
+  output: P
+  explanation: Fields use the declared type.
+hints:
+- Pick the starting class first, then walk the chain toward the root.
+reference_links:
+- https://docs.oracle.com/javase/tutorial/java/IandI/hidevariables.html
+- https://docs.oracle.com/javase/tutorial/java/IandI/override.html
+concepts:
+- JAVA.static-hiding
+tests:
+- args: new String[]{"P","C"}, new String[]{"F:n,I:m,S:s","F:n,I:m,S:s"}, "P", "C", 'F', "n"
+  expected: '"P"'
+  hidden: false
+- args: new String[]{"P","C"}, new String[]{"F:n,I:m,S:s","F:n,I:m,S:s"}, "P", "C", 'I', "m"
+  expected: '"C"'
+  hidden: false
+- args: new String[]{"P","C"}, new String[]{"F:n,I:m,S:s","F:n,I:m,S:s"}, "P", "C", 'S', "s"
+  expected: '"P"'
+  hidden: true
+- args: new String[]{"P","C"}, new String[]{"F:n,I:m,S:s","F:n,I:m,S:s"}, "C", "C", 'S', "s"
+  expected: '"C"'
+  hidden: true
+- args: new String[]{"A","B","C"}, new String[]{"I:m","","F:x"}, "C", "C", 'I', "m"
+  expected: '"A"'
+  hidden: true
+- args: new String[]{"A","B","C"}, new String[]{"I:m","","F:x"}, "B", "C", 'F', "x"
+  expected: '"NONE"'
+  hidden: true
+- args: new String[]{"A","B"}, new String[]{"F:m","I:m"}, "B", "B", 'S', "m"
+  expected: '"NONE"'
+  hidden: true
+reference_solution: |
+  public String resolve(String[] chain, String[] declares, String declared, String runtime, char kind, String member) {
+      String start = kind == 'I' ? runtime : declared;
+      int i = Arrays.asList(chain).indexOf(start);
+      String token = kind + ":" + member;
+      for (; i >= 0; i--) {
+          if (!declares[i].isEmpty() && Arrays.asList(declares[i].split(",")).contains(token)) return chain[i];
+      }
+      return "NONE";
+  }
+grader: java-driver
+status: PUBLISHED

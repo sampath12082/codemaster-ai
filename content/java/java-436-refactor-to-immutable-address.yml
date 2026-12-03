@@ -1,0 +1,70 @@
+id: java-436-refactor-to-immutable-address
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Turn a Setter-Based Class Into an Immutable One
+skills:
+- immutability
+- refactoring
+- value-objects
+objectives:
+- Replace setters with a constructor and with-methods.
+- Show that the original value is not changed by an update.
+signature: public String move(String city, String zip, String newZip)
+statement: |
+  Address is mutable, so a moved address overwrites the original one that other code still holds. Refactor it into a final class with final fields, a constructor,
+  and withZip(String) that returns a new Address. move(city, zip, newZip) must return the original label, then "->", then the label of the moved address, so the
+  original label must be unchanged by the move. A label is the city, a space, then the zip in brackets.
+
+  ```
+  static class Address {
+      private String city, zip;
+      void setCity(String c) { city = c; }
+      void setZip(String z) { zip = z; }
+      String label() { return city + " [" + zip + "]"; }
+  }
+  public String move(String city, String zip, String newZip) {
+      Address a = new Address();
+      a.setCity(city); a.setZip(zip);
+      Address moved = a;
+      moved.setZip(newZip);
+      return a.label() + "->" + moved.label();
+  }
+  ```
+examples:
+- input: city = "Oslo", zip = "0150", newZip = "0151"
+  output: Oslo [0150]->Oslo [0151]
+reference_links:
+- https://docs.oracle.com/javase/tutorial/essential/concurrency/immutable.html
+concepts:
+- JAVA.immutability
+tests:
+- args: '"Oslo", "0150", "0151"'
+  expected: '"Oslo [0150]->Oslo [0151]"'
+  hidden: false
+- args: '"X", "1", "1"'
+  expected: '"X [1]->X [1]"'
+  hidden: true
+- args: '"", "", "z"'
+  expected: '" []-> [z]"'
+  hidden: true
+reference_solution: |
+  static final class Address {
+      private final String city, zip;
+      Address(String city, String zip) { this.city = city; this.zip = zip; }
+      Address withZip(String z) { return new Address(city, z); }
+      String label() { return city + " [" + zip + "]"; }
+  }
+  public String move(String city, String zip, String newZip) {
+      Address a = new Address(city, zip);
+      Address moved = a.withZip(newZip);
+      return a.label() + "->" + moved.label();
+  }
+grader: java-driver
+status: PUBLISHED

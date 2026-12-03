@@ -1,0 +1,48 @@
+id: java-327-plugin-architecture-review
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Reviewing a Polymorphic Plugin Design
+skills:
+- polymorphism
+- architecture-review
+- extensibility
+objectives:
+- Find extensibility, safety and runtime risks in a plugin hierarchy.
+- Recommend contracts and isolation.
+statement: |
+  Review this design. A reporting platform loads exporters (CSV, PDF, Excel and partner formats) by class name from a plugin folder. Every exporter extends
+  AbstractExporter and overrides export(Report). The platform calls exporter.export(report) on request threads. Partner exporters are written by
+  other companies. Exporters share a static cache field in AbstractExporter. There are no timeouts, and an exception from a
+  plugin returns HTTP 500. What is wrong, and what would you change, covering reliability, security, evolvability and operations?
+examples:
+- input: 'Scenario: Reviewing a Polymorphic Plugin Design'
+  output: A review that covers contract definition, isolation, timeouts, static state, versioning and observability
+reference_links:
+- https://docs.oracle.com/javase/tutorial/java/IandI/polymorphism.html
+concepts:
+- JAVA.polymorphism
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Problems.
+  - Contract by inheritance. Partners depend on a class they extend, so any base-class change can break them. Prefer a small, versioned
+    interface (SPI) loaded with ServiceLoader, and document its thread-safety and exception rules.
+  - Static shared cache in the base class: shared mutable state across all plugins and threads, a source of race conditions and
+    cross-plugin data leaks, and a memory leak if plugin classloaders are replaced.
+  - Untrusted code on request threads: no timeout, no resource limit, and a plugin can block or exhaust the pool. Run exports on a bounded
+    executor with timeouts, and ideally out of process for partner plugins.
+  - Security: load by class name from a folder allows arbitrary code execution if the folder is writable. Sign plugins, restrict
+    the folder, and review partner code. The Security Manager is deprecated, so use process or container isolation.
+  - Failure handling: an exception becomes a generic 500. Wrap plugin calls, return a typed error with the plugin id, and add a circuit breaker
+    so one failing plugin does not affect the others.
+  - Observability: tag metrics, logs and traces with the plugin id and version.
+  - Evolvability: a version field in the SPI and compatibility tests (a contract test kit for partners).
+  Trade-off: out-of-process plugins add latency and operational cost; apply them to partners first, keep trusted in-house exporters in process.
+grader: manual-review
+status: PUBLISHED

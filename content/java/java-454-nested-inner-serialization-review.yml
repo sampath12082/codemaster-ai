@@ -1,0 +1,45 @@
+id: java-454-nested-inner-serialization-review
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review a Domain Model Built From Deeply Nested Inner Classes
+skills:
+- inner-classes
+- architecture-review
+- serialization
+objectives:
+- Assess coupling and serialisation risk of nested inner types.
+- Propose a flatter structure.
+statement: |
+  Review. A reporting module defines Report with inner classes Section, Table, Row and Cell (four levels deep). Objects are created through chains such as
+  report.new Section().new Table().new Row(). Rows are cached in Redis using Java serialisation, and Report holds a 20 MB data set. Tests
+  need to build a whole Report to test a Cell. Assess and recommend a structure.
+examples:
+- input: 'Scenario: Review a Domain Model Built From Deeply Nested Inner Classes'
+  output: A review covering the hidden outer chain, serialisation size and compatibility, testability and a flattened model
+reference_links:
+- https://docs.oracle.com/javase/tutorial/java/javaOO/innerclasses.html
+concepts:
+- JAVA.inner-classes
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Findings.
+  - Each level adds a hidden outer reference, so a Cell retains Row, Table, Section and Report with its 20 MB data set. Caching one Row keeps all of it alive.
+  - Java serialisation of an inner object serialises the whole chain: cache entries become huge, slow and tied to class names such as Report$Section$Table$Row. A rename or restructure
+    breaks existing cache entries and, with untrusted data, serialisation is a security risk.
+  - Testability: a Cell cannot be created without its chain, so tests construct a full Report.
+  - Creation syntax a.new B().new C() is unreadable and encourages tight coupling.
+  Recommendations.
+  1. Make Section, Table, Row and Cell top-level or static nested immutable value classes holding only their own data, referencing parents by id where needed.
+  2. Cache a compact representation (JSON, protobuf or a record serialised with an explicit version), not Java serialisation.
+  3. Introduce a factory or builder for assembly.
+  4. Migrate by writing converters and running both paths until cache hit rates match, then delete the inner classes.
+  Trade-off: some duplication of references (ids) and an explicit schema to maintain, in exchange for small cache entries and independent tests.
+grader: manual-review
+status: PUBLISHED

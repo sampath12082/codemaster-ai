@@ -1,0 +1,76 @@
+id: java-337-refactor-hidden-fee
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace a Hidden Field With a Constructor Value
+skills:
+- field-hiding
+- refactoring
+- encapsulation
+objectives:
+- Remove a hiding field that causes the superclass to use the wrong value.
+- Keep one source of truth.
+signature: public int charge(boolean premium, int amount)
+statement: |
+  The intended rule is that a premium account pays a fee of 2 and a standard account a fee of 10, and charge returns amount + fee.
+  The current code returns amount + 10 for premium accounts too. Refactor so there is a single final fee field that is set through
+  the constructor and no field is hidden. Submit the classes and charge.
+
+  ```
+  static class Account {
+      int fee = 10;
+      int charge(int amount) { return amount + fee; }
+  }
+  static class Premium extends Account {
+      int fee = 2;
+  }
+  public int charge(boolean premium, int amount) {
+      Account a = premium ? new Premium() : new Account();
+      return a.charge(amount);
+  }
+  ```
+examples:
+- input: premium = true, amount = 100
+  output: '102'
+hints:
+- The subclass can pass its value up through the constructor instead of declaring a second field.
+reference_links:
+- https://docs.oracle.com/javase/tutorial/java/IandI/hidevariables.html
+- https://docs.oracle.com/javase/tutorial/java/IandI/override.html
+concepts:
+- JAVA.static-hiding
+tests:
+- args: true, 100
+  expected: '102'
+  hidden: false
+- args: false, 100
+  expected: '110'
+  hidden: false
+- args: true, 0
+  expected: '2'
+  hidden: true
+- args: false, -10
+  expected: '0'
+  hidden: true
+reference_solution: |
+  static class Account {
+      private final int fee;
+      Account() { this(10); }
+      Account(int fee) { this.fee = fee; }
+      int charge(int amount) { return amount + fee; }
+  }
+  static class Premium extends Account {
+      Premium() { super(2); }
+  }
+  public int charge(boolean premium, int amount) {
+      Account a = premium ? new Premium() : new Account();
+      return a.charge(amount);
+  }
+grader: java-driver
+status: PUBLISHED

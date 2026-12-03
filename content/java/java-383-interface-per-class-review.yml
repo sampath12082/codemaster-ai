@@ -1,0 +1,46 @@
+id: java-383-interface-per-class-review
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review an Interface-per-Class Codebase
+skills:
+- interfaces
+- architecture-review
+- coupling
+objectives:
+- Judge a codebase where every class has an interface.
+- Propose where interfaces belong.
+statement: |
+  Review a 200-class service in which every class X has an interface IX and one implementation XImpl. Interfaces expose entity classes
+  from the persistence layer. Services have 25 methods each, and unit tests mock every collaborator. Feature work is slow because a change touches the
+  interface, the implementation, and several mocks, and mocks drift from real behaviour. What is wrong, and what would you change?
+examples:
+- input: 'Scenario: Review an Interface-per-Class Codebase'
+  output: A review of ceremony, leaking types, wide interfaces, mock-heavy tests and a target boundary design
+reference_links:
+- https://docs.oracle.com/javase/tutorial/java/IandI/createinterface.html
+concepts:
+- JAVA.interfaces
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Findings.
+  - Ceremony without value. One implementation per interface and no variation means the interface adds a file and a hop, not a boundary.
+  - Leaking types. Interfaces return persistence entities, so callers depend on the schema; the interface does not isolate anything.
+  - Wide interfaces. 25 methods mix unrelated concerns, so tests must stub unrelated behaviour, and every added method touches all mocks and fakes.
+  - Mock-heavy tests assert on interactions, not behaviour. Mocks drift from reality, so tests pass while integration fails.
+  Recommendations.
+  1. Keep interfaces only at real boundaries: persistence, remote services, time, messaging, and extension points, where a second implementation
+     or fake exists.
+  2. Make those interfaces narrow and domain-shaped (a repository returning domain objects or small read models), owned by the code that uses them.
+  3. Delete the rest in small steps: inline interface and implementation, using IDE refactoring.
+  4. Use in-memory fakes and integration tests (Testcontainers) for the main flows, and keep mocks for edge failures.
+  Metrics. Number of interfaces with a single implementation, files touched per feature, test runtime, and escaped defects.
+  Trade-off: removing interfaces may break reflection-based tooling (proxies, Spring AOP use interface-based JDK proxies, though class proxies work).
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,45 @@
+id: java-468-nested-api-depth-review
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review a Public API Built From Nested Types
+skills:
+- static-nested
+- architecture-review
+- api-design
+objectives:
+- Judge the public surface created by deeply nested types.
+- Recommend a flatter API.
+statement: |
+  Review a public SDK where the entry point is the class Client with nested types Client.Config.Retry.Policy.Backoff and Client.Response.Page.Item, all public and static. Users must
+  write long imports and chains, IDE completion is noisy, and the SDK team cannot move internals without breaking users. Documentation lists nested types as members
+  of Client. Assess and recommend.
+examples:
+- input: 'Scenario: Review a Public API Built From Nested Types'
+  output: A review of API ergonomics, compatibility lock-in, discoverability and a staged flattening with compatibility
+reference_links:
+- https://docs.oracle.com/javase/tutorial/java/javaOO/nested.html
+concepts:
+- JAVA.static-nested
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Findings.
+  - Every public nested type is a permanent API commitment. Depth multiplies the surface that cannot change without a major version.
+  - Ergonomics: long qualified names, noisy completion, and refactoring tools struggle with deep names. Names such as Item are ambiguous across the SDK.
+  - Cohesion: unrelated concerns (retry, pagination) are grouped by accident of nesting, so they cannot be reused outside Client or documented separately.
+  - Binary names (Client$Config$Retry$Policy$Backoff) leak into logs, reflection configuration, and serialised data.
+  Recommendations.
+  1. Define public top-level types in sensible packages (config, retry, pagination) with intention-revealing names. Keep nesting for Builder and a very small number of
+     truly inseparable types.
+  2. Publish the new types, keep the old nested ones as @Deprecated types that delegate to them, and remove them in the next major version.
+  3. Add an API surface report (japicmp or a JPMS exports list) to track the public size, and a rule limiting nesting depth to 2.
+  4. Provide migration notes and a code mod (OpenRewrite) for customers.
+  Trade-off: a deprecation period with two names, in return for a smaller and more stable API.
+grader: manual-review
+status: PUBLISHED

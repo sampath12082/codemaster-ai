@@ -1,0 +1,70 @@
+id: java-491-job-state-machine
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: A State Machine Expressed as an Enum
+skills:
+- enums
+- state-machine
+- constant-specific-behaviour
+objectives:
+- Put the transition rules inside the enum.
+- Ignore events that are not valid in the current state.
+signature: public String run(String[] events)
+statement: |
+  A job has four states: IDLE, RUNNING, PAUSED and STOPPED, and starts IDLE. The events are start, pause, resume and stop. Valid transitions: start moves IDLE to RUNNING; pause
+  moves RUNNING to PAUSED; resume moves PAUSED to RUNNING; stop moves RUNNING or PAUSED to STOPPED. Every other combination (including any event in STOPPED, and any unknown event)
+  is ignored and does not change the state. Put the transition logic in the enum. run applies the events in order and returns the final state, a colon and the number of ignored events.
+examples:
+- input: events = [start, pause, start, stop]
+  output: STOPPED:1
+  explanation: The second start is ignored
+reference_links:
+- https://docs.oracle.com/javase/tutorial/java/javaOO/enum.html
+concepts:
+- JAVA.enums
+tests:
+- args: new String[]{"start","pause","start","stop"}
+  expected: '"STOPPED:1"'
+  hidden: false
+- args: new String[]{}
+  expected: '"IDLE:0"'
+  hidden: true
+- args: new String[]{"resume","start","pause","resume"}
+  expected: '"RUNNING:1"'
+  hidden: true
+- args: new String[]{"stop","start"}
+  expected: '"RUNNING:1"'
+  hidden: true
+- args: new String[]{"start","stop","start","bogus"}
+  expected: '"STOPPED:2"'
+  hidden: true
+reference_solution: |
+  enum State {
+      IDLE, RUNNING, PAUSED, STOPPED;
+      State next(String event) {
+          switch (this) {
+              case IDLE: return event.equals("start") ? RUNNING : null;
+              case RUNNING: return event.equals("pause") ? PAUSED : event.equals("stop") ? STOPPED : null;
+              case PAUSED: return event.equals("resume") ? RUNNING : event.equals("stop") ? STOPPED : null;
+              default: return null;
+          }
+      }
+  }
+  public String run(String[] events) {
+      State s = State.IDLE;
+      int ignored = 0;
+      for (String e : events) {
+          State n = s.next(e);
+          if (n == null) ignored++; else s = n;
+      }
+      return s + ":" + ignored;
+  }
+grader: java-driver
+status: PUBLISHED

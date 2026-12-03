@@ -1,0 +1,43 @@
+id: java-467-nested-class-rename-breaks-cache
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Sessions Fail to Load After a Refactoring Release
+skills:
+- static-nested
+- production
+- diagnosis
+- serialization
+objectives:
+- Link a failure to the binary name of a nested class.
+- Plan a safe rollout and migration.
+statement: |
+  After a release that "only moved classes around", users are logged out and sessions fail to load with InvalidClassException or ClassNotFoundException for
+  com.acme.Cart$Item. The session store holds Java-serialised objects. In the release, the nested class Cart.Item was moved to a top-level class, and the
+  serialVersionUID was left unspecified. A rolling deploy means old and new versions are running together. Diagnose, fix now, and prevent a repeat.
+examples:
+- input: 'Scenario: Sessions Fail to Load After a Refactoring Release'
+  output: A diagnosis of binary names and serialVersionUID, an immediate rollback or compatibility fix, and a long-term serialisation strategy
+reference_links:
+- https://docs.oracle.com/javase/tutorial/java/javaOO/nested.html
+concepts:
+- JAVA.static-nested
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Root cause. Java serialisation records the binary class name (com.acme.Cart$Item) and a serial version UID. Moving the class changes the name, so old session bytes
+  refer to a class that no longer exists. Even renaming it back would fail if the structure changed with the default (computed) UID. In a rolling deploy, new nodes
+  cannot read old sessions and old nodes cannot read new ones.
+  Immediate fix. Roll back the release to restore readability, then expire or accept loss of sessions created by the new version (the user impact is a one-time
+  re-login for those users). If rollback is impossible, keep a class named com.acme.Cart$Item with the old fields and an explicit serialVersionUID for reading.
+  Prevent. Declare serialVersionUID explicitly in any Serializable class and treat class names and fields as part of the persistence contract. Better: stop using Java
+  serialisation for stored data. Use JSON or protobuf with a version field and tolerant readers, and store sessions as data, not objects. Add a compatibility test that
+  deserialises stored fixtures from the previous release, run in CI, and make rolling deploys backward and forward compatible by shipping the reader first.
+  Review rule: refactorings touching Serializable classes need a persistence check.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,46 @@
+id: java-412-java-baseline-review
+technology: JAVA
+versions:
+- '11'
+- '17'
+- '21'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review a Library That Adopted Private Interface Methods
+skills:
+- private-interface-methods
+- architecture-review
+- compatibility
+objectives:
+- Find build and runtime compatibility risks in a language-level change.
+- Plan a safe release.
+statement: |
+  Review. A shared library compiled with JDK 17 and -source 17 started using private interface methods and records. It is consumed by 25 services; 6 of them
+  still run on Java 8 in production, and a vendor plug-in runs on Java 11. The release passed the library's tests. Two days after release, a Java 8 service
+  fails at startup. Review the approach to the baseline and recommend how to release and govern it.
+examples:
+- input: 'Scenario: Review a Library That Adopted Private Interface Methods'
+  output: A review covering class file versions, the --release flag, multi-release jars, consumer inventory and governance
+reference_links:
+- https://openjdk.org/jeps/213
+- https://docs.oracle.com/javase/tutorial/java/IandI/defaultmethods.html
+concepts:
+- JAVA.private-interface-methods
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Findings.
+  - The failure is UnsupportedClassVersionError: class files compiled at target 17 cannot load on Java 8 or 11. Private interface methods need Java 9 or later
+    and records need 16 or later; the compile target is the stronger constraint.
+  - The library's own CI used only one JDK, so tests could not reveal consumer baselines. There was no inventory of consumer Java versions.
+  - Compiling with -source and -target differs from --release, which also checks the API surface against the target JDK and prevents using newer JDK methods by accident.
+  Recommendations.
+  1. Immediate: roll back or publish a hotfix compiled with --release 8 that avoids the features, or move the 6 services forward on a planned date.
+  2. Decide the baseline as policy, based on the consumer inventory (collect it from build metadata or runtime telemetry), with a published support window.
+  3. Build with --release N for the lowest supported N, and run the test suite on every supported runtime (matrix build). A multi-release jar can carry newer
+     implementations only where there is a benefit.
+  4. Add a check that reads class file major versions in the artifact and fails when they exceed the baseline.
+  5. Communicate: a deprecation notice for the old baseline one release before raising it, and a migration path to the newer JDK.
+  Trade-off: supporting Java 8 limits language features and costs maintenance, so the inventory should drive an end-of-support date.
+grader: manual-review
+status: PUBLISHED

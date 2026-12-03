@@ -1,0 +1,71 @@
+id: java-421-account-invariants
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Enforce Account Invariants Behind Private State
+skills:
+- encapsulation
+- invariants
+- validation
+objectives:
+- Keep state private and change it only through validated methods.
+- Count commands that are refused.
+signature: public String process(String[] cmds)
+statement: |
+  Write an Account class with a private balance that starts at 0. It offers deposit(amount) and withdraw(amount). A deposit of zero or less is refused, and
+  a withdrawal is refused when the amount is zero or less or is more than the balance. A refused operation leaves the balance unchanged. Each command in cmds is
+  "D n" (deposit n) or "W n" (withdraw n), with n a whole number. Any other command is refused. process runs the commands in order and returns
+  "balance=<b> refused=<r>".
+constraints:
+- The balance can exceed the int range.
+examples:
+- input: cmds = [D 50, W 80, W 30]
+  output: balance=20 refused=1
+reference_links:
+- https://docs.oracle.com/javase/tutorial/java/javaOO/accesscontrol.html
+concepts:
+- JAVA.encapsulation
+tests:
+- args: new String[]{"D 50","W 80","W 30"}
+  expected: '"balance=20 refused=1"'
+  hidden: false
+- args: new String[]{}
+  expected: '"balance=0 refused=0"'
+  hidden: true
+- args: new String[]{"D 0","W 1","X 5"}
+  expected: '"balance=0 refused=3"'
+  hidden: true
+- args: new String[]{"D 100","W 100","W 1"}
+  expected: '"balance=0 refused=1"'
+  hidden: true
+- args: new String[]{"D 2000000000","D 2000000000"}
+  expected: '"balance=4000000000 refused=0"'
+  hidden: true
+reference_solution: |
+  static class Account {
+      private long balance;
+      boolean deposit(long a) { if (a <= 0) return false; balance += a; return true; }
+      boolean withdraw(long a) { if (a <= 0 || a > balance) return false; balance -= a; return true; }
+      long balance() { return balance; }
+  }
+  public String process(String[] cmds) {
+      Account acc = new Account();
+      int refused = 0;
+      for (String c : cmds) {
+          String[] p = c.split(" ");
+          boolean ok;
+          if (p.length == 2 && p[0].equals("D")) ok = acc.deposit(Long.parseLong(p[1]));
+          else if (p.length == 2 && p[0].equals("W")) ok = acc.withdraw(Long.parseLong(p[1]));
+          else ok = false;
+          if (!ok) refused++;
+      }
+      return "balance=" + acc.balance() + " refused=" + refused;
+  }
+grader: java-driver
+status: PUBLISHED

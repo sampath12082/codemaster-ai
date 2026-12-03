@@ -1,0 +1,91 @@
+id: java-309-extract-superclass
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Extract a Common Superclass From Duplicated Documents
+skills:
+- inheritance
+- refactoring
+- duplication
+objectives:
+- Pull duplicated fields and formatting into a superclass.
+- Keep the output of every document exactly the same.
+signature: public String summarize(String kind, String id, int cents)
+statement: |
+  Two classes contain the same fields and the same money formatting. Refactor them so the shared state and the formatting live
+  in one superclass, and each subclass supplies only its prefix and sign. Behaviour must not change.
+
+  ```
+  static class Invoice {
+      final String id; final int cents;
+      Invoice(String id, int cents) { this.id = id; this.cents = cents; }
+      String render() {
+          return "INV-" + id + " $" + (cents / 100) + "." + (cents % 100 < 10 ? "0" : "") + (cents % 100);
+      }
+  }
+  static class CreditNote {
+      final String id; final int cents;
+      CreditNote(String id, int cents) { this.id = id; this.cents = cents; }
+      String render() {
+          return "CN-" + id + " -$" + (cents / 100) + "." + (cents % 100 < 10 ? "0" : "") + (cents % 100);
+      }
+  }
+  ```
+
+  summarize(kind, id, cents) builds an Invoice when kind is "INV", otherwise a CreditNote, and returns its render() text.
+  Submit the refactored classes and the method.
+examples:
+- input: kind = "INV", id = "7", cents = 1205
+  output: INV-7 $12.05
+hints:
+- Keep the format in one method and let subclasses supply the two small differences.
+reference_links:
+- https://docs.oracle.com/javase/tutorial/java/IandI/subclasses.html
+concepts:
+- JAVA.class-inheritance
+tests:
+- args: '"INV", "7", 1205'
+  expected: '"INV-7 $12.05"'
+  hidden: false
+- args: '"CN", "9", 5'
+  expected: '"CN-9 -$0.05"'
+  hidden: true
+- args: '"INV", "A1", 100'
+  expected: '"INV-A1 $1.00"'
+  hidden: true
+- args: '"CN", "", 99999'
+  expected: '"CN- -$999.99"'
+  hidden: true
+reference_solution: |
+  static abstract class Document {
+      final String id; final int cents;
+      Document(String id, int cents) { this.id = id; this.cents = cents; }
+      abstract String prefix();
+      abstract String sign();
+      String render() {
+          int c = cents % 100;
+          return prefix() + id + " " + sign() + "$" + (cents / 100) + "." + (c < 10 ? "0" : "") + c;
+      }
+  }
+  static class Invoice extends Document {
+      Invoice(String id, int cents) { super(id, cents); }
+      String prefix() { return "INV-"; }
+      String sign() { return ""; }
+  }
+  static class CreditNote extends Document {
+      CreditNote(String id, int cents) { super(id, cents); }
+      String prefix() { return "CN-"; }
+      String sign() { return "-"; }
+  }
+  public String summarize(String kind, String id, int cents) {
+      Document d = kind.equals("INV") ? new Invoice(id, cents) : new CreditNote(id, cents);
+      return d.render();
+  }
+grader: java-driver
+status: PUBLISHED

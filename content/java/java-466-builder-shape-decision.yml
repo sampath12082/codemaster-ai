@@ -1,0 +1,42 @@
+id: java-466-builder-shape-decision
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Nested Builder, Top-Level Builder or Record With Withers
+skills:
+- static-nested
+- design-decision
+- builder
+objectives:
+- Choose a construction style for a public configuration object.
+- Weigh API evolution.
+statement: |
+  A client library needs a public configuration object ClientConfig with 12 settings, 4 required and 8 optional with defaults, validated together (for example
+  timeout must be greater than zero, and retries require an idempotent flag). It will gain more settings over time and is used by many teams. Options: telescoping
+  constructors, a static nested Builder, a record with a compact constructor and wither methods, or a separate top-level ClientConfigBuilder class. Pick one.
+examples:
+- input: 'Scenario: Nested Builder, Top-Level Builder or Record With Withers'
+  output: A decision with evolution, validation, readability and compatibility trade-offs
+reference_links:
+- https://docs.oracle.com/javase/tutorial/java/javaOO/nested.html
+concepts:
+- JAVA.static-nested
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Decision: a static nested Builder (ClientConfig.builder()), with a private constructor, an immutable ClientConfig, and validation in build().
+  Why. Many optional settings and future additions break constructors (every new parameter is a new overload) and make calls unreadable. A builder adds
+  settings with a new method, which is source and binary compatible. Cross-field validation has one home, build(), and can report all problems together.
+  A nested builder keeps the private constructor reachable and the pair together in the API (ClientConfig.Builder), which is the common convention.
+  Records with wither methods are good for small value types, but a record's canonical constructor is public API and adding components is a breaking change; 12 settings in a
+  record are also hard to read.
+  Costs: boilerplate (use a generator if the team prefers), and runtime-only enforcement of required settings; mitigate by taking required values as arguments of
+  builder(req1, req2, ...) or a staged builder.
+  Also: make Builder non-reusable or copy on build, document thread-safety, and give ClientConfig a toBuilder() for derived configs.
+grader: manual-review
+status: PUBLISHED

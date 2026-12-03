@@ -1,0 +1,73 @@
+id: java-323-refactor-if-chain
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Refactor an instanceof Chain
+skills:
+- polymorphism
+- refactoring
+- instanceof
+objectives:
+- Move behaviour into the classes that own the data.
+- Keep results identical.
+signature: public int shippingCost(String kind, int weight)
+statement: |
+  Refactor this code so shippingCost has no instanceof or kind checks: put cost(int weight) on each class and call it through
+  Parcel. Results must not change. Unknown kinds behave like STANDARD.
+
+  ```
+  static class Parcel { }
+  static class Standard extends Parcel { }
+  static class Express extends Parcel { }
+  static class Fragile extends Parcel { }
+  static int costOf(Parcel p, int weight) {
+      if (p instanceof Express) return 500 + weight * 20;
+      if (p instanceof Fragile) return 300 + weight * 10 + (weight > 5 ? 200 : 0);
+      return 100 + weight * 5;
+  }
+  public int shippingCost(String kind, int weight) {
+      Parcel p = kind.equals("EXPRESS") ? new Express() : kind.equals("FRAGILE") ? new Fragile() : new Standard();
+      return costOf(p, weight);
+  }
+  ```
+examples:
+- input: kind = "FRAGILE", weight = 8
+  output: '580'
+  explanation: 300 + 80 + 200
+reference_links:
+- https://docs.oracle.com/javase/tutorial/java/IandI/polymorphism.html
+concepts:
+- JAVA.polymorphism
+tests:
+- args: '"FRAGILE", 8'
+  expected: '580'
+  hidden: false
+- args: '"EXPRESS", 2'
+  expected: '540'
+  hidden: true
+- args: '"STANDARD", 0'
+  expected: '100'
+  hidden: true
+- args: '"???", 3'
+  expected: '115'
+  hidden: true
+- args: '"FRAGILE", 5'
+  expected: '350'
+  hidden: true
+reference_solution: |
+  static abstract class Parcel { abstract int cost(int weight); }
+  static class Standard extends Parcel { int cost(int w) { return 100 + w * 5; } }
+  static class Express extends Parcel { int cost(int w) { return 500 + w * 20; } }
+  static class Fragile extends Parcel { int cost(int w) { return 300 + w * 10 + (w > 5 ? 200 : 0); } }
+  public int shippingCost(String kind, int weight) {
+      Parcel p = kind.equals("EXPRESS") ? new Express() : kind.equals("FRAGILE") ? new Fragile() : new Standard();
+      return p.cost(weight);
+  }
+grader: java-driver
+status: PUBLISHED

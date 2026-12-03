@@ -1,0 +1,79 @@
+id: java-365-refactor-constructor-chain
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Chain Constructors Through One Canonical Constructor
+skills:
+- initialization
+- constructors
+- refactoring
+objectives:
+- Remove duplicated assignments by chaining with this(...).
+- Keep every label identical.
+signature: public String describe(String name, int qty, int mode)
+statement: |
+  Order repeats the same assignments in three constructors. Refactor so that two constructors call this(...) and one canonical constructor does all the work.
+  Labels must not change. describe uses the one-argument constructor when mode is 0, the two-argument one when mode is 1, and the three-argument one with
+  express set to true when mode is 2.
+
+  ```
+  static class Order {
+      final String name; final int qty; final boolean express; final String label;
+      Order(String name) {
+          this.name = name; this.qty = 1; this.express = false; this.label = name + "x1";
+      }
+      Order(String name, int qty) {
+          this.name = name; this.qty = qty; this.express = false; this.label = name + "x" + qty;
+      }
+      Order(String name, int qty, boolean express) {
+          this.name = name; this.qty = qty; this.express = express; this.label = name + "x" + qty + (express ? "!" : "");
+      }
+  }
+  public String describe(String name, int qty, int mode) {
+      Order o = mode == 0 ? new Order(name) : mode == 1 ? new Order(name, qty) : new Order(name, qty, true);
+      return o.label;
+  }
+  ```
+examples:
+- input: name = "pen", qty = 4, mode = 2
+  output: penx4!
+reference_links:
+- https://docs.oracle.com/javase/tutorial/java/javaOO/initial.html
+- https://docs.oracle.com/javase/specs/jls/se17/html/jls-12.html#jls-12.4
+concepts:
+- JAVA.object-initialization
+tests:
+- args: '"pen", 4, 2'
+  expected: '"penx4!"'
+  hidden: false
+- args: '"pen", 9, 0'
+  expected: '"penx1"'
+  hidden: true
+- args: '"cup", 3, 1'
+  expected: '"cupx3"'
+  hidden: true
+- args: '"", 0, 2'
+  expected: '"x0!"'
+  hidden: true
+reference_solution: |
+  static class Order {
+      final String name; final int qty; final boolean express; final String label;
+      Order(String name) { this(name, 1); }
+      Order(String name, int qty) { this(name, qty, false); }
+      Order(String name, int qty, boolean express) {
+          this.name = name; this.qty = qty; this.express = express;
+          this.label = name + "x" + qty + (express ? "!" : "");
+      }
+  }
+  public String describe(String name, int qty, int mode) {
+      Order o = mode == 0 ? new Order(name) : mode == 1 ? new Order(name, qty) : new Order(name, qty, true);
+      return o.label;
+  }
+grader: java-driver
+status: PUBLISHED

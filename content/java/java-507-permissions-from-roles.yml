@@ -1,0 +1,69 @@
+id: java-507-permissions-from-roles
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Compute Effective Permissions With EnumSet
+skills:
+- enum-collections
+- permissions
+- set-operations
+objectives:
+- Union role permissions and apply removals with set operations.
+- Report the result in a stable order.
+signature: public String effective(String[] tokens)
+statement: |
+  Permissions are READ, WRITE, DELETE and ADMIN. Roles grant sets of permissions: VIEWER grants READ; EDITOR grants READ and WRITE; OWNER grants all four. A token that is a role name adds its
+  permissions. A token of the form -PERMISSION (for example -DELETE) removes that permission from the set as it stands at that moment, and a later role may add it back. Any other token is ignored. Use EnumSet. Return the final permissions in declaration order,
+  separated by commas, or "NONE" when the set is empty.
+examples:
+- input: tokens = [EDITOR, -WRITE]
+  output: READ
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/EnumMap.html
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/EnumSet.html
+concepts:
+- JAVA.enum-collections
+tests:
+- args: new String[]{"EDITOR","-WRITE"}
+  expected: '"READ"'
+  hidden: false
+- args: new String[]{}
+  expected: '"NONE"'
+  hidden: true
+- args: new String[]{"OWNER","-DELETE","-ADMIN"}
+  expected: '"READ,WRITE"'
+  hidden: true
+- args: new String[]{"-READ","VIEWER","x"}
+  expected: '"READ"'
+  hidden: true
+- args: new String[]{"OWNER","-DELETE","EDITOR","OWNER"}
+  expected: '"READ,WRITE,DELETE,ADMIN"'
+  hidden: true
+reference_solution: |
+  enum Perm { READ, WRITE, DELETE, ADMIN }
+  public String effective(String[] tokens) {
+      EnumSet<Perm> set = EnumSet.noneOf(Perm.class);
+      for (String t : tokens) {
+          switch (t) {
+              case "VIEWER": set.add(Perm.READ); break;
+              case "EDITOR": set.add(Perm.READ); set.add(Perm.WRITE); break;
+              case "OWNER": set.addAll(EnumSet.allOf(Perm.class)); break;
+              default:
+                  if (t.startsWith("-")) {
+                      for (Perm p : Perm.values()) if (p.name().equals(t.substring(1))) set.remove(p);
+                  }
+          }
+      }
+      if (set.isEmpty()) return "NONE";
+      StringBuilder sb = new StringBuilder();
+      for (Perm p : set) { if (sb.length() > 0) sb.append(','); sb.append(p); }
+      return sb.toString();
+  }
+grader: java-driver
+status: PUBLISHED

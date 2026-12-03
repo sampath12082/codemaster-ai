@@ -1,0 +1,42 @@
+id: java-438-value-objects-or-entities
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Which Types Should Be Immutable in a Domain Model
+skills:
+- immutability
+- design-decision
+- domain-model
+objectives:
+- Decide where immutability pays off in a domain model with persistence.
+- Plan the migration.
+statement: |
+  A Spring application uses JPA entities for orders, customers and money amounts, all with getters and setters. Concurrency bugs and accidental changes are
+  frequent. An architect proposes making everything immutable. Another worries about JPA, performance and effort. Decide which types should be immutable, which not, and how to start.
+examples:
+- input: 'Scenario: Which Types Should Be Immutable in a Domain Model'
+  output: A decision based on identity versus value, JPA constraints, cost and an incremental plan
+reference_links:
+- https://docs.oracle.com/javase/tutorial/essential/concurrency/immutable.html
+concepts:
+- JAVA.immutability
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Decision: make value objects immutable (Money, Address, DateRange, identifiers, DTOs and events), and keep entities mutable but encapsulated, changed only through
+  intention-revealing methods that enforce invariants.
+  Why. Values have no identity and are compared by content, so immutability removes aliasing bugs and makes them safe as keys and cache entries. Entities have identity
+  and a lifecycle, and JPA needs a no-argument constructor and mutates managed instances, so full immutability fights the tool. Embeddables and converters
+  can map immutable values (final fields need field access or a constructor mapping depending on the provider version).
+  Performance: allocation of small values is cheap; avoid immutability for large collections updated often, where a builder or persistent structure is better.
+  Start. Introduce Money as an immutable class (BigDecimal plus currency) first, because arithmetic mistakes are expensive. Convert DTOs and event objects to records.
+  Remove public setters from entities one by one, replacing them with domain methods.
+  Measure. Count of setters removed, concurrency-related defects, and review comments about unexpected mutation.
+  Risk: mapping libraries needing setters; keep them behind adapters during the move.
+grader: manual-review
+status: PUBLISHED

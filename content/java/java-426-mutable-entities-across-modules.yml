@@ -1,0 +1,46 @@
+id: java-426-mutable-entities-across-modules
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review Mutable Entities Crossing Module Boundaries
+skills:
+- encapsulation
+- architecture-review
+- modularity
+objectives:
+- Assess how encapsulation at class level scales to modules.
+- Recommend boundaries.
+statement: |
+  Review a modular monolith. Modules billing, shipping and catalogue share the entity classes from one persistence package. The entities have public setters, public
+  mutable collections and are passed freely between modules and into REST responses. Any module can change any entity, and the team cannot find which code
+  changed an order total when it is wrong. Assess and recommend an approach.
+examples:
+- input: 'Scenario: Review Mutable Entities Crossing Module Boundaries'
+  output: A review of module boundaries, ownership of state, change traceability, API surface and incremental enforcement
+reference_links:
+- https://docs.oracle.com/javase/tutorial/java/javaOO/accesscontrol.html
+concepts:
+- JAVA.encapsulation
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Findings.
+  - No ownership of state. With public setters and shared entities, any module can break another's invariants, and defects cannot be traced to a writer.
+  - Changes to a field's meaning or type ripple across modules, so modules cannot evolve or be tested independently.
+  - REST responses reuse entities, so internal fields leak and changes to the entity change the public API, with security implications (over-exposure).
+  - Lazy loading or collection mutation outside a transaction produces inconsistent data and hard-to-find bugs.
+  Recommendations.
+  1. Assign each entity to one owning module. Others use an interface, IDs or immutable read models (records) returned by the owner's API.
+  2. Make entities encapsulated: constructor or factory plus intention-revealing methods (confirm(), addLine()) rather than setters; collections are never exposed.
+  3. Enforce the structure: package-private visibility, Java modules or ArchUnit rules, and a dependency-check in CI.
+  4. Separate API DTOs from entities.
+  5. Add an audit log or domain events on state changes to see who changed what.
+  Migration. Start with the entity most often involved in incidents (Order). Add the owning module's API, route one consumer at a time, then lock down the setters.
+  Trade-off: mapping code and some duplication in exchange for independence; measure through cross-module change failures.
+grader: manual-review
+status: PUBLISHED

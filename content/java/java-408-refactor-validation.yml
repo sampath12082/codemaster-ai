@@ -1,0 +1,91 @@
+id: java-408-refactor-validation
+technology: JAVA
+versions:
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Extract a Shared Check Into a Private Interface Method
+skills:
+- private-interface-methods
+- refactoring
+- duplication
+objectives:
+- Pull the repeated precondition into one private method.
+- Keep the results and error text the same.
+signature: public String stats(String op, int[] v)
+statement: |
+  Three default methods repeat the same empty-input check. Refactor so the check is in one private method of the interface. Results must not change.
+  stats returns the number as text, or "error:empty" when the array is empty.
+
+  ```
+  interface Stats {
+      default int min(int[] v) {
+          if (v == null || v.length == 0) throw new IllegalArgumentException("empty");
+          int m = v[0]; for (int x : v) m = Math.min(m, x); return m;
+      }
+      default int max(int[] v) {
+          if (v == null || v.length == 0) throw new IllegalArgumentException("empty");
+          int m = v[0]; for (int x : v) m = Math.max(m, x); return m;
+      }
+      default int sum(int[] v) {
+          if (v == null || v.length == 0) throw new IllegalArgumentException("empty");
+          int s = 0; for (int x : v) s += x; return s;
+      }
+  }
+  static class Calc implements Stats { }
+  public String stats(String op, int[] v) {
+      try {
+          Calc c = new Calc();
+          return String.valueOf(op.equals("min") ? c.min(v) : op.equals("max") ? c.max(v) : c.sum(v));
+      } catch (IllegalArgumentException e) {
+          return "error:" + e.getMessage();
+      }
+  }
+  ```
+examples:
+- input: op = "max", v = [3, 9, 2]
+  output: '9'
+reference_links:
+- https://openjdk.org/jeps/213
+- https://docs.oracle.com/javase/tutorial/java/IandI/defaultmethods.html
+concepts:
+- JAVA.private-interface-methods
+tests:
+- args: '"max", new int[]{3,9,2}'
+  expected: '"9"'
+  hidden: false
+- args: '"min", new int[]{3,9,2}'
+  expected: '"2"'
+  hidden: true
+- args: '"sum", new int[]{}'
+  expected: '"error:empty"'
+  hidden: true
+- args: '"sum", null'
+  expected: '"error:empty"'
+  hidden: true
+- args: '"min", new int[]{-5}'
+  expected: '"-5"'
+  hidden: true
+reference_solution: |
+  interface Stats {
+      private void requireValues(int[] v) {
+          if (v == null || v.length == 0) throw new IllegalArgumentException("empty");
+      }
+      default int min(int[] v) { requireValues(v); int m = v[0]; for (int x : v) m = Math.min(m, x); return m; }
+      default int max(int[] v) { requireValues(v); int m = v[0]; for (int x : v) m = Math.max(m, x); return m; }
+      default int sum(int[] v) { requireValues(v); int s = 0; for (int x : v) s += x; return s; }
+  }
+  static class Calc implements Stats { }
+  public String stats(String op, int[] v) {
+      try {
+          Calc c = new Calc();
+          return String.valueOf(op.equals("min") ? c.min(v) : op.equals("max") ? c.max(v) : c.sum(v));
+      } catch (IllegalArgumentException e) {
+          return "error:" + e.getMessage();
+      }
+  }
+grader: java-driver
+status: PUBLISHED

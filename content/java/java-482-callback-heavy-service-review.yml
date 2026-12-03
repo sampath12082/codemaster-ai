@@ -1,0 +1,47 @@
+id: java-482-callback-heavy-service-review
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review a Service Written as Nested Anonymous Callbacks
+skills:
+- anonymous-classes
+- architecture-review
+- asynchrony
+objectives:
+- Judge readability, error handling and resource risks of callback pyramids.
+- Recommend a restructuring.
+statement: |
+  Review an order service where a request handler uses nested anonymous Callback classes four levels deep: validate, then reserve stock, then charge, then email. Errors
+  are handled in some levels and ignored in others. State is shared through final one-element arrays. Thread pool tasks are submitted from inside callbacks and
+  some are never completed on failure. Reviewers cannot follow the control flow and bugs appear as hung requests. Assess and propose a design.
+examples:
+- input: 'Scenario: Review a Service Written as Nested Anonymous Callbacks'
+  output: A review of control-flow clarity, error propagation, shared state hacks, resource leaks and a move to explicit stages or futures
+reference_links:
+- https://docs.oracle.com/javase/tutorial/java/javaOO/anonymousclasses.html
+concepts:
+- JAVA.anonymous-classes
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Findings.
+  - Control flow is nested and implicit; failure paths are incomplete, so some branches never complete the request, which explains hung requests and leaked
+    threads and connections.
+  - Shared state in one-element arrays is a data race when callbacks run on different threads, and it hides data flow.
+  - Each anonymous class captures the enclosing handler, so memory use rises per request and stack traces show names like Handler$1$2$3.
+  - No timeouts or cancellation, and no single place for retry, metrics or compensation (for example releasing stock if the charge fails).
+  - Testing: each level can only be tested by running the whole chain.
+  Recommendations.
+  1. Model the flow as named stages (validate, reserve, charge, notify) each a small class with explicit input and output types.
+  2. Compose with CompletableFuture (or a workflow or saga component) so errors propagate in one place (exceptionally or handle) and timeouts can be applied.
+  3. Make compensation explicit: a failed charge triggers a release of the reservation.
+  4. Replace shared arrays with immutable context objects passed between stages.
+  5. Migrate one stage at a time, with tests for each failure path, and add request-level metrics and tracing.
+  Trade-off: a new composition style for the team to learn and more types, versus predictable error and resource handling.
+grader: manual-review
+status: PUBLISHED

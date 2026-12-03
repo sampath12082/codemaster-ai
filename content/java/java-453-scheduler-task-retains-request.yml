@@ -1,0 +1,44 @@
+id: java-453-scheduler-task-retains-request
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Heap Grows Until the Pod Is Killed
+skills:
+- inner-classes
+- production
+- diagnosis
+- memory-leak
+objectives:
+- Trace a memory leak to inner class instances retained by a long-lived structure.
+- Fix and monitor.
+statement: |
+  A Java service's heap grows steadily after each deploy and the pods are killed (OOMKilled) after about 6 hours. Heap dumps show millions of
+  RequestContext objects, each holding a 50 KB payload, retained through a path ending in a ScheduledThreadPoolExecutor queue. The code schedules a retry for each
+  failed call with  executor.schedule(new Runnable() { public void run() { retry(); } }, 30, MINUTES)  inside a method of a class that has a RequestContext field.
+  Diagnose precisely, fix, and describe how you would detect this class of problem earlier.
+examples:
+- input: 'Scenario: Heap Grows Until the Pod Is Killed'
+  output: A diagnosis of the captured outer instance, evidence from the dump, a fix with minimal captured state and detection by tests and metrics
+reference_links:
+- https://docs.oracle.com/javase/tutorial/java/javaOO/innerclasses.html
+concepts:
+- JAVA.inner-classes
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Root cause. The anonymous Runnable is an inner class, so it holds a reference to the enclosing object (this$0), and that object holds RequestContext with the
+  50 KB payload. Each scheduled retry stays in the executor queue for 30 minutes, so thousands of retries per minute retain gigabytes of payloads through the queue, even though
+  the retry needs only an id.
+  Evidence. In the heap dump, shortest path to GC roots from a RequestContext: ScheduledThreadPoolExecutor to the queue to ScheduledFutureTask to the anonymous class to this$0 to
+  the service object to RequestContext. The count of queued tasks matches the number of contexts.
+  Fix. Capture only what is needed: copy the request id into a local final variable and pass it to a static method or a lambda that does not use this; clear the context field after use;
+  add a bounded queue and a cap on pending retries, and persist the retry intent in a store with a lower memory cost if retries must survive for 30 minutes.
+  Detect earlier. Track heap after full GC and the executor queue size as metrics, alert on a rising post-GC floor, run a soak test before releases with a memory
+  limit, and review checklist item "does this callback capture this?". Static checks (Error Prone) can flag anonymous classes in instance contexts that need no this.
+grader: manual-review
+status: PUBLISHED

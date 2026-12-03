@@ -1,0 +1,47 @@
+id: java-326-wrong-price-after-new-subclass
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Discount Applied Twice After a New Subclass
+skills:
+- polymorphism
+- production
+- diagnosis
+- template-method
+objectives:
+- Trace a double discount to overridden methods called by a base class.
+- Produce a fix and a regression guard.
+statement: |
+  After releasing a new LoyaltyOrder extends Order, support reports that loyalty customers get the discount twice, but only when
+  an order is re-priced after an edit. Order.total() computes subtotal() minus discount(), and Order.reprice() calls total() and stores the result. The new
+  class overrides total() to apply a loyalty discount and call super.total(), and also overrides discount() to return the
+  loyalty amount. Diagnose how the double discount arises, how you would reproduce and prove it, and how you would fix and guard it.
+examples:
+- input: 'Scenario: Discount Applied Twice After a New Subclass'
+  output: A root cause from overridden total and discount, a reproduction, a fix that removes duplicate overriding and a guard test
+reference_links:
+- https://docs.oracle.com/javase/tutorial/java/IandI/polymorphism.html
+concepts:
+- JAVA.polymorphism
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Root cause. Order.total() already subtracts discount(), which dispatches to LoyaltyOrder.discount() and so includes the loyalty amount.
+  LoyaltyOrder.total() then subtracts the loyalty amount again after calling super.total(). Two overrides contribute the same
+  behaviour at two levels of the call chain. It shows only after an edit because the first pricing path calls a different method that does
+  not go through total(), so the bug hid until reprice().
+  Reproduce. A unit test: an order with subtotal 1000 and a 10 percent loyalty discount; expect 900 from both the first pricing path and reprice().
+  The test fails with 800 on reprice. A debugger or a log line in discount() shows two calls per reprice.
+  Fix. Pick one extension point. Keep discount() as the overridable hook and remove the total() override, so total() stays a final template
+  method in Order. Mark total() final so subclasses cannot repeat the mistake. If LoyaltyOrder needs other behaviour, add another named hook.
+  Guard. A parameterised test run against every Order subclass with the same fixture; a contract test that total() equals
+  subtotal() minus discount(); a metric on the ratio of discount to subtotal per order type, alerting when it exceeds the policy cap.
+  Customer impact. Query orders re-priced since the release for loyalty customers, compute the correct totals, and agree a remediation (credit or
+  correction) with finance rather than silently patching data.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,74 @@
+id: java-434-debug-mutable-key
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: A Map Entry That Cannot Be Found Again
+skills:
+- immutability
+- hash-keys
+- debugging
+objectives:
+- Find why a mutated key is lost in a HashMap.
+- Make the key immutable.
+signature: public String lookup(String stored, String wanted)
+statement: |
+  lookup(stored, wanted) puts the key made from stored into a HashMap with the value 1, then returns the value found for the key made from wanted, as text, or "null" when absent.
+  Keys are compared after trimming and lower-casing the name. The current code normalises the stored key after inserting it, so lookups fail. Fix it.
+
+  ```
+  static class Key {
+      String name;
+      Key(String name) { this.name = name; }
+      void normalise() { name = name.trim().toLowerCase(); }
+      @Override public boolean equals(Object o) { return o instanceof Key && ((Key) o).name.equals(name); }
+      @Override public int hashCode() { return name.hashCode(); }
+  }
+  public String lookup(String stored, String wanted) {
+      Map<Key, Integer> m = new HashMap<>();
+      Key k = new Key(stored);
+      m.put(k, 1);
+      k.normalise();
+      Key w = new Key(wanted);
+      w.normalise();
+      return String.valueOf(m.get(w));
+  }
+  ```
+examples:
+- input: stored = " AB ", wanted = "ab"
+  output: '1'
+hints:
+- The hash code changes when the name changes, but the entry stays in its old bucket.
+reference_links:
+- https://docs.oracle.com/javase/tutorial/essential/concurrency/immutable.html
+concepts:
+- JAVA.immutability
+tests:
+- args: '" AB ", "ab"'
+  expected: '"1"'
+  hidden: false
+- args: '"x", "y"'
+  expected: '"null"'
+  hidden: true
+- args: '"Q", "  q"'
+  expected: '"1"'
+  hidden: true
+reference_solution: |
+  static final class Key {
+      private final String name;
+      Key(String name) { this.name = name.trim().toLowerCase(); }
+      @Override public boolean equals(Object o) { return o instanceof Key && ((Key) o).name.equals(name); }
+      @Override public int hashCode() { return name.hashCode(); }
+  }
+  public String lookup(String stored, String wanted) {
+      Map<Key, Integer> m = new HashMap<>();
+      m.put(new Key(stored), 1);
+      return String.valueOf(m.get(new Key(wanted)));
+  }
+grader: java-driver
+status: PUBLISHED

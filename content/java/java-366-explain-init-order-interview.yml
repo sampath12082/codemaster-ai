@@ -1,0 +1,42 @@
+id: java-366-explain-init-order-interview
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Explaining Initialisation Order and the Bugs It Causes
+skills:
+- initialization
+- interview
+- constructors
+objectives:
+- Explain the order with a concrete example.
+- Link it to the typical production bugs.
+statement: |
+  Interviewer: "Walk me through exactly what happens when I write new Child() for a class with a superclass, static blocks, field initialisers
+  and an instance block. Then tell me two bugs this knowledge helps you avoid." Answer as in an interview.
+examples:
+- input: 'Scenario: Explaining Initialisation Order and the Bugs It Causes'
+  output: The ordered steps, a worked example and two concrete bug classes with fixes
+reference_links:
+- https://docs.oracle.com/javase/tutorial/java/javaOO/initial.html
+- https://docs.oracle.com/javase/specs/jls/se17/html/jls-12.html#jls-12.4
+concepts:
+- JAVA.object-initialization
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  1. First use of Child initialises the class: the superclass is initialised first (its static fields and blocks in textual order), then Child's. This happens once.
+  2. new Child() allocates the object with default values (0, null, false) for all fields, including the subclass fields.
+  3. Child's constructor starts by calling super(...), explicitly or implicitly. The superclass runs the same steps recursively: its constructor calls its own
+     super, then its field initialisers and instance blocks in textual order, then the rest of its body.
+  4. Back in Child: its field initialisers and instance blocks run in textual order, then the rest of the constructor body.
+  Bug 1: an overridable method called from a superclass constructor runs in the subclass while the subclass fields still hold default values, giving a
+  NullPointerException or a wrong value. Fix: do not call overridable methods in constructors; use a factory or an explicit init step after construction.
+  Bug 2: static fields used before their initialiser has run (textual order), such as a singleton created above a constant it needs. Fix: reorder,
+  use constants, or a holder class. Also mention ExceptionInInitializerError turning later uses into NoClassDefFoundError.
+grader: manual-review
+status: PUBLISHED

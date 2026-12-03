@@ -1,0 +1,54 @@
+id: java-418-view-output
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: A View, a Shared Reference and a Blocked Write
+skills:
+- encapsulation
+- collections
+- aliasing
+objectives:
+- Trace aliasing through a constructor and a read-only view.
+statement: |
+  What does this program print?
+grader: quiz
+reference_links:
+- https://docs.oracle.com/javase/tutorial/java/javaOO/accesscontrol.html
+concepts:
+- JAVA.encapsulation
+quiz:
+  snippet: |
+    import java.util.*;
+    class Team {
+        private final List<String> members;
+        Team(List<String> m) { members = m; }
+        List<String> view() { return Collections.unmodifiableList(members); }
+        int size() { return members.size(); }
+    }
+    public class Main {
+        public static void main(String[] args) {
+            List<String> src = new ArrayList<>(Arrays.asList("a", "b"));
+            Team t = new Team(src);
+            src.add("c");
+            List<String> v = t.view();
+            src.add("d");
+            System.out.print(t.size() + " " + v.size());
+            try { v.add("x"); } catch (UnsupportedOperationException e) { System.out.print(" UOE"); }
+        }
+    }
+  options:
+  - 2 2 UOE
+  - 4 4 UOE
+  - 3 4 UOE
+  - 4 4
+  answer: 1
+  explanation: |
+    Team keeps the caller's list, so later adds to src change the team (size 4). The view reflects the underlying list, also 4. Writing through the view throws
+    UnsupportedOperationException. The constructor should have copied the list.
+status: PUBLISHED

@@ -200,6 +200,13 @@ def schema_errors(item: dict) -> list[str]:
             errors.append(f"versions {bad} not allowed for {tech}")
     if item["difficulty"] not in ALLOWED_DIFFICULTY:
         errors.append(f"difficulty {item['difficulty']!r} not in {sorted(ALLOWED_DIFFICULTY)}")
+    if "level" in item:
+        level = item["level"]
+        if level not in coverage_model.LEVEL_DIFFICULTY:
+            errors.append(f"level {level!r} not in {sorted(coverage_model.LEVEL_DIFFICULTY)}")
+        elif coverage_model.LEVEL_DIFFICULTY[level] != item["difficulty"]:
+            errors.append(f"level {level} needs difficulty {coverage_model.LEVEL_DIFFICULTY[level]}, "
+                          f"not {item['difficulty']}")
     if item["status"] not in ALLOWED_STATUS:
         errors.append(f"status {item['status']!r} not in {sorted(ALLOWED_STATUS)}")
     if "time_limit_minutes" in item:
