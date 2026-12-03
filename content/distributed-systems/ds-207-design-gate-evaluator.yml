@@ -1,0 +1,46 @@
+id: ds-207-design-gate-evaluator
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Design a Promotion Decision Function
+skills:
+- ci-cd
+- quality-gates
+- policy
+objectives:
+- Express a promotion policy as a pure function with clear outcomes.
+- Handle missing data safely.
+statement: |
+  Write a function (in Java or pseudocode) decide(metrics, policy) that returns PROMOTE, HOLD or BLOCK for a release. metrics has: testsPassed (boolean), newCodeCoverage (percent), criticalVulns (count), highVulns (count),
+  signedArtifact (boolean), and may have missing values. policy has: minCoverage, maxHigh (allowed high vulnerabilities), and an expiry date for waivers. BLOCK for hard failures (tests failed, any critical
+  vulnerability, unsigned artifact). HOLD (needs a human decision) when only soft limits fail (coverage or high vulnerabilities, unless covered by an unexpired waiver). Explain how you treat missing data and how you test it.
+examples:
+- input: 'Scenario: Design a Promotion Decision Function'
+  output: A pure function with clear precedence (BLOCK over HOLD over PROMOTE), fail-closed handling of missing data, waivers with expiry, and a test table
+reference_links:
+- https://martinfowler.com/bliki/DeploymentPipeline.html
+- https://martinfowler.com/articles/continuousIntegration.html
+concepts:
+- DISTRIBUTED_SYSTEMS.cicd-pipeline-quality-gates
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Sketch (Java):
+      enum Decision { PROMOTE, HOLD, BLOCK }
+      Decision decide(Metrics m, Policy p, LocalDate today) {
+          if (m.testsPassed == null || !m.testsPassed) return BLOCK;
+          if (m.signedArtifact == null || !m.signedArtifact) return BLOCK;
+          if (m.criticalVulns == null || m.criticalVulns > 0) return BLOCK;
+          boolean soft = false;
+          if (m.newCodeCoverage == null || m.newCodeCoverage < p.minCoverage) soft = true;
+          if (m.highVulns == null || m.highVulns > p.maxHigh) soft = true;
+          if (soft && !p.hasValidWaiver(today)) return HOLD;
+          return PROMOTE;
+      }
+  Points to cover. Missing data fails closed (a gate that cannot be evaluated is not passed). Precedence is explicit and the function is pure, with the date passed in, so it is testable. Waivers have an owner, a
+  reason and an expiry, and cannot cover critical findings. Log the reason for each decision for the audit trail.
+  Tests: a table with one row per branch (each hard failure, each soft failure, waiver valid and expired, all green, all missing), plus a property that BLOCK conditions are never overridden by a waiver.
+grader: manual-review
+status: PUBLISHED
