@@ -1,0 +1,56 @@
+id: ds-2190-refactor-config-batch-size
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Turn Configuration Names Into Batch-Size Functions
+skills:
+- ci-cd
+- aws
+- codepipeline
+- codedeploy
+objectives:
+- Turn Configuration Names Into Batch-Size Functions
+statement: |
+  The batch size depends on the configuration: "OneAtATime" is 1, "HalfAtATime" is half the instances (at least 1, rounded down), and "AllAtOnce" is all instances. Unknown configurations return -1. Refactor the ladder into a table of functions, keeping results.
+
+  ```
+  public int batchSize(String config, int instances) {
+      if (config.equals("OneAtATime")) return 1;
+      else if (config.equals("HalfAtATime")) return Math.max(1, instances / 2);
+      else if (config.equals("AllAtOnce")) return instances;
+      return -1;
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public int batchSize(String config, int instances)
+signature: public int batchSize(String config, int instances)
+examples:
+- input: config = "HalfAtATime", instances = 9
+  output: '4'
+reference_links:
+- https://docs.aws.amazon.com/codepipeline/latest/userguide/welcome.html
+- https://docs.aws.amazon.com/codedeploy/latest/userguide/welcome.html
+- https://docs.aws.amazon.com/codebuild/latest/userguide/welcome.html
+concepts:
+- DISTRIBUTED_SYSTEMS.cicd-aws-delivery-services
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  private static final Map<String, IntUnaryOperator> SIZE = new HashMap<>();
+  static {
+      SIZE.put("OneAtATime", n -> 1);
+      SIZE.put("HalfAtATime", n -> Math.max(1, n / 2));
+      SIZE.put("AllAtOnce", n -> n);
+  }
+  public int batchSize(String config, int instances) {
+      IntUnaryOperator f = SIZE.get(config);
+      return f == null ? -1 : f.applyAsInt(instances);
+  }
+grader: manual-review
+status: PUBLISHED

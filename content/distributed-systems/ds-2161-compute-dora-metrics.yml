@@ -1,0 +1,50 @@
+id: ds-2161-compute-dora-metrics
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Compute the Delivery Metrics From Deployment Records
+skills:
+- ci-cd
+- dora
+- metrics
+objectives:
+- Compute the Delivery Metrics From Deployment Records
+statement: |
+  Each deployment is "leadHours:failed:restoreMinutes" where failed is 0 or 1 and restoreMinutes is the time to restore for a failed deployment (0 otherwise). Compute: lead = the median lead time in hours (for an even count, the average of the two middle values rounded down); cfr = failed deployments times 100 divided by the total, rounded down; mttr = the mean restore minutes over failed deployments, rounded down (0 if none failed). Return "lead=X;cfr=Y;mttr=Z". With no deployments all values are 0.
+
+  Write the solution in Java, as a method with this signature:
+
+      public String metrics(String[] deployments)
+signature: public String metrics(String[] deployments)
+examples:
+- input: deployments = [10:0:0, 20:1:60, 30:0:0, 40:1:30]
+  output: lead=25;cfr=50;mttr=45
+reference_links:
+- https://dora.dev/guides/dora-metrics-four-keys/
+- https://cloud.google.com/blog/products/devops-sre/using-the-four-keys-to-measure-your-devops-performance
+concepts:
+- DISTRIBUTED_SYSTEMS.cicd-dora-metrics
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public String metrics(String[] deployments) {
+      int n = deployments.length;
+      if (n == 0) return "lead=0;cfr=0;mttr=0";
+      int[] lead = new int[n];
+      int failed = 0, restore = 0;
+      for (int i = 0; i < n; i++) {
+          String[] p = deployments[i].split(":");
+          lead[i] = Integer.parseInt(p[0]);
+          if (p[1].equals("1")) { failed++; restore += Integer.parseInt(p[2]); }
+      }
+      Arrays.sort(lead);
+      int median = n % 2 == 1 ? lead[n / 2] : (lead[n / 2 - 1] + lead[n / 2]) / 2;
+      int mttr = failed == 0 ? 0 : restore / failed;
+      return "lead=" + median + ";cfr=" + (failed * 100 / n) + ";mttr=" + mttr;
+  }
+grader: manual-review
+status: PUBLISHED

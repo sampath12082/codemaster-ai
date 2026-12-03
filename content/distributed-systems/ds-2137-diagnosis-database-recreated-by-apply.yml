@@ -1,0 +1,30 @@
+id: ds-2137-diagnosis-database-recreated-by-apply
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: The Database Was Destroyed by a Routine Apply
+skills:
+- ci-cd
+- infrastructure-as-code
+- drift
+objectives:
+- The Database Was Destroyed by a Routine Apply
+statement: A pull request renamed a Terraform resource of the production database for tidiness. The plan showed destroy and create, but the reviewer skimmed it. Apply deleted the database; recovery from backup took five hours with 20 minutes of data loss. Diagnose and prevent.
+examples:
+- input: 'Scenario: The Database Was Destroyed by a Routine Apply'
+  output: A diagnosis of a rename causing destroy and create, with moved blocks, deletion protection, policy blocks, plan summaries and restore tests
+reference_links:
+- https://developer.hashicorp.com/terraform/tutorials/cli/plan
+- https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html
+concepts:
+- DISTRIBUTED_SYSTEMS.cicd-iac-review
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Root cause: renaming a resource address makes the tool treat it as a new resource and delete the old one unless a move is declared. Three weaknesses allowed it: no deletion protection, a plan buried in a long log that reviewers did not read, and no policy rejecting destruction of stateful resources.
+  Recovery: point-in-time restore to the closest moment, replay any available logs, and reconcile data from other sources for the lost window.
+  Prevention: use moved blocks (or state moves) for renames; deletion protection and prevent-destroy on stateful resources; a policy check that blocks plans destroying databases unless an explicit exception is approved; a plan summary comment highlighting destroys; approval by an owner for production data stores; regular restore tests with measured recovery time and point.
+grader: manual-review
+status: PUBLISHED

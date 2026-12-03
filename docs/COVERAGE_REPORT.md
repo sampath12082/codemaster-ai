@@ -11,7 +11,7 @@ Target for every metric: 95%. Metrics below target are flagged INCOMPLETE.
 | Java | 52.3% | 15.6% | 18.7% | 45.1% | 43.5% | 849 / 879 | INCOMPLETE |
 | Spring Boot | 30.0% | 4.5% | 6.9% | 14.3% | 18.5% | 107 / 117 | INCOMPLETE |
 | AWS | 69.0% | 5.5% | 10.0% | 69.0% | 0.0% | 147 / 181 | INCOMPLETE |
-| Distributed systems | 95.1% | 31.3% | 35.6% | 95.1% | 25.9% | 611 / 611 | INCOMPLETE |
+| Distributed systems | 100.0% | 36.2% | 40.5% | 100.0% | 30.8% | 709 / 709 | INCOMPLETE |
 
 ## Focus areas (target 95% on all three)
 
@@ -22,7 +22,7 @@ Defined in `coverage/focus.yml`. Item counts are tag counts, so one item that ta
 | A. Object-oriented programming (Java) | 15 | 210 | 100.0% | 100.0% | 100.0% | OK |
 | B. SOLID, design patterns and architecture styles (Java and Spring) | 34 | 476 | 100.0% | 100.0% | 100.0% | OK |
 | C. System design (tracks, named systems, reviews, incidents) | 28 | 392 | 100.0% | 100.0% | 100.0% | OK |
-| D. CI/CD governance | 16 | 126 | 56.2% | 56.2% | 56.2% | INCOMPLETE |
+| D. CI/CD governance | 16 | 224 | 100.0% | 100.0% | 100.0% | OK |
 
 ## Metric definitions
 
@@ -1289,17 +1289,17 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 
 **Status: INCOMPLETE.** 3 of 5 metrics are below the 95% target.
 
-Published items: 611. Tagged: 611. Untagged: 0. Countable concepts: 143. Versions: CURRENT.
+Published items: 709. Tagged: 709. Untagged: 0. Countable concepts: 143. Versions: CURRENT.
 
 ### Metrics
 
 | Metric | Achieved / possible | Value | Target | Status |
 |---|---|---|---|---|
-| Concept coverage | 136 / 143 | 95.1% | 95% | OK |
-| Question type coverage | 627 / 2002 | 31.3% | 95% | INCOMPLETE |
-| Difficulty coverage | 407 / 1144 | 35.6% | 95% | INCOMPLETE |
-| Version coverage | 136 / 143 | 95.1% | 95% | OK |
-| Coding challenge coverage | 37 / 143 | 25.9% | 95% | INCOMPLETE |
+| Concept coverage | 143 / 143 | 100.0% | 95% | OK |
+| Question type coverage | 725 / 2002 | 36.2% | 95% | INCOMPLETE |
+| Difficulty coverage | 463 / 1144 | 40.5% | 95% | INCOMPLETE |
+| Version coverage | 143 / 143 | 100.0% | 95% | OK |
+| Coding challenge coverage | 44 / 143 | 30.8% | 95% | INCOMPLETE |
 
 ### Coverage by domain
 
@@ -1310,64 +1310,49 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 | Microservices architecture | 50 | 100.0% | 10.1% | 16.2% | INCOMPLETE |
 | Distributed systems fundamentals | 53 | 100.0% | 12.7% | 18.4% | INCOMPLETE |
 | System design programme | 24 | 100.0% | 100.0% | 100.0% | OK |
-| CI/CD and delivery governance | 16 | 56.2% | 56.2% | 56.2% | INCOMPLETE |
+| CI/CD and delivery governance | 16 | 100.0% | 100.0% | 100.0% | OK |
 
 ### Question formats (Level 2)
 
 | Format | Items | Concepts with the format | Concepts without |
 |---|---|---|---|
-| MCQ | 87 | 95 | 48 |
-| MULTI_SELECT | 51 | 58 | 85 |
-| FILL_BLANK | 42 | 42 | 101 |
-| TRUE_FALSE | 49 | 50 | 93 |
-| OUTPUT_PREDICTION | 49 | 49 | 94 |
-| DEBUGGING | 37 | 37 | 106 |
-| CODE_COMPLETION | 37 | 37 | 106 |
-| CODING_CHALLENGE | 37 | 37 | 106 |
-| REFACTORING | 37 | 37 | 106 |
-| SCENARIO_INTERVIEW | 37 | 37 | 106 |
-| ARCHITECTURE_REVIEW | 37 | 37 | 106 |
-| DESIGN_DECISION | 37 | 37 | 106 |
-| PRODUCTION_DIAGNOSIS | 37 | 37 | 106 |
-| CASE_STUDY | 37 | 37 | 106 |
+| MCQ | 94 | 102 | 41 |
+| MULTI_SELECT | 58 | 65 | 78 |
+| FILL_BLANK | 49 | 49 | 94 |
+| TRUE_FALSE | 56 | 57 | 86 |
+| OUTPUT_PREDICTION | 56 | 56 | 87 |
+| DEBUGGING | 44 | 44 | 99 |
+| CODE_COMPLETION | 44 | 44 | 99 |
+| CODING_CHALLENGE | 44 | 44 | 99 |
+| REFACTORING | 44 | 44 | 99 |
+| SCENARIO_INTERVIEW | 44 | 44 | 99 |
+| ARCHITECTURE_REVIEW | 44 | 44 | 99 |
+| DESIGN_DECISION | 44 | 44 | 99 |
+| PRODUCTION_DIAGNOSIS | 44 | 44 | 99 |
+| CASE_STUDY | 44 | 44 | 99 |
 
 ### Difficulty levels (Level 3)
 
 | Level | Source | Items | Concepts with the level | Concepts without |
 |---|---|---|---|---|
-| L1 Beginner | not produced by the mapping | 37 | 37 | 106 |
-| L2 Basic | mapped from EASY | 104 | 73 | 70 |
-| L3 Intermediate | mapped from MEDIUM | 111 | 83 | 60 |
-| L4 Advanced | mapped from HARD | 100 | 66 | 77 |
-| L5 Senior Engineer | not produced by the mapping | 111 | 37 | 106 |
-| L6 Lead Engineer | not produced by the mapping | 37 | 37 | 106 |
-| L7 Architect | not produced by the mapping | 74 | 37 | 106 |
-| L8 Engineering Manager | not produced by the mapping | 37 | 37 | 106 |
+| L1 Beginner | not produced by the mapping | 44 | 44 | 99 |
+| L2 Basic | mapped from EASY | 118 | 80 | 63 |
+| L3 Intermediate | mapped from MEDIUM | 125 | 90 | 53 |
+| L4 Advanced | mapped from HARD | 114 | 73 | 70 |
+| L5 Senior Engineer | not produced by the mapping | 132 | 44 | 99 |
+| L6 Lead Engineer | not produced by the mapping | 44 | 44 | 99 |
+| L7 Architect | not produced by the mapping | 88 | 44 | 99 |
+| L8 Engineering Manager | not produced by the mapping | 44 | 44 | 99 |
 
 ### Versions
 
 | Version | Applicable concepts | Covered | Value |
 |---|---|---|---|
-| CURRENT | 143 | 136 | 95.1% |
+| CURRENT | 143 | 143 | 100.0% |
 
-### Missing concepts (7 of 143)
+### Missing concepts (0 of 143)
 
-
-**CI/CD and delivery governance > Pipelines and release control > Security, policy and compliance**
-
-- `DISTRIBUTED_SYSTEMS.cicd-supply-chain-security` Supply-chain security: SBOM, signing and dependency scanning [CURRENT]
-- `DISTRIBUTED_SYSTEMS.cicd-iac-review` Infrastructure as code review: change sets and drift [CURRENT]
-- `DISTRIBUTED_SYSTEMS.cicd-change-management-audit` Change management and audit trail [CURRENT]
-
-**CI/CD and delivery governance > Pipelines and release control > Measurement and architecture governance**
-
-- `DISTRIBUTED_SYSTEMS.cicd-dora-metrics` DORA metrics and how to use them [CURRENT]
-- `DISTRIBUTED_SYSTEMS.cicd-architecture-governance` Architecture governance: ADRs, review boards and tech radar [CURRENT]
-
-**CI/CD and delivery governance > Pipelines and release control > AWS delivery and guardrails**
-
-- `DISTRIBUTED_SYSTEMS.cicd-aws-delivery-services` AWS CodePipeline, CodeBuild and CodeDeploy [CURRENT]
-- `DISTRIBUTED_SYSTEMS.cicd-aws-guardrails` AWS Organizations SCPs and AWS Config as guardrails [CURRENT]
+None.
 
 ### Not measurable yet
 
