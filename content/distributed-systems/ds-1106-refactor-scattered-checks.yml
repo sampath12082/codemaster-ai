@@ -1,0 +1,52 @@
+id: ds-1106-refactor-scattered-checks
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Centralise Repeated Permission Checks
+skills:
+- system-design
+- security
+objectives:
+- Centralise Repeated Permission Checks
+statement: |
+  Three methods repeat the same role check inline. Refactor to a single policy method that all use, keeping behaviour: admin may do everything, editor may "read" and "write", viewer may only "read", and other roles nothing. Return "OK" or "DENIED".
+
+  ```
+  public String doIt(String role, String action) {
+      if (role.equals("admin")) return "OK";
+      if (role.equals("editor") && (action.equals("read") || action.equals("write"))) return "OK";
+      if (role.equals("viewer") && action.equals("read")) return "OK";
+      return "DENIED";
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public String doIt(String role, String action)
+signature: public String doIt(String role, String action)
+examples:
+- input: role = "editor", action = "write"
+  output: OK
+reference_links:
+- https://owasp.org/www-project-top-ten/
+concepts:
+- DISTRIBUTED_SYSTEMS.sd-security-design
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  private static final Map<String, Set<String>> POLICY = new HashMap<>();
+  static {
+      POLICY.put("editor", new HashSet<>(Arrays.asList("read", "write")));
+      POLICY.put("viewer", new HashSet<>(Arrays.asList("read")));
+  }
+  static boolean permitted(String role, String action) {
+      if (role.equals("admin")) return true;
+      return POLICY.getOrDefault(role, Collections.emptySet()).contains(action);
+  }
+  public String doIt(String role, String action) { return permitted(role, action) ? "OK" : "DENIED"; }
+grader: manual-review
+status: PUBLISHED

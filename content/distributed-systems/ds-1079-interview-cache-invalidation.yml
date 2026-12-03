@@ -1,0 +1,28 @@
+id: ds-1079-interview-cache-invalidation
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: How Do You Invalidate a Product Cache
+skills:
+- system-design
+- caching
+objectives:
+- How Do You Invalidate a Product Cache
+statement: You cache product pages for 10 minutes, but price changes must show within 30 seconds. Explain how you would design invalidation and what can still go wrong.
+examples:
+- input: 'Scenario: How Do You Invalidate a Product Cache'
+  output: TTL plus event-based invalidation, the race after invalidation, versioning and stampede protection, with measurement
+reference_links:
+- https://aws.amazon.com/caching/best-practices/
+concepts:
+- DISTRIBUTED_SYSTEMS.sd-caching-design
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Combine a short TTL (30 seconds to a few minutes) as a safety net with explicit invalidation on change: when the product service updates a price, it publishes an event, and caches (including CDN purge APIs) delete or refresh that key. Use versioned keys if purge is unreliable (the page includes a version number from the product record).
+  Order matters: update the database, then invalidate; a reader that loaded the old value just before the update can repopulate the cache after invalidation (a race). Mitigate with short TTLs, delayed double delete, or writing versions and rejecting older ones.
+  Also: protect against stampedes after a purge with request coalescing, and measure staleness (compare cached price versus source for a sample). Be clear that the guarantee is bounded staleness, not zero.
+grader: manual-review
+status: PUBLISHED

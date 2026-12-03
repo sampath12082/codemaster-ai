@@ -503,7 +503,7 @@ Tracked as focus areas A to D in `coverage/focus.yml` and reported in `docs/COVE
 |---|---|---|
 | A. OOP (Java) | 15 | Done. 210 items, 14 formats x L1 to L8 per leaf. 100% on all three metrics. |
 | B. SOLID, patterns, architecture styles | 34 | Done. 476 items (java-600 to java-1033, spring-100 to spring-141), 14 formats x L1 to L8 per leaf. 100% on all three metrics. Spring leaves use manual-review for the code formats, because the app runner grades only JAVA and PYTHON. |
-| C. System design | 28 | In progress. Map complete (12 design dimensions, 9 named systems, 3 review tracks). `client-side-load-balancing` has 14 items. The 24 new leaves and the other formats of URL shortener, rate limiter and payments need items. |
+| C. System design | 28 | In progress. Map complete. `client-side-load-balancing` has 14 items and the 12 design dimensions (`sd-*`: requirements, capacity, high-level, detailed, database, caching, messaging, security, monitoring, deployment, cost, scaling) have 14 each (ds-1000 to ds-1167). Still to write: the 9 named systems, the 3 review tracks, and the other formats of URL shortener, rate limiter and payments. |
 | D. CI/CD governance | 16 | In progress. Map complete. `cicd-pipeline-quality-gates` has 14 items. 15 leaves have no items. ENGINEERING_MANAGEMENT governance scenarios are not written (that technology has no concept map). |
 
 Authoring rules learned along the way are in `content/README.md` (explicit `level`, formats as types, the runner grades only JAVA and PYTHON, hidden-test and blank-answer leak checks).

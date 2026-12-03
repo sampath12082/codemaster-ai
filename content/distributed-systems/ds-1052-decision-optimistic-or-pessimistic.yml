@@ -1,0 +1,29 @@
+id: ds-1052-decision-optimistic-or-pessimistic
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Optimistic or Pessimistic Locking for Inventory
+skills:
+- system-design
+- algorithms
+objectives:
+- Optimistic or Pessimistic Locking for Inventory
+statement: An inventory service decrements stock for orders. Normal items have low contention; a flash-sale item receives 5,000 orders per second on one row. Decide the concurrency approach for each case.
+examples:
+- input: 'Scenario: Optimistic or Pessimistic Locking for Inventory'
+  output: Conditional updates for normal items and sharded counters or a single-writer queue for a hot row, with trade-offs
+reference_links:
+- https://martinfowler.com/articles/patterns-of-distributed-systems/
+concepts:
+- DISTRIBUTED_SYSTEMS.sd-detailed-design
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Normal items: optimistic concurrency with a conditional update (set stock = stock - n where id = ? and stock >= n), which is simple and fast under low contention and needs no explicit locks.
+  Hot item: a single conditional update on one row serialises on that row and retries or lock waits explode. Options: split the stock into N buckets (sharded counters) and decrement a random bucket, falling back to others; or process orders for that item through a queue with one consumer (single writer) that confirms or rejects; or reserve in a fast in-memory store and reconcile.
+  Trade-offs: buckets can show "sold out" while a few units remain in other buckets (rebalance), a queue adds latency but gives fairness and a clean oversell guarantee. For never overselling with predictable behaviour, the single-writer queue per hot item is my choice.
+  Measure: oversell count (must be zero), p99 order latency, and lock wait time.
+grader: manual-review
+status: PUBLISHED

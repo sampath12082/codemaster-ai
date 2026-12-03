@@ -1,0 +1,28 @@
+id: ds-1068-review-schema-for-scale
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Reviewing a Schema Before Launch
+skills:
+- system-design
+- database
+objectives:
+- Reviewing a Schema Before Launch
+statement: 'A schema review: a single table holds events with a JSON blob, indexes on seven columns, a status column queried by a polling job (select where status = ''PENDING''), and no archival plan. Expected volume is 200 million rows a year. Review it.'
+examples:
+- input: 'Scenario: Reviewing a Schema Before Launch'
+  output: A review of polling on status, index overhead, blob columns and retention with partitioning and volume tests
+reference_links:
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-partition-key-design.html
+concepts:
+- DISTRIBUTED_SYSTEMS.sd-database-design
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Concerns: the polling query on a low-cardinality status scans or uses an index that churns (rows flip status constantly); seven indexes slow writes on a write-heavy table; the JSON blob prevents constraints and makes queries expensive; no retention plan means unbounded growth, slow backups and vacuum problems.
+  Recommendations: use a queue (or a partial index and skip locked pattern) for pending work; keep only indexes backing real queries; extract queried fields from the blob into columns; partition by time and drop or archive old partitions; define retention with legal input.
+  Test at the expected volume (200 million rows) before launch. Measure: write latency, index sizes, vacuum time and query plans.
+grader: manual-review
+status: PUBLISHED

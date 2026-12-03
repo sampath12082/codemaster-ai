@@ -1,0 +1,29 @@
+id: ds-1093-interview-ordering-guarantee
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Preserving Order for One Account
+skills:
+- system-design
+- messaging
+objectives:
+- Preserving Order for One Account
+statement: 'An interviewer says: payments events for one account must be processed in order, but we have 50 consumers and millions of accounts. How do you design it?'
+examples:
+- input: 'Scenario: Preserving Order for One Account'
+  output: Key-based partitioning with exclusive assignment, partition count planning, idempotency, poison handling and hot-key limits
+reference_links:
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html
+concepts:
+- DISTRIBUTED_SYSTEMS.sd-messaging-design
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Partition the stream by account id so all events for an account land on one partition, and give each partition one active consumer (a consumer group assigns partitions exclusively). Within a partition the broker preserves order, and the consumer processes sequentially for that key.
+  Parallelism comes from the number of partitions (choose more than the consumers you expect, for example 200 to allow growth) and from many accounts spreading across them. Avoid per-message threads on the same key.
+  Failure behaviour: on redelivery, the consumer should be idempotent and compare event sequence numbers; a failing message must not block other keys indefinitely, so use limited retries then a dead-letter queue, with an alert because later events for that account depend on it.
+  Hot accounts: a single very busy key limits throughput (a partition cannot go faster than one consumer).
+grader: manual-review
+status: PUBLISHED

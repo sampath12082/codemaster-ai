@@ -1,0 +1,30 @@
+id: ds-1053-diagnosis-duplicate-after-timeout
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Duplicate Orders After a Slow Database
+skills:
+- system-design
+- algorithms
+objectives:
+- Duplicate Orders After a Slow Database
+statement: During a database slowdown, customers see duplicate orders. Clients retry on timeout after 5 seconds, but the original request was still running and eventually committed. Diagnose, quantify and fix.
+examples:
+- input: 'Scenario: Duplicate Orders After a Slow Database'
+  output: A diagnosis of retries creating duplicates, fixed with idempotency keys and a unique constraint
+reference_links:
+- https://martinfowler.com/articles/patterns-of-distributed-systems/
+concepts:
+- DISTRIBUTED_SYSTEMS.sd-detailed-design
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Root cause: a client timeout does not cancel the server work. The retry created a second order while the first transaction completed later. The create-order endpoint is not idempotent.
+  Impact: find orders with the same customer, items and timestamp within the retry window, refund or merge duplicates, and notify customers.
+  Fix: require an idempotency key from the client (generated once per user action) and store it with a unique constraint, returning the existing order on a repeated key; make the server abort or tolerate in-flight duplicates (lock the key row).
+  Also: a timeout and backoff strategy that matches server latency, and a deadline propagated downstream.
+  Prevent: chaos tests that delay the database, a duplicate-order metric with an alert, and a rule that every write endpoint states its idempotency behaviour.
+grader: manual-review
+status: PUBLISHED

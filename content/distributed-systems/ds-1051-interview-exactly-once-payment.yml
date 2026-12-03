@@ -1,0 +1,28 @@
+id: ds-1051-interview-exactly-once-payment
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Can You Process a Payment Exactly Once
+skills:
+- system-design
+- algorithms
+objectives:
+- Can You Process a Payment Exactly Once
+statement: 'An interviewer asks: our payment worker reads a message, calls the provider, and then marks the message done. How do you make sure a customer is not charged twice?'
+examples:
+- input: 'Scenario: Can You Process a Payment Exactly Once'
+  output: Idempotency keys stored before the call and sent to the provider, crash and timeout handling, reconciliation
+reference_links:
+- https://martinfowler.com/articles/patterns-of-distributed-systems/
+concepts:
+- DISTRIBUTED_SYSTEMS.sd-detailed-design
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Exactly-once delivery is not available end to end, but exactly-once effect is achievable with idempotency. Generate a stable idempotency key per logical payment (order id plus attempt scope), store it before calling, and send it to the provider, which returns the original result on a repeated key. Keep the status in the database: pending, succeeded, failed.
+  Flow: write a pending record with the key in a transaction, call the provider with the key, then record the result and acknowledge the message. If the worker crashes after the provider call, the redelivery reuses the key and gets the same result; if the provider call timed out, query by key before retrying.
+  Edge cases: expiry of provider keys, reconciliation jobs that compare provider records to ours, and partial failures between charge and fulfilment.
+grader: manual-review
+status: PUBLISHED

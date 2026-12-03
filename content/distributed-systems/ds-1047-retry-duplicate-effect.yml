@@ -1,0 +1,45 @@
+id: ds-1047-retry-duplicate-effect
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: A Retry Without an Idempotency Key
+skills:
+- system-design
+- algorithms
+objectives:
+- A Retry Without an Idempotency Key
+statement: What does this program print?
+reference_links:
+- https://martinfowler.com/articles/patterns-of-distributed-systems/
+concepts:
+- DISTRIBUTED_SYSTEMS.sd-detailed-design
+quiz:
+  snippet: |
+    import java.util.*;
+    public class Main {
+        static int balance = 100;
+        static Set<String> seen = new HashSet<>();
+        static void debit(String id, int amount, boolean dedupe) {
+            if (dedupe && !seen.add(id)) return;
+            balance -= amount;
+        }
+        public static void main(String[] args) {
+            debit("t1", 30, false); debit("t1", 30, false);
+            int naive = balance;
+            balance = 100;
+            debit("t1", 30, true); debit("t1", 30, true);
+            System.out.print(naive + " " + balance);
+        }
+    }
+  options:
+  - 40 70
+  - 70 70
+  - 40 40
+  - 70 40
+  answer: 0
+  explanation: Without a key, the retried debit applies twice and leaves 40. With the key remembered, the duplicate is ignored and the balance is 70. Real systems store the key atomically with the effect.
+grader: quiz
+status: PUBLISHED

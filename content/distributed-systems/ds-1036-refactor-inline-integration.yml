@@ -1,0 +1,50 @@
+id: ds-1036-refactor-inline-integration
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Move an Inline Third-Party Call Behind a Queue
+skills:
+- system-design
+- architecture
+objectives:
+- Move an Inline Third-Party Call Behind a Queue
+statement: |
+  Registration sends a welcome email inside the request. Refactor so the request only records a job in a queue and a separate worker processes the queue. Keep the visible result: run(users) returns "registered:<n>" for the number of users, and the worker's sent list is returned after a bar as the users in order.
+
+  ```
+  public String run(String[] users) {
+      List<String> sent = new ArrayList<>();
+      int n = 0;
+      for (String u : users) { n++; sent.add(u); }
+      return "registered:" + n + "|" + String.join(",", sent);
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public String run(String[] users)
+signature: public String run(String[] users)
+examples:
+- input: users = [a, b]
+  output: registered:2|a,b
+reference_links:
+- https://martinfowler.com/articles/microservices.html
+concepts:
+- DISTRIBUTED_SYSTEMS.sd-high-level-design
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public String run(String[] users) {
+      Queue<String> jobs = new ArrayDeque<>();
+      int n = 0;
+      for (String u : users) { n++; jobs.add(u); }          // request path: record and return
+      List<String> sent = new ArrayList<>();
+      while (!jobs.isEmpty()) sent.add(jobs.poll());         // worker path: process later
+      return "registered:" + n + "|" + String.join(",", sent);
+  }
+grader: manual-review
+status: PUBLISHED

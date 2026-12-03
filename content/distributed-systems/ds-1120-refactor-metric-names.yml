@@ -1,0 +1,47 @@
+id: ds-1120-refactor-metric-names
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Put Metric Naming in One Place
+skills:
+- system-design
+- observability
+objectives:
+- Put Metric Naming in One Place
+statement: |
+  Metric names are built by string concatenation in several places, with inconsistent formats. Refactor to a single function that builds names as "service.operation.outcome" in lower case with dots, spaces replaced by underscores, and use it for both counters. Keep results: for ("Orders API", "Create Order", true) the success counter is "orders_api.create_order.ok", and false gives "orders_api.create_order.error".
+
+  ```
+  public String counter(String service, String op, boolean ok) {
+      return service.toLowerCase().replace(' ', '_') + "." + op.toLowerCase().replace(' ', '_') + (ok ? ".ok" : ".error");
+  }
+  public String both(String service, String op) {
+      return service + "." + op + ".ok," + service + "." + op + ".error";
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public String both(String service, String op)
+signature: public String both(String service, String op)
+examples:
+- input: service = "Orders API", op = "Create Order"
+  output: orders_api.create_order.ok,orders_api.create_order.error
+reference_links:
+- https://sre.google/workbook/alerting-on-slos/
+concepts:
+- DISTRIBUTED_SYSTEMS.sd-monitoring-design
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  private static String name(String service, String op, boolean ok) {
+      return service.toLowerCase().replace(' ', '_') + "." + op.toLowerCase().replace(' ', '_') + (ok ? ".ok" : ".error");
+  }
+  public String counter(String service, String op, boolean ok) { return name(service, op, ok); }
+  public String both(String service, String op) { return name(service, op, true) + "," + name(service, op, false); }
+grader: manual-review
+status: PUBLISHED

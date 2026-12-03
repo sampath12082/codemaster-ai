@@ -11,7 +11,7 @@ Target for every metric: 95%. Metrics below target are flagged INCOMPLETE.
 | Java | 52.3% | 15.6% | 18.7% | 45.1% | 43.5% | 849 / 879 | INCOMPLETE |
 | Spring Boot | 30.0% | 4.5% | 6.9% | 14.3% | 18.5% | 107 / 117 | INCOMPLETE |
 | AWS | 69.0% | 5.5% | 10.0% | 69.0% | 0.0% | 147 / 181 | INCOMPLETE |
-| Distributed systems | 72.7% | 7.0% | 11.4% | 72.7% | 1.4% | 124 / 124 | INCOMPLETE |
+| Distributed systems | 81.1% | 15.4% | 19.8% | 81.1% | 9.8% | 292 / 292 | INCOMPLETE |
 
 ## Focus areas (target 95% on all three)
 
@@ -21,7 +21,7 @@ Defined in `coverage/focus.yml`. Item counts are tag counts, so one item that ta
 |---|---|---|---|---|---|---|
 | A. Object-oriented programming (Java) | 15 | 210 | 100.0% | 100.0% | 100.0% | OK |
 | B. SOLID, design patterns and architecture styles (Java and Spring) | 34 | 476 | 100.0% | 100.0% | 100.0% | OK |
-| C. System design (tracks, named systems, reviews, incidents) | 28 | 17 | 14.3% | 4.3% | 4.9% | INCOMPLETE |
+| C. System design (tracks, named systems, reviews, incidents) | 28 | 185 | 57.1% | 47.2% | 47.8% | INCOMPLETE |
 | D. CI/CD governance | 16 | 14 | 6.2% | 6.2% | 6.2% | INCOMPLETE |
 
 ## Metric definitions
@@ -1289,17 +1289,17 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 
 **Status: INCOMPLETE.** 5 of 5 metrics are below the 95% target.
 
-Published items: 124. Tagged: 124. Untagged: 0. Countable concepts: 143. Versions: CURRENT.
+Published items: 292. Tagged: 292. Untagged: 0. Countable concepts: 143. Versions: CURRENT.
 
 ### Metrics
 
 | Metric | Achieved / possible | Value | Target | Status |
 |---|---|---|---|---|
-| Concept coverage | 104 / 143 | 72.7% | 95% | INCOMPLETE |
-| Question type coverage | 140 / 2002 | 7.0% | 95% | INCOMPLETE |
-| Difficulty coverage | 130 / 1144 | 11.4% | 95% | INCOMPLETE |
-| Version coverage | 104 / 143 | 72.7% | 95% | INCOMPLETE |
-| Coding challenge coverage | 2 / 143 | 1.4% | 95% | INCOMPLETE |
+| Concept coverage | 116 / 143 | 81.1% | 95% | INCOMPLETE |
+| Question type coverage | 308 / 2002 | 15.4% | 95% | INCOMPLETE |
+| Difficulty coverage | 226 / 1144 | 19.8% | 95% | INCOMPLETE |
+| Version coverage | 116 / 143 | 81.1% | 95% | INCOMPLETE |
+| Coding challenge coverage | 14 / 143 | 9.8% | 95% | INCOMPLETE |
 
 ### Coverage by domain
 
@@ -1309,64 +1309,49 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 |---|---|---|---|---|---|
 | Microservices architecture | 50 | 100.0% | 10.1% | 16.2% | INCOMPLETE |
 | Distributed systems fundamentals | 53 | 100.0% | 7.4% | 13.4% | INCOMPLETE |
-| System design programme | 24 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
+| System design programme | 24 | 50.0% | 50.0% | 50.0% | INCOMPLETE |
 | CI/CD and delivery governance | 16 | 6.2% | 6.2% | 6.2% | INCOMPLETE |
 
 ### Question formats (Level 2)
 
 | Format | Items | Concepts with the format | Concepts without |
 |---|---|---|---|
-| MCQ | 54 | 62 | 81 |
-| MULTI_SELECT | 17 | 24 | 119 |
-| FILL_BLANK | 7 | 7 | 136 |
-| TRUE_FALSE | 14 | 15 | 128 |
-| OUTPUT_PREDICTION | 14 | 14 | 129 |
-| DEBUGGING | 2 | 2 | 141 |
-| CODE_COMPLETION | 2 | 2 | 141 |
-| CODING_CHALLENGE | 2 | 2 | 141 |
-| REFACTORING | 2 | 2 | 141 |
-| SCENARIO_INTERVIEW | 2 | 2 | 141 |
-| ARCHITECTURE_REVIEW | 2 | 2 | 141 |
-| DESIGN_DECISION | 2 | 2 | 141 |
-| PRODUCTION_DIAGNOSIS | 2 | 2 | 141 |
-| CASE_STUDY | 2 | 2 | 141 |
+| MCQ | 66 | 74 | 69 |
+| MULTI_SELECT | 29 | 36 | 107 |
+| FILL_BLANK | 19 | 19 | 124 |
+| TRUE_FALSE | 26 | 27 | 116 |
+| OUTPUT_PREDICTION | 26 | 26 | 117 |
+| DEBUGGING | 14 | 14 | 129 |
+| CODE_COMPLETION | 14 | 14 | 129 |
+| CODING_CHALLENGE | 14 | 14 | 129 |
+| REFACTORING | 14 | 14 | 129 |
+| SCENARIO_INTERVIEW | 14 | 14 | 129 |
+| ARCHITECTURE_REVIEW | 14 | 14 | 129 |
+| DESIGN_DECISION | 14 | 14 | 129 |
+| PRODUCTION_DIAGNOSIS | 14 | 14 | 129 |
+| CASE_STUDY | 14 | 14 | 129 |
 
 ### Difficulty levels (Level 3)
 
 | Level | Source | Items | Concepts with the level | Concepts without |
 |---|---|---|---|---|
-| L1 Beginner | not produced by the mapping | 2 | 2 | 141 |
-| L2 Basic | mapped from EASY | 36 | 39 | 104 |
-| L3 Intermediate | mapped from MEDIUM | 42 | 48 | 95 |
-| L4 Advanced | mapped from HARD | 30 | 33 | 110 |
-| L5 Senior Engineer | not produced by the mapping | 6 | 2 | 141 |
-| L6 Lead Engineer | not produced by the mapping | 2 | 2 | 141 |
-| L7 Architect | not produced by the mapping | 4 | 2 | 141 |
-| L8 Engineering Manager | not produced by the mapping | 2 | 2 | 141 |
+| L1 Beginner | not produced by the mapping | 14 | 14 | 129 |
+| L2 Basic | mapped from EASY | 60 | 51 | 92 |
+| L3 Intermediate | mapped from MEDIUM | 66 | 60 | 83 |
+| L4 Advanced | mapped from HARD | 54 | 45 | 98 |
+| L5 Senior Engineer | not produced by the mapping | 42 | 14 | 129 |
+| L6 Lead Engineer | not produced by the mapping | 14 | 14 | 129 |
+| L7 Architect | not produced by the mapping | 28 | 14 | 129 |
+| L8 Engineering Manager | not produced by the mapping | 14 | 14 | 129 |
 
 ### Versions
 
 | Version | Applicable concepts | Covered | Value |
 |---|---|---|---|
-| CURRENT | 143 | 104 | 72.7% |
+| CURRENT | 143 | 116 | 81.1% |
 
-### Missing concepts (39 of 143)
+### Missing concepts (27 of 143)
 
-
-**System design programme > Design method > From requirements to operations**
-
-- `DISTRIBUTED_SYSTEMS.sd-requirements` Functional and non-functional requirements, scope and assumptions [CURRENT]
-- `DISTRIBUTED_SYSTEMS.sd-capacity-estimation` Capacity estimation: traffic, storage, bandwidth and headroom [CURRENT]
-- `DISTRIBUTED_SYSTEMS.sd-high-level-design` High-level design: components, APIs and data flow [CURRENT]
-- `DISTRIBUTED_SYSTEMS.sd-detailed-design` Detailed design: algorithms, failure handling and consistency [CURRENT]
-- `DISTRIBUTED_SYSTEMS.sd-database-design` Database design: schema, keys, partitioning and indexes [CURRENT]
-- `DISTRIBUTED_SYSTEMS.sd-caching-design` Caching design: layers, invalidation and stampedes [CURRENT]
-- `DISTRIBUTED_SYSTEMS.sd-messaging-design` Messaging design: queues, ordering, retries and idempotency [CURRENT]
-- `DISTRIBUTED_SYSTEMS.sd-security-design` Security design: identity, data protection and abuse [CURRENT]
-- `DISTRIBUTED_SYSTEMS.sd-monitoring-design` Monitoring design: SLIs, SLOs, alerts and tracing [CURRENT]
-- `DISTRIBUTED_SYSTEMS.sd-deployment-design` Deployment design: environments, rollout and rollback [CURRENT]
-- `DISTRIBUTED_SYSTEMS.sd-cost-design` Cost design: unit cost, trade-offs and budgets [CURRENT]
-- `DISTRIBUTED_SYSTEMS.sd-scaling-design` Scaling design: bottlenecks, sharding and growth plan [CURRENT]
 
 **System design programme > Reference systems > Consumer platforms**
 
