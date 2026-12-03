@@ -1,0 +1,60 @@
+id: java-1014-refactor-extract-clock-port
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Extract a Port for the Clock
+skills:
+- architecture
+- ports-and-adapters
+objectives:
+- Extract a Port for the Clock
+statement: |
+  The use case calls the system clock directly, so it cannot be tested. Refactor so it receives a Clock port and the test supplies a fixed one. isLate(deadline, nowProvider) behaviour is the same: an item is late when the current time is greater than the deadline. The method takes the current time as a number only in this exercise through the port adapter built in run.
+
+  ```
+  static class Late {
+      boolean check(long deadline) { return System.currentTimeMillis() > deadline; }
+  }
+  public boolean run(long deadline, long fakeNow) {
+      return new Late().check(deadline);
+  }
+  ```
+signature: public boolean run(long deadline, long fakeNow)
+examples:
+- input: deadline = 100L, fakeNow = 150L
+  output: 'true'
+reference_links:
+- https://en.wikipedia.org/wiki/Hexagonal_architecture_(software)
+concepts:
+- JAVA.hexagonal-architecture
+tests:
+- args: 100L, 150L
+  expected: 'true'
+  hidden: false
+- args: 100L, 100L
+  expected: 'false'
+  hidden: true
+- args: 100L, 99L
+  expected: 'false'
+  hidden: true
+- args: 0L, 1L
+  expected: 'true'
+  hidden: true
+reference_solution: |
+  interface Clock { long now(); }
+  static class Late {
+      private final Clock clock;
+      Late(Clock clock) { this.clock = clock; }
+      boolean check(long deadline) { return clock.now() > deadline; }
+  }
+  public boolean run(long deadline, long fakeNow) {
+      return new Late(() -> fakeNow).check(deadline);
+  }
+grader: java-driver
+status: PUBLISHED

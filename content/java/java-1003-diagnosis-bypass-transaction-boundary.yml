@@ -1,0 +1,32 @@
+id: java-1003-diagnosis-bypass-transaction-boundary
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Partial Orders After a Controller Called the Repository
+skills:
+- architecture
+- layering
+objectives:
+- Partial Orders After a Controller Called the Repository
+statement: Some orders are saved without their line items. A new endpoint saves the order and lines by calling two repositories from the controller. The transaction boundary is in the service layer, so each save committed separately, and a failure on the second left a partial order. Diagnose, quantify, fix and prevent.
+examples:
+- input: 'Scenario: Partial Orders After a Controller Called the Repository'
+  output: A diagnosis of a controller bypassing the service transaction boundary, with repair and architecture tests
+reference_links:
+- https://en.wikipedia.org/wiki/Multitier_architecture
+concepts:
+- JAVA.layered-architecture
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Root cause: layer bypass. The transactional rules live in the service layer; the controller skipped it and called repositories directly, so there was no single transaction and no consistent error handling.
+  Impact: find orders without lines created through the new endpoint, quantify by date, and repair or cancel them with customer support; check payments taken for incomplete orders.
+  Fix: route the endpoint through a service method annotated as transactional; delete the direct repository access from controllers.
+  Prevent: an architecture test banning controller access to repositories, integration tests that fail the second save and assert rollback, and monitoring for orders without lines.
+grader: manual-review
+status: PUBLISHED

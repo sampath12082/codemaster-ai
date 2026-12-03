@@ -1,0 +1,47 @@
+id: spring-118-proxy-self-call
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Calling Through the Proxy and Around It
+skills:
+- aop
+- proxies
+objectives:
+- Calling Through the Proxy and Around It
+statement: What does this program print? (It is plain Java, showing the mechanism Spring uses.)
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/aop/proxying.html
+concepts:
+- SPRING_BOOT.proxies-and-aop-design
+quiz:
+  snippet: |
+    import java.lang.reflect.*;
+    interface Service { String outer(); String inner(); }
+    class Impl implements Service {
+        public String outer() { return "outer>" + inner(); }
+        public String inner() { return "inner"; }
+    }
+    public class Main {
+        public static void main(String[] args) {
+            Service target = new Impl();
+            Service proxy = (Service) Proxy.newProxyInstance(Main.class.getClassLoader(), new Class<?>[]{Service.class},
+                (p, m, a) -> "[" + m.getName() + "]" + m.invoke(target, a));
+            System.out.print(proxy.outer());
+        }
+    }
+  options:
+  - '[outer]outer>inner'
+  - '[outer]outer>[inner]inner'
+  - outer>[inner]inner
+  - '[inner][outer]outer>inner'
+  answer: 0
+  explanation: The proxy advises the call to outer. Inside the target, outer calls inner on this (the target), not on the proxy, so inner is not advised. That is self-invocation.
+grader: quiz
+status: PUBLISHED

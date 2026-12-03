@@ -1,0 +1,34 @@
+id: spring-125-diagnosis-aspect-not-applied-after-refactor
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Audit Entries Disappeared After a Refactoring
+skills:
+- aop
+- proxies
+objectives:
+- Audit Entries Disappeared After a Refactoring
+statement: After a refactoring, the audit log stops recording changes for one operation. The audited method was moved into the same class as its caller to reduce the number of classes, and the audit aspect applies via @Audited. Diagnose, quantify, fix and prevent.
+examples:
+- input: 'Scenario: Audit Entries Disappeared After a Refactoring'
+  output: A diagnosis of lost advice after a refactoring made the call self-invoked, with reconstruction and tests
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/aop/proxying.html
+concepts:
+- SPRING_BOOT.proxies-and-aop-design
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Root cause: the method is now called from another method of the same bean, so the call no longer passes through the proxy and the aspect does not run (self-invocation). The refactoring looked harmless.
+  Evidence: the aspect's log shows no invocations after the release; a debugger shows the call on the target not the proxy.
+  Impact: determine the period and the changes without an audit record (compare with database change history or logs), report to compliance as needed, and reconstruct entries from other sources.
+  Fix: move the method back to its own bean or call through the proxy; restore the entries.
+  Prevent: an integration test that calls the public entry point and asserts an audit entry, an architecture rule that audited methods are on public beans called from other beans, and a metric on audit entries per operation with an alert on zero.
+grader: manual-review
+status: PUBLISHED

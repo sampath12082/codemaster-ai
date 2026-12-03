@@ -1,0 +1,57 @@
+id: spring-108-refactor-field-injection-to-constructor
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Refactor Field Injection and a Static Lookup
+skills:
+- dependency-injection
+- dip
+objectives:
+- Refactor Field Injection and a Static Lookup
+statement: |
+  Refactor this class to use constructor injection, final fields and no static access, keeping behaviour.
+
+  ```
+  @Service
+  public class InvoiceService {
+      @Autowired private TaxClient taxClient;
+      @Autowired private ApplicationContext ctx;
+      public int total(int net) {
+          AuditLog audit = ctx.getBean(AuditLog.class);
+          audit.record("total");
+          return net + taxClient.tax(net);
+      }
+  }
+  ```
+examples:
+- input: 'Scenario: Refactor Field Injection and a Static Lookup'
+  output: Constructor injection with final fields, removal of the context lookup, and an ObjectProvider note for scoped beans
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/beans/dependencies/factory-collaborators.html
+concepts:
+- SPRING_BOOT.di-as-dip
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  @Service
+  public class InvoiceService {
+      private final TaxClient taxClient;
+      private final AuditLog audit;
+      public InvoiceService(TaxClient taxClient, AuditLog audit) {
+          this.taxClient = taxClient;
+          this.audit = audit;
+      }
+      public int total(int net) {
+          audit.record("total");
+          return net + taxClient.tax(net);
+      }
+  }
+  Both collaborators become visible constructor parameters; the ApplicationContext lookup (a service locator) is removed. If AuditLog is request-scoped or created per call, inject an ObjectProvider<AuditLog> instead of the context.
+grader: manual-review
+status: PUBLISHED

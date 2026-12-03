@@ -1,0 +1,33 @@
+id: spring-120-debug-transaction-not-applied
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: A Transaction That Never Starts
+skills:
+- aop
+- proxies
+objectives:
+- A Transaction That Never Starts
+statement: An import service has a public method importAll() that loops over files and calls this.importOne(file), annotated @Transactional so each file is its own transaction. When one file fails, all earlier files' changes remain partly applied and no rollback occurs per file. Explain why and fix it.
+examples:
+- input: 'Scenario: A Transaction That Never Starts'
+  output: An explanation of self-invocation with a separate bean or TransactionTemplate fix and a rollback test
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/aop/proxying.html
+concepts:
+- SPRING_BOOT.proxies-and-aop-design
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: importOne is called on this, bypassing the proxy, so @Transactional on it is ignored (self-invocation). Each save may even autocommit.
+  Fixes (in order of preference): move importOne into a separate bean (FileImporter) and inject it, so the call goes through its proxy; or use TransactionTemplate programmatically inside importAll; or (less clean) inject the proxy of itself or use AopContext.currentProxy with exposeProxy enabled.
+  Use propagation REQUIRES_NEW if each file must be independent of any outer transaction.
+  Verify with an integration test that fails the second file and asserts the first file's data remains and the second's does not.
+grader: manual-review
+status: PUBLISHED

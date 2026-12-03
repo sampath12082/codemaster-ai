@@ -1,0 +1,34 @@
+id: spring-111-diagnosis-wrong-bean-injected-after-upgrade
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: The Wrong Implementation After a Dependency Upgrade
+skills:
+- dependency-injection
+- dip
+objectives:
+- The Wrong Implementation After a Dependency Upgrade
+statement: After upgrading a library, a service starts sending test-mode requests to the real payment provider in production. The service injects a PaymentGateway by type. The upgrade added a new auto-configured PaymentGateway bean from the library that is now also on the classpath, and ordering made it win. Diagnose, quantify, fix and prevent.
+examples:
+- input: 'Scenario: The Wrong Implementation After a Dependency Upgrade'
+  output: A diagnosis of ambiguous bean resolution after an auto-configuration change, with explicit selection and context tests
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/beans/dependencies/factory-collaborators.html
+concepts:
+- SPRING_BOOT.di-as-dip
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Root cause: injection by type with several candidates and no explicit choice. Auto-configuration contributed a second bean, and Spring's resolution (primary, name match, order) picked a different one than before.
+  Evidence: the actuator beans endpoint or the conditions report shows two PaymentGateway beans; logs show the class used.
+  Impact: identify the requests sent to the wrong provider, the payments or test charges affected, and reconcile with the provider; assess exposure of data.
+  Fix: select the intended bean explicitly (qualifier or a single configuration), exclude the unwanted auto-configuration, and fail startup if more than one candidate exists where one is expected.
+  Prevent: a context test asserting the injected type for critical dependencies, review of the conditions report on upgrades, and a pre-production environment with the production profile.
+grader: manual-review
+status: PUBLISHED

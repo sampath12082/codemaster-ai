@@ -1,0 +1,71 @@
+id: java-1013-transfer-use-case-with-ports
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: A Transfer Use Case Behind Ports
+skills:
+- architecture
+- ports-and-adapters
+objectives:
+- A Transfer Use Case Behind Ports
+statement: 'Implement a transfer use case using two ports: AccountStore (get balance, set balance) and Notifier (notify text). Commands: "open:name:amount" creates an account, and "transfer:from:to:amount" moves money. A transfer fails with the message "FAIL:unknown" if either account does not exist, "FAIL:funds" if the source balance is insufficient, or "FAIL:amount" if the amount is not positive; checks are in that order. On success notify "OK:from->to:amount". Return all notifications joined with commas. Use in-memory adapters.'
+signature: public String run(String[] cmds)
+examples:
+- input: cmds = [open:a:100, open:b:5, transfer:a:b:30, transfer:b:a:99]
+  output: OK:a->b:30,FAIL:funds
+reference_links:
+- https://en.wikipedia.org/wiki/Hexagonal_architecture_(software)
+concepts:
+- JAVA.hexagonal-architecture
+tests:
+- args: new String[]{"open:a:100","open:b:5","transfer:a:b:30","transfer:b:a:99"}
+  expected: '"OK:a->b:30,FAIL:funds"'
+  hidden: false
+- args: new String[]{"transfer:x:y:1"}
+  expected: '"FAIL:unknown"'
+  hidden: true
+- args: new String[]{"open:a:10","open:b:0","transfer:a:b:0"}
+  expected: '"FAIL:amount"'
+  hidden: true
+- args: new String[]{}
+  expected: '""'
+  hidden: true
+reference_solution: |
+  interface AccountStore { boolean exists(String n); int get(String n); void set(String n, int v); }
+  interface Notifier { void notify(String text); }
+  static class Memory implements AccountStore {
+      final Map<String, Integer> m = new HashMap<>();
+      public boolean exists(String n) { return m.containsKey(n); }
+      public int get(String n) { return m.get(n); }
+      public void set(String n, int v) { m.put(n, v); }
+  }
+  static class Transfer {
+      private final AccountStore store; private final Notifier notifier;
+      Transfer(AccountStore s, Notifier n) { store = s; notifier = n; }
+      void run(String from, String to, int amount) {
+          if (!store.exists(from) || !store.exists(to)) { notifier.notify("FAIL:unknown"); return; }
+          if (amount <= 0) { notifier.notify("FAIL:amount"); return; }
+          if (store.get(from) < amount) { notifier.notify("FAIL:funds"); return; }
+          store.set(from, store.get(from) - amount);
+          store.set(to, store.get(to) + amount);
+          notifier.notify("OK:" + from + "->" + to + ":" + amount);
+      }
+  }
+  public String run(String[] cmds) {
+      Memory store = new Memory(); List<String> out = new ArrayList<>();
+      Transfer t = new Transfer(store, out::add);
+      for (String c : cmds) {
+          String[] p = c.split(":");
+          if (p[0].equals("open")) store.set(p[1], Integer.parseInt(p[2]));
+          else if (p[0].equals("transfer")) t.run(p[1], p[2], Integer.parseInt(p[3]));
+      }
+      return String.join(",", out);
+  }
+grader: java-driver
+status: PUBLISHED

@@ -1,0 +1,53 @@
+id: java-986-refactor-collapse-layers
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Collapse Layers That Only Forward
+skills:
+- design-smells
+- yagni
+objectives:
+- Collapse Layers That Only Forward
+statement: |
+  Greeting goes through a factory, an interface, a strategy and an adapter to produce one string. Collapse it into a simple direct method with the same result: "Hello, <name>!" for a non-empty name, and "Hello, stranger!" for an empty one.
+
+  ```
+  interface Greeter { String greet(String n); }
+  static class Plain implements Greeter { public String greet(String n) { return "Hello, " + n + "!"; } }
+  static class Fallback implements Greeter {
+      private final Greeter g; Fallback(Greeter g) { this.g = g; }
+      public String greet(String n) { return g.greet(n.isEmpty() ? "stranger" : n); }
+  }
+  static class GreeterFactory { static Greeter create() { return new Fallback(new Plain()); } }
+  public String greet(String name) { return GreeterFactory.create().greet(name); }
+  ```
+signature: public String greet(String name)
+examples:
+- input: name = "ann"
+  output: Hello, ann!
+reference_links:
+- https://en.wikipedia.org/wiki/You_aren%27t_gonna_need_it
+concepts:
+- JAVA.over-engineering
+tests:
+- args: '"ann"'
+  expected: '"Hello, ann!"'
+  hidden: false
+- args: '""'
+  expected: '"Hello, stranger!"'
+  hidden: true
+- args: '"x y"'
+  expected: '"Hello, x y!"'
+  hidden: true
+reference_solution: |
+  public String greet(String name) {
+      return "Hello, " + (name.isEmpty() ? "stranger" : name) + "!";
+  }
+grader: java-driver
+status: PUBLISHED

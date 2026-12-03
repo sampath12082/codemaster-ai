@@ -1,0 +1,32 @@
+id: spring-134-debug-two-instances-in-lite-mode
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Two Connection Pools After Disabling Proxying
+skills:
+- configuration
+- factory-methods
+objectives:
+- Two Connection Pools After Disabling Proxying
+statement: After setting proxyBeanMethods = false to speed up start-up, the application opens twice as many database connections. Two @Bean methods call dataSource() directly to build their repositories. Explain the cause and fix it.
+examples:
+- input: 'Scenario: Two Connection Pools After Disabling Proxying'
+  output: An explanation of direct bean-method calls creating copies in lite mode, fixed with parameters
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/beans/java/configuration-annotation.html
+concepts:
+- SPRING_BOOT.configuration-beans-design
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: in lite mode, @Bean methods are plain methods. The direct call dataSource() inside userRepo() and orderRepo() runs the method each time and creates a new pool instead of returning the container's singleton, so there are three pools (the registered bean and two private copies).
+  Fix: take DataSource as a parameter: @Bean UserRepo userRepo(DataSource ds) { return new UserRepo(ds); } and the same for orderRepo. Alternatively keep full mode if many inter-bean calls are needed.
+  Verify with a test that asserts the injected DataSource instances are the same object, and check connection metrics after the change.
+grader: manual-review
+status: PUBLISHED

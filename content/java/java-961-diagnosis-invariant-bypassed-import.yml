@@ -1,0 +1,32 @@
+id: java-961-diagnosis-invariant-bypassed-import
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Negative Stock Levels After a Data Import
+skills:
+- design-smells
+- domain-modelling
+objectives:
+- Negative Stock Levels After a Data Import
+statement: After a nightly import, products show negative stock levels and orders for them are accepted. The inventory rule "stock cannot go below zero" is checked in InventoryService.reserve(), but the import job sets the quantity field directly with a setter. Diagnose, quantify, fix and prevent.
+examples:
+- input: 'Scenario: Negative Stock Levels After a Data Import'
+  output: A diagnosis of a bypassed invariant through a public setter, with data repair, entity method and constraint
+reference_links:
+- https://en.wikipedia.org/wiki/Anemic_domain_model
+concepts:
+- JAVA.anemic-domain-model
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Root cause: the invariant lives in one service method, but the entity exposes a public setter, so another code path (the import) bypasses it. This is the weakness of an anemic model.
+  Impact: query products with negative stock, find orders accepted against them, reconcile with warehouse counts, and handle backorders or cancellations with customer communication.
+  Fix: correct the data, route the import through an entity method (adjustTo or receive) that enforces the rule or records an exception explicitly, and remove the setter. Add a database check constraint as a last line of defence.
+  Prevent: tests that run each entry point (API, import, batch) against the invariants, an architecture rule against public setters on entities, and an alert on negative stock.
+grader: manual-review
+status: PUBLISHED

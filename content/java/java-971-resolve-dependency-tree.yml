@@ -1,0 +1,71 @@
+id: java-971-resolve-dependency-tree
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Resolve a Dependency Tree With Cycle Detection
+skills:
+- design-smells
+- dependency-injection
+objectives:
+- Resolve a Dependency Tree With Cycle Detection
+statement: Services are defined as "name:dep1+dep2" (no dependencies means "name:"). Resolve a service by returning its tree as name(dep1,dep2) with dependencies resolved recursively in the order listed; a service without dependencies is just its name. An undefined service anywhere in the tree gives "MISSING:" plus its name. A cycle gives "CYCLE:" plus the name where it was detected (the repeated service). Return the result for the service `root`.
+signature: public String resolve(String[] defs, String root)
+examples:
+- input: defs = [app:db+cache, db:, cache:db], root = "app"
+  output: app(db,cache(db))
+reference_links:
+- https://en.wikipedia.org/wiki/Service_locator_pattern
+concepts:
+- JAVA.service-locator
+tests:
+- args: new String[]{"app:db+cache","db:","cache:db"}, "app"
+  expected: '"app(db,cache(db))"'
+  hidden: false
+- args: new String[]{"a:b","b:a"}, "a"
+  expected: '"CYCLE:a"'
+  hidden: true
+- args: new String[]{"a:x"}, "a"
+  expected: '"MISSING:x"'
+  hidden: true
+- args: new String[]{}, "z"
+  expected: '"MISSING:z"'
+  hidden: true
+- args: new String[]{"solo:"}, "solo"
+  expected: '"solo"'
+  hidden: true
+reference_solution: |
+  public String resolve(String[] defs, String root) {
+      Map<String, String[]> map = new HashMap<>();
+      for (String d : defs) {
+          int i = d.indexOf(':');
+          String name = d.substring(0, i), rest = d.substring(i + 1);
+          map.put(name, rest.isEmpty() ? new String[0] : rest.split("\\+"));
+      }
+      return build(map, root, new HashSet<>());
+  }
+  private String build(Map<String, String[]> map, String name, Set<String> path) {
+      if (!map.containsKey(name)) return "MISSING:" + name;
+      if (!path.add(name)) return "CYCLE:" + name;
+      String[] deps = map.get(name);
+      String out;
+      if (deps.length == 0) out = name;
+      else {
+          List<String> parts = new ArrayList<>();
+          for (String d : deps) {
+              String r = build(map, d, path);
+              if (r.startsWith("MISSING:") || r.startsWith("CYCLE:")) { path.remove(name); return r; }
+              parts.add(r);
+          }
+          out = name + "(" + String.join(",", parts) + ")";
+      }
+      path.remove(name);
+      return out;
+  }
+grader: java-driver
+status: PUBLISHED

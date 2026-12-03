@@ -1,0 +1,43 @@
+id: spring-135-conditional-configuration-for-clients
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Configure Clients Conditionally With Typed Properties
+skills:
+- configuration
+- factory-methods
+objectives:
+- Configure Clients Conditionally With Typed Properties
+statement: Write the configuration for an HTTP client bean that is created only when the property clients.billing.enabled is true. Settings (base-url, timeout) come from a typed properties class. If the application already defines its own BillingClient bean, the auto-configured one must back off.
+examples:
+- input: 'Scenario: Configure Clients Conditionally With Typed Properties'
+  output: A conditional, typed-properties configuration that backs off to user beans, with ApplicationContextRunner tests
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/beans/java/configuration-annotation.html
+concepts:
+- SPRING_BOOT.configuration-beans-design
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  @ConfigurationProperties(prefix = "clients.billing")
+  public record BillingProperties(boolean enabled, String baseUrl, Duration timeout) { }
+
+  @Configuration(proxyBeanMethods = false)
+  @EnableConfigurationProperties(BillingProperties.class)
+  public class BillingClientConfig {
+      @Bean
+      @ConditionalOnProperty(prefix = "clients.billing", name = "enabled", havingValue = "true")
+      @ConditionalOnMissingBean
+      BillingClient billingClient(BillingProperties p, RestClient.Builder builder) {
+          return new BillingClient(builder.baseUrl(p.baseUrl()).build(), p.timeout());
+      }
+  }
+  Check: typed binding with validation (@Validated and constraints) in a real answer, back-off through @ConditionalOnMissingBean, no logic in the bean method beyond construction, and a test using ApplicationContextRunner for both the enabled and the user-defined cases. On versions before Boot 3.2 RestClient is not available; use RestTemplateBuilder.
+grader: manual-review
+status: PUBLISHED
