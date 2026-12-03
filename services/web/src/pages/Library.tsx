@@ -323,7 +323,7 @@ export function Library() {
           </div>
           <a href="#/tracks" className="library-tracks-link">{copy.library.browseTracks} <Icon name="arrow" size={16} /></a>
         </div>
-        <section className={`grid${mode === 'compact' ? ' compact' : ''}`} aria-label="Questions" onClick={rememberView}>
+        <section className={`grid${mode === 'compact' ? ' compact' : ''}`} aria-label="Question results" onClick={rememberView}>
           {visible.length === 0 && savedOnly && marks.saved.bookmarks.length === 0 && (
             <EmptyState art="saved" title={copy.library.emptySavedTitle} action={{ label: copy.library.emptySavedAction, onClick: () => changeSavedOnly(false) }}>
               {copy.library.emptySaved}
