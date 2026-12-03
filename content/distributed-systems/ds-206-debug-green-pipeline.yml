@@ -1,0 +1,54 @@
+id: ds-206-debug-green-pipeline
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: A Pipeline That Is Green While Tests Fail
+skills:
+- ci-cd
+- debugging
+- quality-gates
+objectives:
+- Find the settings that make failures invisible.
+- Explain the consequence for release safety.
+statement: |
+  The pipeline below is always green, yet production bugs keep appearing. Find at least three defects that make the gates meaningless and say how to fix each.
+
+  ```
+  build:
+    steps:
+      - run: mvn package -DskipTests
+  test:
+    continue-on-error: true
+    steps:
+      - run: mvn verify || true
+  scan:
+    steps:
+      - run: trivy image app:latest --exit-code 0
+  deploy:
+    needs: [build]
+    steps:
+      - run: ./deploy.sh
+  ```
+examples:
+- input: 'Scenario: A Pipeline That Is Green While Tests Fail'
+  output: 'At least three defects with fixes: skipped tests, swallowed failures, a scan that never fails, deploy not depending on test or scan'
+reference_links:
+- https://martinfowler.com/bliki/DeploymentPipeline.html
+- https://martinfowler.com/articles/continuousIntegration.html
+concepts:
+- DISTRIBUTED_SYSTEMS.cicd-pipeline-quality-gates
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Defects and fixes.
+  1. continue-on-error: true on the test job lets the workflow succeed even when the job fails. Remove it, or restrict it to genuinely experimental jobs reported separately.
+  2. mvn verify || true swallows the exit code, so failing tests never fail the step. Remove || true so the build tool's exit code decides.
+  3. trivy ... --exit-code 0 reports vulnerabilities but never fails. Use a non-zero exit code for the severities you gate on (for example --exit-code 1 --severity HIGH,CRITICAL), with an
+     expiring allow-list for accepted risks.
+  4. deploy needs only build, so it runs even if test or scan fail or are skipped. Use needs: [build, test, scan].
+  5. Also: -DskipTests in build is fine only if tests run in the next job; the image is tagged latest, which is mutable. Deploy an immutable tag or digest produced by the build.
+  Consequence: the pipeline communicates false assurance, which is worse than no pipeline, because people stop checking. Add a periodic mutation of the pipeline (a deliberately failing test on a branch) to prove that gates fail.
+grader: manual-review
+status: PUBLISHED

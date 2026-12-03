@@ -1,0 +1,43 @@
+id: ds-211-green-pipeline-bad-release
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: A Bad Release Went Out With a Green Pipeline
+skills:
+- ci-cd
+- production
+- diagnosis
+- artifact-integrity
+objectives:
+- Find the gap between what was tested and what was deployed.
+- Fix the pipeline and the evidence.
+statement: |
+  A release caused a payment outage lasting 40 minutes. The pipeline run for the release was green, with all tests passing. The post-incident review finds the staging tests ran against image v1.8.2 built
+  from commit A. A hotfix commit B was then merged, and the production job rebuilt the image from main (now including a half-finished change) and deployed it, because the production job has its own build step.
+  An engineer also used a manual override to skip the smoke test stage the day before. Diagnose the failures in the delivery process and propose fixes.
+examples:
+- input: 'Scenario: A Bad Release Went Out With a Green Pipeline'
+  output: A diagnosis of rebuilding per environment, an unreviewed difference between tested and deployed artifacts, a manual bypass, and fixes with build-once, promotion by digest and audited overrides
+reference_links:
+- https://martinfowler.com/bliki/DeploymentPipeline.html
+- https://martinfowler.com/articles/continuousIntegration.html
+concepts:
+- DISTRIBUTED_SYSTEMS.cicd-pipeline-quality-gates
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Root causes.
+  1. The artifact that was tested is not the artifact that was deployed: production rebuilt from main, which had moved. Anything tested before that point is no evidence for what shipped.
+  2. Promotion is by branch, not by immutable artifact. Mutable references (main, latest) let content change between stages.
+  3. A manual override of the smoke test stage was possible without a record, approval or expiry, so the gate was not a gate.
+  Fixes.
+  - Build once; publish an immutable image identified by digest; stages deploy that digest and nothing else. The production job verifies the digest was tested in staging (an attestation) and refuses otherwise.
+  - Protect main with required checks, so a half-finished change cannot merge, and use release branches or flags for work in progress.
+  - Overrides (break glass) require a second approver, a reason and a ticket, are logged, and alert the team; the use is reviewed weekly.
+  - Add a deployment record: commit, digest, test run ids, approvers.
+  Verification: a drill that tries to deploy an untested digest and a skipped stage, expecting both to be rejected.
+  Process: a blameless review, and measure change failure rate and time to restore before and after.
+grader: manual-review
+status: PUBLISHED

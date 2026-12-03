@@ -1,0 +1,38 @@
+id: ds-209-design-spring-service-pipeline-interview
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Walk Through a Pipeline for a Spring Boot Service
+skills:
+- ci-cd
+- interview
+- pipeline-design
+objectives:
+- Design a pipeline from commit to production with justified gates.
+- Cover security, rollback and evidence.
+statement: |
+  Interviewer: "Design the CI/CD pipeline for a Spring Boot service that handles payments, from a developer's commit to production. Tell me the stages, what gates you apply and why, and how
+  you can roll back." Answer as in an interview.
+examples:
+- input: 'Scenario: Walk Through a Pipeline for a Spring Boot Service'
+  output: Stages with gates (build, tests, static and dependency scans, image build once, staging, approval, progressive rollout) and rollback
+reference_links:
+- https://martinfowler.com/bliki/DeploymentPipeline.html
+- https://martinfowler.com/articles/continuousIntegration.html
+concepts:
+- DISTRIBUTED_SYSTEMS.cicd-pipeline-quality-gates
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  1. On pull request: compile, unit tests, linting, static analysis (SAST), dependency vulnerability and licence scan, secret scan; required review before merge (branch protection).
+  2. On merge to main: build once, create an immutable image tagged with the commit and digest, generate an SBOM, sign it, publish to the registry. Integration tests with real dependencies in containers.
+  3. Staging: deploy the same image, run contract and smoke tests, DB migration rehearsal on production-like data, basic performance check against a baseline.
+  4. Production: for a payments service, an approval step (change record and a second person) then a progressive rollout (canary 5 percent, watch error rate, latency and business metrics, then ramp). Automatic
+     rollback on SLO breach.
+  5. Rollback: redeploy the previous image digest (kept for N versions); database changes use expand and contract so the old version still works; feature flags for risky behaviour.
+  6. Evidence: the pipeline records who approved, which commit, which tests and scan results, for audit.
+  7. Gates must be objective and automated; manual approval is for risk judgement, not for running checks.
+grader: manual-review
+status: PUBLISHED

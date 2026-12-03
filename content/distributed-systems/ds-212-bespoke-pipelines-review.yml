@@ -1,0 +1,42 @@
+id: ds-212-bespoke-pipelines-review
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review a Company With Sixty Bespoke Pipelines
+skills:
+- ci-cd
+- architecture-review
+- platform
+objectives:
+- Assess consistency, security and cost of copy-pasted pipelines.
+- Recommend a shared pipeline platform.
+statement: |
+  Review. 60 repositories each maintain their own pipeline scripts, copied and modified over time. Build agents are long-lived shared machines holding production deployment credentials. Artifacts are overwritten with the same
+  version number. There is no central record of what is deployed where. A critical vulnerability fix took 3 weeks to roll out across services. Assess the pipeline architecture and recommend a target.
+examples:
+- input: 'Scenario: Review a Company With Sixty Bespoke Pipelines'
+  output: A review of drift, credential exposure, artifact integrity, visibility and a shared, versioned pipeline platform with a migration plan
+reference_links:
+- https://martinfowler.com/bliki/DeploymentPipeline.html
+- https://martinfowler.com/articles/continuousIntegration.html
+concepts:
+- DISTRIBUTED_SYSTEMS.cicd-pipeline-quality-gates
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Findings.
+  - Drift and duplication: each pipeline differs, so security and quality controls apply unevenly, and a change to a standard needs 60 edits. The 3-week patch time is a direct result.
+  - Credentials: long-lived shared agents with production credentials are a high-value target; any job or compromised dependency can read them. Prefer short-lived, per-job credentials by identity federation (OIDC) with least privilege.
+  - Artifact integrity: overwriting version numbers breaks traceability and rollback; use immutable versions or digests.
+  - Visibility: with no inventory of what runs where, impact analysis during incidents or vulnerabilities is slow.
+  - Cost and reliability: shared agents are a single point of failure and an uncontrolled environment (state from earlier jobs).
+  Target.
+  1. Versioned shared pipeline templates (reusable workflows or a pipeline library) that implement the baseline gates, with repositories adding only service-specific steps.
+  2. Ephemeral, isolated build runners; per-job short-lived credentials; deployment credentials only in the deploy stage and environment.
+  3. Immutable artifacts with a registry, SBOMs and provenance attestation; a deployment ledger or catalogue of what runs where.
+  4. Migration: pilot with three repositories, then migrate by risk and criticality with a deadline for the long tail, tracked by share of repositories on the template.
+  Measures: time to roll out a security fix (target under 3 days), share on the template, credentials rotated or removed, and pipeline duration.
+grader: manual-review
+status: PUBLISHED

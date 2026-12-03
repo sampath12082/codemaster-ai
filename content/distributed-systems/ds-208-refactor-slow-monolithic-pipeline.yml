@@ -1,0 +1,37 @@
+id: ds-208-refactor-slow-monolithic-pipeline
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Restructure a 45-Minute Single-Job Pipeline
+skills:
+- ci-cd
+- refactoring
+- pipeline-design
+objectives:
+- Split a long serial job into stages with parallelism and caching.
+- Keep every existing check.
+statement: |
+  A single pipeline job takes 45 minutes: it compiles, runs 4,000 unit tests, runs 300 slow integration tests, builds a container image, scans it, deploys to staging and runs smoke tests,
+  all in sequence. Developers batch changes to avoid waiting. Propose a restructured pipeline: stages, what runs in parallel, caching and artifacts, and how you will check that no check was lost.
+examples:
+- input: 'Scenario: Restructure a 45-Minute Single-Job Pipeline'
+  output: A staged design with fail-fast ordering, parallel jobs, caching, build-once artifact reuse and a plan to verify coverage of checks
+reference_links:
+- https://martinfowler.com/bliki/DeploymentPipeline.html
+- https://martinfowler.com/articles/continuousIntegration.html
+concepts:
+- DISTRIBUTED_SYSTEMS.cicd-pipeline-quality-gates
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Design.
+  1. Stage 1 (about 5 minutes, on every push): compile, unit tests split across parallel runners (sharding), static analysis, dependency scan. Failures stop everything else.
+  2. Stage 2 (parallel): build the container image once, tagged with the commit and digest, and publish to a registry; run integration tests in parallel shards using containers for dependencies; scan the image.
+  3. Stage 3: deploy the same image to staging and run smoke tests. Production promotion deploys the same digest after the gates.
+  4. Speed-ups: dependency and build caches keyed on lock files, test selection for slow suites on pull requests with the full suite on main, and a small set of retries only for infrastructure faults, not tests.
+  5. Check parity: list every command of the old job and map it to a new job; run old and new pipelines side by side for a week and compare failures caught; track the count of checks as a metric.
+  Target: pull request feedback under 10 minutes, main pipeline under 20. Risks: cache poisoning (key by content hash, restrict writes to main), flaky shards (quarantine with an owner and an expiry).
+grader: manual-review
+status: PUBLISHED

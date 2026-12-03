@@ -1,0 +1,49 @@
+id: ds-205-complete-workflow-gate
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: CODE_COMPLETION
+difficulty: MEDIUM
+level: L3
+title: Complete a Workflow So Deployment Waits for the Gates
+skills:
+- ci-cd
+- pipeline-as-code
+- quality-gates
+objectives:
+- Add dependencies and conditions to a deploy job.
+- Deploy only from the main branch.
+statement: |
+  Complete this CI workflow (GitHub Actions syntax). The deploy job must run only after both the test and scan jobs succeed, and only for pushes to the main branch. Write the missing lines.
+
+  ```
+  jobs:
+    test:
+      runs-on: ubuntu-latest
+      steps: [ ... run unit and integration tests ... ]
+    scan:
+      runs-on: ubuntu-latest
+      steps: [ ... dependency and image scan, fail on high severity ... ]
+    deploy:
+      runs-on: ubuntu-latest
+      # TODO: add the dependency on the gates and the branch condition
+      steps: [ ... deploy the built artifact ... ]
+  ```
+examples:
+- input: 'Scenario: Complete a Workflow So Deployment Waits for the Gates'
+  output: A completed deploy job with a needs list and a branch condition, plus a short note on why
+reference_links:
+- https://martinfowler.com/bliki/DeploymentPipeline.html
+- https://martinfowler.com/articles/continuousIntegration.html
+concepts:
+- DISTRIBUTED_SYSTEMS.cicd-pipeline-quality-gates
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Add these lines under the deploy job:
+      needs: [test, scan]
+      if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+  Why. needs makes deploy wait for both jobs and skips it if either fails, so the gates are enforced by the pipeline and not by convention. The if condition stops pull request
+  builds and other branches from deploying. Extra points: use an environment with required reviewers for production (environment: production), build the artifact once in an earlier job and
+  deploy that same artifact (do not rebuild), and set concurrency so two deploys cannot run at once. A weaker answer uses only if: success() or leaves the branch condition out.
+grader: manual-review
+status: PUBLISHED
