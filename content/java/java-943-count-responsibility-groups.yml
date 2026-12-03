@@ -1,0 +1,71 @@
+id: java-943-count-responsibility-groups
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Count the Responsibility Groups in a Class
+skills:
+- design-smells
+- cohesion
+objectives:
+- Count the Responsibility Groups in a Class
+statement: A class is described by lines "method:field1,field2". Two methods belong to the same group when they share a field, directly or through other methods. Return the number of groups. A method with no fields is its own group. Ignore blank lines.
+signature: public int groups(String[] lines)
+examples:
+- input: lines = [a:x,y, b:y, c:z, d:]
+  output: '3'
+reference_links:
+- https://en.wikipedia.org/wiki/God_object
+concepts:
+- JAVA.god-class
+tests:
+- args: new String[]{"a:x,y","b:y","c:z","d:"}
+  expected: '3'
+  hidden: false
+- args: new String[]{}
+  expected: '0'
+  hidden: true
+- args: new String[]{"a:x","b:y","c:x,y"}
+  expected: '1'
+  hidden: true
+- args: new String[]{"a:p","b:q","c:r"}
+  expected: '3'
+  hidden: true
+- args: new String[]{"", "m:k"}
+  expected: '1'
+  hidden: true
+reference_solution: |
+  public int groups(String[] lines) {
+      List<Set<String>> fields = new ArrayList<>();
+      for (String l : lines) {
+          if (l.trim().isEmpty()) continue;
+          int i = l.indexOf(':');
+          Set<String> f = new HashSet<>();
+          if (i >= 0 && i + 1 < l.length()) f.addAll(Arrays.asList(l.substring(i + 1).split(",")));
+          fields.add(f);
+      }
+      int n = fields.size();
+      int[] parent = new int[n];
+      for (int i = 0; i < n; i++) parent[i] = i;
+      for (int i = 0; i < n; i++)
+          for (int j = i + 1; j < n; j++) {
+              boolean share = false;
+              for (String s : fields.get(i)) if (fields.get(j).contains(s)) share = true;
+              if (share) {
+                  int a = i, b = j;
+                  while (parent[a] != a) a = parent[a];
+                  while (parent[b] != b) b = parent[b];
+                  parent[a] = b;
+              }
+          }
+      int count = 0;
+      for (int i = 0; i < n; i++) if (parent[i] == i) count++;
+      return count;
+  }
+grader: java-driver
+status: PUBLISHED

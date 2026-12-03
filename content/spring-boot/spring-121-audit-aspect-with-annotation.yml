@@ -1,0 +1,50 @@
+id: spring-121-audit-aspect-with-annotation
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Audit Aspect Driven by an Annotation
+skills:
+- aop
+- proxies
+objectives:
+- Audit Aspect Driven by an Annotation
+statement: Write an annotation @Audited(action) and an aspect that records an audit entry (user from a SecurityContext-like provider, action, and result "OK" or "FAILED") after each annotated method returns or throws, without changing the method's outcome. Explain what must be true for it to apply.
+examples:
+- input: 'Scenario: Audit Aspect Driven by an Annotation'
+  output: An annotation, an around aspect recording success and failure and rethrowing, and the proxy conditions
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/aop/proxying.html
+concepts:
+- SPRING_BOOT.proxies-and-aop-design
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  @Target(ElementType.METHOD) @Retention(RetentionPolicy.RUNTIME)
+  public @interface Audited { String action(); }
+
+  @Aspect @Component
+  public class AuditAspect {
+      private final AuditLog log; private final CurrentUser user;
+      public AuditAspect(AuditLog log, CurrentUser user) { this.log = log; this.user = user; }
+
+      @Around("@annotation(audited)")
+      public Object audit(ProceedingJoinPoint pjp, Audited audited) throws Throwable {
+          try {
+              Object r = pjp.proceed();
+              log.record(user.name(), audited.action(), "OK");
+              return r;
+          } catch (Throwable t) {
+              log.record(user.name(), audited.action(), "FAILED");
+              throw t;
+          }
+      }
+  }
+  Conditions: the target must be a Spring bean invoked through its proxy (no self-invocation), the method public and the class non-final for class proxies, and the audit write must not mask the original exception (record in a way that cannot throw, or in its own transaction).
+grader: manual-review
+status: PUBLISHED

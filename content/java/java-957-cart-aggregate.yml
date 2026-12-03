@@ -1,0 +1,72 @@
+id: java-957-cart-aggregate
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: A Shopping Cart That Guards Its Rules
+skills:
+- design-smells
+- domain-modelling
+objectives:
+- A Shopping Cart That Guards Its Rules
+statement: 'Model a cart as an entity with rules: add(item, qty) requires qty greater than 0; the cart holds at most 3 distinct items; adding an existing item increases its quantity; an item''s quantity may not exceed 10. A rejected command changes nothing. Commands are "item:qty". Return the contents in the order items were first added as "item=qty" joined with commas, then "|" and the number of rejected commands.'
+signature: public String run(String[] cmds)
+examples:
+- input: cmds = [pen:2, ink:1, pen:3]
+  output: pen=5,ink=1|0
+reference_links:
+- https://en.wikipedia.org/wiki/Anemic_domain_model
+concepts:
+- JAVA.anemic-domain-model
+tests:
+- args: new String[]{"pen:2","ink:1","pen:3"}
+  expected: '"pen=5,ink=1|0"'
+  hidden: false
+- args: new String[]{"a:1","b:1","c:1","d:1"}
+  expected: '"a=1,b=1,c=1|1"'
+  hidden: true
+- args: new String[]{"a:0","a:11","a:10","a:1"}
+  expected: '"a=10|3"'
+  hidden: true
+- args: new String[]{}
+  expected: '"|0"'
+  hidden: true
+- args: new String[]{"x:-2","bad"}
+  expected: '"|2"'
+  hidden: true
+reference_solution: |
+  static class Cart {
+      private final Map<String, Integer> items = new LinkedHashMap<>();
+      boolean add(String item, int qty) {
+          if (qty <= 0) return false;
+          int current = items.getOrDefault(item, 0);
+          if (current + qty > 10) return false;
+          if (!items.containsKey(item) && items.size() >= 3) return false;
+          items.put(item, current + qty);
+          return true;
+      }
+      String describe() {
+          StringBuilder sb = new StringBuilder();
+          for (Map.Entry<String, Integer> e : items.entrySet()) { if (sb.length() > 0) sb.append(','); sb.append(e.getKey()).append('=').append(e.getValue()); }
+          return sb.toString();
+      }
+  }
+  public String run(String[] cmds) {
+      Cart c = new Cart(); int rejected = 0;
+      for (String cmd : cmds) {
+          int i = cmd.indexOf(':');
+          boolean ok = false;
+          if (i > 0) {
+              try { ok = c.add(cmd.substring(0, i), Integer.parseInt(cmd.substring(i + 1))); } catch (NumberFormatException e) { ok = false; }
+          }
+          if (!ok) rejected++;
+      }
+      return c.describe() + "|" + rejected;
+  }
+grader: java-driver
+status: PUBLISHED

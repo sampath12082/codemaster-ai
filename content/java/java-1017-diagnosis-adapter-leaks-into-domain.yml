@@ -1,0 +1,32 @@
+id: java-1017-diagnosis-adapter-leaks-into-domain
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: A Provider Outage Took Down Order Entry
+skills:
+- architecture
+- ports-and-adapters
+objectives:
+- A Provider Outage Took Down Order Entry
+statement: When the address validation provider had a 30-second timeout outage, order entry stopped completely, although orders can be accepted without validation. The domain code calls the provider's client directly in the order creation method. Diagnose the cause, quantify the impact, fix and prevent.
+examples:
+- input: 'Scenario: A Provider Outage Took Down Order Entry'
+  output: A diagnosis of a missing boundary turning a provider outage into an outage of order entry, with a port, resilience and fakes
+reference_links:
+- https://en.wikipedia.org/wiki/Hexagonal_architecture_(software)
+concepts:
+- JAVA.hexagonal-architecture
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Root cause: the domain depends on the provider's client with no boundary, so the provider's latency and failures become order-entry failures; there was no timeout, fallback or decision about what the business wants when validation is unavailable.
+  Impact: orders lost or delayed during the outage, abandoned carts, support load; quantify with order rates against the baseline.
+  Fix: define an AddressValidation port with explicit outcomes (valid, invalid, unavailable), implement the adapter with timeouts, a circuit breaker and a fallback to "unavailable"; the domain decides to accept the order and validate later.
+  Prevent: fake adapters in tests including failure modes, chaos tests, SLOs and alerts for provider latency, and a design review question for every outbound dependency: what happens when it is down.
+grader: manual-review
+status: PUBLISHED

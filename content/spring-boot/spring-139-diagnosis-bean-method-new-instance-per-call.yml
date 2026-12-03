@@ -1,0 +1,34 @@
+id: spring-139-diagnosis-bean-method-new-instance-per-call
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Connections Exhausted After a Configuration Change
+skills:
+- configuration
+- factory-methods
+objectives:
+- Connections Exhausted After a Configuration Change
+statement: The database reaches its connection limit a few minutes after each deployment. A recent change introduced a helper @Bean method calling new HikariDataSource(config) inside another bean method that is called from three places in a lite-mode configuration. Diagnose, quantify, fix and prevent.
+examples:
+- input: 'Scenario: Connections Exhausted After a Configuration Change'
+  output: A diagnosis of a pool created per call through a direct bean-method invocation, with instance-count tests and monitoring
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/beans/java/configuration-annotation.html
+concepts:
+- SPRING_BOOT.configuration-beans-design
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Root cause: in lite mode (or when the call is outside a managed @Bean method), calling the factory method directly creates a new pool every time. Each pool opens its own connections, multiplying usage and leaking pools that are never closed.
+  Evidence: the database shows many connections grouped by pool names; a heap dump shows several HikariDataSource instances; the bean count for DataSource is one.
+  Impact: errors in requests, failed deployments, load on the database, and alerts; estimate how many requests failed.
+  Fix: define the DataSource once as a bean and inject it as a parameter; set maximum pool sizes consistently; ensure shutdown closes pools.
+  Prevent: a context test asserting a single DataSource instance, monitoring of connections per application instance with an alert before the limit, and a review rule against calling @Bean methods directly.
+grader: manual-review
+status: PUBLISHED

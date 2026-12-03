@@ -1,0 +1,50 @@
+id: spring-122-refactor-cross-cutting-into-aspect
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Move Repeated Cross-Cutting Code Into an Aspect
+skills:
+- aop
+- proxies
+objectives:
+- Move Repeated Cross-Cutting Code Into an Aspect
+statement: |
+  Twelve service methods each start with metrics.increment(name), wrap the body in try/catch to log errors, and rethrow. Refactor to remove the duplication while keeping the behaviour, and say what you would check afterwards.
+
+  ```
+  public Order find(long id) {
+      metrics.increment("order.find");
+      try { return repo.get(id); }
+      catch (RuntimeException e) { log.error("find failed", e); throw e; }
+  }
+  ```
+examples:
+- input: 'Scenario: Move Repeated Cross-Cutting Code Into an Aspect'
+  output: A single around aspect replacing repeated metrics and logging, with checks on metric names, rethrow and proxy coverage
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/aop/proxying.html
+concepts:
+- SPRING_BOOT.proxies-and-aop-design
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  public Order find(long id) { return repo.get(id); }
+
+  @Aspect @Component
+  class ObservabilityAspect {
+      @Around("execution(public * com.example.service..*(..))")
+      Object observe(ProceedingJoinPoint pjp) throws Throwable {
+          metrics.increment(pjp.getSignature().toShortString());
+          try { return pjp.proceed(); }
+          catch (RuntimeException e) { log.error("{} failed", pjp.getSignature().toShortString(), e); throw e; }
+      }
+  }
+  Check afterwards: metric names did not change (keep an explicit name via an annotation if dashboards depend on them), exceptions are still rethrown, self-invoked methods are not covered, and a test confirms the aspect applies (call through the bean and assert the counter).
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,66 @@
+id: java-1000-refactor-reverse-dependency
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Stop a Lower Layer Calling Upward
+skills:
+- architecture
+- layering
+objectives:
+- Stop a Lower Layer Calling Upward
+statement: |
+  The data layer calls the presentation layer's formatter, which makes it depend upward. Refactor so the data layer returns plain values and the presentation layer does the formatting, keeping the output: items are formatted as "#<id>" joined with commas.
+
+  ```
+  static class Presentation { static String tag(int id) { return "#" + id; } }
+  static class DataLayer {
+      String load(int[] ids) {
+          List<String> out = new ArrayList<>();
+          for (int id : ids) out.add(Presentation.tag(id));
+          return String.join(",", out);
+      }
+  }
+  public String run(int[] ids) { return new DataLayer().load(ids); }
+  ```
+signature: public String run(int[] ids)
+examples:
+- input: ids = [4, 9]
+  output: '#4,#9'
+reference_links:
+- https://en.wikipedia.org/wiki/Multitier_architecture
+concepts:
+- JAVA.layered-architecture
+tests:
+- args: new int[]{4,9}
+  expected: '"#4,#9"'
+  hidden: false
+- args: new int[]{}
+  expected: '""'
+  hidden: true
+- args: new int[]{0}
+  expected: '"#0"'
+  hidden: true
+reference_solution: |
+  static class DataLayer {
+      List<Integer> load(int[] ids) {
+          List<Integer> out = new ArrayList<>();
+          for (int id : ids) out.add(id);
+          return out;
+      }
+  }
+  static class Presentation {
+      String render(List<Integer> ids) {
+          List<String> out = new ArrayList<>();
+          for (int id : ids) out.add("#" + id);
+          return String.join(",", out);
+      }
+  }
+  public String run(int[] ids) { return new Presentation().render(new DataLayer().load(ids)); }
+grader: java-driver
+status: PUBLISHED

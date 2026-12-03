@@ -1,0 +1,58 @@
+id: java-1028-refactor-use-case-out-of-controller
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Move the Rule From the Controller Into a Use Case
+skills:
+- architecture
+- dependency-rule
+objectives:
+- Move the Rule From the Controller Into a Use Case
+statement: |
+  The controller computes whether a loan is approved and formats the answer. Refactor so a use case class holds the rule (approve when income is at least three times the monthly payment) and the controller only calls it and formats. Keep the output: "APPROVED" or "DECLINED".
+
+  ```
+  static class Controller {
+      String handle(int income, int payment) { return income >= 3 * payment ? "APPROVED" : "DECLINED"; }
+  }
+  public String run(int income, int payment) { return new Controller().handle(income, payment); }
+  ```
+signature: public String run(int income, int payment)
+examples:
+- input: income = 3000, payment = 1000
+  output: APPROVED
+reference_links:
+- https://en.wikipedia.org/wiki/Domain-driven_design
+concepts:
+- JAVA.clean-architecture
+tests:
+- args: 3000, 1000
+  expected: '"APPROVED"'
+  hidden: false
+- args: 2999, 1000
+  expected: '"DECLINED"'
+  hidden: true
+- args: 0, 0
+  expected: '"APPROVED"'
+  hidden: true
+- args: 500, 200
+  expected: '"DECLINED"'
+  hidden: true
+reference_solution: |
+  static class ApproveLoan {
+      boolean approve(int income, int payment) { return income >= 3 * payment; }
+  }
+  static class Controller {
+      private final ApproveLoan useCase;
+      Controller(ApproveLoan u) { useCase = u; }
+      String handle(int income, int payment) { return useCase.approve(income, payment) ? "APPROVED" : "DECLINED"; }
+  }
+  public String run(int income, int payment) { return new Controller(new ApproveLoan()).handle(income, payment); }
+grader: java-driver
+status: PUBLISHED

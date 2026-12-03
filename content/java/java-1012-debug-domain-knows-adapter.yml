@@ -1,0 +1,53 @@
+id: java-1012-debug-domain-knows-adapter
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Keep Transport Quoting Out of the Domain
+skills:
+- architecture
+- ports-and-adapters
+objectives:
+- Keep Transport Quoting Out of the Domain
+statement: |
+  The domain method takes a plain number as text and returns the amount with a 20 percent surcharge (n + n * 20 / 100, integer arithmetic). The web adapter receives the amount as JSON text, so it may be wrapped in double quotes (the quote characters are part of the text). adapter(text) must accept both quoted and plain text. It currently passes the text straight to the domain and throws NumberFormatException for quoted input. Fix the adapter, and leave the domain method knowing nothing about quotes.
+
+  ```
+  static int domain(String number) { int n = Integer.parseInt(number); return n + n * 20 / 100; }
+  public int adapter(String text) { return domain(text); }
+  ```
+signature: public int adapter(String text)
+examples:
+- input: quoted fifty
+  output: '60'
+reference_links:
+- https://en.wikipedia.org/wiki/Hexagonal_architecture_(software)
+concepts:
+- JAVA.hexagonal-architecture
+tests:
+- args: '"\"50\""'
+  expected: '60'
+  hidden: false
+- args: '"10"'
+  expected: '12'
+  hidden: true
+- args: '"\"0\""'
+  expected: '0'
+  hidden: true
+- args: '"7"'
+  expected: '8'
+  hidden: true
+reference_solution: |
+  static int domain(String number) { int n = Integer.parseInt(number); return n + n * 20 / 100; }
+  public int adapter(String text) {
+      String t = text;
+      if (t.length() >= 2 && t.startsWith("\"") && t.endsWith("\"")) t = t.substring(1, t.length() - 1);
+      return domain(t);
+  }
+grader: java-driver
+status: PUBLISHED

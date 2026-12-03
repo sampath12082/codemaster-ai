@@ -1,0 +1,62 @@
+id: java-944-refactor-split-manager
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Split a Manager Into Focused Classes
+skills:
+- design-smells
+- cohesion
+objectives:
+- Split a Manager Into Focused Classes
+statement: |
+  Manager keeps totals for two unrelated jobs. Refactor into two classes, one for order totals and one for the user list, and keep the output: "orders=<sum> users=<names joined by +>".
+
+  ```
+  static class Manager {
+      int orderSum; List<String> users = new ArrayList<>();
+      void addOrder(int amount) { orderSum += amount; }
+      void addUser(String n) { users.add(n); }
+      String report() { return "orders=" + orderSum + " users=" + String.join("+", users); }
+  }
+  public String run(int[] orders, String[] names) {
+      Manager m = new Manager();
+      for (int o : orders) m.addOrder(o);
+      for (String n : names) m.addUser(n);
+      return m.report();
+  }
+  ```
+signature: public String run(int[] orders, String[] names)
+examples:
+- input: orders = [5, 7], names = [ann, bo]
+  output: orders=12 users=ann+bo
+reference_links:
+- https://en.wikipedia.org/wiki/God_object
+concepts:
+- JAVA.god-class
+tests:
+- args: new int[]{5,7}, new String[]{"ann","bo"}
+  expected: '"orders=12 users=ann+bo"'
+  hidden: false
+- args: new int[]{}, new String[]{}
+  expected: '"orders=0 users="'
+  hidden: true
+- args: new int[]{3}, new String[]{"z"}
+  expected: '"orders=3 users=z"'
+  hidden: true
+reference_solution: |
+  static class OrderTotals { int sum; void add(int a) { sum += a; } }
+  static class UserList { List<String> names = new ArrayList<>(); void add(String n) { names.add(n); } String joined() { return String.join("+", names); } }
+  public String run(int[] orders, String[] names) {
+      OrderTotals t = new OrderTotals(); UserList u = new UserList();
+      for (int o : orders) t.add(o);
+      for (String n : names) u.add(n);
+      return "orders=" + t.sum + " users=" + u.joined();
+  }
+grader: java-driver
+status: PUBLISHED

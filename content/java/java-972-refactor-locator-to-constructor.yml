@@ -1,0 +1,68 @@
+id: java-972-refactor-locator-to-constructor
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace a Locator Call With Constructor Injection
+skills:
+- design-smells
+- dependency-injection
+objectives:
+- Replace a Locator Call With Constructor Injection
+statement: |
+  ReportService looks up its formatter through a global locator inside the method. Refactor so the formatter is passed to the constructor, with no locator use inside ReportService. Keep results: formatting "csv" joins values with commas and anything else joins with semicolons.
+
+  ```
+  static class Locator { static String style = "csv"; static String sep() { return style.equals("csv") ? "," : ";"; } }
+  static class ReportService {
+      String render(int[] v) {
+          StringBuilder sb = new StringBuilder();
+          for (int i = 0; i < v.length; i++) { if (i > 0) sb.append(Locator.sep()); sb.append(v[i]); }
+          return sb.toString();
+      }
+  }
+  public String run(String style, int[] v) {
+      Locator.style = style;
+      return new ReportService().render(v);
+  }
+  ```
+signature: public String run(String style, int[] v)
+examples:
+- input: style = "csv", v = [1, 2, 3]
+  output: 1,2,3
+reference_links:
+- https://en.wikipedia.org/wiki/Service_locator_pattern
+concepts:
+- JAVA.service-locator
+tests:
+- args: '"csv", new int[]{1,2,3}'
+  expected: '"1,2,3"'
+  hidden: false
+- args: '"other", new int[]{4,5}'
+  expected: '"4;5"'
+  hidden: true
+- args: '"csv", new int[]{}'
+  expected: '""'
+  hidden: true
+reference_solution: |
+  interface Separator { String sep(); }
+  static class ReportService {
+      private final Separator separator;
+      ReportService(Separator separator) { this.separator = separator; }
+      String render(int[] v) {
+          StringBuilder sb = new StringBuilder();
+          for (int i = 0; i < v.length; i++) { if (i > 0) sb.append(separator.sep()); sb.append(v[i]); }
+          return sb.toString();
+      }
+  }
+  public String run(String style, int[] v) {
+      Separator s = () -> style.equals("csv") ? "," : ";";
+      return new ReportService(s).render(v);
+  }
+grader: java-driver
+status: PUBLISHED

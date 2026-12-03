@@ -1,0 +1,53 @@
+id: java-999-layer-violation-checker
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Check Dependencies Against Layer Rules
+skills:
+- architecture
+- layering
+objectives:
+- Check Dependencies Against Layer Rules
+statement: Layers are listed top to bottom as "name" entries. Dependencies are "from>to" between layer names. In strict mode only the next layer down is allowed; in relaxed mode any lower layer is allowed. Same-layer and upward dependencies are always violations, and so is any dependency naming an unknown layer. Return the violating dependencies in input order joined with commas, or "NONE".
+signature: public String violations(String[] layers, String[] deps, boolean strict)
+examples:
+- input: layers = [web, svc, data], deps = [web>svc, web>data, data>svc], strict = true
+  output: web>data,data>svc
+reference_links:
+- https://en.wikipedia.org/wiki/Multitier_architecture
+concepts:
+- JAVA.layered-architecture
+tests:
+- args: new String[]{"web","svc","data"}, new String[]{"web>svc","web>data","data>svc"}, true
+  expected: '"web>data,data>svc"'
+  hidden: false
+- args: new String[]{"web","svc","data"}, new String[]{"web>data"}, false
+  expected: '"NONE"'
+  hidden: true
+- args: new String[]{"a","b"}, new String[]{"a>a","b>x"}, false
+  expected: '"a>a,b>x"'
+  hidden: true
+- args: new String[]{}, new String[]{}, true
+  expected: '"NONE"'
+  hidden: true
+reference_solution: |
+  public String violations(String[] layers, String[] deps, boolean strict) {
+      Map<String, Integer> idx = new HashMap<>();
+      for (int i = 0; i < layers.length; i++) idx.put(layers[i], i);
+      List<String> bad = new ArrayList<>();
+      for (String d : deps) {
+          String[] p = d.split(">");
+          Integer a = idx.get(p[0]), b = idx.get(p[1]);
+          boolean ok = a != null && b != null && (strict ? b == a + 1 : b > a);
+          if (!ok) bad.add(d);
+      }
+      return bad.isEmpty() ? "NONE" : String.join(",", bad);
+  }
+grader: java-driver
+status: PUBLISHED

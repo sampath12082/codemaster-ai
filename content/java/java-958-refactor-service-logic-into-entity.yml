@@ -1,0 +1,63 @@
+id: java-958-refactor-service-logic-into-entity
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Move Rules From the Service Into the Entity
+skills:
+- design-smells
+- domain-modelling
+objectives:
+- Move Rules From the Service Into the Entity
+statement: |
+  OrderService decides whether an order can be shipped by inspecting its fields. Refactor so the Order entity decides, with private state and a ship method, and the service just calls it. Keep results: an order can be shipped when it is paid and has at least one item; ship returns "SHIPPED" or "REJECTED".
+
+  ```
+  static class Order { boolean paid; int items; }
+  static class OrderService {
+      String ship(Order o) { return o.paid && o.items > 0 ? "SHIPPED" : "REJECTED"; }
+  }
+  public String run(boolean paid, int items) {
+      Order o = new Order(); o.paid = paid; o.items = items;
+      return new OrderService().ship(o);
+  }
+  ```
+signature: public String run(boolean paid, int items)
+examples:
+- input: paid = true, items = 2
+  output: SHIPPED
+reference_links:
+- https://en.wikipedia.org/wiki/Anemic_domain_model
+concepts:
+- JAVA.anemic-domain-model
+tests:
+- args: true, 2
+  expected: '"SHIPPED"'
+  hidden: false
+- args: false, 2
+  expected: '"REJECTED"'
+  hidden: true
+- args: true, 0
+  expected: '"REJECTED"'
+  hidden: true
+- args: false, 0
+  expected: '"REJECTED"'
+  hidden: true
+reference_solution: |
+  static class Order {
+      private final boolean paid; private final int items;
+      Order(boolean paid, int items) { this.paid = paid; this.items = items; }
+      boolean canShip() { return paid && items > 0; }
+      String ship() { return canShip() ? "SHIPPED" : "REJECTED"; }
+  }
+  static class OrderService { String ship(Order o) { return o.ship(); } }
+  public String run(boolean paid, int items) {
+      return new OrderService().ship(new Order(paid, items));
+  }
+grader: java-driver
+status: PUBLISHED

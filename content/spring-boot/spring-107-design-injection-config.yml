@@ -1,0 +1,50 @@
+id: spring-107-design-injection-config
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Wire a Service With Interchangeable Implementations
+skills:
+- dependency-injection
+- dip
+objectives:
+- Wire a Service With Interchangeable Implementations
+statement: 'Design the beans for a ReportService that depends on a DataSource port with two implementations: a database adapter for the "prod" profile and an in-memory fake for the "test" profile. Write the interface, both implementations with the right annotations, and the service with constructor injection. The service must have no knowledge of profiles.'
+examples:
+- input: 'Scenario: Wire a Service With Interchangeable Implementations'
+  output: An interface with profile-selected implementations and a service that knows only the abstraction
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/beans/dependencies/factory-collaborators.html
+concepts:
+- SPRING_BOOT.di-as-dip
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  public interface ReportData { List<String> rows(); }
+
+  @Repository @Profile("prod")
+  class JdbcReportData implements ReportData {
+      private final JdbcTemplate jdbc;
+      JdbcReportData(JdbcTemplate jdbc) { this.jdbc = jdbc; }
+      public List<String> rows() { return jdbc.queryForList("select name from item", String.class); }
+  }
+
+  @Component @Profile("test")
+  class FakeReportData implements ReportData {
+      public List<String> rows() { return List.of("a", "b"); }
+  }
+
+  @Service
+  public class ReportService {
+      private final ReportData data;
+      public ReportService(ReportData data) { this.data = data; }
+      public String render() { return String.join(",", data.rows()); }
+  }
+  Check: profiles select the bean, the service depends only on the interface, and a plain unit test can use new ReportService(() -> List.of("x")) if the interface is functional.
+grader: manual-review
+status: PUBLISHED

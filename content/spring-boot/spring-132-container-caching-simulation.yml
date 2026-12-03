@@ -1,0 +1,55 @@
+id: spring-132-container-caching-simulation
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Full Mode Versus Lite Mode
+skills:
+- configuration
+- factory-methods
+objectives:
+- Full Mode Versus Lite Mode
+statement: What does this program print? (It simulates how a container treats bean methods in plain Java.)
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/beans/java/configuration-annotation.html
+concepts:
+- SPRING_BOOT.configuration-beans-design
+quiz:
+  snippet: |
+    import java.util.*;
+    class Db { static int created = 0; Db() { created++; } }
+    class Config {
+        private final Map<String, Object> cache = new HashMap<>();
+        private final boolean proxied;
+        Config(boolean proxied) { this.proxied = proxied; }
+        Db db() {
+            if (!proxied) return new Db();
+            return (Db) cache.computeIfAbsent("db", k -> new Db());
+        }
+        String userRepo() { return "repo:" + System.identityHashCode(db()); }
+        String orderRepo() { return "repo:" + System.identityHashCode(db()); }
+    }
+    public class Main {
+        public static void main(String[] args) {
+            Config full = new Config(true);
+            boolean sameFull = full.userRepo().equals(full.orderRepo());
+            Config lite = new Config(false);
+            boolean sameLite = lite.userRepo().equals(lite.orderRepo());
+            System.out.print(sameFull + " " + sameLite + " " + Db.created);
+        }
+    }
+  options:
+  - true false 3
+  - true true 1
+  - false false 4
+  - true false 2
+  answer: 0
+  explanation: 'With caching (the proxy), both repositories share one Db. Without it, each call to db() creates a new one, so the two repositories get different instances: one Db for the full case plus two for the lite case gives three.'
+grader: quiz
+status: PUBLISHED
