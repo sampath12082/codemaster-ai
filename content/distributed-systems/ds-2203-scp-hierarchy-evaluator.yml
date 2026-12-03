@@ -1,0 +1,48 @@
+id: ds-2203-scp-hierarchy-evaluator
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Evaluate an Action Through the Organisation Hierarchy
+skills:
+- ci-cd
+- aws
+- scp
+- aws-config
+objectives:
+- Evaluate an Action Through the Organisation Hierarchy
+statement: |
+  Levels of the hierarchy are given from the root down, each as "allow=a,b;deny=c" where the deny part is optional and "allow=*" allows everything. For an action, go through the levels in order. At each level (numbered from 1): if the action is in the deny list return "DENIED@" and the level number; if the allow list is not "*" and does not contain the action return "DENIED@" and the level number. If every level passes, return "ALLOWED". No levels means "ALLOWED".
+
+  Write the solution in Java, as a method with this signature:
+
+      public String evaluate(String[] levels, String action)
+signature: public String evaluate(String[] levels, String action)
+examples:
+- input: levels = [allow=*, allow=ec2:Run,s3:Get;deny=s3:Delete, allow=*;deny=iam:Create], action = "s3:Delete"
+  output: DENIED@2
+reference_links:
+- https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html
+- https://docs.aws.amazon.com/config/latest/developerguide/WhatIsConfig.html
+concepts:
+- DISTRIBUTED_SYSTEMS.cicd-aws-guardrails
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public String evaluate(String[] levels, String action) {
+      for (int i = 0; i < levels.length; i++) {
+          String allow = "", deny = "";
+          for (String part : levels[i].split(";")) {
+              if (part.startsWith("allow=")) allow = part.substring(6);
+              else if (part.startsWith("deny=")) deny = part.substring(5);
+          }
+          if (!deny.isEmpty() && Arrays.asList(deny.split(",")).contains(action)) return "DENIED@" + (i + 1);
+          if (!allow.equals("*") && !Arrays.asList(allow.split(",")).contains(action)) return "DENIED@" + (i + 1);
+      }
+      return "ALLOWED";
+  }
+grader: manual-review
+status: PUBLISHED

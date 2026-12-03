@@ -1,0 +1,55 @@
+id: ds-2119-find-vulnerable-dependencies
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Match Dependencies Against Advisories
+skills:
+- ci-cd
+- supply-chain
+- sbom
+objectives:
+- Match Dependencies Against Advisories
+statement: |
+  Dependencies are "name:version" and advisories are "name:fixedIn" (a dependency is vulnerable if its version is below the fixed version, compared numerically part by part with missing parts as 0). Return the vulnerable dependencies as "name:version" in input order, joined with commas, or "NONE". Advisories for dependencies you do not use are ignored.
+
+  Write the solution in Java, as a method with this signature:
+
+      public String vulnerable(String[] deps, String[] advisories)
+signature: public String vulnerable(String[] deps, String[] advisories)
+examples:
+- input: deps = [a:1.2.0, b:2.0.0, c:1.10.0], advisories = [a:1.3.0, c:1.9.0, d:1.0.0]
+  output: a:1.2.0
+reference_links:
+- https://slsa.dev/spec/v1.0/
+- https://owasp.org/www-project-dependency-check/
+concepts:
+- DISTRIBUTED_SYSTEMS.cicd-supply-chain-security
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  private int cmp(String a, String b) {
+      String[] x = a.split("\\."), y = b.split("\\.");
+      int n = Math.max(x.length, y.length);
+      for (int i = 0; i < n; i++) {
+          int p = i < x.length ? Integer.parseInt(x[i]) : 0, q = i < y.length ? Integer.parseInt(y[i]) : 0;
+          if (p != q) return p < q ? -1 : 1;
+      }
+      return 0;
+  }
+  public String vulnerable(String[] deps, String[] advisories) {
+      Map<String, String> fixed = new HashMap<>();
+      for (String a : advisories) { String[] p = a.split(":"); fixed.put(p[0], p[1]); }
+      List<String> out = new ArrayList<>();
+      for (String d : deps) {
+          String[] p = d.split(":");
+          String f = fixed.get(p[0]);
+          if (f != null && cmp(p[1], f) < 0) out.add(d);
+      }
+      return out.isEmpty() ? "NONE" : String.join(",", out);
+  }
+grader: manual-review
+status: PUBLISHED

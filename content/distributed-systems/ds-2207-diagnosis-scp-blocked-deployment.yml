@@ -1,0 +1,32 @@
+id: ds-2207-diagnosis-scp-blocked-deployment
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Deployments Failed Everywhere After a Policy Change
+skills:
+- ci-cd
+- aws
+- scp
+- aws-config
+objectives:
+- Deployments Failed Everywhere After a Policy Change
+statement: After a new SCP was attached to the production OU to restrict regions, deployments in 40 accounts failed with access denied errors, including services that use global endpoints and a disaster recovery job in another region. Diagnose and fix.
+examples:
+- input: 'Scenario: Deployments Failed Everywhere After a Policy Change'
+  output: A diagnosis of an untested region-restriction SCP, with detach, a global-service exemption, DR region, staged rollout and monitoring
+reference_links:
+- https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html
+- https://docs.aws.amazon.com/config/latest/developerguide/WhatIsConfig.html
+concepts:
+- DISTRIBUTED_SYSTEMS.cicd-aws-guardrails
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Root cause: the policy denied all actions outside the approved regions without exempting global services (IAM, CloudFront, Route 53 and others that are served from a single region or have global scope) and the DR region that is in fact approved for failover. The policy was not tested against real usage.
+  Immediate recovery: detach or correct the SCP quickly (the change should be revertible), after confirming nothing unsafe happened in the interval.
+  Fix: use the region-restriction pattern that excludes global services via a list of NotAction entries, and include the DR region; test the policy in a sandbox OU and with the policy simulator; analyse CloudTrail for the actions actually used before enforcing; roll out to one OU at a time.
+  Prevent: a process for SCP changes (peer review, staged rollout, monitoring for AccessDenied spikes after change, and a break-glass role that is exempt).
+grader: manual-review
+status: PUBLISHED
