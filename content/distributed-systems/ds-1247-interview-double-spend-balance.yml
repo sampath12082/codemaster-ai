@@ -1,0 +1,29 @@
+id: ds-1247-interview-double-spend-balance
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Prevent Overdrafts Under Concurrency
+skills:
+- system-design
+- ledger
+objectives:
+- Prevent Overdrafts Under Concurrency
+statement: 'An interviewer asks: two payments of 80 arrive at the same millisecond on an account with 100. How do you make sure only one succeeds?'
+examples:
+- input: 'Scenario: Prevent Overdrafts Under Concurrency'
+  output: Per-account serialisation using conditional updates, locks or a single writer partition, with idempotency keys and tests
+reference_links:
+- https://martinfowler.com/eaaDev/AccountingTransaction.html
+- https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html
+concepts:
+- DISTRIBUTED_SYSTEMS.sd-banking-ledger
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Serialise the check and the posting per account. Options: a conditional update in the database within one transaction (update balance where account = ? and balance >= ?), row-level locking (select for update) on the account, or routing all operations for an account to a single writer partition (a log partitioned by account id) which processes them in order.
+  With a derived balance, keep an account version and use optimistic concurrency on the append (append entry only if the version matches), retrying on conflict; the retry re-evaluates the overdraft rule against the new balance.
+  Also use idempotency keys so a retried request does not post twice, and hold funds with an authorisation entry for card payments. Test with concurrent load and verify the invariant (balance never below the limit) afterwards.
+grader: manual-review
+status: PUBLISHED

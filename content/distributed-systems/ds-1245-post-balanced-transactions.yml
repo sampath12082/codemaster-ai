@@ -1,0 +1,52 @@
+id: ds-1245-post-balanced-transactions
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Post Only Balanced Transactions
+skills:
+- system-design
+- ledger
+objectives:
+- Post Only Balanced Transactions
+statement: |
+  Entries are "txn:account:amount" (signed integer amounts). Group entries by transaction id. A transaction is accepted only if its entries sum to zero; rejected transactions change nothing. Return the balances of the accounts after all accepted transactions, sorted by account name, as "account=balance" joined with commas (omit accounts with no accepted entries), then a vertical bar and "rejected:" and the number of rejected transactions.
+
+  Write the solution in Java, as a method with this signature:
+
+      public String post(String[] entries)
+signature: public String post(String[] entries)
+examples:
+- input: entries = [t1:a:-50, t1:b:50, t2:a:-10, t2:c:5]
+  output: a=-50,b=50|rejected:1
+reference_links:
+- https://martinfowler.com/eaaDev/AccountingTransaction.html
+- https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html
+concepts:
+- DISTRIBUTED_SYSTEMS.sd-banking-ledger
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public String post(String[] entries) {
+      Map<String, List<String[]>> byTxn = new LinkedHashMap<>();
+      for (String e : entries) {
+          String[] p = e.split(":");
+          byTxn.computeIfAbsent(p[0], k -> new ArrayList<>()).add(p);
+      }
+      Map<String, Long> balances = new TreeMap<>();
+      int rejected = 0;
+      for (List<String[]> txn : byTxn.values()) {
+          long sum = 0;
+          for (String[] p : txn) sum += Long.parseLong(p[2]);
+          if (sum != 0) { rejected++; continue; }
+          for (String[] p : txn) balances.merge(p[1], Long.parseLong(p[2]), Long::sum);
+      }
+      List<String> out = new ArrayList<>();
+      for (Map.Entry<String, Long> b : balances.entrySet()) out.add(b.getKey() + "=" + b.getValue());
+      return String.join(",", out) + "|rejected:" + rejected;
+  }
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,30 @@
+id: ds-1249-diagnosis-duplicate-posting-after-retry
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Customers Debited Twice for One Payment
+skills:
+- system-design
+- ledger
+objectives:
+- Customers Debited Twice for One Payment
+statement: After a network blip between the payment service and the ledger, 1,200 customers were debited twice. The payment service timed out and retried; the ledger had already posted the first request. Diagnose, quantify, fix and prevent.
+examples:
+- input: 'Scenario: Customers Debited Twice for One Payment'
+  output: A diagnosis of retries without unique posting references, fixed with idempotent references, reversals and reconciliation
+reference_links:
+- https://martinfowler.com/eaaDev/AccountingTransaction.html
+- https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html
+concepts:
+- DISTRIBUTED_SYSTEMS.sd-banking-ledger
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Root cause: a non-idempotent posting API. A timeout does not mean failure, and the retry carried no unique reference that the ledger could use to detect the duplicate.
+  Impact: find postings with the same payment reference or identical amount, account and time window; compute the duplicated amount; reverse with correcting transactions referencing the originals; compensate fees and notify customers.
+  Fix: require a unique posting reference per business operation, enforced by a unique constraint, returning the original result for duplicates; make the retry policy use the same reference.
+  Prevent: chaos tests with timeouts after commit, a daily reconciliation that flags duplicate references and mismatches with the payment provider, and alerts on retry rates.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,30 @@
+id: ds-1262-decision-risk-checks-pre-trade
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Where Risk Checks Sit
+skills:
+- system-design
+- trading
+objectives:
+- Where Risk Checks Sit
+statement: Pre-trade risk checks (credit limits, position limits, price bands) can run inside the matching engine, in a separate service before it, or after the trade. Decide.
+examples:
+- input: 'Scenario: Where Risk Checks Sit'
+  output: Pre-trade checks in a separate partitioned service with sanity checks in the engine, a kill switch and measures
+reference_links:
+- https://www.investopedia.com/terms/o/order-book.asp
+- https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html
+concepts:
+- DISTRIBUTED_SYSTEMS.sd-trading-platform
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Run mandatory pre-trade checks before the engine in a dedicated, low-latency risk service (or library in the gateway) using in-memory exposure state, and keep only cheap sanity checks (price bands, size limits) in the engine. Checks after the trade are too late to prevent loss and regulators require pre-trade controls.
+  Why not inside the engine for everything: it would slow the critical path and tie engine releases to risk rule changes. Why a separate step: rules change often, and state per participant can be partitioned by participant.
+  Details: keep exposure updated from the trade stream (eventual consistency window must be accounted for with conservative limits), a kill switch to cancel all orders for a participant, and tests with replayed data.
+  Measure: added latency, rejected order rates, and breaches (zero tolerated).
+grader: manual-review
+status: PUBLISHED

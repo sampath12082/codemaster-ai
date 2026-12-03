@@ -1,0 +1,29 @@
+id: ds-1205-interview-chat-connection-routing
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: How Does a Message Reach the Right Phone
+skills:
+- system-design
+- chat
+objectives:
+- How Does a Message Reach the Right Phone
+statement: 'An interviewer asks: user A sends a message to user B. Millions of users are connected. Walk through how the message finds B''s connection.'
+examples:
+- input: 'Scenario: How Does a Message Reach the Right Phone'
+  output: A connection registry, durable storage with per-conversation ordering, forwarding or push with resync, and receipts
+reference_links:
+- https://www.rfc-editor.org/rfc/rfc6455
+- https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html
+concepts:
+- DISTRIBUTED_SYSTEMS.sd-messaging-app
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Clients hold persistent connections (WebSocket or a custom protocol) to gateway servers. A connection registry (a fast key-value store with expiry, or a consistent hash of user id to gateway) records which gateway holds each user's connections (one per device).
+  Send path: A's gateway authenticates and validates, assigns a per-conversation sequence number and message id (idempotent by client id), persists the message durably (a partitioned log or store by conversation id), then looks up B's gateways and forwards. If B has no live connection, it triggers a push notification, and B syncs from the stored messages on reconnect using the last sequence it has.
+  Receipts flow back as small events. Mention multi-device sync, ordering by conversation partition, group fan-out via a queue, rate limits, and how a gateway failure causes clients to reconnect and resync.
+grader: manual-review
+status: PUBLISHED

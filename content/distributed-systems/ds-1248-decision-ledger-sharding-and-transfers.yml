@@ -1,0 +1,29 @@
+id: ds-1248-decision-ledger-sharding-and-transfers
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Transfers Between Accounts on Different Shards
+skills:
+- system-design
+- ledger
+objectives:
+- Transfers Between Accounts on Different Shards
+statement: 'A bank shards its ledger by account id. A transfer between two accounts on different shards must be atomic. Options: two-phase commit, a saga with a holding account, or keeping both accounts on the same shard by design. Decide.'
+examples:
+- input: 'Scenario: Transfers Between Accounts on Different Shards'
+  output: A saga through a suspense account with balanced idempotent steps, preferred over two-phase commit, with monitoring
+reference_links:
+- https://martinfowler.com/eaaDev/AccountingTransaction.html
+- https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html
+concepts:
+- DISTRIBUTED_SYSTEMS.sd-banking-ledger
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Use a saga with an intermediate in-flight (suspense) account, which is the standard bookkeeping approach. Step 1 debits the source to the suspense account on the source shard (a balanced local transaction); step 2 credits the destination from the suspense account on the destination shard; failures are compensated by returning funds from the suspense account. Every step is a balanced, idempotent transaction, and the suspense balance is a monitored control (it should trend to zero).
+  Two-phase commit across shards limits availability and throughput. Co-locating accounts cannot cover arbitrary transfers.
+  Details: unique transfer ids, state per transfer, timeouts, and reconciliation of the suspense account. Measure: stuck transfers, suspense balance age, and end-to-end latency.
+grader: manual-review
+status: PUBLISHED

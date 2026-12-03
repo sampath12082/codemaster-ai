@@ -1,0 +1,30 @@
+id: ds-1233-interview-design-pay-run
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Design the Monthly Pay Run
+skills:
+- system-design
+- payroll
+objectives:
+- Design the Monthly Pay Run
+statement: An interviewer asks you to design the monthly pay run for 200,000 employees in 40 countries, with a 6-hour processing window and strict correctness. Walk through your design.
+examples:
+- input: 'Scenario: Design the Monthly Pay Run'
+  output: A staged, idempotent pipeline with frozen inputs, versioned country rules, validation and approval, bank reconciliation and operations
+reference_links:
+- https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html
+- https://martinfowler.com/eaaDev/AccountingNarrative.html
+concepts:
+- DISTRIBUTED_SYSTEMS.sd-payroll
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Model the run as a pipeline with explicit states: collect inputs (time, absences, changes with effective dates), calculate, validate, approve, pay, and post to the ledger. Freeze inputs at a cut-off so the calculation is reproducible.
+  Calculation: partition employees by legal entity or country and batch them across workers (200,000 over 6 hours is easy, so aim for minutes and re-run ability); country-specific rules as versioned rule sets with effective dates; exact decimal arithmetic; results stored per employee and period with a unique key so retries are idempotent.
+  Validation: comparisons with last month (outlier detection), totals to expectations, and approvals by a separate role. Payment: generate bank files, send, and reconcile confirmations; failed payments go to a repair queue.
+  Operations: audit trail, security of personal data, backups and a tested restore, and a runbook for failure at each stage.
+grader: manual-review
+status: PUBLISHED

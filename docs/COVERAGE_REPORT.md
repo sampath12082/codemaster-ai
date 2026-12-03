@@ -11,7 +11,7 @@ Target for every metric: 95%. Metrics below target are flagged INCOMPLETE.
 | Java | 52.3% | 15.6% | 18.7% | 45.1% | 43.5% | 849 / 879 | INCOMPLETE |
 | Spring Boot | 30.0% | 4.5% | 6.9% | 14.3% | 18.5% | 107 / 117 | INCOMPLETE |
 | AWS | 69.0% | 5.5% | 10.0% | 69.0% | 0.0% | 147 / 181 | INCOMPLETE |
-| Distributed systems | 81.1% | 15.4% | 19.8% | 81.1% | 9.8% | 292 / 292 | INCOMPLETE |
+| Distributed systems | 87.4% | 21.7% | 26.0% | 87.4% | 16.1% | 418 / 418 | INCOMPLETE |
 
 ## Focus areas (target 95% on all three)
 
@@ -21,7 +21,7 @@ Defined in `coverage/focus.yml`. Item counts are tag counts, so one item that ta
 |---|---|---|---|---|---|---|
 | A. Object-oriented programming (Java) | 15 | 210 | 100.0% | 100.0% | 100.0% | OK |
 | B. SOLID, design patterns and architecture styles (Java and Spring) | 34 | 476 | 100.0% | 100.0% | 100.0% | OK |
-| C. System design (tracks, named systems, reviews, incidents) | 28 | 185 | 57.1% | 47.2% | 47.8% | INCOMPLETE |
+| C. System design (tracks, named systems, reviews, incidents) | 28 | 311 | 89.3% | 79.3% | 79.9% | INCOMPLETE |
 | D. CI/CD governance | 16 | 14 | 6.2% | 6.2% | 6.2% | INCOMPLETE |
 
 ## Metric definitions
@@ -1289,17 +1289,17 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 
 **Status: INCOMPLETE.** 5 of 5 metrics are below the 95% target.
 
-Published items: 292. Tagged: 292. Untagged: 0. Countable concepts: 143. Versions: CURRENT.
+Published items: 418. Tagged: 418. Untagged: 0. Countable concepts: 143. Versions: CURRENT.
 
 ### Metrics
 
 | Metric | Achieved / possible | Value | Target | Status |
 |---|---|---|---|---|
-| Concept coverage | 116 / 143 | 81.1% | 95% | INCOMPLETE |
-| Question type coverage | 308 / 2002 | 15.4% | 95% | INCOMPLETE |
-| Difficulty coverage | 226 / 1144 | 19.8% | 95% | INCOMPLETE |
-| Version coverage | 116 / 143 | 81.1% | 95% | INCOMPLETE |
-| Coding challenge coverage | 14 / 143 | 9.8% | 95% | INCOMPLETE |
+| Concept coverage | 125 / 143 | 87.4% | 95% | INCOMPLETE |
+| Question type coverage | 434 / 2002 | 21.7% | 95% | INCOMPLETE |
+| Difficulty coverage | 298 / 1144 | 26.0% | 95% | INCOMPLETE |
+| Version coverage | 125 / 143 | 87.4% | 95% | INCOMPLETE |
+| Coding challenge coverage | 23 / 143 | 16.1% | 95% | INCOMPLETE |
 
 ### Coverage by domain
 
@@ -1309,64 +1309,49 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 |---|---|---|---|---|---|
 | Microservices architecture | 50 | 100.0% | 10.1% | 16.2% | INCOMPLETE |
 | Distributed systems fundamentals | 53 | 100.0% | 7.4% | 13.4% | INCOMPLETE |
-| System design programme | 24 | 50.0% | 50.0% | 50.0% | INCOMPLETE |
+| System design programme | 24 | 87.5% | 87.5% | 87.5% | INCOMPLETE |
 | CI/CD and delivery governance | 16 | 6.2% | 6.2% | 6.2% | INCOMPLETE |
 
 ### Question formats (Level 2)
 
 | Format | Items | Concepts with the format | Concepts without |
 |---|---|---|---|
-| MCQ | 66 | 74 | 69 |
-| MULTI_SELECT | 29 | 36 | 107 |
-| FILL_BLANK | 19 | 19 | 124 |
-| TRUE_FALSE | 26 | 27 | 116 |
-| OUTPUT_PREDICTION | 26 | 26 | 117 |
-| DEBUGGING | 14 | 14 | 129 |
-| CODE_COMPLETION | 14 | 14 | 129 |
-| CODING_CHALLENGE | 14 | 14 | 129 |
-| REFACTORING | 14 | 14 | 129 |
-| SCENARIO_INTERVIEW | 14 | 14 | 129 |
-| ARCHITECTURE_REVIEW | 14 | 14 | 129 |
-| DESIGN_DECISION | 14 | 14 | 129 |
-| PRODUCTION_DIAGNOSIS | 14 | 14 | 129 |
-| CASE_STUDY | 14 | 14 | 129 |
+| MCQ | 75 | 83 | 60 |
+| MULTI_SELECT | 38 | 45 | 98 |
+| FILL_BLANK | 28 | 28 | 115 |
+| TRUE_FALSE | 35 | 36 | 107 |
+| OUTPUT_PREDICTION | 35 | 35 | 108 |
+| DEBUGGING | 23 | 23 | 120 |
+| CODE_COMPLETION | 23 | 23 | 120 |
+| CODING_CHALLENGE | 23 | 23 | 120 |
+| REFACTORING | 23 | 23 | 120 |
+| SCENARIO_INTERVIEW | 23 | 23 | 120 |
+| ARCHITECTURE_REVIEW | 23 | 23 | 120 |
+| DESIGN_DECISION | 23 | 23 | 120 |
+| PRODUCTION_DIAGNOSIS | 23 | 23 | 120 |
+| CASE_STUDY | 23 | 23 | 120 |
 
 ### Difficulty levels (Level 3)
 
 | Level | Source | Items | Concepts with the level | Concepts without |
 |---|---|---|---|---|
-| L1 Beginner | not produced by the mapping | 14 | 14 | 129 |
-| L2 Basic | mapped from EASY | 60 | 51 | 92 |
-| L3 Intermediate | mapped from MEDIUM | 66 | 60 | 83 |
-| L4 Advanced | mapped from HARD | 54 | 45 | 98 |
-| L5 Senior Engineer | not produced by the mapping | 42 | 14 | 129 |
-| L6 Lead Engineer | not produced by the mapping | 14 | 14 | 129 |
-| L7 Architect | not produced by the mapping | 28 | 14 | 129 |
-| L8 Engineering Manager | not produced by the mapping | 14 | 14 | 129 |
+| L1 Beginner | not produced by the mapping | 23 | 23 | 120 |
+| L2 Basic | mapped from EASY | 78 | 60 | 83 |
+| L3 Intermediate | mapped from MEDIUM | 84 | 69 | 74 |
+| L4 Advanced | mapped from HARD | 72 | 54 | 89 |
+| L5 Senior Engineer | not produced by the mapping | 69 | 23 | 120 |
+| L6 Lead Engineer | not produced by the mapping | 23 | 23 | 120 |
+| L7 Architect | not produced by the mapping | 46 | 23 | 120 |
+| L8 Engineering Manager | not produced by the mapping | 23 | 23 | 120 |
 
 ### Versions
 
 | Version | Applicable concepts | Covered | Value |
 |---|---|---|---|
-| CURRENT | 143 | 116 | 81.1% |
+| CURRENT | 143 | 125 | 87.4% |
 
-### Missing concepts (27 of 143)
+### Missing concepts (18 of 143)
 
-
-**System design programme > Reference systems > Consumer platforms**
-
-- `DISTRIBUTED_SYSTEMS.sd-video-streaming` Design a video streaming platform (Netflix style) [CURRENT]
-- `DISTRIBUTED_SYSTEMS.sd-ride-hailing` Design a ride-hailing platform (Uber style) [CURRENT]
-- `DISTRIBUTED_SYSTEMS.sd-messaging-app` Design a messaging app (WhatsApp style) [CURRENT]
-- `DISTRIBUTED_SYSTEMS.sd-photo-sharing` Design a photo sharing network (Instagram style) [CURRENT]
-
-**System design programme > Reference systems > Enterprise and financial systems**
-
-- `DISTRIBUTED_SYSTEMS.sd-payroll` Design a payroll system [CURRENT]
-- `DISTRIBUTED_SYSTEMS.sd-banking-ledger` Design a banking ledger and core banking services [CURRENT]
-- `DISTRIBUTED_SYSTEMS.sd-trading-platform` Design a trading platform and order matching [CURRENT]
-- `DISTRIBUTED_SYSTEMS.sd-erp` Design an ERP platform [CURRENT]
-- `DISTRIBUTED_SYSTEMS.sd-hrms` Design an HRMS platform [CURRENT]
 
 **System design programme > Review and leadership tracks > Reviewing designs and incidents**
 
