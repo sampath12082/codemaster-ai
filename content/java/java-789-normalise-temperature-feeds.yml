@@ -1,0 +1,64 @@
+id: java-789-normalise-temperature-feeds
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Adapt Three Sensor Formats to One
+skills:
+- design-patterns
+- structural
+objectives:
+- Adapt Three Sensor Formats to One
+statement: 'Three sensor vendors send readings as "F:n", "C:n" or "K:n". Adapt each to whole degrees Celsius: F gives (n - 32) * 5 / 9, C is unchanged, K gives n - 273 (all integer arithmetic). Skip readings with another unit or a number that cannot be parsed. Return the converted values in order, joined with commas.'
+signature: public String normalise(String[] readings)
+examples:
+- input: readings = [F:212, C:21, K:300]
+  output: 100,21,27
+reference_links:
+- https://en.wikipedia.org/wiki/Adapter_pattern
+concepts:
+- JAVA.adapter-pattern
+tests:
+- args: new String[]{"F:212","C:21","K:300"}
+  expected: '"100,21,27"'
+  hidden: false
+- args: new String[]{}
+  expected: '""'
+  hidden: true
+- args: new String[]{"X:5","C:x","C:-4"}
+  expected: '"-4"'
+  hidden: true
+- args: new String[]{"F:32","K:273"}
+  expected: '"0,0"'
+  hidden: true
+reference_solution: |
+  interface Celsius { int deg(); }
+  static Celsius adapt(String r) {
+      int i = r.indexOf(':');
+      if (i != 1) return null;
+      int n;
+      try { n = Integer.parseInt(r.substring(2)); } catch (NumberFormatException e) { return null; }
+      switch (r.charAt(0)) {
+          case 'F': return () -> (n - 32) * 5 / 9;
+          case 'C': return () -> n;
+          case 'K': return () -> n - 273;
+          default: return null;
+      }
+  }
+  public String normalise(String[] readings) {
+      StringBuilder sb = new StringBuilder();
+      for (String r : readings) {
+          Celsius c = adapt(r);
+          if (c == null) continue;
+          if (sb.length() > 0) sb.append(',');
+          sb.append(c.deg());
+      }
+      return sb.toString();
+  }
+grader: java-driver
+status: PUBLISHED

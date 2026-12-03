@@ -1,0 +1,56 @@
+id: java-790-refactor-logger-branches
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace Type Checks With an Adapter
+skills:
+- design-patterns
+- structural
+objectives:
+- Replace Type Checks With an Adapter
+statement: |
+  The method branches on which legacy logger it received. Refactor so the application code talks to one Logger interface and an adapter wraps the legacy one. Keep the output: kind "old" writes "OLD[" + msg + "]", kind "vendor" writes "V:" + msg.toUpperCase(), anything else writes "NONE".
+
+  ```
+  public String log(String kind, String msg) {
+      if (kind.equals("old")) return "OLD[" + msg + "]";
+      else if (kind.equals("vendor")) return "V:" + msg.toUpperCase();
+      return "NONE";
+  }
+  ```
+signature: public String log(String kind, String msg)
+examples:
+- input: kind = "vendor", msg = "hi"
+  output: V:HI
+reference_links:
+- https://en.wikipedia.org/wiki/Adapter_pattern
+concepts:
+- JAVA.adapter-pattern
+tests:
+- args: '"vendor", "hi"'
+  expected: '"V:HI"'
+  hidden: false
+- args: '"old", "x"'
+  expected: '"OLD[x]"'
+  hidden: true
+- args: '"zzz", "x"'
+  expected: '"NONE"'
+  hidden: true
+reference_solution: |
+  interface Logger { String log(String msg); }
+  static class OldLogger { String write(String m) { return "OLD[" + m + "]"; } }
+  static class VendorLogger { String emit(String m) { return "V:" + m.toUpperCase(); } }
+  static class OldAdapter implements Logger { private final OldLogger o = new OldLogger(); public String log(String m) { return o.write(m); } }
+  static class VendorAdapter implements Logger { private final VendorLogger v = new VendorLogger(); public String log(String m) { return v.emit(m); } }
+  public String log(String kind, String msg) {
+      Logger l = kind.equals("old") ? new OldAdapter() : kind.equals("vendor") ? new VendorAdapter() : null;
+      return l == null ? "NONE" : l.log(msg);
+  }
+grader: java-driver
+status: PUBLISHED

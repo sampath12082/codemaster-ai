@@ -1,0 +1,82 @@
+id: java-832-refactor-caching-into-proxy
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Move Caching Out of the Service Into a Proxy
+skills:
+- design-patterns
+- structural
+objectives:
+- Move Caching Out of the Service Into a Proxy
+statement: |
+  PriceService mixes the price calculation with caching. Refactor so the service only calculates and a separate caching proxy (same interface) does the caching. Keep the output: results joined by commas, then a bar and the number of real calculations.
+
+  ```
+  static int calcs = 0;
+  static class PriceService {
+      private final Map<String, Integer> cache = new HashMap<>();
+      int price(String sku) {
+          Integer c = cache.get(sku);
+          if (c != null) return c;
+          calcs++;
+          int p = sku.length() * 10;
+          cache.put(sku, p);
+          return p;
+      }
+  }
+  public String run(String[] skus) {
+      calcs = 0;
+      PriceService s = new PriceService();
+      StringBuilder sb = new StringBuilder();
+      for (int i = 0; i < skus.length; i++) { if (i > 0) sb.append(','); sb.append(s.price(skus[i])); }
+      return sb + "|" + calcs;
+  }
+  ```
+signature: public String run(String[] skus)
+examples:
+- input: skus = [ab, abc, ab]
+  output: 20,30,20|2
+reference_links:
+- https://en.wikipedia.org/wiki/Proxy_pattern
+concepts:
+- JAVA.proxy-pattern
+tests:
+- args: new String[]{"ab","abc","ab"}
+  expected: '"20,30,20|2"'
+  hidden: false
+- args: new String[]{}
+  expected: '"|0"'
+  hidden: true
+- args: new String[]{"x","x","x"}
+  expected: '"10,10,10|1"'
+  hidden: true
+reference_solution: |
+  static int calcs = 0;
+  interface Prices { int price(String sku); }
+  static class PriceService implements Prices {
+      public int price(String sku) { calcs++; return sku.length() * 10; }
+  }
+  static class CachingPrices implements Prices {
+      private final Prices inner; private final Map<String, Integer> cache = new HashMap<>();
+      CachingPrices(Prices inner) { this.inner = inner; }
+      public int price(String sku) {
+          Integer c = cache.get(sku);
+          if (c == null) { c = inner.price(sku); cache.put(sku, c); }
+          return c;
+      }
+  }
+  public String run(String[] skus) {
+      calcs = 0;
+      Prices s = new CachingPrices(new PriceService());
+      StringBuilder sb = new StringBuilder();
+      for (int i = 0; i < skus.length; i++) { if (i > 0) sb.append(','); sb.append(s.price(skus[i])); }
+      return sb + "|" + calcs;
+  }
+grader: java-driver
+status: PUBLISHED

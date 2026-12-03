@@ -1,0 +1,63 @@
+id: java-831-protection-proxy-roles
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: A Protection Proxy by Role
+skills:
+- design-patterns
+- structural
+objectives:
+- A Protection Proxy by Role
+statement: 'A document store has read, write and delete. A protection proxy allows: admin all three, editor read and write, viewer read only. Any other role is denied everything. Return "ok" or "denied" for each action in order, joined with commas. Unknown actions are denied. Only allowed calls may reach the real store, and the proxy must be the only code that checks roles.'
+signature: public String run(String role, String[] actions)
+examples:
+- input: role = "editor", actions = [read, delete, write]
+  output: ok,denied,ok
+reference_links:
+- https://en.wikipedia.org/wiki/Proxy_pattern
+concepts:
+- JAVA.proxy-pattern
+tests:
+- args: '"editor", new String[]{"read","delete","write"}'
+  expected: '"ok,denied,ok"'
+  hidden: false
+- args: '"admin", new String[]{"delete"}'
+  expected: '"ok"'
+  hidden: true
+- args: '"viewer", new String[]{"read","write"}'
+  expected: '"ok,denied"'
+  hidden: true
+- args: '"guest", new String[]{"read"}'
+  expected: '"denied"'
+  hidden: true
+- args: '"admin", new String[]{"print"}'
+  expected: '"denied"'
+  hidden: true
+reference_solution: |
+  interface Store { String do_(String action); }
+  static class RealStore implements Store { public String do_(String action) { return "ok"; } }
+  static class GuardedStore implements Store {
+      private final Store real; private final Set<String> allowed;
+      GuardedStore(Store real, String role) {
+          this.real = real;
+          if (role.equals("admin")) allowed = new HashSet<>(Arrays.asList("read", "write", "delete"));
+          else if (role.equals("editor")) allowed = new HashSet<>(Arrays.asList("read", "write"));
+          else if (role.equals("viewer")) allowed = new HashSet<>(Arrays.asList("read"));
+          else allowed = new HashSet<>();
+      }
+      public String do_(String action) { return allowed.contains(action) ? real.do_(action) : "denied"; }
+  }
+  public String run(String role, String[] actions) {
+      Store s = new GuardedStore(new RealStore(), role);
+      StringBuilder sb = new StringBuilder();
+      for (String a : actions) { if (sb.length() > 0) sb.append(','); sb.append(s.do_(a)); }
+      return sb.toString();
+  }
+grader: java-driver
+status: PUBLISHED

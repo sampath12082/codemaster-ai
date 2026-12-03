@@ -1,0 +1,61 @@
+id: java-804-refactor-subclass-explosion
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace Combination Subclasses With Decorators
+skills:
+- design-patterns
+- structural
+objectives:
+- Replace Combination Subclasses With Decorators
+statement: |
+  Three subclasses exist for formatting: Bold, Italic and BoldItalic. Refactor to decorators so any combination can be built from two small classes. Keep the output: bold wraps in <b></b>, italic in <i></i>, and when both are requested bold is outside: <b><i>text</i></b>.
+
+  ```
+  public String fmt(boolean bold, boolean italic, String t) {
+      if (bold && italic) return "<b><i>" + t + "</i></b>";
+      if (bold) return "<b>" + t + "</b>";
+      if (italic) return "<i>" + t + "</i>";
+      return t;
+  }
+  ```
+signature: public String fmt(boolean bold, boolean italic, String t)
+examples:
+- input: bold = true, italic = true, t = "x"
+  output: <b><i>x</i></b>
+reference_links:
+- https://en.wikipedia.org/wiki/Decorator_pattern
+concepts:
+- JAVA.decorator-pattern
+tests:
+- args: true, true, "x"
+  expected: '"<b><i>x</i></b>"'
+  hidden: false
+- args: true, false, "y"
+  expected: '"<b>y</b>"'
+  hidden: true
+- args: false, true, "z"
+  expected: '"<i>z</i>"'
+  hidden: true
+- args: false, false, "w"
+  expected: '"w"'
+  hidden: true
+reference_solution: |
+  interface Text { String get(); }
+  static class Plain implements Text { final String s; Plain(String s) { this.s = s; } public String get() { return s; } }
+  static class Bold implements Text { final Text in; Bold(Text in) { this.in = in; } public String get() { return "<b>" + in.get() + "</b>"; } }
+  static class Italic implements Text { final Text in; Italic(Text in) { this.in = in; } public String get() { return "<i>" + in.get() + "</i>"; } }
+  public String fmt(boolean bold, boolean italic, String t) {
+      Text x = new Plain(t);
+      if (italic) x = new Italic(x);
+      if (bold) x = new Bold(x);
+      return x.get();
+  }
+grader: java-driver
+status: PUBLISHED

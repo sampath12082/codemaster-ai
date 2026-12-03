@@ -1,0 +1,33 @@
+id: java-835-diagnosis-caching-proxy-stale-prices
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Customers Charged Old Prices After a Price Change
+skills:
+- design-patterns
+- structural
+objectives:
+- Customers Charged Old Prices After a Price Change
+statement: After prices are updated at 09:00, the shop still shows and charges the old prices for some customers until late afternoon. A caching proxy in front of the price service was added last week with a 12-hour time to live and a per-instance in-memory cache across eight instances. Diagnose, quantify, fix and prevent.
+examples:
+- input: 'Scenario: Customers Charged Old Prices After a Price Change'
+  output: A diagnosis of stale per-instance proxy caches with event-based invalidation and checkout from the source of truth
+reference_links:
+- https://en.wikipedia.org/wiki/Proxy_pattern
+concepts:
+- JAVA.proxy-pattern
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Root cause: the cache never learns about updates; each of the eight instances holds entries up to 12 hours, so different instances show different prices, depending on which one handled the request and when it cached the entry.
+  Evidence: the same SKU returns different prices from different instances; the timing matches cache ages.
+  Impact: find orders placed during the stale window with prices that differ from the price list, compute under- or over-charging, and decide with finance on corrections and customer communication.
+  Fix: shorten the time to live to match the business tolerance, invalidate on price change events (publish an event and evict), and read the authoritative price at checkout rather than the cache.
+  Prevent: define staleness limits per data type, a test for invalidation, and a metric on cache age and hit rate. Make price display and price charged use the same source.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,32 @@
+id: java-807-diagnosis-decorator-order-retry
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Duplicate Charges After Adding Retries
+skills:
+- design-patterns
+- structural
+objectives:
+- Duplicate Charges After Adding Retries
+statement: After adding a RetryingClient decorator to the payment client, a few customers are charged twice. Logs show a timeout followed by a retry, and the first request had actually succeeded at the provider. Diagnose the cause, quantify the impact, fix and prevent.
+examples:
+- input: 'Scenario: Duplicate Charges After Adding Retries'
+  output: A diagnosis of retrying a non-idempotent call via a decorator, with idempotency keys and reconciliation
+reference_links:
+- https://en.wikipedia.org/wiki/Decorator_pattern
+concepts:
+- JAVA.decorator-pattern
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Root cause: retrying a non-idempotent operation. The decorator retried on timeout, but a timeout does not mean failure; the provider may have processed the first call. The decorator was applied without considering which operations are safe.
+  Impact: find payments with the same order id within the retry window, compare to provider records, refund duplicates, and notify customers.
+  Fix: send an idempotency key per logical payment so the provider deduplicates, and limit retries to idempotent calls or to connect errors before sending. Keep the retry decorator generic but give each operation a policy.
+  Prevent: tests that simulate a timeout after success, reconciliation between orders and provider charges daily, and a design rule that every decorator that changes failure semantics is reviewed with the operation's idempotency in mind. Order matters too: place retry outside the circuit breaker consciously.
+grader: manual-review
+status: PUBLISHED
