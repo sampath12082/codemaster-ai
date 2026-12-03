@@ -1,0 +1,76 @@
+id: java-888-refactor-duplicate-reports
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Merge Two Similar Methods Into a Template
+skills:
+- design-patterns
+- behavioural
+objectives:
+- Merge Two Similar Methods Into a Template
+statement: |
+  daily and weekly share the same steps with small differences. Refactor into one template with the varying parts as steps, keeping output: "daily" gives "DAILY:" followed by the values each in brackets; "weekly" gives "WEEKLY:" followed by the values joined by semicolons.
+
+  ```
+  public String report(String kind, int[] v) {
+      if (kind.equals("daily")) {
+          StringBuilder sb = new StringBuilder("DAILY:");
+          for (int x : v) sb.append("[").append(x).append("]");
+          return sb.toString();
+      } else {
+          StringBuilder sb = new StringBuilder("WEEKLY:");
+          for (int i = 0; i < v.length; i++) { if (i > 0) sb.append(";"); sb.append(v[i]); }
+          return sb.toString();
+      }
+  }
+  ```
+signature: public String report(String kind, int[] v)
+examples:
+- input: kind = "daily", v = [1, 2]
+  output: DAILY:[1][2]
+reference_links:
+- https://en.wikipedia.org/wiki/Template_method_pattern
+concepts:
+- JAVA.template-method-pattern
+tests:
+- args: '"daily", new int[]{1,2}'
+  expected: '"DAILY:[1][2]"'
+  hidden: false
+- args: '"weekly", new int[]{3,4,5}'
+  expected: '"WEEKLY:3;4;5"'
+  hidden: true
+- args: '"weekly", new int[]{}'
+  expected: '"WEEKLY:"'
+  hidden: true
+- args: '"daily", new int[]{}'
+  expected: '"DAILY:"'
+  hidden: true
+reference_solution: |
+  static abstract class Report {
+      abstract String title();
+      abstract String item(int x, boolean first);
+      final String build(int[] v) {
+          StringBuilder sb = new StringBuilder(title());
+          for (int i = 0; i < v.length; i++) sb.append(item(v[i], i == 0));
+          return sb.toString();
+      }
+  }
+  static class Daily extends Report {
+      String title() { return "DAILY:"; }
+      String item(int x, boolean first) { return "[" + x + "]"; }
+  }
+  static class Weekly extends Report {
+      String title() { return "WEEKLY:"; }
+      String item(int x, boolean first) { return (first ? "" : ";") + x; }
+  }
+  public String report(String kind, int[] v) {
+      return (kind.equals("daily") ? new Daily() : new Weekly()).build(v);
+  }
+grader: java-driver
+status: PUBLISHED

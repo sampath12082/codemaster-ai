@@ -1,0 +1,81 @@
+id: java-900-debug-undo-delete
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Undo That Cannot Restore Deleted Text
+skills:
+- design-patterns
+- behavioural
+- undo
+objectives:
+- Undo That Cannot Restore Deleted Text
+statement: |
+  The editor supports "add:x" and "del" (delete the last character) and "undo" (reverse the last command). run(ops) returns the final text. Undoing a delete does not restore the character. Fix the delete command so it remembers what it removed. Ignore a "del" on empty text, and an "undo" with nothing to undo.
+
+  ```
+  static StringBuilder text = new StringBuilder();
+  public String run(String[] ops) {
+      text = new StringBuilder();
+      Deque<String> history = new ArrayDeque<>();
+      for (String op : ops) {
+          if (op.startsWith("add:")) { text.append(op.substring(4)); history.push("add:" + op.substring(4).length()); }
+          else if (op.equals("del") && text.length() > 0) { text.setLength(text.length() - 1); history.push("del"); }
+          else if (op.equals("undo") && !history.isEmpty()) {
+              String h = history.pop();
+              if (h.startsWith("add:")) text.setLength(text.length() - Integer.parseInt(h.substring(4)));
+          }
+      }
+      return text.toString();
+  }
+  ```
+signature: public String run(String[] ops)
+examples:
+- input: ops = [add:ab, del, undo]
+  output: ab
+reference_links:
+- https://en.wikipedia.org/wiki/Command_pattern
+concepts:
+- JAVA.command-pattern
+tests:
+- args: new String[]{"add:ab","del","undo"}
+  expected: '"ab"'
+  hidden: false
+- args: new String[]{"add:abc","undo"}
+  expected: '""'
+  hidden: true
+- args: new String[]{"undo","add:x"}
+  expected: '"x"'
+  hidden: true
+- args: new String[]{"add:xy","del","del","undo"}
+  expected: '"x"'
+  hidden: true
+- args: new String[]{"del"}
+  expected: '""'
+  hidden: true
+reference_solution: |
+  public String run(String[] ops) {
+      StringBuilder text = new StringBuilder();
+      Deque<String> history = new ArrayDeque<>();
+      for (String op : ops) {
+          if (op.startsWith("add:")) { text.append(op.substring(4)); history.push("add:" + op.substring(4).length()); }
+          else if (op.equals("del") && text.length() > 0) {
+              char c = text.charAt(text.length() - 1);
+              text.setLength(text.length() - 1);
+              history.push("del:" + c);
+          }
+          else if (op.equals("undo") && !history.isEmpty()) {
+              String h = history.pop();
+              if (h.startsWith("add:")) text.setLength(text.length() - Integer.parseInt(h.substring(4)));
+              else text.append(h.charAt(4));
+          }
+      }
+      return text.toString();
+  }
+grader: java-driver
+status: PUBLISHED

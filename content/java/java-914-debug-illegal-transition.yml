@@ -1,0 +1,73 @@
+id: java-914-debug-illegal-transition
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: A Workflow That Allows Illegal Moves
+skills:
+- design-patterns
+- behavioural
+objectives:
+- A Workflow That Allows Illegal Moves
+statement: |
+  An order moves NEW to PAID to SHIPPED to DELIVERED. cancel is allowed only from NEW or PAID. next(status, event) returns the new status, or "ERR" when the event is not allowed. Events are "pay", "ship", "deliver", "cancel". Currently a delivered order can be cancelled and a new order can be shipped without payment. Fix the rules.
+
+  ```
+  public String next(String status, String event) {
+      switch (event) {
+          case "pay": return "PAID";
+          case "ship": return "SHIPPED";
+          case "deliver": return "DELIVERED";
+          case "cancel": return "CANCELLED";
+          default: return "ERR";
+      }
+  }
+  ```
+signature: public String next(String status, String event)
+examples:
+- input: status = "NEW", event = "pay"
+  output: PAID
+reference_links:
+- https://en.wikipedia.org/wiki/State_pattern
+concepts:
+- JAVA.state-pattern
+tests:
+- args: '"NEW", "pay"'
+  expected: '"PAID"'
+  hidden: false
+- args: '"NEW", "ship"'
+  expected: '"ERR"'
+  hidden: true
+- args: '"PAID", "ship"'
+  expected: '"SHIPPED"'
+  hidden: true
+- args: '"DELIVERED", "cancel"'
+  expected: '"ERR"'
+  hidden: true
+- args: '"PAID", "cancel"'
+  expected: '"CANCELLED"'
+  hidden: true
+- args: '"SHIPPED", "deliver"'
+  expected: '"DELIVERED"'
+  hidden: true
+- args: '"NEW", "deliver"'
+  expected: '"ERR"'
+  hidden: true
+reference_solution: |
+  public String next(String status, String event) {
+      switch (status + ":" + event) {
+          case "NEW:pay": return "PAID";
+          case "PAID:ship": return "SHIPPED";
+          case "SHIPPED:deliver": return "DELIVERED";
+          case "NEW:cancel":
+          case "PAID:cancel": return "CANCELLED";
+          default: return "ERR";
+      }
+  }
+grader: java-driver
+status: PUBLISHED

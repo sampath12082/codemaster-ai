@@ -1,0 +1,55 @@
+id: java-873-topic-event-bus
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: A Topic-Based Event Bus
+skills:
+- design-patterns
+- behavioural
+- events
+objectives:
+- A Topic-Based Event Bus
+statement: 'Implement an event bus. Commands: "sub:topic:name" subscribes name to the topic (a name already subscribed to that topic is ignored), "unsub:topic:name" removes it, and "pub:topic:msg" delivers msg to the current subscribers in subscription order. Record each delivery as "name<-msg". Return the deliveries joined with commas. Malformed commands are ignored.'
+signature: public String run(String[] cmds)
+examples:
+- input: cmds = [sub:t:a, sub:t:b, pub:t:hi, unsub:t:a, pub:t:yo]
+  output: a<-hi,b<-hi,b<-yo
+reference_links:
+- https://en.wikipedia.org/wiki/Observer_pattern
+concepts:
+- JAVA.observer-pattern
+tests:
+- args: new String[]{"sub:t:a","sub:t:b","pub:t:hi","unsub:t:a","pub:t:yo"}
+  expected: '"a<-hi,b<-hi,b<-yo"'
+  hidden: false
+- args: new String[]{"pub:t:x"}
+  expected: '""'
+  hidden: true
+- args: new String[]{"sub:t:a","sub:t:a","pub:t:m"}
+  expected: '"a<-m"'
+  hidden: true
+- args: new String[]{"bad","sub:u:z","pub:t:q"}
+  expected: '""'
+  hidden: true
+reference_solution: |
+  public String run(String[] cmds) {
+      Map<String, List<String>> subs = new HashMap<>();
+      List<String> out = new ArrayList<>();
+      for (String c : cmds) {
+          String[] p = c.split(":", 3);
+          if (p.length < 3) continue;
+          List<String> list = subs.computeIfAbsent(p[1], k -> new ArrayList<>());
+          if (p[0].equals("sub")) { if (!list.contains(p[2])) list.add(p[2]); }
+          else if (p[0].equals("unsub")) list.remove(p[2]);
+          else if (p[0].equals("pub")) for (String n : list) out.add(n + "<-" + p[2]);
+      }
+      return String.join(",", out);
+  }
+grader: java-driver
+status: PUBLISHED

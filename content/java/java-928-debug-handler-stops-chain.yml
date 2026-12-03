@@ -1,0 +1,64 @@
+id: java-928-debug-handler-stops-chain
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: A Handler That Swallows the Request
+skills:
+- design-patterns
+- behavioural
+objectives:
+- A Handler That Swallows the Request
+statement: |
+  Validation rules run in a chain. Each rule either rejects (returns its failure message) or passes the request to the next rule. check(text) should return the first failure, or "OK". The rules are: non-empty ("empty"), at most 5 characters ("long"), and no spaces ("space"). The chain currently stops after the first rule even when it passes. Fix it.
+
+  ```
+  public String check(String text) {
+      if (text.isEmpty()) return "empty";
+      return "OK";
+  }
+  ```
+signature: public String check(String text)
+examples:
+- input: text = "a b"
+  output: space
+reference_links:
+- https://en.wikipedia.org/wiki/Chain-of-responsibility_pattern
+concepts:
+- JAVA.chain-of-responsibility
+tests:
+- args: '"a b"'
+  expected: '"space"'
+  hidden: false
+- args: '""'
+  expected: '"empty"'
+  hidden: true
+- args: '"abcdefg"'
+  expected: '"long"'
+  hidden: true
+- args: '"abc"'
+  expected: '"OK"'
+  hidden: true
+- args: '"a b cdef"'
+  expected: '"long"'
+  hidden: true
+reference_solution: |
+  interface Rule { String check(String t); }
+  public String check(String text) {
+      List<Rule> chain = new ArrayList<>();
+      chain.add(t -> t.isEmpty() ? "empty" : null);
+      chain.add(t -> t.length() > 5 ? "long" : null);
+      chain.add(t -> t.contains(" ") ? "space" : null);
+      for (Rule r : chain) {
+          String failure = r.check(text);
+          if (failure != null) return failure;
+      }
+      return "OK";
+  }
+grader: java-driver
+status: PUBLISHED

@@ -1,0 +1,72 @@
+id: java-916-refactor-status-switch-to-states
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace a Status Switch With State Objects
+skills:
+- design-patterns
+- behavioural
+objectives:
+- Replace a Status Switch With State Objects
+statement: |
+  Door behaviour is a switch on a status string in every method. Refactor into state objects where each state implements open, close and lock and returns the next state, keeping results. States: CLOSED (open gives OPEN, close stays CLOSED, lock gives LOCKED), OPEN (open stays OPEN, close gives CLOSED, lock stays OPEN since it cannot be locked while open), LOCKED (all actions stay LOCKED). run applies the actions in order from CLOSED and returns the final state.
+
+  ```
+  public String run(String[] actions) {
+      String s = "CLOSED";
+      for (String a : actions) {
+          if (s.equals("CLOSED")) { if (a.equals("open")) s = "OPEN"; else if (a.equals("lock")) s = "LOCKED"; }
+          else if (s.equals("OPEN")) { if (a.equals("close")) s = "CLOSED"; }
+      }
+      return s;
+  }
+  ```
+signature: public String run(String[] actions)
+examples:
+- input: actions = [open, lock, close, lock]
+  output: LOCKED
+reference_links:
+- https://en.wikipedia.org/wiki/State_pattern
+concepts:
+- JAVA.state-pattern
+tests:
+- args: new String[]{"open","lock","close","lock"}
+  expected: '"LOCKED"'
+  hidden: false
+- args: new String[]{}
+  expected: '"CLOSED"'
+  hidden: true
+- args: new String[]{"lock","open"}
+  expected: '"LOCKED"'
+  hidden: true
+- args: new String[]{"open","open"}
+  expected: '"OPEN"'
+  hidden: true
+reference_solution: |
+  interface Door { Door open(); Door close(); Door lock(); String name(); }
+  static class Closed implements Door {
+      public Door open() { return new Open(); } public Door close() { return this; } public Door lock() { return new Locked(); } public String name() { return "CLOSED"; }
+  }
+  static class Open implements Door {
+      public Door open() { return this; } public Door close() { return new Closed(); } public Door lock() { return this; } public String name() { return "OPEN"; }
+  }
+  static class Locked implements Door {
+      public Door open() { return this; } public Door close() { return this; } public Door lock() { return this; } public String name() { return "LOCKED"; }
+  }
+  public String run(String[] actions) {
+      Door d = new Closed();
+      for (String a : actions) {
+          if (a.equals("open")) d = d.open();
+          else if (a.equals("close")) d = d.close();
+          else if (a.equals("lock")) d = d.lock();
+      }
+      return d.name();
+  }
+grader: java-driver
+status: PUBLISHED
