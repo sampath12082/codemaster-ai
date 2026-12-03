@@ -1,0 +1,30 @@
+id: ds-1359-diagnosis-limiter-latency-spike
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: The Rate Limiter Became the Slowest Part of Every Request
+skills:
+- system-design
+- rate-limiting
+objectives:
+- The Rate Limiter Became the Slowest Part of Every Request
+statement: API p99 latency rose from 80 ms to 600 ms. Traces show the rate limit check takes 500 ms at peak. The limiter calls a single Redis instance, which shows high CPU and slow commands, and a recent change added a per-user key scan. Diagnose and fix.
+examples:
+- input: 'Scenario: The Rate Limiter Became the Slowest Part of Every Request'
+  output: A diagnosis of an overloaded shared store from O(n) commands, with removal, sharding, tight timeouts and budgets
+reference_links:
+- https://stripe.com/blog/rate-limiters
+- https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html
+concepts:
+- DISTRIBUTED_SYSTEMS.design-rate-limiter
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Root cause: the limiter is on the critical path and its store is overloaded: a single instance handles all keys, and a new feature that scans keys (O(n) commands) blocks the single-threaded server and delays every check.
+  Evidence: the slow log shows the scan; latency correlates with its execution; CPU on the primary is near 100 percent.
+  Fix: remove scans from the hot store (use a separate store or maintain an index), shard the limiter across a cluster by client id, add timeouts of a few milliseconds with a fail-open fallback, and local pre-aggregation to reduce calls.
+  Prevent: a latency budget for the limiter, command audit (ban O(n) commands in production), load tests including new features, and an alert on limiter latency separate from the API latency.
+grader: manual-review
+status: PUBLISHED

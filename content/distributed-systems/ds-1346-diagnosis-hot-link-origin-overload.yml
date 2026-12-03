@@ -1,0 +1,30 @@
+id: ds-1346-diagnosis-hot-link-origin-overload
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: A Viral Link Overloads the Database
+skills:
+- system-design
+- url-shortener
+objectives:
+- A Viral Link Overloads the Database
+statement: A short link is shared by a celebrity and receives 80,000 requests per second. The redirect service's database CPU hits 100 percent and unrelated links also fail. Diagnose and fix.
+examples:
+- input: 'Scenario: A Viral Link Overloads the Database'
+  output: A hot key diagnosis with layered caching, coalescing, CDN promotion, hot key replication and skewed load tests
+reference_links:
+- https://en.wikipedia.org/wiki/URL_shortening
+- https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html
+concepts:
+- DISTRIBUTED_SYSTEMS.design-url-shortener
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Root cause: a hot key. All requests hit the same record; if the cache entry expired or missed, a stampede reached the database, and one hot partition affected other keys on the same node.
+  Immediate relief: ensure the entry is cached with a long TTL (a redirect mapping rarely changes), enable request coalescing, and add a local in-process cache with a short TTL on each redirect node; if the data is fully static, push the 301 to the CDN.
+  Design fixes: cache layers (CDN, distributed cache, local), replicate hot keys across several cache nodes (key suffix replication), and isolate noisy tenants with rate limiting per link.
+  Prevent: hot key detection (top keys by traffic) with automatic promotion to the CDN, load tests with a skewed traffic distribution, and capacity for 10 times the typical peak on the redirect path.
+grader: manual-review
+status: PUBLISHED

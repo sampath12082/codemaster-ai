@@ -1,0 +1,30 @@
+id: ds-1372-diagnosis-webhook-duplicates-double-credit
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Customers Credited Twice by a Provider Webhook
+skills:
+- system-design
+- payments
+objectives:
+- Customers Credited Twice by a Provider Webhook
+statement: Some customers' wallets were credited twice for one top-up. The provider sent the same webhook twice, and the handler credits the wallet each time it receives it. Diagnose and fix.
+examples:
+- input: 'Scenario: Customers Credited Twice by a Provider Webhook'
+  output: A diagnosis of a non-idempotent webhook handler, with ledger reversals, a unique event record and reconciliation
+reference_links:
+- https://stripe.com/docs/api/idempotent_requests
+- https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html
+concepts:
+- DISTRIBUTED_SYSTEMS.design-payments
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Root cause: a non-idempotent webhook handler. Providers deliver at least once, and retries happen when your endpoint is slow or returns an error after the work was done. The handler did not deduplicate by event id or payment id.
+  Impact: find wallet credits with the same provider event or payment id, compute the amounts, reverse duplicates with ledger entries (not by editing), and handle customers who have already spent the extra funds.
+  Fix: record each processed event id with a unique constraint in the same transaction as the credit; return success for duplicates; verify signatures; make the handler fast by acknowledging then processing asynchronously with idempotency.
+  Prevent: tests that deliver the same webhook concurrently, reconciliation of wallet credits to settled top-ups daily, and alerts on duplicates.
+grader: manual-review
+status: PUBLISHED

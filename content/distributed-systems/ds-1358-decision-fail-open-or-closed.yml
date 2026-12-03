@@ -1,0 +1,29 @@
+id: ds-1358-decision-fail-open-or-closed
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Fail Open or Fail Closed When the Limiter Is Down
+skills:
+- system-design
+- rate-limiting
+objectives:
+- Fail Open or Fail Closed When the Limiter Is Down
+statement: The shared store behind the rate limiter becomes unavailable. Decide whether the API should reject all requests (fail closed) or allow them (fail open), and how to decide per endpoint.
+examples:
+- input: 'Scenario: Fail Open or Fail Closed When the Limiter Is Down'
+  output: 'A per-endpoint policy: fail open with local limits by default and fail closed for abusable or expensive operations, with breakers and tests'
+reference_links:
+- https://stripe.com/blog/rate-limiters
+- https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html
+concepts:
+- DISTRIBUTED_SYSTEMS.design-rate-limiter
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Decide per endpoint by the cost of each failure. Failing open protects availability but exposes the backend to abuse and overload; failing closed protects the backend but turns a limiter outage into a full outage.
+  Default policy: fail open with a conservative local limit (each node enforces a fixed fraction of the limit in memory), so some protection remains and normal clients are unaffected. Fail closed (or very strict local limits) for expensive or abusable operations such as login attempts, password resets, SMS sending and payments.
+  Add a circuit breaker around the store with short timeouts so a slow limiter does not add latency, and alerts when degraded. Test by killing the store in staging. Measure: time spent degraded and requests admitted above the nominal limit.
+grader: manual-review
+status: PUBLISHED

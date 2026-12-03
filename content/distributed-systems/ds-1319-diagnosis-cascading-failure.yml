@@ -1,0 +1,30 @@
+id: ds-1319-diagnosis-cascading-failure
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: A Small Failure Became a Total Outage
+skills:
+- system-design
+- incident-response
+objectives:
+- A Small Failure Became a Total Outage
+statement: A cache cluster lost two nodes at 14:02. By 14:10 the database was overloaded, then the application servers ran out of threads, and by 14:20 the whole site was down. Perform a root cause analysis and list the contributing factors and fixes.
+examples:
+- input: 'Scenario: A Small Failure Became a Total Outage'
+  output: A causal chain analysis of a cascading failure with system-level causes and fixes such as coalescing, shedding, bulkheads and capped retries
+reference_links:
+- https://sre.google/sre-book/postmortem-culture/
+- https://sre.google/workbook/postmortem-culture/
+concepts:
+- DISTRIBUTED_SYSTEMS.sd-incident-rca
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Chain of events: cache loss reduced the hit rate, sending extra traffic to the database; database latency rose; application threads blocked waiting; timeouts caused retries from clients and services, which added load; thread pools were exhausted and health checks failed, so the load balancer removed servers, concentrating traffic on fewer ones (a cascading failure).
+  Root causes are system properties, not the node loss: no protection of the database from a cold cache (no request coalescing or limits), no timeouts and bulkheads for the dependency, retry amplification, and health checks that took healthy-but-busy servers out of rotation.
+  Fixes: request coalescing and stale-while-revalidate, circuit breakers and load shedding, per-dependency thread pools, bounded retries with jitter, capacity for N+2 on the cache, readiness separate from liveness, and game days for losing cache nodes.
+  Detection: alert on database saturation and cache hit ratio.
+grader: manual-review
+status: PUBLISHED

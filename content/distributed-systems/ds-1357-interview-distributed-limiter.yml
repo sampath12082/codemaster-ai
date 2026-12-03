@@ -1,0 +1,30 @@
+id: ds-1357-interview-distributed-limiter
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Design a Rate Limiter for an API Gateway
+skills:
+- system-design
+- rate-limiting
+objectives:
+- Design a Rate Limiter for an API Gateway
+statement: An interviewer asks you to design a rate limiter for a gateway handling 200,000 requests per second across 50 nodes, with per-client limits and different plans.
+examples:
+- input: 'Scenario: Design a Rate Limiter for an API Gateway'
+  output: Token buckets in a sharded atomic store with local pre-aggregation, headers, plan-specific limits and failure behaviour
+reference_links:
+- https://stripe.com/blog/rate-limiters
+- https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html
+concepts:
+- DISTRIBUTED_SYSTEMS.design-rate-limiter
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Algorithm: token bucket per client (burst plus sustained rate), because it is cheap and allows bursts; sliding window counters if strict windows are needed.
+  Where state lives: a shared in-memory store (Redis cluster) with atomic scripts, sharded by client id so each check is one round trip; at 200,000 per second, add local pre-aggregation: each gateway node keeps a local allowance, syncs in batches, and only checks the shared store when the local allowance is exhausted. That trades accuracy (small over-admission) for latency and load.
+  Behaviour: return 429 with Retry-After and rate headers; separate limits by plan, endpoint and cost; differentiate authenticated clients from IPs for anonymous traffic.
+  Failure: if the store is unavailable, fail open for low-risk APIs with local limits, and fail closed for sensitive ones, with alerts. Monitor rejects per client and the limiter's own latency.
+grader: manual-review
+status: PUBLISHED

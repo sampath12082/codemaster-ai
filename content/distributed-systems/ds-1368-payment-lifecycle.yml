@@ -1,0 +1,64 @@
+id: ds-1368-payment-lifecycle
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Run Payments Through Their Lifecycle
+skills:
+- system-design
+- payments
+objectives:
+- Run Payments Through Their Lifecycle
+statement: |
+  Events are "auth:id:amount", "capture:id", "void:id" and "refund:id:amount". Rules: auth creates an AUTHORISED payment (ignore if the id exists); capture moves AUTHORISED to CAPTURED; void moves AUTHORISED to VOIDED; refund is allowed only on a CAPTURED payment when the total refunded stays within the amount, and the payment becomes REFUNDED when fully refunded (otherwise it stays CAPTURED). Any event that breaks a rule is ignored and counted. Return the final states sorted by id as "id=STATE" joined with commas, then a vertical bar and "ignored:" with the count.
+
+  Write the solution in Java, as a method with this signature:
+
+      public String run(String[] events)
+signature: public String run(String[] events)
+examples:
+- input: events = [auth:p1:100, capture:p1, refund:p1:40, refund:p1:70, auth:p2:50, void:p2]
+  output: p1=CAPTURED,p2=VOIDED|ignored:1
+reference_links:
+- https://stripe.com/docs/api/idempotent_requests
+- https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html
+concepts:
+- DISTRIBUTED_SYSTEMS.design-payments
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public String run(String[] events) {
+      Map<String, String> state = new TreeMap<>();
+      Map<String, Long> amount = new HashMap<>(), refunded = new HashMap<>();
+      int ignored = 0;
+      for (String e : events) {
+          String[] p = e.split(":");
+          String id = p[1], st = state.get(id);
+          boolean ok = false;
+          switch (p[0]) {
+              case "auth": if (st == null) { state.put(id, "AUTHORISED"); amount.put(id, Long.parseLong(p[2])); refunded.put(id, 0L); ok = true; } break;
+              case "capture": if ("AUTHORISED".equals(st)) { state.put(id, "CAPTURED"); ok = true; } break;
+              case "void": if ("AUTHORISED".equals(st)) { state.put(id, "VOIDED"); ok = true; } break;
+              case "refund":
+                  if ("CAPTURED".equals(st)) {
+                      long r = Long.parseLong(p[2]);
+                      if (r > 0 && refunded.get(id) + r <= amount.get(id)) {
+                          refunded.put(id, refunded.get(id) + r);
+                          if (refunded.get(id).equals(amount.get(id))) state.put(id, "REFUNDED");
+                          ok = true;
+                      }
+                  }
+                  break;
+              default: break;
+          }
+          if (!ok) ignored++;
+      }
+      List<String> out = new ArrayList<>();
+      for (Map.Entry<String, String> s : state.entrySet()) out.add(s.getKey() + "=" + s.getValue());
+      return String.join(",", out) + "|ignored:" + ignored;
+  }
+grader: manual-review
+status: PUBLISHED

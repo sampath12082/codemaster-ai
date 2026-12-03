@@ -1,0 +1,29 @@
+id: ds-1370-interview-charge-exactly-once-effect
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Charge a Customer Exactly Once
+skills:
+- system-design
+- payments
+objectives:
+- Charge a Customer Exactly Once
+statement: 'An interviewer asks: our checkout creates an order, charges the card through a provider, and then confirms the order. The network can fail at any point. How do you make sure the customer is charged exactly once and the order is consistent?'
+examples:
+- input: 'Scenario: Charge a Customer Exactly Once'
+  output: A durable payment record with an idempotency key, provider call with the same key, recovery by query, webhooks and reconciliation
+reference_links:
+- https://stripe.com/docs/api/idempotent_requests
+- https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html
+concepts:
+- DISTRIBUTED_SYSTEMS.design-payments
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Treat it as a workflow with durable state. Create the order and a payment record (state PENDING) with a unique idempotency key in one local transaction. Call the provider with that key. Record the provider's result and move the state forward, then publish an event for confirmation through an outbox.
+  Failure cases: if the call times out, do not assume failure; retry with the same key (the provider returns the original result) or query the payment by key. If the process crashes after the provider charged, a recovery job finds PENDING payments older than a threshold and resolves them by querying the provider. If the provider confirms later by webhook, handle it idempotently.
+  Add reconciliation (daily) between our records and the provider's settlement, and alerts on stuck PENDING payments. Avoid distributed transactions.
+grader: manual-review
+status: PUBLISHED

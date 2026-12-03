@@ -11,7 +11,7 @@ Target for every metric: 95%. Metrics below target are flagged INCOMPLETE.
 | Java | 52.3% | 15.6% | 18.7% | 45.1% | 43.5% | 849 / 879 | INCOMPLETE |
 | Spring Boot | 30.0% | 4.5% | 6.9% | 14.3% | 18.5% | 107 / 117 | INCOMPLETE |
 | AWS | 69.0% | 5.5% | 10.0% | 69.0% | 0.0% | 147 / 181 | INCOMPLETE |
-| Distributed systems | 87.4% | 21.7% | 26.0% | 87.4% | 16.1% | 418 / 418 | INCOMPLETE |
+| Distributed systems | 89.5% | 25.7% | 30.0% | 89.5% | 20.3% | 499 / 499 | INCOMPLETE |
 
 ## Focus areas (target 95% on all three)
 
@@ -21,7 +21,7 @@ Defined in `coverage/focus.yml`. Item counts are tag counts, so one item that ta
 |---|---|---|---|---|---|---|
 | A. Object-oriented programming (Java) | 15 | 210 | 100.0% | 100.0% | 100.0% | OK |
 | B. SOLID, design patterns and architecture styles (Java and Spring) | 34 | 476 | 100.0% | 100.0% | 100.0% | OK |
-| C. System design (tracks, named systems, reviews, incidents) | 28 | 311 | 89.3% | 79.3% | 79.9% | INCOMPLETE |
+| C. System design (tracks, named systems, reviews, incidents) | 28 | 392 | 100.0% | 100.0% | 100.0% | OK |
 | D. CI/CD governance | 16 | 14 | 6.2% | 6.2% | 6.2% | INCOMPLETE |
 
 ## Metric definitions
@@ -1289,17 +1289,17 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 
 **Status: INCOMPLETE.** 5 of 5 metrics are below the 95% target.
 
-Published items: 418. Tagged: 418. Untagged: 0. Countable concepts: 143. Versions: CURRENT.
+Published items: 499. Tagged: 499. Untagged: 0. Countable concepts: 143. Versions: CURRENT.
 
 ### Metrics
 
 | Metric | Achieved / possible | Value | Target | Status |
 |---|---|---|---|---|
-| Concept coverage | 125 / 143 | 87.4% | 95% | INCOMPLETE |
-| Question type coverage | 434 / 2002 | 21.7% | 95% | INCOMPLETE |
-| Difficulty coverage | 298 / 1144 | 26.0% | 95% | INCOMPLETE |
-| Version coverage | 125 / 143 | 87.4% | 95% | INCOMPLETE |
-| Coding challenge coverage | 23 / 143 | 16.1% | 95% | INCOMPLETE |
+| Concept coverage | 128 / 143 | 89.5% | 95% | INCOMPLETE |
+| Question type coverage | 515 / 2002 | 25.7% | 95% | INCOMPLETE |
+| Difficulty coverage | 343 / 1144 | 30.0% | 95% | INCOMPLETE |
+| Version coverage | 128 / 143 | 89.5% | 95% | INCOMPLETE |
+| Coding challenge coverage | 29 / 143 | 20.3% | 95% | INCOMPLETE |
 
 ### Coverage by domain
 
@@ -1308,56 +1308,50 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 | Domain | Concepts | Concept coverage | Question types | Difficulty | Status |
 |---|---|---|---|---|---|
 | Microservices architecture | 50 | 100.0% | 10.1% | 16.2% | INCOMPLETE |
-| Distributed systems fundamentals | 53 | 100.0% | 7.4% | 13.4% | INCOMPLETE |
-| System design programme | 24 | 87.5% | 87.5% | 87.5% | INCOMPLETE |
+| Distributed systems fundamentals | 53 | 100.0% | 12.7% | 18.4% | INCOMPLETE |
+| System design programme | 24 | 100.0% | 100.0% | 100.0% | OK |
 | CI/CD and delivery governance | 16 | 6.2% | 6.2% | 6.2% | INCOMPLETE |
 
 ### Question formats (Level 2)
 
 | Format | Items | Concepts with the format | Concepts without |
 |---|---|---|---|
-| MCQ | 75 | 83 | 60 |
-| MULTI_SELECT | 38 | 45 | 98 |
-| FILL_BLANK | 28 | 28 | 115 |
-| TRUE_FALSE | 35 | 36 | 107 |
-| OUTPUT_PREDICTION | 35 | 35 | 108 |
-| DEBUGGING | 23 | 23 | 120 |
-| CODE_COMPLETION | 23 | 23 | 120 |
-| CODING_CHALLENGE | 23 | 23 | 120 |
-| REFACTORING | 23 | 23 | 120 |
-| SCENARIO_INTERVIEW | 23 | 23 | 120 |
-| ARCHITECTURE_REVIEW | 23 | 23 | 120 |
-| DESIGN_DECISION | 23 | 23 | 120 |
-| PRODUCTION_DIAGNOSIS | 23 | 23 | 120 |
-| CASE_STUDY | 23 | 23 | 120 |
+| MCQ | 79 | 87 | 56 |
+| MULTI_SELECT | 43 | 50 | 93 |
+| FILL_BLANK | 34 | 34 | 109 |
+| TRUE_FALSE | 41 | 42 | 101 |
+| OUTPUT_PREDICTION | 41 | 41 | 102 |
+| DEBUGGING | 29 | 29 | 114 |
+| CODE_COMPLETION | 29 | 29 | 114 |
+| CODING_CHALLENGE | 29 | 29 | 114 |
+| REFACTORING | 29 | 29 | 114 |
+| SCENARIO_INTERVIEW | 29 | 29 | 114 |
+| ARCHITECTURE_REVIEW | 29 | 29 | 114 |
+| DESIGN_DECISION | 29 | 29 | 114 |
+| PRODUCTION_DIAGNOSIS | 29 | 29 | 114 |
+| CASE_STUDY | 29 | 29 | 114 |
 
 ### Difficulty levels (Level 3)
 
 | Level | Source | Items | Concepts with the level | Concepts without |
 |---|---|---|---|---|
-| L1 Beginner | not produced by the mapping | 23 | 23 | 120 |
-| L2 Basic | mapped from EASY | 78 | 60 | 83 |
-| L3 Intermediate | mapped from MEDIUM | 84 | 69 | 74 |
-| L4 Advanced | mapped from HARD | 72 | 54 | 89 |
-| L5 Senior Engineer | not produced by the mapping | 69 | 23 | 120 |
-| L6 Lead Engineer | not produced by the mapping | 23 | 23 | 120 |
-| L7 Architect | not produced by the mapping | 46 | 23 | 120 |
-| L8 Engineering Manager | not produced by the mapping | 23 | 23 | 120 |
+| L1 Beginner | not produced by the mapping | 29 | 29 | 114 |
+| L2 Basic | mapped from EASY | 88 | 65 | 78 |
+| L3 Intermediate | mapped from MEDIUM | 95 | 75 | 68 |
+| L4 Advanced | mapped from HARD | 84 | 58 | 85 |
+| L5 Senior Engineer | not produced by the mapping | 87 | 29 | 114 |
+| L6 Lead Engineer | not produced by the mapping | 29 | 29 | 114 |
+| L7 Architect | not produced by the mapping | 58 | 29 | 114 |
+| L8 Engineering Manager | not produced by the mapping | 29 | 29 | 114 |
 
 ### Versions
 
 | Version | Applicable concepts | Covered | Value |
 |---|---|---|---|
-| CURRENT | 143 | 125 | 87.4% |
+| CURRENT | 143 | 128 | 89.5% |
 
-### Missing concepts (18 of 143)
+### Missing concepts (15 of 143)
 
-
-**System design programme > Review and leadership tracks > Reviewing designs and incidents**
-
-- `DISTRIBUTED_SYSTEMS.sd-architecture-review` Architecture review: bottlenecks, security, scalability, reliability and cost [CURRENT]
-- `DISTRIBUTED_SYSTEMS.sd-incident-rca` Incident root-cause analysis for distributed systems [CURRENT]
-- `DISTRIBUTED_SYSTEMS.sd-manager-design-review` Engineering manager design review: risk, staffing and decision records [CURRENT]
 
 **CI/CD and delivery governance > Pipelines and release control > Pipeline design and promotion**
 
