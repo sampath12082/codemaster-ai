@@ -81,7 +81,7 @@ export const copy = {
   review: {
     title: 'Review',
     emptyTitle: 'Nothing to review',
-    empty: 'Nothing to review. Missed questions will land here.',
+    empty: 'Missed questions will land here.',
     emptyAction: 'Browse questions',
     nothingDue: 'Nothing is due today. Your next review is below.',
   },

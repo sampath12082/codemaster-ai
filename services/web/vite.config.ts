@@ -1,5 +1,6 @@
 import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
+import { execSync } from 'node:child_process';
 
 // The API runs on the Spring Boot app (SERVER_PORT=8081 locally). The dev server proxies /api to it.
 // CM_API_URL overrides the target; the end-to-end run sets it to its own throwaway backend.
@@ -25,8 +26,20 @@ const previewCacheHeaders = {
   },
 };
 
+// Stamps the commit the bundle was built from into index.html (<meta name="build-commit">), so a deploy can be verified
+// from the outside. Falls back to "unknown" when git is not available.
+const buildCommit = {
+  name: 'codemaster-build-commit',
+  transformIndexHtml(html: string) {
+    let sha = 'unknown';
+    try { sha = execSync('git rev-parse --short=12 HEAD', { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); } catch { /* keep unknown */ }
+    return html.replace('</head>', `  <meta name="build-commit" content="${sha}" />
+  </head>`);
+  },
+};
+
 export default defineConfig({
-  plugins: [react(), previewCacheHeaders],
+  plugins: [react(), previewCacheHeaders, buildCommit],
   server: {
     port: 5173,
     proxy: {

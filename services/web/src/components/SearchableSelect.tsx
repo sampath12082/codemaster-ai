@@ -15,6 +15,15 @@ interface Props {
  * A select with type-ahead, for lists too long to scroll. It follows the ARIA 1.2 editable combobox pattern with a
  * listbox popup: the input keeps focus, the arrow keys move a highlighted option (aria-activedescendant), Enter
  * chooses it, Escape closes the list without changing anything. Without typing, options are grouped by first letter.
+ *
+ * Intended keyboard behaviour (covered by e2e):
+ * - Enter with an option highlighted chooses it and closes the list; with none highlighted it does nothing (the
+ *   list stays open, and Enter never submits a surrounding form while the list is open).
+ * - Tab closes the list and keeps the current value. Typed text that was not chosen is discarded, so the field
+ *   never shows a value that is not applied to the filter. Focus then moves on as normal.
+ * - Whenever the field shows its closed text while focused (focus arrives, or Escape/Enter closes the list), the
+ *   whole text is selected, so the next typing replaces it. A mouse click opens the list with an empty query, so
+ *   the caret is never needed inside the closed text.
  */
 export function SearchableSelect({ label, value, options, allLabel, onChange }: Props) {
   const id = useId();
@@ -35,6 +44,14 @@ export function SearchableSelect({ label, value, options, allLabel, onChange }: 
   const flat = useMemo(() => flatFor(state.query), [flatFor, state.query]);
   const selected = options.find((o) => o.value === value);
   const closedText = selected ? optionText(selected) : allLabel;
+
+  // Escape and Enter swap the typed query for the closed text, which moves the caret to the end. A later .focus() on
+  // an input that already has focus fires no focus event, so select the text here instead.
+  const wasOpen = useRef(false);
+  useEffect(() => {
+    if (wasOpen.current && !state.open && document.activeElement === input.current) input.current?.select();
+    wasOpen.current = state.open;
+  }, [state.open]);
 
   // Keeps the highlighted option in view as the arrow keys move through a long list.
   useEffect(() => {

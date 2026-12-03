@@ -54,6 +54,8 @@ const routes = (s) => [
   ['review', '#/review'],
   ['interview', '#/interview'],
   ['resume-interview', '#/resume-interview'],
+  ['account', '#/account'],
+  ['brand-preview', '#/brand-preview'],
   ['question-quiz', `#/q/${s.quizId}`],
   ['question-code', `#/q/${s.codeId}`],
 ];
@@ -83,6 +85,26 @@ async function visit(name, hash, theme, width, signedIn) {
     ids: result.violations.map((v) => `${v.id}(${v.nodes.length})`),
     chars: (await page.locator('main').innerText().catch(() => '')).length,
     sideways: await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1),
+    ...(await page.evaluate(() => {
+      // Smallest rendered text (px) over visible text nodes, touch targets under 44px, and off-palette colours.
+      let minText = 99; const small = new Set(); let tiny = 0; const bad = new Set();
+      const vis = (el) => { const r = el.getBoundingClientRect(); const cs = getComputedStyle(el); return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none'; };
+      for (const el of document.querySelectorAll('body *')) {
+        if (!vis(el)) continue;
+        const own = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+        const cs = getComputedStyle(el);
+        if (own) { const fs = parseFloat(cs.fontSize); if (fs < minText) minText = fs; if (fs < 13) small.add(`${el.tagName.toLowerCase()}.${String(el.className).split(' ')[0]}@${fs}`); }
+        for (const prop of ['color', 'backgroundColor', 'borderTopColor', 'fill', 'stroke']) {
+          const v = cs[prop];
+          if (/rgb\(198, ?97, ?63\)|rgb\((124|139|167), ?(58|92|139), ?(237|246|250)\)/.test(v)) bad.add(`${el.tagName}.${prop}=${v}`);
+        }
+        if (el.matches('a[href],button,input:not([type=hidden]),select,textarea,[role=button],[role=tab],[role=option]') && !el.closest('.visually-hidden')) {
+          const r = el.getBoundingClientRect();
+          if ((r.width < 44 || r.height < 44) && !(el.tagName === 'A' && getComputedStyle(el).display === 'inline')) tiny += 1;
+        }
+      }
+      return { minText, smallText: [...small].slice(0, 6), smallTargets: tiny, offPalette: [...bad].slice(0, 4) };
+    })),
   };
   summary.push(row);
   if (process.env.CM_SHOTS || phase === 'after') {
@@ -105,6 +127,6 @@ await browser.close();
 writeFileSync(path.join(outDir, `axe-${phase}.json`), JSON.stringify(summary, null, 2));
 const total = (key) => summary.reduce((n, r) => n + r[key], 0);
 console.log(`${phase}: ${summary.length} pages, violations ${total('violations')} (critical ${total('critical')}, serious ${total('serious')}), contrast nodes ${total('contrastNodes')}, sideways scroll on ${summary.filter((r) => r.sideways).length}`);
-for (const r of summary.filter((x) => x.violations > 0 || x.sideways || x.chars < 150)) {
+for (const r of summary.filter((x) => x.violations > 0 || x.sideways || x.chars < 150 || x.minText < 13 || x.offPalette.length)) {
   console.log(`  ${r.theme} ${r.width} ${r.route}: ${r.ids.join(' ')}${r.sideways ? ' SIDEWAYS' : ''} chars=${r.chars}`);
 }

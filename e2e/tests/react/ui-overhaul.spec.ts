@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
 import { answerOnce, axeViolations, expect, overflowsSideways, readTracks, signInWithToken, startSomething, test, useTheme } from './helpers';
 
 // The glass UI overhaul: the searchable skill filter, the theme button, masked email, loading and empty states,
@@ -180,7 +181,7 @@ test.describe('Loading and empty states', () => {
 
     await page.goto('/#/review');
     const review = page.locator('.empty-state');
-    await expect(review).toContainText('Nothing to review yet. Questions you miss or flag will appear here.');
+    await expect(review).toContainText('Missed questions will land here.');
     await expect(review.getByRole('link', { name: 'Browse questions' })).toHaveAttribute('href', '#/library');
 
     await page.goto('/#/library');
@@ -196,7 +197,7 @@ test.describe('Loading and empty states', () => {
     await expect(page.locator('section.grid a.card').first()).toBeVisible();
 
     await page.goto('/#/interview');
-    await expect(page.locator('.empty-state')).toContainText('No interviews yet.');
+    await expect(page.locator('.empty-state')).toContainText('No sessions yet.');
     expect(await axeViolations(page)).toEqual([]);
   });
 });
@@ -221,7 +222,7 @@ test.describe('Tracks and progress', () => {
     await signInWithToken(page, token);
     await page.goto('/#/progress');
     await expect(page.getByText(/darker square means more submissions/)).toBeVisible();
-    await expect(page.locator('.cal-legend')).toContainText('Fewer');
+    await expect(page.locator('.cal-legend')).toContainText('Less');
     const cell = await page.locator('.cal li[data-count]').first().boundingBox();
     expect(cell!.width).toBeGreaterThanOrEqual(24);
   });
@@ -261,4 +262,81 @@ test('the glass surfaces blur what is behind them', async ({ page, token }) => {
   await page.goto('/#/library');
   const blur = await page.locator('.topbar').evaluate((el) => getComputedStyle(el).backdropFilter);
   expect(blur).toContain('blur(16px)');
+});
+
+test.describe('Skill filter keyboard behaviour', () => {
+  test.beforeEach(async ({ page, token }) => {
+    await signInWithToken(page, token);
+    await page.goto('/#/library');
+    await expect(skillBox(page)).toBeVisible();
+  });
+
+  const selection = (page: Page) => skillBox(page).evaluate((el: HTMLInputElement) => [el.selectionStart, el.selectionEnd, el.value.length]);
+
+  test('Escape leaves the closed text selected, so a later focus call and typing replace it', async ({ page }) => {
+    await skillBox(page).click();
+    await page.keyboard.press('Escape');
+    const [start, end, length] = await selection(page);
+    expect([start, end]).toEqual([0, length]);
+    await skillBox(page).evaluate((el: HTMLInputElement) => el.focus());
+    await page.keyboard.type('zzqx');
+    await expect(skillBox(page)).toHaveValue('zzqx');
+  });
+
+  test('Enter chooses the highlighted option, closes the list and selects the text; with no match it does nothing', async ({ page }) => {
+    await skillBox(page).click();
+    await page.keyboard.type('zzqx');
+    await page.keyboard.press('Enter');
+    await expect(skillBox(page)).toHaveAttribute('aria-expanded', 'true');
+    await expect(skillBox(page)).toHaveValue('zzqx');
+
+    await skillBox(page).fill('spring');
+    await page.keyboard.press('ArrowDown');
+    const chosen = (await page.locator('.combo-option.active').textContent())!;
+    await page.keyboard.press('Enter');
+    await expect(skillBox(page)).toHaveAttribute('aria-expanded', 'false');
+    await expect(skillBox(page)).toHaveValue(chosen);
+    const [start, end, length] = await selection(page);
+    expect([start, end]).toEqual([0, length]);
+  });
+
+  test('Tab closes the list, keeps the current value, drops unchosen typing and moves focus on', async ({ page }) => {
+    await skillBox(page).click();
+    await page.keyboard.type('jpa');
+    await page.keyboard.press('Tab');
+    await expect(skillBox(page)).toHaveAttribute('aria-expanded', 'false');
+    await expect(skillBox(page)).toHaveValue(/^All skills \(\d+\)$/);
+    await expect(skillBox(page)).not.toBeFocused();
+  });
+});
+
+test.describe('Landmarks and best-practice accessibility on every route, both themes', () => {
+  // axeViolations() checks WCAG tags only. landmark-unique is a best-practice rule, so it needs its own sweep.
+  for (const theme of ['light', 'dark'] as const) {
+    test(`no axe violations of any impact (${theme})`, async ({ page, token }) => {
+      await useTheme(page, theme);
+      await signInWithToken(page, token);
+      for (const route of ['library', 'tracks', 'review', 'interview', 'progress', 'account', 'brand-preview']) {
+        await page.goto(`/#/${route}`);
+        await expect(page.locator('main h1').first()).toBeVisible();
+        const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']).analyze();
+        expect(result.violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`), `${route} (${theme})`).toEqual([]);
+      }
+    });
+  }
+
+  test('the library hero and the results grid have different landmark names', async ({ page, token }) => {
+    await signInWithToken(page, token);
+    await page.goto('/#/library');
+    await expect(page.getByRole('region', { name: 'Questions', exact: true })).toHaveCount(1);
+    await expect(page.getByRole('region', { name: 'Question results' })).toHaveCount(1);
+  });
+});
+
+test('the library review link is a 44px touch target at tablet width', async ({ page, token }) => {
+  await page.setViewportSize({ width: 768, height: 900 });
+  await signInWithToken(page, token);
+  await page.goto('/#/library');
+  const box = await page.locator('a.hero-review').boundingBox();
+  expect(box!.height).toBeGreaterThanOrEqual(44);
 });

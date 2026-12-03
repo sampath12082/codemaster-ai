@@ -175,3 +175,8 @@ Light is the default; dark applies under `:root[data-theme='dark']`.
 
 **Maintained by**: Claude Haiku 4.5  
 **Last updated**: 2026-12-03
+
+## Updates 2026-12-03
+- `--cm-glass-glow` and `--cm-glass-glow-teal`: 640x320px radial, 12% at the corner, transparent at 90%.
+- Contrast is measured by `e2e/scripts/ui-verify.mjs` on the composited background; the old `contrast.mjs` table is retired.
+- Touch target `--cm-target` (44px) now also applies to text-style buttons, back links and the sidebar toggle.
