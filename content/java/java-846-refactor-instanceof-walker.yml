@@ -1,0 +1,65 @@
+id: java-846-refactor-instanceof-walker
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace instanceof Checks With a Composite
+skills:
+- design-patterns
+- structural
+- recursion
+objectives:
+- Replace instanceof Checks With a Composite
+statement: |
+  The tree walker checks the node type with instanceof. Refactor so every node implements one interface and groups delegate to children. The count of leaves must stay the same. Trees are described by the nested arrays given below, where a Java int is a leaf and an array of Object is a group.
+
+  ```
+  public int leaves(Object node) {
+      if (node instanceof Integer) return 1;
+      int n = 0;
+      for (Object o : (Object[]) node) n += leaves(o);
+      return n;
+  }
+  ```
+signature: public int leaves(Object node)
+examples:
+- input: node = new Object[]{1, new Object[]{2, 3}, 4}
+  output: '4'
+reference_links:
+- https://en.wikipedia.org/wiki/Composite_pattern
+concepts:
+- JAVA.composite-pattern
+tests:
+- args: new Object[]{1, new Object[]{2, 3}, 4}
+  expected: '4'
+  hidden: false
+- args: '7'
+  expected: '1'
+  hidden: true
+- args: new Object[]{}
+  expected: '0'
+  hidden: true
+- args: new Object[]{new Object[]{new Object[]{1}}}
+  expected: '1'
+  hidden: true
+reference_solution: |
+  interface Node { int leaves(); }
+  static class Leaf implements Node { public int leaves() { return 1; } }
+  static class Group implements Node {
+      final List<Node> kids = new ArrayList<>();
+      public int leaves() { int n = 0; for (Node k : kids) n += k.leaves(); return n; }
+  }
+  static Node build(Object o) {
+      if (!(o instanceof Object[])) return new Leaf();
+      Group g = new Group();
+      for (Object c : (Object[]) o) g.kids.add(build(c));
+      return g;
+  }
+  public int leaves(Object node) { return build(node).leaves(); }
+grader: java-driver
+status: PUBLISHED

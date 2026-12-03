@@ -1,0 +1,72 @@
+id: java-830-debug-cache-key-proxy
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: A Caching Proxy That Returns Stale Answers
+skills:
+- design-patterns
+- structural
+objectives:
+- A Caching Proxy That Returns Stale Answers
+statement: |
+  A caching proxy should call the slow function once per distinct argument and return the cached result afterwards. run(args) returns the results joined with commas followed by a bar and the number of real calls. For [2, 3, 2] the result should be "4,9,4|2". The proxy caches one value for every argument. Fix it.
+
+  ```
+  static int calls = 0;
+  static int slow(int n) { calls++; return n * n; }
+  static Integer cached;
+  static int cachedSlow(int n) {
+      if (cached == null) cached = slow(n);
+      return cached;
+  }
+  public String run(int[] args) {
+      calls = 0; cached = null;
+      StringBuilder sb = new StringBuilder();
+      for (int i = 0; i < args.length; i++) { if (i > 0) sb.append(','); sb.append(cachedSlow(args[i])); }
+      return sb + "|" + calls;
+  }
+  ```
+signature: public String run(int[] args)
+examples:
+- input: args = [2, 3, 2]
+  output: 4,9,4|2
+reference_links:
+- https://en.wikipedia.org/wiki/Proxy_pattern
+concepts:
+- JAVA.proxy-pattern
+tests:
+- args: new int[]{2,3,2}
+  expected: '"4,9,4|2"'
+  hidden: false
+- args: new int[]{}
+  expected: '"|0"'
+  hidden: true
+- args: new int[]{5,5,5}
+  expected: '"25,25,25|1"'
+  hidden: true
+- args: new int[]{1,2}
+  expected: '"1,4|2"'
+  hidden: true
+reference_solution: |
+  static int calls = 0;
+  static int slow(int n) { calls++; return n * n; }
+  static Map<Integer, Integer> cache = new HashMap<>();
+  static int cachedSlow(int n) {
+      Integer v = cache.get(n);
+      if (v == null) { v = slow(n); cache.put(n, v); }
+      return v;
+  }
+  public String run(int[] args) {
+      calls = 0; cache = new HashMap<>();
+      StringBuilder sb = new StringBuilder();
+      for (int i = 0; i < args.length; i++) { if (i > 0) sb.append(','); sb.append(cachedSlow(args[i])); }
+      return sb + "|" + calls;
+  }
+grader: java-driver
+status: PUBLISHED

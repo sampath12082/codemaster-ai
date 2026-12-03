@@ -1,0 +1,32 @@
+id: java-821-diagnosis-bypassed-facade
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Orders Without Audit Records
+skills:
+- design-patterns
+- structural
+objectives:
+- Orders Without Audit Records
+statement: Audit finds 2 percent of orders have no audit entry. The audit step is part of OrderFacade, but a new batch import calls the inventory and billing classes directly. Diagnose the cause, quantify the impact, fix and prevent.
+examples:
+- input: 'Scenario: Orders Without Audit Records'
+  output: A diagnosis of a bypassed facade with reconstruction of audit data and enforcement through visibility
+reference_links:
+- https://en.wikipedia.org/wiki/Facade_pattern
+concepts:
+- JAVA.facade-pattern
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Root cause: the facade was the only place that did auditing, and the new batch import bypassed it by calling the subsystem directly. The facade does not enforce its use, so a cross-cutting requirement was silently missed.
+  Impact: select orders created by the import since it started, compare with audit entries, and reconstruct the missing ones from the order data and logs; check for compliance obligations and report them if needed.
+  Fix: route the import through the facade (add a bulk method if performance requires), and move the audit step to a place that cannot be skipped (a domain event published by the order aggregate, or a database trigger as a safety net).
+  Prevent: package visibility so subsystem classes are not public, an architecture test, a daily reconciliation of orders to audit entries, and a review checklist item for new entry points.
+grader: manual-review
+status: PUBLISHED

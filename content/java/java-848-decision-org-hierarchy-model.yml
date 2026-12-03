@@ -1,0 +1,33 @@
+id: java-848-decision-org-hierarchy-model
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Modelling an Organisation Hierarchy
+skills:
+- design-patterns
+- structural
+- recursion
+objectives:
+- Modelling an Organisation Hierarchy
+statement: 'An HR system must represent departments containing teams and employees, compute headcount and budget at any level, and move teams between departments. Decide how to model and store it: an in-memory composite tree, a recursive SQL query over parent ids, or a nested set. State the trade-offs.'
+examples:
+- input: 'Scenario: Modelling an Organisation Hierarchy'
+  output: A parent-id store with an in-memory composite for computation, trade-offs against nested sets, and move safety
+reference_links:
+- https://en.wikipedia.org/wiki/Composite_pattern
+concepts:
+- JAVA.composite-pattern
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Use a parent-id table as the source of truth (simple moves, simple writes), and load subtrees into an in-memory composite for computations such as headcount and budget, using recursive queries to fetch the subtree.
+  Why: moving a team is one update with parent ids, while nested sets make moves costly. Computation in the composite is clear and testable, and fetching a subtree with a recursive CTE is efficient for typical sizes (thousands of nodes).
+  When to change: if reads of whole-tree aggregates dominate and the tree is huge, store precomputed aggregates updated on change, or use a materialised path.
+  Risks: cycles on move (validate that the new parent is not a descendant), concurrency on moves (transaction and optimistic locking), and history (effective-dated records if budgets must be reported as of a date). Measure query time at the largest department.
+grader: manual-review
+status: PUBLISHED

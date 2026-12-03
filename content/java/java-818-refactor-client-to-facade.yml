@@ -1,0 +1,60 @@
+id: java-818-refactor-client-to-facade
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Hide a Subsystem Behind a Facade
+skills:
+- design-patterns
+- structural
+objectives:
+- Hide a Subsystem Behind a Facade
+statement: |
+  Client code builds a Parser, a Validator and a Formatter and calls them in sequence at every call site. Refactor so call sites use one facade method. Keep the result: the text is trimmed, rejected as "INVALID" if it is empty after trimming, and otherwise formatted as upper case wrapped in angle brackets.
+
+  ```
+  public String convert(String raw) {
+      String t = raw.trim();
+      if (t.isEmpty()) return "INVALID";
+      return "<" + t.toUpperCase() + ">";
+  }
+  ```
+signature: public String convert(String raw)
+examples:
+- input: raw = " ab "
+  output: <AB>
+reference_links:
+- https://en.wikipedia.org/wiki/Facade_pattern
+concepts:
+- JAVA.facade-pattern
+tests:
+- args: '" ab "'
+  expected: '"<AB>"'
+  hidden: false
+- args: '"   "'
+  expected: '"INVALID"'
+  hidden: true
+- args: '"x"'
+  expected: '"<X>"'
+  hidden: true
+- args: '""'
+  expected: '"INVALID"'
+  hidden: true
+reference_solution: |
+  static class Parser { String parse(String raw) { return raw.trim(); } }
+  static class Validator { boolean ok(String t) { return !t.isEmpty(); } }
+  static class Formatter { String format(String t) { return "<" + t.toUpperCase() + ">"; } }
+  static class ConverterFacade {
+      String convert(String raw) {
+          String t = new Parser().parse(raw);
+          return new Validator().ok(t) ? new Formatter().format(t) : "INVALID";
+      }
+  }
+  public String convert(String raw) { return new ConverterFacade().convert(raw); }
+grader: java-driver
+status: PUBLISHED
