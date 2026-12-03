@@ -8,8 +8,8 @@ Target for every metric: 95%. Metrics below target are flagged INCOMPLETE.
 
 | Technology | Concepts | Question types | Difficulty | Versions | Coding challenges | Tagged items | Status |
 |---|---|---|---|---|---|---|---|
-| Java | 48.0% | 8.1% | 11.5% | 39.9% | 38.4% | 415 / 445 | INCOMPLETE |
-| Spring Boot | 28.9% | 3.0% | 5.5% | 12.8% | 17.3% | 65 / 75 | INCOMPLETE |
+| Java | 45.4% | 8.7% | 11.8% | 37.8% | 36.6% | 485 / 515 | INCOMPLETE |
+| Spring Boot | 28.5% | 3.0% | 5.4% | 12.6% | 17.0% | 65 / 75 | INCOMPLETE |
 | AWS | 69.0% | 5.5% | 10.0% | 69.0% | 0.0% | 147 / 181 | INCOMPLETE |
 | Distributed systems | 99.0% | 7.8% | 13.8% | 99.0% | 0.0% | 96 / 96 | INCOMPLETE |
 
@@ -20,6 +20,7 @@ Defined in `coverage/focus.yml`. Item counts are tag counts, so one item that ta
 | Area | Leaves | Tags | Concepts | Question types | Difficulty | Status |
 |---|---|---|---|---|---|---|
 | A. Object-oriented programming (Java) | 15 | 210 | 100.0% | 100.0% | 100.0% | OK |
+| B. SOLID, design patterns and architecture styles (Java and Spring) | 34 | 70 | 14.7% | 14.7% | 14.7% | INCOMPLETE |
 
 ## Metric definitions
 
@@ -69,7 +70,7 @@ Existing item types map to Level 2 formats as follows. Other types count in no f
 
 **Status: INCOMPLETE.** 5 of 5 metrics are below the 95% target.
 
-Published items: 445. Tagged: 415. Untagged: 30. Countable concepts: 346. Versions: 8, 11, 17, 21.
+Published items: 515. Tagged: 485. Untagged: 30. Countable concepts: 377. Versions: 8, 11, 17, 21.
 
 Untagged items are not counted, so every number below is a lower bound until they are tagged.
 
@@ -77,11 +78,11 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 | Metric | Achieved / possible | Value | Target | Status |
 |---|---|---|---|---|
-| Concept coverage | 166 / 346 | 48.0% | 95% | INCOMPLETE |
-| Question type coverage | 391 / 4844 | 8.1% | 95% | INCOMPLETE |
-| Difficulty coverage | 317 / 2768 | 11.5% | 95% | INCOMPLETE |
-| Version coverage | 525 / 1316 | 39.9% | 95% | INCOMPLETE |
-| Coding challenge coverage | 133 / 346 | 38.4% | 95% | INCOMPLETE |
+| Concept coverage | 171 / 377 | 45.4% | 95% | INCOMPLETE |
+| Question type coverage | 461 / 5278 | 8.7% | 95% | INCOMPLETE |
+| Difficulty coverage | 357 / 3016 | 11.8% | 95% | INCOMPLETE |
+| Version coverage | 545 / 1440 | 37.8% | 95% | INCOMPLETE |
+| Coding challenge coverage | 138 / 377 | 36.6% | 95% | INCOMPLETE |
 
 ### Coverage by domain
 
@@ -96,49 +97,50 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 | Multithreading | 67 | 11.9% | 1.1% | 1.5% | INCOMPLETE |
 | Architecture and distributed systems | 9 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
 | Distributed systems in Java | 24 | 100.0% | 7.1% | 12.5% | INCOMPLETE |
+| Design principles and patterns | 31 | 16.1% | 16.1% | 16.1% | INCOMPLETE |
 
 ### Question formats (Level 2)
 
 | Format | Items | Concepts with the format | Concepts without |
 |---|---|---|---|
-| MCQ | 41 | 41 | 305 |
-| MULTI_SELECT | 26 | 27 | 319 |
-| FILL_BLANK | 22 | 24 | 322 |
-| TRUE_FALSE | 24 | 26 | 320 |
-| OUTPUT_PREDICTION | 20 | 20 | 326 |
-| DEBUGGING | 15 | 15 | 331 |
-| CODE_COMPLETION | 15 | 15 | 331 |
-| CODING_CHALLENGE | 162 | 133 | 213 |
-| REFACTORING | 15 | 15 | 331 |
-| SCENARIO_INTERVIEW | 15 | 15 | 331 |
-| ARCHITECTURE_REVIEW | 15 | 15 | 331 |
-| DESIGN_DECISION | 15 | 15 | 331 |
-| PRODUCTION_DIAGNOSIS | 15 | 15 | 331 |
-| CASE_STUDY | 15 | 15 | 331 |
+| MCQ | 46 | 46 | 331 |
+| MULTI_SELECT | 31 | 32 | 345 |
+| FILL_BLANK | 27 | 29 | 348 |
+| TRUE_FALSE | 29 | 31 | 346 |
+| OUTPUT_PREDICTION | 25 | 25 | 352 |
+| DEBUGGING | 20 | 20 | 357 |
+| CODE_COMPLETION | 20 | 20 | 357 |
+| CODING_CHALLENGE | 167 | 138 | 239 |
+| REFACTORING | 20 | 20 | 357 |
+| SCENARIO_INTERVIEW | 20 | 20 | 357 |
+| ARCHITECTURE_REVIEW | 20 | 20 | 357 |
+| DESIGN_DECISION | 20 | 20 | 357 |
+| PRODUCTION_DIAGNOSIS | 20 | 20 | 357 |
+| CASE_STUDY | 20 | 20 | 357 |
 
 ### Difficulty levels (Level 3)
 
 | Level | Source | Items | Concepts with the level | Concepts without |
 |---|---|---|---|---|
-| L1 Beginner | not produced by the mapping | 15 | 15 | 331 |
-| L2 Basic | mapped from EASY | 111 | 84 | 262 |
-| L3 Intermediate | mapped from MEDIUM | 121 | 109 | 237 |
-| L4 Advanced | mapped from HARD | 62 | 49 | 297 |
-| L5 Senior Engineer | not produced by the mapping | 46 | 15 | 331 |
-| L6 Lead Engineer | not produced by the mapping | 15 | 15 | 331 |
-| L7 Architect | not produced by the mapping | 30 | 15 | 331 |
-| L8 Engineering Manager | not produced by the mapping | 15 | 15 | 331 |
+| L1 Beginner | not produced by the mapping | 20 | 20 | 357 |
+| L2 Basic | mapped from EASY | 121 | 89 | 288 |
+| L3 Intermediate | mapped from MEDIUM | 131 | 114 | 263 |
+| L4 Advanced | mapped from HARD | 72 | 54 | 323 |
+| L5 Senior Engineer | not produced by the mapping | 61 | 20 | 357 |
+| L6 Lead Engineer | not produced by the mapping | 20 | 20 | 357 |
+| L7 Architect | not produced by the mapping | 40 | 20 | 357 |
+| L8 Engineering Manager | not produced by the mapping | 20 | 20 | 357 |
 
 ### Versions
 
 | Version | Applicable concepts | Covered | Value |
 |---|---|---|---|
-| 8 | 309 | 98 | 31.7% |
-| 11 | 326 | 101 | 31.0% |
-| 17 | 336 | 160 | 47.6% |
-| 21 | 345 | 166 | 48.1% |
+| 8 | 340 | 103 | 30.3% |
+| 11 | 357 | 106 | 29.7% |
+| 17 | 367 | 165 | 45.0% |
+| 21 | 376 | 171 | 45.5% |
 
-### Missing concepts (180 of 346)
+### Missing concepts (206 of 377)
 
 
 **Core Language > Language fundamentals > Primitives and numbers**
@@ -534,6 +536,50 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 - `JAVA.jmh-benchmarking` JMH microbenchmarks and their pitfalls [8, 11, 17, 21]
 - `JAVA.allocation-reduction` Reducing allocation and object pooling trade-offs [8, 11, 17, 21]
 
+**Design principles and patterns > SOLID principles > Applying the principles**
+
+- `JAVA.solid-violation-spotting` Spotting SOLID violations in code and reviews [8, 11, 17, 21]
+- `JAVA.solid-refactoring` Refactoring a violation toward SOLID in safe steps [8, 11, 17, 21]
+
+**Design principles and patterns > Creational patterns > Object creation**
+
+- `JAVA.factory-method` Factory method and static factories [8, 11, 17, 21]
+- `JAVA.abstract-factory` Abstract factory and families of related objects [8, 11, 17, 21]
+- `JAVA.builder-pattern` Builder for objects with many optional parts [8, 11, 17, 21]
+- `JAVA.singleton-pattern` Singleton, enum singleton and holder idiom [8, 11, 17, 21]
+- `JAVA.singleton-pitfalls` Singleton pitfalls: global state, testing, class loaders, double-checked locking [8, 11, 17, 21]
+- `JAVA.prototype-pattern` Prototype and copying objects safely [8, 11, 17, 21]
+
+**Design principles and patterns > Structural patterns > Composing objects**
+
+- `JAVA.adapter-pattern` Adapter between incompatible interfaces [8, 11, 17, 21]
+- `JAVA.decorator-pattern` Decorator and layered behaviour [8, 11, 17, 21]
+- `JAVA.facade-pattern` Facade over a complex subsystem [8, 11, 17, 21]
+- `JAVA.proxy-pattern` Proxy: virtual, protection and dynamic proxies [8, 11, 17, 21]
+- `JAVA.composite-pattern` Composite for tree structures [8, 11, 17, 21]
+
+**Design principles and patterns > Behavioural patterns > Object collaboration**
+
+- `JAVA.strategy-pattern` Strategy: interchangeable algorithms [8, 11, 17, 21]
+- `JAVA.observer-pattern` Observer and event notification [8, 11, 17, 21]
+- `JAVA.template-method-pattern` Template method and hooks [8, 11, 17, 21]
+- `JAVA.command-pattern` Command, undo and queued work [8, 11, 17, 21]
+- `JAVA.state-pattern` State pattern and state machines [8, 11, 17, 21]
+- `JAVA.chain-of-responsibility` Chain of responsibility and filter chains [8, 11, 17, 21]
+
+**Design principles and patterns > Anti-patterns > Design smells**
+
+- `JAVA.god-class` God class and low cohesion [8, 11, 17, 21]
+- `JAVA.anemic-domain-model` Anemic domain model versus rich behaviour [8, 11, 17, 21]
+- `JAVA.service-locator` Service locator versus dependency injection [8, 11, 17, 21]
+- `JAVA.over-engineering` Over-engineering and speculative generality [8, 11, 17, 21]
+
+**Design principles and patterns > Architecture styles > Structuring applications**
+
+- `JAVA.layered-architecture` Layered architecture and its failure modes [8, 11, 17, 21]
+- `JAVA.hexagonal-architecture` Hexagonal architecture: ports and adapters [8, 11, 17, 21]
+- `JAVA.clean-architecture` Clean architecture and the dependency rule [8, 11, 17, 21]
+
 ### Untagged published items
 
 - `java-078-ordered-results-fixed-pool`
@@ -586,7 +632,7 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 
 **Status: INCOMPLETE.** 5 of 5 metrics are below the 95% target.
 
-Published items: 75. Tagged: 65. Untagged: 10. Countable concepts: 197. Versions: 2.5, 2.7, 3.0, 3.2, 3.5.
+Published items: 75. Tagged: 65. Untagged: 10. Countable concepts: 200. Versions: 2.5, 2.7, 3.0, 3.2, 3.5.
 
 Untagged items are not counted, so every number below is a lower bound until they are tagged.
 
@@ -594,11 +640,11 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 | Metric | Achieved / possible | Value | Target | Status |
 |---|---|---|---|---|
-| Concept coverage | 57 / 197 | 28.9% | 95% | INCOMPLETE |
-| Question type coverage | 83 / 2758 | 3.0% | 95% | INCOMPLETE |
-| Difficulty coverage | 86 / 1576 | 5.5% | 95% | INCOMPLETE |
-| Version coverage | 114 / 890 | 12.8% | 95% | INCOMPLETE |
-| Coding challenge coverage | 34 / 197 | 17.3% | 95% | INCOMPLETE |
+| Concept coverage | 57 / 200 | 28.5% | 95% | INCOMPLETE |
+| Question type coverage | 83 / 2800 | 3.0% | 95% | INCOMPLETE |
+| Difficulty coverage | 86 / 1600 | 5.4% | 95% | INCOMPLETE |
+| Version coverage | 114 / 905 | 12.6% | 95% | INCOMPLETE |
+| Coding challenge coverage | 34 / 200 | 17.0% | 95% | INCOMPLETE |
 
 ### Coverage by domain
 
@@ -616,50 +662,51 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 | Performance and startup | 5 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
 | Migration and versions | 5 | 20.0% | 1.4% | 2.5% | INCOMPLETE |
 | Architecture | 25 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
+| Design principles in Spring | 3 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
 
 ### Question formats (Level 2)
 
 | Format | Items | Concepts with the format | Concepts without |
 |---|---|---|---|
-| MCQ | 19 | 24 | 173 |
-| MULTI_SELECT | 5 | 7 | 190 |
-| FILL_BLANK | 3 | 5 | 192 |
-| TRUE_FALSE | 8 | 11 | 186 |
-| OUTPUT_PREDICTION | 2 | 2 | 195 |
-| DEBUGGING | 0 | 0 | 197 |
-| CODE_COMPLETION | 0 | 0 | 197 |
-| CODING_CHALLENGE | 28 | 34 | 163 |
-| REFACTORING | 0 | 0 | 197 |
-| SCENARIO_INTERVIEW | 0 | 0 | 197 |
-| ARCHITECTURE_REVIEW | 0 | 0 | 197 |
-| DESIGN_DECISION | 0 | 0 | 197 |
-| PRODUCTION_DIAGNOSIS | 0 | 0 | 197 |
-| CASE_STUDY | 0 | 0 | 197 |
+| MCQ | 19 | 24 | 176 |
+| MULTI_SELECT | 5 | 7 | 193 |
+| FILL_BLANK | 3 | 5 | 195 |
+| TRUE_FALSE | 8 | 11 | 189 |
+| OUTPUT_PREDICTION | 2 | 2 | 198 |
+| DEBUGGING | 0 | 0 | 200 |
+| CODE_COMPLETION | 0 | 0 | 200 |
+| CODING_CHALLENGE | 28 | 34 | 166 |
+| REFACTORING | 0 | 0 | 200 |
+| SCENARIO_INTERVIEW | 0 | 0 | 200 |
+| ARCHITECTURE_REVIEW | 0 | 0 | 200 |
+| DESIGN_DECISION | 0 | 0 | 200 |
+| PRODUCTION_DIAGNOSIS | 0 | 0 | 200 |
+| CASE_STUDY | 0 | 0 | 200 |
 
 ### Difficulty levels (Level 3)
 
 | Level | Source | Items | Concepts with the level | Concepts without |
 |---|---|---|---|---|
-| L1 Beginner | not produced by the mapping | 0 | 0 | 197 |
-| L2 Basic | mapped from EASY | 22 | 26 | 171 |
-| L3 Intermediate | mapped from MEDIUM | 28 | 34 | 163 |
-| L4 Advanced | mapped from HARD | 15 | 26 | 171 |
-| L5 Senior Engineer | not produced by the mapping | 0 | 0 | 197 |
-| L6 Lead Engineer | not produced by the mapping | 0 | 0 | 197 |
-| L7 Architect | not produced by the mapping | 0 | 0 | 197 |
-| L8 Engineering Manager | not produced by the mapping | 0 | 0 | 197 |
+| L1 Beginner | not produced by the mapping | 0 | 0 | 200 |
+| L2 Basic | mapped from EASY | 22 | 26 | 174 |
+| L3 Intermediate | mapped from MEDIUM | 28 | 34 | 166 |
+| L4 Advanced | mapped from HARD | 15 | 26 | 174 |
+| L5 Senior Engineer | not produced by the mapping | 0 | 0 | 200 |
+| L6 Lead Engineer | not produced by the mapping | 0 | 0 | 200 |
+| L7 Architect | not produced by the mapping | 0 | 0 | 200 |
+| L8 Engineering Manager | not produced by the mapping | 0 | 0 | 200 |
 
 ### Versions
 
 | Version | Applicable concepts | Covered | Value |
 |---|---|---|---|
-| 2.5 | 164 | 0 | 0.0% |
-| 2.7 | 166 | 0 | 0.0% |
-| 3.0 | 173 | 0 | 0.0% |
-| 3.2 | 193 | 57 | 29.5% |
-| 3.5 | 194 | 57 | 29.4% |
+| 2.5 | 167 | 0 | 0.0% |
+| 2.7 | 169 | 0 | 0.0% |
+| 3.0 | 176 | 0 | 0.0% |
+| 3.2 | 196 | 57 | 29.1% |
+| 3.5 | 197 | 57 | 28.9% |
 
-### Missing concepts (140 of 197)
+### Missing concepts (143 of 200)
 
 
 **Core container and dependency injection > Inversion of control > Bean definitions**
@@ -948,6 +995,12 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 - `SPRING_BOOT.design-ecommerce` Design an e-commerce platform with Spring Boot services [2.5, 2.7, 3.0, 3.2, 3.5]
 - `SPRING_BOOT.design-erp` Design an ERP system with Spring Boot services [2.5, 2.7, 3.0, 3.2, 3.5]
 - `SPRING_BOOT.design-hrms` Design an HRMS system with Spring Boot services [2.5, 2.7, 3.0, 3.2, 3.5]
+
+**Design principles in Spring > Spring and design principles > Container-level design**
+
+- `SPRING_BOOT.di-as-dip` Dependency injection as dependency inversion [2.5, 2.7, 3.0, 3.2, 3.5]
+- `SPRING_BOOT.proxies-and-aop-design` Proxies, AOP and the decorator and proxy patterns [2.5, 2.7, 3.0, 3.2, 3.5]
+- `SPRING_BOOT.configuration-beans-design` @Configuration and @Bean as factory methods [2.5, 2.7, 3.0, 3.2, 3.5]
 
 ### Untagged published items
 

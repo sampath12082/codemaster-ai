@@ -1,0 +1,40 @@
+id: java-652-payment-provider-split
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Splitting a Payment Provider Interface Across Eight Vendors
+skills:
+- isp
+- design-decision
+- integration
+objectives:
+- Design capability interfaces for providers with different feature sets.
+- Plan callers and testing.
+statement: |
+  A platform has interface PaymentProvider with charge, refund, payout, verifyIdentity, createSubscription, handleWebhook and listDisputes. Eight providers implement it; each supports
+  a different subset, and unsupported methods throw. Support and billing code call methods without knowing the provider. Decide how to restructure it and how callers learn what a
+  provider supports.
+examples:
+- input: 'Scenario: Splitting a Payment Provider Interface Across Eight Vendors'
+  output: A capability-based decision with discovery, compile-time safety, testing and migration costs
+reference_links:
+- https://en.wikipedia.org/wiki/Interface_segregation_principle
+concepts:
+- JAVA.isp
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Decision: role interfaces (Charger, Refunder, PayoutSender, IdentityVerifier, SubscriptionManager, WebhookHandler, DisputeLister) plus a ProviderRegistry that returns the
+  capabilities a configured provider has, such as registry.find(providerId, Refunder.class) returning Optional.
+  Why. Throwing implementations hide gaps until a customer hits them at run time (and are LSP violations). Role interfaces make unsupported operations a visible absence: the caller
+  decides what to do (hide a button, route to another provider, return a clear error). Billing depends on Charger and Refunder only, so a change to disputes does not touch it.
+  Costs. More types; callers handle the Optional case; the registry needs configuration. A composite interface can bundle the common set (Charger and Refunder) for ease.
+  Testing. A contract test suite per role, run for each provider that declares the role; a matrix report of provider by capability from the tests, published to support.
+  Migration. Introduce the roles, let each provider implement the old interface and the roles, move callers over module by module, then delete the old interface.
+grader: manual-review
+status: PUBLISHED

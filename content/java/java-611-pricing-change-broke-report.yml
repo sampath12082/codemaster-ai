@@ -1,0 +1,41 @@
+id: java-611-pricing-change-broke-report
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: A Tax Rule Change Silently Altered Finance Reports
+skills:
+- srp
+- production
+- diagnosis
+objectives:
+- Trace a regression to shared code serving two actors.
+- Remediate data and prevent a repeat.
+statement: |
+  Finance finds that quarterly reports are off by small amounts for one country after a release that "only changed the tax rounding rule on invoices". The
+  class InvoiceManager contains calculateTotals(), used by invoice generation and by the reporting export, and it was edited to round per line instead of per invoice. The invoice team
+  tested invoices; nobody tested the reports. Diagnose the cause, quantify the impact, fix it, and prevent it.
+examples:
+- input: 'Scenario: A Tax Rule Change Silently Altered Finance Reports'
+  output: A diagnosis of one calculation serving two actors, impact quantification, a fix with separate policies and process changes
+reference_links:
+- https://en.wikipedia.org/wiki/Single-responsibility_principle
+concepts:
+- JAVA.srp
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Root cause. One method served two actors with different requirements: invoices (legal rounding rule per line) and finance reporting (rounding per invoice, matching
+  the ledger). Changing the shared method for one changed the output for the other. This is the SRP failure: two reasons to change in one place.
+  Impact. Compare report totals before and after the release, per country and per period, using stored invoice lines. Compute the delta (small per invoice but
+  systematic) and confirm which reports and filings were produced since the release. Involve finance to decide on restatement.
+  Fix. Short term: restore the previous rounding for the reporting path with a flag, or revert. Proper: separate the calculation policies (InvoiceRounding and
+  ReportingRounding) behind clear names, owned by the respective teams, with shared arithmetic only where truly common.
+  Prevent. Contract tests on the reporting export using fixed fixtures (golden files); a CODEOWNERS entry so finance engineers review changes to code feeding reports; a rule that a
+  change to shared calculation code runs both suites; reconciliation check in production comparing invoice totals to report totals daily.
+grader: manual-review
+status: PUBLISHED

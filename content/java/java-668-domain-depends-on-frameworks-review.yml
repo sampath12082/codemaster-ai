@@ -1,0 +1,44 @@
+id: java-668-domain-depends-on-frameworks-review
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review a Domain Layer Full of Framework Types
+skills:
+- dip
+- architecture-review
+- hexagonal
+objectives:
+- Assess the cost of business code that imports frameworks and drivers.
+- Recommend ports and a staged migration.
+statement: |
+  Review a lending application: the domain classes (LoanApplication, RiskPolicy) import JPA annotations, Spring's RestTemplate, a Kafka producer and the AWS SDK. A rule change needs a Spring context to test,
+  unit tests take 6 minutes, and a recent cloud SDK upgrade touched 140 files. New engineers cannot find the business rules. Assess and recommend.
+examples:
+- input: 'Scenario: Review a Domain Layer Full of Framework Types'
+  output: A review of framework coupling, upgrade blast radius and test cost, with a ports-and-adapters migration plan
+reference_links:
+- https://en.wikipedia.org/wiki/Dependency_inversion_principle
+concepts:
+- JAVA.dip
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Findings.
+  - The business rules are tangled with infrastructure, so any framework or SDK upgrade is a domain change with a large blast radius (140 files), and risk logic cannot be tested without a container.
+  - Test time hurts feedback and discourages testing of edge cases in risk rules, where mistakes are costly.
+  - Knowledge is hidden: the rules cannot be read without ignoring plumbing.
+  - Vendor lock-in: switching or mocking a cloud service means touching domain code.
+  Recommendations.
+  1. Define the ports the domain needs in its own terms (ApplicationRepository, CreditBureau, EventPublisher, DocumentStore), and move vendor calls into adapters that implement them.
+  2. Keep annotations out of domain classes: separate persistence models (JPA entities) from domain objects, with mappers, or at least isolate through a persistence adapter.
+  3. Migrate by use case, starting with RiskPolicy: extract pure logic into plain classes, test them in milliseconds, then wrap with adapters. Use characterisation tests to keep behaviour.
+  4. Enforce with ArchUnit: domain packages may not import org.springframework, javax.persistence or software.amazon.
+  5. Measure: unit test time, files touched per SDK upgrade, share of domain tests that need a container.
+  Trade-offs: mapping code and some duplication; do not abstract trivial things like collections or time types from the JDK.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,41 @@
+id: java-610-split-user-service
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: How to Split a UserService That Does Everything
+skills:
+- srp
+- design-decision
+- service-design
+objectives:
+- Choose split lines for a large service class using change reasons.
+- Weigh the cost of too many small services.
+statement: |
+  UserService (about 2,000 lines) handles registration, login, password reset, profile edits, notification preferences and GDPR export. Four teams edit it, merge conflicts are
+  weekly, and tests need a lot of setup. A proposal is to create one class per method. Another is to leave it and add comments. Decide how to split, and in
+  which order.
+examples:
+- input: 'Scenario: How to Split a UserService That Does Everything'
+  output: A decision that splits by actor and change reason, with sequencing, tests, and avoiding over-splitting
+reference_links:
+- https://en.wikipedia.org/wiki/Single-responsibility_principle
+concepts:
+- JAVA.srp
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Decision: split into a handful of cohesive services by actor and change reason, not one class per method: Authentication (login, sessions), Registration, PasswordRecovery,
+  ProfileService, NotificationPreferences, and PersonalDataExport (privacy and legal changes). Shared concerns (user lookup, validation) become small collaborators.
+  Why. The merge conflicts show the real boundary: each team edits a different group. Security changes (login, reset) have different review and risk from profile edits
+  and from privacy exports driven by legal. One class per method would give 40 classes and a coordination layer that knows all of them, with no gain in understandability.
+  Sequencing. Start with the part with the most risk and change: authentication and password reset. Add characterisation tests that call the existing UserService, extract
+  behind the same public methods, then repoint callers, then delete the old methods. Keep the old class as a thin facade for a release if many callers exist.
+  Costs. More constructor dependencies at call sites, transactions that now cross services (decide the transaction boundary explicitly), and duplicated validation if not shared.
+  Done when: no class has more than one team as an owner, and conflicts per month drop.
+grader: manual-review
+status: PUBLISHED

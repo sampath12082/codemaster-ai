@@ -1,0 +1,87 @@
+id: java-650-narrow-the-dependency
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Make a Report Depend Only on the Read Role
+skills:
+- isp
+- refactoring
+- dependency-narrowing
+objectives:
+- Introduce a read-only interface.
+- Let a read-only store be used by the report.
+signature: public String render(String store, String key)
+statement: |
+  Report only reads, yet it requires the full Storage interface, so a read-only Archive must fake write and delete. Refactor: introduce Reader with get(String), make Storage extend Reader, make
+  Report depend on Reader, and make Archive implement only Reader. render(store, key) uses a Memory storage (which holds a=1 and b=2) for "MEM" and an Archive (which holds
+  a=archived) for anything else, and returns "REPORT:" followed by the value, or "REPORT:none" if the key is missing.
+
+  ```
+  interface Storage { String get(String k); void put(String k, String v); void delete(String k); }
+  static class Memory implements Storage {
+      final Map<String, String> m = new HashMap<>(Map.of("a", "1", "b", "2"));
+      public String get(String k) { return m.get(k); }
+      public void put(String k, String v) { m.put(k, v); }
+      public void delete(String k) { m.remove(k); }
+  }
+  static class Archive implements Storage {
+      public String get(String k) { return k.equals("a") ? "archived" : null; }
+      public void put(String k, String v) { throw new UnsupportedOperationException(); }
+      public void delete(String k) { throw new UnsupportedOperationException(); }
+  }
+  static class Report {
+      final Storage s;
+      Report(Storage s) { this.s = s; }
+      String render(String k) { String v = s.get(k); return "REPORT:" + (v == null ? "none" : v); }
+  }
+  ```
+examples:
+- input: store = "MEM", key = "b"
+  output: REPORT:2
+reference_links:
+- https://en.wikipedia.org/wiki/Interface_segregation_principle
+concepts:
+- JAVA.isp
+tests:
+- args: '"MEM", "b"'
+  expected: '"REPORT:2"'
+  hidden: false
+- args: '"ARCH", "a"'
+  expected: '"REPORT:archived"'
+  hidden: true
+- args: '"ARCH", "b"'
+  expected: '"REPORT:none"'
+  hidden: true
+- args: '"MEM", "zz"'
+  expected: '"REPORT:none"'
+  hidden: true
+reference_solution: |
+  interface Reader { String get(String k); }
+  interface Storage extends Reader { void put(String k, String v); void delete(String k); }
+  static class Memory implements Storage {
+      final Map<String, String> m = new HashMap<>();
+      Memory() { m.put("a", "1"); m.put("b", "2"); }
+      public String get(String k) { return m.get(k); }
+      public void put(String k, String v) { m.put(k, v); }
+      public void delete(String k) { m.remove(k); }
+  }
+  static class Archive implements Reader {
+      public String get(String k) { return k.equals("a") ? "archived" : null; }
+  }
+  static class Report {
+      final Reader r;
+      Report(Reader r) { this.r = r; }
+      String render(String k) { String v = r.get(k); return "REPORT:" + (v == null ? "none" : v); }
+  }
+  public String render(String store, String key) {
+      Reader r = store.equals("MEM") ? new Memory() : new Archive();
+      return new Report(r).render(key);
+  }
+grader: java-driver
+status: PUBLISHED

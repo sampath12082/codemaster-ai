@@ -1,0 +1,73 @@
+id: java-606-debug-sum-clears
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: A Query That Changes State
+skills:
+- srp
+- debugging
+- side-effects
+objectives:
+- Find a method doing two jobs, where the second job breaks callers.
+- Separate the jobs.
+signature: public String twice(int[] xs)
+statement: |
+  twice(xs) should return the sum of xs, a comma, and the sum again, for example "6,6". It returns "6,0". Fix the design so that asking for the sum has no side effect, and archiving is a
+  separate operation that twice does not call.
+
+  ```
+  static class Ledger {
+      private final List<Integer> data = new ArrayList<>();
+      Ledger(int[] xs) { for (int x : xs) data.add(x); }
+      int sum() {
+          int s = 0;
+          for (int x : data) s += x;
+          data.clear();
+          return s;
+      }
+  }
+  public String twice(int[] xs) {
+      Ledger l = new Ledger(xs);
+      return l.sum() + "," + l.sum();
+  }
+  ```
+examples:
+- input: xs = [1, 2, 3]
+  output: 6,6
+reference_links:
+- https://en.wikipedia.org/wiki/Single-responsibility_principle
+concepts:
+- JAVA.srp
+tests:
+- args: new int[]{1,2,3}
+  expected: '"6,6"'
+  hidden: false
+- args: new int[]{}
+  expected: '"0,0"'
+  hidden: true
+- args: new int[]{-4,9}
+  expected: '"5,5"'
+  hidden: true
+reference_solution: |
+  static class Ledger {
+      private final List<Integer> data = new ArrayList<>();
+      Ledger(int[] xs) { for (int x : xs) data.add(x); }
+      int sum() {
+          int s = 0;
+          for (int x : data) s += x;
+          return s;
+      }
+      void archive() { data.clear(); }
+  }
+  public String twice(int[] xs) {
+      Ledger l = new Ledger(xs);
+      return l.sum() + "," + l.sum();
+  }
+grader: java-driver
+status: PUBLISHED

@@ -1,0 +1,40 @@
+id: java-666-where-do-ports-live
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Where the Abstraction for an External Dependency Should Live
+skills:
+- dip
+- design-decision
+- modularity
+objectives:
+- Decide module ownership of interfaces for external systems.
+- Weigh build structure and team ownership.
+statement: |
+  A shipping module needs rates from a carrier API, a database and the current time. Options for the interfaces (RateProvider, ShipmentRepository, Clock): (a) in the shipping module, implemented by adapter modules;
+  (b) in a shared "api" module used by all, implemented next to the vendors' libraries; (c) skip interfaces and use the vendor classes directly with mocks in tests. Decide.
+examples:
+- input: 'Scenario: Where the Abstraction for an External Dependency Should Live'
+  output: A decision for interfaces owned by the consuming module, with adapter modules, costs and exceptions
+reference_links:
+- https://en.wikipedia.org/wiki/Dependency_inversion_principle
+concepts:
+- JAVA.dip
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Decision: (a). RateProvider, ShipmentRepository and a Clock-like interface are defined inside the shipping module in terms of the shipping domain (quote(parcel, destination), save(shipment)), and adapter modules
+  (carrier-adapter, jdbc-adapter) depend on shipping and implement them.
+  Why. Source dependencies point toward the business policy, so a change of carrier or database touches adapters only, and shipping can be tested with fakes and compiled without vendor libraries. Interfaces
+  shaped by the consumer stay small and meaningful. (b) creates a shared module that everyone depends on, which grows into a coupling hub and mixes consumers' needs. (c) leaves vendor types in domain code, so
+  upgrades and mocks leak through it; mocking third-party classes tests the mock more than the behaviour.
+  Costs: more modules or packages, mapping code in the adapters, and the discipline to keep vendor types out of the interface.
+  Exception: stable, ubiquitous JDK types (List, Instant, java.time.Clock) need no wrapper; use java.time.Clock rather than inventing a new one.
+  Enforce: ArchUnit rules that the shipping package imports nothing from adapters or vendor packages, and one integration test per adapter against the real system or its sandbox.
+grader: manual-review
+status: PUBLISHED

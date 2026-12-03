@@ -1,0 +1,42 @@
+id: java-624-fraud-rules-extension-model
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Extension Model for Fraud Rules Added Weekly
+skills:
+- ocp
+- design-decision
+- plugin-model
+objectives:
+- Choose among compile-time, registry and external rule models.
+- Weigh safety, speed of change and operability.
+statement: |
+  A payments service evaluates fraud rules on each transaction (around 2,000 per second). Risk analysts want to add or tune rules weekly; developers want code review and tests. Options:
+  (a) a switch in code edited per rule; (b) a Rule interface with implementations discovered at startup (ServiceLoader or Spring), changed through releases; (c) rules as data
+  (thresholds and conditions) evaluated by a small engine, changed without deployments; (d) an embedded scripting language. Decide.
+examples:
+- input: 'Scenario: Extension Model for Fraud Rules Added Weekly'
+  output: A decision balancing change speed, safety, performance and governance, with a hybrid recommendation
+reference_links:
+- https://en.wikipedia.org/wiki/Open%E2%80%93closed_principle
+concepts:
+- JAVA.ocp
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Decision: (b) for rule types plus (c) for their parameters: new kinds of rule are reviewed code behind a Rule interface and discovered at startup; thresholds, lists, enablement
+  and weights are versioned data that analysts can change without a release.
+  Why. (a) means every rule edits the central code and its tests, a repeated modification risk on a critical path. (d) gives analysts full freedom, but untested code on the
+  payment path, hard-to-bound latency, and security risk. (c) alone cannot express new logic. The hybrid keeps logic reviewed and tunables flexible.
+  Safeguards for data changes: schema validation, a dry-run (shadow) mode that records what a rule would have decided, staged rollout by percentage, an audit trail of who changed what,
+  and fast rollback to the previous version.
+  Performance: rules are pre-compiled objects, evaluated in a fixed, documented order with a time budget; measure p99 per rule and alert.
+  Test: each Rule has a contract test, and replay of recorded transactions to compare decisions before and after a change.
+  Revisit if analysts need new logic more than weekly: consider a constrained expression language with static checks.
+grader: manual-review
+status: PUBLISHED

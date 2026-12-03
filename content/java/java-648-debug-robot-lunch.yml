@@ -1,0 +1,71 @@
+id: java-648-debug-robot-lunch
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Lunch Time Crashes
+skills:
+- isp
+- debugging
+- unsupported-operation
+objectives:
+- Find why a loop over a fat interface fails.
+- Segregate the role.
+signature: public int lunch(int humans, int robots)
+statement: |
+  lunch(humans, robots) creates that many Human and Robot workers and asks each to eat, returning how many ate. Only humans eat. It throws UnsupportedOperationException whenever robots is more than zero.
+  Fix the design so that robots are never asked to eat.
+
+  ```
+  interface Worker { void eat(); }
+  static class Human implements Worker { public void eat() { } }
+  static class Robot implements Worker { public void eat() { throw new UnsupportedOperationException(); } }
+  public int lunch(int humans, int robots) {
+      List<Worker> all = new ArrayList<>();
+      for (int i = 0; i < humans; i++) all.add(new Human());
+      for (int i = 0; i < robots; i++) all.add(new Robot());
+      int ate = 0;
+      for (Worker w : all) { w.eat(); ate++; }
+      return ate;
+  }
+  ```
+examples:
+- input: humans = 2, robots = 1
+  output: '2'
+reference_links:
+- https://en.wikipedia.org/wiki/Interface_segregation_principle
+concepts:
+- JAVA.isp
+tests:
+- args: 2, 1
+  expected: '2'
+  hidden: false
+- args: 0, 3
+  expected: '0'
+  hidden: true
+- args: 4, 0
+  expected: '4'
+  hidden: true
+- args: 1, 5
+  expected: '1'
+  hidden: true
+reference_solution: |
+  interface Eater { void eat(); }
+  interface Worker { void work(); }
+  static class Human implements Worker, Eater { public void work() { } public void eat() { } }
+  static class Robot implements Worker { public void work() { } }
+  public int lunch(int humans, int robots) {
+      List<Worker> all = new ArrayList<>();
+      for (int i = 0; i < humans; i++) all.add(new Human());
+      for (int i = 0; i < robots; i++) all.add(new Robot());
+      int ate = 0;
+      for (Worker w : all) if (w instanceof Eater) { ((Eater) w).eat(); ate++; }
+      return ate;
+  }
+grader: java-driver
+status: PUBLISHED

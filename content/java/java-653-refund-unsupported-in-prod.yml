@@ -1,0 +1,42 @@
+id: java-653-refund-unsupported-in-prod
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Refunds Fail Only for One Provider
+skills:
+- isp
+- production
+- diagnosis
+- capabilities
+objectives:
+- Trace failures to a default method that throws.
+- Fix routing and prevent repeats.
+statement: |
+  Support reports that refunds fail with UnsupportedOperationException for customers paid through provider Zeta, only since last week. The shared PaymentProvider interface gained a new
+  default method partialRefund that throws UnsupportedOperationException; the refund service was updated to use partialRefund for amounts below the original charge. Zeta never implemented it. Other
+  providers did. Staging used only the mock provider. Diagnose, mitigate, fix, and prevent a repeat.
+examples:
+- input: 'Scenario: Refunds Fail Only for One Provider'
+  output: A diagnosis of a silently inherited throwing default, mitigation by routing and fallback, a capability-based fix, and tests across providers
+reference_links:
+- https://en.wikipedia.org/wiki/Interface_segregation_principle
+concepts:
+- JAVA.isp
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Root cause. A default method that throws is an interface that promises something implementers do not provide. Adding it to the shared interface compiled everywhere, and Zeta silently inherited
+  the throwing version. The refund service called it without knowing the provider's capability. Staging used a mock that implemented everything, so the gap did not show.
+  Mitigation. Immediately roll back the refund service change or add a flag that falls back to the previous full-refund path for Zeta (with a clear customer message for partial
+  amounts, handled manually by support). Identify the failed refunds in the logs and process them; check for double refunds via idempotency keys.
+  Fix. Introduce a PartialRefunder role interface implemented only by providers that support it; the refund service asks the registry for the capability and chooses the
+  fallback explicitly (reject with a clear error, or issue a full refund and charge again, whichever policy agrees). Remove the throwing default.
+  Prevent. A provider capability matrix test run in CI for all real provider adapters against sandbox accounts where possible; ban default methods that throw; staging must include one provider
+  that lacks each optional capability; an alert on UnsupportedOperationException in payment paths.
+grader: manual-review
+status: PUBLISHED

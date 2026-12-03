@@ -1,0 +1,45 @@
+id: java-640-plugin-contract-review
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review a Plugin Ecosystem Without a Contract Test Kit
+skills:
+- lsp
+- architecture-review
+- plugins
+objectives:
+- Assess how contract drift between implementations affects the platform.
+- Recommend a compatibility kit and governance.
+statement: |
+  Review a data platform with a Connector interface implemented by 30 connectors (databases, queues, files), some by other teams. Connectors differ in what read() returns for
+  empty data (null, empty list or exception), how they handle cancellation, and whether close() can be called twice. The platform has instanceof checks for six connectors,
+  and incident reports often say "works for connector A, fails for B". Assess and recommend.
+examples:
+- input: 'Scenario: Review a Plugin Ecosystem Without a Contract Test Kit'
+  output: A review of contract ambiguity and special-casing, with a test kit, explicit capabilities and an adoption plan
+reference_links:
+- https://en.wikipedia.org/wiki/Liskov_substitution_principle
+concepts:
+- JAVA.lsp
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Findings.
+  - The interface does not define behaviour precisely, so each implementation picked its own; the platform compensates with special cases (instanceof), the classic sign that subtypes are not
+    substitutable. Every new connector adds another special case.
+  - Failures appear in production, not at build time, and are attributed to individual connectors, so the contract is never repaired.
+  - Cancellation and close semantics are safety issues: leaks and double-close faults under load.
+  Recommendations.
+  1. Write the contract down: result for empty data (empty collection, never null), exceptions allowed, idempotent close, cancellation within a time bound, thread-safety.
+  2. Build a connector contract test kit (an abstract JUnit suite, or a test jar) that every connector must pass, including failure injection, and run it in each connector's CI.
+  3. Replace instanceof checks with declared capabilities (supportsOffsets, supportsTransactions) in the interface or small extension interfaces.
+  4. Roll out: first fix the six special-cased connectors, delete each special case when its connector passes, and publish a compatibility matrix.
+  5. Governance: a connector cannot be released as supported without passing the kit; track kit version per connector.
+  Trade-off: effort for connector owners to fix old behaviour, and a period of breaking changes; version the kit and give a deprecation window.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,75 @@
+id: java-663-wiring-order
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Work Out the Creation Order of Wired Components
+skills:
+- dip
+- dependency-injection
+- graphs
+objectives:
+- Resolve dependencies before dependents, as a container does.
+- Detect circular dependencies.
+signature: public String resolve(String[] deps, String root)
+statement: |
+  A container must create components so that each component's dependencies are created before it. Each entry of deps is "name:dep1,dep2" listing the dependencies of name (a component with no
+  dependencies is written "name:"). A component that appears only as a dependency has no dependencies of its own. Starting from root, create components depth first, visiting dependencies in
+  the order listed, and create each component once. Return the creation order separated by spaces. If a circular dependency is reachable from root, return "CYCLE".
+examples:
+- input: deps = [app:svc,repo, svc:repo, repo:], root = "app"
+  output: repo svc app
+reference_links:
+- https://en.wikipedia.org/wiki/Dependency_inversion_principle
+concepts:
+- JAVA.dip
+tests:
+- args: new String[]{"app:svc,repo","svc:repo","repo:"}, "app"
+  expected: '"repo svc app"'
+  hidden: false
+- args: new String[]{"a:b","b:a"}, "a"
+  expected: '"CYCLE"'
+  hidden: true
+- args: new String[]{}, "solo"
+  expected: '"solo"'
+  hidden: true
+- args: new String[]{"a:b,c","b:d","c:d","d:"}, "a"
+  expected: '"d b c a"'
+  hidden: true
+- args: new String[]{"a:b","x:y","y:x"}, "a"
+  expected: '"b a"'
+  hidden: true
+reference_solution: |
+  public String resolve(String[] deps, String root) {
+      Map<String, List<String>> g = new HashMap<>();
+      for (String d : deps) {
+          int i = d.indexOf(':');
+          List<String> list = new ArrayList<>();
+          String rest = d.substring(i + 1);
+          if (!rest.isEmpty()) list.addAll(Arrays.asList(rest.split(",")));
+          g.put(d.substring(0, i), list);
+      }
+      List<String> order = new ArrayList<>();
+      Set<String> done = new HashSet<>();
+      Set<String> visiting = new HashSet<>();
+      if (!visit(root, g, done, visiting, order)) return "CYCLE";
+      return String.join(" ", order);
+  }
+  private boolean visit(String n, Map<String, List<String>> g, Set<String> done, Set<String> visiting, List<String> order) {
+      if (done.contains(n)) return true;
+      if (!visiting.add(n)) return false;
+      for (String d : g.getOrDefault(n, Collections.<String>emptyList())) {
+          if (!visit(d, g, done, visiting, order)) return false;
+      }
+      visiting.remove(n);
+      done.add(n);
+      order.add(n);
+      return true;
+  }
+grader: java-driver
+status: PUBLISHED

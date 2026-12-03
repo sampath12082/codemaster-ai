@@ -1,0 +1,69 @@
+id: java-608-split-checkout-method
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Split a Method That Validates, Prices and Formats
+skills:
+- srp
+- refactoring
+- extract-class
+objectives:
+- Extract validation, pricing and formatting into separate units.
+- Keep every output the same.
+signature: public String checkout(String item, int qty)
+statement: |
+  This method validates input, looks up prices, applies a bulk discount and formats text. Refactor it into separate classes or methods with one job each. Output must not change.
+
+  ```
+  public String checkout(String item, int qty) {
+      if (qty <= 0) return "ERR:qty";
+      int price = item.equals("pen") ? 3 : item.equals("book") ? 12 : -1;
+      if (price < 0) return "ERR:item";
+      int total = price * qty;
+      if (qty >= 10) total = total * 9 / 10;
+      return item + " x" + qty + " = " + total;
+  }
+  ```
+examples:
+- input: item = "pen", qty = 10
+  output: pen x10 = 27
+reference_links:
+- https://en.wikipedia.org/wiki/Single-responsibility_principle
+concepts:
+- JAVA.srp
+tests:
+- args: '"pen", 10'
+  expected: '"pen x10 = 27"'
+  hidden: false
+- args: '"book", 2'
+  expected: '"book x2 = 24"'
+  hidden: true
+- args: '"cup", 3'
+  expected: '"ERR:item"'
+  hidden: true
+- args: '"pen", -1'
+  expected: '"ERR:qty"'
+  hidden: true
+- args: '"book", 25'
+  expected: '"book x25 = 270"'
+  hidden: true
+reference_solution: |
+  static class Validator { String check(String item, int qty) { return qty <= 0 ? "ERR:qty" : null; } }
+  static class Catalog { int price(String item) { return item.equals("pen") ? 3 : item.equals("book") ? 12 : -1; } }
+  static class Pricing { int total(int price, int qty) { int t = price * qty; return qty >= 10 ? t * 9 / 10 : t; } }
+  static class Receipt { String line(String item, int qty, int total) { return item + " x" + qty + " = " + total; } }
+  public String checkout(String item, int qty) {
+      String err = new Validator().check(item, qty);
+      if (err != null) return err;
+      int price = new Catalog().price(item);
+      if (price < 0) return "ERR:item";
+      return new Receipt().line(item, qty, new Pricing().total(price, qty));
+  }
+grader: java-driver
+status: PUBLISHED
