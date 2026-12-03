@@ -1,0 +1,44 @@
+id: ds-112-multi-language-balancing-review
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review Home-Grown Client Balancing in Several Languages
+skills:
+- load-balancing
+- architecture-review
+- resilience
+objectives:
+- Find reliability and consistency problems in a homemade client library.
+- Prioritise improvements.
+statement: |
+  Review a home-grown client balancing library with Java, Go and Python versions. It fetches instances from a registry every 60 seconds, picks uniformly at random, retries
+  each failed call up to 5 times without delay, and never removes instances between refreshes. The registry is a single instance. In an incident, a failing instance kept
+  receiving traffic for minutes and retries multiplied the load on the survivors. The three versions differ in timeouts. Assess and recommend.
+examples:
+- input: 'Scenario: Review Home-Grown Client Balancing in Several Languages'
+  output: A review of staleness, retry storms, missing outlier detection, registry single point of failure and cross-language drift
+reference_links:
+- https://grpc.io/blog/grpc-load-balancing/
+- https://docs.spring.io/spring-cloud-commons/reference/spring-cloud-commons/loadbalancer.html
+concepts:
+- DISTRIBUTED_SYSTEMS.client-side-load-balancing
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Findings.
+  - Staleness: 60 second refresh means traffic goes to terminated or unhealthy instances for up to a minute. There is no passive health information from real calls.
+  - Retry amplification: 5 immediate retries per call multiply load up to 6 times when a dependency struggles (retry storm) and keep survivors overloaded, which delays recovery. No backoff, jitter, or budget.
+  - No outlier ejection or slow start, so a failing or cold instance keeps getting a full share.
+  - Single registry instance: the failure of the registry breaks discovery for all clients, unless clients keep a last-known-good list (they should).
+  - Three implementations with different timeouts and semantics: the same call behaves differently by language, so incidents are hard to reason about.
+  Recommendations, in priority order.
+  1. Retry budget (for example no more than 10 percent extra requests), exponential backoff with jitter, retry only idempotent calls on a different instance.
+  2. Passive outlier ejection on consecutive failures with a recovery probe, plus slow start.
+  3. Keep last-known-good endpoints and make the registry highly available; shorten the refresh or use a watch.
+  4. Align timeouts and policies with one specification and a shared conformance test; or replace with a mesh or the platform's standard client to remove drift.
+  5. Add per-instance metrics and an imbalance alert.
+  Trade-off: effort to modify three libraries versus adopting a mesh; choose the mesh if platform capacity allows.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,52 @@
+id: ds-108-refactor-retry-elsewhere
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Retry on a Different Instance Instead of the Same One
+skills:
+- load-balancing
+- refactoring
+- retries
+objectives:
+- Change a retry loop so each attempt goes to a different instance.
+- Respect a maximum number of attempts.
+statement: |
+  The client picks the first node and retries the same node up to 3 times, so one bad instance fails the whole call. Refactor so each attempt uses the next different node in order (a node is tried
+  at most once), with at most 3 attempts. call returns the name of the first node that is up among the attempts, or "FAIL" if none of them is up.
+
+  ```
+  public String call(String[] nodes, boolean[] up) {
+      for (int attempt = 0; attempt < 3; attempt++) {
+          if (up[0]) return nodes[0];
+      }
+      return "FAIL";
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public String call(String[] nodes, boolean[] up)
+examples:
+- input: nodes = [a, b, c, d], up = [false, true, true, true]
+  output: b
+reference_links:
+- https://grpc.io/blog/grpc-load-balancing/
+- https://docs.spring.io/spring-cloud-commons/reference/spring-cloud-commons/loadbalancer.html
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example ((new String[]{"a","b","c","d"}, new boolean[]{false,true,true,true}) -> "b").
+
+  public String call(String[] nodes, boolean[] up) {
+      int attempts = Math.min(3, nodes.length);
+      for (int i = 0; i < attempts; i++) {
+          if (up[i]) return nodes[i];
+      }
+      return "FAIL";
+  }
+concepts:
+- DISTRIBUTED_SYSTEMS.client-side-load-balancing
+grader: manual-review
+status: PUBLISHED

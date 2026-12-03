@@ -1,0 +1,38 @@
+id: ds-109-client-vs-server-lb-interview
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Client-Side Versus Server-Side Load Balancing
+skills:
+- load-balancing
+- interview
+- trade-offs
+objectives:
+- Compare the two models with concrete systems.
+- Name the failure modes of each.
+statement: |
+  Interviewer: "We have 40 microservices calling each other. Should each caller do its own load balancing, or should we put a load balancer in front of each service? Walk me through the trade-offs
+  and tell me what can go wrong in each design." Answer as in an interview.
+examples:
+- input: 'Scenario: Client-Side Versus Server-Side Load Balancing'
+  output: A comparison of hops, latency, operability, health handling, polyglot cost and failure modes
+reference_links:
+- https://grpc.io/blog/grpc-load-balancing/
+- https://docs.spring.io/spring-cloud-commons/reference/spring-cloud-commons/loadbalancer.html
+concepts:
+- DISTRIBUTED_SYSTEMS.client-side-load-balancing
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  1. Server-side (an ALB or an internal proxy per service): clients stay simple and language-independent, health checks and routing live in one place, and security policy is centralised. Costs: an
+     extra hop (latency, cost), the balancer is a shared dependency that needs capacity and high availability, and per-request visibility sits in the balancer.
+  2. Client-side (a library such as Spring Cloud LoadBalancer, or gRPC's built-in policies): no extra hop, no central bottleneck, and policies such as least requests or zone preference are possible.
+     Costs: logic duplicated per language, each client needs discovery and health data, library upgrades must be rolled out to 40 services, and inconsistent behaviour between callers.
+  3. Failure modes. Client-side: stale registry data keeps traffic on dead instances; all clients picking the same "least loaded" node causes herding (use random choice or power of two choices);
+     retries multiply load (use a retry budget); long-lived connections pin traffic. Server-side: the balancer's own outage, misconfigured health checks removing every target, connection limits.
+  4. Middle path: a service mesh sidecar gives client-side behaviour without library code, at the price of operating the mesh and some overhead.
+  5. Recommendation depends on team count, languages and latency sensitivity: few languages and sensitive latency lean client-side; many languages and a small platform team lean central or mesh.
+grader: manual-review
+status: PUBLISHED
