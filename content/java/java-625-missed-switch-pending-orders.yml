@@ -1,0 +1,43 @@
+id: java-625-missed-switch-pending-orders
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Orders for a New Payment Method Stay Pending
+skills:
+- ocp
+- production
+- diagnosis
+- switch-duplication
+objectives:
+- Trace stuck orders to a switch that was not updated.
+- Fix and remove the cause.
+statement: |
+  After launching a new payment method WALLET, orders paid with it stay in PENDING forever and customers complain. Authorisation works. The code base has five switch statements on
+  PaymentType in different modules (fees, capture, settlement, refund and notifications). The developer who added WALLET edited four of them. The fifth, in
+  settlement, has a default branch that silently does nothing. Diagnose, fix, find the damage, and prevent this class of defect.
+examples:
+- input: 'Scenario: Orders for a New Payment Method Stay Pending'
+  output: A diagnosis of scattered switches with a silent default, a repair of stuck orders, and a polymorphic or exhaustive design
+reference_links:
+- https://en.wikipedia.org/wiki/Open%E2%80%93closed_principle
+concepts:
+- JAVA.ocp
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Root cause. Behaviour that varies by payment type is scattered over five switches. The settlement switch's default branch swallows the unknown type, so WALLET payments are
+  authorised but never settled, and orders never leave PENDING. No test or compiler flagged the missing case.
+  Find the damage. Query for orders with payment type WALLET in PENDING for more than the normal settlement window; confirm in logs that settlement was skipped
+  (no exception, which is itself a clue). Count affected customers and amounts, and check whether funds were captured but not settled.
+  Fix. Immediate: add the case and run settlement for the stuck orders in a controlled batch (idempotently), with finance verifying totals. Do not retry blindly.
+  Structural: move per-type behaviour into one PaymentMethod abstraction (fees, capture, settle, refund, notify) so a new type is one class; where a switch must remain,
+  use an enum switch expression without default (Java 14 and later) so the compiler flags missing cases, or throw on unknown types.
+  Prevent. An alert on orders in PENDING beyond the settlement SLA; a test that iterates over all PaymentType values and checks each flow handles them; code review checklist item for
+  new enum values.
+grader: manual-review
+status: PUBLISHED

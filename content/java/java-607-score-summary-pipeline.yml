@@ -1,0 +1,73 @@
+id: java-607-score-summary-pipeline
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: A Score Summary Built From Single-Purpose Parts
+skills:
+- srp
+- parsing
+- composition
+objectives:
+- Separate parsing, statistics and formatting into classes.
+- Skip lines that cannot be parsed.
+signature: public String summary(String[] lines)
+statement: |
+  Each line is "name:score" with an integer score. Build three single-purpose classes: a Parser that turns lines into entries and skips bad lines (no colon, empty name, or a score that is not an
+  integer), a Stats class that computes the count, the average (integer division) and the best entry (the first one with the highest score), and a Formatter that writes
+  "n=<count> avg=<average> best=<name>". With no valid lines, the result is "n=0".
+examples:
+- input: lines = [ann:7, bo:9, x, cy:x]
+  output: n=2 avg=8 best=bo
+reference_links:
+- https://en.wikipedia.org/wiki/Single-responsibility_principle
+concepts:
+- JAVA.srp
+tests:
+- args: new String[]{"ann:7","bo:9","x","cy:x"}
+  expected: '"n=2 avg=8 best=bo"'
+  hidden: false
+- args: new String[]{}
+  expected: '"n=0"'
+  hidden: true
+- args: new String[]{"a:5","b:5"}
+  expected: '"n=2 avg=5 best=a"'
+  hidden: true
+- args: new String[]{":4","d:-3","e:-4"}
+  expected: '"n=2 avg=-3 best=d"'
+  hidden: true
+reference_solution: |
+  static class Entry { final String name; final int score; Entry(String n, int s) { name = n; score = s; } }
+  static class Parser {
+      List<Entry> parse(String[] lines) {
+          List<Entry> out = new ArrayList<>();
+          for (String l : lines) {
+              int i = l.indexOf(':');
+              if (i <= 0) continue;
+              try { out.add(new Entry(l.substring(0, i), Integer.parseInt(l.substring(i + 1)))); }
+              catch (NumberFormatException e) { }
+          }
+          return out;
+      }
+  }
+  static class Stats {
+      final int n; final int avg; final String best;
+      Stats(List<Entry> es) {
+          n = es.size();
+          int sum = 0; Entry top = null;
+          for (Entry e : es) { sum += e.score; if (top == null || e.score > top.score) top = e; }
+          avg = n == 0 ? 0 : sum / n;
+          best = top == null ? "" : top.name;
+      }
+  }
+  static class Formatter {
+      String format(Stats s) { return s.n == 0 ? "n=0" : "n=" + s.n + " avg=" + s.avg + " best=" + s.best; }
+  }
+  public String summary(String[] lines) { return new Formatter().format(new Stats(new Parser().parse(lines))); }
+grader: java-driver
+status: PUBLISHED

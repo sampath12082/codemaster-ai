@@ -1,0 +1,45 @@
+id: java-654-god-client-sdk-review
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review a Client SDK Where Any Change Forces Everyone to Upgrade
+skills:
+- isp
+- architecture-review
+- api-design
+objectives:
+- Apply interface segregation at the module and API level.
+- Recommend packaging and versioning.
+statement: |
+  Review an internal SDK: one interface PlatformClient with 120 methods (users, orders, billing, inventory, reports), implemented by a generated client. 25 services depend on it and
+  use between 3 and 10 methods each. Any change to any area requires a new SDK version, and teams are forced to upgrade, run full builds and retest. Mocks of PlatformClient in
+  tests are 400 lines. Assess and recommend.
+examples:
+- input: 'Scenario: Review a Client SDK Where Any Change Forces Everyone to Upgrade'
+  output: A review of coupling through a god interface, forced upgrades, test cost, and a modular client design with versioning rules
+reference_links:
+- https://en.wikipedia.org/wiki/Interface_segregation_principle
+concepts:
+- JAVA.isp
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Findings.
+  - Every consumer compiles against all 120 methods. A change in billing forces the inventory-only service to upgrade, retest and redeploy; this is the ISP cost at module scale.
+  - Test doubles are large and fragile; a method addition breaks fakes written by hand.
+  - Version churn creates dependency skew: services on different SDK versions behave differently, which complicates incident analysis.
+  - Ownership: one SDK team becomes a bottleneck for all areas.
+  Recommendations.
+  1. Split into per-domain client modules (users-client, billing-client, and so on), each with a small interface and its own version, released by the owning team.
+  2. Keep a thin umbrella artifact for convenience, but advise consumers to depend on the modules they use.
+  3. Define compatibility rules per module (additive changes in minor versions), enforce with an API diff tool, and publish deprecation windows.
+  4. Provide fakes and a contract test kit per module.
+  5. Measure: forced upgrades per quarter, SDK versions in production, and time to adopt a fix.
+  Trade-off: more artifacts to maintain and coordinate; generation tooling can reduce the cost.
+grader: manual-review
+status: PUBLISHED

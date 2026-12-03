@@ -1,0 +1,41 @@
+id: java-638-read-only-repository-design
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: ReadOnlyRepository as a Subclass or a Separate Interface
+skills:
+- lsp
+- design-decision
+- interface-design
+objectives:
+- Choose a type structure that keeps contracts honest.
+- Weigh the cost for callers.
+statement: |
+  A codebase has interface Repository<T> with find, findAll, save and delete. Reporting needs a read-only view over replicas where writes must not be possible. A developer proposes
+  ReadOnlyRepository implements Repository with save and delete throwing UnsupportedOperationException, so reporting code can use the same type. Another proposes a
+  separate read interface that Repository extends. Decide.
+examples:
+- input: 'Scenario: ReadOnlyRepository as a Subclass or a Separate Interface'
+  output: A decision for a read-only supertype with a write extension, with consequences for callers and migration
+reference_links:
+- https://en.wikipedia.org/wiki/Liskov_substitution_principle
+concepts:
+- JAVA.lsp
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Decision: introduce ReadRepository<T> with find and findAll, and make Repository<T> extend it with save and delete. Reporting depends on ReadRepository; the replica-backed
+  implementation implements only ReadRepository.
+  Why. The throwing subclass violates LSP: any code that takes a Repository and calls save works with one implementation and fails at run time with another. The compiler cannot
+  help, and tests of write paths pass against fakes while a wired-in read-only instance breaks in production. With the separate type, "no writes here" is checked at compile time.
+  Costs. A type change touches signatures of reporting code, and generic helpers must accept the right type. A temporary adapter can wrap a Repository as a ReadRepository.
+  Alternatives. Optional operations documented in the interface (as java.util.Collection does) put the burden on every caller to check. Use only where the number of capability
+  combinations is large.
+  Test. A contract test for ReadRepository run against every implementation, another for write behaviour only against writable ones.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,67 @@
+id: java-662-debug-ignored-injection
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: An Injected Sender That Is Never Used
+skills:
+- dip
+- debugging
+- dependency-injection
+objectives:
+- Find a constructor argument that is ignored.
+- Use the dependency that was passed in.
+signature: public String send(String kind, String body)
+statement: |
+  send(kind, body) builds a Service with a Sender chosen from kind ("SLACK" for Slack, anything else for Mail) and sends body. It always returns the Mail text. Fix the Service so the
+  injected sender is used.
+
+  ```
+  interface Sender { String send(String body); }
+  static class Mail implements Sender { public String send(String b) { return "mail:" + b; } }
+  static class Slack implements Sender { public String send(String b) { return "slack:" + b; } }
+  static class Service {
+      private final Sender sender = new Mail();
+      Service(Sender sender) { }
+      String go(String body) { return sender.send(body); }
+  }
+  public String send(String kind, String body) {
+      return new Service(kind.equals("SLACK") ? new Slack() : new Mail()).go(body);
+  }
+  ```
+examples:
+- input: kind = "SLACK", body = "hi"
+  output: slack:hi
+reference_links:
+- https://en.wikipedia.org/wiki/Dependency_inversion_principle
+concepts:
+- JAVA.dip
+tests:
+- args: '"SLACK", "hi"'
+  expected: '"slack:hi"'
+  hidden: false
+- args: '"MAIL", "x"'
+  expected: '"mail:x"'
+  hidden: true
+- args: '"?", ""'
+  expected: '"mail:"'
+  hidden: true
+reference_solution: |
+  interface Sender { String send(String body); }
+  static class Mail implements Sender { public String send(String b) { return "mail:" + b; } }
+  static class Slack implements Sender { public String send(String b) { return "slack:" + b; } }
+  static class Service {
+      private final Sender sender;
+      Service(Sender sender) { this.sender = sender; }
+      String go(String body) { return sender.send(body); }
+  }
+  public String send(String kind, String body) {
+      return new Service(kind.equals("SLACK") ? new Slack() : new Mail()).go(body);
+  }
+grader: java-driver
+status: PUBLISHED

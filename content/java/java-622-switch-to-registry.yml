@@ -1,0 +1,63 @@
+id: java-622-switch-to-registry
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace a Switch on Tier With Extension Objects
+skills:
+- ocp
+- refactoring
+- strategy
+objectives:
+- Move per-tier logic into objects found through a map.
+- Keep the points the same.
+signature: public int points(String tier, int spend)
+statement: |
+  Refactor so that adding a tier means adding a class and one registration, not editing a switch. Results must not change. Unknown tiers earn like BASIC.
+
+  ```
+  public int points(String tier, int spend) {
+      switch (tier) {
+          case "GOLD": return spend * 3 + 50;
+          case "SILVER": return spend * 2 + 10;
+          default: return spend;
+      }
+  }
+  ```
+examples:
+- input: tier = "GOLD", spend = 10
+  output: '80'
+reference_links:
+- https://en.wikipedia.org/wiki/Open%E2%80%93closed_principle
+concepts:
+- JAVA.ocp
+tests:
+- args: '"GOLD", 10'
+  expected: '80'
+  hidden: false
+- args: '"SILVER", 5'
+  expected: '20'
+  hidden: true
+- args: '"BASIC", 7'
+  expected: '7'
+  hidden: true
+- args: '"???", 0'
+  expected: '0'
+  hidden: true
+reference_solution: |
+  interface Earn { int points(int spend); }
+  static final Map<String, Earn> TIERS = new HashMap<>();
+  static {
+      TIERS.put("GOLD", s -> s * 3 + 50);
+      TIERS.put("SILVER", s -> s * 2 + 10);
+  }
+  public int points(String tier, int spend) {
+      return TIERS.getOrDefault(tier, s -> s).points(spend);
+  }
+grader: java-driver
+status: PUBLISHED

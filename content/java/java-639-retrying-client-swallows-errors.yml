@@ -1,0 +1,43 @@
+id: java-639-retrying-client-swallows-errors
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Customers Charged but Orders Not Created
+skills:
+- lsp
+- production
+- diagnosis
+- contracts
+objectives:
+- Link a financial inconsistency to a subclass that changed error behaviour.
+- Repair data and prevent it.
+statement: |
+  After a release that introduced RetryingPaymentClient extends PaymentClient (to retry transient failures), support sees customers charged without an order. The base
+  send() throws PaymentException on failure, and the checkout code catches it to cancel the order and release stock. The subclass catches all exceptions after the last retry, logs
+  them, and returns a result with status UNKNOWN. Checkout treats any returned result as success. Diagnose, repair the data and prevent a repeat.
+examples:
+- input: 'Scenario: Customers Charged but Orders Not Created'
+  output: A diagnosis of a broken exception contract, reconciliation of charged and missing orders, a contract-preserving fix and prevention with contract tests
+reference_links:
+- https://en.wikipedia.org/wiki/Liskov_substitution_principle
+concepts:
+- JAVA.lsp
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Root cause. The base contract: send either returns a confirmed result or throws. The subclass weakened the postcondition and changed error signalling: it can return UNKNOWN, which
+  callers do not check. Charges that timed out (and may have succeeded) are treated as successes by checkout in some paths, and the order or stock steps behave inconsistently.
+  The base class and its callers were fine; the substitution broke them.
+  Impact. Reconcile with the payment provider's settlement report: list charges with no matching order, and orders for which payment status is UNKNOWN. Decide with finance and support
+  which to refund or complete, and contact customers. Make the reconciliation idempotent and keep an audit record.
+  Fix. Restore the contract: after retries are exhausted, throw PaymentException (preserving the cause); model unknown outcomes explicitly (a checked state that callers must handle, with a later
+  status query using an idempotency key). Prefer a decorator implementing the same interface and keeping the contract over a subclass overriding internals.
+  Prevent. A contract test suite that every PaymentClient implementation passes (including failure injection); idempotency keys on all charges; a daily reconciliation job with an alert
+  on mismatches; review rule that overrides must not change exceptions or return semantics.
+grader: manual-review
+status: PUBLISHED

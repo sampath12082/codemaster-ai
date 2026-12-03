@@ -1,0 +1,46 @@
+id: java-612-customer-manager-review
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review a Module Where Twelve Teams Edit One Manager Class
+skills:
+- srp
+- architecture-review
+- ownership
+objectives:
+- Assess module boundaries and ownership around a hot class.
+- Propose a staged split with measures.
+statement: |
+  Review the shared "customer" module: CustomerManager (6,500 lines, 180 public methods) is called by 12 teams. It mixes lookups, validation, pricing tiers, credit checks,
+  marketing consent and CRM sync, with static helper state. Releases are monthly and often delayed by merge conflicts. Incidents show that a change by one team broke
+  another team's flow. Assess and propose changes.
+examples:
+- input: 'Scenario: Review a Module Where Twelve Teams Edit One Manager Class'
+  output: A review of coupling, ownership, release risk and a staged extraction plan with measures
+reference_links:
+- https://en.wikipedia.org/wiki/Single-responsibility_principle
+concepts:
+- JAVA.srp
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Findings.
+  - 180 public methods means 12 teams depend on 180 entry points; any change has an unknown blast radius. Hidden coupling via static state makes behaviour order-dependent.
+  - Several actors (sales, risk, marketing, CRM) share one class, so their changes collide, delaying every team's release.
+  - Testing: huge setup, so teams add integration tests only, which are slow, and so regressions slip through.
+  - Ownership is unclear: nobody can approve a change with full knowledge.
+  Proposal.
+  1. Measure first: methods used per team, change frequency per method group, incidents by area. This gives the boundary map.
+  2. Define modules by actor: CustomerLookup, CreditAssessment, ConsentManagement, CrmSync, PricingTiers, each with its own owner and a narrow public interface.
+  3. Strangle: keep CustomerManager as a facade delegating to the new modules, mark methods deprecated, and move callers team by team. Add contract tests per module.
+  4. Remove static state; inject dependencies.
+  5. Add CODEOWNERS and dependency rules (ArchUnit) to stop new calls to the old facade.
+  Measures: public methods on the facade, merge conflicts per release, incidents from cross-team changes, release delay.
+  Trade-off: months of migration and temporary duplication; fund it by reserving a fixed share of each team's capacity.
+grader: manual-review
+status: PUBLISHED

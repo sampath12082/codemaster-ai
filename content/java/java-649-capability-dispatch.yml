@@ -1,0 +1,70 @@
+id: java-649-capability-dispatch
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Dispatch Jobs to Devices by Capability
+skills:
+- isp
+- capabilities
+- interfaces
+objectives:
+- Model capabilities as small interfaces.
+- Choose the first device that can do each job.
+signature: public String run(String[] devices, String[] jobs)
+statement: |
+  Define two small interfaces, Printer and Scanner, and three device kinds: "P" supports printing only, "S" supports scanning only, "M" supports both. jobs contains "print" and "scan" (any other
+  job cannot be done by anyone). Each job goes to the first device in the list that supports it. Devices can handle any number of jobs. Return "ok=<jobs done> fail=<jobs not done>".
+examples:
+- input: devices = [P, S], jobs = [print, scan, scan, fax]
+  output: ok=3 fail=1
+reference_links:
+- https://en.wikipedia.org/wiki/Interface_segregation_principle
+concepts:
+- JAVA.isp
+tests:
+- args: new String[]{"P","S"}, new String[]{"print","scan","scan","fax"}
+  expected: '"ok=3 fail=1"'
+  hidden: false
+- args: new String[]{}, new String[]{"print"}
+  expected: '"ok=0 fail=1"'
+  hidden: true
+- args: new String[]{"S","S"}, new String[]{"print","scan"}
+  expected: '"ok=1 fail=1"'
+  hidden: true
+- args: new String[]{"M"}, new String[]{"print","scan","print"}
+  expected: '"ok=3 fail=0"'
+  hidden: true
+- args: new String[]{"P"}, new String[]{}
+  expected: '"ok=0 fail=0"'
+  hidden: true
+reference_solution: |
+  interface Printer { void print(); }
+  interface Scanner { void scan(); }
+  static class OnlyPrinter implements Printer { public void print() { } }
+  static class OnlyScanner implements Scanner { public void scan() { } }
+  static class Multi implements Printer, Scanner { public void print() { } public void scan() { } }
+  static Object device(String kind) {
+      return kind.equals("P") ? new OnlyPrinter() : kind.equals("S") ? new OnlyScanner() : new Multi();
+  }
+  public String run(String[] devices, String[] jobs) {
+      List<Object> ds = new ArrayList<>();
+      for (String d : devices) ds.add(device(d));
+      int ok = 0, fail = 0;
+      for (String job : jobs) {
+          boolean done = false;
+          for (Object d : ds) {
+              if (job.equals("print") && d instanceof Printer) { ((Printer) d).print(); done = true; break; }
+              if (job.equals("scan") && d instanceof Scanner) { ((Scanner) d).scan(); done = true; break; }
+          }
+          if (done) ok++; else fail++;
+      }
+      return "ok=" + ok + " fail=" + fail;
+  }
+grader: java-driver
+status: PUBLISHED

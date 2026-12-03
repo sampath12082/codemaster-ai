@@ -1,0 +1,63 @@
+id: java-621-tax-registry-with-wrapper
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: A Tax Registry Extended With a Wrapping Rule
+skills:
+- ocp
+- decorator
+- registry
+objectives:
+- Register rules by country and extend one by wrapping it.
+- Treat unknown countries safely.
+signature: public long tax(String[] countries, long[] amounts)
+statement: |
+  Define an interface TaxRule with long tax(long amount) and a registry that maps country codes to rules. Register: "IN" taxes 18 percent, "DE" taxes 19 percent (integer
+  division of amount * percent by 100), "ES" is the DE rule plus a flat 100, built by wrapping the DE rule rather than copying it. An unknown country pays 0.
+  tax returns the total tax for all pairs (countries[i], amounts[i]).
+examples:
+- input: countries = [IN, DE], amounts = [1000, 1000]
+  output: '370'
+  explanation: 180 + 190
+reference_links:
+- https://en.wikipedia.org/wiki/Open%E2%80%93closed_principle
+concepts:
+- JAVA.ocp
+tests:
+- args: new String[]{"IN","DE"}, new long[]{1000L,1000L}
+  expected: 370L
+  hidden: false
+- args: new String[]{"ES"}, new long[]{200L}
+  expected: 138L
+  hidden: true
+- args: new String[]{"XX","IN"}, new long[]{500L,100L}
+  expected: 18L
+  hidden: true
+- args: new String[]{}, new long[]{}
+  expected: 0L
+  hidden: true
+reference_solution: |
+  interface TaxRule { long tax(long amount); }
+  static class Registry {
+      private final Map<String, TaxRule> rules = new HashMap<>();
+      void register(String code, TaxRule r) { rules.put(code, r); }
+      long tax(String code, long amount) { TaxRule r = rules.get(code); return r == null ? 0 : r.tax(amount); }
+  }
+  public long tax(String[] countries, long[] amounts) {
+      Registry reg = new Registry();
+      reg.register("IN", a -> a * 18 / 100);
+      TaxRule de = a -> a * 19 / 100;
+      reg.register("DE", de);
+      reg.register("ES", a -> de.tax(a) + 100);
+      long total = 0;
+      for (int i = 0; i < countries.length; i++) total += reg.tax(countries[i], amounts[i]);
+      return total;
+  }
+grader: java-driver
+status: PUBLISHED

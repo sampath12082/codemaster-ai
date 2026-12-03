@@ -1,0 +1,76 @@
+id: java-636-refactor-square-rect
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace a Mutable Square-Rectangle Hierarchy With Immutable Shapes
+skills:
+- lsp
+- refactoring
+- immutability
+objectives:
+- Remove the false is-a relationship.
+- Give each shape its own meaning for area.
+signature: public int area(String kind, int a, int b)
+statement: |
+  Square extends Rect and overrides the setters, so code that works with a Rect breaks with a Square. Refactor to an interface Shape with area(), and two independent immutable classes, Rect (width and height)
+  and Square (side). For kind "SQ", the area is a * a and b is ignored; for any other kind the area is a * b.
+
+  ```
+  static class Rect {
+      int w, h;
+      void setW(int v) { w = v; }
+      void setH(int v) { h = v; }
+      int area() { return w * h; }
+  }
+  static class Sq extends Rect {
+      void setW(int v) { w = v; h = v; }
+      void setH(int v) { w = v; h = v; }
+  }
+  public int area(String kind, int a, int b) {
+      Rect r = kind.equals("SQ") ? new Sq() : new Rect();
+      r.setW(a);
+      r.setH(b);
+      return r.area();
+  }
+  ```
+examples:
+- input: kind = "SQ", a = 4, b = 9
+  output: '16'
+reference_links:
+- https://en.wikipedia.org/wiki/Liskov_substitution_principle
+concepts:
+- JAVA.lsp
+tests:
+- args: '"SQ", 4, 9'
+  expected: '16'
+  hidden: false
+- args: '"R", 3, 5'
+  expected: '15'
+  hidden: true
+- args: '"SQ", 7, 0'
+  expected: '49'
+  hidden: true
+reference_solution: |
+  interface Shape { int area(); }
+  static final class Rect implements Shape {
+      private final int w, h;
+      Rect(int w, int h) { this.w = w; this.h = h; }
+      public int area() { return w * h; }
+  }
+  static final class Square implements Shape {
+      private final int s;
+      Square(int s) { this.s = s; }
+      public int area() { return s * s; }
+  }
+  public int area(String kind, int a, int b) {
+      Shape s = kind.equals("SQ") ? new Square(a) : new Rect(a, b);
+      return s.area();
+  }
+grader: java-driver
+status: PUBLISHED

@@ -1,0 +1,62 @@
+id: java-664-invert-store-dependency
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Invert a Dependency on a Concrete Store
+skills:
+- dip
+- refactoring
+- ports
+objectives:
+- Define the interface in the high-level module.
+- Make the concrete store implement it.
+signature: public String report(String store, String key)
+statement: |
+  ReportService (business logic) creates a SqlStore directly. Refactor so that ReportService depends on an interface Store, defined for its needs, that SqlStore and a FileStore implement; the service
+  receives the store through its constructor. report(store, key) uses SqlStore for "SQL" and FileStore otherwise. Output must not change. SqlStore returns "sql:" followed by the key; FileStore returns
+  "file:" followed by the key.
+
+  ```
+  static class SqlStore { String load(String key) { return "sql:" + key; } }
+  static class ReportService {
+      String report(String key) { return "R[" + new SqlStore().load(key) + "]"; }
+  }
+  public String report(String store, String key) { return new ReportService().report(key); }
+  ```
+examples:
+- input: store = "SQL", key = "k1"
+  output: R[sql:k1]
+reference_links:
+- https://en.wikipedia.org/wiki/Dependency_inversion_principle
+concepts:
+- JAVA.dip
+tests:
+- args: '"SQL", "k1"'
+  expected: '"R[sql:k1]"'
+  hidden: false
+- args: '"FILE", "a"'
+  expected: '"R[file:a]"'
+  hidden: true
+- args: '"x", ""'
+  expected: '"R[file:]"'
+  hidden: true
+reference_solution: |
+  interface Store { String load(String key); }
+  static class SqlStore implements Store { public String load(String key) { return "sql:" + key; } }
+  static class FileStore implements Store { public String load(String key) { return "file:" + key; } }
+  static class ReportService {
+      private final Store store;
+      ReportService(Store store) { this.store = store; }
+      String report(String key) { return "R[" + store.load(key) + "]"; }
+  }
+  public String report(String store, String key) {
+      return new ReportService(store.equals("SQL") ? new SqlStore() : new FileStore()).report(key);
+  }
+grader: java-driver
+status: PUBLISHED
