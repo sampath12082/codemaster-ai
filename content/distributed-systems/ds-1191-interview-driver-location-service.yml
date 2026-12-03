@@ -1,0 +1,29 @@
+id: ds-1191-interview-driver-location-service
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Design the Driver Location Service
+skills:
+- system-design
+- geospatial
+objectives:
+- Design the Driver Location Service
+statement: An interviewer asks you to design the service that receives driver locations (500,000 drivers, one update every 4 seconds) and answers "who is near this point" queries.
+examples:
+- input: 'Scenario: Design the Driver Location Service'
+  output: Partitioned in-memory geo-index with TTL, neighbour-cell queries, soft-state replication and hot-cell handling
+reference_links:
+- https://aws.amazon.com/blogs/database/
+- https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html
+concepts:
+- DISTRIBUTED_SYSTEMS.sd-ride-hailing
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Load: 125,000 updates per second at peak, small messages, plus queries of a lower rate. Use a stateless ingestion tier (gateway with a persistent connection or UDP-like lightweight protocol), writing to an in-memory geo-index partitioned by cell range (consistent hashing on the cell id), so each shard owns a set of cells and holds current driver positions with a time to live of 15 to 30 seconds.
+  Query: compute the rider's cell and neighbours, ask the owning shards, filter by distance and availability, return the top candidates. Replicate shards for failure (the data is soft state, rebuilt from the next updates within seconds).
+  History for analytics is sampled into a log pipeline. Mention hot cells in city centres (split cells adaptively), battery and bandwidth on devices, and privacy (retention limits).
+grader: manual-review
+status: PUBLISHED

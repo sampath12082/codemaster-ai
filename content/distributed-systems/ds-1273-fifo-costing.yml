@@ -1,0 +1,54 @@
+id: ds-1273-fifo-costing
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Cost of Goods Sold With FIFO
+skills:
+- system-design
+- erp
+objectives:
+- Cost of Goods Sold With FIFO
+statement: |
+  Stock events are "in:qty:unitCost" (a purchase lot) and "out:qty" (a sale). Sales consume the oldest lots first. Return the total cost of goods sold across all sales as a number. If a sale needs more than the available stock, return "ERR:insufficient" for the whole run.
+
+  Write the solution in Java, as a method with this signature:
+
+      public String cogs(String[] events)
+signature: public String cogs(String[] events)
+examples:
+- input: events = [in:10:5, in:10:7, out:15]
+  output: '85'
+reference_links:
+- https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html
+- https://martinfowler.com/bliki/BoundedContext.html
+concepts:
+- DISTRIBUTED_SYSTEMS.sd-erp
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public String cogs(String[] events) {
+      Deque<int[]> lots = new ArrayDeque<>();
+      long total = 0;
+      for (String e : events) {
+          String[] p = e.split(":");
+          if (p[0].equals("in")) lots.addLast(new int[]{Integer.parseInt(p[1]), Integer.parseInt(p[2])});
+          else {
+              int need = Integer.parseInt(p[1]);
+              while (need > 0) {
+                  int[] lot = lots.peekFirst();
+                  if (lot == null) return "ERR:insufficient";
+                  int q = Math.min(need, lot[0]);
+                  total += (long) q * lot[1];
+                  lot[0] -= q; need -= q;
+                  if (lot[0] == 0) lots.pollFirst();
+              }
+          }
+      }
+      return String.valueOf(total);
+  }
+grader: manual-review
+status: PUBLISHED

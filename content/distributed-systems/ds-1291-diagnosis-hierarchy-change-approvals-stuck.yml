@@ -1,0 +1,31 @@
+id: ds-1291-diagnosis-hierarchy-change-approvals-stuck
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Leave Requests Go to the Wrong Manager After a Reorganisation
+skills:
+- system-design
+- hrms
+objectives:
+- Leave Requests Go to the Wrong Manager After a Reorganisation
+statement: After a reorganisation, leave requests for 800 employees are routed to their previous managers, who no longer have access, and the requests stay pending. The reporting lines were updated in the HR record, but the workflow service caches the hierarchy. Diagnose and fix.
+examples:
+- input: 'Scenario: Leave Requests Go to the Wrong Manager After a Reorganisation'
+  output: A diagnosis of stale hierarchy data in workflow routing, with re-routing, event invalidation and approver resolution at decision time
+reference_links:
+- https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html
+- https://martinfowler.com/eaaDev/timeNarrative.html
+concepts:
+- DISTRIBUTED_SYSTEMS.sd-hrms
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Root cause: stale cached hierarchy in the workflow service, plus in-flight requests that captured the approver at submission time. Cache invalidation on organisational changes is not wired, or the update event is lost or ignored.
+  Evidence: compare the approver in pending requests with the current manager; check the age of the cache and event consumer lag.
+  Fix now: refresh the cache, re-route pending requests to the current manager (with an audit note), and notify employees and managers.
+  Fix design: resolve the approver at decision time (or on routing re-evaluation when the hierarchy changes), invalidate by event with a short time to live as a safety net, and define the rule for in-flight requests after a change.
+  Prevent: a reorganisation test scenario in staging, monitoring of pending requests per approver without access, and an alert on routing mismatches.
+grader: manual-review
+status: PUBLISHED

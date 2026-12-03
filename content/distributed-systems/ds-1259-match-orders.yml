@@ -1,0 +1,61 @@
+id: ds-1259-match-orders
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: A Price-Time Matching Engine
+skills:
+- system-design
+- trading
+objectives:
+- A Price-Time Matching Engine
+statement: |
+  Process orders in sequence. Each is "B:price:qty" or "S:price:qty" (limit orders). An incoming buy matches resting sells with price at most the buy price, lowest price first and earlier first within a price; an incoming sell matches resting buys with price at least the sell price, highest first and earlier first. Each trade executes at the resting order's price for the matched quantity. Any unmatched remainder rests in the book. Return the trades as "qty@price" joined with commas, or "NONE".
+
+  Write the solution in Java, as a method with this signature:
+
+      public String run(String[] orders)
+signature: public String run(String[] orders)
+examples:
+- input: orders = [S:101:5, S:100:3, B:101:6]
+  output: 3@100,3@101
+reference_links:
+- https://www.investopedia.com/terms/o/order-book.asp
+- https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html
+concepts:
+- DISTRIBUTED_SYSTEMS.sd-trading-platform
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  static class Order { final boolean buy; final int price; int qty; final int seq; Order(boolean b, int p, int q, int s) { buy = b; price = p; qty = q; seq = s; } }
+  public String run(String[] orders) {
+      List<Order> book = new ArrayList<>();
+      List<String> trades = new ArrayList<>();
+      int seq = 0;
+      for (String o : orders) {
+          String[] p = o.split(":");
+          boolean buy = p[0].equals("B");
+          int price = Integer.parseInt(p[1]), qty = Integer.parseInt(p[2]);
+          Order in = new Order(buy, price, qty, seq++);
+          while (in.qty > 0) {
+              Order best = null;
+              for (Order r : book) {
+                  if (r.buy == in.buy || r.qty == 0) continue;
+                  boolean ok = in.buy ? r.price <= in.price : r.price >= in.price;
+                  if (!ok) continue;
+                  if (best == null || (in.buy ? r.price < best.price : r.price > best.price) || (r.price == best.price && r.seq < best.seq)) best = r;
+              }
+              if (best == null) break;
+              int q = Math.min(in.qty, best.qty);
+              in.qty -= q; best.qty -= q;
+              trades.add(q + "@" + best.price);
+          }
+          if (in.qty > 0) book.add(in);
+      }
+      return trades.isEmpty() ? "NONE" : String.join(",", trades);
+  }
+grader: manual-review
+status: PUBLISHED

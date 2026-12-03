@@ -1,0 +1,31 @@
+id: ds-1193-diagnosis-double-assigned-driver
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Two Riders Matched to the Same Driver
+skills:
+- system-design
+- geospatial
+objectives:
+- Two Riders Matched to the Same Driver
+statement: A small percentage of drivers receive two trips at once during peak hours, with cancellations and complaints. Matching runs in 20 parallel workers per city, each reading the driver's status and then writing "assigned". Diagnose and fix.
+examples:
+- input: 'Scenario: Two Riders Matched to the Same Driver'
+  output: A diagnosis of a check-then-act race on driver status, fixed by an atomic conditional reservation and tests
+reference_links:
+- https://aws.amazon.com/blogs/database/
+- https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html
+concepts:
+- DISTRIBUTED_SYSTEMS.sd-ride-hailing
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Root cause: a check-then-act race. Two workers read the same driver as available and both write assigned, because there is no atomic reservation.
+  Evidence: trip records with the same driver and overlapping assignment timestamps within milliseconds; the rate rises with load.
+  Fix: make reservation atomic: a conditional update (set status = assigned where status = available and version = ?), a compare-and-set in the store, or route all matching for a driver's cell to a single writer. A failed reservation tries the next candidate.
+  Also: make the driver acknowledgement idempotent, and handle a driver rejection by releasing the reservation after a timeout.
+  Prevent: a concurrency test with simulated parallel matching, a metric of double assignments (alert at any), and a design rule that status transitions are atomic.
+grader: manual-review
+status: PUBLISHED

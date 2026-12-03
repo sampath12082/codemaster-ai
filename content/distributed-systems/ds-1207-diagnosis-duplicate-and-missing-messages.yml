@@ -1,0 +1,31 @@
+id: ds-1207-diagnosis-duplicate-and-missing-messages
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Users See Duplicate Messages After Reconnecting
+skills:
+- system-design
+- chat
+objectives:
+- Users See Duplicate Messages After Reconnecting
+statement: After a gateway deployment, many users report duplicate messages on reconnect, and a few report missing ones. Gateways were restarted in a rolling fashion. Diagnose and fix.
+examples:
+- input: 'Scenario: Users See Duplicate Messages After Reconnecting'
+  output: A diagnosis of at-least-once redelivery without client deduplication and wrong checkpoints, with graceful drain and jitter
+reference_links:
+- https://www.rfc-editor.org/rfc/rfc6455
+- https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html
+concepts:
+- DISTRIBUTED_SYSTEMS.sd-messaging-app
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Likely cause: unacknowledged messages were redelivered after reconnect (at-least-once) and the client does not deduplicate by message id and sequence, while some gaps arise because the resync used the wrong checkpoint (a last-seen id taken from a message that was displayed but not persisted).
+  Evidence: logs of redeliveries per connection, clients' last acknowledged sequence, and duplicate ids in client stores.
+  Fix: server and client both idempotent: the client ignores sequence numbers it already has and requests a resync from its persisted last contiguous sequence; the server redelivers from the acked position only; use acks that are cumulative.
+  Deployment: drain connections gracefully before restart, spread reconnects with jitter to avoid a reconnect storm.
+  Prevent: chaos tests that restart gateways under load, metrics on duplicate ratio and gap events.
+grader: manual-review
+status: PUBLISHED

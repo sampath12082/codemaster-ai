@@ -1,0 +1,30 @@
+id: ds-1261-interview-low-latency-matching
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Design for Microsecond Latency
+skills:
+- system-design
+- trading
+objectives:
+- Design for Microsecond Latency
+statement: An interviewer asks how you would design a matching engine for one liquid instrument that must process 200,000 orders per second with p99 latency under 100 microseconds, and survive a machine failure.
+examples:
+- input: 'Scenario: Design for Microsecond Latency'
+  output: A deterministic single-threaded engine with a sequenced journal, hot standby replay, allocation-free hot path and off-path persistence
+reference_links:
+- https://www.investopedia.com/terms/o/order-book.asp
+- https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html
+concepts:
+- DISTRIBUTED_SYSTEMS.sd-trading-platform
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Single-threaded engine per instrument pinned to a core, with the order book in memory using cache-friendly structures (arrays and price-level queues) and no allocation or garbage collection pauses on the hot path (pre-allocated objects, off-heap or a tuned runtime). Inputs come through a sequencer that assigns a total order and writes to a replicated journal (a log) before or alongside processing.
+  Failure: a hot standby consumes the same sequenced input stream and holds an identical book (deterministic replay), so failover takes seconds or less; snapshots plus journal replay rebuild the state.
+  Edges: gateways validate and run risk checks before the engine; market data and trade reports are published asynchronously from the output stream; persistence to databases happens off the critical path.
+  Measure latency at each hop, test with replayed production traffic, and avoid shared locks, system calls and network hops in the engine.
+grader: manual-review
+status: PUBLISHED
