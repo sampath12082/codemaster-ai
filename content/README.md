@@ -66,6 +66,7 @@ model answer. The type is a label: only review checks that an item really is a d
 Rules learned while authoring:
 - A hidden test argument must not appear as a word in the statement. Show a value in a visible test (`hidden: false`) or pick another value.
 - A fill-in-the-blank answer must not appear in the statement or in the item id.
+- The app's code runner grades only `JAVA` and `PYTHON` items (`AttemptService.target`). Items of any other technology (for example `DISTRIBUTED_SYSTEMS`) must use `quiz` or `manual-review`, even when the format is code completion or debugging; put the code in the statement and the model answer.
 - `reference_solution` of a java-driver item is placed inside `public class Solution { ... }`, so nested types can be declared in it.
 - Tag a concept with versions it applies to: items about `JAVA.private-interface-methods` list only 11, 17 and 21.
 - Items for a leaf should differ in scenario. Do not copy a scenario between levels.
