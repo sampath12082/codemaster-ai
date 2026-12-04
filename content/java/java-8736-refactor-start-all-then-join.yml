@@ -1,0 +1,73 @@
+id: java-8736-refactor-start-all-then-join
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Start All Calls Before Waiting
+skills:
+- io
+- concurrency
+- async
+- scalability
+objectives:
+- Start All Calls Before Waiting
+statement: |
+  totalOf calls fetch once per id and waits for each result before starting the next, so the calls run one after another. Refactor it so every fetch starts first and the results are joined afterwards. The total must not change: each fetch returns id plus one, and the method returns the sum of the results. You may add a helper method.
+
+  ```
+  public int totalOf(int[] ids) {
+      int total = 0;
+      for (int id : ids) {
+          total += fetch(id).join();
+      }
+      return total;
+  }
+
+  static CompletableFuture<Integer> fetch(int id) {
+      return CompletableFuture.supplyAsync(() -> id + 1);
+  }
+  ```
+signature: public int totalOf(int[] ids)
+examples:
+- input: ids = [1, 2, 3]
+  output: '9'
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/CompletableFuture.html
+concepts:
+- JAVA.io-bound-scaling
+tests:
+- args: new int[]{1, 2, 3}
+  expected: '9'
+  hidden: false
+- args: new int[]{}
+  expected: '0'
+  hidden: true
+- args: new int[]{10}
+  expected: '11'
+  hidden: true
+- args: new int[]{-4, 4}
+  expected: '2'
+  hidden: true
+reference_solution: |
+  public int totalOf(int[] ids) {
+      List<CompletableFuture<Integer>> futures = new ArrayList<>();
+      for (int id : ids) {
+          futures.add(fetch(id));
+      }
+      int total = 0;
+      for (CompletableFuture<Integer> f : futures) {
+          total += f.join();
+      }
+      return total;
+  }
+
+  static CompletableFuture<Integer> fetch(int id) {
+      return CompletableFuture.supplyAsync(() -> id + 1);
+  }
+grader: java-driver
+status: PUBLISHED
