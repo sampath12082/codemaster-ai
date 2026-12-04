@@ -1,0 +1,69 @@
+id: java-7308-refactor-synchronized-switch
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace synchronized With volatile
+skills:
+- volatile
+- visibility
+- atomicity
+objectives:
+- Replace synchronized With volatile
+statement: |
+  The Switch class guards one boolean with synchronized getters and setters. Refactor it so the field is volatile and the methods are not synchronized. The behaviour must stay the same. The design has one writer thread at a time, and readers only need the latest value of this one field, with no compound update.
+
+  ```
+  public static class Switch {
+      private boolean on;
+      public synchronized void set(boolean value) { on = value; }
+      public synchronized boolean get() { return on; }
+  }
+
+  public boolean lastState(boolean[] writes) {
+      Switch s = new Switch();
+      for (boolean w : writes) {
+          s.set(w);
+      }
+      return s.get();
+  }
+  ```
+signature: public boolean lastState(boolean[] writes)
+examples:
+- input: writes = {true, false, true}
+  output: 'true'
+reference_links:
+- https://docs.oracle.com/javase/specs/jls/se8/html/jls-17.html
+concepts:
+- JAVA.volatile
+tests:
+- args: new boolean[]{true, false, true}
+  expected: 'true'
+  hidden: false
+- args: new boolean[]{true, false}
+  expected: 'false'
+  hidden: false
+- args: new boolean[]{}
+  expected: 'false'
+  hidden: true
+reference_solution: |
+  public static class Switch {
+      private volatile boolean on;
+      public void set(boolean value) { on = value; }
+      public boolean get() { return on; }
+  }
+
+  public boolean lastState(boolean[] writes) {
+      Switch s = new Switch();
+      for (boolean w : writes) {
+          s.set(w);
+      }
+      return s.get();
+  }
+grader: java-driver
+status: PUBLISHED

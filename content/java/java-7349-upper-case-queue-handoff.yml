@@ -1,0 +1,61 @@
+id: java-7349-upper-case-queue-handoff
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Hand Words Over Through a Queue
+skills:
+- safe-publication
+- happens-before
+- concurrent-collections
+objectives:
+- Hand Words Over Through a Queue
+statement: Implement upperCaseJoined(words). A worker thread converts each word to upper case and puts it into a LinkedBlockingQueue, in order. The calling thread takes exactly as many items as there are words, joins them with commas, and returns the result. Wait for the worker with join before returning. An empty array gives an empty string.
+signature: public String upperCaseJoined(String[] words)
+examples:
+- input: words = {"ab", "c", "d"}
+  output: '"AB,C,D"'
+reference_links:
+- https://docs.oracle.com/javase/specs/jls/se8/html/jls-17.html#jls-17.4
+concepts:
+- JAVA.safe-publication
+tests:
+- args: new String[]{"a", "bc"}
+  expected: '"A,BC"'
+  hidden: false
+- args: new String[]{}
+  expected: '""'
+  hidden: false
+- args: new String[]{"x"}
+  expected: '"X"'
+  hidden: true
+- args: new String[]{"ab", "c", "d"}
+  expected: '"AB,C,D"'
+  hidden: true
+reference_solution: |
+  public String upperCaseJoined(String[] words) {
+      BlockingQueue<String> q = new LinkedBlockingQueue<>();
+      Thread t = new Thread(() -> {
+          for (String w : words) {
+              q.add(w.toUpperCase());
+          }
+      });
+      t.start();
+      List<String> out = new ArrayList<>();
+      try {
+          for (int i = 0; i < words.length; i++) {
+              out.add(q.take());
+          }
+          t.join();
+      } catch (InterruptedException e) {
+          Thread.currentThread().interrupt();
+      }
+      return String.join(",", out);
+  }
+grader: java-driver
+status: PUBLISHED

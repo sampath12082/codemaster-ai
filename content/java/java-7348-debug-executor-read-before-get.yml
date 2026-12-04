@@ -1,0 +1,66 @@
+id: java-7348-debug-executor-read-before-get
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Read Before the Future Finishes
+skills:
+- safe-publication
+- happens-before
+- concurrent-collections
+objectives:
+- Read Before the Future Finishes
+statement: |
+  computeTwice(x) should return 2 * x. The task writes the result into a shared array, and the method reads the array right after submitting the task and shutting down the pool. A reviewer reports that it sometimes returns 0. Fix it so the method waits for the task through the Future and then reads the result.
+
+  ```
+  public int computeTwice(int x) {
+      int[] result = new int[1];
+      ExecutorService pool = Executors.newSingleThreadExecutor();
+      pool.submit(() -> { result[0] = x * 2; });
+      pool.shutdown();
+      return result[0];
+  }
+  ```
+signature: public int computeTwice(int x) throws Exception
+examples:
+- input: x = 4
+  output: '8'
+- input: x = 0
+  output: '0'
+reference_links:
+- https://docs.oracle.com/javase/specs/jls/se8/html/jls-17.html#jls-17.4
+concepts:
+- JAVA.safe-publication
+tests:
+- args: '4'
+  expected: '8'
+  hidden: false
+- args: '0'
+  expected: '0'
+  hidden: false
+- args: '-3'
+  expected: '-6'
+  hidden: true
+- args: '50'
+  expected: '100'
+  hidden: true
+reference_solution: |
+  public int computeTwice(int x) throws Exception {
+      int[] result = new int[1];
+      ExecutorService pool = Executors.newSingleThreadExecutor();
+      Future<?> f = pool.submit(() -> { result[0] = x * 2; });
+      try {
+          f.get();
+      } finally {
+          pool.shutdown();
+      }
+      return result[0];
+  }
+grader: java-driver
+status: PUBLISHED

@@ -1,0 +1,65 @@
+id: java-7320-debug-worker-read-before-join
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Read Before the Worker Finishes
+skills:
+- reordering
+- happens-before
+- data-race
+objectives:
+- Read Before the Worker Finishes
+statement: |
+  doubleInWorker(x) should return 2 * x. The worker thread writes the result into a shared array. A reviewer reports that it sometimes returns 0, because the method reads the array before the worker has run. Fix the method so the read happens after the worker's write is guaranteed to be visible.
+
+  ```
+  public int doubleInWorker(int x) {
+      int[] box = new int[1];
+      Thread t = new Thread(() -> box[0] = x * 2);
+      t.start();
+      return box[0];
+  }
+  ```
+signature: public int doubleInWorker(int x)
+examples:
+- input: x = 4
+  output: '8'
+- input: x = 0
+  output: '0'
+reference_links:
+- https://docs.oracle.com/javase/specs/jls/se8/html/jls-17.html#jls-17.4
+concepts:
+- JAVA.reordering
+tests:
+- args: '4'
+  expected: '8'
+  hidden: false
+- args: '0'
+  expected: '0'
+  hidden: false
+- args: '-3'
+  expected: '-6'
+  hidden: true
+- args: '21'
+  expected: '42'
+  hidden: true
+reference_solution: |
+  public int doubleInWorker(int x) {
+      int[] box = new int[1];
+      Thread t = new Thread(() -> box[0] = x * 2);
+      t.start();
+      try {
+          t.join();
+      } catch (InterruptedException e) {
+          Thread.currentThread().interrupt();
+      }
+      return box[0];
+  }
+grader: java-driver
+status: PUBLISHED

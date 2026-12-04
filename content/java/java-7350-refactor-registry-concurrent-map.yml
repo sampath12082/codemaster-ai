@@ -1,0 +1,65 @@
+id: java-7350-refactor-registry-concurrent-map
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Use a Concurrent Map for the Registry
+skills:
+- safe-publication
+- happens-before
+- concurrent-collections
+objectives:
+- Use a Concurrent Map for the Registry
+statement: |
+  Registry stores values in a plain HashMap, and it is shared between threads without a lock. Refactor it to use a ConcurrentHashMap, which makes the entries safely published to other threads. putThenGet must return the same results as before.
+
+  ```
+  public static class Registry {
+      private Map<String, Integer> map = new HashMap<>();
+      public void put(String k, int v) { map.put(k, v); }
+      public Integer get(String k) { return map.get(k); }
+  }
+
+  public Integer putThenGet(String key, int value) {
+      Registry r = new Registry();
+      r.put(key, value);
+      return r.get(key);
+  }
+  ```
+signature: public Integer putThenGet(String key, int value)
+examples:
+- input: key = "a", value = 1
+  output: '1'
+reference_links:
+- https://docs.oracle.com/javase/specs/jls/se8/html/jls-17.html#jls-17.4
+concepts:
+- JAVA.safe-publication
+tests:
+- args: '"a", 1'
+  expected: '1'
+  hidden: false
+- args: '"k", -7'
+  expected: '-7'
+  hidden: true
+- args: '"", 0'
+  expected: '0'
+  hidden: true
+reference_solution: |
+  public static class Registry {
+      private final Map<String, Integer> map = new ConcurrentHashMap<>();
+      public void put(String k, int v) { map.put(k, v); }
+      public Integer get(String k) { return map.get(k); }
+  }
+
+  public Integer putThenGet(String key, int value) {
+      Registry r = new Registry();
+      r.put(key, value);
+      return r.get(key);
+  }
+grader: java-driver
+status: PUBLISHED
