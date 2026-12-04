@@ -1,0 +1,75 @@
+id: java-8106-debug-nested-submit-hang
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Fix the Nested Submit That Hangs
+skills:
+- thread pools
+- deadlock
+- backpressure
+objectives:
+- Fix the Nested Submit That Hangs
+statement: |
+  sumTo(n) should return 1 + 2 + ... + n. The attempt wraps the work in an outer task that submits an inner task to the same single-thread pool and waits for it. The outer task holds the only thread, so the inner task never runs and the method hangs. Fix the method without changing its signature. Keep using a pool, but do not wait on a task that needs the same pool.
+
+  ```
+  public long sumTo(int n) throws Exception {
+      ExecutorService pool = Executors.newSingleThreadExecutor();
+      try {
+          Future<Long> outer = pool.submit(() -> {
+              Future<Long> inner = pool.submit(() -> {
+                  long s = 0;
+                  for (int i = 1; i <= n; i++) s += i;
+                  return s;
+              });
+              return inner.get();
+          });
+          return outer.get();
+      } finally {
+          pool.shutdown();
+      }
+  }
+  ```
+signature: public long sumTo(int n) throws Exception
+examples:
+- input: n = 4
+  output: '10'
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/ThreadPoolExecutor.html
+concepts:
+- JAVA.pool-exhaustion
+tests:
+- args: '0'
+  expected: 0L
+  hidden: false
+- args: '1'
+  expected: 1L
+  hidden: false
+- args: '4'
+  expected: 10L
+  hidden: false
+- args: '100'
+  expected: 5050L
+  hidden: true
+reference_solution: |
+  public long sumTo(int n) throws Exception {
+      ExecutorService pool = Executors.newSingleThreadExecutor();
+      try {
+          Future<Long> outer = pool.submit(() -> {
+              long s = 0;
+              for (int i = 1; i <= n; i++) s += i;
+              return s;
+          });
+          return outer.get();
+      } finally {
+          pool.shutdown();
+      }
+  }
+grader: java-driver
+status: PUBLISHED

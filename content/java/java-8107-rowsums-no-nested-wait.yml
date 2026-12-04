@@ -1,0 +1,64 @@
+id: java-8107-rowsums-no-nested-wait
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Row Sums Without Nested Waits
+skills:
+- thread pools
+- deadlock
+- backpressure
+objectives:
+- Row Sums Without Nested Waits
+statement: Implement rowSums(rows, threads). Each row is summed as a separate task on a fixed pool with `threads` threads. The calling thread submits every task and collects the results in row order. No task may wait on another task, so the pool can never starve. An empty row sums to 0. Shut the pool down before returning.
+signature: public List<Integer> rowSums(int[][] rows, int threads)
+examples:
+- input: rows = {{1,2},{3},{}}, threads = 2
+  output: '[3, 3, 0]'
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/ThreadPoolExecutor.html
+concepts:
+- JAVA.pool-exhaustion
+tests:
+- args: new int[][]{{1,2},{3},{}}, 2
+  expected: Arrays.asList(3, 3, 0)
+  hidden: false
+- args: new int[][]{}, 3
+  expected: new ArrayList<Integer>()
+  hidden: true
+- args: new int[][]{{5,5,5}}, 1
+  expected: Arrays.asList(15)
+  hidden: true
+- args: new int[][]{{-1,1},{10,20,30}}, 4
+  expected: Arrays.asList(0, 60)
+  hidden: true
+reference_solution: |
+  public List<Integer> rowSums(int[][] rows, int threads) {
+      ExecutorService pool = Executors.newFixedThreadPool(threads);
+      try {
+          List<Future<Integer>> futures = new ArrayList<>();
+          for (final int[] row : rows) {
+              futures.add(pool.submit(() -> {
+                  int s = 0;
+                  for (int v : row) s += v;
+                  return s;
+              }));
+          }
+          List<Integer> out = new ArrayList<>();
+          for (Future<Integer> f : futures) {
+              out.add(f.get());
+          }
+          return out;
+      } catch (InterruptedException | ExecutionException e) {
+          throw new IllegalStateException(e);
+      } finally {
+          pool.shutdown();
+      }
+  }
+grader: java-driver
+status: PUBLISHED

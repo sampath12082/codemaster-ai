@@ -1,0 +1,65 @@
+id: java-8122-refactor-synchronized-counter
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace a Synchronized Counter With an Atomic
+skills:
+- thread factory
+- thread naming
+- daemon threads
+objectives:
+- Replace a Synchronized Counter With an Atomic
+statement: |
+  Refactor firstName so the thread counter uses an AtomicInteger instead of an array guarded by synchronized. The returned name must not change. Keep the signature.
+
+  ```
+  public String firstName(String prefix) throws Exception {
+      final int[] counter = {0};
+      ThreadFactory factory = r -> {
+          synchronized (counter) {
+              counter[0]++;
+              return new Thread(r, prefix + "-" + counter[0]);
+          }
+      };
+      ExecutorService pool = Executors.newFixedThreadPool(1, factory);
+      try {
+          return pool.submit(() -> Thread.currentThread().getName()).get();
+      } finally {
+          pool.shutdown();
+      }
+  }
+  ```
+signature: public String firstName(String prefix) throws Exception
+examples:
+- input: prefix = "alpha"
+  output: '"alpha-1"'
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/ThreadFactory.html
+concepts:
+- JAVA.thread-factory
+tests:
+- args: '"alpha"'
+  expected: '"alpha-1"'
+  hidden: false
+- args: '"beta"'
+  expected: '"beta-1"'
+  hidden: true
+reference_solution: |
+  public String firstName(String prefix) throws Exception {
+      AtomicInteger counter = new AtomicInteger();
+      ThreadFactory factory = r -> new Thread(r, prefix + "-" + counter.incrementAndGet());
+      ExecutorService pool = Executors.newFixedThreadPool(1, factory);
+      try {
+          return pool.submit(() -> Thread.currentThread().getName()).get();
+      } finally {
+          pool.shutdown();
+      }
+  }
+grader: java-driver
+status: PUBLISHED
