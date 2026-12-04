@@ -1,0 +1,55 @@
+id: java-6648-pin-pass-through
+technology: JAVA
+versions:
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Hand Values Through a SynchronousQueue
+skills:
+- concurrency
+- virtual-threads
+- pinning
+- java-21
+objectives:
+- Hand Values Through a SynchronousQueue
+statement: Implement the method without using synchronized. A virtual producer thread puts each value of the array into a java.util.concurrent.SynchronousQueue, one at a time. The calling thread takes each value and adds it to a sum. Join the producer, then return the sum. For an empty array return 0.
+signature: public int passThrough(int[] values)
+examples:
+- input: new int[] {1, 2, 3}
+  output: '6'
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/core/virtual-threads.html
+concepts:
+- JAVA.virtual-thread-pinning
+tests:
+- args: new int[] {1, 2, 3}
+  expected: '6'
+  hidden: false
+- args: new int[] {}
+  expected: '0'
+  hidden: true
+- args: new int[] {-5, 10}
+  expected: '5'
+  hidden: true
+reference_solution: |
+  public int passThrough(int[] values) {
+      SynchronousQueue<Integer> queue = new SynchronousQueue<>();
+      Thread producer = Thread.ofVirtual().start(() -> {
+          try {
+              for (int v : values) queue.put(v);
+          } catch (InterruptedException e) {
+              Thread.currentThread().interrupt();
+          }
+      });
+      int sum = 0;
+      try {
+          for (int i = 0; i < values.length; i++) sum += queue.take();
+          producer.join();
+      } catch (InterruptedException e) {
+          Thread.currentThread().interrupt();
+      }
+      return sum;
+  }
+grader: java-driver
+status: PUBLISHED

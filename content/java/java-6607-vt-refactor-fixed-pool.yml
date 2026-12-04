@@ -1,0 +1,67 @@
+id: java-6607-vt-refactor-fixed-pool
+technology: JAVA
+versions:
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Move Lengths to a Virtual-Thread Executor
+skills:
+- concurrency
+- virtual-threads
+- java-21
+objectives:
+- Move Lengths to a Virtual-Thread Executor
+statement: |
+  Refactor the method so it uses a virtual-thread-per-task executor in a try-with-resources block instead of a fixed pool of four platform threads with a manual shutdown in finally. The output must stay the same, in input order.
+
+  ```
+  public List<Integer> lengths(List<String> words) {
+      ExecutorService pool = Executors.newFixedThreadPool(4);
+      try {
+          List<Future<Integer>> futures = new ArrayList<>();
+          for (String w : words) futures.add(pool.submit(() -> w.length()));
+          List<Integer> out = new ArrayList<>();
+          for (Future<Integer> f : futures) out.add(f.get());
+          return out;
+      } catch (InterruptedException | ExecutionException e) {
+          throw new RuntimeException(e);
+      } finally {
+          pool.shutdown();
+      }
+  }
+  ```
+signature: public List<Integer> lengths(List<String> words)
+examples:
+- input: List.of("a", "bb", "ccc")
+  output: List.of(1, 2, 3)
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/core/virtual-threads.html
+concepts:
+- JAVA.virtual-threads
+tests:
+- args: List.of("a", "bb", "ccc")
+  expected: List.of(1, 2, 3)
+  hidden: false
+- args: List.of()
+  expected: List.of()
+  hidden: true
+- args: List.of("hello")
+  expected: List.of(5)
+  hidden: true
+reference_solution: |
+  public List<Integer> lengths(List<String> words) {
+      try (ExecutorService pool = Executors.newVirtualThreadPerTaskExecutor()) {
+          List<Future<Integer>> futures = new ArrayList<>();
+          for (String w : words) futures.add(pool.submit(() -> w.length()));
+          List<Integer> out = new ArrayList<>();
+          try {
+              for (Future<Integer> f : futures) out.add(f.get());
+          } catch (InterruptedException | ExecutionException e) {
+              throw new RuntimeException(e);
+          }
+          return out;
+      }
+  }
+grader: java-driver
+status: PUBLISHED

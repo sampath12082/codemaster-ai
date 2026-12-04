@@ -1,0 +1,65 @@
+id: java-6606-vt-debug-missing-join
+technology: JAVA
+versions:
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Sum of Squares Returned Too Early
+skills:
+- concurrency
+- virtual-threads
+- java-21
+objectives:
+- Sum of Squares Returned Too Early
+statement: |
+  sumOfSquares should return the sum of the squares of the values. The current version starts one virtual thread per value and returns before the threads finish, so the total is often too small. Fix the method so it waits for every thread before it reads the total.
+
+  ```
+  public int sumOfSquares(int[] values) {
+      AtomicInteger total = new AtomicInteger();
+      for (int v : values) {
+          Thread.startVirtualThread(() -> total.addAndGet(v * v));
+      }
+      return total.get();
+  }
+  ```
+signature: public int sumOfSquares(int[] values)
+examples:
+- input: new int[] {2, 3}
+  output: '13'
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/core/virtual-threads.html
+concepts:
+- JAVA.virtual-threads
+tests:
+- args: new int[] {2, 3}
+  expected: '13'
+  hidden: false
+- args: new int[] {}
+  expected: '0'
+  hidden: true
+- args: new int[] {-4, 5}
+  expected: '41'
+  hidden: true
+- args: new int[] {1, 2, 3}
+  expected: '14'
+  hidden: true
+reference_solution: |
+  public int sumOfSquares(int[] values) {
+      AtomicInteger total = new AtomicInteger();
+      List<Thread> threads = new ArrayList<>();
+      for (int v : values) {
+          threads.add(Thread.startVirtualThread(() -> total.addAndGet(v * v)));
+      }
+      for (Thread t : threads) {
+          try {
+              t.join();
+          } catch (InterruptedException e) {
+              throw new RuntimeException(e);
+          }
+      }
+      return total.get();
+  }
+grader: java-driver
+status: PUBLISHED
