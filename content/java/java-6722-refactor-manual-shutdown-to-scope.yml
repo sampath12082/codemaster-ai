@@ -1,0 +1,64 @@
+id: java-6722-refactor-manual-shutdown-to-scope
+technology: JAVA
+versions:
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace Manual Shutdown With a Scope
+skills:
+- structured-concurrency
+- concurrency
+- preview-features
+objectives:
+- Replace Manual Shutdown With a Scope
+statement: |
+  Refactor the method so the executor is closed by try-with-resources instead of a finally block that calls shutdown. Each value is multiplied by 3 on its own virtual thread. Behaviour must stay the same.
+
+  ```
+  public int total(int[] values) throws Exception {
+      ExecutorService ex = Executors.newVirtualThreadPerTaskExecutor();
+      try {
+          List<Future<Integer>> fs = new ArrayList<>();
+          for (int v : values) fs.add(ex.submit(() -> v * 3));
+          int sum = 0;
+          for (Future<Integer> f : fs) sum += f.get();
+          return sum;
+      } finally {
+          ex.shutdown();
+      }
+  }
+  ```
+signature: public int total(int[] values) throws Exception
+examples:
+- input: new int[]{1,2}
+  output: '9'
+reference_links:
+- https://openjdk.org/jeps/453
+concepts:
+- JAVA.structured-concurrency
+tests:
+- args: new int[]{1,2}
+  expected: '9'
+  hidden: false
+- args: new int[]{}
+  expected: '0'
+  hidden: true
+- args: new int[]{-1}
+  expected: '-3'
+  hidden: true
+- args: new int[]{5,5,5}
+  expected: '45'
+  hidden: true
+reference_solution: |
+  public int total(int[] values) throws Exception {
+      try (ExecutorService ex = Executors.newVirtualThreadPerTaskExecutor()) {
+          List<Future<Integer>> fs = new ArrayList<>();
+          for (int v : values) fs.add(ex.submit(() -> v * 3));
+          int sum = 0;
+          for (Future<Integer> f : fs) sum += f.get();
+          return sum;
+      }
+  }
+grader: java-driver
+status: PUBLISHED

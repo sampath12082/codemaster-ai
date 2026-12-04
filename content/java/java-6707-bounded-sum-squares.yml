@@ -1,0 +1,59 @@
+id: java-6707-bounded-sum-squares
+technology: JAVA
+versions:
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Bounded Concurrency With a Semaphore
+skills:
+- virtual-threads
+- concurrency
+- executors
+objectives:
+- Bounded Concurrency With a Semaphore
+statement: Return the sum of i * i for every i from 0 to n - 1. Each square is computed on its own virtual thread, and a Semaphore with `limit` permits makes sure at most `limit` of those tasks do their work at the same time. Wait for all tasks before returning. Assume n is zero or more and limit is at least 1.
+signature: public int sumSquares(int n, int limit) throws Exception
+examples:
+- input: 4, 2
+  output: '14'
+reference_links:
+- https://openjdk.org/jeps/444
+concepts:
+- JAVA.virtual-thread-pooling
+tests:
+- args: 4, 2
+  expected: '14'
+  hidden: false
+- args: 0, 1
+  expected: '0'
+  hidden: true
+- args: 1, 5
+  expected: '0'
+  hidden: true
+- args: 5, 1
+  expected: '30'
+  hidden: true
+reference_solution: |
+  public int sumSquares(int n, int limit) throws Exception {
+      Semaphore permits = new Semaphore(limit);
+      List<Future<Integer>> futures = new ArrayList<>();
+      try (ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor()) {
+          for (int i = 0; i < n; i++) {
+              final int v = i;
+              futures.add(executor.submit(() -> {
+                  permits.acquire();
+                  try {
+                      return v * v;
+                  } finally {
+                      permits.release();
+                  }
+              }));
+          }
+          int total = 0;
+          for (Future<Integer> f : futures) total += f.get();
+          return total;
+      }
+  }
+grader: java-driver
+status: PUBLISHED

@@ -1,0 +1,44 @@
+id: java-6719-close-waits-for-tasks
+technology: JAVA
+versions:
+- '21'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Closing a Scope Waits for Its Tasks
+skills:
+- structured-concurrency
+- concurrency
+- preview-features
+objectives:
+- Closing a Scope Waits for Its Tasks
+statement: What does this program print? It shows the join-before-close rule that structured concurrency enforces, using the final executor API so it runs without preview flags.
+reference_links:
+- https://openjdk.org/jeps/453
+concepts:
+- JAVA.structured-concurrency
+quiz:
+  snippet: |
+    import java.util.concurrent.*;
+    public class Main {
+        public static void main(String[] args) throws Exception {
+            StringBuilder log = new StringBuilder();
+            try (ExecutorService scope = Executors.newVirtualThreadPerTaskExecutor()) {
+                scope.submit(() -> {
+                    Thread.sleep(50);
+                    log.append("task finished");
+                    return null;
+                });
+            }
+            System.out.print(log.length() > 0 ? "closed after task" : "closed early");
+        }
+    }
+  options:
+  - closed after task
+  - closed early
+  - task finished
+  - Compile error
+  answer: 0
+  explanation: close() shuts down the executor and waits for its tasks to terminate, so the log is written before the check runs. The output does not depend on timing.
+grader: quiz
+status: PUBLISHED

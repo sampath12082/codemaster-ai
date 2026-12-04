@@ -1,0 +1,43 @@
+id: java-6733-copy-at-creation-threadlocal
+technology: JAVA
+versions:
+- '21'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Copy-at-Creation Thread-Local Values
+skills:
+- scoped-values
+- concurrency
+- thread-local
+objectives:
+- Copy-at-Creation Thread-Local Values
+statement: What does this program print? It shows the copy-at-creation behaviour of InheritableThreadLocal, the mutable model that scoped values are designed to replace.
+reference_links:
+- https://openjdk.org/jeps/446
+concepts:
+- JAVA.scoped-values
+quiz:
+  snippet: |
+    public class Main {
+        static final InheritableThreadLocal<String> CTX = new InheritableThreadLocal<>();
+        public static void main(String[] args) throws InterruptedException {
+            CTX.set("req-1");
+            Thread child = new Thread(() -> {
+                System.out.print(CTX.get() + " ");
+                CTX.set("changed");
+            });
+            child.start();
+            child.join();
+            System.out.print(CTX.get());
+        }
+    }
+  options:
+  - req-1 req-1
+  - req-1 changed
+  - changed changed
+  - null req-1
+  answer: 0
+  explanation: The child receives a copy of the value when it is created, so it prints req-1. Its change to changed stays in the child, and the parent still prints req-1. A scoped value would not allow this kind of hidden mutation.
+grader: quiz
+status: PUBLISHED
