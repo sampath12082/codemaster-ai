@@ -1,0 +1,55 @@
+id: java-5407-refactor-first-alive-stream
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Rewrite a Weak Reference Search as a Stream
+skills:
+- garbage-collection
+- gc-roots
+objectives:
+- Rewrite a Weak Reference Search as a Stream
+statement: |
+  Refactor firstAlive into one stream pipeline. Behaviour must not change: return the first referent that has not been cleared, or the fallback when none is left.
+
+  ```
+  public String firstAlive(List<java.lang.ref.WeakReference<String>> refs, String fallback) {
+      for (java.lang.ref.WeakReference<String> r : refs) {
+          String v = r.get();
+          if (v != null) return v;
+      }
+      return fallback;
+  }
+  ```
+signature: public String firstAlive(List<java.lang.ref.WeakReference<String>> refs, String fallback)
+examples:
+- input: refs = [cleared, "b"], fallback = "none"
+  output: '"b"'
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/gctuning/introduction-garbage-collection-tuning.html
+concepts:
+- JAVA.reachability
+tests:
+- args: Arrays.asList(new java.lang.ref.WeakReference<String>(null), new java.lang.ref.WeakReference<String>("b")), "none"
+  expected: '"b"'
+  hidden: true
+- args: new ArrayList<java.lang.ref.WeakReference<String>>(), "none"
+  expected: '"none"'
+  hidden: true
+- args: Arrays.asList(new java.lang.ref.WeakReference<String>("a"), new java.lang.ref.WeakReference<String>("b")), "z"
+  expected: '"a"'
+  hidden: true
+- args: Arrays.asList(new java.lang.ref.WeakReference<String>(null)), "none"
+  expected: '"none"'
+  hidden: true
+reference_solution: |
+  public String firstAlive(List<java.lang.ref.WeakReference<String>> refs, String fallback) {
+      return refs.stream().map(java.lang.ref.Reference::get).filter(Objects::nonNull).findFirst().orElse(fallback);
+  }
+grader: java-driver
+status: PUBLISHED
