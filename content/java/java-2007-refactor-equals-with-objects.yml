@@ -1,0 +1,79 @@
+id: java-2007-refactor-equals-with-objects
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Simplify equals With java.util.Objects
+skills:
+- equals
+- hashcode
+- collections
+objectives:
+- Simplify equals With java.util.Objects
+statement: |
+  Refactor the `Person` class so that `equals` and `hashCode` use `java.util.Objects` instead of hand-written null checks. The field `name` may be null, and `age` is an int. Equality must not change: two people are equal when names are equal (nulls equal each other) and ages match, and the class must still reject other classes. Keep `countDistinct` as it is.
+
+  ```
+  static class Person {
+      final String name; final int age;
+      Person(String name, int age) { this.name = name; this.age = age; }
+      @Override public boolean equals(Object o) {
+          if (o == this) return true;
+          if (o == null || o.getClass() != getClass()) return false;
+          Person p = (Person) o;
+          if (name == null) { if (p.name != null) return false; }
+          else if (!name.equals(p.name)) return false;
+          return age == p.age;
+      }
+      @Override public int hashCode() {
+          int h = name == null ? 0 : name.hashCode();
+          return 31 * h + age;
+      }
+  }
+  public int countDistinct(Person[] people) {
+      return new HashSet<Person>(Arrays.asList(people)).size();
+  }
+  ```
+signature: public int countDistinct(Person[] people)
+examples:
+- input: people = [(null,3), (null,3), (Ann,3)]
+  output: '2'
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html
+concepts:
+- JAVA.equals-hashcode
+tests:
+- args: new Solution.Person[]{new Solution.Person(null, 3), new Solution.Person(null, 3), new Solution.Person("Ann", 3)}
+  expected: '2'
+  hidden: false
+- args: new Solution.Person[]{}
+  expected: '0'
+  hidden: true
+- args: new Solution.Person[]{new Solution.Person("Ann", 3), new Solution.Person("Ann", 4), new Solution.Person(new String("Ann"), 3)}
+  expected: '2'
+  hidden: true
+- args: new Solution.Person[]{new Solution.Person(null, 0), new Solution.Person("", 0)}
+  expected: '2'
+  hidden: true
+reference_solution: |
+  static class Person {
+      final String name; final int age;
+      Person(String name, int age) { this.name = name; this.age = age; }
+      @Override public boolean equals(Object o) {
+          if (o == this) return true;
+          if (o == null || o.getClass() != getClass()) return false;
+          Person p = (Person) o;
+          return age == p.age && Objects.equals(name, p.name);
+      }
+      @Override public int hashCode() { return Objects.hash(name, age); }
+  }
+  public int countDistinct(Person[] people) {
+      return new HashSet<Person>(Arrays.asList(people)).size();
+  }
+grader: java-driver
+status: PUBLISHED
