@@ -1,0 +1,65 @@
+id: java-3808-refactor-export-rule
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Flatten a Nested Export Rule
+skills:
+- security-manager
+- sandboxing
+- jvm
+objectives:
+- Flatten a Nested Export Rule
+statement: |
+  Refactor allowExport so it has no mutable flag and no nested ifs. Behaviour must stay the same: the caller must be authenticated. Admins may export. Analysts may export only over the VPN. Everyone else is refused.
+
+  ```
+  public boolean allowExport(String role, boolean authenticated, boolean onVpn) {
+      boolean allowed = false;
+      if (authenticated) {
+          if (role.equals("admin")) {
+              allowed = true;
+          } else if (role.equals("analyst")) {
+              if (onVpn) {
+                  allowed = true;
+              }
+          }
+      }
+      return allowed;
+  }
+  ```
+signature: public boolean allowExport(String role, boolean authenticated, boolean onVpn)
+examples:
+- input: role = "analyst", authenticated = true, onVpn = false
+  output: 'false'
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/SecurityManager.html
+concepts:
+- JAVA.security-manager
+tests:
+- args: '"admin", true, false'
+  expected: 'true'
+  hidden: false
+- args: '"analyst", true, false'
+  expected: 'false'
+  hidden: false
+- args: '"analyst", true, true'
+  expected: 'true'
+  hidden: true
+- args: '"analyst", false, true'
+  expected: 'false'
+  hidden: true
+- args: '"guest", true, true'
+  expected: 'false'
+  hidden: true
+reference_solution: |
+  public boolean allowExport(String role, boolean authenticated, boolean onVpn) {
+      return authenticated && (role.equals("admin") || (role.equals("analyst") && onVpn));
+  }
+grader: java-driver
+status: PUBLISHED

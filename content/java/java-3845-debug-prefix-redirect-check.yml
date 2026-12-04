@@ -1,0 +1,77 @@
+id: java-3845-debug-prefix-redirect-check
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Fix a Prefix-Based Redirect Check
+skills:
+- owasp
+- open-redirect
+- url-validation
+objectives:
+- Fix a Prefix-Based Redirect Check
+statement: |
+  safeTarget should return the target when it is a single-slash relative path, or an https URL whose host is exactly app.example.com. Anything else returns "/home". The current code uses a string prefix, which accepts hosts that merely begin with the trusted name, and it rejects relative paths.
+
+  ```
+  public String safeTarget(String target) {
+      if (target != null && target.startsWith("https://app.example.com")) {
+          return target;
+      }
+      return "/home";
+  }
+  ```
+signature: public String safeTarget(String target)
+examples:
+- input: target = "/orders"
+  output: '"/orders"'
+- input: target = "http://app.example.com/x"
+  output: '"/home"'
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/net/URI.html
+concepts:
+- JAVA.owasp-open-redirect
+tests:
+- args: '"https://app.example.com/orders"'
+  expected: '"https://app.example.com/orders"'
+  hidden: false
+- args: '"/orders"'
+  expected: '"/orders"'
+  hidden: false
+- args: '"https://app.example.com.attacker.test/x"'
+  expected: '"/home"'
+  hidden: true
+- args: '"//evil.test/x"'
+  expected: '"/home"'
+  hidden: true
+- args: 'null'
+  expected: '"/home"'
+  hidden: false
+- args: '"http://app.example.com/x"'
+  expected: '"/home"'
+  hidden: false
+reference_solution: |
+  public String safeTarget(String target) {
+      if (target == null) {
+          return "/home";
+      }
+      if (target.startsWith("/") && !target.startsWith("//") && !target.startsWith("/\\")) {
+          return target;
+      }
+      try {
+          java.net.URI uri = new java.net.URI(target);
+          if ("https".equals(uri.getScheme()) && "app.example.com".equals(uri.getHost())) {
+              return target;
+          }
+      } catch (java.net.URISyntaxException e) {
+          return "/home";
+      }
+      return "/home";
+  }
+grader: java-driver
+status: PUBLISHED

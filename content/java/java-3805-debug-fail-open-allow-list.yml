@@ -1,0 +1,75 @@
+id: java-3805-debug-fail-open-allow-list
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Fail-Open Allow-List Check
+skills:
+- security-manager
+- sandboxing
+- jvm
+objectives:
+- Fail-Open Allow-List Check
+statement: |
+  The helper decides whether a setting may be read. It must deny by default. The catch block grants access on any unexpected failure, so a null list or a null entry opens the setting. Fix the method so any unexpected failure denies.
+
+  ```
+  public boolean mayRead(String key, String[] allowList) {
+      try {
+          for (String allowed : allowList) {
+              if (allowed.equals(key)) {
+                  return true;
+              }
+          }
+          return false;
+      } catch (RuntimeException e) {
+          return true;
+      }
+  }
+  ```
+signature: public boolean mayRead(String key, String[] allowList)
+examples:
+- input: key = "mode", allowList = {"mode"}
+  output: 'true'
+- input: key = "debug", allowList = {}
+  output: 'false'
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/SecurityManager.html
+concepts:
+- JAVA.security-manager
+tests:
+- args: '"mode", new String[]{"mode"}'
+  expected: 'true'
+  hidden: false
+- args: '"debug", new String[]{"mode"}'
+  expected: 'false'
+  hidden: false
+- args: '"mode", null'
+  expected: 'false'
+  hidden: true
+- args: '"mode", new String[]{}'
+  expected: 'false'
+  hidden: true
+- args: null, new String[]{"mode"}
+  expected: 'false'
+  hidden: true
+reference_solution: |
+  public boolean mayRead(String key, String[] allowList) {
+      try {
+          for (String allowed : allowList) {
+              if (allowed.equals(key)) {
+                  return true;
+              }
+          }
+          return false;
+      } catch (RuntimeException e) {
+          return false;
+      }
+  }
+grader: java-driver
+status: PUBLISHED

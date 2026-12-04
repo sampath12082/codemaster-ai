@@ -1,0 +1,66 @@
+id: java-3819-debug-view-invoice
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Fix an Invoice View Check
+skills:
+- owasp
+- access-control
+- idor
+objectives:
+- Fix an Invoice View Check
+statement: |
+  canView should return true when the caller is an admin or the owner of the invoice. An unknown invoice (owner null) and an unknown role (null) must be denied. The method currently allows an unknown invoice and fails on a null role.
+
+  ```
+  public boolean canView(String user, String role, String owner) {
+      if (role.equals("admin")) {
+          return true;
+      }
+      return owner == null || owner.equals(user);
+  }
+  ```
+signature: public boolean canView(String user, String role, String owner)
+examples:
+- input: user = "alice", role = "user", owner = "alice"
+  output: 'true'
+- input: user = "bob", role = "user", owner = null
+  output: 'false'
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html
+concepts:
+- JAVA.owasp-broken-access-control
+tests:
+- args: '"alice", "user", "alice"'
+  expected: 'true'
+  hidden: false
+- args: '"bob", "user", "alice"'
+  expected: 'false'
+  hidden: false
+- args: '"bob", "user", null'
+  expected: 'false'
+  hidden: true
+- args: '"bob", null, "alice"'
+  expected: 'false'
+  hidden: true
+- args: '"bob", "admin", "alice"'
+  expected: 'true'
+  hidden: true
+- args: '"alice", null, null'
+  expected: 'false'
+  hidden: true
+reference_solution: |
+  public boolean canView(String user, String role, String owner) {
+      if ("admin".equals(role)) {
+          return true;
+      }
+      return owner != null && owner.equals(user);
+  }
+grader: java-driver
+status: PUBLISHED
