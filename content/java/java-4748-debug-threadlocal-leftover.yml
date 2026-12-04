@@ -1,0 +1,58 @@
+id: java-4748-debug-threadlocal-leftover
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: A ThreadLocal That Is Never Cleared
+skills:
+- classloader-leaks
+- memory-leaks
+objectives:
+- A ThreadLocal That Is Never Cleared
+statement: |
+  afterRun(v) should store v in the static ThreadLocal CTX, run the task (uppercase the value), and then report "held" if CTX still has a value, or "empty" if it does not. A pooled thread must not keep data after the task. The first attempt never clears CTX.
+
+  ```
+  static final ThreadLocal<String> CTX = new ThreadLocal<>();
+  public String afterRun(String v) {
+      CTX.set(v);
+      CTX.get().toUpperCase();
+      return CTX.get() == null ? "empty" : "held";
+  }
+  ```
+signature: public String afterRun(String v)
+examples:
+- input: '"x"'
+  output: '"empty"'
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/ClassLoader.html
+concepts:
+- JAVA.classloader-leaks
+tests:
+- args: '"x"'
+  expected: '"empty"'
+  hidden: false
+- args: '"hello world"'
+  expected: '"empty"'
+  hidden: true
+- args: '""'
+  expected: '"empty"'
+  hidden: true
+reference_solution: |
+  static final ThreadLocal<String> CTX = new ThreadLocal<>();
+  public String afterRun(String v) {
+      try {
+          CTX.set(v);
+          CTX.get().toUpperCase();
+      } finally {
+          CTX.remove();
+      }
+      return CTX.get() == null ? "empty" : "held";
+  }
+grader: java-driver
+status: PUBLISHED

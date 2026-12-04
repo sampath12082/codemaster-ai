@@ -1,0 +1,71 @@
+id: java-4750-refactor-static-cache-to-local
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Confine a Cache to One Call
+skills:
+- classloader-leaks
+- memory-leaks
+objectives:
+- Confine a Cache to One Call
+statement: |
+  The static cache keeps every word forever, so memory grows across calls and the static map holds references for the life of the class loader. Refactor totalLength so the cache is a local map that lives only for one call. The results must not change.
+
+  ```
+  static final Map<String, Integer> CACHE = new HashMap<>();
+  public int totalLength(String[] words) {
+      int total = 0;
+      for (String w : words) {
+          Integer len = CACHE.get(w);
+          if (len == null) {
+              len = w.length();
+              CACHE.put(w, len);
+          }
+          total += len;
+      }
+      return total;
+  }
+  ```
+signature: public int totalLength(String[] words)
+examples:
+- input: new String[]{"ab","c"}
+  output: '3'
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/ClassLoader.html
+concepts:
+- JAVA.classloader-leaks
+tests:
+- args: new String[]{"ab","c"}
+  expected: '3'
+  hidden: false
+- args: new String[]{"a","bb","a"}
+  expected: '4'
+  hidden: true
+- args: new String[]{}
+  expected: '0'
+  hidden: true
+- args: new String[]{"hello"}
+  expected: '5'
+  hidden: true
+reference_solution: |
+  public int totalLength(String[] words) {
+      Map<String, Integer> cache = new HashMap<>();
+      int total = 0;
+      for (String w : words) {
+          Integer len = cache.get(w);
+          if (len == null) {
+              len = w.length();
+              cache.put(w, len);
+          }
+          total += len;
+      }
+      return total;
+  }
+grader: java-driver
+status: PUBLISHED
