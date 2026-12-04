@@ -1,0 +1,58 @@
+id: java-7906-debug-cas-ignores-result
+technology: JAVA
+versions:
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Fix a Claim Method That Ignores CAS Result
+skills:
+- varhandle
+- atomics
+objectives:
+- Fix a Claim Method That Ignores CAS Result
+statement: |
+  `claim` should return true only for the caller that changes arr[0] from 0 to 1. It should return false when arr[0] was already 1, because another caller claimed the slot first. The method below ignores whether the compare-and-set succeeded and checks the value afterwards, so it reports a claim that was not made. Fix it.
+
+  ```
+  public boolean claim(int[] arr) {
+      java.lang.invoke.VarHandle vh = java.lang.invoke.MethodHandles.arrayElementVarHandle(int[].class);
+      vh.compareAndSet(arr, 0, 0, 1);
+      return arr[0] == 1;
+  }
+  ```
+signature: public boolean claim(int[] arr)
+examples:
+- input: arr = {0}
+  output: 'true'
+- input: arr = {1}
+  output: 'false'
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/invoke/VarHandle.html
+concepts:
+- JAVA.varhandle
+tests:
+- args: new int[]{0}
+  expected: 'true'
+  hidden: false
+- args: new int[]{1}
+  expected: 'false'
+  hidden: false
+- args: new int[]{5}
+  expected: 'false'
+  hidden: true
+- args: new int[]{1, 4}
+  expected: 'false'
+  hidden: true
+- args: new int[]{0, 9}
+  expected: 'true'
+  hidden: true
+reference_solution: |
+  public boolean claim(int[] arr) {
+      java.lang.invoke.VarHandle vh = java.lang.invoke.MethodHandles.arrayElementVarHandle(int[].class);
+      return vh.compareAndSet(arr, 0, 0, 1);
+  }
+grader: java-driver
+status: PUBLISHED

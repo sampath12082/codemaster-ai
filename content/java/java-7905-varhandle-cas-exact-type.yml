@@ -1,0 +1,49 @@
+id: java-7905-varhandle-cas-exact-type
+technology: JAVA
+versions:
+- '11'
+- '17'
+- '21'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Compare-and-Set Results
+skills:
+- varhandle
+- atomics
+objectives:
+- Compare-and-Set Results
+statement: What does this program print?
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/invoke/VarHandle.html
+concepts:
+- JAVA.varhandle
+quiz:
+  snippet: |
+    import java.lang.invoke.*;
+    public class Main {
+        private volatile int state = 0;
+        private static final VarHandle STATE;
+        static {
+            try {
+                STATE = MethodHandles.lookup().findVarHandle(Main.class, "state", int.class);
+            } catch (ReflectiveOperationException e) {
+                throw new ExceptionInInitializerError(e);
+            }
+        }
+        public static void main(String[] args) {
+            Main m = new Main();
+            boolean first = STATE.compareAndSet(m, 0, 1);
+            boolean second = STATE.compareAndSet(m, 0, 2);
+            System.out.println(first + " " + second + " " + m.state);
+        }
+    }
+  options:
+  - true false 1
+  - true true 2
+  - false false 0
+  - true false 2
+  answer: 0
+  explanation: The first compareAndSet sees 0 and succeeds, so state becomes 1. The second expects 0, sees 1, and fails, leaving state at 1.
+grader: quiz
+status: PUBLISHED

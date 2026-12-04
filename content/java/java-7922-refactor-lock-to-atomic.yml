@@ -1,0 +1,57 @@
+id: java-7922-refactor-lock-to-atomic
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace a Lock With an Atomic Increment
+skills:
+- lock-free
+- cas
+objectives:
+- Replace a Lock With an Atomic Increment
+statement: |
+  Refactor `nextId` so it uses no lock. It must still add one to the AtomicLong and return the new value, so results do not change. Use the atomic class's own method rather than a hand-written loop.
+
+  ```
+  public long nextId(AtomicLong seq) {
+      synchronized (seq) {
+          long v = seq.get() + 1;
+          seq.set(v);
+          return v;
+      }
+  }
+  ```
+signature: public long nextId(AtomicLong seq)
+examples:
+- input: seq = 0
+  output: '1'
+- input: seq = 41
+  output: '42'
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/atomic/package-summary.html
+concepts:
+- JAVA.lock-free-progress
+tests:
+- args: new AtomicLong(0)
+  expected: 1L
+  hidden: false
+- args: new AtomicLong(41)
+  expected: 42L
+  hidden: false
+- args: new AtomicLong(-1)
+  expected: 0L
+  hidden: true
+- args: new AtomicLong(9000000000L)
+  expected: 9000000001L
+  hidden: true
+reference_solution: |
+  public long nextId(AtomicLong seq) {
+      return seq.incrementAndGet();
+  }
+grader: java-driver
+status: PUBLISHED

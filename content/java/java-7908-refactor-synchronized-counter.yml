@@ -1,0 +1,56 @@
+id: java-7908-refactor-synchronized-counter
+technology: JAVA
+versions:
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Remove the Lock From a Counter
+skills:
+- varhandle
+- atomics
+objectives:
+- Remove the Lock From a Counter
+statement: |
+  Refactor `nextId` so it no longer uses synchronized. It must still increment counter[0] and return the new value, so single-threaded results do not change. Use the VarHandle access mode that adds atomically and returns the previous value.
+
+  ```
+  public int nextId(int[] counter) {
+      synchronized (counter) {
+          counter[0] = counter[0] + 1;
+          return counter[0];
+      }
+  }
+  ```
+signature: public int nextId(int[] counter)
+examples:
+- input: counter = {0}
+  output: '1'
+- input: counter = {41}
+  output: '42'
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/invoke/VarHandle.html
+concepts:
+- JAVA.varhandle
+tests:
+- args: new int[]{0}
+  expected: '1'
+  hidden: false
+- args: new int[]{41}
+  expected: '42'
+  hidden: false
+- args: new int[]{-1}
+  expected: '0'
+  hidden: true
+- args: new int[]{7, 8}
+  expected: '8'
+  hidden: true
+reference_solution: |
+  public int nextId(int[] counter) {
+      java.lang.invoke.VarHandle vh = java.lang.invoke.MethodHandles.arrayElementVarHandle(int[].class);
+      return (int) vh.getAndAdd(counter, 0, 1) + 1;
+  }
+grader: java-driver
+status: PUBLISHED
