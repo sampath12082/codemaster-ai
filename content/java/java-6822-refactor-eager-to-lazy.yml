@@ -1,0 +1,60 @@
+id: java-6822-refactor-eager-to-lazy
+technology: JAVA
+versions:
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Make a Pipeline Lazy
+skills:
+- reactive-streams
+- flow-api
+- subscriptions
+objectives:
+- Make a Pipeline Lazy
+statement: |
+  The method below builds every doubled even value before it applies the limit, so it does work the caller never uses. Refactor it into a lazy stream pipeline that pulls only as many elements as it needs, the same way a subscriber pulls with demand. The result must be the same.
+
+  ```
+  public List<Integer> firstEvenDoubled(int[] items, int limit) {
+      List<Integer> all = new ArrayList<>();
+      for (int x : items) {
+          if (x % 2 == 0) all.add(x * 2);
+      }
+      return all.subList(0, Math.min(limit, all.size()));
+  }
+  ```
+signature: public List<Integer> firstEvenDoubled(int[] items, int limit)
+examples:
+- input: new int[]{3, 4, 5, 6}, 1
+  output: '[8]'
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/Flow.html
+concepts:
+- JAVA.reactive-streams
+tests:
+- args: new int[]{1, 2, 3, 4, 6}, 2
+  expected: Arrays.asList(4, 8)
+  hidden: true
+- args: new int[]{}, 3
+  expected: new ArrayList<Integer>()
+  hidden: true
+- args: new int[]{2, 4}, 5
+  expected: Arrays.asList(4, 8)
+  hidden: true
+- args: new int[]{2, 4}, 0
+  expected: new ArrayList<Integer>()
+  hidden: true
+reference_solution: |
+  public List<Integer> firstEvenDoubled(int[] items, int limit) {
+      return Arrays.stream(items)
+          .filter(x -> x % 2 == 0)
+          .map(x -> x * 2)
+          .limit(limit)
+          .boxed()
+          .collect(Collectors.toList());
+  }
+grader: java-driver
+status: PUBLISHED

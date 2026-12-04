@@ -1,0 +1,44 @@
+id: java-6805-threadlocal-reused-worker
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: ThreadLocal on a Reused Worker
+skills:
+- thread-per-request
+- thread-pools
+- blocking-io
+objectives:
+- ThreadLocal on a Reused Worker
+statement: What does this program print?
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/Executors.html
+concepts:
+- JAVA.thread-per-request
+quiz:
+  snippet: |
+    import java.util.concurrent.*;
+    public class Main {
+        static final ThreadLocal<String> USER = new ThreadLocal<>();
+        public static void main(String[] args) throws Exception {
+            ExecutorService pool = Executors.newFixedThreadPool(1);
+            pool.submit(() -> USER.set("alice")).get();
+            String seen = pool.submit(() -> String.valueOf(USER.get())).get();
+            System.out.println(seen);
+            pool.shutdown();
+        }
+    }
+  options:
+  - alice
+  - 'null'
+  - An empty string
+  - The program fails with an error
+  answer: 0
+  explanation: A fixed pool with one thread reuses that same worker for the second task, so the ThreadLocal value set by the first task is still there. This is the classic leak that appears when a pooled thread serves many requests.
+grader: quiz
+status: PUBLISHED

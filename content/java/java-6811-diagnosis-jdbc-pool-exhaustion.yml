@@ -1,0 +1,30 @@
+id: java-6811-diagnosis-jdbc-pool-exhaustion
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Request Threads Waiting for Connections
+skills:
+- thread-per-request
+- thread-pools
+- blocking-io
+objectives:
+- Request Threads Waiting for Connections
+statement: A thread dump shows 200 request threads in WAITING at a connection pool acquire call. CPU is at 15 percent and p99 latency has risen over the last hour. Explain what is happening and what you check next.
+examples:
+- input: 'Scenario: Request Threads Waiting for Connections'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/Executors.html
+concepts:
+- JAVA.thread-per-request
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  This is pool exhaustion, not a CPU problem. Requests hold connections for too long or leak them, so the pool has no free connections and every request thread parks. Check the pool metrics for active, pending and maximum connections, look for slow queries and transactions that span remote calls, and check for connections that are not closed. Set an acquisition timeout and leak detection (HikariCP's leakDetectionThreshold, for example). Size the pool against database capacity, not against request concurrency. Take several jcmd <pid> Thread.print snapshots a few seconds apart to confirm the pattern.
+grader: manual-review
+status: PUBLISHED

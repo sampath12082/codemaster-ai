@@ -1,0 +1,56 @@
+id: java-6819-demand-limits-delivery
+technology: JAVA
+versions:
+- '11'
+- '17'
+- '21'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Delivery Stops at Demand
+skills:
+- reactive-streams
+- flow-api
+- subscriptions
+objectives:
+- Delivery Stops at Demand
+statement: What does this program print?
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/Flow.html
+concepts:
+- JAVA.reactive-streams
+quiz:
+  snippet: |
+    import java.util.concurrent.Flow;
+    public class Main {
+        public static void main(String[] args) {
+            Flow.Publisher<Integer> publisher = subscriber -> subscriber.onSubscribe(new Flow.Subscription() {
+                private int next = 1;
+                private long demand = 0;
+                public void request(long n) {
+                    demand += n;
+                    while (demand > 0 && next <= 5) {
+                        demand--;
+                        subscriber.onNext(next++);
+                    }
+                }
+                public void cancel() { }
+            });
+            publisher.subscribe(new Flow.Subscriber<Integer>() {
+                public void onSubscribe(Flow.Subscription s) { s.request(2); }
+                public void onNext(Integer item) { System.out.print("got " + item + " "); }
+                public void onError(Throwable t) { System.out.print("error "); }
+                public void onComplete() { System.out.print("done "); }
+            });
+            System.out.print("end");
+        }
+    }
+  options:
+  - got 1 got 2 end
+  - got 1 got 2 got 3 got 4 got 5 end
+  - got 1 end
+  - got 1 got 2 done end
+  answer: 0
+  explanation: The subscriber requests 2, so the publisher delivers exactly two items and stops, since there is no further demand. It never calls onComplete because the source still holds items, so the output has no done.
+grader: quiz
+status: PUBLISHED
