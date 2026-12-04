@@ -1,0 +1,70 @@
+id: java-7322-refactor-range-immutable
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Make Range Immutable
+skills:
+- reordering
+- happens-before
+- data-race
+objectives:
+- Make Range Immutable
+statement: |
+  Range is mutable: shiftLo changes its lo field. Refactor Range so both fields are final, and shiftLo returns a new Range instead of changing this one. Immutable objects with final fields can be shared between threads safely, which is why this matters. widthAfterShift must keep returning the same results.
+
+  ```
+  public static class Range {
+      private int lo;
+      private int hi;
+      public Range(int lo, int hi) { this.lo = lo; this.hi = hi; }
+      public void shiftLo(int by) { lo = lo + by; }
+      public int width() { return hi - lo; }
+  }
+
+  public int widthAfterShift(int lo, int hi, int by) {
+      Range r = new Range(lo, hi);
+      r.shiftLo(by);
+      return r.width();
+  }
+  ```
+signature: public int widthAfterShift(int lo, int hi, int by)
+examples:
+- input: lo = 2, hi = 10, by = 3
+  output: '5'
+reference_links:
+- https://docs.oracle.com/javase/specs/jls/se8/html/jls-17.html#jls-17.4
+concepts:
+- JAVA.reordering
+tests:
+- args: 2, 10, 3
+  expected: '5'
+  hidden: false
+- args: 0, 0, 0
+  expected: '0'
+  hidden: true
+- args: 5, 5, -2
+  expected: '2'
+  hidden: true
+- args: 1, 4, 0
+  expected: '3'
+  hidden: true
+reference_solution: |
+  public static final class Range {
+      private final int lo;
+      private final int hi;
+      public Range(int lo, int hi) { this.lo = lo; this.hi = hi; }
+      public Range shiftLo(int by) { return new Range(lo + by, hi); }
+      public int width() { return hi - lo; }
+  }
+
+  public int widthAfterShift(int lo, int hi, int by) {
+      return new Range(lo, hi).shiftLo(by).width();
+  }
+grader: java-driver
+status: PUBLISHED
