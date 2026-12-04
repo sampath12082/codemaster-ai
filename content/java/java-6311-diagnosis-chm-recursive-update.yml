@@ -1,0 +1,30 @@
+id: java-6311-diagnosis-chm-recursive-update
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Recursive Update Inside computeIfAbsent
+skills:
+- concurrency
+- concurrent-collections
+- maps
+objectives:
+- Recursive Update Inside computeIfAbsent
+statement: 'After a deploy, several request threads are blocked inside ConcurrentHashMap.computeIfAbsent, and one request fails with IllegalStateException: Recursive update. The mapping function for key A calls computeIfAbsent on the same map for key B.'
+examples:
+- input: 'Scenario: Recursive Update Inside computeIfAbsent'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html
+concepts:
+- JAVA.concurrent-hashmap
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  The mapping function changed the same map while it was inside a bin lock. When the keys share a bin, the update is recursive. Java 9 and later detect this and throw IllegalStateException, while Java 8 could spin forever instead. A thread dump shows the blocked threads waiting in computeIfAbsent. Fix the code so the mapping function only builds the value and never touches the map, for example by computing B first and then inserting A. Add a regression test with two keys that land in the same bin, and check the JDK version in use.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,57 @@
+id: java-6305-debug-tally-get-null
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Fix a Tally That Throws on the First Word
+skills:
+- concurrency
+- concurrent-collections
+- maps
+objectives:
+- Fix a Tally That Throws on the First Word
+statement: |
+  tally should return how many times each word occurs. Running it throws NullPointerException on the first word, because get returns null for a new key and the code unboxes it. The read and the write are also two separate steps, so parallel callers can lose updates. Find the bugs and fix the method.
+
+  ```
+  public Map<String, Integer> tally(List<String> words) {
+      ConcurrentHashMap<String, Integer> counts = new ConcurrentHashMap<>();
+      for (String w : words) {
+          counts.put(w, counts.get(w) + 1);
+      }
+      return new HashMap<>(counts);
+  }
+  ```
+signature: public Map<String, Integer> tally(List<String> words)
+examples:
+- input: words = ["a", "b", "a"]
+  output: a=2, b=1
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html
+concepts:
+- JAVA.concurrent-hashmap
+tests:
+- args: Arrays.asList("a", "b", "a")
+  expected: new HashMap<String, Integer>() {{ put("a", 2); put("b", 1); }}
+  hidden: false
+- args: Collections.<String>emptyList()
+  expected: new HashMap<String, Integer>()
+  hidden: true
+- args: Arrays.asList("x", "x", "x", "y")
+  expected: new HashMap<String, Integer>() {{ put("x", 3); put("y", 1); }}
+  hidden: true
+reference_solution: |
+  public Map<String, Integer> tally(List<String> words) {
+      ConcurrentHashMap<String, Integer> counts = new ConcurrentHashMap<>();
+      for (String w : words) {
+          counts.merge(w, 1, Integer::sum);
+      }
+      return new HashMap<>(counts);
+  }
+grader: java-driver
+status: PUBLISHED
