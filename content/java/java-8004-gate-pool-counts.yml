@@ -1,0 +1,47 @@
+id: java-8004-gate-pool-counts
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Pool and Queue Counts While Workers Block
+skills:
+- thread-pools
+- executors
+objectives:
+- Pool and Queue Counts While Workers Block
+statement: What does this program print? All tasks block until the gate opens, so no worker takes from the queue while the counts are read.
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/ThreadPoolExecutor.html
+concepts:
+- JAVA.tpe-core-max
+quiz:
+  snippet: |
+    import java.util.concurrent.*;
+    public class Main {
+        public static void main(String[] args) throws Exception {
+            CountDownLatch gate = new CountDownLatch(1);
+            ThreadPoolExecutor ex = new ThreadPoolExecutor(2, 4, 60, TimeUnit.SECONDS, new ArrayBlockingQueue<Runnable>(2));
+            Runnable blocker = () -> { try { gate.await(); } catch (InterruptedException e) { } };
+            for (int i = 0; i < 6; i++) ex.execute(blocker);
+            int size = ex.getPoolSize();
+            int queued = ex.getQueue().size();
+            gate.countDown();
+            ex.shutdown();
+            ex.awaitTermination(10, TimeUnit.SECONDS);
+            System.out.println(size + " " + queued + " " + ex.getCompletedTaskCount());
+        }
+    }
+  options:
+  - 4 2 6
+  - 2 2 6
+  - 4 0 6
+  - 2 4 4
+  answer: 0
+  explanation: The first two tasks start core threads. Tasks 3 and 4 fill the two queue slots. Task 5 finds the queue full and creates a third thread, and task 6 creates the fourth, which is the maximum. After the gate opens all six tasks complete.
+grader: quiz
+status: PUBLISHED

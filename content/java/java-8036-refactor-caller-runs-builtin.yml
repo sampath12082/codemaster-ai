@@ -1,0 +1,77 @@
+id: java-8036-refactor-caller-runs-builtin
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Swap a Hand-Written Handler for the Built-In
+skills:
+- thread-pools
+- rejection-policy
+objectives:
+- Swap a Hand-Written Handler for the Built-In
+statement: |
+  Refactor `ranOnCaller` so the pool uses the built-in ThreadPoolExecutor.CallerRunsPolicy instead of the lambda handler. Keep the result: the number of tasks that ran on the caller. Move the counting into the task body, because a rejected task that runs on the caller is the same task.
+
+  Original:
+
+  ```
+  public int ranOnCaller(int tasks) throws InterruptedException {
+      CountDownLatch gate = new CountDownLatch(1);
+      AtomicInteger ran = new AtomicInteger();
+      ThreadPoolExecutor ex = new ThreadPoolExecutor(1, 1, 60, TimeUnit.SECONDS,
+              new SynchronousQueue<Runnable>(),
+              (r, pool) -> { if (!pool.isShutdown()) { ran.incrementAndGet(); r.run(); } });
+      try {
+          ex.execute(() -> { try { gate.await(); } catch (InterruptedException e) { Thread.currentThread().interrupt(); } });
+          for (int i = 1; i < tasks; i++) ex.execute(() -> { });
+          return ran.get();
+      } finally {
+          gate.countDown();
+          ex.shutdown();
+          ex.awaitTermination(10, TimeUnit.SECONDS);
+      }
+  }
+  ```
+signature: public int ranOnCaller(int tasks) throws InterruptedException
+examples:
+- input: tasks = 4
+  output: '3'
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/ThreadPoolExecutor.html
+concepts:
+- JAVA.rejected-execution
+tests:
+- args: '1'
+  expected: '0'
+  hidden: false
+- args: '4'
+  expected: '3'
+  hidden: false
+- args: '3'
+  expected: '2'
+  hidden: false
+reference_solution: |
+  public int ranOnCaller(int tasks) throws InterruptedException {
+      CountDownLatch gate = new CountDownLatch(1);
+      AtomicInteger ran = new AtomicInteger();
+      ThreadPoolExecutor ex = new ThreadPoolExecutor(1, 1, 60, TimeUnit.SECONDS,
+              new SynchronousQueue<Runnable>(), new ThreadPoolExecutor.CallerRunsPolicy());
+      try {
+          ex.execute(() -> { try { gate.await(); } catch (InterruptedException e) { Thread.currentThread().interrupt(); } });
+          for (int i = 1; i < tasks; i++) {
+              ex.execute(() -> ran.incrementAndGet());
+          }
+          return ran.get();
+      } finally {
+          gate.countDown();
+          ex.shutdown();
+          ex.awaitTermination(10, TimeUnit.SECONDS);
+      }
+  }
+grader: java-driver
+status: PUBLISHED

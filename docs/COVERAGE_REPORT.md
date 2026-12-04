@@ -8,7 +8,7 @@ Target for every metric: 95%. Metrics below target are flagged INCOMPLETE.
 
 | Technology | Concepts | Question types | Difficulty | Versions | Coding challenges | Tagged items | Status |
 |---|---|---|---|---|---|---|---|
-| Java | 90.7% | 84.6% | 84.7% | 87.3% | 89.9% | 4567 / 4597 | INCOMPLETE |
+| Java | 91.8% | 85.6% | 85.7% | 88.4% | 91.0% | 4623 / 4653 | INCOMPLETE |
 | Spring Boot | 30.0% | 4.5% | 6.9% | 14.3% | 18.5% | 107 / 117 | INCOMPLETE |
 | AWS | 69.0% | 5.5% | 10.0% | 69.0% | 0.0% | 147 / 181 | INCOMPLETE |
 | Distributed systems | 100.0% | 36.2% | 40.5% | 100.0% | 30.8% | 709 / 709 | INCOMPLETE |
@@ -72,7 +72,7 @@ Existing item types map to Level 2 formats as follows. Other types count in no f
 
 **Status: INCOMPLETE.** 5 of 5 metrics are below the 95% target.
 
-Published items: 4597. Tagged: 4567. Untagged: 30. Countable concepts: 377. Versions: 8, 11, 17, 21.
+Published items: 4653. Tagged: 4623. Untagged: 30. Countable concepts: 377. Versions: 8, 11, 17, 21.
 
 Untagged items are not counted, so every number below is a lower bound until they are tagged.
 
@@ -80,11 +80,11 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 | Metric | Achieved / possible | Value | Target | Status |
 |---|---|---|---|---|
-| Concept coverage | 342 / 377 | 90.7% | 95% | INCOMPLETE |
-| Question type coverage | 4464 / 5278 | 84.6% | 95% | INCOMPLETE |
-| Difficulty coverage | 2554 / 3016 | 84.7% | 95% | INCOMPLETE |
-| Version coverage | 1257 / 1440 | 87.3% | 95% | INCOMPLETE |
-| Coding challenge coverage | 339 / 377 | 89.9% | 95% | INCOMPLETE |
+| Concept coverage | 346 / 377 | 91.8% | 95% | INCOMPLETE |
+| Question type coverage | 4520 / 5278 | 85.6% | 95% | INCOMPLETE |
+| Difficulty coverage | 2586 / 3016 | 85.7% | 95% | INCOMPLETE |
+| Version coverage | 1273 / 1440 | 88.4% | 95% | INCOMPLETE |
+| Coding challenge coverage | 343 / 377 | 91.0% | 95% | INCOMPLETE |
 
 ### Coverage by domain
 
@@ -96,7 +96,7 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 | Advanced Java | 62 | 100.0% | 100.0% | 99.6% | OK |
 | JVM | 45 | 95.6% | 93.5% | 92.8% | INCOMPLETE |
 | Concurrency | 37 | 100.0% | 100.0% | 99.7% | OK |
-| Multithreading | 67 | 64.2% | 58.7% | 58.8% | INCOMPLETE |
+| Multithreading | 67 | 70.1% | 64.7% | 64.7% | INCOMPLETE |
 | Architecture and distributed systems | 9 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
 | Distributed systems in Java | 24 | 100.0% | 22.6% | 27.1% | INCOMPLETE |
 | Design principles and patterns | 31 | 100.0% | 100.0% | 100.0% | OK |
@@ -105,44 +105,44 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 
 | Format | Items | Concepts with the format | Concepts without |
 |---|---|---|---|
-| MCQ | 339 | 318 | 59 |
-| MULTI_SELECT | 323 | 319 | 58 |
-| FILL_BLANK | 321 | 317 | 60 |
-| TRUE_FALSE | 325 | 318 | 59 |
-| OUTPUT_PREDICTION | 323 | 317 | 60 |
-| DEBUGGING | 317 | 317 | 60 |
-| CODE_COMPLETION | 317 | 317 | 60 |
-| CODING_CHALLENGE | 400 | 339 | 38 |
-| REFACTORING | 317 | 317 | 60 |
-| SCENARIO_INTERVIEW | 317 | 317 | 60 |
-| ARCHITECTURE_REVIEW | 317 | 317 | 60 |
-| DESIGN_DECISION | 317 | 317 | 60 |
-| PRODUCTION_DIAGNOSIS | 317 | 317 | 60 |
-| CASE_STUDY | 317 | 317 | 60 |
+| MCQ | 343 | 322 | 55 |
+| MULTI_SELECT | 327 | 323 | 54 |
+| FILL_BLANK | 325 | 321 | 56 |
+| TRUE_FALSE | 329 | 322 | 55 |
+| OUTPUT_PREDICTION | 327 | 321 | 56 |
+| DEBUGGING | 321 | 321 | 56 |
+| CODE_COMPLETION | 321 | 321 | 56 |
+| CODING_CHALLENGE | 404 | 343 | 34 |
+| REFACTORING | 321 | 321 | 56 |
+| SCENARIO_INTERVIEW | 321 | 321 | 56 |
+| ARCHITECTURE_REVIEW | 321 | 321 | 56 |
+| DESIGN_DECISION | 321 | 321 | 56 |
+| PRODUCTION_DIAGNOSIS | 321 | 321 | 56 |
+| CASE_STUDY | 321 | 321 | 56 |
 
 ### Difficulty levels (Level 3)
 
 | Level | Source | Items | Concepts with the level | Concepts without |
 |---|---|---|---|---|
-| L1 Beginner | not produced by the mapping | 316 | 310 | 67 |
-| L2 Basic | mapped from EASY | 708 | 324 | 53 |
-| L3 Intermediate | mapped from MEDIUM | 720 | 325 | 52 |
-| L4 Advanced | mapped from HARD | 667 | 327 | 50 |
-| L5 Senior Engineer | not produced by the mapping | 888 | 317 | 60 |
-| L6 Lead Engineer | not produced by the mapping | 317 | 317 | 60 |
-| L7 Architect | not produced by the mapping | 634 | 317 | 60 |
-| L8 Engineering Manager | not produced by the mapping | 317 | 317 | 60 |
+| L1 Beginner | not produced by the mapping | 320 | 314 | 63 |
+| L2 Basic | mapped from EASY | 716 | 328 | 49 |
+| L3 Intermediate | mapped from MEDIUM | 728 | 329 | 48 |
+| L4 Advanced | mapped from HARD | 675 | 331 | 46 |
+| L5 Senior Engineer | not produced by the mapping | 900 | 321 | 56 |
+| L6 Lead Engineer | not produced by the mapping | 321 | 321 | 56 |
+| L7 Architect | not produced by the mapping | 642 | 321 | 56 |
+| L8 Engineering Manager | not produced by the mapping | 321 | 321 | 56 |
 
 ### Versions
 
 | Version | Applicable concepts | Covered | Value |
 |---|---|---|---|
-| 8 | 340 | 284 | 83.5% |
-| 11 | 357 | 300 | 84.0% |
-| 17 | 367 | 332 | 90.5% |
-| 21 | 376 | 341 | 90.7% |
+| 8 | 340 | 288 | 84.7% |
+| 11 | 357 | 304 | 85.2% |
+| 17 | 367 | 336 | 91.6% |
+| 21 | 376 | 345 | 91.8% |
 
-### Missing concepts (35 of 377)
+### Missing concepts (31 of 377)
 
 
 **JVM > Garbage collection > GC tuning**
@@ -158,10 +158,6 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 
 **Multithreading > Thread pool internals > ThreadPoolExecutor**
 
-- `JAVA.tpe-core-max` Core size, maximum size and keep-alive of ThreadPoolExecutor [8, 11, 17, 21]
-- `JAVA.tpe-queue-behaviour` How queue choice changes pool growth [8, 11, 17, 21]
-- `JAVA.rejected-execution` RejectedExecutionHandler policies [8, 11, 17, 21]
-- `JAVA.pool-sizing` Sizing pools for CPU-bound versus I/O-bound work [8, 11, 17, 21]
 - `JAVA.pool-exhaustion` Pool exhaustion and deadlock from nested blocking tasks [8, 11, 17, 21]
 - `JAVA.thread-factory` ThreadFactory: names, daemon status and handlers [8, 11, 17, 21]
 - `JAVA.pool-monitoring` Monitoring pools: active threads, queue size and rejections [8, 11, 17, 21]

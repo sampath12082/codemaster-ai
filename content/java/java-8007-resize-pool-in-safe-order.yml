@@ -1,0 +1,56 @@
+id: java-8007-resize-pool-in-safe-order
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Resize a Pool Without Breaking the Rule
+skills:
+- thread-pools
+- executors
+objectives:
+- Resize a Pool Without Breaking the Rule
+statement: |
+  A pool starts with core size 1 and maximum size 1. Implement `resize(core, max)` so the pool ends with corePoolSize = core and maximumPoolSize = max, and return `core=C max=M`.
+
+  Inputs satisfy 0 <= core <= max and max >= 1. ThreadPoolExecutor throws IllegalArgumentException when the maximum is below the core size, so the setters must run in an order that never breaks that rule. Use a fresh pool for each call and shut it down before returning.
+signature: public String resize(int core, int max)
+examples:
+- input: core = 4, max = 6
+  output: core=4 max=6
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/ThreadPoolExecutor.html
+concepts:
+- JAVA.tpe-core-max
+tests:
+- args: 4, 6
+  expected: '"core=4 max=6"'
+  hidden: false
+- args: 0, 2
+  expected: '"core=0 max=2"'
+  hidden: true
+- args: 1, 1
+  expected: '"core=1 max=1"'
+  hidden: false
+- args: 3, 3
+  expected: '"core=3 max=3"'
+  hidden: true
+reference_solution: |
+  public String resize(int core, int max) {
+      ThreadPoolExecutor ex = new ThreadPoolExecutor(1, 1, 0L, TimeUnit.SECONDS,
+              new LinkedBlockingQueue<Runnable>());
+      try {
+          ex.setMaximumPoolSize(Math.max(max, ex.getCorePoolSize()));
+          ex.setCorePoolSize(core);
+          ex.setMaximumPoolSize(max);
+          return "core=" + ex.getCorePoolSize() + " max=" + ex.getMaximumPoolSize();
+      } finally {
+          ex.shutdown();
+      }
+  }
+grader: java-driver
+status: PUBLISHED

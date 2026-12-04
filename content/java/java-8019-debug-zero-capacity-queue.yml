@@ -1,0 +1,77 @@
+id: java-8019-debug-zero-capacity-queue
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Constructor Fails With a Zero-Capacity Queue
+skills:
+- thread-pools
+- work-queues
+objectives:
+- Constructor Fails With a Zero-Capacity Queue
+statement: |
+  `threadsFor(tasks)` should return the number of pool threads after `tasks` blocking tasks are submitted to a pool with core size 1 and maximum 4. A task goes to a new thread when no thread is free and the queue cannot take it. Expected: 1 task gives 1, 2 tasks give 2, 3 tasks give 3. Only inputs 1 to 4 are used.
+
+  The first attempt used `new ArrayBlockingQueue<Runnable>(0)`, which throws IllegalArgumentException, so every call fails. Fix the code.
+
+  ```
+  public int threadsFor(int tasks) throws InterruptedException {
+      CountDownLatch gate = new CountDownLatch(1);
+      ThreadPoolExecutor ex = new ThreadPoolExecutor(1, 4, 60, TimeUnit.SECONDS,
+              new ArrayBlockingQueue<Runnable>(0));
+      try {
+          for (int i = 0; i < tasks; i++) {
+              ex.execute(() -> { try { gate.await(); } catch (InterruptedException e) { Thread.currentThread().interrupt(); } });
+          }
+          return ex.getPoolSize();
+      } finally {
+          gate.countDown();
+          ex.shutdown();
+          ex.awaitTermination(10, TimeUnit.SECONDS);
+      }
+  }
+  ```
+signature: public int threadsFor(int tasks) throws InterruptedException
+examples:
+- input: tasks = 2
+  output: '2'
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/ThreadPoolExecutor.html
+concepts:
+- JAVA.tpe-queue-behaviour
+tests:
+- args: '1'
+  expected: '1'
+  hidden: false
+- args: '2'
+  expected: '2'
+  hidden: false
+- args: '3'
+  expected: '3'
+  hidden: false
+- args: '4'
+  expected: '4'
+  hidden: false
+reference_solution: |
+  public int threadsFor(int tasks) throws InterruptedException {
+      CountDownLatch gate = new CountDownLatch(1);
+      ThreadPoolExecutor ex = new ThreadPoolExecutor(1, 4, 60, TimeUnit.SECONDS,
+              new SynchronousQueue<Runnable>());
+      try {
+          for (int i = 0; i < tasks; i++) {
+              ex.execute(() -> { try { gate.await(); } catch (InterruptedException e) { Thread.currentThread().interrupt(); } });
+          }
+          return ex.getPoolSize();
+      } finally {
+          gate.countDown();
+          ex.shutdown();
+          ex.awaitTermination(10, TimeUnit.SECONDS);
+      }
+  }
+grader: java-driver
+status: PUBLISHED

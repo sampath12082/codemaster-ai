@@ -1,0 +1,62 @@
+id: java-8035-count-caller-runs
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Count Tasks a Custom Handler Ran
+skills:
+- thread-pools
+- rejection-policy
+objectives:
+- Count Tasks a Custom Handler Ran
+statement: |
+  Implement `callerRan(tasks)`. The pool has core size 1, maximum size 1 and a SynchronousQueue. The first task blocks until the gate opens. Every other task is an empty no-op.
+
+  Install a custom RejectedExecutionHandler that counts each rejected task and then runs it on the calling thread. Return how many tasks the handler counted. Open the gate, shut the pool down and wait for it to drain before returning. Use tasks >= 1.
+signature: public int callerRan(int tasks) throws InterruptedException
+examples:
+- input: tasks = 4
+  output: '3'
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/ThreadPoolExecutor.html
+concepts:
+- JAVA.rejected-execution
+tests:
+- args: '1'
+  expected: '0'
+  hidden: false
+- args: '4'
+  expected: '3'
+  hidden: false
+- args: '2'
+  expected: '1'
+  hidden: true
+- args: '6'
+  expected: '5'
+  hidden: true
+reference_solution: |
+  public int callerRan(int tasks) throws InterruptedException {
+      CountDownLatch gate = new CountDownLatch(1);
+      AtomicInteger counted = new AtomicInteger();
+      ThreadPoolExecutor ex = new ThreadPoolExecutor(1, 1, 60, TimeUnit.SECONDS,
+              new SynchronousQueue<Runnable>(),
+              (r, pool) -> { counted.incrementAndGet(); r.run(); });
+      try {
+          ex.execute(() -> { try { gate.await(); } catch (InterruptedException e) { Thread.currentThread().interrupt(); } });
+          for (int i = 1; i < tasks; i++) {
+              ex.execute(() -> { });
+          }
+          return counted.get();
+      } finally {
+          gate.countDown();
+          ex.shutdown();
+          ex.awaitTermination(10, TimeUnit.SECONDS);
+      }
+  }
+grader: java-driver
+status: PUBLISHED

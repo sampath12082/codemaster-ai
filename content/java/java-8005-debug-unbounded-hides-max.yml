@@ -1,0 +1,82 @@
+id: java-8005-debug-unbounded-hides-max
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Why the Pool Never Grows
+skills:
+- thread-pools
+- executors
+objectives:
+- Why the Pool Never Grows
+statement: |
+  `peakThreads(tasks)` should submit `tasks` tasks that block until the gate opens, then return the number of threads in the pool at that moment. The pool has core size 2, maximum size 6 and an ArrayBlockingQueue with capacity 1. Expected: 1 task gives 1 thread, 2 tasks give 2, 3 tasks give 2 (one task is queued), 5 tasks give 4 and 7 tasks give 6.
+
+  The current code returns 2 for every input above 2, so it is wrong. Fix the method.
+
+  ```
+  public int peakThreads(int tasks) throws InterruptedException {
+      CountDownLatch gate = new CountDownLatch(1);
+      ThreadPoolExecutor ex = new ThreadPoolExecutor(2, 6, 60, TimeUnit.SECONDS,
+              new LinkedBlockingQueue<Runnable>());
+      try {
+          for (int i = 0; i < tasks; i++) {
+              ex.execute(() -> { try { gate.await(); } catch (InterruptedException e) { Thread.currentThread().interrupt(); } });
+          }
+          return ex.getPoolSize();
+      } finally {
+          gate.countDown();
+          ex.shutdown();
+          ex.awaitTermination(10, TimeUnit.SECONDS);
+      }
+  }
+  ```
+signature: public int peakThreads(int tasks) throws InterruptedException
+examples:
+- input: tasks = 2
+  output: '2'
+- input: tasks = 5
+  output: '4'
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/ThreadPoolExecutor.html
+concepts:
+- JAVA.tpe-core-max
+tests:
+- args: '1'
+  expected: '1'
+  hidden: false
+- args: '2'
+  expected: '2'
+  hidden: false
+- args: '3'
+  expected: '2'
+  hidden: false
+- args: '5'
+  expected: '4'
+  hidden: false
+- args: '7'
+  expected: '6'
+  hidden: false
+reference_solution: |
+  public int peakThreads(int tasks) throws InterruptedException {
+      CountDownLatch gate = new CountDownLatch(1);
+      ThreadPoolExecutor ex = new ThreadPoolExecutor(2, 6, 60, TimeUnit.SECONDS,
+              new ArrayBlockingQueue<Runnable>(1));
+      try {
+          for (int i = 0; i < tasks; i++) {
+              ex.execute(() -> { try { gate.await(); } catch (InterruptedException e) { Thread.currentThread().interrupt(); } });
+          }
+          return ex.getPoolSize();
+      } finally {
+          gate.countDown();
+          ex.shutdown();
+          ex.awaitTermination(10, TimeUnit.SECONDS);
+      }
+  }
+grader: java-driver
+status: PUBLISHED

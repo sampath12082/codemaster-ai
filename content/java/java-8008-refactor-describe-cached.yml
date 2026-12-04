@@ -1,0 +1,57 @@
+id: java-8008-refactor-describe-cached
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Make the Cached Pool Explicit
+skills:
+- thread-pools
+- executors
+objectives:
+- Make the Cached Pool Explicit
+statement: |
+  Refactor `describeCached` so it builds the pool with an explicit ThreadPoolExecutor constructor instead of the Executors factory. The output must not change.
+
+  Original:
+
+  ```
+  public String describeCached() {
+      ThreadPoolExecutor ex = (ThreadPoolExecutor) Executors.newCachedThreadPool();
+      try {
+          return "core=" + ex.getCorePoolSize() + " max=" + ex.getMaximumPoolSize()
+                  + " keepAliveS=" + ex.getKeepAliveTime(TimeUnit.SECONDS);
+      } finally {
+          ex.shutdown();
+      }
+  }
+  ```
+signature: public String describeCached()
+examples:
+- input: no arguments
+  output: core=0 max=2147483647 keepAliveS=60
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/ThreadPoolExecutor.html
+concepts:
+- JAVA.tpe-core-max
+tests:
+- args: ''
+  expected: '"core=0 max=2147483647 keepAliveS=60"'
+  hidden: false
+reference_solution: |
+  public String describeCached() {
+      ThreadPoolExecutor ex = new ThreadPoolExecutor(0, Integer.MAX_VALUE, 60L, TimeUnit.SECONDS,
+              new SynchronousQueue<Runnable>());
+      try {
+          return "core=" + ex.getCorePoolSize() + " max=" + ex.getMaximumPoolSize()
+                  + " keepAliveS=" + ex.getKeepAliveTime(TimeUnit.SECONDS);
+      } finally {
+          ex.shutdown();
+      }
+  }
+grader: java-driver
+status: PUBLISHED

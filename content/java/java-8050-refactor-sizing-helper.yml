@@ -1,0 +1,59 @@
+id: java-8050-refactor-sizing-helper
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Extract the Shared Sizing Rule
+skills:
+- thread-pools
+- capacity-planning
+objectives:
+- Extract the Shared Sizing Rule
+statement: |
+  Refactor `pools` so both sizes come from one helper that implements `ceil(cpus * utilisation * (1 + waitRatio))`. The results must not change.
+
+  Original:
+
+  ```
+  public int[] pools(int cpus) {
+      int io = (int) Math.ceil(cpus * 1.0 * (1 + 4.0));
+      int cpu = (int) Math.ceil(cpus * 1.0 * (1 + 0.0));
+      return new int[]{io, cpu};
+  }
+  ```
+signature: public int[] pools(int cpus)
+examples:
+- input: cpus = 4
+  output: '{20, 4}'
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/ThreadPoolExecutor.html
+concepts:
+- JAVA.pool-sizing
+tests:
+- args: '4'
+  expected: new int[]{20, 4}
+  hidden: false
+- args: '8'
+  expected: new int[]{40, 8}
+  hidden: false
+- args: '1'
+  expected: new int[]{5, 1}
+  hidden: false
+- args: '2'
+  expected: new int[]{10, 2}
+  hidden: false
+reference_solution: |
+  public int[] pools(int cpus) {
+      return new int[]{goetz(cpus, 1.0, 4.0), goetz(cpus, 1.0, 0.0)};
+  }
+
+  private static int goetz(int cpus, double utilisation, double waitRatio) {
+      return (int) Math.ceil(cpus * utilisation * (1 + waitRatio));
+  }
+grader: java-driver
+status: PUBLISHED
