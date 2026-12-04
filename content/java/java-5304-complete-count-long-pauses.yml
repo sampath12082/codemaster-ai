@@ -1,0 +1,67 @@
+id: java-5304-complete-count-long-pauses
+technology: JAVA
+versions:
+- '11'
+- '17'
+- '21'
+type: CODE_COMPLETION
+difficulty: MEDIUM
+level: L3
+title: Count Long Pauses in a Log
+skills:
+- jvm
+- diagnostics
+- gc-logging
+objectives:
+- Count Long Pauses in a Log
+statement: |
+  Complete the method. Each line that contains " Pause " is a pause line. Its last token is the pause time in milliseconds, written like `2.345ms`. Count the pause lines whose time is at least thresholdMs. Lines without " Pause " are ignored.
+
+  ```
+  public int countLongPauses(List<String> lines, double thresholdMs) {
+      int count = 0;
+      for (String line : lines) {
+          if (!line.contains(" Pause ")) continue;
+          // complete: take the last token, drop the "ms" suffix, parse it, and count it if it is long enough
+      }
+      return count;
+  }
+  ```
+signature: public int countLongPauses(List<String> lines, double thresholdMs)
+examples:
+- input: lines = ["...24M->4M(64M) 2.345ms", "Heap resize 10M"], thresholdMs = 2.0
+  output: '1'
+reference_links:
+- https://openjdk.org/jeps/158
+concepts:
+- JAVA.gc-logging
+tests:
+- args: Arrays.asList("[1.0s][info][gc] GC(1) Pause Young (Normal) (G1 Evacuation Pause) 24M->4M(64M) 2.345ms", "[0.9s][info][gc] Heap resize 10M"), 2.0
+  expected: '1'
+  hidden: false
+- args: new ArrayList<String>(), 1.0
+  expected: '0'
+  hidden: true
+- args: Arrays.asList("[2.0s][info][gc] GC(2) Pause Young (Normal) (G1 Evacuation Pause) 8M->2M(64M) 1.000ms", "[3.0s][info][gc] GC(3) Pause Young (Normal) (G1 Evacuation Pause) 60M->30M(64M) 15.250ms"), 1.0
+  expected: '2'
+  hidden: true
+- args: Arrays.asList("[4.0s][info][gc] GC(4) Pause Young (Normal) (G1 Evacuation Pause) 24M->4M(64M) 0.500ms"), 0.5
+  expected: '1'
+  hidden: true
+- args: Arrays.asList("[5.0s][info][gc] GC(5) Pause Young (Normal) (G1 Evacuation Pause) 24M->4M(64M) 0.499ms"), 0.5
+  expected: '0'
+  hidden: true
+reference_solution: |
+  public int countLongPauses(List<String> lines, double thresholdMs) {
+      int count = 0;
+      for (String line : lines) {
+          if (!line.contains(" Pause ")) continue;
+          String[] parts = line.trim().split(" ");
+          String last = parts[parts.length - 1];
+          double ms = Double.parseDouble(last.substring(0, last.length() - 2));
+          if (ms >= thresholdMs) count++;
+      }
+      return count;
+  }
+grader: java-driver
+status: PUBLISHED

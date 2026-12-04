@@ -1,0 +1,67 @@
+id: java-5306-debug-longest-pause-string-compare
+technology: JAVA
+versions:
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Longest Pause Compares as Text
+skills:
+- jvm
+- diagnostics
+- gc-logging
+objectives:
+- Longest Pause Compares as Text
+statement: |
+  longestPauseMs should return the largest pause time, as a number of milliseconds, from pause lines such as `... 9.500ms`. The current method returns the wrong answer. Two lines with 9.500ms and 10.250ms should return 10.25, not 9.5, and 100.5ms should beat 99.9ms. Find the bug and fix it. Lines without " Pause " are ignored. With no pause lines the result is 0.0.
+
+  ```
+  public double longestPauseMs(List<String> lines) {
+      String longest = "0.0";
+      for (String line : lines) {
+          if (!line.contains(" Pause ")) continue;
+          String[] parts = line.trim().split(" ");
+          String last = parts[parts.length - 1];
+          String value = last.substring(0, last.length() - 2);
+          if (value.compareTo(longest) > 0) longest = value;
+      }
+      return Double.parseDouble(longest);
+  }
+  ```
+signature: public double longestPauseMs(List<String> lines)
+examples:
+- input: Arrays.asList("[1.0s][info][gc] GC(1) Pause Young (Normal) (G1 Evacuation Pause) 24M->4M(64M) 2.000ms", "[2.0s][info][gc] GC(2) Pause Young (Normal) (G1 Evacuation Pause) 24M->4M(64M) 9.500ms")
+  output: '9.5'
+reference_links:
+- https://openjdk.org/jeps/158
+concepts:
+- JAVA.gc-logging
+tests:
+- args: Arrays.asList("[1.0s][info][gc] GC(1) Pause Young (Normal) (G1 Evacuation Pause) 24M->4M(64M) 9.500ms", "[2.0s][info][gc] GC(2) Pause Young (Normal) (G1 Evacuation Pause) 24M->4M(64M) 10.250ms")
+  expected: '10.25'
+  hidden: false
+- args: new ArrayList<String>()
+  expected: '0.0'
+  hidden: true
+- args: Arrays.asList("[1.0s][info][gc] GC(1) Pause Young (Normal) (G1 Evacuation Pause) 24M->4M(64M) 2.000ms", "[2.0s][info][gc] GC(2) Pause Young (Normal) (G1 Evacuation Pause) 24M->4M(64M) 100.5ms", "[3.0s][info][gc] GC(3) Pause Young (Normal) (G1 Evacuation Pause) 24M->4M(64M) 99.9ms")
+  expected: '100.5'
+  hidden: true
+- args: Arrays.asList("[1.0s][info][gc] GC(1) Pause Young (Normal) (G1 Evacuation Pause) 24M->4M(64M) 1.5ms", "[2.0s][info][gc] GC(2) Pause Young (Normal) (G1 Evacuation Pause) 24M->4M(64M) 1.25ms")
+  expected: '1.5'
+  hidden: true
+reference_solution: |
+  public double longestPauseMs(List<String> lines) {
+      double longest = 0.0;
+      for (String line : lines) {
+          if (!line.contains(" Pause ")) continue;
+          String[] parts = line.trim().split(" ");
+          String last = parts[parts.length - 1];
+          double value = Double.parseDouble(last.substring(0, last.length() - 2));
+          if (value > longest) longest = value;
+      }
+      return longest;
+  }
+grader: java-driver
+status: PUBLISHED

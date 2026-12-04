@@ -1,0 +1,68 @@
+id: java-5334-debug-xmx-to-mb
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Converting an -Xmx Value to MB
+skills:
+- jvm
+- troubleshooting
+- memory-areas
+objectives:
+- Converting an -Xmx Value to MB
+statement: |
+  xmxMB should convert an -Xmx flag to a heap size in MB. Supported forms: a suffix of g, m or k in either case (for example -Xmx2g, -Xmx512m, -Xmx2G, -Xmx1024k), or a plain number of bytes (for example -Xmx1048576). Return -1 for an unknown suffix. The current method is wrong for several inputs. Find the bugs and fix them.
+
+  ```
+  public long xmxMB(String flag) {
+      String value = flag.substring(5);
+      char unit = value.charAt(value.length() - 1);
+      long n = Long.parseLong(value.substring(0, value.length() - 1));
+      if (unit == 'g') return n * 1024;
+      if (unit == 'm') return n;
+      if (unit == 'k') return n / 1024;
+      return n;
+  }
+  ```
+signature: public long xmxMB(String flag)
+examples:
+- input: '"-Xmx512m"'
+  output: 512L
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/troubleshoot/troubleshooting-memory-leaks.html
+concepts:
+- JAVA.oom-errors
+tests:
+- args: '"-Xmx2g"'
+  expected: 2048L
+  hidden: false
+- args: '"-Xmx2G"'
+  expected: 2048L
+  hidden: true
+- args: '"-Xmx1024k"'
+  expected: 1L
+  hidden: true
+- args: '"-Xmx1048576"'
+  expected: 1L
+  hidden: true
+- args: '"-Xmx4g"'
+  expected: 4096L
+  hidden: true
+reference_solution: |
+  public long xmxMB(String flag) {
+      String value = flag.substring(4).toLowerCase();
+      char unit = value.charAt(value.length() - 1);
+      if (Character.isDigit(unit)) return Long.parseLong(value) / (1024 * 1024);
+      long n = Long.parseLong(value.substring(0, value.length() - 1));
+      if (unit == 'g') return n * 1024;
+      if (unit == 'm') return n;
+      if (unit == 'k') return n / 1024;
+      return -1;
+  }
+grader: java-driver
+status: PUBLISHED

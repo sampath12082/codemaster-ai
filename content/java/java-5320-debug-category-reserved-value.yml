@@ -1,0 +1,55 @@
+id: java-5320-debug-category-reserved-value
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Category Line Returns the Reserved Value
+skills:
+- jvm
+- diagnostics
+- native-memory
+objectives:
+- Category Line Returns the Reserved Value
+statement: |
+  categoryCommittedKB should return the committed value, in KB, from an NMT category line such as `-  Class (reserved=1024KB, committed=512KB)`. The current method returns the reserved value instead, so this line would give 1024. Find the bug and fix it.
+
+  ```
+  public long categoryCommittedKB(String line) {
+      int start = line.indexOf("=") + 1;
+      int end = line.indexOf("KB", start);
+      return Long.parseLong(line.substring(start, end));
+  }
+  ```
+signature: public long categoryCommittedKB(String line)
+examples:
+- input: '"-  Class (reserved=1024KB, committed=512KB)"'
+  output: 512L
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/vm/native-memory-tracking.html
+concepts:
+- JAVA.native-memory-tracking
+tests:
+- args: '"-  Code (reserved=2048KB, committed=300KB)"'
+  expected: 300L
+  hidden: false
+- args: '"-  Thread (reserved=64KB, committed=0KB)"'
+  expected: 0L
+  hidden: true
+- args: '"-  Symbol (reserved=9KB, committed=4KB)"'
+  expected: 4L
+  hidden: true
+reference_solution: |
+  public long categoryCommittedKB(String line) {
+      int start = line.indexOf("committed=");
+      if (start < 0) return -1;
+      start += "committed=".length();
+      int end = line.indexOf("KB", start);
+      return Long.parseLong(line.substring(start, end));
+  }
+grader: java-driver
+status: PUBLISHED
