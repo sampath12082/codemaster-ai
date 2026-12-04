@@ -1,0 +1,61 @@
+id: java-7648-debug-read-then-wrong-unlock
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Releasing the Wrong Lock
+skills:
+- concurrency
+- read-write-lock
+- locks
+objectives:
+- Releasing the Wrong Lock
+statement: |
+  readThenPeek(x) should return "read " followed by x. It takes the read lock, but its finally block releases the write lock, which this thread does not hold. The call throws IllegalMonitorStateException on every path. Fix the method so it releases the lock it took.
+
+  ```
+  public String readThenPeek(int x) {
+      java.util.concurrent.locks.ReentrantReadWriteLock rw = new java.util.concurrent.locks.ReentrantReadWriteLock();
+      rw.readLock().lock();
+      try {
+          return "read " + x;
+      } finally {
+          rw.writeLock().unlock();
+      }
+  }
+  ```
+signature: public String readThenPeek(int x)
+examples:
+- input: '2'
+  output: '"read 2"'
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/locks/ReentrantReadWriteLock.html
+concepts:
+- JAVA.readwrite-lock
+tests:
+- args: '4'
+  expected: '"read 4"'
+  hidden: false
+- args: '0'
+  expected: '"read 0"'
+  hidden: true
+- args: '-1'
+  expected: '"read -1"'
+  hidden: true
+reference_solution: |
+  public String readThenPeek(int x) {
+      java.util.concurrent.locks.ReentrantReadWriteLock rw = new java.util.concurrent.locks.ReentrantReadWriteLock();
+      rw.readLock().lock();
+      try {
+          return "read " + x;
+      } finally {
+          rw.readLock().unlock();
+      }
+  }
+grader: java-driver
+status: PUBLISHED

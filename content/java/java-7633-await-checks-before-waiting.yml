@@ -1,0 +1,64 @@
+id: java-7633-await-checks-before-waiting
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Consumer Checks Before It Waits
+skills:
+- concurrency
+- condition-variables
+- locks
+objectives:
+- Consumer Checks Before It Waits
+statement: What does this program print?
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/locks/Condition.html
+concepts:
+- JAVA.condition-variables
+quiz:
+  snippet: |
+    import java.util.concurrent.locks.*;
+    public class Main {
+        static final ReentrantLock lock = new ReentrantLock();
+        static final Condition ready = lock.newCondition();
+        static boolean flag = false;
+        public static void main(String[] args) throws InterruptedException {
+            Thread consumer = new Thread(() -> {
+                lock.lock();
+                try {
+                    while (!flag) {
+                        ready.await();
+                    }
+                    System.out.print("seen ");
+                } catch (InterruptedException e) {
+                    System.out.print("interrupted ");
+                } finally {
+                    lock.unlock();
+                }
+            });
+            consumer.start();
+            lock.lock();
+            try {
+                flag = true;
+                ready.signalAll();
+            } finally {
+                lock.unlock();
+            }
+            consumer.join();
+            System.out.print("done");
+        }
+    }
+  options:
+  - seen done
+  - interrupted done
+  - done
+  - seen
+  answer: 0
+  explanation: The flag is set under the lock, so the consumer sees it whether it checks before or after the producer runs. It either finds flag already true, or waits and is signalled. The join makes the main thread print done last, so the output is always seen done.
+grader: quiz
+status: PUBLISHED

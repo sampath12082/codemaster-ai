@@ -1,0 +1,61 @@
+id: java-7636-refactor-monitor-to-condition
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace a Monitor Notify With a Condition
+skills:
+- concurrency
+- condition-variables
+- locks
+objectives:
+- Replace a Monitor Notify With a Condition
+statement: |
+  Refactor the method so that it uses a ReentrantLock and a Condition instead of the object monitor. The notification becomes signalAll() on the condition, sent while the lock is held. Release the lock in a finally block. Results must not change. The lock and condition types are written with their full names, java.util.concurrent.locks, because the grader adds no import for them.
+
+  ```
+  public String mark(String s) {
+      Object monitor = new Object();
+      synchronized (monitor) {
+          monitor.notifyAll();
+          return s.toUpperCase();
+      }
+  }
+  ```
+signature: public String mark(String s)
+examples:
+- input: '"abc"'
+  output: '"ABC"'
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/locks/Condition.html
+concepts:
+- JAVA.condition-variables
+tests:
+- args: '"abc"'
+  expected: '"ABC"'
+  hidden: false
+- args: '""'
+  expected: '""'
+  hidden: true
+- args: '"Mixed"'
+  expected: '"MIXED"'
+  hidden: true
+reference_solution: |
+  public String mark(String s) {
+      java.util.concurrent.locks.ReentrantLock lock = new java.util.concurrent.locks.ReentrantLock();
+      java.util.concurrent.locks.Condition changed = lock.newCondition();
+      lock.lock();
+      try {
+          changed.signalAll();
+          return s.toUpperCase();
+      } finally {
+          lock.unlock();
+      }
+  }
+grader: java-driver
+status: PUBLISHED

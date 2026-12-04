@@ -1,0 +1,81 @@
+id: java-7649-rw-trace-holds
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Trace Read and Write Holds
+skills:
+- concurrency
+- read-write-lock
+- locks
+objectives:
+- Trace Read and Write Holds
+statement: |
+  Write rwTrace(ops). The string ops holds only the letters R, r and W. Create one ReentrantReadWriteLock inside the method. For each letter, record one entry:
+
+  - R takes the read lock, and the entry is "read:" followed by rw.getReadLockCount().
+  - r releases the read lock, and the entry is "unread:" followed by rw.getReadLockCount(). Each r has an earlier unmatched R.
+  - W tries the write lock with tryLock(). If it succeeds, release it straight away and record "write:true". If it fails, record "write:false". A thread holding a read lock cannot take the write lock, so the try fails in that case.
+
+  Join the entries with commas and no spaces, and return an empty string for empty ops. In a finally block, release every read hold that is still held, so the lock is free when the method returns. The lock type is written with its full name, java.util.concurrent.locks.ReentrantReadWriteLock, because the grader adds no import for it.
+signature: public String rwTrace(String ops)
+examples:
+- input: '"RRWr"'
+  output: '"read:1,read:2,write:false,unread:1"'
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/locks/ReentrantReadWriteLock.html
+concepts:
+- JAVA.readwrite-lock
+tests:
+- args: '"RrW"'
+  expected: '"read:1,unread:0,write:true"'
+  hidden: false
+- args: '""'
+  expected: '""'
+  hidden: true
+- args: '"W"'
+  expected: '"write:true"'
+  hidden: true
+- args: '"RRrrW"'
+  expected: '"read:1,read:2,unread:1,unread:0,write:true"'
+  hidden: true
+reference_solution: |
+  public String rwTrace(String ops) {
+      java.util.concurrent.locks.ReentrantReadWriteLock rw = new java.util.concurrent.locks.ReentrantReadWriteLock();
+      StringBuilder log = new StringBuilder();
+      try {
+          for (char c : ops.toCharArray()) {
+              String entry;
+              if (c == 'R') {
+                  rw.readLock().lock();
+                  entry = "read:" + rw.getReadLockCount();
+              } else if (c == 'r') {
+                  rw.readLock().unlock();
+                  entry = "unread:" + rw.getReadLockCount();
+              } else {
+                  if (rw.writeLock().tryLock()) {
+                      rw.writeLock().unlock();
+                      entry = "write:true";
+                  } else {
+                      entry = "write:false";
+                  }
+              }
+              if (log.length() > 0) {
+                  log.append(',');
+              }
+              log.append(entry);
+          }
+          return log.toString();
+      } finally {
+          while (rw.getReadHoldCount() > 0) {
+              rw.readLock().unlock();
+          }
+      }
+  }
+grader: java-driver
+status: PUBLISHED

@@ -1,0 +1,64 @@
+id: java-7650-refactor-sync-read-to-rw
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace a Synchronized Read With a Read Lock
+skills:
+- concurrency
+- read-write-lock
+- locks
+objectives:
+- Replace a Synchronized Read With a Read Lock
+statement: |
+  The method reads a price table inside a synchronized block. Refactor it so the lookup uses the read lock of a ReentrantReadWriteLock, released in a finally block. The result must not change. The lock type is written with its full name, java.util.concurrent.locks.ReentrantReadWriteLock, because the grader adds no import for it.
+
+  ```
+  public int priceOf(String item) {
+      Object monitor = new Object();
+      Map<String, Integer> prices = new HashMap<>();
+      prices.put("apple", 3);
+      prices.put("pear", 5);
+      synchronized (monitor) {
+          return prices.getOrDefault(item, -1);
+      }
+  }
+  ```
+signature: public int priceOf(String item)
+examples:
+- input: '"pear"'
+  output: '5'
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/locks/ReentrantReadWriteLock.html
+concepts:
+- JAVA.readwrite-lock
+tests:
+- args: '"apple"'
+  expected: '3'
+  hidden: false
+- args: '"kiwi"'
+  expected: '-1'
+  hidden: true
+- args: '"pear"'
+  expected: '5'
+  hidden: false
+reference_solution: |
+  public int priceOf(String item) {
+      Map<String, Integer> prices = new HashMap<>();
+      prices.put("apple", 3);
+      prices.put("pear", 5);
+      java.util.concurrent.locks.ReentrantReadWriteLock rw = new java.util.concurrent.locks.ReentrantReadWriteLock();
+      rw.readLock().lock();
+      try {
+          return prices.getOrDefault(item, -1);
+      } finally {
+          rw.readLock().unlock();
+      }
+  }
+grader: java-driver
+status: PUBLISHED

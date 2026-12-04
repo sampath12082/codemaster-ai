@@ -1,0 +1,30 @@
+id: java-7610-decision-fair-payment-queue
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Fair or Non-Fair Payment Lock
+skills:
+- locks
+- reentrant-lock
+- concurrency
+objectives:
+- Fair or Non-Fair Payment Lock
+statement: A payment queue guards its state with one lock that is held for under a millisecond. Under load, the 99th-percentile wait has spiked, and a few requests wait much longer than the rest. Should you switch to new ReentrantLock(true)?
+examples:
+- input: 'Scenario: Fair or Non-Fair Payment Lock'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/locks/ReentrantLock.html
+concepts:
+- JAVA.reentrant-lock
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Not by default. A fair lock gives bounded waiting, but it costs throughput because every acquisition goes through the queue, and it does not remove the cause. First measure the lock hold time and the queue length. Shorten the critical section, move I/O and logging outside it, and split the state if contention is on one hot key. If a request must not wait too long, use tryLock with a timeout and return a retryable error. Switch to a fair lock only when measurements show that starvation of a few threads is the real problem and the throughput cost is acceptable.
+grader: manual-review
+status: PUBLISHED

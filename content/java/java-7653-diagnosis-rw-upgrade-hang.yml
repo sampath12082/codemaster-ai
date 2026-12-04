@@ -1,0 +1,30 @@
+id: java-7653-diagnosis-rw-upgrade-hang
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Hang After Taking the Write Lock Inside a Read Section
+skills:
+- concurrency
+- read-write-lock
+- locks
+objectives:
+- Hang After Taking the Write Lock Inside a Read Section
+statement: A method reads a configuration value under the read lock. If the value is missing, it calls writeLock().lock() while still inside the read section. Since the last deploy, one request thread hangs forever. The thread dump shows that thread WAITING on the write lock. Diagnose the problem.
+examples:
+- input: 'Scenario: Hang After Taking the Write Lock Inside a Read Section'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/locks/ReentrantReadWriteLock.html
+concepts:
+- JAVA.readwrite-lock
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  This is a read-to-write upgrade. The write lock waits until every read hold is released, and the hanging thread holds a read hold itself, so it waits for itself. The fix is to release the read lock first, take the write lock, recheck the value, store it, and release the write lock in finally, the same pattern as a double-checked cache. Add a test that calls the method with a missing value and a timeout, so the hang shows up in CI. Also consider tryLock on the write lock, which returns false instead of waiting, to catch this mistake during development.
+grader: manual-review
+status: PUBLISHED

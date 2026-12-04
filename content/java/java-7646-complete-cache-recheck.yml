@@ -1,0 +1,81 @@
+id: java-7646-complete-cache-recheck
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODE_COMPLETION
+difficulty: MEDIUM
+level: L3
+title: Complete the Write-Lock Recheck
+skills:
+- concurrency
+- read-write-lock
+- locks
+objectives:
+- Complete the Write-Lock Recheck
+statement: |
+  The method looks up a value under the read lock. If the value is missing, the read lock is released first. Complete the part after the read section: take the write lock, check the cache again because another thread may have stored the value, compute key * key and store it if it is still missing, return the value, and release the write lock in a finally block. Write the lock type with its full name, java.util.concurrent.locks.ReentrantReadWriteLock, because the grader adds no import for it.
+
+  ```
+  public int lookupOrCompute(int key) {
+      Map<Integer, Integer> cache = new HashMap<>();
+      java.util.concurrent.locks.ReentrantReadWriteLock rw = new java.util.concurrent.locks.ReentrantReadWriteLock();
+      rw.readLock().lock();
+      try {
+          Integer hit = cache.get(key);
+          if (hit != null) {
+              return hit;
+          }
+      } finally {
+          rw.readLock().unlock();
+      }
+      // complete: take the write lock, recheck, compute and store if still missing, return, and release in finally
+  }
+  ```
+signature: public int lookupOrCompute(int key)
+examples:
+- input: '5'
+  output: '25'
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/locks/ReentrantReadWriteLock.html
+concepts:
+- JAVA.readwrite-lock
+tests:
+- args: '3'
+  expected: '9'
+  hidden: false
+- args: '0'
+  expected: '0'
+  hidden: true
+- args: '-4'
+  expected: '16'
+  hidden: true
+reference_solution: |
+  public int lookupOrCompute(int key) {
+      Map<Integer, Integer> cache = new HashMap<>();
+      java.util.concurrent.locks.ReentrantReadWriteLock rw = new java.util.concurrent.locks.ReentrantReadWriteLock();
+      rw.readLock().lock();
+      try {
+          Integer hit = cache.get(key);
+          if (hit != null) {
+              return hit;
+          }
+      } finally {
+          rw.readLock().unlock();
+      }
+      rw.writeLock().lock();
+      try {
+          Integer again = cache.get(key);
+          if (again == null) {
+              again = key * key;
+              cache.put(key, again);
+          }
+          return again;
+      } finally {
+          rw.writeLock().unlock();
+      }
+  }
+grader: java-driver
+status: PUBLISHED

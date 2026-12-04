@@ -1,0 +1,74 @@
+id: java-7635-permit-log-with-signals
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Permit Log With Signals
+skills:
+- concurrency
+- condition-variables
+- locks
+objectives:
+- Permit Log With Signals
+statement: |
+  Write permitLog(ops). The string ops holds only the letters A and T. Keep a permit count, starting at zero, and a log of entries. For each letter, take the lock, do the work in a try block, and release the lock in a finally block:
+
+  - A adds one permit, then calls signal() on the condition permitAdded. The entry is "added:" followed by the new count.
+  - T takes a permit if one is available, and the entry is "took:" followed by the count left. If none is available, do not wait. The entry is "empty".
+
+  Join the entries with commas and no spaces. Return an empty string for empty ops. Only change the permit count while holding the lock. The lock and condition types are written with their full names, java.util.concurrent.locks, because the grader adds no import for them.
+signature: public String permitLog(String ops)
+examples:
+- input: '"AAT"'
+  output: '"added:1,added:2,took:1"'
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/locks/Condition.html
+concepts:
+- JAVA.condition-variables
+tests:
+- args: '"TA"'
+  expected: '"empty,added:1"'
+  hidden: false
+- args: '""'
+  expected: '""'
+  hidden: true
+- args: '"AATTT"'
+  expected: '"added:1,added:2,took:1,took:0,empty"'
+  hidden: true
+reference_solution: |
+  public String permitLog(String ops) {
+      java.util.concurrent.locks.ReentrantLock lock = new java.util.concurrent.locks.ReentrantLock();
+      java.util.concurrent.locks.Condition permitAdded = lock.newCondition();
+      int permits = 0;
+      StringBuilder log = new StringBuilder();
+      for (char c : ops.toCharArray()) {
+          String entry;
+          lock.lock();
+          try {
+              if (c == 'A') {
+                  permits++;
+                  permitAdded.signal();
+                  entry = "added:" + permits;
+              } else if (permits > 0) {
+                  permits--;
+                  entry = "took:" + permits;
+              } else {
+                  entry = "empty";
+              }
+          } finally {
+              lock.unlock();
+          }
+          if (log.length() > 0) {
+              log.append(',');
+          }
+          log.append(entry);
+      }
+      return log.toString();
+  }
+grader: java-driver
+status: PUBLISHED

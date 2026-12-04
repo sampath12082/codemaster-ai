@@ -1,0 +1,70 @@
+id: java-7607-trace-lock-holds-per-op
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Trace Lock Holds Per Operation
+skills:
+- locks
+- reentrant-lock
+- concurrency
+objectives:
+- Trace Lock Holds Per Operation
+statement: |
+  Write holdTrace(ops). The string ops holds only the letters L, T and U, and every U has an earlier L or T that it can release. Create one ReentrantLock inside the method and apply the operations in order:
+
+  - L calls lock().
+  - T calls tryLock(). On the same thread this always succeeds, so ignore its result.
+  - U calls unlock().
+
+  After each operation, append the lock's current hold count. Join the counts with commas and no spaces. Return an empty string when ops is empty. In a finally block, release every hold that is still held, so the lock is free when the method returns.
+signature: public String holdTrace(String ops)
+examples:
+- input: '"LLUL"'
+  output: '"1,2,1,2"'
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/locks/ReentrantLock.html
+concepts:
+- JAVA.reentrant-lock
+tests:
+- args: '"LTUU"'
+  expected: '"1,2,1,0"'
+  hidden: false
+- args: '""'
+  expected: '""'
+  hidden: true
+- args: '"LLL"'
+  expected: '"1,2,3"'
+  hidden: true
+reference_solution: |
+  public String holdTrace(String ops) {
+      java.util.concurrent.locks.ReentrantLock lock = new java.util.concurrent.locks.ReentrantLock();
+      StringBuilder out = new StringBuilder();
+      try {
+          for (char c : ops.toCharArray()) {
+              if (c == 'L') {
+                  lock.lock();
+              } else if (c == 'T') {
+                  lock.tryLock();
+              } else if (c == 'U') {
+                  lock.unlock();
+              }
+              if (out.length() > 0) {
+                  out.append(',');
+              }
+              out.append(lock.getHoldCount());
+          }
+          return out.toString();
+      } finally {
+          while (lock.getHoldCount() > 0) {
+              lock.unlock();
+          }
+      }
+  }
+grader: java-driver
+status: PUBLISHED

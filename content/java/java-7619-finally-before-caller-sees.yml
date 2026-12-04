@@ -1,0 +1,54 @@
+id: java-7619-finally-before-caller-sees
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Finally Runs Before the Caller Continues
+skills:
+- locks
+- exception-safety
+- concurrency
+objectives:
+- Finally Runs Before the Caller Continues
+statement: What does this program print?
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/locks/Lock.html
+concepts:
+- JAVA.lock-unlock-finally
+quiz:
+  snippet: |
+    import java.util.concurrent.locks.*;
+    public class Main {
+        static ReentrantLock lock = new ReentrantLock();
+        static String run(int x) {
+            lock.lock();
+            try {
+                if (x > 0) {
+                    return "pos";
+                }
+                return "non";
+            } finally {
+                System.out.print("[" + lock.getHoldCount() + "]");
+                lock.unlock();
+            }
+        }
+        public static void main(String[] args) {
+            System.out.print(run(1) + " ");
+            System.out.print(run(0) + " ");
+            System.out.print(lock.isLocked());
+        }
+    }
+  options:
+  - '[1]pos [1]non false'
+  - pos non false
+  - '[1]pos [1]non true'
+  - '[0]pos [0]non false'
+  answer: 0
+  explanation: Each call prints the hold count from the finally block before unlock() runs, so it prints [1]. A return inside try still runs finally, and the value is returned afterward. After both calls the lock is free, so isLocked() is false.
+grader: quiz
+status: PUBLISHED

@@ -1,0 +1,30 @@
+id: java-7611-diagnosis-lock-held-over-io
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Threads Waiting on an Order Book Lock
+skills:
+- locks
+- reentrant-lock
+- concurrency
+objectives:
+- Threads Waiting on an Order Book Lock
+statement: After a deploy, 200 request threads are WAITING on the same ReentrantLock named orderBook. The thread dump shows the owner thread inside a network call that has been running for thirty seconds while holding the lock. What is the diagnosis, and what do you change first?
+examples:
+- input: 'Scenario: Threads Waiting on an Order Book Lock'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/locks/ReentrantLock.html
+concepts:
+- JAVA.reentrant-lock
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  The lock is held across remote I/O, so every other request queues behind one slow call, and the deploy changed the latency of that call. The first change is to move the network call outside the critical section: read what is needed under the lock, release it, call the service, then take the lock again to apply the result, rechecking state if it can change. As a safety net, use tryLock with a timeout so requests fail fast, and add metrics for lock hold time and wait time, with a log line when the hold time passes a threshold. Check that the owner thread releases the lock in finally.
+grader: manual-review
+status: PUBLISHED
