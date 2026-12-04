@@ -1,0 +1,29 @@
+id: java-8909-scenario-email-before-rollback
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Emails for Orders That Rolled Back
+skills:
+- domain-events
+- event-dispatch
+objectives:
+- Emails for Orders That Rolled Back
+statement: An OrderService saves an order and publishes OrderPlaced to an in-process bus. An email listener runs immediately. In production some customers get a confirmation email for an order that was later rolled back. Walk through how you would fix it and what you would say about ordering and delivery.
+examples:
+- input: 'Scenario: Emails for Orders That Rolled Back'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/EventObject.html
+concepts:
+- JAVA.domain-events
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Publish only after the state change is committed. The aggregate records its events, the application service pulls them after the save, and listeners with external side effects run after commit (for example a Spring @TransactionalEventListener with AFTER_COMMIT, or dispatch after the transaction block in plain code). Be explicit that after-commit dispatch in memory is not durable: a crash between commit and dispatch loses the event. For guaranteed delivery, write the event to an outbox table in the same transaction and relay it later. Ordering is only guaranteed within one aggregate in the order it was raised, not across aggregates. Make listeners idempotent using the event id, because retries can run them twice.
+grader: manual-review
+status: PUBLISHED

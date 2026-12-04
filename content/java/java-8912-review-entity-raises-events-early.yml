@@ -1,0 +1,29 @@
+id: java-8912-review-entity-raises-events-early
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Entity Raises Events Before Persisting
+skills:
+- domain-events
+- event-dispatch
+objectives:
+- Entity Raises Events Before Persisting
+statement: A domain entity constructor calls a static DomainEvents.raise(new OrderPlaced(this)) before the repository saves the order. Listeners query the repository and call other aggregates' repositories directly. Review the design.
+examples:
+- input: 'Scenario: Entity Raises Events Before Persisting'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/EventObject.html
+concepts:
+- JAVA.domain-events
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Problems: the event is raised before the order is validated and saved, so listeners can see state that never commits. Listeners reaching into other aggregates' repositories couple modules and cross consistency boundaries inside one transaction. A static global dispatcher hides dependencies and makes tests depend on global state and order. Recommend: raise events from the aggregate after a valid state change, collect them on the aggregate, publish them from the application service after the save and commit, and pass the facts needed in the event payload so listeners do not query back. Cross-aggregate effects become eventually consistent and each handler is idempotent. Give the dispatcher an explicit instance so tests can inject a fake.
+grader: manual-review
+status: PUBLISHED

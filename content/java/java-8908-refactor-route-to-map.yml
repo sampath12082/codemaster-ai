@@ -1,0 +1,60 @@
+id: java-8908-refactor-route-to-map
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace an If-Else Chain With a Handler Map
+skills:
+- domain-events
+- event-dispatch
+objectives:
+- Replace an If-Else Chain With a Handler Map
+statement: |
+  The method routes an event by its type with an if-else chain. Refactor it so the routes live in a static `Map<String, Function<String, String>>`, so a new event type is one entry rather than another branch. Behaviour must not change: an unknown type, or a null type, returns "ignored". Keep the public signature.
+
+  ```
+  public String route(String type, String payload) {
+      if ("OrderPlaced".equals(type)) return "reserve:" + payload;
+      if ("OrderCancelled".equals(type)) return "release:" + payload;
+      return "ignored";
+  }
+  ```
+signature: public String route(String type, String payload)
+examples:
+- input: type = "OrderPlaced", payload = "o1"
+  output: reserve:o1
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/EventObject.html
+concepts:
+- JAVA.domain-events
+tests:
+- args: '"OrderPlaced", "o1"'
+  expected: '"reserve:o1"'
+  hidden: false
+- args: '"OrderCancelled", "o2"'
+  expected: '"release:o2"'
+  hidden: false
+- args: '"Shipped", "o3"'
+  expected: '"ignored"'
+  hidden: true
+- args: null, "o4"
+  expected: '"ignored"'
+  hidden: true
+reference_solution: |
+  private static final Map<String, Function<String, String>> ROUTES = new HashMap<>();
+  static {
+      ROUTES.put("OrderPlaced", p -> "reserve:" + p);
+      ROUTES.put("OrderCancelled", p -> "release:" + p);
+  }
+
+  public String route(String type, String payload) {
+      Function<String, String> f = ROUTES.get(type);
+      return f == null ? "ignored" : f.apply(payload);
+  }
+grader: java-driver
+status: PUBLISHED
