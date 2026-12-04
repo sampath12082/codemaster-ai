@@ -1,0 +1,55 @@
+id: java-5308-refactor-gc-flag-builder
+technology: JAVA
+versions:
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Refactor a Duplicated GC Log Flag Builder
+skills:
+- jvm
+- diagnostics
+- gc-logging
+objectives:
+- Refactor a Duplicated GC Log Flag Builder
+statement: |
+  The method below builds a unified logging flag. Both branches repeat the output part. Refactor it so the output part is written once and only the selector changes. The result must be exactly the same for every input.
+
+  ```
+  public String gcLogFlag(String file, boolean verbose) {
+      if (verbose) {
+          return "-Xlog:gc*=debug:file=" + file + ":uptime,level,tags";
+      } else {
+          return "-Xlog:gc*:file=" + file + ":uptime,level,tags";
+      }
+  }
+  ```
+signature: public String gcLogFlag(String file, boolean verbose)
+examples:
+- input: file = "gc.log", verbose = false
+  output: -Xlog:gc*:file=gc.log:uptime,level,tags
+- input: file = "gc.log", verbose = true
+  output: -Xlog:gc*=debug:file=gc.log:uptime,level,tags
+reference_links:
+- https://openjdk.org/jeps/158
+concepts:
+- JAVA.gc-logging
+tests:
+- args: '"app.log", false'
+  expected: '"-Xlog:gc*:file=app.log:uptime,level,tags"'
+  hidden: true
+- args: '"app.log", true'
+  expected: '"-Xlog:gc*=debug:file=app.log:uptime,level,tags"'
+  hidden: true
+- args: '"/var/log/jvm/gc.log", false'
+  expected: '"-Xlog:gc*:file=/var/log/jvm/gc.log:uptime,level,tags"'
+  hidden: true
+reference_solution: |
+  public String gcLogFlag(String file, boolean verbose) {
+      String selector = verbose ? "gc*=debug" : "gc*";
+      return "-Xlog:" + selector + ":file=" + file + ":uptime,level,tags";
+  }
+grader: java-driver
+status: PUBLISHED

@@ -1,0 +1,57 @@
+id: java-5307-total-reclaimed-mb
+technology: JAVA
+versions:
+- '11'
+- '17'
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Total Memory Reclaimed by Pauses
+skills:
+- jvm
+- diagnostics
+- gc-logging
+objectives:
+- Total Memory Reclaimed by Pauses
+statement: Write totalReclaimedMB. Each pause line has one token of the form `24M->4M(64M)`, where the number before the arrow is the heap in MB before the collection and the number after is the heap after it. Add up (before minus after) over all the pause lines. Ignore any line that has no `->` token. Return 0 when there is nothing to add.
+signature: public int totalReclaimedMB(List<String> lines)
+examples:
+- input: Arrays.asList("[1.0s][info][gc] GC(1) Pause Young (Normal) (G1 Evacuation Pause) 24M->4M(64M) 2.000ms", "[2.0s][info][gc] GC(2) Pause Young (Normal) (G1 Evacuation Pause) 8M->2M(64M) 2.000ms")
+  output: '26'
+reference_links:
+- https://openjdk.org/jeps/158
+concepts:
+- JAVA.gc-logging
+tests:
+- args: Arrays.asList("[1.0s][info][gc] GC(1) Pause Young (Normal) (G1 Evacuation Pause) 24M->4M(64M) 2.000ms", "[2.0s][info][gc] GC(2) Pause Young (Normal) (G1 Evacuation Pause) 8M->2M(64M) 2.000ms")
+  expected: '26'
+  hidden: false
+- args: new ArrayList<String>()
+  expected: '0'
+  hidden: true
+- args: Arrays.asList("[9.0s][info][gc] Heap resize 10M")
+  expected: '0'
+  hidden: true
+- args: Arrays.asList("[1.0s][info][gc] GC(1) Pause Young (Normal) (G1 Evacuation Pause) 60M->30M(64M) 2.000ms", "[2.0s][info][gc] GC(2) Pause Young (Normal) (G1 Evacuation Pause) 30M->30M(64M) 2.000ms")
+  expected: '30'
+  hidden: true
+- args: Arrays.asList("[3.0s][info][gc] GC(3) Pause Young (Normal) (G1 Evacuation Pause) 100M->0M(64M) 2.000ms")
+  expected: '100'
+  hidden: true
+reference_solution: |
+  public int totalReclaimedMB(List<String> lines) {
+      int total = 0;
+      for (String line : lines) {
+          for (String token : line.split(" ")) {
+              int arrow = token.indexOf("->");
+              if (arrow < 0) continue;
+              int before = Integer.parseInt(token.substring(0, token.indexOf('M')));
+              int after = Integer.parseInt(token.substring(arrow + 2, token.indexOf('M', arrow)));
+              total += before - after;
+          }
+      }
+      return total;
+  }
+grader: java-driver
+status: PUBLISHED
