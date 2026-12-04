@@ -1,0 +1,68 @@
+id: java-4519-refactor-same-code-jdk
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Use the JDK Constant-Time Comparison
+skills:
+- security
+- otp
+- hmac
+- totp
+objectives:
+- Use the JDK Constant-Time Comparison
+statement: |
+  Refactor sameCode so it uses java.security.MessageDigest.isEqual instead of the hand-written loop. Null handling and results must stay the same. The JDK method is the one to use for secret values because it does not stop early on a mismatch.
+
+  ```
+  public boolean sameCode(String a, String b) {
+      if (a == null || b == null) return false;
+      if (a.length() != b.length()) return false;
+      int diff = 0;
+      for (int i = 0; i < a.length(); i++) {
+          diff = diff | (a.charAt(i) ^ b.charAt(i));
+      }
+      return diff == 0;
+  }
+  ```
+signature: public boolean sameCode(String a, String b)
+examples:
+- input: '"123456", "123456"'
+  output: 'true'
+- input: '"123456", "123457"'
+  output: 'false'
+reference_links:
+- https://www.rfc-editor.org/rfc/rfc4226
+- https://www.rfc-editor.org/rfc/rfc6238
+concepts:
+- JAVA.pw-otp
+tests:
+- args: '"123456", "123456"'
+  expected: 'true'
+  hidden: false
+- args: '"123456", "12345"'
+  expected: 'false'
+  hidden: true
+- args: null, "123456"
+  expected: 'false'
+  hidden: true
+- args: '"", ""'
+  expected: 'true'
+  hidden: true
+- args: '"000000", "999999"'
+  expected: 'false'
+  hidden: true
+reference_solution: |
+  public boolean sameCode(String a, String b) {
+      if (a == null || b == null) return false;
+      return java.security.MessageDigest.isEqual(
+              a.getBytes(java.nio.charset.StandardCharsets.UTF_8),
+              b.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+  }
+grader: java-driver
+status: PUBLISHED

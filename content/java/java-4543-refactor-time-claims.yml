@@ -1,0 +1,65 @@
+id: java-4543-refactor-time-claims
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Simplify the Time-Claim Check
+skills:
+- security
+- jwt
+- token-verification
+objectives:
+- Simplify the Time-Claim Check
+statement: |
+  Refactor timeValid so it is one boolean expression with the same results. Rules: the token is valid when now + leeway is at least nbf, and when now - leeway is less than exp. The exp boundary is exclusive.
+
+  ```
+  public boolean timeValid(long now, long nbf, long exp, long leeway) {
+      boolean ok = true;
+      if (now + leeway < nbf) { ok = false; }
+      if (now - leeway >= exp) { ok = false; }
+      return ok;
+  }
+  ```
+signature: public boolean timeValid(long now, long nbf, long exp, long leeway)
+examples:
+- input: now = 200, nbf = 100, exp = 200, leeway = 0
+  output: 'false'
+reference_links:
+- https://www.rfc-editor.org/rfc/rfc8725
+- https://www.rfc-editor.org/rfc/rfc7519
+concepts:
+- JAVA.pw-jwt
+tests:
+- args: 100L, 100L, 200L, 0L
+  expected: 'true'
+  hidden: true
+- args: 99L, 100L, 200L, 0L
+  expected: 'false'
+  hidden: true
+- args: 200L, 100L, 200L, 0L
+  expected: 'false'
+  hidden: true
+- args: 199L, 100L, 200L, 0L
+  expected: 'true'
+  hidden: true
+- args: 95L, 100L, 200L, 5L
+  expected: 'true'
+  hidden: true
+- args: 94L, 100L, 200L, 5L
+  expected: 'false'
+  hidden: true
+- args: 205L, 100L, 200L, 5L
+  expected: 'false'
+  hidden: true
+reference_solution: |
+  public boolean timeValid(long now, long nbf, long exp, long leeway) {
+      return now + leeway >= nbf && now - leeway < exp;
+  }
+grader: java-driver
+status: PUBLISHED
