@@ -1,0 +1,68 @@
+id: java-9320-debug-ring-owner
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Owner Lookup Returns the Wrong Node
+skills:
+- distributed-systems
+- consistent-hashing
+- partitioning
+objectives:
+- Owner Lookup Returns the Wrong Node
+statement: |
+  `ringOwner` should return the name of the node that owns a key. That is the first node at or after the key's position, wrapping to the first node. The positions are sorted in ascending order.
+
+  A report says that with nodes at 10 (A), 50 (B) and 90 (C), key 60 returns B, where C is correct, and key 95 returns C, where A is correct. The code is:
+
+  ```
+  public String ringOwner(int[] positions, String[] names, int key) {
+      int idx = 0;
+      for (int i = 0; i < positions.length; i++) {
+          if (positions[i] <= key) idx = i;
+      }
+      return names[idx];
+  }
+  ```
+
+  Fix the method.
+signature: public String ringOwner(int[] positions, String[] names, int key)
+examples:
+- input: positions = [10, 50, 90], names = [A, B, C], key = 60
+  output: C
+- input: positions = [10, 50, 90], names = [A, B, C], key = 95
+  output: A
+reference_links:
+- https://en.wikipedia.org/wiki/Consistent_hashing
+concepts:
+- JAVA.dsb-consistent-hashing
+tests:
+- args: new int[]{10,50,90}, new String[]{"A","B","C"}, 60
+  expected: '"C"'
+  hidden: false
+- args: new int[]{10,50,90}, new String[]{"A","B","C"}, 50
+  expected: '"B"'
+  hidden: false
+- args: new int[]{10,50,90}, new String[]{"A","B","C"}, 95
+  expected: '"A"'
+  hidden: true
+- args: new int[]{10,50,90}, new String[]{"A","B","C"}, 5
+  expected: '"A"'
+  hidden: true
+- args: new int[]{7}, new String[]{"solo"}, 100
+  expected: '"solo"'
+  hidden: true
+reference_solution: |
+  public String ringOwner(int[] positions, String[] names, int key) {
+      for (int i = 0; i < positions.length; i++) {
+          if (positions[i] >= key) return names[i];
+      }
+      return names[0];
+  }
+grader: java-driver
+status: PUBLISHED

@@ -1,0 +1,30 @@
+id: java-9326-case-distributed-session-cache
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: A Distributed Session Cache
+skills:
+- distributed-systems
+- consistent-hashing
+- partitioning
+objectives:
+- A Distributed Session Cache
+statement: Design a distributed session cache for 10 million active users. Sessions are about 2 KB. The service runs 12 nodes. Any node may fail or restart during a rolling deploy, and a user should rarely be logged out because of a restart. Use consistent hashing. Cover the ring design, replication, failover, rebalancing when nodes are added or removed, what happens on restart, and how you test it.
+examples:
+- input: 'Scenario: A Distributed Session Cache'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://en.wikipedia.org/wiki/Consistent_hashing
+concepts:
+- JAVA.dsb-consistent-hashing
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Sizing: 10 million sessions at 2 KB is about 20 GB. With two copies, that is about 40 GB, or about 3.5 GB per node plus overhead. Ring: 150 to 200 virtual points per node. Clients hold a copy of the ring, which a membership service versions and pushes. Replication: each key is written to its owner and to the next distinct physical node on the ring, which skips the other virtual points of the same host. Acknowledge after the owner write, and replicate asynchronously. Reads fail over to the replica. Restarts: a planned restart keeps the node on the ring, and replicas serve reads. The node resyncs from its replicas before it takes writes, so a restart moves no keys. Rebalance is throttled so it does not swamp the network. As the last fallback, a lost session means a re-login, which is acceptable. Tests: a property test that adding or removing a node moves only about its share of keys. Chaos tests that kill nodes under load. A deploy rehearsal in staging with replayed traffic. Metrics for moved keys, replica lag and session misses.
+grader: manual-review
+status: PUBLISHED

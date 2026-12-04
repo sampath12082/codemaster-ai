@@ -1,0 +1,81 @@
+id: java-9334-debug-top-k-replicas
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Top-k Replicas Come Out Backwards
+skills:
+- distributed-systems
+- rendezvous-hashing
+- partitioning
+objectives:
+- Top-k Replicas Come Out Backwards
+statement: |
+  `replicas` should return the names of the `k` nodes with the highest scores, highest score first. When scores tie, the earlier node comes first.
+
+  A report says this version returns the lowest-scoring nodes. For scores {5, 9, 1, 9} with k = 2 it returns ['c', 'a'], but the correct answer is ['b', 'd']. The code is:
+
+  ```
+  public List<String> replicas(String[] nodes, int[] scores, int k) {
+      List<Integer> idx = new ArrayList<Integer>();
+      for (int i = 0; i < nodes.length; i++) idx.add(i);
+      Collections.sort(idx, new Comparator<Integer>() {
+          public int compare(Integer a, Integer b) {
+              return scores[a] - scores[b];
+          }
+      });
+      List<String> out = new ArrayList<String>();
+      for (int i = 0; i < k && i < idx.size(); i++) {
+          out.add(nodes[idx.get(i)]);
+      }
+      return out;
+  }
+  ```
+
+  Fix the comparator.
+signature: public List<String> replicas(String[] nodes, int[] scores, int k)
+examples:
+- input: nodes = [a, b, c, d], scores = [5, 9, 1, 9], k = 2
+  output: '["b", "d"]'
+reference_links:
+- https://en.wikipedia.org/wiki/Rendezvous_hashing
+concepts:
+- JAVA.dsb-rendezvous-hashing
+tests:
+- args: new String[]{"a","b","c","d"}, new int[]{5,9,1,9}, 2
+  expected: Arrays.asList("b","d")
+  hidden: false
+- args: new String[]{"a","b","c","d"}, new int[]{5,9,1,9}, 1
+  expected: Arrays.asList("b")
+  hidden: true
+- args: new String[]{"a","b","c","d"}, new int[]{5,9,1,9}, 3
+  expected: Arrays.asList("b","d","a")
+  hidden: true
+- args: new String[]{"a","b","c","d"}, new int[]{5,9,1,9}, 0
+  expected: new ArrayList<String>()
+  hidden: true
+- args: new String[]{"a","b","c","d"}, new int[]{5,9,1,9}, 10
+  expected: Arrays.asList("b","d","a","c")
+  hidden: true
+reference_solution: |
+  public List<String> replicas(String[] nodes, int[] scores, int k) {
+      List<Integer> idx = new ArrayList<Integer>();
+      for (int i = 0; i < nodes.length; i++) idx.add(i);
+      Collections.sort(idx, new Comparator<Integer>() {
+          public int compare(Integer a, Integer b) {
+              return scores[b] - scores[a];
+          }
+      });
+      List<String> out = new ArrayList<String>();
+      for (int i = 0; i < k && i < idx.size(); i++) {
+          out.add(nodes[idx.get(i)]);
+      }
+      return out;
+  }
+grader: java-driver
+status: PUBLISHED

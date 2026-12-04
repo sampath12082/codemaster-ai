@@ -1,0 +1,30 @@
+id: java-9340-case-game-server-sticky-routing
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Sticky Routing for a Game Server Fleet
+skills:
+- distributed-systems
+- rendezvous-hashing
+- partitioning
+objectives:
+- Sticky Routing for a Game Server Fleet
+statement: Design the routing for 300 game servers in three regions. A player's match must stay on one server for its life. A server may be drained for a deploy, with at most a few seconds of disruption. A server may also crash without warning. Use weighted rendezvous hashing for server capacity. Cover how the routing layer gets membership, how weights work, failover to a second server, drain and crash behaviour, and how you test the design.
+examples:
+- input: 'Scenario: Sticky Routing for a Game Server Fleet'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://en.wikipedia.org/wiki/Rendezvous_hashing
+concepts:
+- JAVA.dsb-rendezvous-hashing
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Membership comes from a versioned registry fed by heartbeats. Routing layers cache the snapshot and refresh it when the version changes. Weighted rendezvous uses score = -w / ln(h), where h is the hash mapped into (0, 1). The highest score wins, so a server with twice the weight gets about twice the matches. Stickiness: once a match is assigned, pin it in a small table, so a membership change does not move active matches. Drain: mark the server as draining. It stops receiving new matches but keeps its pinned matches until they end or a time limit passes. Crash: the next-ranked server takes over the match. If match state is persisted, it is restored from the store. If it is not, the match ends cleanly. Tests: a property test that a fixed snapshot always gives the same owner. A churn simulation that checks the moved fraction is about 1/N. Chaos drills that crash servers under load. A deploy rehearsal in staging with replayed traffic. Metrics for moved matches, the size of the pin table and failover latency.
+grader: manual-review
+status: PUBLISHED
