@@ -1,0 +1,68 @@
+id: java-4146-debug-login-messages
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Login Messages That Reveal Accounts
+skills:
+- security
+- owasp
+- authentication
+- session-management
+- password-policy
+objectives:
+- Login Messages That Reveal Accounts
+statement: |
+  The method below returns a message after a login attempt. A review found that a wrong username and a wrong password produce different messages, which lets an attacker find valid usernames. Fix the method so that every failure gives the same message, "invalid credentials", while a match gives "ok". Usernames are compared case-sensitively. Any null input is a failure. Both comparisons should run for every attempt, so the code does not stop early when the username is wrong.
+
+  ```
+  public String loginResult(String storedUser, String storedPassword, String user, String password) {
+      if (!storedUser.equals(user)) {
+          return "unknown user";
+      }
+      if (!storedPassword.equals(password)) {
+          return "wrong password";
+      }
+      return "ok";
+  }
+  ```
+signature: public String loginResult(String storedUser, String storedPassword, String user, String password)
+examples:
+- input: '"alice", "pw1", "alice", "pw1"'
+  output: '"ok"'
+reference_links:
+- https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html
+concepts:
+- JAVA.owasp-authentication-failures
+tests:
+- args: '"alice", "pw1", "alice", "pw1"'
+  expected: '"ok"'
+  hidden: false
+- args: '"alice", "pw1", "bob", "pw1"'
+  expected: '"invalid credentials"'
+  hidden: true
+- args: '"alice", "pw1", "alice", "pw2"'
+  expected: '"invalid credentials"'
+  hidden: true
+- args: '"alice", "pw1", null, "pw1"'
+  expected: '"invalid credentials"'
+  hidden: true
+- args: '"alice", "pw1", "ALICE", "pw1"'
+  expected: '"invalid credentials"'
+  hidden: true
+reference_solution: |
+  public String loginResult(String storedUser, String storedPassword, String user, String password) {
+      if (user == null || password == null) {
+          return "invalid credentials";
+      }
+      boolean userOk = storedUser.equals(user);
+      boolean passOk = storedPassword.equals(password);
+      return (userOk & passOk) ? "ok" : "invalid credentials";
+  }
+grader: java-driver
+status: PUBLISHED

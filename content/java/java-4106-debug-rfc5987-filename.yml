@@ -1,0 +1,64 @@
+id: java-4106-debug-rfc5987-filename
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Fixing an RFC 5987 Filename Parameter
+skills:
+- security
+- owasp
+- http-headers
+- csp
+- content-disposition
+objectives:
+- Fixing an RFC 5987 Filename Parameter
+statement: |
+  A download endpoint builds the filename* parameter of its Content-Disposition header with this method. Users report that spaces show up as plus signs in the saved name, and that asterisks are not encoded, which RFC 5987 does not allow.
+
+  ```
+  public String filenameStar(String name) throws Exception {
+      String encoded = java.net.URLEncoder.encode(name, "UTF-8");
+      return "filename*=UTF-8''" + encoded;
+  }
+  ```
+
+  Fix the method so that spaces become %20 and asterisks become %2A. Everything else should keep the encoding URLEncoder already produces. Return the full parameter text, starting with filename*=UTF-8''.
+signature: public String filenameStar(String name) throws Exception
+examples:
+- input: '"report 1.pdf"'
+  output: filename*=UTF-8''report%201.pdf
+reference_links:
+- https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html
+concepts:
+- JAVA.owasp-security-headers
+tests:
+- args: '"report 1.pdf"'
+  expected: '"filename*=UTF-8''''report%201.pdf"'
+  hidden: false
+- args: '"a*b.txt"'
+  expected: '"filename*=UTF-8''''a%2Ab.txt"'
+  hidden: true
+- args: '"na\u00efve.txt"'
+  expected: '"filename*=UTF-8''''na%C3%AFve.txt"'
+  hidden: true
+- args: '"it''s.txt"'
+  expected: '"filename*=UTF-8''''it%27s.txt"'
+  hidden: true
+- args: '"a+b.txt"'
+  expected: '"filename*=UTF-8''''a%2Bb.txt"'
+  hidden: true
+- args: '""'
+  expected: '"filename*=UTF-8''''"'
+  hidden: true
+reference_solution: |
+  public String filenameStar(String name) throws Exception {
+      String encoded = java.net.URLEncoder.encode(name, "UTF-8");
+      return "filename*=UTF-8''" + encoded.replace("+", "%20").replace("*", "%2A");
+  }
+grader: java-driver
+status: PUBLISHED

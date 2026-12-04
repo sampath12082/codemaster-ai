@@ -1,0 +1,68 @@
+id: java-4147-refactor-constant-time-match
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Refactor a Token Comparison
+skills:
+- security
+- owasp
+- authentication
+- session-management
+- password-policy
+objectives:
+- Refactor a Token Comparison
+statement: |
+  The method below compares a stored secret with a value sent by the client. It uses String.equals, which can return early and so leak timing. Refactor it so that the comparison uses MessageDigest.isEqual over the UTF-8 bytes of both values. Keep the same results: a null on either side gives false, and equal strings give true.
+
+  ```
+  public boolean matches(String stored, String given) {
+      if (stored == null || given == null) {
+          return false;
+      }
+      return stored.equals(given);
+  }
+  ```
+signature: public boolean matches(String stored, String given)
+examples:
+- input: '"abc", "abc"'
+  output: 'true'
+reference_links:
+- https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html
+concepts:
+- JAVA.owasp-authentication-failures
+tests:
+- args: '"abc", "abc"'
+  expected: 'true'
+  hidden: false
+- args: '"abc", "abd"'
+  expected: 'false'
+  hidden: true
+- args: '"abc", "ab"'
+  expected: 'false'
+  hidden: true
+- args: '"", "x"'
+  expected: 'false'
+  hidden: true
+- args: (String) null, "x"
+  expected: 'false'
+  hidden: true
+- args: '"x", (String) null'
+  expected: 'false'
+  hidden: true
+reference_solution: |
+  public boolean matches(String stored, String given) {
+      if (stored == null || given == null) {
+          return false;
+      }
+      return java.security.MessageDigest.isEqual(
+              stored.getBytes(java.nio.charset.StandardCharsets.UTF_8),
+              given.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+  }
+grader: java-driver
+status: PUBLISHED

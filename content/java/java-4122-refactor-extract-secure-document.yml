@@ -1,0 +1,95 @@
+id: java-4122-refactor-extract-secure-document
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Extract a Secure Document Helper
+skills:
+- security
+- owasp
+- xml
+- xxe
+- parser-configuration
+objectives:
+- Extract a Secure Document Helper
+statement: |
+  The method below counts the element children of the root element. The parser setup is written inline, and a second method elsewhere in the codebase would copy it. Refactor so the hardened setup lives in one static helper, secureDocument(String xml), which throws on failure. childCount must keep its behaviour: it returns the number of element children, or -1 when the input is null, malformed or contains a DOCTYPE.
+
+  ```
+  public int childCount(String xml) {
+      try {
+          javax.xml.parsers.DocumentBuilderFactory f = javax.xml.parsers.DocumentBuilderFactory.newInstance();
+          f.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+          f.setFeature(javax.xml.XMLConstants.FEATURE_SECURE_PROCESSING, true);
+          org.w3c.dom.Document d = f.newDocumentBuilder().parse(
+                  new java.io.ByteArrayInputStream(xml.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+          org.w3c.dom.NodeList kids = d.getDocumentElement().getChildNodes();
+          int n = 0;
+          for (int i = 0; i < kids.getLength(); i++) {
+              if (kids.item(i).getNodeType() == org.w3c.dom.Node.ELEMENT_NODE) {
+                  n++;
+              }
+          }
+          return n;
+      } catch (Exception e) {
+          return -1;
+      }
+  }
+  ```
+signature: public int childCount(String xml)
+examples:
+- input: '"<a><b/><c/></a>"'
+  output: '2'
+reference_links:
+- https://cheatsheetseries.owasp.org/cheatsheets/XML_External_Entity_Prevention_Cheat_Sheet.html
+concepts:
+- JAVA.owasp-xxe
+tests:
+- args: '"<a><b/><c/></a>"'
+  expected: '2'
+  hidden: false
+- args: '"<a>text</a>"'
+  expected: '0'
+  hidden: true
+- args: '"<a>x<b/>y</a>"'
+  expected: '1'
+  hidden: true
+- args: '"<!DOCTYPE a><a/>"'
+  expected: '-1'
+  hidden: true
+- args: '"<a"'
+  expected: '-1'
+  hidden: true
+- args: (String) null
+  expected: '-1'
+  hidden: true
+reference_solution: |
+  static org.w3c.dom.Document secureDocument(String xml) throws Exception {
+      javax.xml.parsers.DocumentBuilderFactory f = javax.xml.parsers.DocumentBuilderFactory.newInstance();
+      f.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+      f.setFeature(javax.xml.XMLConstants.FEATURE_SECURE_PROCESSING, true);
+      return f.newDocumentBuilder().parse(
+              new java.io.ByteArrayInputStream(xml.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+  }
+
+  public int childCount(String xml) {
+      try {
+          org.w3c.dom.NodeList kids = secureDocument(xml).getDocumentElement().getChildNodes();
+          int n = 0;
+          for (int i = 0; i < kids.getLength(); i++) {
+              if (kids.item(i).getNodeType() == org.w3c.dom.Node.ELEMENT_NODE) {
+                  n++;
+              }
+          }
+          return n;
+      } catch (Exception e) {
+          return -1;
+      }
+  }
+grader: java-driver
+status: PUBLISHED

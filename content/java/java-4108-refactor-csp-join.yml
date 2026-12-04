@@ -1,0 +1,83 @@
+id: java-4108-refactor-csp-join
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Refactor a CSP Builder
+skills:
+- security
+- owasp
+- http-headers
+- csp
+- content-disposition
+objectives:
+- Refactor a CSP Builder
+statement: |
+  The method below joins CSP directives with "; ". It returns null when a directive is null, blank, or contains ';', CR or LF, because those characters would let a value add its own directive or header. Refactor it so the joining uses String.join or streams and the loop and manual separator logic go away. Behaviour must stay the same, including the empty array giving an empty string.
+
+  ```
+  public String csp(String[] directives) {
+      StringBuilder sb = new StringBuilder();
+      for (int i = 0; i < directives.length; i++) {
+          String d = directives[i];
+          if (d == null || d.trim().isEmpty() || d.indexOf(';') >= 0
+                  || d.indexOf('\r') >= 0 || d.indexOf('\n') >= 0) {
+              return null;
+          }
+          sb.append(d.trim());
+          if (i < directives.length - 1) {
+              sb.append("; ");
+          }
+      }
+      return sb.toString();
+  }
+  ```
+signature: public String csp(String[] directives)
+examples:
+- input: new String[]{"default-src 'self'", "img-src 'self' data:"}
+  output: 'default-src ''self''; img-src ''self'' data:'
+reference_links:
+- https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html
+concepts:
+- JAVA.owasp-security-headers
+tests:
+- args: new String[]{"default-src 'self'", "img-src 'self' data:"}
+  expected: '"default-src ''self''; img-src ''self'' data:"'
+  hidden: false
+- args: new String[]{}
+  expected: '""'
+  hidden: true
+- args: new String[]{"script-src 'self';img-src *"}
+  expected: 'null'
+  hidden: true
+- args: new String[]{"img-src 'self'\n"}
+  expected: 'null'
+  hidden: true
+- args: new String[]{" frame-ancestors 'none' "}
+  expected: '"frame-ancestors ''none''"'
+  hidden: true
+- args: new String[]{"  "}
+  expected: 'null'
+  hidden: true
+- args: new String[]{null}
+  expected: 'null'
+  hidden: true
+reference_solution: |
+  public String csp(String[] directives) {
+      java.util.List<String> parts = new java.util.ArrayList<String>();
+      for (String d : directives) {
+          if (d == null || d.trim().isEmpty() || d.indexOf(';') >= 0
+                  || d.indexOf('\r') >= 0 || d.indexOf('\n') >= 0) {
+              return null;
+          }
+          parts.add(d.trim());
+      }
+      return String.join("; ", parts);
+  }
+grader: java-driver
+status: PUBLISHED

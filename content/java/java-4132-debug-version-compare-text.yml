@@ -1,0 +1,75 @@
+id: java-4132-debug-version-compare-text
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Version Check Using Text Comparison
+skills:
+- security
+- owasp
+- dependencies
+- sbom
+- supply-chain
+objectives:
+- Version Check Using Text Comparison
+statement: |
+  A dependency check decides whether a library needs upgrading with isOlder. A reviewer found that isOlder("2.9.0", "2.10.0") returns false, so an old library was not flagged. The current method is:
+
+  ```
+  public boolean isOlder(String a, String b) {
+      return a.compareTo(b) < 0;
+  }
+  ```
+
+  Fix the method so that it compares dotted version numbers numerically, segment by segment. A missing segment counts as 0, so "1.0" and "1.0.0" are equal. Return true only when a is strictly older than b.
+signature: public boolean isOlder(String a, String b)
+examples:
+- input: '"2.9.0", "2.10.0"'
+  output: 'true'
+reference_links:
+- https://owasp.org/Top10/A06_2021-Vulnerable_and_Outdated_Components/
+concepts:
+- JAVA.owasp-vulnerable-components
+tests:
+- args: '"2.9.0", "2.10.0"'
+  expected: 'true'
+  hidden: false
+- args: '"2.14.1", "2.15.0"'
+  expected: 'true'
+  hidden: true
+- args: '"2.15.0", "2.15"'
+  expected: 'false'
+  hidden: true
+- args: '"1.0", "1.0.0"'
+  expected: 'false'
+  hidden: true
+- args: '"3.0.0", "2.17.1"'
+  expected: 'false'
+  hidden: true
+- args: '"2.17.1", "2.17.1"'
+  expected: 'false'
+  hidden: true
+- args: '"10.0", "9.0"'
+  expected: 'false'
+  hidden: true
+reference_solution: |
+  public boolean isOlder(String a, String b) {
+      String[] x = a.split("\\.");
+      String[] y = b.split("\\.");
+      int n = Math.max(x.length, y.length);
+      for (int i = 0; i < n; i++) {
+          int p = i < x.length ? Integer.parseInt(x[i]) : 0;
+          int q = i < y.length ? Integer.parseInt(y[i]) : 0;
+          if (p != q) {
+              return p < q;
+          }
+      }
+      return false;
+  }
+grader: java-driver
+status: PUBLISHED

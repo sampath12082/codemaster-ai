@@ -1,0 +1,99 @@
+id: java-4135-refactor-count-outdated
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Refactor an Outdated-Library Count
+skills:
+- security
+- owasp
+- dependencies
+- sbom
+- supply-chain
+objectives:
+- Refactor an Outdated-Library Count
+statement: |
+  The method below counts entries named log4j-core whose version is older than fixedIn. Entries have the form name:version, and entries without a colon are skipped. The helper isOlder is already available and compares versions numerically. Refactor countOutdated to use a stream pipeline, keeping the same results.
+
+  ```
+  public boolean isOlder(String a, String b) {
+      String[] x = a.split("\\.");
+      String[] y = b.split("\\.");
+      int n = Math.max(x.length, y.length);
+      for (int i = 0; i < n; i++) {
+          int p = i < x.length ? Integer.parseInt(x[i]) : 0;
+          int q = i < y.length ? Integer.parseInt(y[i]) : 0;
+          if (p != q) {
+              return p < q;
+          }
+      }
+      return false;
+  }
+
+  public int countOutdated(String[] deps, String fixedIn) {
+      int n = 0;
+      for (String d : deps) {
+          int colon = d.indexOf(':');
+          if (colon < 0) {
+              continue;
+          }
+          if (!d.substring(0, colon).equals("log4j-core")) {
+              continue;
+          }
+          if (isOlder(d.substring(colon + 1), fixedIn)) {
+              n++;
+          }
+      }
+      return n;
+  }
+  ```
+signature: public int countOutdated(String[] deps, String fixedIn)
+examples:
+- input: new String[]{"log4j-core:2.14.1", "jackson:1.0", "log4j-core:2.17.1", "bad"}, "2.17.1"
+  output: '1'
+reference_links:
+- https://owasp.org/Top10/A06_2021-Vulnerable_and_Outdated_Components/
+concepts:
+- JAVA.owasp-vulnerable-components
+tests:
+- args: new String[]{"log4j-core:2.14.1", "jackson:1.0", "log4j-core:2.17.1", "bad"}, "2.17.1"
+  expected: '1'
+  hidden: false
+- args: new String[]{}, "2.17.1"
+  expected: '0'
+  hidden: true
+- args: new String[]{"log4j-core:2.15"}, "2.15.0"
+  expected: '0'
+  hidden: true
+- args: new String[]{"log4j-core:2.9.0", "log4j-core:2.10.0"}, "2.10.0"
+  expected: '1'
+  hidden: true
+reference_solution: |
+  public boolean isOlder(String a, String b) {
+      String[] x = a.split("\\.");
+      String[] y = b.split("\\.");
+      int n = Math.max(x.length, y.length);
+      for (int i = 0; i < n; i++) {
+          int p = i < x.length ? Integer.parseInt(x[i]) : 0;
+          int q = i < y.length ? Integer.parseInt(y[i]) : 0;
+          if (p != q) {
+              return p < q;
+          }
+      }
+      return false;
+  }
+
+  public int countOutdated(String[] deps, String fixedIn) {
+      return (int) Arrays.stream(deps)
+              .filter(d -> d.indexOf(':') > 0 && d.substring(0, d.indexOf(':')).equals("log4j-core"))
+              .map(d -> d.substring(d.indexOf(':') + 1))
+              .filter(v -> isOlder(v, fixedIn))
+              .count();
+  }
+grader: java-driver
+status: PUBLISHED
