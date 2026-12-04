@@ -104,4 +104,11 @@ export const copy = {
     next: 'Next question',
     skip: 'Skip to next question',
   },
+
+  hints: {
+    first: 'Need a hint?',
+    next: 'Show next hint',
+    ready: (label: string) => `${label} is ready.`,
+    allShown: (total: number) => `All ${plural(total, 'hint')} shown.`,
+  },
 } as const;

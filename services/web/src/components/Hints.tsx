@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api';
+import { copy } from '../copy';
 import { hintLabel, hintPanel, loadShown, revealNext, saveShown, type HintState } from '../hints';
 import '../workspace.css';
 
 /**
- * "Need a hint?" for one question. The server releases hints one at a time, and the page reveals the released
- * ones one press at a time. Nothing appears for a question without hints. The shown count is kept for this tab.
+ * "Need a hint?" for one question. A learner can ask for a hint at any time, up to 5 per question (fewer when
+ * the question has fewer), and the page reveals them one press at a time. Nothing appears for a question
+ * without hints. The shown count is kept for this tab.
  */
 export function Hints({ questionId }: { questionId: string }) {
   const [state, setState] = useState<HintState | null>(null);
@@ -29,7 +31,7 @@ export function Hints({ questionId }: { questionId: string }) {
   if (!state || state.totalHints === 0) return null;
 
   const panel = hintPanel(state, shown);
-  const allShown = shown >= state.totalHints;
+  const allShown = !panel.canReveal;
 
   function reveal() {
     if (!state || !panel.canReveal) return;
@@ -38,7 +40,7 @@ export function Hints({ questionId }: { questionId: string }) {
     saveShown(questionId, next);
   }
 
-  const buttonLabel = shown === 0 ? 'Need a hint?' : 'Show next hint';
+  const buttonLabel = shown === 0 ? copy.hints.first : copy.hints.next;
 
   return (
     <section className="hints" aria-label="Hints">
@@ -53,15 +55,7 @@ export function Hints({ questionId }: { questionId: string }) {
           {buttonLabel}
         </button>
         <span id="hints-status" className="muted hints-status">
-          {allShown
-            ? `All ${state.totalHints} hints shown.`
-            : panel.canReveal
-              ? `${hintLabel(shown + 1, state.totalHints)} is ready.`
-              : panel.moreLocked
-                ? 'The next hint opens after another attempt that does not pass.'
-                : state.released === 0
-                  ? 'Hints open after an attempt that does not pass.'
-                  : ''}
+          {allShown ? copy.hints.allShown(state.totalHints) : copy.hints.ready(hintLabel(shown + 1, state.totalHints))}
         </span>
       </div>
       <div aria-live="polite" className="hints-list">
