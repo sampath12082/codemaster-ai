@@ -1,0 +1,58 @@
+id: java-2821-refactor-null-checks-to-optional
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace Nested Null Checks With Optional
+skills:
+- optional
+- null-safety
+- api-design
+objectives:
+- Replace Nested Null Checks With Optional
+statement: |
+  Refactor `cityOf` so it uses Optional instead of nested null checks. A missing user, a missing profile or a missing city must all give "unknown". The behaviour must not change.
+
+  ```
+  public String cityOf(Map<String, Map<String, String>> users, String user) {
+      Map<String, String> profile = users.get(user);
+      if (profile != null) {
+          String city = profile.get("city");
+          if (city != null) {
+              return city;
+          }
+      }
+      return "unknown";
+  }
+  ```
+signature: public String cityOf(Map<String, Map<String, String>> users, String user)
+examples:
+- input: users, "ada"
+  output: '"London"'
+reference_links:
+- https://docs.oracle.com/javase/8/docs/api/java/util/Optional.html
+concepts:
+- JAVA.optional
+tests:
+- args: new HashMap<String, Map<String, String>>() {{ put("ada", new HashMap<String, String>() {{ put("city", "London"); }}); put("bob", new HashMap<String, String>()); }}, "ada"
+  expected: '"London"'
+  hidden: false
+- args: new HashMap<String, Map<String, String>>() {{ put("ada", new HashMap<String, String>() {{ put("city", "London"); }}); put("bob", new HashMap<String, String>()); }}, "bob"
+  expected: '"unknown"'
+  hidden: true
+- args: new HashMap<String, Map<String, String>>() {{ put("ada", new HashMap<String, String>() {{ put("city", "London"); }}); put("bob", new HashMap<String, String>()); }}, "carol"
+  expected: '"unknown"'
+  hidden: true
+reference_solution: |
+  public String cityOf(Map<String, Map<String, String>> users, String user) {
+      return Optional.ofNullable(users.get(user))
+              .map(profile -> profile.get("city"))
+              .orElse("unknown");
+  }
+grader: java-driver
+status: PUBLISHED
