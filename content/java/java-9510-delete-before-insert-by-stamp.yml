@@ -1,0 +1,33 @@
+id: java-9510-delete-before-insert-by-stamp
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: A Delete Sorts Before the Insert That Caused It
+skills:
+- distributed-systems
+- logical-clocks
+- lamport
+objectives:
+- A Delete Sorts Before the Insert That Caused It
+statement: Consumers process events for one customer key in Lamport-stamp order. Logs show a DELETE with stamp 41 being applied before the INSERT with stamp 45 that caused it. Nothing has been deployed in a week. Describe the likely causes, the evidence that separates them, and the fix.
+examples:
+- input: 'Scenario: A Delete Sorts Before the Insert That Caused It'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://lamport.azurewebsites.net/pubs/time-clocks.pdf
+concepts:
+- JAVA.dsb-lamport-clock
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Causality says a receive must carry the stamp forward: L(receive) = max(local, m) + 1. A DELETE that sorts before the INSERT it depends on means the delete was stamped by a process that never merged the insert's stamp.
+  Likely causes: (1) a middle service re-stamps forwarded messages with its own counter and does not merge the incoming stamp; (2) a service restarted and reset its counter to zero, so new events get small stamps; (3) the consumer sorts on the stamp but the delete and insert come from different partitions and the consumer uses a stale snapshot, so the sort is not the issue; (4) a tie on stamp is broken by a field that is not stable across retries.
+  Evidence: trace the causal chain by event id through each hop and print stamps at send and receive; check whether the delete's stamp is at least the insert's stamp plus one on the path; look for counter resets in service start logs; check whether the delete's producer ever received the insert.
+  Fix: merge the incoming stamp on every receive, persist the counter across restarts (or seed it from the stored maximum), and add a test that replays a three-hop chain and asserts the stamps increase along the chain. Backfill is needed only for keys whose stamps were reset.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,32 @@
+id: java-9538-stale-profiles-after-r1w1
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Stale Profiles After Moving to R = 1, W = 1
+skills:
+- distributed-systems
+- replication
+- quorum
+objectives:
+- Stale Profiles After Moving to R = 1, W = 1
+statement: After a change to lower latency, the team set R = 1 and W = 1 on a three-replica user profile store. Support now reports that users see their old display name after an update, a few times a day. The store shows no errors. Diagnose the cause, the evidence you would collect, and the fix.
+examples:
+- input: 'Scenario: Stale Profiles After Moving to R = 1, W = 1'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf
+concepts:
+- JAVA.dsb-quorum
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: R + W = 2 is not greater than N = 3, so a read may hit a replica that has not received the write. The write was acknowledged by one replica, and the read was served by another, so no overlap is guaranteed.
+  Evidence: count reads that return a version older than the last acknowledged write for the same user; check the replication lag per replica; look at whether the stale reads cluster on a replica that was recently partitioned or restarted.
+  Fix: move to R = 2 with W = 2, which overlaps. If the latency budget cannot take that, keep R = 1 and add a session guarantee, such as sending the user's last write version with reads or routing that user's reads to the replica that took the write, and monitor the stale-read count so the change can be verified.
+grader: manual-review
+status: PUBLISHED

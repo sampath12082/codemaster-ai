@@ -1,0 +1,31 @@
+id: java-9539-review-sloppy-quorum-ledger
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: 'Review: Sloppy Quorums for a Payment Ledger'
+skills:
+- distributed-systems
+- replication
+- quorum
+objectives:
+- 'Review: Sloppy Quorums for a Payment Ledger'
+statement: A payment ledger uses sloppy quorums and hinted handoff so that writes succeed during partitions. The ledger's balance check reads with R = 2 from N = 3 and expects the latest debit to be visible. Review the design for the balance check and recommend a change.
+examples:
+- input: 'Scenario: Review: Sloppy Quorums for a Payment Ledger'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf
+concepts:
+- JAVA.dsb-quorum
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Risk: with sloppy quorums, writes can land on stand-in nodes outside the preference list. A read quorum of the preference list may not include the replica that holds the debit, so the balance check can read a stale balance and allow an overdraft. The R + W > N argument no longer applies to the nominal replicas.
+  Recommendation: use strict quorums for the balance path, or use a single-writer or consensus-backed compare-and-set for debits, and keep sloppy quorums only for data that tolerates staleness, such as notifications or caches. Add an idempotency key per debit so retried writes after a partition cannot double-debit. Add a reconciliation job that compares ledger entries with the balance projection.
+grader: manual-review
+status: PUBLISHED

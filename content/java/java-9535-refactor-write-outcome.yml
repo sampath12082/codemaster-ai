@@ -1,0 +1,66 @@
+id: java-9535-refactor-write-outcome
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Flatten a Write Outcome Check
+skills:
+- distributed-systems
+- replication
+- quorum
+objectives:
+- Flatten a Write Outcome Check
+statement: |
+  Refactor the method so it has no nested branches and no temporary variable. Keep the behaviour identical: "invalid" when acks exceed replicas, "committed" when acks reach the write quorum, and "pending" otherwise.
+
+  ```
+  public String writeOutcome(int acks, int writeQuorum, int replicas) {
+      String result;
+      if (acks > replicas) {
+          result = "invalid";
+      } else {
+          if (acks >= writeQuorum) {
+              result = "committed";
+          } else {
+              result = "pending";
+          }
+      }
+      return result;
+  }
+  ```
+signature: public String writeOutcome(int acks, int writeQuorum, int replicas)
+examples:
+- input: acks = 2, writeQuorum = 2, replicas = 3
+  output: committed
+reference_links:
+- https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf
+concepts:
+- JAVA.dsb-quorum
+tests:
+- args: 3, 2, 3
+  expected: '"committed"'
+  hidden: false
+- args: 1, 2, 3
+  expected: '"pending"'
+  hidden: true
+- args: 4, 2, 3
+  expected: '"invalid"'
+  hidden: true
+- args: 2, 2, 2
+  expected: '"committed"'
+  hidden: true
+- args: 0, 1, 1
+  expected: '"pending"'
+  hidden: true
+reference_solution: |
+  public String writeOutcome(int acks, int writeQuorum, int replicas) {
+      if (acks > replicas) return "invalid";
+      return acks >= writeQuorum ? "committed" : "pending";
+  }
+grader: java-driver
+status: PUBLISHED

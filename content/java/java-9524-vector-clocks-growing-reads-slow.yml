@@ -1,0 +1,32 @@
+id: java-9524-vector-clocks-growing-reads-slow
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Vector Clocks Growing and Reads Slowing
+skills:
+- distributed-systems
+- logical-clocks
+- vector-clock
+objectives:
+- Vector Clocks Growing and Reads Slowing
+statement: Some keys now carry vector clocks with several hundred entries, and read latency for those keys has tripled over two months. Sibling counts are rising too. The write path has not changed. Describe how you would confirm the cause, what the likely root cause is, and the safe fix.
+examples:
+- input: 'Scenario: Vector Clocks Growing and Reads Slowing'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf
+concepts:
+- JAVA.dsb-vector-clock
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Confirm by sampling the vector size per key, grouping keys by entry count, and checking which identifiers appear. If the entries are mostly ephemeral client or session ids, the root cause is that each new client or session adds an entry that is never retired, so the clock grows with time.
+  Likely causes: writes are keyed by client session id, or the clock is not pruned when an entry is no longer needed. Growth also inflates sibling resolution, which explains the read latency.
+  Safe fix: change the keying so entries are per server (or per coordinator), so the size is bounded; add pruning with a safe threshold, and only prune entries that every replica has acknowledged, because pruning too early can make old versions look concurrent or can hide real conflicts; migrate keys gradually with a read-old, write-new path. Verify with a size histogram and sibling counts after deployment.
+grader: manual-review
+status: PUBLISHED

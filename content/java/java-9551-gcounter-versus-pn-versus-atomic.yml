@@ -1,0 +1,34 @@
+id: java-9551-gcounter-versus-pn-versus-atomic
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: 'Likes Counter: G-Counter, PN-Counter or Atomic Row'
+skills:
+- distributed-systems
+- crdt
+- replication
+objectives:
+- 'Likes Counter: G-Counter, PN-Counter or Atomic Row'
+statement: A social app shows a like count on posts. Users can like and unlike, and the count is read far more often than it is written. Options are a single atomic row in the primary database, sharded counters summed on read, a G-counter per region, or a PN-counter per region. Choose one and state the trade-offs, including what happens to the count during a region partition.
+examples:
+- input: 'Scenario: Likes Counter: G-Counter, PN-Counter or Atomic Row'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://crdt.tech/
+concepts:
+- JAVA.dsb-crdt-counter
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A single atomic row is exact and simple, and it is the right choice while one region can take the write load. It becomes a hot row under heavy writes, and cross-region writes need coordination.
+  Sharded counters spread the hot row across shards and sum on read. This works inside one region, with the cost of read fan-out.
+  A G-counter per region gives coordination-free increments with merge across regions, but it cannot decrement, and unlikes are common here, so it fails the requirement by itself.
+  A PN-counter per region (two G-counters per region, one for likes and one for unlikes) supports both directions with no cross-region coordination. During a partition, each region keeps counting, and the value converges after merge. The displayed count is an eventually consistent approximation, so the UI should not promise an exact number to the user at that instant.
+  Recommendation: PN-counter per region for the displayed count, with a periodic exact recount from the primary store for reconciliation. Also protect against a user liking twice by storing one like record per user and post, which is a set, not part of the counter.
+grader: manual-review
+status: PUBLISHED

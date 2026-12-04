@@ -1,0 +1,31 @@
+id: java-9511-review-per-service-counters
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: 'Review: Per-Service Counters Without Merge'
+skills:
+- distributed-systems
+- logical-clocks
+- lamport
+objectives:
+- 'Review: Per-Service Counters Without Merge'
+statement: A design sends events over an at-least-once message bus. Each service keeps its own integer counter and stamps outgoing events with it. Incoming stamps are stored in the payload but never used to update the local counter. Consumers order events by stamp. Review the design and list the changes you would require.
+examples:
+- input: 'Scenario: Review: Per-Service Counters Without Merge'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://lamport.azurewebsites.net/pubs/time-clocks.pdf
+concepts:
+- JAVA.dsb-lamport-clock
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Main defect: the counter never merges incoming stamps, so a send can have a smaller stamp than an event it causally follows. The ordering is not causal, and the consumer's sort will invert real dependencies.
+  Required changes: (1) on every receive, set the local counter to max(local, stamp) before the next event, then add one; (2) carry the stamp in a message header rather than the payload so every consumer applies the rule; (3) with at-least-once delivery, make processing idempotent by event id, since a duplicate delivery with an old stamp must not reset the counter backwards; (4) define the tiebreak for equal stamps (service id, then event id) and document that it is not causal; (5) persist the counter across restarts. Mention the monitoring you would add: a check that every consumed event's stamp is greater than the stamp of the event that caused it, based on the causal parent id.
+grader: manual-review
+status: PUBLISHED

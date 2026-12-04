@@ -1,0 +1,71 @@
+id: java-9521-refactor-vc-concurrent
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Simplify a Concurrency Check
+skills:
+- distributed-systems
+- logical-clocks
+- vector-clock
+objectives:
+- Simplify a Concurrency Check
+statement: |
+  Refactor the method so it reads as a single expression built from two flags. The behaviour must stay identical: two vectors are concurrent when at least one entry of a is smaller than b and at least one entry of a is larger than b.
+
+  ```
+  public boolean concurrent(int[] a, int[] b) {
+      int less = 0;
+      int greater = 0;
+      for (int i = 0; i < a.length; i++) {
+          if (a[i] < b[i]) { less = less + 1; }
+          else { if (a[i] > b[i]) { greater = greater + 1; } }
+      }
+      if (less > 0) {
+          if (greater > 0) { return true; } else { return false; }
+      } else {
+          return false;
+      }
+  }
+  ```
+signature: public boolean concurrent(int[] a, int[] b)
+examples:
+- input: a = [1, 0, 0], b = [0, 1, 0]
+  output: 'true'
+reference_links:
+- https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf
+concepts:
+- JAVA.dsb-vector-clock
+tests:
+- args: new int[]{1,0,0}, new int[]{0,1,0}
+  expected: 'true'
+  hidden: false
+- args: new int[]{1,0,0}, new int[]{1,1,0}
+  expected: 'false'
+  hidden: true
+- args: new int[]{2,2}, new int[]{2,2}
+  expected: 'false'
+  hidden: true
+- args: new int[]{0,3}, new int[]{1,1}
+  expected: 'true'
+  hidden: true
+- args: new int[]{5}, new int[]{1}
+  expected: 'false'
+  hidden: true
+reference_solution: |
+  public boolean concurrent(int[] a, int[] b) {
+      boolean less = false;
+      boolean greater = false;
+      for (int i = 0; i < a.length; i++) {
+          less = less || a[i] < b[i];
+          greater = greater || a[i] > b[i];
+      }
+      return less && greater;
+  }
+grader: java-driver
+status: PUBLISHED
