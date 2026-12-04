@@ -1,0 +1,30 @@
+id: java-8625-diagnosis-plain-publication-arm
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Rare Default Values on ARM
+skills:
+- jcstress
+- memory-model
+- testing
+objectives:
+- Rare Default Values on ARM
+statement: A service builds a configuration object lazily and shares it through a plain static field. Once a month, on ARM hosts only, a worker reads a zero value in a field that the constructor always sets. Diagnose the problem.
+examples:
+- input: 'Scenario: Rare Default Values on ARM'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://github.com/openjdk/jcstress
+concepts:
+- JAVA.jcstress
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  The reference is published through a plain field with no happens-before edge. The Java memory model allows a thread to see the reference before the constructor's writes to the fields, and weakly ordered hardware such as ARM makes this easier to hit than x86. Confirm with a jcstress test that publishes through a plain field and marks the zero state FORBIDDEN. Check whether the fields are final, since final fields give a freeze guarantee after construction. Fix it by publishing through a volatile field, by using the holder idiom, or by making the fields final. Keep the jcstress test with the FORBIDDEN outcome in the nightly job on both x86 and ARM runners, so the fix cannot regress.
+grader: manual-review
+status: PUBLISHED
