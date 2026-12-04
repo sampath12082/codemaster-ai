@@ -1,0 +1,63 @@
+id: java-9207-debug-linear-wait-total
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Total Wait Grows Too Slowly
+skills:
+- distributed-systems
+- retries
+- backoff
+objectives:
+- Total Wait Grows Too Slowly
+statement: |
+  totalWaitMillis(retries, baseMillis) should return the total time spent waiting across retries when each wait doubles: the first retry waits baseMillis, the second waits twice that, and so on. The current version grows linearly, so the total is far too small for many retries. Fix the method.
+
+  ```
+  public long totalWaitMillis(int retries, long baseMillis) {
+      long total = 0;
+      for (int i = 1; i <= retries; i++) {
+          total += baseMillis * i;
+      }
+      return total;
+  }
+  ```
+signature: public long totalWaitMillis(int retries, long baseMillis)
+examples:
+- input: retries = 3, base = 100
+  output: '700'
+reference_links:
+- https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/
+concepts:
+- JAVA.dsb-retry-policy
+tests:
+- args: 3, 100
+  expected: 700L
+  hidden: true
+- args: 0, 100
+  expected: 0L
+  hidden: true
+- args: 1, 50
+  expected: 50L
+  hidden: true
+- args: 5, 1
+  expected: 31L
+  hidden: true
+- args: 10, 1
+  expected: 1023L
+  hidden: true
+reference_solution: |
+  public long totalWaitMillis(int retries, long baseMillis) {
+      long total = 0;
+      for (int i = 1; i <= retries; i++) {
+          total += baseMillis << (i - 1);
+      }
+      return total;
+  }
+grader: java-driver
+status: PUBLISHED

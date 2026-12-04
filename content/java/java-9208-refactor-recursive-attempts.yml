@@ -1,0 +1,66 @@
+id: java-9208-refactor-recursive-attempts
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Removing Recursion From a Retry Walk
+skills:
+- distributed-systems
+- retries
+- backoff
+objectives:
+- Removing Recursion From a Retry Walk
+statement: |
+  attemptsUntilSuccess(failuresBeforeSuccess, maxAttempts) returns the number of the attempt that succeeds, counting from 1, or -1 when no attempt within the budget succeeds. The attempt numbered n fails while n is at most failuresBeforeSuccess, and succeeds after that.
+
+  The current code is recursive. With a large budget it overflows the stack. Rewrite it as a loop with the same public signature and the same results.
+
+  ```
+  public int attemptsUntilSuccess(int failuresBeforeSuccess, int maxAttempts) {
+      return attempt(1, failuresBeforeSuccess, maxAttempts);
+  }
+
+  private int attempt(int n, int failuresBeforeSuccess, int maxAttempts) {
+      if (n > maxAttempts) return -1;
+      if (n > failuresBeforeSuccess) return n;
+      return attempt(n + 1, failuresBeforeSuccess, maxAttempts);
+  }
+  ```
+signature: public int attemptsUntilSuccess(int failuresBeforeSuccess, int maxAttempts)
+examples:
+- input: failuresBeforeSuccess = 2, maxAttempts = 3
+  output: '3'
+reference_links:
+- https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/
+concepts:
+- JAVA.dsb-retry-policy
+tests:
+- args: 0, 3
+  expected: '1'
+  hidden: false
+- args: 2, 3
+  expected: '3'
+  hidden: false
+- args: 3, 3
+  expected: '-1'
+  hidden: true
+- args: 1, 1
+  expected: '-1'
+  hidden: true
+- args: 100000, 200000
+  expected: '100001'
+  hidden: true
+reference_solution: |
+  public int attemptsUntilSuccess(int failuresBeforeSuccess, int maxAttempts) {
+      for (int n = 1; n <= maxAttempts; n++) {
+          if (n > failuresBeforeSuccess) return n;
+      }
+      return -1;
+  }
+grader: java-driver
+status: PUBLISHED

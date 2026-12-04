@@ -1,0 +1,71 @@
+id: java-9233-complete-replay-processor
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODE_COMPLETION
+difficulty: MEDIUM
+level: L3
+title: Completing a Replay Processor
+skills:
+- distributed-systems
+- idempotency
+- api-design
+objectives:
+- Completing a Replay Processor
+statement: |
+  Complete the method. Each entry in requests has the form key:body. Process the entries in order and return one response per entry, joined by a vertical bar.
+
+  - The first entry for a key is processed. Its response is "done:" followed by the body.
+  - A later entry with the same key and the same body gets the same response again, and the operation is not run again.
+  - A later entry with the same key and a different body gets the response "conflict".
+
+  ```
+  public String process(String[] requests) {
+      // TODO: keep a map from key to the body that was first processed
+  }
+  ```
+signature: public String process(String[] requests)
+examples:
+- input: new String[]{"k1:a","k1:a","k2:b","k1:c"}
+  output: '"done:a|done:a|done:b|conflict"'
+reference_links:
+- https://stripe.com/docs/api/idempotent_requests
+concepts:
+- JAVA.dsb-idempotency-store
+tests:
+- args: new String[]{"k1:a","k1:a","k2:b","k1:c"}
+  expected: '"done:a|done:a|done:b|conflict"'
+  hidden: false
+- args: new String[]{}
+  expected: '""'
+  hidden: false
+- args: new String[]{"x:1","x:1","x:1"}
+  expected: '"done:1|done:1|done:1"'
+  hidden: true
+- args: new String[]{"a:p","b:p"}
+  expected: '"done:p|done:p"'
+  hidden: true
+reference_solution: |
+  public String process(String[] requests) {
+      Map<String, String> bodies = new HashMap<>();
+      List<String> out = new ArrayList<>();
+      for (String r : requests) {
+          int sep = r.indexOf(':');
+          String key = r.substring(0, sep);
+          String body = r.substring(sep + 1);
+          if (!bodies.containsKey(key)) {
+              bodies.put(key, body);
+              out.add("done:" + body);
+          } else if (bodies.get(key).equals(body)) {
+              out.add("done:" + body);
+          } else {
+              out.add("conflict");
+          }
+      }
+      return String.join("|", out);
+  }
+grader: java-driver
+status: PUBLISHED

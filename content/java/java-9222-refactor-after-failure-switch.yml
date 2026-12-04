@@ -1,0 +1,72 @@
+id: java-9222-refactor-after-failure-switch
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Tidying the Failure Transition
+skills:
+- distributed-systems
+- circuit-breaker
+- resilience
+objectives:
+- Tidying the Failure Transition
+statement: |
+  afterFailure(state, failures, threshold) returns the next state after one failed call. In CLOSED, the breaker trips when this failure makes the count reach the threshold. In HALF_OPEN and OPEN, the result is always OPEN.
+
+  The current code repeats the OPEN result in two branches. Rewrite it with a switch on the state, with no repeated returns. The results must not change.
+
+  ```
+  public String afterFailure(String state, int failures, int threshold) {
+      if (state.equals("CLOSED")) {
+          if (failures + 1 >= threshold) {
+              return "OPEN";
+          } else {
+              return "CLOSED";
+          }
+      } else if (state.equals("HALF_OPEN")) {
+          return "OPEN";
+      } else {
+          return "OPEN";
+      }
+  }
+  ```
+signature: public String afterFailure(String state, int failures, int threshold)
+examples:
+- input: '"CLOSED", 2, 3'
+  output: '"OPEN"'
+reference_links:
+- https://martinfowler.com/bliki/CircuitBreaker.html
+concepts:
+- JAVA.dsb-circuit-breaker
+tests:
+- args: '"CLOSED", 0, 3'
+  expected: '"CLOSED"'
+  hidden: false
+- args: '"CLOSED", 2, 3'
+  expected: '"OPEN"'
+  hidden: false
+- args: '"HALF_OPEN", 0, 3'
+  expected: '"OPEN"'
+  hidden: true
+- args: '"OPEN", 0, 3'
+  expected: '"OPEN"'
+  hidden: true
+- args: '"CLOSED", 5, 10'
+  expected: '"CLOSED"'
+  hidden: true
+reference_solution: |
+  public String afterFailure(String state, int failures, int threshold) {
+      switch (state) {
+          case "CLOSED":
+              return failures + 1 >= threshold ? "OPEN" : "CLOSED";
+          default:
+              return "OPEN";
+      }
+  }
+grader: java-driver
+status: PUBLISHED
