@@ -1,0 +1,64 @@
+id: java-3508-refactor-shared-request-setup
+technology: JAVA
+versions:
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Extract the Shared Request Setup
+skills:
+- http-client
+- networking
+- http
+objectives:
+- Extract the Shared Request Setup
+statement: |
+  summary(url) builds two requests, a GET and a HEAD, and both set the same Accept header and the same 5 second timeout. Refactor it so the shared setup lives in one private static helper that returns a builder for the URL. The helper is named jsonRequest. Behaviour must not change: the result stays "GET/HEAD application/json 5".
+
+  ```
+  public String summary(String url) {
+      java.net.http.HttpRequest get = java.net.http.HttpRequest.newBuilder(java.net.URI.create(url))
+              .header("Accept", "application/json")
+              .timeout(java.time.Duration.ofSeconds(5))
+              .GET().build();
+      java.net.http.HttpRequest head = java.net.http.HttpRequest.newBuilder(java.net.URI.create(url))
+              .header("Accept", "application/json")
+              .timeout(java.time.Duration.ofSeconds(5))
+              .method("HEAD", java.net.http.HttpRequest.BodyPublishers.noBody()).build();
+      return get.method() + "/" + head.method() + " " + get.headers().firstValue("Accept").get() + " "
+              + get.timeout().get().getSeconds();
+  }
+  ```
+signature: public String summary(String url)
+examples:
+- input: '"https://example.com/x"'
+  output: '"GET/HEAD application/json 5"'
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.net.http/java/net/http/HttpClient.html
+concepts:
+- JAVA.http-client
+tests:
+- args: '"https://example.com/x"'
+  expected: '"GET/HEAD application/json 5"'
+  hidden: false
+- args: '"https://example.org/items/2"'
+  expected: '"GET/HEAD application/json 5"'
+  hidden: true
+reference_solution: |
+  public String summary(String url) {
+      java.net.http.HttpRequest get = jsonRequest(url).GET().build();
+      java.net.http.HttpRequest head = jsonRequest(url)
+              .method("HEAD", java.net.http.HttpRequest.BodyPublishers.noBody()).build();
+      return get.method() + "/" + head.method() + " " + get.headers().firstValue("Accept").get() + " "
+              + get.timeout().get().getSeconds();
+  }
+
+  private static java.net.http.HttpRequest.Builder jsonRequest(String url) {
+      return java.net.http.HttpRequest.newBuilder(java.net.URI.create(url))
+              .header("Accept", "application/json")
+              .timeout(java.time.Duration.ofSeconds(5));
+  }
+grader: java-driver
+status: PUBLISHED
