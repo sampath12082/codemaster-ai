@@ -1,0 +1,53 @@
+id: java-6234-double-chain-without-blocking
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Double a Value in a Chain
+skills:
+- futures
+- threads
+objectives:
+- Double a Value in a Chain
+statement: |
+  Implement doubleChain. Start from start, then apply steps stages. Each stage doubles the current value by running the multiplication as a task on pool and composing it with thenCompose. Do not call join or get inside any stage. Call join once, at the end, and return the final value.
+
+  Example: with pool = a direct executor, start = 1 and steps = 3, the stages produce 2, 4 and 8, so the result is 8.
+signature: public int doubleChain(Executor pool, int start, int steps)
+examples:
+- input: pool = a direct executor, start = 1, steps = 3
+  output: '8'
+- input: pool = a direct executor, start = 5, steps = 0
+  output: '5'
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/ForkJoinPool.html
+concepts:
+- JAVA.blocking-in-async
+tests:
+- args: Runnable::run, 1, 3
+  expected: '8'
+  hidden: false
+- args: Runnable::run, 5, 0
+  expected: '5'
+  hidden: true
+- args: Runnable::run, 7, 4
+  expected: '112'
+  hidden: true
+- args: Executors.newSingleThreadExecutor(r -> { Thread t = new Thread(r); t.setDaemon(true); return t; }), 3, 2
+  expected: '12'
+  hidden: true
+reference_solution: |
+  public int doubleChain(Executor pool, int start, int steps) {
+      CompletableFuture<Integer> f = CompletableFuture.completedFuture(start);
+      for (int i = 0; i < steps; i++) {
+          f = f.thenCompose(v -> CompletableFuture.supplyAsync(() -> v * 2, pool));
+      }
+      return f.join();
+  }
+grader: java-driver
+status: PUBLISHED

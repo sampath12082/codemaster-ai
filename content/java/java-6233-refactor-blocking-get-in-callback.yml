@@ -1,0 +1,58 @@
+id: java-6233-refactor-blocking-get-in-callback
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Remove a Blocking get From a Callback
+skills:
+- futures
+- threads
+objectives:
+- Remove a Blocking get From a Callback
+statement: |
+  The method below calls get inside thenApply, which blocks a worker while it waits for a second task. Refactor it so the second task is composed with thenCompose, and nothing inside a stage blocks. Keep the result the same for valid input.
+
+  ```
+  public String shout(Executor pool, String s) {
+      return CompletableFuture.supplyAsync(() -> s.trim(), pool)
+          .thenApply(a -> {
+              try {
+                  return CompletableFuture.supplyAsync(() -> a.toUpperCase(), pool).get();
+              } catch (Exception e) {
+                  return "error";
+              }
+          })
+          .join();
+  }
+  ```
+signature: public String shout(Executor pool, String s)
+examples:
+- input: pool = a direct executor, s = "  hi "
+  output: '"HI"'
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/ForkJoinPool.html
+concepts:
+- JAVA.blocking-in-async
+tests:
+- args: Runnable::run, "  hi "
+  expected: '"HI"'
+  hidden: false
+- args: Runnable::run, ""
+  expected: '""'
+  hidden: true
+- args: Runnable::run, "abc"
+  expected: '"ABC"'
+  hidden: true
+reference_solution: |
+  public String shout(Executor pool, String s) {
+      return CompletableFuture.supplyAsync(() -> s.trim(), pool)
+          .thenCompose(a -> CompletableFuture.supplyAsync(() -> a.toUpperCase(), pool))
+          .join();
+  }
+grader: java-driver
+status: PUBLISHED
