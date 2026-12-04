@@ -8,7 +8,7 @@ Target for every metric: 95%. Metrics below target are flagged INCOMPLETE.
 
 | Technology | Concepts | Question types | Difficulty | Versions | Coding challenges | Tagged items | Status |
 |---|---|---|---|---|---|---|---|
-| Java | 61.3% | 35.7% | 37.6% | 55.1% | 52.5% | 1942 / 1972 | INCOMPLETE |
+| Java | 61.8% | 37.0% | 38.9% | 55.6% | 53.1% | 2010 / 2040 | INCOMPLETE |
 | Spring Boot | 30.0% | 4.5% | 6.9% | 14.3% | 18.5% | 107 / 117 | INCOMPLETE |
 | AWS | 69.0% | 5.5% | 10.0% | 69.0% | 0.0% | 147 / 181 | INCOMPLETE |
 | Distributed systems | 100.0% | 36.2% | 40.5% | 100.0% | 30.8% | 709 / 709 | INCOMPLETE |
@@ -72,7 +72,7 @@ Existing item types map to Level 2 formats as follows. Other types count in no f
 
 **Status: INCOMPLETE.** 5 of 5 metrics are below the 95% target.
 
-Published items: 1972. Tagged: 1942. Untagged: 30. Countable concepts: 377. Versions: 8, 11, 17, 21.
+Published items: 2040. Tagged: 2010. Untagged: 30. Countable concepts: 377. Versions: 8, 11, 17, 21.
 
 Untagged items are not counted, so every number below is a lower bound until they are tagged.
 
@@ -80,11 +80,11 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 | Metric | Achieved / possible | Value | Target | Status |
 |---|---|---|---|---|
-| Concept coverage | 231 / 377 | 61.3% | 95% | INCOMPLETE |
-| Question type coverage | 1886 / 5278 | 35.7% | 95% | INCOMPLETE |
-| Difficulty coverage | 1135 / 3016 | 37.6% | 95% | INCOMPLETE |
-| Version coverage | 794 / 1440 | 55.1% | 95% | INCOMPLETE |
-| Coding challenge coverage | 198 / 377 | 52.5% | 95% | INCOMPLETE |
+| Concept coverage | 233 / 377 | 61.8% | 95% | INCOMPLETE |
+| Question type coverage | 1953 / 5278 | 37.0% | 95% | INCOMPLETE |
+| Difficulty coverage | 1172 / 3016 | 38.9% | 95% | INCOMPLETE |
+| Version coverage | 801 / 1440 | 55.6% | 95% | INCOMPLETE |
+| Coding challenge coverage | 200 / 377 | 53.1% | 95% | INCOMPLETE |
 
 ### Coverage by domain
 
@@ -92,7 +92,7 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 
 | Domain | Concepts | Concept coverage | Question types | Difficulty | Status |
 |---|---|---|---|---|---|
-| Core Language | 102 | 97.1% | 92.5% | 92.8% | INCOMPLETE |
+| Core Language | 102 | 99.0% | 97.2% | 97.3% | OK |
 | Advanced Java | 62 | 59.7% | 6.6% | 12.1% | INCOMPLETE |
 | JVM | 45 | 42.2% | 4.0% | 6.1% | INCOMPLETE |
 | Concurrency | 37 | 35.1% | 2.9% | 5.4% | INCOMPLETE |
@@ -105,53 +105,48 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 
 | Format | Items | Concepts with the format | Concepts without |
 |---|---|---|---|
-| MCQ | 152 | 151 | 226 |
-| MULTI_SELECT | 136 | 137 | 240 |
-| FILL_BLANK | 132 | 134 | 243 |
-| TRUE_FALSE | 134 | 136 | 241 |
-| OUTPUT_PREDICTION | 131 | 130 | 247 |
-| DEBUGGING | 125 | 125 | 252 |
-| CODE_COMPLETION | 125 | 125 | 252 |
-| CODING_CHALLENGE | 257 | 198 | 179 |
-| REFACTORING | 125 | 125 | 252 |
-| SCENARIO_INTERVIEW | 125 | 125 | 252 |
-| ARCHITECTURE_REVIEW | 125 | 125 | 252 |
-| DESIGN_DECISION | 125 | 125 | 252 |
-| PRODUCTION_DIAGNOSIS | 125 | 125 | 252 |
-| CASE_STUDY | 125 | 125 | 252 |
+| MCQ | 157 | 156 | 221 |
+| MULTI_SELECT | 141 | 142 | 235 |
+| FILL_BLANK | 137 | 139 | 238 |
+| TRUE_FALSE | 139 | 141 | 236 |
+| OUTPUT_PREDICTION | 137 | 135 | 242 |
+| DEBUGGING | 130 | 130 | 247 |
+| CODE_COMPLETION | 130 | 130 | 247 |
+| CODING_CHALLENGE | 259 | 200 | 177 |
+| REFACTORING | 130 | 130 | 247 |
+| SCENARIO_INTERVIEW | 130 | 130 | 247 |
+| ARCHITECTURE_REVIEW | 130 | 130 | 247 |
+| DESIGN_DECISION | 130 | 130 | 247 |
+| PRODUCTION_DIAGNOSIS | 130 | 130 | 247 |
+| CASE_STUDY | 130 | 130 | 247 |
 
 ### Difficulty levels (Level 3)
 
 | Level | Source | Items | Concepts with the level | Concepts without |
 |---|---|---|---|---|
-| L1 Beginner | not produced by the mapping | 125 | 125 | 252 |
-| L2 Basic | mapped from EASY | 332 | 167 | 210 |
-| L3 Intermediate | mapped from MEDIUM | 341 | 187 | 190 |
-| L4 Advanced | mapped from HARD | 283 | 156 | 221 |
-| L5 Senior Engineer | not produced by the mapping | 361 | 125 | 252 |
-| L6 Lead Engineer | not produced by the mapping | 125 | 125 | 252 |
-| L7 Architect | not produced by the mapping | 250 | 125 | 252 |
-| L8 Engineering Manager | not produced by the mapping | 125 | 125 | 252 |
+| L1 Beginner | not produced by the mapping | 130 | 130 | 247 |
+| L2 Basic | mapped from EASY | 342 | 171 | 206 |
+| L3 Intermediate | mapped from MEDIUM | 351 | 190 | 187 |
+| L4 Advanced | mapped from HARD | 294 | 161 | 216 |
+| L5 Senior Engineer | not produced by the mapping | 373 | 130 | 247 |
+| L6 Lead Engineer | not produced by the mapping | 130 | 130 | 247 |
+| L7 Architect | not produced by the mapping | 260 | 130 | 247 |
+| L8 Engineering Manager | not produced by the mapping | 130 | 130 | 247 |
 
 ### Versions
 
 | Version | Applicable concepts | Covered | Value |
 |---|---|---|---|
-| 8 | 340 | 167 | 49.1% |
-| 11 | 357 | 172 | 48.2% |
-| 17 | 367 | 224 | 61.0% |
-| 21 | 376 | 231 | 61.4% |
+| 8 | 340 | 168 | 49.4% |
+| 11 | 357 | 174 | 48.7% |
+| 17 | 367 | 226 | 61.6% |
+| 21 | 376 | 233 | 62.0% |
 
-### Missing concepts (146 of 377)
+### Missing concepts (144 of 377)
 
-
-**Core Language > Streams and Optional > Stream pipelines**
-
-- `JAVA.stream-takewhile` takeWhile and dropWhile [11, 17, 21]
 
 **Core Language > Streams and Optional > Collectors**
 
-- `JAVA.collectors-tomap` Collectors.toMap and duplicate-key handling [8, 11, 17, 21]
 - `JAVA.collectors-joining` Collectors.joining and text assembly [8, 11, 17, 21]
 
 **Advanced Java > Reflection and annotations > Annotations**
