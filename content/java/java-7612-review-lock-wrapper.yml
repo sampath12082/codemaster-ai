@@ -1,0 +1,30 @@
+id: java-7612-review-lock-wrapper
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review an Account Lock Wrapper
+skills:
+- locks
+- reentrant-lock
+- concurrency
+objectives:
+- Review an Account Lock Wrapper
+statement: 'A colleague adds this to the payments module: class Account { private final ReentrantLock lock = new ReentrantLock(); void transfer(Account to, long amount) { lock.lock(); debit(amount); to.credit(amount); lock.unlock(); } }. Review it.'
+examples:
+- input: 'Scenario: Review an Account Lock Wrapper'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/locks/ReentrantLock.html
+concepts:
+- JAVA.reentrant-lock
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Problems: the unlock is not in a finally block, so a failed debit or credit leaves the lock held forever. The transfer also takes this account's lock and then the destination's lock, so two opposite transfers can deadlock unless the locks are always taken in a fixed order, for example by account id. The nested to.credit call takes the second lock while the first is held, so the order and the reentrancy must be documented. Suggested change: lock the two accounts in id order, use try/finally for each, and keep the balance update small. Add a test where credit throws and assert that the balances and the lock state are unchanged.
+grader: manual-review
+status: PUBLISHED

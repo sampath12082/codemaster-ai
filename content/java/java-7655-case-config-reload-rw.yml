@@ -1,0 +1,30 @@
+id: java-7655-case-config-reload-rw
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Routing Table Reload
+skills:
+- concurrency
+- read-write-lock
+- locks
+objectives:
+- Routing Table Reload
+statement: 'A service keeps a routing table read on every request. A reload job builds a new table from the database, which takes three seconds, and then swaps it in. Design the locking: what you lock, how long each lock is held, where downgrading fits, and how the reload handles failure.'
+examples:
+- input: 'Scenario: Routing Table Reload'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/locks/ReentrantReadWriteLock.html
+concepts:
+- JAVA.readwrite-lock
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Build the new table outside any lock, which takes the three seconds without blocking readers. Only the swap needs the write lock, so take it, replace the reference, and release it in finally. If the structure is a mutable map that is updated in place, use the write lock for the copy-in-place update and downgrade to a read lock if the same thread needs to read the new table before releasing. If the reload fails, keep the old table, log the error, and retry later, since nothing was swapped. Measure the write hold time, which should be microseconds, and alert if it grows. An immutable snapshot in a volatile field would avoid the lock entirely, and is a good option to compare.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,60 @@
+id: java-7634-debug-signal-without-lock
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Signal Without Holding the Lock
+skills:
+- concurrency
+- condition-variables
+- locks
+objectives:
+- Signal Without Holding the Lock
+statement: |
+  announce(n) should signal the condition and return "announced " followed by n. The code signals without holding the lock, so signalAll() throws IllegalMonitorStateException. Fix the method so that it takes the lock before the signal, and releases it in a finally block.
+
+  ```
+  public String announce(int n) {
+      java.util.concurrent.locks.ReentrantLock lock = new java.util.concurrent.locks.ReentrantLock();
+      java.util.concurrent.locks.Condition changed = lock.newCondition();
+      changed.signalAll();
+      return "announced " + n;
+  }
+  ```
+signature: public String announce(int n)
+examples:
+- input: '2'
+  output: '"announced 2"'
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/locks/Condition.html
+concepts:
+- JAVA.condition-variables
+tests:
+- args: '3'
+  expected: '"announced 3"'
+  hidden: false
+- args: '0'
+  expected: '"announced 0"'
+  hidden: true
+- args: '-1'
+  expected: '"announced -1"'
+  hidden: true
+reference_solution: |
+  public String announce(int n) {
+      java.util.concurrent.locks.ReentrantLock lock = new java.util.concurrent.locks.ReentrantLock();
+      java.util.concurrent.locks.Condition changed = lock.newCondition();
+      lock.lock();
+      try {
+          changed.signalAll();
+      } finally {
+          lock.unlock();
+      }
+      return "announced " + n;
+  }
+grader: java-driver
+status: PUBLISHED

@@ -1,0 +1,30 @@
+id: java-7623-review-unlock-after-remote-call
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Unlock Outside a Try Block
+skills:
+- locks
+- exception-safety
+- concurrency
+objectives:
+- Unlock Outside a Try Block
+statement: 'In a code review, a colleague''s change reads: lock.lock(); cache.put(key, loadFromRemote(key)); lock.unlock(); loadFromRemote can throw. What do you say?'
+examples:
+- input: 'Scenario: Unlock Outside a Try Block'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/locks/Lock.html
+concepts:
+- JAVA.lock-unlock-finally
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  The unlock is skipped whenever loadFromRemote throws, so the lock stays held. Every later caller then blocks, and the service stops answering on that path. Change it to lock(), then try { cache.put(...) } finally { unlock() }. Also move the remote call out of the lock if possible: load the value first, then take the lock only to store it, and handle the case where another thread stored a value in the meantime. Add a test where the loader throws, and check that a second thread can still take the lock.
+grader: manual-review
+status: PUBLISHED

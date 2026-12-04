@@ -1,0 +1,30 @@
+id: java-7640-review-worker-pool-conditions
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Worker Pool With One Condition
+skills:
+- concurrency
+- condition-variables
+- locks
+objectives:
+- Worker Pool With One Condition
+statement: A custom worker pool uses one Condition for both 'work is available' and 'pool is shutting down'. Shutdown calls signal() once, and the workers wait with an if check. Review the design.
+examples:
+- input: 'Scenario: Worker Pool With One Condition'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/locks/Condition.html
+concepts:
+- JAVA.condition-variables
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Several issues. signal() wakes only one worker, so the other workers never see the shutdown and keep waiting. Shutdown should use signalAll, and every wait should be in a while loop with the predicate. Mixing two predicates on one Condition means a signal for work can wake a thread that is waiting for shutdown, and that thread waits again, so the wake-up is lost. Use two Conditions, or one for each predicate, and check the shutdown flag first. Also handle InterruptedException by restoring the interrupt flag, and offer a timed await so a stuck pool can be diagnosed.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,30 @@
+id: java-7625-diagnosis-lock-leak-after-error
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Hangs After a Rare Validation Error
+skills:
+- locks
+- exception-safety
+- concurrency
+objectives:
+- Hangs After a Rare Validation Error
+statement: Only requests that hit a rare validation error hang. A thread dump shows many threads WAITING on one ReentrantLock, but the owning pool thread is idle and its stack does not include the lock. Heap is normal. What is the likely cause and the fix?
+examples:
+- input: 'Scenario: Hangs After a Rare Validation Error'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/locks/Lock.html
+concepts:
+- JAVA.lock-unlock-finally
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A pool thread took the lock, hit the validation error between lock() and unlock(), and returned to the pool without releasing the lock. The lock is now held by an idle thread, so every later caller waits. The fix is to move unlock() into a finally block right after lock() and before the try, and add a test that injects the validation error and checks that the lock is free afterward. As a guard, log or fail when a thread returns to the pool while it still holds a lock (getHoldCount greater than zero), and use tryLock with a timeout so the hang is reported as an error.
+grader: manual-review
+status: PUBLISHED

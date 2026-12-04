@@ -1,0 +1,30 @@
+id: java-7654-review-rw-cache
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review a ReadWriteLock Cache
+skills:
+- concurrency
+- read-write-lock
+- locks
+objectives:
+- Review a ReadWriteLock Cache
+statement: A cache class has get and put methods. get calls rw.readLock().lock() and then returns map.get(key) without an unlock. put calls rw.writeLock().lock(), then map.put(key, value), then rw.writeLock().unlock() with no finally. Review the class.
+examples:
+- input: 'Scenario: Review a ReadWriteLock Cache'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/locks/ReentrantReadWriteLock.html
+concepts:
+- JAVA.readwrite-lock
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  The get method never releases the read lock, so the first call leaves it held forever, and every later write blocks. The put method releases the write lock only on the normal path, so a failed put (for example a null key on a map that rejects it) leaves the write lock held. Fix both: lock(), then try { ... } finally { unlock() } in each method, and return the value inside the try. Also consider whether a ConcurrentHashMap would remove the need for the lock altogether, and add a test that calls put with a failing key and then calls get from another thread.
+grader: manual-review
+status: PUBLISHED

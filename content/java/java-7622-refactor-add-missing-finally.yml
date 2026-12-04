@@ -1,0 +1,66 @@
+id: java-7622-refactor-add-missing-finally
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Add the Missing finally Block
+skills:
+- locks
+- exception-safety
+- concurrency
+objectives:
+- Add the Missing finally Block
+statement: |
+  The method below takes a lock, does some work that can throw, and releases the lock only on the normal path. Refactor it so the lock is released on every path. Take the lock before the try block, do the work inside the try, and call unlock() in a finally block. Results must not change for valid input. The lock class is written with its full name, java.util.concurrent.locks.ReentrantLock, because the grader adds no import for it.
+
+  ```
+  public int sumScaled(int[] data) {
+      java.util.concurrent.locks.ReentrantLock lock = new java.util.concurrent.locks.ReentrantLock();
+      lock.lock();
+      int total = 0;
+      for (int d : data) {
+          total += 100 / d;
+      }
+      lock.unlock();
+      return total;
+  }
+  ```
+signature: public int sumScaled(int[] data)
+examples:
+- input: data = [1, 2]
+  output: '150'
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/locks/Lock.html
+concepts:
+- JAVA.lock-unlock-finally
+tests:
+- args: new int[] {1, 2, 5}
+  expected: '170'
+  hidden: false
+- args: new int[] {}
+  expected: '0'
+  hidden: true
+- args: new int[] {-4, 4}
+  expected: '0'
+  hidden: true
+reference_solution: |
+  public int sumScaled(int[] data) {
+      java.util.concurrent.locks.ReentrantLock lock = new java.util.concurrent.locks.ReentrantLock();
+      lock.lock();
+      try {
+          int total = 0;
+          for (int d : data) {
+              total += 100 / d;
+          }
+          return total;
+      } finally {
+          lock.unlock();
+      }
+  }
+grader: java-driver
+status: PUBLISHED

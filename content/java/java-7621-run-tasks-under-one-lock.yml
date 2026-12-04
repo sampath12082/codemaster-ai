@@ -1,0 +1,70 @@
+id: java-7621-run-tasks-under-one-lock
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Run Tasks Under One Lock
+skills:
+- locks
+- exception-safety
+- concurrency
+objectives:
+- Run Tasks Under One Lock
+statement: |
+  Write runAll(tasks). Create one ReentrantLock and take it before the work. For each task in order, if the task is the text "stop", throw an IllegalStateException. Otherwise add the task in upper case to a list that is joined by commas. Catch IllegalStateException and stop the loop, which keeps the tasks completed so far. Release the lock in a finally block, so it is released on every path.
+
+  After the try block, return a status text of this form:
+
+  - "ok:" followed by the joined tasks when the loop finished without a stop.
+  - "stopped:" followed by the joined tasks completed before the stop.
+
+  Then append " free=" and true if the lock is not held after the release, or false otherwise. Build the message after the finally block, so the lock state is read after the release. Write the lock type with its full name, java.util.concurrent.locks.ReentrantLock, because the grader adds no import for it.
+signature: public String runAll(String[] tasks)
+examples:
+- input: '["a", "b"]'
+  output: '"ok:A,B free=true"'
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/locks/Lock.html
+concepts:
+- JAVA.lock-unlock-finally
+tests:
+- args: new String[] {"x", "y", "z"}
+  expected: '"ok:X,Y,Z free=true"'
+  hidden: false
+- args: new String[] {}
+  expected: '"ok: free=true"'
+  hidden: true
+- args: new String[] {"stop"}
+  expected: '"stopped: free=true"'
+  hidden: true
+reference_solution: |
+  public String runAll(String[] tasks) {
+      java.util.concurrent.locks.ReentrantLock lock = new java.util.concurrent.locks.ReentrantLock();
+      StringBuilder done = new StringBuilder();
+      String status;
+      lock.lock();
+      try {
+          for (String t : tasks) {
+              if (t.equals("stop")) {
+                  throw new IllegalStateException("stop");
+              }
+              if (done.length() > 0) {
+                  done.append(',');
+              }
+              done.append(t.toUpperCase());
+          }
+          status = "ok:";
+      } catch (IllegalStateException e) {
+          status = "stopped:";
+      } finally {
+          lock.unlock();
+      }
+      return status + done + " free=" + !lock.isLocked();
+  }
+grader: java-driver
+status: PUBLISHED

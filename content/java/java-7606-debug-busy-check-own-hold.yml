@@ -1,0 +1,67 @@
+id: java-7606-debug-busy-check-own-hold
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Busy Check That Counts Your Own Hold
+skills:
+- locks
+- reentrant-lock
+- concurrency
+objectives:
+- Busy Check That Counts Your Own Hold
+statement: |
+  describeLock(x) should return "busy" only when another thread holds the lock. Otherwise it returns "free:" followed by x. The lock is taken by this same method, so no other thread is involved, yet the check below reports busy. Fix the method. isLocked() is true when any thread holds the lock, so it cannot tell your own hold from another thread's. Use isHeldByCurrentThread() to tell the two cases apart.
+
+  ```
+  public String describeLock(int x) {
+      java.util.concurrent.locks.ReentrantLock lock = new java.util.concurrent.locks.ReentrantLock();
+      lock.lock();
+      try {
+          if (lock.isLocked()) {
+              return "busy";
+          }
+          return "free:" + x;
+      } finally {
+          lock.unlock();
+      }
+  }
+  ```
+signature: public String describeLock(int x)
+examples:
+- input: '4'
+  output: '"free:4"'
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/locks/ReentrantLock.html
+concepts:
+- JAVA.reentrant-lock
+tests:
+- args: '7'
+  expected: '"free:7"'
+  hidden: false
+- args: '0'
+  expected: '"free:0"'
+  hidden: true
+- args: '-1'
+  expected: '"free:-1"'
+  hidden: true
+reference_solution: |
+  public String describeLock(int x) {
+      java.util.concurrent.locks.ReentrantLock lock = new java.util.concurrent.locks.ReentrantLock();
+      lock.lock();
+      try {
+          if (lock.isLocked() && !lock.isHeldByCurrentThread()) {
+              return "busy";
+          }
+          return "free:" + x;
+      } finally {
+          lock.unlock();
+      }
+  }
+grader: java-driver
+status: PUBLISHED
