@@ -1,0 +1,30 @@
+id: java-8239-diagnosis-redeploy-threadlocal-leak
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Memory Grows After Each Redeploy
+skills:
+- thread-safety
+- threadlocal
+- thread-pools
+objectives:
+- Memory Grows After Each Redeploy
+statement: After several redeploys, the app server's heap grows. A heap dump shows many ThreadLocal entries in pool threads, each holding a large buffer from an old web application's classes, and the old classloader is never freed.
+examples:
+- input: 'Scenario: Memory Grows After Each Redeploy'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.oracle.com/javase/8/docs/api/java/lang/ThreadLocal.html
+concepts:
+- JAVA.threadlocal
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Values left in container threads keep the old application's classes reachable, which blocks classloader unloading. Confirm with a heap dump that walks from GC roots through the thread's ThreadLocalMap. Fix by removing the values in a context-destroyed hook, or in a finally block for each request, and by not caching large objects in ThreadLocal. Check the server's leak warnings during redeploy tests.
+grader: manual-review
+status: PUBLISHED

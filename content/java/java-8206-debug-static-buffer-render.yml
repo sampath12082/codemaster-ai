@@ -1,0 +1,56 @@
+id: java-8206-debug-static-buffer-render
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Fix the Shared Buffer
+skills:
+- thread-safety
+- confinement
+objectives:
+- Fix the Shared Buffer
+statement: |
+  render(word, times) should return the word repeated times, containing only the text built during that call. The method below reuses a static StringBuilder, so the second call also returns text from the first. Two threads calling render at once would also corrupt it. Fix the method so the builder is confined to the call.
+
+  ```
+  private static final StringBuilder SHARED = new StringBuilder();
+
+  public String render(String word, int times) {
+      for (int i = 0; i < times; i++) SHARED.append(word);
+      return SHARED.toString();
+  }
+  ```
+signature: public String render(String word, int times)
+examples:
+- input: word = "ab", times = 2
+  output: '"abab"'
+reference_links:
+- https://docs.oracle.com/javase/tutorial/essential/concurrency/index.html
+concepts:
+- JAVA.thread-confinement
+tests:
+- args: '"ab", 2'
+  expected: '"abab"'
+  hidden: false
+- args: '"-", 3'
+  expected: '"---"'
+  hidden: true
+- args: '"", 5'
+  expected: '""'
+  hidden: true
+- args: '"ok", 0'
+  expected: '""'
+  hidden: true
+reference_solution: |
+  public String render(String word, int times) {
+      StringBuilder sb = new StringBuilder();
+      for (int i = 0; i < times; i++) sb.append(word);
+      return sb.toString();
+  }
+grader: java-driver
+status: PUBLISHED

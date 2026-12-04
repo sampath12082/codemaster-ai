@@ -1,0 +1,55 @@
+id: java-8208-refactor-shared-formatter-to-confined
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Remove the Shared Formatter
+skills:
+- thread-safety
+- confinement
+objectives:
+- Remove the Shared Formatter
+statement: |
+  Refactor fmt so it no longer shares a DecimalFormat object guarded by a lock. The output must stay the same: two decimal places with a dot as the separator. Use only the inputs shown in the examples as a guide.
+
+  ```
+  private static final DecimalFormat FMT = new DecimalFormat("0.00", DecimalFormatSymbols.getInstance(Locale.ROOT));
+
+  public String fmt(double x) {
+      synchronized (FMT) {
+          return FMT.format(x);
+      }
+  }
+  ```
+signature: public String fmt(double x)
+examples:
+- input: x = 1.5
+  output: '"1.50"'
+reference_links:
+- https://docs.oracle.com/javase/tutorial/essential/concurrency/index.html
+concepts:
+- JAVA.thread-confinement
+tests:
+- args: '1.5'
+  expected: '"1.50"'
+  hidden: false
+- args: '2'
+  expected: '"2.00"'
+  hidden: true
+- args: '10.25'
+  expected: '"10.25"'
+  hidden: true
+- args: '0'
+  expected: '"0.00"'
+  hidden: false
+reference_solution: |
+  public String fmt(double x) {
+      return String.format(Locale.ROOT, "%.2f", x);
+  }
+grader: java-driver
+status: PUBLISHED

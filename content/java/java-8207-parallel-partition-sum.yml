@@ -1,0 +1,79 @@
+id: java-8207-parallel-partition-sum
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Partitioned Sum With Confined Partials
+skills:
+- thread-safety
+- confinement
+objectives:
+- Partitioned Sum With Confined Partials
+statement: |
+  Implement sumAcrossWorkers so it splits values into the given number of contiguous chunks, sums each chunk on its own thread, and returns the total.
+
+  Rules:
+  - Chunk i covers indexes from length * i / workers (inclusive) to length * (i + 1) / workers (exclusive), using long arithmetic for the product. Some chunks may be empty.
+  - Each thread writes only its own slot of a partial-sums array. No shared accumulator field, no synchronized block.
+  - Join every thread before reading the partial sums.
+  - Treat workers below 1 as 1.
+  - If a join is interrupted, restore the interrupt flag and return -1.
+signature: public int sumAcrossWorkers(int[] values, int workers)
+examples:
+- input: values = {1, 2, 3, 4, 5, 6}, workers = 3
+  output: '21'
+reference_links:
+- https://docs.oracle.com/javase/tutorial/essential/concurrency/index.html
+concepts:
+- JAVA.thread-confinement
+tests:
+- args: new int[]{1, 2, 3, 4, 5, 6}, 3
+  expected: '21'
+  hidden: false
+- args: new int[]{}, 2
+  expected: '0'
+  hidden: true
+- args: new int[]{-1, 10, -4, 7}, 2
+  expected: '12'
+  hidden: true
+- args: new int[]{7}, 1
+  expected: '7'
+  hidden: true
+- args: new int[]{1, 2, 3, 4, 5}, 8
+  expected: '15'
+  hidden: true
+reference_solution: |
+  public int sumAcrossWorkers(int[] values, int workers) {
+      final int n = Math.max(1, workers);
+      final int[] partial = new int[n];
+      Thread[] threads = new Thread[n];
+      for (int w = 0; w < n; w++) {
+          final int id = w;
+          final int from = (int) ((long) values.length * id / n);
+          final int to = (int) ((long) values.length * (id + 1) / n);
+          threads[w] = new Thread(() -> {
+              int s = 0;
+              for (int i = from; i < to; i++) s += values[i];
+              partial[id] = s;
+          });
+          threads[w].start();
+      }
+      int total = 0;
+      for (int w = 0; w < n; w++) {
+          try {
+              threads[w].join();
+          } catch (InterruptedException e) {
+              Thread.currentThread().interrupt();
+              return -1;
+          }
+          total += partial[w];
+      }
+      return total;
+  }
+grader: java-driver
+status: PUBLISHED

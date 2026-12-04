@@ -1,0 +1,77 @@
+id: java-8248-debug-reset-count-invariant
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Keep the Count in Step With the Items
+skills:
+- thread-safety
+- locking
+- invariants
+objectives:
+- Keep the Count in Step With the Items
+statement: |
+  fillAndReset(n) adds n items through add and then calls reset. The count field should always equal the number of items, so after reset both should be zero, and the method should return "count=0 items=0". The reset method below clears the items but leaves the count, so the returned text is wrong. Fix reset so both pieces of state change together under the same lock.
+
+  ```
+  private final Object lock = new Object();
+  private final List<Integer> items = new ArrayList<Integer>();
+  private int count;
+
+  public void add(int v) {
+      synchronized (lock) { items.add(v); count++; }
+  }
+
+  public void reset() {
+      synchronized (lock) { items.clear(); }
+  }
+
+  public String fillAndReset(int n) {
+      for (int i = 0; i < n; i++) add(i);
+      reset();
+      synchronized (lock) { return "count=" + count + " items=" + items.size(); }
+  }
+  ```
+signature: public String fillAndReset(int n)
+examples:
+- input: n = 3
+  output: '"count=0 items=0"'
+reference_links:
+- https://docs.oracle.com/javase/tutorial/essential/concurrency/syncmeth.html
+concepts:
+- JAVA.guarded-state
+tests:
+- args: '3'
+  expected: '"count=0 items=0"'
+  hidden: false
+- args: '5'
+  expected: '"count=0 items=0"'
+  hidden: true
+- args: '0'
+  expected: '"count=0 items=0"'
+  hidden: false
+reference_solution: |
+  private final Object lock = new Object();
+  private final List<Integer> items = new ArrayList<Integer>();
+  private int count;
+
+  public void add(int v) {
+      synchronized (lock) { items.add(v); count++; }
+  }
+
+  public void reset() {
+      synchronized (lock) { items.clear(); count = 0; }
+  }
+
+  public String fillAndReset(int n) {
+      for (int i = 0; i < n; i++) add(i);
+      reset();
+      synchronized (lock) { return "count=" + count + " items=" + items.size(); }
+  }
+grader: java-driver
+status: PUBLISHED

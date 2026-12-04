@@ -1,0 +1,72 @@
+id: java-8222-refactor-mutable-settings-to-value
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Make Settings an Immutable Value
+skills:
+- thread-safety
+- immutability
+- final-fields
+objectives:
+- Make Settings an Immutable Value
+statement: |
+  Refactor describe so it no longer uses a mutable Settings class. Build an immutable Settings object with final fields in its constructor, copy the tags it receives, and keep the output exactly the same: name, a colon, then the tags joined by commas.
+
+  ```
+  static class Settings {
+      private String name;
+      private final List<String> tags = new ArrayList<String>();
+      void setName(String n) { name = n; }
+      String getName() { return name; }
+      List<String> getTags() { return tags; }
+  }
+
+  public String describe(String name, String[] tags) {
+      Settings s = new Settings();
+      s.setName(name);
+      for (String t : tags) s.getTags().add(t);
+      return s.getName() + ":" + String.join(",", s.getTags());
+  }
+  ```
+signature: public String describe(String name, String[] tags)
+examples:
+- input: name = "cfg", tags = {"a", "b"}
+  output: '"cfg:a,b"'
+reference_links:
+- https://docs.oracle.com/javase/tutorial/essential/concurrency/immutable.html
+concepts:
+- JAVA.immutability-thread-safety
+tests:
+- args: '"cfg", new String[]{"a", "b"}'
+  expected: '"cfg:a,b"'
+  hidden: false
+- args: '"", new String[]{}'
+  expected: '":"'
+  hidden: true
+- args: '"x", new String[]{"one"}'
+  expected: '"x:one"'
+  hidden: true
+reference_solution: |
+  static final class Settings {
+      private final String name;
+      private final List<String> tags;
+      Settings(String name, List<String> tags) {
+          this.name = name;
+          this.tags = Collections.unmodifiableList(new ArrayList<String>(tags));
+      }
+      String describe() {
+          return name + ":" + String.join(",", tags);
+      }
+  }
+
+  public String describe(String name, String[] tags) {
+      return new Settings(name, Arrays.asList(tags)).describe();
+  }
+grader: java-driver
+status: PUBLISHED
