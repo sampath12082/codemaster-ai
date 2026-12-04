@@ -1,0 +1,87 @@
+id: java-4348-debug-reference-comparison
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Comparing a Derived Key Correctly
+skills:
+- password-storage
+- pbkdf2
+- javax-crypto
+objectives:
+- Comparing a Derived Key Correctly
+statement: |
+  The verify method below should return true when the password, salt and iteration count derive the stored hex string. It returns false for the correct password. Fix verify. Keep pbkdf2Hex as it is.
+
+  ```
+  public String pbkdf2Hex(String password, byte[] salt, int iterations) {
+      try {
+          javax.crypto.spec.PBEKeySpec spec = new javax.crypto.spec.PBEKeySpec(password.toCharArray(), salt, iterations, 256);
+          try {
+              javax.crypto.SecretKeyFactory factory = javax.crypto.SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256");
+              byte[] key = factory.generateSecret(spec).getEncoded();
+              StringBuilder sb = new StringBuilder();
+              for (byte b : key) sb.append(String.format("%02x", b));
+              return sb.toString();
+          } finally {
+              spec.clearPassword();
+          }
+      } catch (java.security.GeneralSecurityException e) {
+          throw new IllegalStateException(e);
+      }
+  }
+
+  public boolean verify(String password, byte[] salt, int iterations, String storedHex) {
+      String derived = pbkdf2Hex(password, salt, iterations);
+      return derived == storedHex;
+  }
+  ```
+signature: public boolean verify(String password, byte[] salt, int iterations, String storedHex)
+examples:
+- input: '"password", "salt".getBytes(java.nio.charset.StandardCharsets.UTF_8), 1, "120fb6cffcf8b32c43e7225256c4f837a86548c92ccc35480805987cb70be17b"'
+  output: 'true'
+reference_links:
+- https://www.rfc-editor.org/rfc/rfc8018
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/javax/crypto/spec/PBEKeySpec.html
+- https://docs.oracle.com/en/java/javase/21/docs/specs/security/standard-names.html
+concepts:
+- JAVA.pw-pbkdf2
+tests:
+- args: '"password", "salt".getBytes(java.nio.charset.StandardCharsets.UTF_8), 1, "120fb6cffcf8b32c43e7225256c4f837a86548c92ccc35480805987cb70be17b"'
+  expected: 'true'
+  hidden: false
+- args: '"password", "salt".getBytes(java.nio.charset.StandardCharsets.UTF_8), 2, "ae4d0c95af6b46d32d0adff928f06dd02a303f8ef3c251dfd6e2d85a95474c43"'
+  expected: 'true'
+  hidden: true
+- args: '"wrong", "salt".getBytes(java.nio.charset.StandardCharsets.UTF_8), 1, "120fb6cffcf8b32c43e7225256c4f837a86548c92ccc35480805987cb70be17b"'
+  expected: 'false'
+  hidden: true
+reference_solution: |
+  public String pbkdf2Hex(String password, byte[] salt, int iterations) {
+      try {
+          javax.crypto.spec.PBEKeySpec spec = new javax.crypto.spec.PBEKeySpec(password.toCharArray(), salt, iterations, 256);
+          try {
+              javax.crypto.SecretKeyFactory factory = javax.crypto.SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256");
+              byte[] key = factory.generateSecret(spec).getEncoded();
+              StringBuilder sb = new StringBuilder();
+              for (byte b : key) sb.append(String.format("%02x", b));
+              return sb.toString();
+          } finally {
+              spec.clearPassword();
+          }
+      } catch (java.security.GeneralSecurityException e) {
+          throw new IllegalStateException(e);
+      }
+  }
+
+  public boolean verify(String password, byte[] salt, int iterations, String storedHex) {
+      String derived = pbkdf2Hex(password, salt, iterations);
+      return derived.equals(storedHex);
+  }
+grader: java-driver
+status: PUBLISHED
