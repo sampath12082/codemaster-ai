@@ -1,0 +1,73 @@
+id: java-2248-refactor-counts-to-merge
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Counts in First-Seen Order With merge
+skills:
+- linkedhashmap
+- ordering
+- lru
+objectives:
+- Counts in First-Seen Order With merge
+statement: |
+  Refactor the method to use a single LinkedHashMap with merge to count the keys, instead of a separate list for the order and a HashMap for the counts. Keep the output: each distinct key in first-seen order as key:count, joined by commas.
+
+  ```
+  public String firstSeenWithCounts(String[] keys) {
+      List<String> order = new ArrayList<>();
+      Map<String, Integer> counts = new HashMap<>();
+      for (String k : keys) {
+          if (!counts.containsKey(k)) {
+              order.add(k);
+              counts.put(k, 0);
+          }
+          counts.put(k, counts.get(k) + 1);
+      }
+      StringBuilder sb = new StringBuilder();
+      for (String k : order) {
+          if (sb.length() > 0) sb.append(',');
+          sb.append(k).append(':').append(counts.get(k));
+      }
+      return sb.toString();
+  }
+  ```
+signature: public String firstSeenWithCounts(String[] keys)
+examples:
+- input: keys = {"b", "a", "b"}
+  output: '"b:2,a:1"'
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/LinkedHashMap.html
+concepts:
+- JAVA.linkedhashmap
+tests:
+- args: new String[]{"b","a","b"}
+  expected: '"b:2,a:1"'
+  hidden: false
+- args: new String[]{}
+  expected: '""'
+  hidden: true
+- args: new String[]{"x"}
+  expected: '"x:1"'
+  hidden: true
+- args: new String[]{"q","q","q"}
+  expected: '"q:3"'
+  hidden: true
+reference_solution: |
+  public String firstSeenWithCounts(String[] keys) {
+      Map<String, Integer> counts = new LinkedHashMap<>();
+      for (String k : keys) counts.merge(k, 1, Integer::sum);
+      StringBuilder sb = new StringBuilder();
+      for (Map.Entry<String, Integer> e : counts.entrySet()) {
+          if (sb.length() > 0) sb.append(',');
+          sb.append(e.getKey()).append(':').append(e.getValue());
+      }
+      return sb.toString();
+  }
+grader: java-driver
+status: PUBLISHED
