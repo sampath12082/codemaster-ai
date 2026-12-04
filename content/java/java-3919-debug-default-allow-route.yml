@@ -1,0 +1,78 @@
+id: java-3919-debug-default-allow-route
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Fix a Default-Allow Router
+skills:
+- access-control
+- routing
+- web-security
+objectives:
+- Fix a Default-Allow Router
+statement: |
+  A debug endpoint that was left in the router was reachable by every role, because unknown paths fall through to true. Also a null path throws an exception. Fix the method so unknown paths are denied, null inputs are refused, and /account/ needs USER or ADMIN.
+
+  ```
+  public boolean allowRoute(String role, String path) {
+      if (path.startsWith("/admin/")) {
+          return "ADMIN".equals(role);
+      }
+      if (path.startsWith("/account/")) {
+          return role != null;
+      }
+      return true;   // no rule matched
+  }
+  ```
+signature: public boolean allowRoute(String role, String path)
+examples:
+- input: '"ADMIN", "/admin/users"'
+  output: 'true'
+- input: '"USER", "/admin/users"'
+  output: 'false'
+reference_links:
+- https://owasp.org/www-community/attacks/Forced_browsing
+concepts:
+- JAVA.owasp-forced-browsing
+tests:
+- args: '"ADMIN", "/admin/users"'
+  expected: 'true'
+  hidden: false
+- args: '"USER", "/admin/users"'
+  expected: 'false'
+  hidden: false
+- args: '"USER", "/account/me"'
+  expected: 'true'
+  hidden: true
+- args: '"GUEST", "/account/me"'
+  expected: 'false'
+  hidden: true
+- args: '"ADMIN", "/debug/env"'
+  expected: 'false'
+  hidden: true
+- args: null, "/account/me"
+  expected: 'false'
+  hidden: true
+- args: '"ADMIN", null'
+  expected: 'false'
+  hidden: true
+reference_solution: |
+  public boolean allowRoute(String role, String path) {
+      if (path == null || role == null) {
+          return false;
+      }
+      if (path.startsWith("/admin/")) {
+          return "ADMIN".equals(role);
+      }
+      if (path.startsWith("/account/")) {
+          return "USER".equals(role) || "ADMIN".equals(role);
+      }
+      return false;
+  }
+grader: java-driver
+status: PUBLISHED
