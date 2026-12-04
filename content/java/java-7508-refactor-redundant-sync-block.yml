@@ -1,0 +1,75 @@
+id: java-7508-refactor-redundant-sync-block
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Remove a Redundant Nested Lock
+skills:
+- monitors
+- reentrancy
+- synchronized
+objectives:
+- Remove a Redundant Nested Lock
+statement: |
+  The method addAll in Bag is already synchronized, but it wraps its loop in a second synchronized (this) block. Refactor it to remove the redundant inner block. The result of bagSize must not change.
+
+  The inner block is redundant: the outer method already holds this monitor, and the thread's nested entry would only increment the hold count.
+
+  ```
+  static class Bag {
+      private final List<Integer> values = new ArrayList<>();
+      synchronized void addAll(int[] xs) {
+          synchronized (this) {
+              for (int x : xs) values.add(x);
+          }
+      }
+      synchronized int size() { return values.size(); }
+  }
+
+  public int bagSize(int[] xs) {
+      Bag b = new Bag();
+      b.addAll(xs);
+      return b.size();
+  }
+  ```
+signature: public int bagSize(int[] xs)
+examples:
+- input: xs = {4, 5, 6}
+  output: '3'
+- input: xs = {}
+  output: '0'
+reference_links:
+- https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html#jls-17.1
+concepts:
+- JAVA.monitor-reentrancy
+tests:
+- args: new int[]{4, 5, 6}
+  expected: '3'
+  hidden: false
+- args: new int[]{}
+  expected: '0'
+  hidden: true
+- args: new int[]{9, 9, 9, 9}
+  expected: '4'
+  hidden: true
+reference_solution: |
+  static class Bag {
+      private final List<Integer> values = new ArrayList<>();
+      synchronized void addAll(int[] xs) {
+          for (int x : xs) values.add(x);
+      }
+      synchronized int size() { return values.size(); }
+  }
+
+  public int bagSize(int[] xs) {
+      Bag b = new Bag();
+      b.addAll(xs);
+      return b.size();
+  }
+grader: java-driver
+status: PUBLISHED

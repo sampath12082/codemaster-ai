@@ -1,0 +1,69 @@
+id: java-7550-refactor-this-to-private-lock
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Switch From this to a Private Lock
+skills:
+- monitors
+- lock-objects
+- encapsulation
+objectives:
+- Switch From this to a Private Lock
+statement: |
+  Bag synchronizes on this in two places. Other code in the application also synchronizes on Bag instances, which can block Bag's own calls. Refactor Bag so it guards its list with a private final lock object, and replace every synchronized (this) with synchronized (lock). The result of bagSize must not change.
+
+  ```
+  static class Bag {
+      private final List<Integer> items = new ArrayList<>();
+      void add(int v) { synchronized (this) { items.add(v); } }
+      int size() { synchronized (this) { return items.size(); } }
+  }
+
+  public int bagSize(int[] xs) {
+      Bag b = new Bag();
+      for (int x : xs) b.add(x);
+      return b.size();
+  }
+  ```
+signature: public int bagSize(int[] xs)
+examples:
+- input: xs = {4, 5, 6}
+  output: '3'
+reference_links:
+- https://docs.oracle.com/javase/tutorial/essential/concurrency/syncmeth.html
+concepts:
+- JAVA.lock-object-choice
+tests:
+- args: new int[]{4, 5, 6}
+  expected: '3'
+  hidden: false
+- args: new int[]{}
+  expected: '0'
+  hidden: true
+- args: new int[]{1}
+  expected: '1'
+  hidden: true
+- args: new int[]{9, 9, 9, 9}
+  expected: '4'
+  hidden: true
+reference_solution: |
+  static class Bag {
+      private final Object lock = new Object();
+      private final List<Integer> items = new ArrayList<>();
+      void add(int v) { synchronized (lock) { items.add(v); } }
+      int size() { synchronized (lock) { return items.size(); } }
+  }
+
+  public int bagSize(int[] xs) {
+      Bag b = new Bag();
+      for (int x : xs) b.add(x);
+      return b.size();
+  }
+grader: java-driver
+status: PUBLISHED

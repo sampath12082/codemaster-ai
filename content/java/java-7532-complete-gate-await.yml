@@ -1,0 +1,73 @@
+id: java-7532-complete-gate-await
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODE_COMPLETION
+difficulty: MEDIUM
+level: L3
+title: Complete a One-Shot Gate
+skills:
+- monitors
+- wait-notify
+- guarded-blocks
+objectives:
+- Complete a One-Shot Gate
+statement: |
+  A Gate lets threads wait until another thread opens it. Complete the Gate class: await must wait while the gate is closed, and open must set the flag and wake the waiters. Use the guarded-wait pattern.
+
+  The method gateMessage starts a thread that opens the gate, waits at the gate, and then returns the message.
+
+  ```
+  static class Gate {
+      private boolean open;
+      // complete: synchronized void await() throws InterruptedException
+      // complete: synchronized void open(), which sets open and wakes waiters
+  }
+  ```
+signature: public String gateMessage(String msg)
+examples:
+- input: msg = "hello"
+  output: '"hello"'
+reference_links:
+- https://docs.oracle.com/javase/tutorial/essential/concurrency/guardmeth.html
+concepts:
+- JAVA.wait-notify
+tests:
+- args: '"hello"'
+  expected: '"hello"'
+  hidden: false
+- args: '""'
+  expected: '""'
+  hidden: true
+- args: '"done"'
+  expected: '"done"'
+  hidden: true
+reference_solution: |
+  static class Gate {
+      private boolean open;
+      synchronized void await() throws InterruptedException {
+          while (!open) wait();
+      }
+      synchronized void open() {
+          open = true;
+          notifyAll();
+      }
+  }
+
+  public String gateMessage(String msg) {
+      Gate gate = new Gate();
+      Thread t = new Thread(() -> gate.open());
+      t.start();
+      try {
+          gate.await();
+          t.join();
+      } catch (InterruptedException e) {
+          return "interrupted";
+      }
+      return msg;
+  }
+grader: java-driver
+status: PUBLISHED

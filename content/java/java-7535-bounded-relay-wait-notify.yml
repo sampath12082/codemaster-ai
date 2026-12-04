@@ -1,0 +1,91 @@
+id: java-7535-bounded-relay-wait-notify
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Bounded Buffer Relay
+skills:
+- monitors
+- wait-notify
+- guarded-blocks
+objectives:
+- Bounded Buffer Relay
+statement: |
+  Implement relay(int capacity, String[] items). Start a producer thread that puts each item into a bounded buffer, in order. The calling thread takes exactly items.length values and joins them with commas, in the order received.
+
+  Implement the buffer as a nested static class BoundedBuffer with synchronized put and take. put waits while the buffer is full, and take waits while it is empty. Use while loops, and wake waiters with notifyAll. Return the joined string, or "interrupted" if the calling thread is interrupted. Use Java 8 features only.
+signature: public String relay(int capacity, String[] items)
+examples:
+- input: capacity = 1, items = {a, b, c}
+  output: a,b,c
+- input: capacity = 2, items = {x, y, z}
+  output: x,y,z
+reference_links:
+- https://docs.oracle.com/javase/tutorial/essential/concurrency/guardmeth.html
+concepts:
+- JAVA.wait-notify
+tests:
+- args: 1, new String[]{"a", "b", "c"}
+  expected: '"a,b,c"'
+  hidden: false
+- args: 2, new String[]{"x", "y"}
+  expected: '"x,y"'
+  hidden: false
+- args: 3, new String[]{}
+  expected: '""'
+  hidden: true
+- args: 1, new String[]{"solo"}
+  expected: '"solo"'
+  hidden: true
+- args: 2, new String[]{"p", "q", "r", "s"}
+  expected: '"p,q,r,s"'
+  hidden: true
+reference_solution: |
+  static class BoundedBuffer {
+      private final String[] slots;
+      private int head;
+      private int size;
+      BoundedBuffer(int capacity) { slots = new String[capacity]; }
+      synchronized void put(String s) throws InterruptedException {
+          while (size == slots.length) wait();
+          slots[(head + size) % slots.length] = s;
+          size++;
+          notifyAll();
+      }
+      synchronized String take() throws InterruptedException {
+          while (size == 0) wait();
+          String s = slots[head];
+          slots[head] = null;
+          head = (head + 1) % slots.length;
+          size--;
+          notifyAll();
+          return s;
+      }
+  }
+
+  public String relay(int capacity, String[] items) {
+      BoundedBuffer buf = new BoundedBuffer(capacity);
+      Thread producer = new Thread(() -> {
+          try {
+              for (String s : items) buf.put(s);
+          } catch (InterruptedException e) {
+              Thread.currentThread().interrupt();
+          }
+      });
+      producer.start();
+      List<String> got = new ArrayList<>();
+      try {
+          for (int i = 0; i < items.length; i++) got.add(buf.take());
+          producer.join();
+      } catch (InterruptedException e) {
+          return "interrupted";
+      }
+      return String.join(",", got);
+  }
+grader: java-driver
+status: PUBLISHED

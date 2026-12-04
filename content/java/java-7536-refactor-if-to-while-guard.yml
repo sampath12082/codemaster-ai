@@ -1,0 +1,88 @@
+id: java-7536-refactor-if-to-while-guard
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace the if Guard With a while Loop
+skills:
+- monitors
+- wait-notify
+- guarded-blocks
+objectives:
+- Replace the if Guard With a while Loop
+statement: |
+  Pool.take checks the queue with an if statement and waits only once, and Pool.put uses notify. Refactor them to the correct guarded pattern: take re-checks the condition in a while loop, and put wakes waiters with notifyAll. The result of drainSum must not change. drainSum never blocks, because it puts every value before it takes, so the behaviour is the same before and after.
+
+  ```
+  static class Pool {
+      private final List<Integer> items = new ArrayList<>();
+      synchronized void put(int v) { items.add(v); notify(); }
+      synchronized int take() throws InterruptedException {
+          if (items.isEmpty()) wait();
+          return items.remove(0);
+      }
+  }
+
+  public int drainSum(int[] vals) {
+      Pool p = new Pool();
+      for (int v : vals) p.put(v);
+      int sum = 0;
+      try {
+          for (int i = 0; i < vals.length; i++) sum += p.take();
+      } catch (InterruptedException e) {
+          return -1;
+      }
+      return sum;
+  }
+  ```
+signature: public int drainSum(int[] vals)
+examples:
+- input: vals = {1, 2, 3}
+  output: '6'
+- input: vals = {}
+  output: '0'
+reference_links:
+- https://docs.oracle.com/javase/tutorial/essential/concurrency/guardmeth.html
+concepts:
+- JAVA.wait-notify
+tests:
+- args: new int[]{1, 2, 3}
+  expected: '6'
+  hidden: false
+- args: new int[]{}
+  expected: '0'
+  hidden: true
+- args: new int[]{10}
+  expected: '10'
+  hidden: true
+- args: new int[]{-1, 1}
+  expected: '0'
+  hidden: true
+reference_solution: |
+  static class Pool {
+      private final List<Integer> items = new ArrayList<>();
+      synchronized void put(int v) { items.add(v); notifyAll(); }
+      synchronized int take() throws InterruptedException {
+          while (items.isEmpty()) wait();
+          return items.remove(0);
+      }
+  }
+
+  public int drainSum(int[] vals) {
+      Pool p = new Pool();
+      for (int v : vals) p.put(v);
+      int sum = 0;
+      try {
+          for (int i = 0; i < vals.length; i++) sum += p.take();
+      } catch (InterruptedException e) {
+          return -1;
+      }
+      return sum;
+  }
+grader: java-driver
+status: PUBLISHED

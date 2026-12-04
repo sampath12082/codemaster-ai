@@ -1,0 +1,73 @@
+id: java-7522-refactor-compute-outside-lock
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Move Computation Out of the Lock
+skills:
+- monitors
+- lock-hold-time
+- callbacks
+objectives:
+- Move Computation Out of the Lock
+statement: |
+  The Accumulator class below computes each square while it holds the lock. Squaring is pure work that touches no shared state, so it does not belong inside the lock. Refactor addAll so that the squares and their sum are computed before the lock is taken, and only the total update happens under the lock. The result of sumOfSquares must not change.
+
+  ```
+  static class Accumulator {
+      private long total;
+      synchronized void addAll(long[] values) {
+          for (long v : values) total += v * v;
+      }
+      synchronized long total() { return total; }
+  }
+
+  public long sumOfSquares(long[] xs) {
+      Accumulator a = new Accumulator();
+      a.addAll(xs);
+      return a.total();
+  }
+  ```
+signature: public long sumOfSquares(long[] xs)
+examples:
+- input: xs = {1, 2, 3}
+  output: '14'
+- input: xs = {}
+  output: '0'
+reference_links:
+- https://docs.oracle.com/javase/tutorial/essential/concurrency/syncmeth.html
+concepts:
+- JAVA.monitor-hold-time
+tests:
+- args: new long[]{1, 2, 3}
+  expected: 14L
+  hidden: false
+- args: new long[]{}
+  expected: 0L
+  hidden: true
+- args: new long[]{-4}
+  expected: 16L
+  hidden: true
+reference_solution: |
+  static class Accumulator {
+      private long total;
+      void addAll(long[] values) {
+          long sum = 0;
+          for (long v : values) sum += v * v;
+          synchronized (this) { total += sum; }
+      }
+      synchronized long total() { return total; }
+  }
+
+  public long sumOfSquares(long[] xs) {
+      Accumulator a = new Accumulator();
+      a.addAll(xs);
+      return a.total();
+  }
+grader: java-driver
+status: PUBLISHED

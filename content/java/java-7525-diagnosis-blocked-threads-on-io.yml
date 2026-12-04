@@ -1,0 +1,30 @@
+id: java-7525-diagnosis-blocked-threads-on-io
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Request Threads Blocked by a Logger
+skills:
+- monitors
+- lock-hold-time
+- callbacks
+objectives:
+- Request Threads Blocked by a Logger
+statement: During an incident, a jstack dump shows 60 request threads BLOCKED on the monitor of the same logger object. The owner thread is RUNNABLE in a socket write to a slow log collector, inside a synchronized method. Diagnose the problem and propose a fix.
+examples:
+- input: 'Scenario: Request Threads Blocked by a Logger'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.oracle.com/javase/tutorial/essential/concurrency/syncmeth.html
+concepts:
+- JAVA.monitor-hold-time
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  The owner holds the monitor while it does blocking socket I/O, so every other thread queues behind it, and throughput collapses when the collector slows. Fix it by handing log records to a bounded queue drained by a dedicated writer thread, or by using an asynchronous appender, with a timeout and a drop policy when the queue is full. Confirm with jstack, which shows the owner's stack, and with JFR jdk.JavaMonitorEnter events, which show the wait times.
+grader: manual-review
+status: PUBLISHED

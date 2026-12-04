@@ -1,0 +1,76 @@
+id: java-7534-debug-notify-without-monitor
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Notify Called Outside the Monitor
+skills:
+- monitors
+- wait-notify
+- guarded-blocks
+objectives:
+- Notify Called Outside the Monitor
+statement: |
+  Signal.bump increments a count and calls notify, but it is not synchronized. Calling notify without holding the monitor throws IllegalMonitorStateException. signalCount(n) should call bump n times and return the count. Fix bump so the calls succeed.
+
+  ```
+  static class Signal {
+      private int count;
+      void bump() {
+          count++;
+          notify();
+      }
+      synchronized int count() { return count; }
+  }
+
+  public int signalCount(int n) {
+      Signal s = new Signal();
+      for (int i = 0; i < n; i++) s.bump();
+      return s.count();
+  }
+  ```
+signature: public int signalCount(int n)
+examples:
+- input: n = 3
+  output: '3'
+reference_links:
+- https://docs.oracle.com/javase/tutorial/essential/concurrency/guardmeth.html
+concepts:
+- JAVA.wait-notify
+tests:
+- args: '1'
+  expected: '1'
+  hidden: false
+- args: '3'
+  expected: '3'
+  hidden: false
+- args: '5'
+  expected: '5'
+  hidden: true
+- args: '0'
+  expected: '0'
+  hidden: false
+reference_solution: |
+  static class Signal {
+      private int count;
+      void bump() {
+          synchronized (this) {
+              count++;
+              notify();
+          }
+      }
+      synchronized int count() { return count; }
+  }
+
+  public int signalCount(int n) {
+      Signal s = new Signal();
+      for (int i = 0; i < n; i++) s.bump();
+      return s.count();
+  }
+grader: java-driver
+status: PUBLISHED

@@ -1,0 +1,82 @@
+id: java-7506-debug-reentrant-guard-depth
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Depth Tracker That Leaks on Negative Input
+skills:
+- monitors
+- reentrancy
+- synchronized
+objectives:
+- Depth Tracker That Leaks on Negative Input
+statement: |
+  A Guard counts nested calls to enter. A negative argument should be rejected without changing the depth, so finalDepth(-1) should return 0. The code below returns 1 for that input, because the early return happens after depth was incremented. Fix enter so the examples pass.
+
+  ```
+  static class Guard {
+      private int depth;
+      synchronized int enter(int n) {
+          depth++;
+          if (n < 0) return -1;
+          if (n > 0) enter(n - 1);
+          depth--;
+          return depth;
+      }
+      synchronized int current() { return depth; }
+  }
+
+  public int finalDepth(int n) {
+      Guard g = new Guard();
+      g.enter(n);
+      return g.current();
+  }
+  ```
+signature: public int finalDepth(int n)
+examples:
+- input: n = -1
+  output: '0'
+- input: n = 3
+  output: '0'
+reference_links:
+- https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html#jls-17.1
+concepts:
+- JAVA.monitor-reentrancy
+tests:
+- args: '-1'
+  expected: '0'
+  hidden: false
+- args: '3'
+  expected: '0'
+  hidden: false
+- args: '0'
+  expected: '0'
+  hidden: false
+- args: '7'
+  expected: '0'
+  hidden: true
+reference_solution: |
+  static class Guard {
+      private int depth;
+      synchronized int enter(int n) {
+          if (n < 0) return -1;
+          depth++;
+          if (n > 0) enter(n - 1);
+          depth--;
+          return depth;
+      }
+      synchronized int current() { return depth; }
+  }
+
+  public int finalDepth(int n) {
+      Guard g = new Guard();
+      g.enter(n);
+      return g.current();
+  }
+grader: java-driver
+status: PUBLISHED

@@ -1,0 +1,30 @@
+id: java-7524-decision-cache-loader-under-lock
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Loading Cache Entries Without a Global Lock
+skills:
+- monitors
+- lock-hold-time
+- callbacks
+objectives:
+- Loading Cache Entries Without a Global Lock
+statement: A cache must load expensive values from a database on a miss. Option A loads inside a synchronized get. Option B loads outside the lock and publishes the result. Which do you choose, and how do you prevent many threads from loading the same key at once?
+examples:
+- input: 'Scenario: Loading Cache Entries Without a Global Lock'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.oracle.com/javase/tutorial/essential/concurrency/syncmeth.html
+concepts:
+- JAVA.monitor-hold-time
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Option A serialises all loads, even for different keys, and every hit waits behind a miss. Option B keeps the lock short but lets many threads load the same key. Choose a variant of B with per-key coordination: a ConcurrentHashMap of futures, using computeIfAbsent to install a CompletableFuture or FutureTask, so one loader runs per key and other threads wait on that future. Keep the work inside computeIfAbsent short, because it blocks the map bin while it runs.
+grader: manual-review
+status: PUBLISHED
