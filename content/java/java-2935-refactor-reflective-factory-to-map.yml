@@ -1,0 +1,62 @@
+id: java-2935-refactor-reflective-factory-to-map
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace Reflective Instantiation With a Map
+skills:
+- reflection
+- class-objects
+objectives:
+- Replace Reflective Instantiation With a Map
+statement: |
+  The create method below instantiates a java.util class by name using reflection. Refactor it to an explicit map from names to factory lambdas, so no reflection is needed. Only ArrayList, HashMap and LinkedList must be supported, and any other name returns null.
+
+  ```
+  public Object create(String simple) {
+      try {
+          return Class.forName("java.util." + simple).getDeclaredConstructor().newInstance();
+      } catch (Exception e) {
+          return null;
+      }
+  }
+  ```
+signature: public Object create(String simple)
+examples:
+- input: '"ArrayList"'
+  output: a new ArrayList
+- input: '"Nope"'
+  output: 'null'
+reference_links:
+- https://docs.oracle.com/javase/tutorial/reflect/
+concepts:
+- JAVA.reflection
+tests:
+- args: '"ArrayList"'
+  expected: new java.util.ArrayList<Object>()
+  hidden: false
+- args: '"HashMap"'
+  expected: new java.util.HashMap<Object, Object>()
+  hidden: true
+- args: '"Nope"'
+  expected: 'null'
+  hidden: false
+- args: '"Map"'
+  expected: 'null'
+  hidden: true
+reference_solution: |
+  public Object create(String simple) {
+      java.util.Map<String, java.util.function.Supplier<Object>> factories = new java.util.HashMap<>();
+      factories.put("ArrayList", () -> new java.util.ArrayList<Object>());
+      factories.put("HashMap", () -> new java.util.HashMap<Object, Object>());
+      factories.put("LinkedList", () -> new java.util.LinkedList<Object>());
+      java.util.function.Supplier<Object> f = factories.get(simple);
+      return f == null ? null : f.get();
+  }
+grader: java-driver
+status: PUBLISHED

@@ -1,0 +1,87 @@
+id: java-2963-refactor-manual-wrapper-to-proxy
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace a Hand-Written Wrapper With a Proxy
+skills:
+- dynamic-proxies
+- reflection
+- interceptors
+objectives:
+- Replace a Hand-Written Wrapper With a Proxy
+statement: |
+  The run method below uses a hand-written CountingGreeter wrapper that logs each call. Refactor run to use a single dynamic proxy around RealGreeter instead of the wrapper class, and delete CountingGreeter. The handler records each method name. The output must stay the same, for example hi Ann|bye Ann|2.
+
+  ```
+  interface Greeter {
+      String greet(String name);
+      String farewell(String name);
+  }
+
+  static class RealGreeter implements Greeter {
+      public String greet(String name) { return "hi " + name; }
+      public String farewell(String name) { return "bye " + name; }
+  }
+
+  static class CountingGreeter implements Greeter {
+      private final Greeter inner;
+      final java.util.List<String> log = new java.util.ArrayList<>();
+      CountingGreeter(Greeter inner) { this.inner = inner; }
+      public String greet(String name) { log.add("greet"); return inner.greet(name); }
+      public String farewell(String name) { log.add("farewell"); return inner.farewell(name); }
+  }
+
+  public String run(String name) {
+      CountingGreeter c = new CountingGreeter(new RealGreeter());
+      return c.greet(name) + "|" + c.farewell(name) + "|" + c.log.size();
+  }
+  ```
+signature: public String run(String name)
+examples:
+- input: Ann
+  output: hi Ann|bye Ann|2
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/reflect/Proxy.html
+concepts:
+- JAVA.dynamic-proxies
+tests:
+- args: '"Ann"'
+  expected: '"hi Ann|bye Ann|2"'
+  hidden: false
+- args: '""'
+  expected: '"hi |bye |2"'
+  hidden: true
+- args: '"Bo"'
+  expected: '"hi Bo|bye Bo|2"'
+  hidden: true
+reference_solution: |
+  interface Greeter {
+      String greet(String name);
+      String farewell(String name);
+  }
+
+  static class RealGreeter implements Greeter {
+      public String greet(String name) { return "hi " + name; }
+      public String farewell(String name) { return "bye " + name; }
+  }
+
+  public String run(String name) {
+      final java.util.List<String> log = new java.util.ArrayList<>();
+      final Greeter inner = new RealGreeter();
+      Greeter g = (Greeter) java.lang.reflect.Proxy.newProxyInstance(
+          Greeter.class.getClassLoader(),
+          new Class<?>[] { Greeter.class },
+          (p, m, args) -> {
+              log.add(m.getName());
+              return m.invoke(inner, args);
+          });
+      return g.greet(name) + "|" + g.farewell(name) + "|" + log.size();
+  }
+grader: java-driver
+status: PUBLISHED

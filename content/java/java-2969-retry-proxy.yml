@@ -1,0 +1,103 @@
+id: java-2969-retry-proxy
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Retry Through a Proxy
+skills:
+- dynamic-proxies
+- reflection
+- interceptors
+objectives:
+- Retry Through a Proxy
+statement: |
+  Implement retried. It creates a FlakyFetcher with the given number of failures, wraps it in a dynamic proxy for Fetcher, and the proxy's handler calls the target up to maxAttempts times in total. Count the attempts in the handler. If a call succeeds, return the result, then " after ", the number of attempts made, and " attempts". If every attempt fails, return "gave up". Unwrap InvocationTargetException so that it does not escape.
+
+  ```
+  interface Fetcher {
+      String fetch();
+  }
+
+  static class FlakyFetcher implements Fetcher {
+      private int calls = 0;
+      private final int failures;
+      FlakyFetcher(int failures) { this.failures = failures; }
+      public String fetch() {
+          calls++;
+          if (calls <= failures) throw new IllegalStateException("try again");
+          return "data";
+      }
+  }
+
+  public String retried(int failures, int maxAttempts) {
+      // complete
+  }
+  ```
+signature: public String retried(int failures, int maxAttempts)
+examples:
+- input: 2 failures with 3 attempts allowed
+  output: data after 3 attempts
+- input: 5 failures with 3 attempts allowed
+  output: gave up
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/reflect/Proxy.html
+concepts:
+- JAVA.dynamic-proxies
+tests:
+- args: 2, 3
+  expected: '"data after 3 attempts"'
+  hidden: false
+- args: 0, 3
+  expected: '"data after 1 attempts"'
+  hidden: true
+- args: 5, 3
+  expected: '"gave up"'
+  hidden: true
+reference_solution: |
+  interface Fetcher {
+      String fetch();
+  }
+
+  static class FlakyFetcher implements Fetcher {
+      private int calls = 0;
+      private final int failures;
+      FlakyFetcher(int failures) { this.failures = failures; }
+      public String fetch() {
+          calls++;
+          if (calls <= failures) throw new IllegalStateException("try again");
+          return "data";
+      }
+  }
+
+  public String retried(int failures, int maxAttempts) {
+      final Fetcher target = new FlakyFetcher(failures);
+      final int[] attempts = {0};
+      Fetcher proxy = (Fetcher) java.lang.reflect.Proxy.newProxyInstance(
+          Fetcher.class.getClassLoader(),
+          new Class<?>[] { Fetcher.class },
+          (p, m, args) -> {
+              Throwable last = null;
+              for (int i = 0; i < maxAttempts; i++) {
+                  attempts[0]++;
+                  try {
+                      return m.invoke(target, args);
+                  } catch (java.lang.reflect.InvocationTargetException e) {
+                      last = e.getCause();
+                  }
+              }
+              throw last;
+          });
+      try {
+          String s = proxy.fetch();
+          return s + " after " + attempts[0] + " attempts";
+      } catch (RuntimeException e) {
+          return "gave up";
+      }
+  }
+grader: java-driver
+status: PUBLISHED
