@@ -1,0 +1,52 @@
+id: java-6231-debug-nested-join-deadlock
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Nested Join Deadlock
+skills:
+- futures
+- threads
+objectives:
+- Nested Join Deadlock
+statement: |
+  fetchAndDouble should start a task that returns id, then start a second task that doubles it, and return the doubled value. With a single-thread executor the version below hangs. The callback submits the second task to the same thread and then blocks on it. Fix the method so the callback returns a future, and the result is composed without a blocking join inside the stage.
+
+  ```
+  public int fetchAndDouble(Executor pool, int id) {
+      return CompletableFuture.supplyAsync(() -> id, pool)
+          .thenApply(v -> CompletableFuture.supplyAsync(() -> v * 2, pool).join())
+          .join();
+  }
+  ```
+signature: public int fetchAndDouble(Executor pool, int id)
+examples:
+- input: pool = a direct executor (Runnable::run), id = 3
+  output: '6'
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/ForkJoinPool.html
+concepts:
+- JAVA.blocking-in-async
+tests:
+- args: Runnable::run, 3
+  expected: '6'
+  hidden: false
+- args: Executors.newSingleThreadExecutor(r -> { Thread t = new Thread(r); t.setDaemon(true); return t; }), 5
+  expected: '10'
+  hidden: true
+- args: Runnable::run, 0
+  expected: '0'
+  hidden: true
+reference_solution: |
+  public int fetchAndDouble(Executor pool, int id) {
+      return CompletableFuture.supplyAsync(() -> id, pool)
+          .thenCompose(v -> CompletableFuture.supplyAsync(() -> v * 2, pool))
+          .join();
+  }
+grader: java-driver
+status: PUBLISHED

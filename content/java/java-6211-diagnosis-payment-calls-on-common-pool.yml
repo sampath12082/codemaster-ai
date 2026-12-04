@@ -1,0 +1,29 @@
+id: java-6211-diagnosis-payment-calls-on-common-pool
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Timeouts After a Deploy
+skills:
+- futures
+- executors
+objectives:
+- Timeouts After a Deploy
+statement: After a deploy, requests time out. A thread dump shows every ForkJoinPool.commonPool-worker thread blocked in a socket read from the payment client, and tasks from other features wait in the queue. CPU usage is low. What is happening, and what do you do now?
+examples:
+- input: 'Scenario: Timeouts After a Deploy'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/CompletableFuture.html
+concepts:
+- JAVA.async-executor-choice
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Blocking I/O occupies the shared common-pool workers, which starves unrelated async tasks. Immediate mitigation: roll back or disable the payment path, and set read timeouts on the client. If the path must stay on, move the payment calls to a dedicated bounded executor. Confirm with repeated thread dumps and the queue size. Root cause: payment stages were started without an executor, and the client had no read timeout. Follow-up: one executor per dependency, timeouts on every blocking call, and an alert on common-pool queue depth or blocked workers.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,49 @@
+id: java-6205-debug-transform-on-caller
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Running the Transform on the Pool
+skills:
+- futures
+- executors
+objectives:
+- Running the Transform on the Pool
+statement: |
+  nameOfTransformThread should run its transform on the pool it is given, and return the name of the thread that ran the transform. The version below never uses the pool, so the transform runs on the calling thread. Fix the method.
+
+  ```
+  public String nameOfTransformThread(ExecutorService pool) {
+      return CompletableFuture.completedFuture("data")
+          .thenApply(s -> Thread.currentThread().getName())
+          .join();
+  }
+  ```
+signature: public String nameOfTransformThread(ExecutorService pool)
+examples:
+- input: pool = a single-thread executor whose thread is named io-1
+  output: '"io-1"'
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/CompletableFuture.html
+concepts:
+- JAVA.async-executor-choice
+tests:
+- args: Executors.newSingleThreadExecutor(r -> { Thread t = new Thread(r, "io-1"); t.setDaemon(true); return t; })
+  expected: '"io-1"'
+  hidden: false
+- args: Executors.newFixedThreadPool(1, r -> { Thread t = new Thread(r, "io-2"); t.setDaemon(true); return t; })
+  expected: '"io-2"'
+  hidden: true
+reference_solution: |
+  public String nameOfTransformThread(ExecutorService pool) {
+      return CompletableFuture.completedFuture("data")
+          .thenApplyAsync(s -> Thread.currentThread().getName(), pool)
+          .join();
+  }
+grader: java-driver
+status: PUBLISHED

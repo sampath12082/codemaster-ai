@@ -1,0 +1,29 @@
+id: java-6238-diagnosis-fraud-check-in-callback
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: p99 Jumps After a Fraud-Check Change
+skills:
+- futures
+- threads
+objectives:
+- p99 Jumps After a Fraud-Check Change
+statement: After a release, p99 latency rises from 200 ms to 8 s. The release added a call to a fraud-check method inside a thenApplyAsync callback. CPU usage is low, and thread dumps show many ForkJoinPool.commonPool-worker threads in the fraud client's socket read. Diagnose the problem and act.
+examples:
+- input: 'Scenario: p99 Jumps After a Fraud-Check Change'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/ForkJoinPool.html
+concepts:
+- JAVA.blocking-in-async
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A blocking call inside a callback occupies the common-pool workers that every other async stage uses, so queueing dominates. Immediate action: roll back, or feature-flag the fraud call, and set a short read timeout. Confirm by counting blocked workers in repeated dumps and checking the common-pool queue. Fix: move the fraud call to a bounded, dedicated executor, or replace it with a future-returning client call composed with thenCompose. Add a timeout and a defined fallback decision. Add an alert on blocked common-pool workers, and a load test in CI.
+grader: manual-review
+status: PUBLISHED

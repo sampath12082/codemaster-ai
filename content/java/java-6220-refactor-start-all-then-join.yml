@@ -1,0 +1,61 @@
+id: java-6220-refactor-start-all-then-join
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Start Every Task Before Joining
+skills:
+- futures
+- fan-out
+objectives:
+- Start Every Task Before Joining
+statement: |
+  This method starts one task, waits for its result, then starts the next. Refactor it so every task starts before any result is joined, using allOf to wait, and keep the total the same.
+
+  ```
+  public int sumSquares(int[] xs) {
+      int total = 0;
+      for (int x : xs) {
+          total += CompletableFuture.supplyAsync(() -> x * x).join();
+      }
+      return total;
+  }
+  ```
+signature: public int sumSquares(int[] xs)
+examples:
+- input: xs = [1, 2, 3]
+  output: '14'
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/CompletableFuture.html
+concepts:
+- JAVA.all-any-of
+tests:
+- args: new int[]{1, 2, 3}
+  expected: '14'
+  hidden: false
+- args: new int[]{}
+  expected: '0'
+  hidden: true
+- args: new int[]{-4, 5}
+  expected: '41'
+  hidden: true
+reference_solution: |
+  public int sumSquares(int[] xs) {
+      List<CompletableFuture<Integer>> futures = new ArrayList<>();
+      for (int x : xs) {
+          futures.add(CompletableFuture.supplyAsync(() -> x * x));
+      }
+      CompletableFuture.allOf(futures.toArray(new CompletableFuture[0])).join();
+      int total = 0;
+      for (CompletableFuture<Integer> f : futures) {
+          total += f.join();
+      }
+      return total;
+  }
+grader: java-driver
+status: PUBLISHED
