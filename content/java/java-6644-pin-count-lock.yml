@@ -1,0 +1,76 @@
+id: java-6644-pin-count-lock
+technology: JAVA
+versions:
+- '21'
+type: CODE_COMPLETION
+difficulty: MEDIUM
+level: L3
+title: Guard the Count With a Lock
+skills:
+- concurrency
+- virtual-threads
+- pinning
+- java-21
+objectives:
+- Guard the Count With a Lock
+statement: |
+  Complete the method. It starts n virtual threads. Each one increments a shared count once, guarded by a java.util.concurrent.locks.ReentrantLock instead of synchronized. Join all threads and return the count.
+
+  ```
+  public int countUp(int n) {
+      java.util.concurrent.locks.ReentrantLock lock = new java.util.concurrent.locks.ReentrantLock();
+      int[] count = new int[1];
+      List<Thread> threads = new ArrayList<>();
+      for (int i = 0; i < n; i++) {
+          threads.add(Thread.ofVirtual().start(() -> {
+              // lock, increment count[0], unlock in finally
+          }));
+      }
+      // join all threads
+      return count[0];
+  }
+  ```
+signature: public int countUp(int n)
+examples:
+- input: '3'
+  output: '3'
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/core/virtual-threads.html
+concepts:
+- JAVA.virtual-thread-pinning
+tests:
+- args: '3'
+  expected: '3'
+  hidden: false
+- args: '0'
+  expected: '0'
+  hidden: false
+- args: '100'
+  expected: '100'
+  hidden: true
+reference_solution: |
+  public int countUp(int n) {
+      java.util.concurrent.locks.ReentrantLock lock = new java.util.concurrent.locks.ReentrantLock();
+      int[] count = new int[1];
+      List<Thread> threads = new ArrayList<>();
+      for (int i = 0; i < n; i++) {
+          threads.add(Thread.ofVirtual().start(() -> {
+              lock.lock();
+              try {
+                  count[0]++;
+              } finally {
+                  lock.unlock();
+              }
+          }));
+      }
+      for (Thread t : threads) {
+          try {
+              t.join();
+          } catch (InterruptedException e) {
+              throw new RuntimeException(e);
+          }
+      }
+      return count[0];
+  }
+grader: java-driver
+status: PUBLISHED

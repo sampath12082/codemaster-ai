@@ -1,0 +1,73 @@
+id: java-6620-vte-refactor-thread-loop
+technology: JAVA
+versions:
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace a Thread Loop With an Executor
+skills:
+- concurrency
+- executors
+- virtual-threads
+- java-21
+objectives:
+- Replace a Thread Loop With an Executor
+statement: |
+  Refactor the method. It currently creates one platform Thread per word, starts each one, and joins them all. Replace this with a virtual-thread-per-task executor in a try-with-resources block. The sum of the lengths must stay the same.
+
+  ```
+  public int sumLengths(String[] words) {
+      int[] parts = new int[words.length];
+      List<Thread> threads = new ArrayList<>();
+      for (int i = 0; i < words.length; i++) {
+          int slot = i;
+          Thread t = new Thread(() -> parts[slot] = words[slot].length());
+          threads.add(t);
+          t.start();
+      }
+      for (Thread t : threads) {
+          try {
+              t.join();
+          } catch (InterruptedException e) {
+              throw new RuntimeException(e);
+          }
+      }
+      int sum = 0;
+      for (int p : parts) sum += p;
+      return sum;
+  }
+  ```
+signature: public int sumLengths(String[] words)
+examples:
+- input: new String[] {"ab", "cde"}
+  output: '5'
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/core/virtual-threads.html
+concepts:
+- JAVA.virtual-thread-executor
+tests:
+- args: new String[] {"ab", "cde"}
+  expected: '5'
+  hidden: false
+- args: new String[] {}
+  expected: '0'
+  hidden: true
+- args: new String[] {"x"}
+  expected: '1'
+  hidden: true
+reference_solution: |
+  public int sumLengths(String[] words) {
+      int[] parts = new int[words.length];
+      try (ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor()) {
+          for (int i = 0; i < words.length; i++) {
+              int slot = i;
+              executor.execute(() -> parts[slot] = words[slot].length());
+          }
+      }
+      int sum = 0;
+      for (int p : parts) sum += p;
+      return sum;
+  }
+grader: java-driver
+status: PUBLISHED

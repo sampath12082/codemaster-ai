@@ -1,0 +1,80 @@
+id: java-6646-pin-debug-blocking-in-sync
+technology: JAVA
+versions:
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Blocking Take Inside synchronized
+skills:
+- concurrency
+- virtual-threads
+- pinning
+- java-21
+objectives:
+- Blocking Take Inside synchronized
+statement: |
+  handOff returns the value it was given, passed through a queue and a consumer virtual thread. The results are correct, but the consumer calls queue.take() inside a synchronized block on a monitor that nothing else needs, so it pins its carrier while it waits. Remove the synchronized block and the unused monitor. Keep the result the same.
+
+  ```
+  public int handOff(int value) {
+      BlockingQueue<Integer> queue = new LinkedBlockingQueue<>();
+      Object monitor = new Object();
+      int[] result = new int[1];
+      Thread consumer = Thread.ofVirtual().start(() -> {
+          synchronized (monitor) {
+              try {
+                  result[0] = queue.take();
+              } catch (InterruptedException e) {
+                  Thread.currentThread().interrupt();
+              }
+          }
+      });
+      queue.add(value);
+      try {
+          consumer.join();
+      } catch (InterruptedException e) {
+          Thread.currentThread().interrupt();
+      }
+      return result[0];
+  }
+  ```
+signature: public int handOff(int value)
+examples:
+- input: '42'
+  output: '42'
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/core/virtual-threads.html
+concepts:
+- JAVA.virtual-thread-pinning
+tests:
+- args: '42'
+  expected: '42'
+  hidden: false
+- args: '0'
+  expected: '0'
+  hidden: false
+- args: '-7'
+  expected: '-7'
+  hidden: true
+reference_solution: |
+  public int handOff(int value) {
+      BlockingQueue<Integer> queue = new LinkedBlockingQueue<>();
+      int[] result = new int[1];
+      Thread consumer = Thread.ofVirtual().start(() -> {
+          try {
+              result[0] = queue.take();
+          } catch (InterruptedException e) {
+              Thread.currentThread().interrupt();
+          }
+      });
+      queue.add(value);
+      try {
+          consumer.join();
+      } catch (InterruptedException e) {
+          Thread.currentThread().interrupt();
+      }
+      return result[0];
+  }
+grader: java-driver
+status: PUBLISHED

@@ -1,0 +1,59 @@
+id: java-6633-tb-refactor-new-thread
+technology: JAVA
+versions:
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace new Thread With a Platform Builder
+skills:
+- concurrency
+- thread-builders
+- virtual-threads
+- java-21
+objectives:
+- Replace new Thread With a Platform Builder
+statement: |
+  Refactor the method so it builds its threads with Thread.ofPlatform() instead of new Thread. Each thread must be named w-0, w-1 and so on, and must be a daemon thread. Return the names joined with commas, in build order.
+
+  ```
+  public String daemonNames(int n) {
+      List<String> names = new ArrayList<>();
+      for (int i = 0; i < n; i++) {
+          Thread t = new Thread(() -> { }, "w-" + i);
+          t.setDaemon(true);
+          names.add(t.getName());
+      }
+      return String.join(",", names);
+  }
+  ```
+signature: public String daemonNames(int n)
+examples:
+- input: '2'
+  output: '"w-0,w-1"'
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/core/virtual-threads.html
+concepts:
+- JAVA.thread-builders
+tests:
+- args: '2'
+  expected: '"w-0,w-1"'
+  hidden: false
+- args: '0'
+  expected: '""'
+  hidden: false
+- args: '3'
+  expected: '"w-0,w-1,w-2"'
+  hidden: true
+reference_solution: |
+  public String daemonNames(int n) {
+      Thread.Builder.OfPlatform builder = Thread.ofPlatform().name("w-", 0).daemon(true);
+      List<String> names = new ArrayList<>();
+      for (int i = 0; i < n; i++) {
+          Thread t = builder.unstarted(() -> { });
+          names.add(t.getName());
+      }
+      return String.join(",", names);
+  }
+grader: java-driver
+status: PUBLISHED
