@@ -1,0 +1,56 @@
+id: java-7948-debug-publish-read-order
+technology: JAVA
+versions:
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Fix a Publish-and-Check Method
+skills:
+- memory-barriers
+- happens-before
+objectives:
+- Fix a Publish-and-Check Method
+statement: |
+  `publishAndCheck` should first store value in data[0], then publish readiness by storing 1 into flag[0] with release semantics, and then return the flag as this thread now sees it. After a successful publish that is 1. The method below reads the flag before publishing, so it returns a stale value. Fix the order of the statements. Keep the access modes as they are.
+
+  ```
+  public int publishAndCheck(int[] data, int[] flag, int value) {
+      java.lang.invoke.VarHandle vh = java.lang.invoke.MethodHandles.arrayElementVarHandle(int[].class);
+      int seen = (int) vh.getAcquire(flag, 0);
+      data[0] = value;
+      vh.setRelease(flag, 0, 1);
+      return seen;
+  }
+  ```
+signature: public int publishAndCheck(int[] data, int[] flag, int value)
+examples:
+- input: data = {0}, flag = {0}, value = 5
+  output: '1'
+- input: data = {0}, flag = {1}, value = 2
+  output: '1'
+reference_links:
+- https://docs.oracle.com/javase/specs/jls/se17/html/jls-17.html#jls-17.4
+concepts:
+- JAVA.memory-barriers
+tests:
+- args: new int[]{0}, new int[]{0}, 5
+  expected: '1'
+  hidden: false
+- args: new int[]{0}, new int[]{1}, 2
+  expected: '1'
+  hidden: false
+- args: new int[]{3, 3}, new int[]{0}, 0
+  expected: '1'
+  hidden: true
+reference_solution: |
+  public int publishAndCheck(int[] data, int[] flag, int value) {
+      java.lang.invoke.VarHandle vh = java.lang.invoke.MethodHandles.arrayElementVarHandle(int[].class);
+      data[0] = value;
+      vh.setRelease(flag, 0, 1);
+      return (int) vh.getAcquire(flag, 0);
+  }
+grader: java-driver
+status: PUBLISHED

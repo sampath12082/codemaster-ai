@@ -1,0 +1,55 @@
+id: java-7950-refactor-synchronized-swap
+technology: JAVA
+versions:
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace a Lock With an Atomic Swap
+skills:
+- memory-barriers
+- happens-before
+objectives:
+- Replace a Lock With an Atomic Swap
+statement: |
+  Refactor `swapIn` so it no longer uses synchronized. It stores value in box[0] and returns the previous value. Use the VarHandle method that atomically stores a new value and returns the previous one, with volatile semantics. Keep the result the same for single-threaded callers.
+
+  ```
+  public int swapIn(int[] box, int value) {
+      synchronized (box) {
+          int old = box[0];
+          box[0] = value;
+          return old;
+      }
+  }
+  ```
+signature: public int swapIn(int[] box, int value)
+examples:
+- input: box = {3}, value = 9
+  output: '3'
+reference_links:
+- https://docs.oracle.com/javase/specs/jls/se17/html/jls-17.html#jls-17.4
+concepts:
+- JAVA.memory-barriers
+tests:
+- args: new int[]{3}, 9
+  expected: '3'
+  hidden: false
+- args: new int[]{0}, 0
+  expected: '0'
+  hidden: false
+- args: new int[]{-5}, 2
+  expected: '-5'
+  hidden: true
+- args: new int[]{8, 1}, 4
+  expected: '8'
+  hidden: true
+reference_solution: |
+  public int swapIn(int[] box, int value) {
+      java.lang.invoke.VarHandle vh = java.lang.invoke.MethodHandles.arrayElementVarHandle(int[].class);
+      return (int) vh.getAndSet(box, 0, value);
+  }
+grader: java-driver
+status: PUBLISHED
