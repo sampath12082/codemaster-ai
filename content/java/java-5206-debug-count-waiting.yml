@@ -1,0 +1,60 @@
+id: java-5206-debug-count-waiting
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Too Many WAITING Threads
+skills:
+- diagnostics
+- threads
+- thread-dump
+objectives:
+- Too Many WAITING Threads
+statement: |
+  A dashboard counts WAITING threads from jstack output and reports more than jstack shows. The method below should count only lines whose thread state is WAITING. Fix it so TIMED_WAITING lines are not counted, and keep counting the WAITING lines.
+
+  ```
+  public int countWaiting(String[] lines) {
+      int n = 0;
+      for (String line : lines) {
+          if (line.contains("WAIT")) n++;
+      }
+      return n;
+  }
+  ```
+signature: public int countWaiting(String[] lines)
+examples:
+- input: 'lines = ["   java.lang.Thread.State: WAITING (parking)", "   java.lang.Thread.State: TIMED_WAITING (sleeping)"]'
+  output: '1'
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/specs/man/jstack.html
+concepts:
+- JAVA.thread-dump
+tests:
+- args: 'new String[]{"   java.lang.Thread.State: WAITING (parking)", "   java.lang.Thread.State: TIMED_WAITING (sleeping)", "   java.lang.Thread.State: RUNNABLE"}'
+  expected: '1'
+  hidden: false
+- args: new String[]{}
+  expected: '0'
+  hidden: true
+- args: 'new String[]{"   java.lang.Thread.State: WAITING (on object monitor)"}'
+  expected: '1'
+  hidden: true
+- args: 'new String[]{"   java.lang.Thread.State: TIMED_WAITING (parking)"}'
+  expected: '0'
+  hidden: true
+reference_solution: |
+  public int countWaiting(String[] lines) {
+      int n = 0;
+      for (String line : lines) {
+          if (line.contains("java.lang.Thread.State: WAITING")) n++;
+      }
+      return n;
+  }
+grader: java-driver
+status: PUBLISHED
