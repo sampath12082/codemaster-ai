@@ -1,11 +1,10 @@
-// Hints in the practice page. The server releases hints one at a time (each one after another failed
-// submission) and never sends the answer key. The page only decides how many released hints to show, one
-// step at a time, and remembers that for this browser tab.
+// Hints in the practice page. A learner can ask for hints whenever they want, up to 5 per question (fewer when
+// the question has fewer). The server sends those hints and never the answer key. The page reveals them one
+// press at a time and remembers how many are open for this browser tab.
 
 export interface HintState {
   questionId: string;
   totalHints: number;
-  failedSubmissions: number;
   released: number;
   hints: string[];
 }
@@ -60,7 +59,5 @@ export function hintPanel(state: HintState, shown: number) {
     visible: state.hints.slice(0, visible).map((text, i) => ({ label: hintLabel(i + 1, state.totalHints), text })),
     // More released hints are waiting to be shown.
     canReveal: visible < state.released,
-    // Hints exist that are not released yet: they open after another attempt that does not pass.
-    moreLocked: state.released < state.totalHints && visible >= state.released,
   };
 }

@@ -5,22 +5,24 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 
 /**
- * Releases hints one at a time. Hint n unlocks after n failed submissions on the question
- * (design: hints are released progressively). Nothing extra is stored.
+ * Hints on demand. A learner can ask for hints whenever they want, up to {@link #MAX_HINTS} per question
+ * (fewer when the question has fewer). The page reveals them one press at a time. Hints are never the answer
+ * key, and nothing extra is stored.
  */
 @Service
 public class HintService {
 
-    private final QuestionCatalog catalog;
-    private final FailureCounts failures;
+    /** The most hints one question shows. */
+    public static final int MAX_HINTS = 5;
 
-    public HintService(QuestionCatalog catalog, FailureCounts failures) {
+    private final QuestionCatalog catalog;
+
+    public HintService(QuestionCatalog catalog) {
         this.catalog = catalog;
-        this.failures = failures;
     }
 
-    public record HintState(String questionId, int totalHints, long failedSubmissions,
-                            int released, List<String> hints) {
+    /** {@code totalHints} and {@code released} are both the number the learner may see: min(5, hints written). */
+    public record HintState(String questionId, int totalHints, int released, List<String> hints) {
     }
 
     public HintState hintsFor(String userId, String questionId) {
@@ -28,8 +30,7 @@ public class HintService {
             throw new AttemptService.QuestionNotFoundException(questionId);
         }
         List<String> all = catalog.hints(questionId);
-        long failed = failures.failures(userId, questionId);
-        int released = (int) Math.min(failed, all.size());
-        return new HintState(questionId, all.size(), failed, released, all.subList(0, released));
+        int available = Math.min(MAX_HINTS, all.size());
+        return new HintState(questionId, available, available, List.copyOf(all.subList(0, available)));
     }
 }

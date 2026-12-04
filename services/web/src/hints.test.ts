@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import { copy } from './copy';
 import { clampShown, hintLabel, hintPanel, loadShown, revealNext, saveShown, type HintState } from './hints';
 
 const state = (over: Partial<HintState> = {}): HintState => ({
   questionId: 'java-001-sum-of-digits',
   totalHints: 3,
-  failedSubmissions: 1,
   released: 1,
   hints: ['Think about the remainder.'],
   ...over,
@@ -60,29 +60,43 @@ describe('hintPanel', () => {
     const panel = hintPanel(state(), 0);
     expect(panel.visible).toEqual([]);
     expect(panel.canReveal).toBe(true);
-    expect(panel.moreLocked).toBe(false);
   });
 
-  it('shows the revealed hints with their labels, and says when more are locked', () => {
-    const panel = hintPanel(state({ released: 2, hints: ['First.', 'Second.'] }), 2);
+  it('shows the revealed hints with their labels', () => {
+    const panel = hintPanel(state({ totalHints: 3, released: 3, hints: ['First.', 'Second.', 'Third.'] }), 2);
     expect(panel.visible).toEqual([
       { label: 'Hint 1 of 3', text: 'First.' },
       { label: 'Hint 2 of 3', text: 'Second.' },
     ]);
-    expect(panel.canReveal).toBe(false);
-    expect(panel.moreLocked).toBe(true);
+    expect(panel.canReveal).toBe(true);
   });
 
-  it('shows everything once all hints are released, with nothing locked', () => {
+  it('shows everything once all hints are revealed, with nothing left to reveal', () => {
     const panel = hintPanel(state({ released: 3, hints: ['a', 'b', 'c'] }), 3);
     expect(panel.visible.map((h) => h.label)).toEqual(['Hint 1 of 3', 'Hint 2 of 3', 'Hint 3 of 3']);
     expect(panel.canReveal).toBe(false);
-    expect(panel.moreLocked).toBe(false);
   });
 
   it('never shows more hints than the server released, even if the stored count is larger', () => {
     const panel = hintPanel(state({ released: 1, hints: ['only one'] }), 5);
     expect(panel.visible).toHaveLength(1);
     expect(panel.canReveal).toBe(false);
+  });
+});
+
+describe('hint copy', () => {
+  it('names the next hint and the total, without mentioning failed attempts', () => {
+    expect(copy.hints.ready(hintLabel(2, 5))).toBe('Hint 2 of 5 is ready.');
+    expect(copy.hints.allShown(5)).toBe('All 5 hints shown.');
+    expect(copy.hints.allShown(1)).toBe('All 1 hint shown.');
+    expect(JSON.stringify(copy.hints)).not.toMatch(/attempt|fail/i);
+  });
+
+  it('has a hint panel that reveals up to five hints one press at a time', () => {
+    const five = state({ totalHints: 5, released: 5, hints: ['1', '2', '3', '4', '5'] });
+    let shown = 0;
+    for (let i = 0; i < 9; i++) shown = revealNext(shown, five.released);
+    expect(shown).toBe(5);
+    expect(hintPanel(five, shown).visible).toHaveLength(5);
   });
 });

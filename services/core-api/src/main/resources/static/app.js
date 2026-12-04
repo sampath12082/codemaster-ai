@@ -224,9 +224,6 @@
         try {
           const h = await api("/api/v1/questions/" + encodeURIComponent(id) + "/hints");
           const shown = h.hints.map((text, i) => el("p", {}, "Hint " + (i + 1) + ": " + text));
-          const remaining = h.totalHints - h.released;
-          if (remaining > 0) shown.push(el("p", {}, "Next hint unlocks after " + (h.released + 1) +
-            " failed submission(s). You have " + h.failedSubmissions + " so far."));
           hintsBox.replaceChildren(...shown);
         } catch (error) {
           hintsBox.replaceChildren(errorLine(error.message));

@@ -11,41 +11,39 @@ class HintServiceTest {
 
     private static final String TWO_SUM = "java-004-two-sum";
     private final QuestionCatalog catalog = QuestionCatalog.fromDirectory(Path.of("../../content"), true);
+    private final HintService service = new HintService(catalog);
 
-    private HintService with(long failures) {
-        return new HintService(catalog, (user, question) -> failures);
+    @Test
+    void hintsAreAvailableOnRequestWithoutAnyFailedSubmission() {
+        var state = service.hintsFor("alice", TWO_SUM);
+
+        assertThat(state.released()).isPositive();
+        assertThat(state.hints()).hasSize(state.released());
+        assertThat(state.hints()).containsExactlyElementsOf(catalog.hints(TWO_SUM).subList(0, state.released()));
     }
 
     @Test
-    void noFailuresMeansNoHintsReleased() {
-        var state = with(0).hintsFor("alice", TWO_SUM);
+    void neverMoreThanFiveAndNeverMoreThanTheQuestionHas() {
+        var state = service.hintsFor("alice", TWO_SUM);
+        int written = catalog.hints(TWO_SUM).size();
 
-        assertThat(state.released()).isZero();
-        assertThat(state.hints()).isEmpty();
-        assertThat(state.totalHints()).isPositive();
-    }
-
-    @Test
-    void hintsUnlockOneFailureAtATime() {
-        int total = with(0).hintsFor("alice", TWO_SUM).totalHints();
-        assertThat(total).isGreaterThanOrEqualTo(2);
-
-        var afterOne = with(1).hintsFor("alice", TWO_SUM);
-        assertThat(afterOne.released()).isEqualTo(1);
-        assertThat(afterOne.hints()).containsExactly(catalog.hints(TWO_SUM).get(0));
-    }
-
-    @Test
-    void neverReleasesMoreThanExist() {
-        var state = with(999).hintsFor("alice", TWO_SUM);
-
+        assertThat(state.totalHints()).isEqualTo(Math.min(HintService.MAX_HINTS, written));
         assertThat(state.released()).isEqualTo(state.totalHints());
-        assertThat(state.hints()).hasSize(state.totalHints());
+    }
+
+    @Test
+    void aQuestionWithMoreThanFiveHintsShowsFive() {
+        String richest = catalog.list().stream().map(q -> q.id())
+                .filter(id -> catalog.hints(id).size() > HintService.MAX_HINTS).findFirst().orElse(null);
+        if (richest == null) {
+            return; // the content has no question with more than five hints today
+        }
+        assertThat(service.hintsFor("alice", richest).hints()).hasSize(HintService.MAX_HINTS);
     }
 
     @Test
     void unknownQuestionIsNotFound() {
-        assertThatThrownBy(() -> with(5).hintsFor("alice", "nope"))
+        assertThatThrownBy(() -> service.hintsFor("alice", "nope"))
                 .isInstanceOf(AttemptService.QuestionNotFoundException.class);
     }
 }
