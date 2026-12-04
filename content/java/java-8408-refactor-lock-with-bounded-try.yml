@@ -1,0 +1,62 @@
+id: java-8408-refactor-lock-with-bounded-try
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Refactor a Lock Into a Bounded try-finally
+skills:
+- timeouts
+- liveness
+- locks
+objectives:
+- Refactor a Lock Into a Bounded try-finally
+statement: |
+  Refactor the method so it waits at most `ms` milliseconds for the lock and returns "busy" if it does not get it. When it gets the lock, it must release the lock in a finally block. After release, it returns "ran, free=" followed by true if the lock is no longer held. An interrupt returns "interrupted" and restores the interrupt flag. The current code is:
+
+  ```
+  public String runLocked(java.util.concurrent.locks.ReentrantLock lock, long ms) {
+      lock.lock();
+      String result = "ran";
+      lock.unlock();
+      return result + ", free=" + !lock.isLocked();
+  }
+  ```
+signature: public String runLocked(java.util.concurrent.locks.ReentrantLock lock, long ms)
+examples:
+- input: lock is free and ms = 10
+  output: '"ran, free=true"'
+reference_links:
+- https://docs.oracle.com/javase/tutorial/essential/concurrency/liveness.html
+concepts:
+- JAVA.timeouts-liveness
+tests:
+- args: new java.util.concurrent.locks.ReentrantLock(), 10L
+  expected: '"ran, free=true"'
+  hidden: false
+- args: new java.util.concurrent.locks.ReentrantLock(), 0L
+  expected: '"ran, free=true"'
+  hidden: true
+reference_solution: |
+  public String runLocked(java.util.concurrent.locks.ReentrantLock lock, long ms) {
+      boolean got;
+      try {
+          got = lock.tryLock(ms, TimeUnit.MILLISECONDS);
+      } catch (InterruptedException e) {
+          Thread.currentThread().interrupt();
+          return "interrupted";
+      }
+      if (!got) return "busy";
+      try {
+          // the critical section goes here
+      } finally {
+          lock.unlock();
+      }
+      return "ran, free=" + !lock.isLocked();
+  }
+grader: java-driver
+status: PUBLISHED

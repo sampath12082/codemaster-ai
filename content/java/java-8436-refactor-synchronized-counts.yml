@@ -1,0 +1,60 @@
+id: java-8436-refactor-synchronized-counts
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace a Synchronized Map With ConcurrentHashMap
+skills:
+- contention
+- throughput
+- striping
+objectives:
+- Replace a Synchronized Map With ConcurrentHashMap
+statement: |
+  Refactor the method so it counts distinct words without the external synchronized block. Use a ConcurrentHashMap and Map.merge, so the check-then-act update is one atomic operation. The method returns the number of distinct words. The current code is:
+
+  ```
+  public int distinctCount(String[] words) {
+      Map<String, Integer> m = Collections.synchronizedMap(new HashMap<String, Integer>());
+      for (String w : words) {
+          synchronized (m) {
+              Integer c = m.get(w);
+              m.put(w, c == null ? 1 : c + 1);
+          }
+      }
+      return m.size();
+  }
+  ```
+signature: public int distinctCount(String[] words)
+examples:
+- input: '["a", "b", "a"]'
+  output: '2'
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/atomic/LongAdder.html
+concepts:
+- JAVA.contention-throughput
+tests:
+- args: new String[]{"a", "b", "a"}
+  expected: '2'
+  hidden: false
+- args: new String[]{}
+  expected: '0'
+  hidden: true
+- args: new String[]{"x", "x", "x"}
+  expected: '1'
+  hidden: true
+reference_solution: |
+  public int distinctCount(String[] words) {
+      ConcurrentHashMap<String, Integer> counts = new ConcurrentHashMap<String, Integer>();
+      for (String w : words) {
+          counts.merge(w, 1, Integer::sum);
+      }
+      return counts.size();
+  }
+grader: java-driver
+status: PUBLISHED

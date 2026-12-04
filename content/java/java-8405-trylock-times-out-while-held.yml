@@ -1,0 +1,53 @@
+id: java-8405-trylock-times-out-while-held
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Timed tryLock While Another Thread Holds the Lock
+skills:
+- timeouts
+- liveness
+- locks
+objectives:
+- Timed tryLock While Another Thread Holds the Lock
+statement: What does this program print? The main thread holds the lock until after the worker has finished.
+reference_links:
+- https://docs.oracle.com/javase/tutorial/essential/concurrency/liveness.html
+concepts:
+- JAVA.timeouts-liveness
+quiz:
+  snippet: |
+    import java.util.concurrent.TimeUnit;
+    import java.util.concurrent.locks.ReentrantLock;
+    public class Main {
+        public static void main(String[] args) throws InterruptedException {
+            ReentrantLock lock = new ReentrantLock();
+            lock.lock();
+            Thread worker = new Thread(() -> {
+                try {
+                    boolean got = lock.tryLock(10, TimeUnit.MILLISECONDS);
+                    System.out.println("acquired=" + got);
+                    if (got) lock.unlock();
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+            });
+            worker.start();
+            worker.join();
+            lock.unlock();
+        }
+    }
+  options:
+  - acquired=false
+  - acquired=true
+  - Exception in thread
+  - Compile error
+  answer: 0
+  explanation: The main thread holds the lock for the whole time the worker runs, so the worker's 10 ms timed tryLock expires and returns false. Because the main thread releases the lock only after join returns, the output is fixed and does not depend on timing.
+grader: quiz
+status: PUBLISHED

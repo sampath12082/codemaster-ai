@@ -1,0 +1,67 @@
+id: java-8422-refactor-state-summary
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Refactor a State Tally With an EnumMap
+skills:
+- thread-dumps
+- diagnosis
+- monitors
+objectives:
+- Refactor a State Tally With an EnumMap
+statement: |
+  Refactor the method so it tallies thread states with an EnumMap and Map.merge, instead of the string-keyed HashMap and manual containsKey checks. The output format must stay the same: one "STATE=count" entry per state that occurs, in the declaration order of Thread.State, separated by commas. Return an empty string for an empty array. The current code is:
+
+  ```
+  public String summary(Thread.State[] states) {
+      Map<String, Integer> counts = new HashMap<>();
+      for (Thread.State s : states) {
+          if (counts.containsKey(s.name())) counts.put(s.name(), counts.get(s.name()) + 1);
+          else counts.put(s.name(), 1);
+      }
+      List<String> parts = new ArrayList<>();
+      for (Thread.State st : Thread.State.values()) {
+          if (counts.containsKey(st.name())) parts.add(st.name() + "=" + counts.get(st.name()));
+      }
+      return String.join(",", parts);
+  }
+  ```
+signature: public String summary(Thread.State[] states)
+examples:
+- input: BLOCKED, RUNNABLE and BLOCKED
+  output: RUNNABLE=1,BLOCKED=2
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/specs/man/jstack.html
+concepts:
+- JAVA.blocked-thread-diagnosis
+tests:
+- args: new Thread.State[]{Thread.State.BLOCKED, Thread.State.RUNNABLE, Thread.State.BLOCKED}
+  expected: '"RUNNABLE=1,BLOCKED=2"'
+  hidden: false
+- args: new Thread.State[]{}
+  expected: '""'
+  hidden: true
+- args: new Thread.State[]{Thread.State.WAITING}
+  expected: '"WAITING=1"'
+  hidden: true
+reference_solution: |
+  public String summary(Thread.State[] states) {
+      EnumMap<Thread.State, Integer> counts = new EnumMap<Thread.State, Integer>(Thread.State.class);
+      for (Thread.State s : states) {
+          counts.merge(s, 1, Integer::sum);
+      }
+      StringBuilder sb = new StringBuilder();
+      for (Map.Entry<Thread.State, Integer> e : counts.entrySet()) {
+          if (sb.length() > 0) sb.append(',');
+          sb.append(e.getKey().name()).append('=').append(e.getValue());
+      }
+      return sb.toString();
+  }
+grader: java-driver
+status: PUBLISHED

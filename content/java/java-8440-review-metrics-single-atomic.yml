@@ -1,0 +1,30 @@
+id: java-8440-review-metrics-single-atomic
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Reviewing a Metrics Library on a 64-Core Host
+skills:
+- contention
+- throughput
+- striping
+objectives:
+- Reviewing a Metrics Library on a 64-Core Host
+statement: A metrics library keeps every request counter in one AtomicLong per metric. On 64-core hosts, the request path spends most of its time in compareAndSet retries on those counters. Review the design.
+examples:
+- input: 'Scenario: Reviewing a Metrics Library on a 64-Core Host'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/atomic/LongAdder.html
+concepts:
+- JAVA.contention-throughput
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Single-location atomics on hot paths cause cache-line bouncing, and retries grow with the number of cores. Replace hot counters with LongAdder or striped counters, and document that sum() is approximate during writes. Consider per-thread or per-core buffers flushed on an interval for the highest-rate metrics. Watch out for false sharing when counters sit next to each other in memory, and pad or group them so each hot counter has its own cache line. Keep the public API stable so callers do not change. Verify with a benchmark on a 64-core machine comparing throughput and p99 latency before and after, and check the exported values still match a known test load.
+grader: manual-review
+status: PUBLISHED

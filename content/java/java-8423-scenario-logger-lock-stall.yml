@@ -1,0 +1,30 @@
+id: java-8423-scenario-logger-lock-stall
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: 'Scenario: Many Threads BLOCKED on One Logger'
+skills:
+- thread-dumps
+- diagnosis
+- monitors
+objectives:
+- 'Scenario: Many Threads BLOCKED on One Logger'
+statement: A jstack dump taken during an incident shows 40 request threads BLOCKED on the same monitor, which belongs to a custom logger. You have the dump and access to the process. Walk through how you find the cause.
+examples:
+- input: 'Scenario: Scenario: Many Threads BLOCKED on One Logger'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/specs/man/jstack.html
+concepts:
+- JAVA.blocked-thread-diagnosis
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Find the monitor address from the "waiting to lock <0x...>" lines and count the threads blocked on it. Then find the owner: the thread whose stack has a "locked <0x...>" line for the same address. Read the owner's stack. If it is doing a network or disk write inside the synchronized method, that is the root cause: every other request queues behind one slow write. Confirm with two or three more dumps taken a few seconds apart, since a single dump is a snapshot. Short-term mitigation is to restart or to reduce traffic to that path. The durable fix is to move the I/O out of the lock, for example by handing log lines to a bounded queue drained by one background thread, and to use an async appender from the logging library. Add a regression test or a benchmark that shows the lock is no longer held during I/O.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,30 @@
+id: java-8411-diagnose-timeouts-at-peak
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Timeouts Only at Peak Traffic
+skills:
+- timeouts
+- liveness
+- locks
+objectives:
+- Timeouts Only at Peak Traffic
+statement: Users see 30 second timeouts only during the lunchtime peak. CPU is at 25 percent. A thread dump taken during the peak shows about 200 request threads waiting in Future.get on tasks that are stuck waiting for a database connection. Diagnose the problem.
+examples:
+- input: 'Scenario: Timeouts Only at Peak Traffic'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.oracle.com/javase/tutorial/essential/concurrency/liveness.html
+concepts:
+- JAVA.timeouts-liveness
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  The CPU is idle, so this is a waiting problem, not a compute problem. The request threads wait on Future.get with no timeout, and the tasks they wait for wait on a connection pool. Check the pool metrics: active connections, pending acquires and acquire timeouts. A pool that is always full points to slow queries, a lock held during I/O, or connections that are not returned because of a missing try-with-resources. Use the thread dump and the connection holder stack traces to find the code that keeps connections. Fix the leak or the slow query first. Then add timeouts at every wait: Future.get with a timeout, a bounded pool acquire timeout and a deadline on the request. Confirm with a load test at peak volume.
+grader: manual-review
+status: PUBLISHED

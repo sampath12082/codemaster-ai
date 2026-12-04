@@ -1,0 +1,30 @@
+id: java-8409-scenario-timeout-pileup
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: 'Scenario: Threads Pile Up Behind a Payment Call'
+skills:
+- timeouts
+- liveness
+- locks
+objectives:
+- 'Scenario: Threads Pile Up Behind a Payment Call'
+statement: Your checkout service calls a payment API through a shared HTTP client with no timeouts set. During a partial outage, request threads pile up and the whole service stops responding. Explain how you would fix the timeout behaviour, and in what order.
+examples:
+- input: 'Scenario: Scenario: Threads Pile Up Behind a Payment Call'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.oracle.com/javase/tutorial/essential/concurrency/liveness.html
+concepts:
+- JAVA.timeouts-liveness
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Start with the stop-the-bleeding step: set explicit connect and response timeouts on the shared client, using Duration values (java.net.http.HttpClient.Builder.connectTimeout and HttpRequest.Builder.timeout on Java 11 and later, or setConnectTimeout and setReadTimeout on older clients). Then bound every wait that can block a request thread: the connection pool wait, the executor queue and any Future.get, each with its own timeout. Make sure a timed-out call cancels or abandons its work. Next, add a circuit breaker or fast failure so that a dead dependency stops consuming threads. Retry only idempotent calls, with backoff and jitter, and only within the remaining budget. Finally, confirm with a load test that injects slow responses, and add an alert on timeout rate and thread pool queue depth.
+grader: manual-review
+status: PUBLISHED
