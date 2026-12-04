@@ -1,0 +1,58 @@
+id: java-5220-refactor-histogram-stream
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Histogram Bytes as a Stream
+skills:
+- diagnostics
+- heap-dump
+- memory
+objectives:
+- Histogram Bytes as a Stream
+statement: |
+  Refactor the loop into one stream pipeline. Behaviour must stay the same: each line is split on whitespace after trimming, lines with at least four fields whose class name (the fourth field) starts with java.lang. are counted, and the bytes value is the third field. Return the total.
+
+  ```
+  public int javaLangBytes(String[] lines) {
+      int total = 0;
+      for (String line : lines) {
+          String[] p = line.trim().split("\\s+");
+          if (p.length >= 4 && p[3].startsWith("java.lang.")) total += Integer.parseInt(p[2]);
+      }
+      return total;
+  }
+  ```
+signature: public int javaLangBytes(String[] lines)
+examples:
+- input: 'lines = ["1: 10 240 java.lang.String", "2: 3 96 com.example.Order"]'
+  output: '240'
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/specs/man/jmap.html
+concepts:
+- JAVA.heap-dump
+tests:
+- args: 'new String[]{"1: 10 240 java.lang.String", "2: 3 96 com.example.Order", "3: 2 80 java.lang.Integer"}'
+  expected: '320'
+  hidden: false
+- args: new String[]{}
+  expected: '0'
+  hidden: true
+- args: new String[]{"Total 5 100"}
+  expected: '0'
+  hidden: true
+reference_solution: |
+  public int javaLangBytes(String[] lines) {
+      return Arrays.stream(lines)
+          .map(line -> line.trim().split("\\s+"))
+          .filter(p -> p.length >= 4 && p[3].startsWith("java.lang."))
+          .mapToInt(p -> Integer.parseInt(p[2]))
+          .sum();
+  }
+grader: java-driver
+status: PUBLISHED

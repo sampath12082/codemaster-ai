@@ -1,0 +1,59 @@
+id: java-5208-refactor-thread-names-stream
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Thread Names as a Stream
+skills:
+- diagnostics
+- threads
+- thread-dump
+objectives:
+- Thread Names as a Stream
+statement: |
+  Refactor the loop so it uses a stream. Behaviour must stay the same: a header line of a thread dump starts with a double quote, and the thread name is the text between the first and second quote. Return the names in input order, joined with commas. Lines that do not start with a quote are ignored.
+
+  ```
+  public String threadNames(String[] lines) {
+      StringBuilder sb = new StringBuilder();
+      for (String l : lines) {
+          if (l.startsWith("\"")) {
+              if (sb.length() > 0) sb.append(",");
+              sb.append(l.substring(1, l.indexOf('"', 1)));
+          }
+      }
+      return sb.toString();
+  }
+  ```
+signature: public String threadNames(String[] lines)
+examples:
+- input: 'lines = ["\"main\" #1 prio=5", "   java.lang.Thread.State: RUNNABLE", "\"worker-1\" #12 daemon"]'
+  output: main,worker-1
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/specs/man/jstack.html
+concepts:
+- JAVA.thread-dump
+tests:
+- args: 'new String[]{"\"main\" #1 prio=5", "   java.lang.Thread.State: RUNNABLE", "\"worker-1\" #12 daemon prio=5"}'
+  expected: '"main,worker-1"'
+  hidden: false
+- args: new String[]{}
+  expected: '""'
+  hidden: true
+- args: 'new String[]{"   java.lang.Thread.State: BLOCKED"}'
+  expected: '""'
+  hidden: true
+reference_solution: |
+  public String threadNames(String[] lines) {
+      return Arrays.stream(lines)
+          .filter(l -> l.startsWith("\""))
+          .map(l -> l.substring(1, l.indexOf('"', 1)))
+          .collect(Collectors.joining(","));
+  }
+grader: java-driver
+status: PUBLISHED
