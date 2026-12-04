@@ -1,0 +1,60 @@
+id: java-1713-refactor-strategy-to-fi
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace a Strategy Class Hierarchy
+skills:
+- functional-interfaces
+- functional
+objectives:
+- Replace a Strategy Class Hierarchy
+statement: |
+  Refactor the discount strategy classes into a single functional interface with lambdas, keeping behaviour: "gold" gets 20% off, "silver" 10% off, anyone else pays full price. Use integer maths (price * percent / 100).
+
+  ```
+  interface Discount { int apply(int price); }
+  class Gold implements Discount { public int apply(int p) { return p - p * 20 / 100; } }
+  class Silver implements Discount { public int apply(int p) { return p - p * 10 / 100; } }
+  class None implements Discount { public int apply(int p) { return p; } }
+  public int price(String tier, int p) {
+      Discount d = tier.equals("gold") ? new Gold() : tier.equals("silver") ? new Silver() : new None();
+      return d.apply(p);
+  }
+  ```
+signature: public int price(String tier, int p)
+examples:
+- input: tier = "gold", p = 200
+  output: '160'
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/function/package-summary.html
+concepts:
+- JAVA.functional-interfaces
+tests:
+- args: '"gold", 200'
+  expected: '160'
+  hidden: false
+- args: '"silver", 200'
+  expected: '180'
+  hidden: true
+- args: '"none", 200'
+  expected: '200'
+  hidden: true
+- args: '"gold", 0'
+  expected: '0'
+  hidden: true
+reference_solution: |
+  interface Discount { int apply(int price); }
+  public int price(String tier, int p) {
+      Map<String, Discount> m = new HashMap<>();
+      m.put("gold", x -> x - x * 20 / 100);
+      m.put("silver", x -> x - x * 10 / 100);
+      return m.getOrDefault(tier, x -> x).apply(p);
+  }
+grader: java-driver
+status: PUBLISHED
