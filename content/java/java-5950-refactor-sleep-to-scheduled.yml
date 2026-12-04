@@ -1,0 +1,66 @@
+id: java-5950-refactor-sleep-to-scheduled
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replacing a Sleep Guess With a Scheduled Result
+skills:
+- scheduling
+- executors
+- timing
+objectives:
+- Replacing a Sleep Guess With a Scheduled Result
+statement: |
+  The method below starts a thread that doubles x, sleeps 50 milliseconds, and hopes the thread has finished. The sleep is a guess: on a slow machine the method returns 0 before the thread writes its result.
+
+  ```
+  public int delayedDouble(int x) throws InterruptedException {
+      final int[] result = new int[1];
+      Thread t = new Thread(() -> { result[0] = x * 2; });
+      t.start();
+      Thread.sleep(50);
+      return result[0];
+  }
+  ```
+
+  Refactor it to a scheduled task whose result is read with get, so there is no sleep and no guess. Use the signature below, which does not declare checked exceptions.
+signature: public int delayedDouble(int x)
+examples:
+- input: x = 4
+  output: '8'
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/ScheduledExecutorService.html
+concepts:
+- JAVA.scheduled-executor
+tests:
+- args: '4'
+  expected: '8'
+  hidden: false
+- args: '0'
+  expected: '0'
+  hidden: false
+- args: '-3'
+  expected: '-6'
+  hidden: true
+- args: '21'
+  expected: '42'
+  hidden: true
+reference_solution: |
+  public int delayedDouble(int x) {
+      ScheduledExecutorService s = Executors.newSingleThreadScheduledExecutor();
+      try {
+          ScheduledFuture<Integer> f = s.schedule(() -> x * 2, 50, TimeUnit.MILLISECONDS);
+          return f.get();
+      } catch (InterruptedException | ExecutionException e) {
+          throw new IllegalStateException(e);
+      } finally {
+          s.shutdown();
+      }
+  }
+grader: java-driver
+status: PUBLISHED

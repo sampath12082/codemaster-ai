@@ -1,0 +1,54 @@
+id: java-5905-failure-wrapped-in-execution
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: What the Caller Sees From a Failed Task
+skills:
+- executors
+- futures
+- callables
+objectives:
+- What the Caller Sees From a Failed Task
+statement: What does this program print?
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/ExecutorService.html
+concepts:
+- JAVA.executor-service
+quiz:
+  snippet: |
+    import java.util.concurrent.*;
+    public class Main {
+        public static void main(String[] args) throws Exception {
+            ExecutorService pool = Executors.newSingleThreadExecutor();
+            try {
+                Future<Integer> ok = pool.submit(() -> 6 * 7);
+                Future<Integer> bad = pool.submit(() -> {
+                    if (true) throw new IllegalStateException("boom");
+                    return 0;
+                });
+                System.out.print(ok.get() + " ");
+                try {
+                    bad.get();
+                } catch (ExecutionException e) {
+                    System.out.print(e.getMessage());
+                }
+            } finally {
+                pool.shutdown();
+            }
+        }
+    }
+  options:
+  - 42 boom
+  - '42 java.lang.IllegalStateException: boom'
+  - 42 null
+  - boom 42
+  answer: 1
+  explanation: ExecutionException.getMessage() returns the cause's toString(), so it includes the class name. Use getCause().getMessage() to get just boom. The pool is shut down in finally so the JVM can exit.
+grader: quiz
+status: PUBLISHED

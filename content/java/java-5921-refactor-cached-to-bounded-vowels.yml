@@ -1,0 +1,92 @@
+id: java-5921-refactor-cached-to-bounded-vowels
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Vowel Counts on a Bounded Pool
+skills:
+- executors
+- thread-pools
+- queues
+objectives:
+- Vowel Counts on a Bounded Pool
+statement: |
+  The method below counts vowels in each word on a cached thread pool, then sums the counts. A cached pool can create one thread per task, so a large input can exhaust memory. Refactor it to use a fixed pool of 3 threads, keep the results the same, and shut the pool down in a finally block.
+
+  ```
+  public int vowels(String[] words) {
+      ExecutorService pool = Executors.newCachedThreadPool();
+      List<Future<Integer>> futures = new ArrayList<>();
+      for (final String w : words) {
+          futures.add(pool.submit(new Callable<Integer>() {
+              public Integer call() {
+                  int n = 0;
+                  for (char c : w.toLowerCase().toCharArray()) {
+                      if ("aeiou".indexOf(c) >= 0) n++;
+                  }
+                  return n;
+              }
+          }));
+      }
+      int total = 0;
+      try {
+          for (Future<Integer> f : futures) total += f.get();
+      } catch (Exception e) {
+          throw new IllegalStateException(e);
+      }
+      return total;
+  }
+  ```
+signature: public int vowels(String[] words)
+examples:
+- input: words = {"banana", "sky"}
+  output: '3'
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/Executors.html
+concepts:
+- JAVA.executors-factory
+tests:
+- args: new String[]{"banana", "sky"}
+  expected: '3'
+  hidden: false
+- args: new String[]{}
+  expected: '0'
+  hidden: true
+- args: new String[]{"AEIOU"}
+  expected: '5'
+  hidden: true
+- args: new String[]{"rhythm", "a", "E"}
+  expected: '2'
+  hidden: true
+reference_solution: |
+  public int vowels(String[] words) {
+      ExecutorService pool = Executors.newFixedThreadPool(3);
+      try {
+          List<Future<Integer>> futures = new ArrayList<>();
+          for (final String w : words) {
+              futures.add(pool.submit(() -> {
+                  int n = 0;
+                  for (char c : w.toLowerCase().toCharArray()) {
+                      if ("aeiou".indexOf(c) >= 0) n++;
+                  }
+                  return n;
+              }));
+          }
+          int total = 0;
+          for (Future<Integer> f : futures) {
+              total += f.get();
+          }
+          return total;
+      } catch (InterruptedException | ExecutionException e) {
+          throw new IllegalStateException(e);
+      } finally {
+          pool.shutdown();
+      }
+  }
+grader: java-driver
+status: PUBLISHED

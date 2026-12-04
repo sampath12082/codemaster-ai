@@ -1,0 +1,79 @@
+id: java-5934-refactor-shutdownnow-to-shutdown
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Summing Without Dropping Tasks
+skills:
+- executors
+- shutdown
+- lifecycle
+objectives:
+- Summing Without Dropping Tasks
+statement: |
+  The method below sums the values by submitting one task per value. It then calls shutdownNow before reading the futures. shutdownNow removes queued tasks without running them, so their futures never complete and f.get() can block forever.
+
+  ```
+  public int total(int[] values) throws InterruptedException, ExecutionException {
+      ExecutorService pool = Executors.newFixedThreadPool(3);
+      List<Future<Integer>> futures = new ArrayList<>();
+      for (final int v : values) {
+          futures.add(pool.submit(() -> v));
+      }
+      pool.shutdownNow();
+      int sum = 0;
+      for (Future<Integer> f : futures) {
+          sum += f.get();
+      }
+      return sum;
+  }
+  ```
+
+  Refactor it so every task runs and the method cannot hang. Use the signature below, which does not declare checked exceptions.
+signature: public int total(int[] values)
+examples:
+- input: values = {1, 2, 3}
+  output: '6'
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/ExecutorService.html
+concepts:
+- JAVA.shutdown-await
+tests:
+- args: new int[]{1, 2, 3}
+  expected: '6'
+  hidden: false
+- args: new int[]{}
+  expected: '0'
+  hidden: true
+- args: new int[]{5, -5, 10}
+  expected: '10'
+  hidden: true
+- args: new int[]{100}
+  expected: '100'
+  hidden: true
+reference_solution: |
+  public int total(int[] values) {
+      ExecutorService pool = Executors.newFixedThreadPool(3);
+      try {
+          List<Future<Integer>> futures = new ArrayList<>();
+          for (final int v : values) {
+              futures.add(pool.submit(() -> v));
+          }
+          int sum = 0;
+          for (Future<Integer> f : futures) {
+              sum += f.get();
+          }
+          return sum;
+      } catch (InterruptedException | ExecutionException e) {
+          throw new IllegalStateException(e);
+      } finally {
+          pool.shutdown();
+      }
+  }
+grader: java-driver
+status: PUBLISHED

@@ -1,0 +1,71 @@
+id: java-5931-complete-finish-and-await
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODE_COMPLETION
+difficulty: MEDIUM
+level: L3
+title: Shut Down, Wait and Report
+skills:
+- executors
+- shutdown
+- lifecycle
+objectives:
+- Shut Down, Wait and Report
+statement: |
+  Complete the method so it submits one task per value to a pool of 2 threads. Each task returns its value. Sum the results. Then call shutdown, wait up to 5 seconds with awaitTermination, and return "sum=S terminated=T", where S is the sum and T is the boolean from awaitTermination.
+
+  ```
+  public String finish(int[] values) {
+      ExecutorService pool = Executors.newFixedThreadPool(2);
+      // complete: submit, sum, shutdown, awaitTermination, return the report
+  }
+  ```
+signature: public String finish(int[] values)
+examples:
+- input: values = {1, 2, 3}
+  output: '"sum=6 terminated=true"'
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/ExecutorService.html
+concepts:
+- JAVA.shutdown-await
+tests:
+- args: new int[]{1, 2, 3}
+  expected: '"sum=6 terminated=true"'
+  hidden: false
+- args: new int[]{}
+  expected: '"sum=0 terminated=true"'
+  hidden: true
+- args: new int[]{10, -4}
+  expected: '"sum=6 terminated=true"'
+  hidden: true
+- args: new int[]{7}
+  expected: '"sum=7 terminated=true"'
+  hidden: true
+reference_solution: |
+  public String finish(int[] values) {
+      ExecutorService pool = Executors.newFixedThreadPool(2);
+      try {
+          List<Future<Integer>> futures = new ArrayList<>();
+          for (final int v : values) {
+              futures.add(pool.submit(() -> v));
+          }
+          int sum = 0;
+          for (Future<Integer> f : futures) {
+              sum += f.get();
+          }
+          pool.shutdown();
+          boolean terminated = pool.awaitTermination(5, TimeUnit.SECONDS);
+          return "sum=" + sum + " terminated=" + terminated;
+      } catch (InterruptedException | ExecutionException e) {
+          Thread.currentThread().interrupt();
+          return "interrupted";
+      } finally {
+          pool.shutdownNow();
+      }
+  }
+grader: java-driver
+status: PUBLISHED
