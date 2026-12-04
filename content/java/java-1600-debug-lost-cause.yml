@@ -1,0 +1,56 @@
+id: java-1600-debug-lost-cause
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: A Wrapper That Loses the Original Exception
+skills:
+- exceptions
+- chaining
+objectives:
+- A Wrapper That Loses the Original Exception
+statement: |
+  run returns the class name of the root cause of a wrapped failure. The wrapper copies only the message, so the root cause is lost and the result is wrong. Fix the wrapping.
+
+  ```
+  static void low() throws java.io.IOException { throw new java.io.IOException("disk"); }
+  static void high() { try { low(); } catch (java.io.IOException e) { throw new IllegalStateException(e.getMessage()); } }
+  public String run() {
+      try { high(); return "ok"; }
+      catch (IllegalStateException e) {
+          Throwable t = e;
+          while (t.getCause() != null) t = t.getCause();
+          return t.getClass().getSimpleName();
+      }
+  }
+  ```
+signature: public String run()
+examples:
+- input: (no arguments)
+  output: IOException
+reference_links:
+- https://docs.oracle.com/javase/tutorial/essential/exceptions/chained.html
+concepts:
+- JAVA.exception-chaining
+tests:
+- args: ''
+  expected: '"IOException"'
+  hidden: false
+reference_solution: |
+  static void low() throws java.io.IOException { throw new java.io.IOException("disk"); }
+  static void high() { try { low(); } catch (java.io.IOException e) { throw new IllegalStateException(e.getMessage(), e); } }
+  public String run() {
+      try { high(); return "ok"; }
+      catch (IllegalStateException e) {
+          Throwable t = e;
+          while (t.getCause() != null) t = t.getCause();
+          return t.getClass().getSimpleName();
+      }
+  }
+grader: java-driver
+status: PUBLISHED

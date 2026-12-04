@@ -1,0 +1,72 @@
+id: java-1586-debug-close-exception-hides-body
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: A Finally Block That Hides the Real Failure
+skills:
+- exceptions
+- resources
+objectives:
+- A Finally Block That Hides the Real Failure
+statement: |
+  run(failBody, failClose) returns the message of the exception that escapes: the body failure ("body") must win over a close failure ("close"). With manual finally code the close failure replaces the body failure. Fix it using try-with-resources.
+
+  ```
+  static class R implements AutoCloseable {
+      final boolean fail; R(boolean f) { fail = f; }
+      public void close() { if (fail) throw new IllegalStateException("close"); }
+  }
+  public String run(boolean failBody, boolean failClose) {
+      R r = new R(failClose);
+      try {
+          if (failBody) throw new RuntimeException("body");
+          return "ok";
+      } catch (RuntimeException e) {
+          return e.getMessage();
+      } finally {
+          try { r.close(); } catch (RuntimeException e) { throw e; }
+      }
+  }
+  ```
+signature: public String run(boolean failBody, boolean failClose)
+examples:
+- input: failBody = true, failClose = true
+  output: body
+reference_links:
+- https://docs.oracle.com/javase/tutorial/essential/exceptions/tryResourceClose.html
+concepts:
+- JAVA.try-with-resources
+tests:
+- args: true, true
+  expected: '"body"'
+  hidden: false
+- args: false, false
+  expected: '"ok"'
+  hidden: true
+- args: true, false
+  expected: '"body"'
+  hidden: true
+- args: false, true
+  expected: '"close"'
+  hidden: true
+reference_solution: |
+  static class R implements AutoCloseable {
+      final boolean fail; R(boolean f) { fail = f; }
+      public void close() { if (fail) throw new IllegalStateException("close"); }
+  }
+  public String run(boolean failBody, boolean failClose) {
+      try (R r = new R(failClose)) {
+          if (failBody) throw new RuntimeException("body");
+          return "ok";
+      } catch (RuntimeException e) {
+          return e.getMessage();
+      }
+  }
+grader: java-driver
+status: PUBLISHED

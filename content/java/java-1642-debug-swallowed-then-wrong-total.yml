@@ -1,0 +1,64 @@
+id: java-1642-debug-swallowed-then-wrong-total
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: A Total That Silently Ignores Bad Rows
+skills:
+- exceptions
+- antipatterns
+objectives:
+- A Total That Silently Ignores Bad Rows
+statement: |
+  total(rows) must add the integers and throw IllegalArgumentException naming the first bad row (the wrapper returns "ERR:<row>"). It swallows bad rows and returns a smaller total. Fix it.
+
+  ```
+  static int total(String[] rows) {
+      int t = 0;
+      for (String r : rows) { try { t += Integer.parseInt(r); } catch (Exception e) { } }
+      return t;
+  }
+  public String run(String[] rows) {
+      try { return String.valueOf(total(rows)); } catch (IllegalArgumentException e) { return "ERR:" + e.getMessage(); }
+  }
+  ```
+signature: public String run(String[] rows)
+examples:
+- input: rows = ["1", "2"]
+  output: '3'
+reference_links:
+- https://docs.oracle.com/javase/tutorial/essential/exceptions/catch.html
+concepts:
+- JAVA.exception-antipatterns
+tests:
+- args: new String[]{"1","2"}
+  expected: '"3"'
+  hidden: false
+- args: new String[]{"1","x","3"}
+  expected: '"ERR:x"'
+  hidden: true
+- args: new String[]{}
+  expected: '"0"'
+  hidden: true
+- args: new String[]{"", "4"}
+  expected: '"ERR:"'
+  hidden: true
+reference_solution: |
+  static int total(String[] rows) {
+      int t = 0;
+      for (String r : rows) {
+          try { t += Integer.parseInt(r); }
+          catch (NumberFormatException e) { throw new IllegalArgumentException(r, e); }
+      }
+      return t;
+  }
+  public String run(String[] rows) {
+      try { return String.valueOf(total(rows)); } catch (IllegalArgumentException e) { return "ERR:" + e.getMessage(); }
+  }
+grader: java-driver
+status: PUBLISHED

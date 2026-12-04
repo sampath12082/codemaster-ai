@@ -1,0 +1,66 @@
+id: java-1614-debug-finally-swallows-exception
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: A finally That Hides a Failure
+skills:
+- exceptions
+- finally
+objectives:
+- A finally That Hides a Failure
+statement: |
+  run(fail) should propagate the RuntimeException when fail is true (the wrapper returns "THROWN"), and return "done" otherwise. The finally block returns and swallows the exception. Fix it while still counting cleanups.
+
+  ```
+  static int cleanups;
+  static String work(boolean fail) {
+      try {
+          if (fail) throw new RuntimeException("x");
+          return "done";
+      } finally {
+          cleanups++;
+          return "swallowed";
+      }
+  }
+  public String run(boolean fail) {
+      cleanups = 0;
+      try { return work(fail) + cleanups; } catch (RuntimeException e) { return "THROWN" + cleanups; }
+  }
+  ```
+signature: public String run(boolean fail)
+examples:
+- input: fail = false
+  output: done1
+reference_links:
+- https://docs.oracle.com/javase/specs/jls/se17/html/jls-11.html#jls-11.2
+concepts:
+- JAVA.finally-semantics
+tests:
+- args: 'false'
+  expected: '"done1"'
+  hidden: false
+- args: 'true'
+  expected: '"THROWN1"'
+  hidden: false
+reference_solution: |
+  static int cleanups;
+  static String work(boolean fail) {
+      try {
+          if (fail) throw new RuntimeException("x");
+          return "done";
+      } finally {
+          cleanups++;
+      }
+  }
+  public String run(boolean fail) {
+      cleanups = 0;
+      try { String r = work(fail); return r + cleanups; } catch (RuntimeException e) { return "THROWN" + cleanups; }
+  }
+grader: java-driver
+status: PUBLISHED
