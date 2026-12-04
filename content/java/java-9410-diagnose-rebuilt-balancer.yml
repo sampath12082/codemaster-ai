@@ -1,0 +1,30 @@
+id: java-9410-diagnose-rebuilt-balancer
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: One Server Gets Almost All Traffic
+skills:
+- distributed-systems
+- load-balancing
+- weighted-round-robin
+objectives:
+- One Server Gets Almost All Traffic
+statement: Three servers have weights 3, 1 and 1. Dashboards show the weight-3 server taking nearly all requests, far above the 60 percent the weights predict. The gateway creates a new balancer object for each request, copies the weights into it and calls pick once on that object. Give your diagnosis and the fix.
+examples:
+- input: 'Scenario: One Server Gets Almost All Traffic'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://en.wikipedia.org/wiki/Weighted_round_robin
+concepts:
+- JAVA.dsb-weighted-round-robin
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Diagnosis. Each new balancer starts with every current value at zero. The single pick adds the weights to zero, so the highest weight wins, and that is the heavy server. The rotation state is thrown away on every request, so the smooth schedule never runs past its first pick. Fix. Build one balancer for the pool when the pool is built, and call pick on that same object for every request. Make the state safe for concurrent callers, for example with a short synchronized block around the add, choose and subtract steps. Add a unit test that calls pick on one balancer several times and checks the counts against the weights. Add a dashboard panel for each backend's share of requests compared with its weight, and alert when the share drifts from the target.
+grader: manual-review
+status: PUBLISHED

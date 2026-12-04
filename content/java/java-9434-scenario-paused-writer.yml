@@ -1,0 +1,31 @@
+id: java-9434-scenario-paused-writer
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: A Writer Wakes Up After Its Lease Expired
+skills:
+- distributed-systems
+- fencing-tokens
+- distributed-locks
+- leases
+objectives:
+- A Writer Wakes Up After Its Lease Expired
+statement: Worker A holds a lease on a shared file and pauses for 40 seconds during a full garbage collection. The lease lasts 30 seconds. Worker B takes the lease, receives token 52 and writes. Worker A wakes up and writes with its token 51, and its own check says it still holds the lease. Walk through what should happen, and what the storage must do for this to be safe.
+examples:
+- input: 'Scenario: A Writer Wakes Up After Its Lease Expired'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html
+concepts:
+- JAVA.dsb-fencing-token
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Worker A should not be able to corrupt the file. Its own check is local and wrong: the lease expired during the pause, and A cannot know that until it asks the lock service. The storage must hold the highest token it has accepted, which is 52 after B wrote. When A's write with token 51 arrives, the storage rejects it because 51 is lower. A gets an error, drops the lease and restarts the job from a fresh read of the file. Also check the lease length against the pauses. A 30-second lease is shorter than a long pause, so it fails often. Renew the lease during long work, watch the pause metrics, and size the lease to cover typical pauses. Fencing protects the storage. It does not stop A from doing wasted work, or from calling other systems that do not check tokens.
+grader: manual-review
+status: PUBLISHED

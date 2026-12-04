@@ -1,0 +1,86 @@
+id: java-9433-refactor-token-gate-helper
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Extract the Freshness Check
+skills:
+- distributed-systems
+- fencing-tokens
+- distributed-locks
+- leases
+objectives:
+- Extract the Freshness Check
+statement: |
+  Refactor `acceptWrites` so that the freshness test lives in a helper named `isFresh`. It takes the token and the highest value, and returns true when the write may be accepted. Keep the update of the highest value in the loop. Behaviour must not change.
+
+  ```
+  public List<Boolean> acceptWrites(int[] tokens) {
+      List<Boolean> accepted = new ArrayList<Boolean>();
+      int highest = -1;
+      for (int token : tokens) {
+          boolean ok = token >= highest;
+          if (ok) {
+              highest = token;
+              accepted.add(true);
+          } else {
+              accepted.add(false);
+          }
+      }
+      return accepted;
+  }
+  ```
+signature: public List<Boolean> acceptWrites(int[] tokens)
+examples:
+- input: tokens = [4, 6, 5]
+  output: '[true, true, false]'
+- input: tokens = [5, 3, 5]
+  output: '[true, false, true]'
+reference_links:
+- https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html
+concepts:
+- JAVA.dsb-fencing-token
+tests:
+- args: new int[]{4,6,5}
+  expected: Arrays.asList(true, true, false)
+  hidden: false
+- args: new int[]{5,3,5}
+  expected: Arrays.asList(true, false, true)
+  hidden: false
+- args: new int[]{5,3,4}
+  expected: Arrays.asList(true, false, false)
+  hidden: true
+- args: new int[]{0}
+  expected: Arrays.asList(true)
+  hidden: true
+- args: new int[]{}
+  expected: new ArrayList<Boolean>()
+  hidden: true
+- args: new int[]{2,9,9,1,10}
+  expected: Arrays.asList(true, true, true, false, true)
+  hidden: true
+reference_solution: |
+  public List<Boolean> acceptWrites(int[] tokens) {
+      List<Boolean> accepted = new ArrayList<Boolean>();
+      int highest = -1;
+      for (int token : tokens) {
+          if (isFresh(token, highest)) {
+              highest = token;
+              accepted.add(true);
+          } else {
+              accepted.add(false);
+          }
+      }
+      return accepted;
+  }
+
+  private static boolean isFresh(int token, int highest) {
+      return token >= highest;
+  }
+grader: java-driver
+status: PUBLISHED

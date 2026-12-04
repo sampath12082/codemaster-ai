@@ -1,0 +1,78 @@
+id: java-9420-refactor-alive-scan
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Refactor the Leader Scan With a Helper
+skills:
+- distributed-systems
+- leader-election
+- heartbeats
+- failure-detection
+objectives:
+- Refactor the Leader Scan With a Helper
+statement: |
+  Refactor `leaderAt` so that the alive test lives in a helper named `isAlive`, which takes the last heartbeat time, `now` and `timeoutMillis`, and returns true when the node is alive. Scan the ids from the lowest upward and return at the first alive node, instead of scanning down and overwriting the answer. Behaviour must not change.
+
+  ```
+  public int leaderAt(int[] lastSeen, int now, int timeoutMillis) {
+      int leader = -1;
+      for (int i = lastSeen.length - 1; i >= 0; i--) {
+          boolean alive = lastSeen[i] >= 0 && now - lastSeen[i] <= timeoutMillis;
+          if (alive) {
+              leader = i;
+          }
+      }
+      return leader;
+  }
+  ```
+signature: public int leaderAt(int[] lastSeen, int now, int timeoutMillis)
+examples:
+- input: lastSeen = [-1, 900, 1000], now = 1000, timeoutMillis = 50
+  output: '2'
+- input: lastSeen = [100, 200, -1], now = 260, timeoutMillis = 100
+  output: '1'
+reference_links:
+- https://en.wikipedia.org/wiki/Bully_algorithm
+concepts:
+- JAVA.dsb-leader-election
+tests:
+- args: new int[]{-1,900,1000}, 1000, 50
+  expected: '2'
+  hidden: false
+- args: new int[]{300,100,200}, 400, 150
+  expected: '0'
+  hidden: true
+- args: new int[]{-1,900,1000}, 1100, 200
+  expected: '1'
+  hidden: true
+- args: new int[]{-1,900,1000}, 1300, 200
+  expected: '-1'
+  hidden: true
+- args: new int[]{0,0}, 100, 100
+  expected: '0'
+  hidden: true
+- args: new int[]{-1,-1,50}, 60, 10
+  expected: '2'
+  hidden: true
+- args: new int[]{7,7,7}, 7, 0
+  expected: '0'
+  hidden: true
+reference_solution: |
+  public int leaderAt(int[] lastSeen, int now, int timeoutMillis) {
+      for (int i = 0; i < lastSeen.length; i++) {
+          if (isAlive(lastSeen[i], now, timeoutMillis)) return i;
+      }
+      return -1;
+  }
+
+  private static boolean isAlive(int lastSeen, int now, int timeoutMillis) {
+      return lastSeen >= 0 && now - lastSeen <= timeoutMillis;
+  }
+grader: java-driver
+status: PUBLISHED

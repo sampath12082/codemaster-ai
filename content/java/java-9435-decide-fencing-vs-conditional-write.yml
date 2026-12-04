@@ -1,0 +1,31 @@
+id: java-9435-decide-fencing-vs-conditional-write
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Fencing Tokens or Conditional Writes
+skills:
+- distributed-systems
+- fencing-tokens
+- distributed-locks
+- leases
+objectives:
+- Fencing Tokens or Conditional Writes
+statement: A job updates a row in a SQL table and also writes a file to an object store that has no conditional-write support. Two job replicas can run the same update after a failover. Choose how you stop a stale replica from overwriting newer data in each system, and say what you accept.
+examples:
+- input: 'Scenario: Fencing Tokens or Conditional Writes'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html
+concepts:
+- JAVA.dsb-fencing-token
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  For the SQL row, use a version column and a conditional update in the same transaction, for example UPDATE ... WHERE version = ?. The database enforces the check, so the lock only reduces duplicate work and is not needed for correctness. For the object store, which cannot compare versions, write the file under a name that includes the fencing token or job version. Then move a manifest pointer to that file with a conditional write, on a system that supports one. Without any conditional write, the design relies on a single writer enforced elsewhere, which is a weaker guarantee, and you should say so. Accept that a stale replica may leave an orphan file, and run a cleanup job for files that no manifest refers to. Monitor orphan counts and failed conditional writes.
+grader: manual-review
+status: PUBLISHED

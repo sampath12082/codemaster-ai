@@ -1,0 +1,31 @@
+id: java-9437-review-lease-without-fencing
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: A Lock Service Without Fencing
+skills:
+- distributed-systems
+- fencing-tokens
+- distributed-locks
+- leases
+objectives:
+- A Lock Service Without Fencing
+statement: A design uses a lock service for leases. Each worker checks its own timer to know whether it still holds the lock, and the storage accepts every write without a token. The team proposes making tokens from the worker's wall-clock time in milliseconds, which the storage can then compare. Review the design and list the defects with fixes.
+examples:
+- input: 'Scenario: A Lock Service Without Fencing'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html
+concepts:
+- JAVA.dsb-fencing-token
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Defects. The worker's own timer is the only check, and a paused worker's timer can mislead it after it resumes, so the storage must enforce the rule. Fix: the storage checks a token on every write. Wall-clock tokens are not safe. Clocks on different machines skew or step backward, and two grants in the same millisecond tie. Fix: use the counter that the lock service issues on each grant, which only goes up. Accepting every write without a check means nothing is fenced. Fix: add the token to each write, and check it in the storage. If renewal runs in the work thread, a busy worker stops renewing and loses the lease while it still works. Fix: renew on a separate thread with a safety margin. A write path through a cache or a queue can also reorder tokens. Fix: carry the token through that path, and check it at the final store.
+grader: manual-review
+status: PUBLISHED

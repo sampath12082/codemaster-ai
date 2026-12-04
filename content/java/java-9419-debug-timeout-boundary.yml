@@ -1,0 +1,71 @@
+id: java-9419-debug-timeout-boundary
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: A Node Dropped One Millisecond Early
+skills:
+- distributed-systems
+- leader-election
+- heartbeats
+- failure-detection
+objectives:
+- A Node Dropped One Millisecond Early
+statement: |
+  `leaderAt` should return the lowest id of the nodes that are alive at time `now`. A node is alive when it has sent a heartbeat and `now - lastSeen[i]` is at most `timeoutMillis`, so a node whose last heartbeat is exactly `timeoutMillis` old is still alive. A node with `lastSeen` of -1 has never sent a heartbeat and is never alive.
+
+  A report says that with `lastSeen = {5, 5}`, `now = 105` and `timeoutMillis = 100`, the method returns -1. Node 0 is exactly at the limit, so it is alive, and the answer should be 0.
+
+  ```
+  public int leaderAt(int[] lastSeen, int now, int timeoutMillis) {
+      for (int i = 0; i < lastSeen.length; i++) {
+          if (lastSeen[i] >= 0 && now - lastSeen[i] < timeoutMillis) return i;
+      }
+      return -1;
+  }
+  ```
+
+  Fix the method.
+signature: public int leaderAt(int[] lastSeen, int now, int timeoutMillis)
+examples:
+- input: lastSeen = [5, 5], now = 105, timeoutMillis = 100
+  output: '0'
+- input: lastSeen = [-1, -1], now = 10, timeoutMillis = 100
+  output: '-1'
+reference_links:
+- https://en.wikipedia.org/wiki/Bully_algorithm
+concepts:
+- JAVA.dsb-leader-election
+tests:
+- args: new int[]{5,5}, 105, 100
+  expected: '0'
+  hidden: false
+- args: new int[]{0,0}, 100, 100
+  expected: '0'
+  hidden: true
+- args: new int[]{100,200,-1}, 260, 100
+  expected: '1'
+  hidden: true
+- args: new int[]{-1,-1}, 10, 100
+  expected: '-1'
+  hidden: true
+- args: new int[]{-1,-1,50}, 60, 10
+  expected: '2'
+  hidden: true
+- args: new int[]{1,2,3}, 50, 60
+  expected: '0'
+  hidden: true
+reference_solution: |
+  public int leaderAt(int[] lastSeen, int now, int timeoutMillis) {
+      for (int i = 0; i < lastSeen.length; i++) {
+          if (lastSeen[i] >= 0 && now - lastSeen[i] <= timeoutMillis) return i;
+      }
+      return -1;
+  }
+grader: java-driver
+status: PUBLISHED

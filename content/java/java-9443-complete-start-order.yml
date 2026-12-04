@@ -1,0 +1,94 @@
+id: java-9443-complete-start-order
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODE_COMPLETION
+difficulty: MEDIUM
+level: L3
+title: Complete the Start Order
+skills:
+- distributed-systems
+- topological-sort
+- dependency-ordering
+- cycle-detection
+objectives:
+- Complete the Start Order
+statement: |
+  Complete the method so it returns a start order for `n` services numbered 0 to n - 1. Each pair `{a, b}` in `before` means service `a` must start before service `b`. When several services are ready, start the lowest number first, so the output is repeatable. Return an empty list when the services form a cycle, and when `n` is 0.
+
+  ```
+  public List<Integer> startOrder(int n, int[][] before) {
+      int[] unmet = new int[n];
+      for (int[] pair : before) {
+          unmet[pair[1]]++;
+      }
+      PriorityQueue<Integer> ready = new PriorityQueue<Integer>();
+      // complete: build the successor lists, add the ready services,
+      // then repeatedly start the lowest ready service and release its successors
+      List<Integer> order = new ArrayList<Integer>();
+      return order;
+  }
+  ```
+signature: public List<Integer> startOrder(int n, int[][] before)
+examples:
+- input: n = 3, before = [[2, 0], [2, 1]]
+  output: '[2, 0, 1]'
+- input: n = 2, before = [[0, 1], [1, 0]]
+  output: '[]'
+reference_links:
+- https://en.wikipedia.org/wiki/Topological_sorting
+concepts:
+- JAVA.dsb-startup-order
+tests:
+- args: 3, new int[][]{{2,0},{2,1}}
+  expected: Arrays.asList(2, 0, 1)
+  hidden: false
+- args: 2, new int[][]{{0,1},{1,0}}
+  expected: new ArrayList<Integer>()
+  hidden: false
+- args: 4, new int[][]{{0,1},{1,2},{2,3}}
+  expected: Arrays.asList(0, 1, 2, 3)
+  hidden: true
+- args: 0, new int[][]{}
+  expected: new ArrayList<Integer>()
+  hidden: true
+- args: 3, new int[][]{}
+  expected: Arrays.asList(0, 1, 2)
+  hidden: true
+- args: 4, new int[][]{{3,0},{1,2}}
+  expected: Arrays.asList(1, 2, 3, 0)
+  hidden: true
+- args: 3, new int[][]{{0,1},{1,2},{2,1}}
+  expected: new ArrayList<Integer>()
+  hidden: true
+- args: 5, new int[][]{{4,0},{4,1},{0,2},{1,2}}
+  expected: Arrays.asList(3, 4, 0, 1, 2)
+  hidden: true
+reference_solution: |
+  public List<Integer> startOrder(int n, int[][] before) {
+      int[] unmet = new int[n];
+      List<List<Integer>> next = new ArrayList<List<Integer>>();
+      for (int i = 0; i < n; i++) next.add(new ArrayList<Integer>());
+      for (int[] pair : before) {
+          unmet[pair[1]]++;
+          next.get(pair[0]).add(pair[1]);
+      }
+      PriorityQueue<Integer> ready = new PriorityQueue<Integer>();
+      for (int i = 0; i < n; i++) {
+          if (unmet[i] == 0) ready.add(i);
+      }
+      List<Integer> order = new ArrayList<Integer>();
+      while (!ready.isEmpty()) {
+          int s = ready.poll();
+          order.add(s);
+          for (int t : next.get(s)) {
+              if (--unmet[t] == 0) ready.add(t);
+          }
+      }
+      return order.size() == n ? order : new ArrayList<Integer>();
+  }
+grader: java-driver
+status: PUBLISHED

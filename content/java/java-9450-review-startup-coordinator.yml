@@ -1,0 +1,31 @@
+id: java-9450-review-startup-coordinator
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: A Startup Coordinator With Sleeps
+skills:
+- distributed-systems
+- topological-sort
+- dependency-ordering
+- cycle-detection
+objectives:
+- A Startup Coordinator With Sleeps
+statement: A startup coordinator starts each service in a loop. After starting a service that others depend on, it sleeps for 30 seconds and then starts the next one. The dependency list is a hand-written map in the code. Services read their settings from a shared mutable map that the coordinator fills in while it starts services. There is no cycle check and no timeout per service. Review the design and list the defects with fixes.
+examples:
+- input: 'Scenario: A Startup Coordinator With Sleeps'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://en.wikipedia.org/wiki/Topological_sorting
+concepts:
+- JAVA.dsb-startup-order
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Defects. The fixed sleep is a guess. It is too long for fast services, which slows every deploy, and too short for slow services, which then fail at startup. Fix: wait for the readiness of each dependency, with a timeout, instead of sleeping. The hand-written map drifts from the real dependencies. Fix: derive the order from one dependency graph that CI checks. The coordinator has no cycle check, so a loop hangs or starts services in the wrong order. Fix: run a topological sort that reports cycles before anything starts. The shared mutable map is written while services start, so a service can read a half-filled map. Fix: fill the settings before the first service starts, or give each service an immutable snapshot of what it needs. Without a timeout per service, a hung service blocks the whole startup. Fix: a bounded wait per service, and a clear error that names the service.
+grader: manual-review
+status: PUBLISHED

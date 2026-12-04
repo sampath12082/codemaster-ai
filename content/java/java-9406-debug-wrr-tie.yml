@@ -1,0 +1,90 @@
+id: java-9406-debug-wrr-tie
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Equal Weights Start With the Wrong Server
+skills:
+- distributed-systems
+- load-balancing
+- weighted-round-robin
+objectives:
+- Equal Weights Start With the Wrong Server
+statement: |
+  `smoothWrr` should return the server chosen by each of the first `picks` picks of the smooth weighted round-robin. On each pick, every weight is added to its server's current value, the highest current value wins, and the total of all weights is subtracted from the winner. A tie goes to the earlier server in the array.
+
+  A report says two servers with equal weights take turns but start with the second server. For `a` and `b` with weights 1 and 1, the method returns `b, a, b, a`. The correct answer is `a, b, a, b`.
+
+  ```
+  public List<String> smoothWrr(String[] servers, int[] weights, int picks) {
+      int total = 0;
+      for (int w : weights) total += w;
+      int[] current = new int[servers.length];
+      List<String> out = new ArrayList<String>();
+      for (int p = 0; p < picks; p++) {
+          int best = 0;
+          for (int i = 0; i < servers.length; i++) {
+              current[i] += weights[i];
+              if (current[i] >= current[best]) best = i;
+          }
+          current[best] -= total;
+          out.add(servers[best]);
+      }
+      return out;
+  }
+  ```
+
+  Fix the method.
+signature: public List<String> smoothWrr(String[] servers, int[] weights, int picks)
+examples:
+- input: servers = [a, b], weights = [1, 1], picks = 4
+  output: '[a, b, a, b]'
+- input: servers = [x], weights = [2], picks = 2
+  output: '[x, x]'
+reference_links:
+- https://en.wikipedia.org/wiki/Weighted_round_robin
+concepts:
+- JAVA.dsb-weighted-round-robin
+tests:
+- args: new String[]{"a","b"}, new int[]{1,1}, 4
+  expected: Arrays.asList("a","b","a","b")
+  hidden: false
+- args: new String[]{"a","b","c"}, new int[]{5,1,1}, 7
+  expected: Arrays.asList("a","a","b","a","c","a","a")
+  hidden: true
+- args: new String[]{"solo"}, new int[]{2}, 2
+  expected: Arrays.asList("solo","solo")
+  hidden: true
+- args: new String[]{"x","y"}, new int[]{3,1}, 0
+  expected: new ArrayList<String>()
+  hidden: true
+- args: new String[]{"p","q","r"}, new int[]{2,2,1}, 5
+  expected: Arrays.asList("p","q","r","p","q")
+  hidden: true
+- args: new String[]{"a","b","c"}, new int[]{1,2,3}, 6
+  expected: Arrays.asList("c","b","a","c","b","c")
+  hidden: true
+reference_solution: |
+  public List<String> smoothWrr(String[] servers, int[] weights, int picks) {
+      int total = 0;
+      for (int w : weights) total += w;
+      int[] current = new int[servers.length];
+      List<String> out = new ArrayList<String>();
+      for (int p = 0; p < picks; p++) {
+          int best = 0;
+          for (int i = 0; i < servers.length; i++) {
+              current[i] += weights[i];
+              if (current[i] > current[best]) best = i;
+          }
+          current[best] -= total;
+          out.add(servers[best]);
+      }
+      return out;
+  }
+grader: java-driver
+status: PUBLISHED

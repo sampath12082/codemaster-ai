@@ -1,0 +1,31 @@
+id: java-9424-review-election-over-local-views
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Election Over Local Views
+skills:
+- distributed-systems
+- leader-election
+- heartbeats
+- failure-detection
+objectives:
+- Election Over Local Views
+statement: Each scheduler node computes its own leader from its local list of alive nodes, using the lowest id, and runs the scheduler loop when it is the leader. Each leader writes job state straight to the database. The design has no term or token, and the database accepts every write. Heartbeats travel on the same network as the job traffic, and the team uses the wall clock to decide whether a heartbeat is recent. Review the design and list the defects with fixes.
+examples:
+- input: 'Scenario: Election Over Local Views'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://en.wikipedia.org/wiki/Bully_algorithm
+concepts:
+- JAVA.dsb-leader-election
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Defects. Local views can disagree during a partition, so two nodes can run the loop at once. Fix: require a majority vote for leadership, or take the lease from a lock service. Writes carry no term or token, and the database accepts them all, so a stale leader can overwrite newer state. Fix: add a term or fencing token to each write and check it in the database, in the same transaction. Heartbeats share the job traffic path, so a busy network delays them and causes false elections. Fix: send heartbeats on a separate connection or a priority path. The wall clock can skew or jump, so a timeout based on it can be wrong. Fix: measure elapsed time with a monotonic clock on each node, and compare only intervals taken on the same machine. There is no step-down rule, so a leader that sees a higher term keeps going. Fix: step down on any higher term, and stop the loop before the next write.
+grader: manual-review
+status: PUBLISHED
