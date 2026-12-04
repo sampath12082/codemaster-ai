@@ -1,0 +1,33 @@
+id: java-9625-global-feature-flags-lww
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Feature Flags Replicated With LWW Registers
+skills:
+- crdt
+- replication
+- clocks
+objectives:
+- Feature Flags Replicated With LWW Registers
+statement: |
+  A company replicates feature flags across six regions. Each flag is an LWW register with a wall clock timestamp from the admin service. Engineers change flags from a dashboard at any time. During a regional network split, two engineers change the same flag in two regions, and one change is lost. Flag evaluation on each region then differs for several minutes.
+
+  Describe the case: why the loss happens, what the flag semantics should be during a split, the data model you would move to, and how you would test the change.
+examples:
+- input: 'Scenario: Feature Flags Replicated With LWW Registers'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://crdt.tech/
+concepts:
+- JAVA.dsb-lww-register
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  The loss is the defined LWW behaviour combined with wall clock timestamps: the later change may carry an earlier timestamp because of skew, and the earlier one is discarded without notice. Flag semantics during a split should be explicit: a flag change is a command with a version, and every region applies the highest version it has seen, so the split causes a visible pending state rather than silent loss. Move to a per-flag version counter assigned by a single control plane with hybrid logical clock timestamps as a tie-break, and keep the change history. Testing: partition the regions in a simulator, change the same flag concurrently in two regions, check that all regions converge to one value, and check that the dashboard shows the conflict. Add an alert when two changes to the same flag are concurrent.
+grader: manual-review
+status: PUBLISHED

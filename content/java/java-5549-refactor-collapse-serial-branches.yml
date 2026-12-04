@@ -1,0 +1,61 @@
+id: java-5549-refactor-collapse-serial-branches
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Collapse Duplicate Serial Branches
+skills:
+- jvm
+- garbage-collection
+- collectors
+objectives:
+- Collapse Duplicate Serial Branches
+statement: |
+  Refactor this method so the two checks share one condition. Behaviour must stay the same: return "serial" when the machine has fewer than two processors or less than 2 GB of memory, and "server-class" otherwise.
+
+  ```
+  public String gcName(int cpus, long memBytes) {
+      if (cpus < 2) {
+          return "serial";
+      }
+      if (memBytes < 2147483648L) {
+          return "serial";
+      }
+      return "server-class";
+  }
+  ```
+signature: public String gcName(int cpus, long memBytes)
+examples:
+- input: 1, 8589934592L
+  output: '"serial"'
+- input: 8, 17179869184L
+  output: '"server-class"'
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/gctuning/
+concepts:
+- JAVA.serial-gc
+tests:
+- args: 1, 8589934592L
+  expected: '"serial"'
+  hidden: false
+- args: 8, 17179869184L
+  expected: '"server-class"'
+  hidden: false
+- args: 4, 1073741824L
+  expected: '"serial"'
+  hidden: true
+- args: 2, 2147483648L
+  expected: '"server-class"'
+  hidden: true
+reference_solution: |
+  public String gcName(int cpus, long memBytes) {
+      boolean small = cpus < 2 || memBytes < 2147483648L;
+      return small ? "serial" : "server-class";
+  }
+grader: java-driver
+status: PUBLISHED

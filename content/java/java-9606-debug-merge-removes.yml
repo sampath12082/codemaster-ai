@@ -1,0 +1,65 @@
+id: java-9606-debug-merge-removes
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Merge Ignores One Replica's Removes
+skills:
+- crdt
+- replication
+- sets
+objectives:
+- Merge Ignores One Replica's Removes
+statement: |
+  Replica B removed an element that replica A still lists as added, yet the merged result keeps it. The method below ignores the removes from replica B.
+
+  ```
+  public String mergeTwoPhase(String[] addsA, String[] removesA, String[] addsB, String[] removesB) {
+      Set<String> added = new TreeSet<>(Arrays.asList(addsA));
+      added.addAll(Arrays.asList(addsB));
+      Set<String> removed = new TreeSet<>(Arrays.asList(removesA));
+      Set<String> live = new TreeSet<>(added);
+      live.removeAll(removed);
+      return String.join(",", live);
+  }
+  ```
+
+  Fix the method so the merged remove set includes the removes of both replicas. Return the live members sorted and joined with commas, or an empty string when there are none.
+signature: public String mergeTwoPhase(String[] addsA, String[] removesA, String[] addsB, String[] removesB)
+examples:
+- input: addsA = [a, b], removesA = [], addsB = [], removesB = [b]
+  output: '"a"'
+reference_links:
+- https://crdt.tech/
+concepts:
+- JAVA.dsb-crdt-set
+tests:
+- args: new String[]{"a","b"}, new String[]{}, new String[]{}, new String[]{"b"}
+  expected: '"a"'
+  hidden: false
+- args: new String[]{"a"}, new String[]{"a"}, new String[]{"a"}, new String[]{}
+  expected: '""'
+  hidden: false
+- args: new String[]{}, new String[]{}, new String[]{"x","y"}, new String[]{"y"}
+  expected: '"x"'
+  hidden: true
+- args: new String[]{}, new String[]{}, new String[]{}, new String[]{}
+  expected: '""'
+  hidden: true
+reference_solution: |
+  public String mergeTwoPhase(String[] addsA, String[] removesA, String[] addsB, String[] removesB) {
+      Set<String> added = new TreeSet<>(Arrays.asList(addsA));
+      added.addAll(Arrays.asList(addsB));
+      Set<String> removed = new TreeSet<>(Arrays.asList(removesA));
+      removed.addAll(Arrays.asList(removesB));
+      Set<String> live = new TreeSet<>(added);
+      live.removeAll(removed);
+      return String.join(",", live);
+  }
+grader: java-driver
+status: PUBLISHED

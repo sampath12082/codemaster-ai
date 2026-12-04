@@ -1,0 +1,51 @@
+id: java-9645-debug-pack-overflow
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Fields Spill Into Neighbouring Bits
+skills:
+- ids
+- clocks
+- distributed
+objectives:
+- Fields Spill Into Neighbouring Bits
+statement: |
+  The method below packs a timestamp, a worker and a sequence into one long. Values outside their field widths spill into neighbouring fields. A worker value above 1023 changes the timestamp bits, and a sequence above 4095 changes the worker bits.
+
+  ```
+  public long pack(long timestampMs, long epochMs, int worker, int sequence) {
+      return ((timestampMs - epochMs) << 22) | (worker << 12) | sequence;
+  }
+  ```
+
+  Fix the method so each field only uses its own bits: keep the low 10 bits of the worker and the low 12 bits of the sequence.
+signature: public long pack(long timestampMs, long epochMs, int worker, int sequence)
+examples:
+- input: timestampMs = 1002, epochMs = 1000, worker = 1, sequence = 5
+  output: 8392709L
+reference_links:
+- https://github.com/twitter-archive/snowflake/tree/snowflake-2010
+concepts:
+- JAVA.dsb-snowflake-id
+tests:
+- args: 1002L, 1000L, 1, 5
+  expected: 8392709L
+  hidden: false
+- args: 5000L, 1000L, 1025, 4097
+  expected: 16777220097L
+  hidden: true
+- args: 1000L, 1000L, -1, 0
+  expected: 4190208L
+  hidden: true
+reference_solution: |
+  public long pack(long timestampMs, long epochMs, int worker, int sequence) {
+      return ((timestampMs - epochMs) << 22) | ((long) (worker & 1023) << 12) | (sequence & 4095);
+  }
+grader: java-driver
+status: PUBLISHED

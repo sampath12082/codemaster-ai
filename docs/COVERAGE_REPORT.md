@@ -8,7 +8,7 @@ Target for every metric: 95%. Metrics below target are flagged INCOMPLETE.
 
 | Technology | Concepts | Question types | Difficulty | Versions | Coding challenges | Tagged items | Status |
 |---|---|---|---|---|---|---|---|
-| Java | 72.9% | 60.7% | 61.4% | 68.9% | 69.5% | 3301 / 3331 | INCOMPLETE |
+| Java | 75.1% | 64.8% | 65.3% | 71.9% | 72.4% | 3517 / 3547 | INCOMPLETE |
 | Spring Boot | 30.0% | 4.5% | 6.9% | 14.3% | 18.5% | 107 / 117 | INCOMPLETE |
 | AWS | 69.0% | 5.5% | 10.0% | 69.0% | 0.0% | 147 / 181 | INCOMPLETE |
 | Distributed systems | 100.0% | 36.2% | 40.5% | 100.0% | 30.8% | 709 / 709 | INCOMPLETE |
@@ -72,7 +72,7 @@ Existing item types map to Level 2 formats as follows. Other types count in no f
 
 **Status: INCOMPLETE.** 5 of 5 metrics are below the 95% target.
 
-Published items: 3331. Tagged: 3301. Untagged: 30. Countable concepts: 377. Versions: 8, 11, 17, 21.
+Published items: 3547. Tagged: 3517. Untagged: 30. Countable concepts: 377. Versions: 8, 11, 17, 21.
 
 Untagged items are not counted, so every number below is a lower bound until they are tagged.
 
@@ -80,11 +80,11 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 | Metric | Achieved / possible | Value | Target | Status |
 |---|---|---|---|---|
-| Concept coverage | 275 / 377 | 72.9% | 95% | INCOMPLETE |
-| Question type coverage | 3206 / 5278 | 60.7% | 95% | INCOMPLETE |
-| Difficulty coverage | 1851 / 3016 | 61.4% | 95% | INCOMPLETE |
-| Version coverage | 992 / 1440 | 68.9% | 95% | INCOMPLETE |
-| Coding challenge coverage | 262 / 377 | 69.5% | 95% | INCOMPLETE |
+| Concept coverage | 283 / 377 | 75.1% | 95% | INCOMPLETE |
+| Question type coverage | 3420 / 5278 | 64.8% | 95% | INCOMPLETE |
+| Difficulty coverage | 1968 / 3016 | 65.3% | 95% | INCOMPLETE |
+| Version coverage | 1035 / 1440 | 71.9% | 95% | INCOMPLETE |
+| Coding challenge coverage | 273 / 377 | 72.4% | 95% | INCOMPLETE |
 
 ### Coverage by domain
 
@@ -94,73 +94,59 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 |---|---|---|---|---|---|
 | Core Language | 102 | 100.0% | 100.0% | 100.0% | OK |
 | Advanced Java | 62 | 100.0% | 100.0% | 99.6% | OK |
-| JVM | 45 | 77.8% | 67.8% | 68.1% | INCOMPLETE |
+| JVM | 45 | 95.6% | 93.5% | 92.8% | INCOMPLETE |
 | Concurrency | 37 | 35.1% | 2.9% | 5.4% | INCOMPLETE |
 | Multithreading | 67 | 11.9% | 1.1% | 1.5% | INCOMPLETE |
 | Architecture and distributed systems | 9 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
-| Distributed systems in Java | 24 | 100.0% | 7.1% | 12.5% | INCOMPLETE |
+| Distributed systems in Java | 24 | 100.0% | 22.6% | 27.1% | INCOMPLETE |
 | Design principles and patterns | 31 | 100.0% | 100.0% | 100.0% | OK |
 
 ### Question formats (Level 2)
 
 | Format | Items | Concepts with the format | Concepts without |
 |---|---|---|---|
-| MCQ | 249 | 231 | 146 |
-| MULTI_SELECT | 231 | 229 | 148 |
-| FILL_BLANK | 229 | 227 | 150 |
-| TRUE_FALSE | 237 | 230 | 147 |
-| OUTPUT_PREDICTION | 232 | 227 | 150 |
-| DEBUGGING | 225 | 225 | 152 |
-| CODE_COMPLETION | 225 | 225 | 152 |
-| CODING_CHALLENGE | 323 | 262 | 115 |
-| REFACTORING | 225 | 225 | 152 |
-| SCENARIO_INTERVIEW | 225 | 225 | 152 |
-| ARCHITECTURE_REVIEW | 225 | 225 | 152 |
-| DESIGN_DECISION | 225 | 225 | 152 |
-| PRODUCTION_DIAGNOSIS | 225 | 225 | 152 |
-| CASE_STUDY | 225 | 225 | 152 |
+| MCQ | 264 | 245 | 132 |
+| MULTI_SELECT | 247 | 244 | 133 |
+| FILL_BLANK | 245 | 243 | 134 |
+| TRUE_FALSE | 251 | 244 | 133 |
+| OUTPUT_PREDICTION | 248 | 243 | 134 |
+| DEBUGGING | 241 | 241 | 136 |
+| CODE_COMPLETION | 241 | 241 | 136 |
+| CODING_CHALLENGE | 334 | 273 | 104 |
+| REFACTORING | 241 | 241 | 136 |
+| SCENARIO_INTERVIEW | 241 | 241 | 136 |
+| ARCHITECTURE_REVIEW | 241 | 241 | 136 |
+| DESIGN_DECISION | 241 | 241 | 136 |
+| PRODUCTION_DIAGNOSIS | 241 | 241 | 136 |
+| CASE_STUDY | 241 | 241 | 136 |
 
 ### Difficulty levels (Level 3)
 
 | Level | Source | Items | Concepts with the level | Concepts without |
 |---|---|---|---|---|
-| L1 Beginner | not produced by the mapping | 228 | 222 | 155 |
-| L2 Basic | mapped from EASY | 526 | 238 | 139 |
-| L3 Intermediate | mapped from MEDIUM | 536 | 253 | 124 |
-| L4 Advanced | mapped from HARD | 484 | 238 | 139 |
-| L5 Senior Engineer | not produced by the mapping | 627 | 225 | 152 |
-| L6 Lead Engineer | not produced by the mapping | 225 | 225 | 152 |
-| L7 Architect | not produced by the mapping | 450 | 225 | 152 |
-| L8 Engineering Manager | not produced by the mapping | 225 | 225 | 152 |
+| L1 Beginner | not produced by the mapping | 242 | 236 | 141 |
+| L2 Basic | mapped from EASY | 557 | 253 | 124 |
+| L3 Intermediate | mapped from MEDIUM | 568 | 263 | 114 |
+| L4 Advanced | mapped from HARD | 516 | 252 | 125 |
+| L5 Senior Engineer | not produced by the mapping | 670 | 241 | 136 |
+| L6 Lead Engineer | not produced by the mapping | 241 | 241 | 136 |
+| L7 Architect | not produced by the mapping | 482 | 241 | 136 |
+| L8 Engineering Manager | not produced by the mapping | 241 | 241 | 136 |
 
 ### Versions
 
 | Version | Applicable concepts | Covered | Value |
 |---|---|---|---|
-| 8 | 340 | 219 | 64.4% |
-| 11 | 357 | 230 | 64.4% |
-| 17 | 367 | 268 | 73.0% |
-| 21 | 376 | 275 | 73.1% |
+| 8 | 340 | 232 | 68.2% |
+| 11 | 357 | 244 | 68.3% |
+| 17 | 367 | 277 | 75.5% |
+| 21 | 376 | 282 | 75.0% |
 
-### Missing concepts (102 of 377)
+### Missing concepts (94 of 377)
 
-
-**JVM > Garbage collection > GC fundamentals**
-
-- `JAVA.allocation-rate` Allocation rate and GC pressure [8, 11, 17, 21]
-
-**JVM > Garbage collection > Collectors**
-
-- `JAVA.serial-gc` Serial collector for small heaps [8, 11, 17, 21]
-- `JAVA.parallel-gc` Parallel (throughput) collector [8, 11, 17, 21]
-- `JAVA.shenandoah-gc` Shenandoah: concurrent compaction [17, 21]
-- `JAVA.epsilon-gc` Epsilon no-op collector for testing [11, 17, 21]
-- `JAVA.gc-selection` Choosing a collector for throughput or latency goals [8, 11, 17, 21]
-- `JAVA.biased-locking-history` Biased locking (deprecated in JDK 15, disabled in 18, removed in 21) [8, 11, 17]
 
 **JVM > Garbage collection > GC tuning**
 
-- `JAVA.gc-pause-goal` Pause-time goals and MaxGCPauseMillis [8, 11, 17, 21]
 - `JAVA.heap-sizing` Heap sizing from the live set [8, 11, 17, 21]
 - `JAVA.explicit-gc` System.gc() and why it is not a tuning tool [8, 11, 17, 21]
 

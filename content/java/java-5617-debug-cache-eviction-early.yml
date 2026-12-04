@@ -1,0 +1,61 @@
+id: java-5617-debug-cache-eviction-early
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: A Cache That Evicts Too Early
+skills:
+- jvm
+- garbage-collection
+- g1
+objectives:
+- A Cache That Evicts Too Early
+statement: |
+  boundedKeys(items) should put each string into a LinkedHashMap that keeps at most two keys. When a third key is added, the eldest key is evicted. Re-putting a key that is already present does not change its position. The method returns the keys as text, for example [b, c]. The code evicts too early, so the wrong keys are returned. Fix it.
+
+  ```
+  public String boundedKeys(String[] items) {
+      Map<String, Integer> cache = new LinkedHashMap<String, Integer>() {
+          protected boolean removeEldestEntry(Map.Entry<String, Integer> eldest) {
+              return size() >= 2;
+          }
+      };
+      for (String s : items) cache.put(s, s.length());
+      return cache.keySet().toString();
+  }
+  ```
+signature: public String boundedKeys(String[] items)
+examples:
+- input: items = ["a", "b", "c"]
+  output: '"[b, c]"'
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/gctuning/
+concepts:
+- JAVA.g1-gc
+tests:
+- args: new String[]{"x"}
+  expected: '"[x]"'
+  hidden: false
+- args: new String[]{}
+  expected: '"[]"'
+  hidden: true
+- args: new String[]{"p","q","p","r"}
+  expected: '"[q, r]"'
+  hidden: true
+reference_solution: |
+  public String boundedKeys(String[] items) {
+      Map<String, Integer> cache = new LinkedHashMap<String, Integer>() {
+          protected boolean removeEldestEntry(Map.Entry<String, Integer> eldest) {
+              return size() > 2;
+          }
+      };
+      for (String s : items) cache.put(s, s.length());
+      return cache.keySet().toString();
+  }
+grader: java-driver
+status: PUBLISHED

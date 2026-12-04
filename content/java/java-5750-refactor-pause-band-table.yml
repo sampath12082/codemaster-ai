@@ -1,0 +1,67 @@
+id: java-5750-refactor-pause-band-table
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Table-Driven Pause Bands
+skills:
+- gc
+- latency
+- pause-time
+- tuning
+objectives:
+- Table-Driven Pause Bands
+statement: |
+  Refactor the chain of if statements into a table of upper limits with one loop. Keep the same labels and boundaries: a pause up to 10 ms is "fast", up to 50 ms is "ok", up to 200 ms is "slow", and anything longer is "breach". Each limit is inclusive.
+
+  ```
+  public String band(int ms) {
+      if (ms <= 10) { return "fast"; }
+      else if (ms <= 50) { return "ok"; }
+      else if (ms <= 200) { return "slow"; }
+      else { return "breach"; }
+  }
+  ```
+signature: public String band(int ms)
+examples:
+- input: ms = 30
+  output: '"ok"'
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/gctuning/garbage-first-garbage-collector-tuning.html
+concepts:
+- JAVA.gc-pause-goal
+tests:
+- args: '0'
+  expected: '"fast"'
+  hidden: false
+- args: '10'
+  expected: '"fast"'
+  hidden: false
+- args: '11'
+  expected: '"ok"'
+  hidden: true
+- args: '51'
+  expected: '"slow"'
+  hidden: true
+- args: '200'
+  expected: '"slow"'
+  hidden: false
+- args: '201'
+  expected: '"breach"'
+  hidden: true
+reference_solution: |
+  public String band(int ms) {
+      int[] limits = {10, 50, 200};
+      String[] names = {"fast", "ok", "slow", "breach"};
+      for (int i = 0; i < limits.length; i++) {
+          if (ms <= limits[i]) return names[i];
+      }
+      return names[names.length - 1];
+  }
+grader: java-driver
+status: PUBLISHED

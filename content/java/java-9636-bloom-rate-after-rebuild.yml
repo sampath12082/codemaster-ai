@@ -1,0 +1,33 @@
+id: java-9636-bloom-rate-after-rebuild
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: False Positive Rate Jumped After a Rebuild
+skills:
+- probabilistic
+- hashing
+- membership
+objectives:
+- False Positive Rate Jumped After a Rebuild
+statement: |
+  A Bloom filter for blocked email domains was sized for one million entries with a one percent target. After a rebuild the observed false positive rate rose to about twenty percent, and legitimate domains were blocked. The rebuild job now loads ten million entries from a new source, and it reuses the old bit array size and hash count from the config.
+
+  Diagnose the cause, what to check first, and the fix.
+examples:
+- input: 'Scenario: False Positive Rate Jumped After a Rebuild'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://en.wikipedia.org/wiki/Bloom_filter
+concepts:
+- JAVA.dsb-bloom-filter
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  The filter was sized for n = one million, but it now holds ten million entries, so the fill ratio is far above the design point and the false positive rate grows toward one. The formula (1 - e^(-kn/m))^k explains the jump. Check the entry count written to the filter, the bit array size, the hash count and the fill ratio, and confirm that the config was not updated with the new n. Immediate fix: rebuild with a size computed from the real n and the target rate, or fall back to an exact set for the blocked list. Lasting fix: derive m and k from n in the build job, emit a metric for the fill ratio, and alert when the estimated rate exceeds the target.
+grader: manual-review
+status: PUBLISHED

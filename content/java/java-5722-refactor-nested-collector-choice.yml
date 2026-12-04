@@ -1,0 +1,65 @@
+id: java-5722-refactor-nested-collector-choice
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Flatten Nested Collector Choice
+skills:
+- gc
+- collectors
+- tuning
+- jvm
+objectives:
+- Flatten Nested Collector Choice
+statement: |
+  Refactor the method into guard clauses with a single return per path. The behaviour must not change. Small heaps choose "Serial". Otherwise low latency chooses "G1" and everything else chooses "Parallel".
+
+  ```
+  public String describe(boolean lowLatency, int heapMb) {
+      String result;
+      if (heapMb > 256) {
+          if (lowLatency) {
+              result = "G1";
+          } else {
+              result = "Parallel";
+          }
+      } else {
+          result = "Serial";
+      }
+      return result;
+  }
+  ```
+signature: public String describe(boolean lowLatency, int heapMb)
+examples:
+- input: lowLatency = true, heapMb = 1024
+  output: '"G1"'
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/gctuning/introduction-garbage-collection-tuning.html
+concepts:
+- JAVA.gc-selection
+tests:
+- args: true, 128
+  expected: '"Serial"'
+  hidden: false
+- args: true, 1024
+  expected: '"G1"'
+  hidden: true
+- args: false, 1024
+  expected: '"Parallel"'
+  hidden: true
+- args: false, 100
+  expected: '"Serial"'
+  hidden: true
+reference_solution: |
+  public String describe(boolean lowLatency, int heapMb) {
+      if (heapMb <= 256) return "Serial";
+      if (lowLatency) return "G1";
+      return "Parallel";
+  }
+grader: java-driver
+status: PUBLISHED
