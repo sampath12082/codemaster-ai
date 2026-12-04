@@ -1,0 +1,93 @@
+id: java-7406-debug-shared-hashmap-lookup
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Fix a Shared HashMap Used by Several Threads
+skills:
+- data-race
+- race-condition
+- happens-before
+- check-then-act
+objectives:
+- Fix a Shared HashMap Used by Several Threads
+statement: |
+  lookupAll should return the length of each key, computed by worker threads that share one cache. The results are correct on one thread, but the code is wrong under concurrency: several threads run the check-then-put on a plain HashMap. Fix the class so it is safe, and keep the method signatures.
+
+  ```
+  private final Map<String, Integer> cache = new HashMap<>();
+
+  public int lookup(String key) {
+      if (!cache.containsKey(key)) cache.put(key, key.length());
+      return cache.get(key);
+  }
+
+  public int[] lookupAll(String[] keys) {
+      int[] out = new int[keys.length];
+      List<Thread> threads = new ArrayList<>();
+      for (int i = 0; i < keys.length; i++) {
+          final int idx = i;
+          Thread t = new Thread(() -> { out[idx] = lookup(keys[idx]); });
+          threads.add(t);
+          t.start();
+      }
+      joinAll(threads);
+      return out;
+  }
+
+  private static void joinAll(List<Thread> threads) {
+      for (Thread t : threads) {
+          try { t.join(); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+      }
+  }
+  ```
+signature: public int[] lookupAll(String[] keys)
+examples:
+- input: keys = {"a", "bb", "ccc"}
+  output: '{1, 2, 3}'
+reference_links:
+- https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html
+concepts:
+- JAVA.race-condition
+tests:
+- args: new String[]{"a", "bb", "ccc"}
+  expected: new int[]{1, 2, 3}
+  hidden: false
+- args: new String[]{}
+  expected: new int[]{}
+  hidden: true
+- args: new String[]{"hello", "hello", "x"}
+  expected: new int[]{5, 5, 1}
+  hidden: true
+reference_solution: |
+  private final Map<String, Integer> cache = new ConcurrentHashMap<>();
+
+  public int lookup(String key) {
+      return cache.computeIfAbsent(key, k -> k.length());
+  }
+
+  public int[] lookupAll(String[] keys) {
+      int[] out = new int[keys.length];
+      List<Thread> threads = new ArrayList<>();
+      for (int i = 0; i < keys.length; i++) {
+          final int idx = i;
+          Thread t = new Thread(() -> { out[idx] = lookup(keys[idx]); });
+          threads.add(t);
+          t.start();
+      }
+      joinAll(threads);
+      return out;
+  }
+
+  private static void joinAll(List<Thread> threads) {
+      for (Thread t : threads) {
+          try { t.join(); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+      }
+  }
+grader: java-driver
+status: PUBLISHED

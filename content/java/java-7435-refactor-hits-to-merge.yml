@@ -1,0 +1,92 @@
+id: java-7435-refactor-hits-to-merge
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace a Get Then Put With an Atomic Merge
+skills:
+- lost-update
+- read-modify-write
+- synchronization
+- atomicity
+objectives:
+- Replace a Get Then Put With an Atomic Merge
+statement: |
+  Refactor hit so it adds one to the count for a key in one atomic call. The current code reads the old value, computes the new value, and puts it back. Two threads can read the same old value and one increment is lost. Use a ConcurrentHashMap and a single merge call. The result of hitsFor must not change.
+
+  ```
+  private final Map<String, Integer> counts = new HashMap<>();
+
+  public void hit(String key) {
+      Integer old = counts.get(key);
+      counts.put(key, old == null ? 1 : old + 1);
+  }
+
+  public int hitsFor(int n) {
+      List<Thread> threads = new ArrayList<>();
+      for (int i = 0; i < n; i++) {
+          Thread t = new Thread(() -> hit("home"));
+          threads.add(t);
+          t.start();
+      }
+      joinAll(threads);
+      return counts.getOrDefault("home", 0);
+  }
+
+  private static void joinAll(List<Thread> threads) {
+      for (Thread t : threads) {
+          try { t.join(); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+      }
+  }
+  ```
+signature: public int hitsFor(int n)
+examples:
+- input: '5'
+  output: '5'
+reference_links:
+- https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html
+concepts:
+- JAVA.lost-update
+tests:
+- args: '5'
+  expected: '5'
+  hidden: false
+- args: '0'
+  expected: '0'
+  hidden: false
+- args: '1'
+  expected: '1'
+  hidden: false
+- args: '30'
+  expected: '30'
+  hidden: true
+reference_solution: |
+  private final Map<String, Integer> counts = new ConcurrentHashMap<>();
+
+  public void hit(String key) {
+      counts.merge(key, 1, Integer::sum);
+  }
+
+  public int hitsFor(int n) {
+      List<Thread> threads = new ArrayList<>();
+      for (int i = 0; i < n; i++) {
+          Thread t = new Thread(() -> hit("home"));
+          threads.add(t);
+          t.start();
+      }
+      joinAll(threads);
+      return counts.getOrDefault("home", 0);
+  }
+
+  private static void joinAll(List<Thread> threads) {
+      for (Thread t : threads) {
+          try { t.join(); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+      }
+  }
+grader: java-driver
+status: PUBLISHED

@@ -1,0 +1,74 @@
+id: java-7449-refactor-long-accumulator
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace a Lock Around a long With AtomicLong
+skills:
+- long
+- double
+- volatile
+- atomicity
+- memory-model
+objectives:
+- Replace a Lock Around a long With AtomicLong
+statement: |
+  Refactor Accumulator so that add uses an AtomicLong instead of a lock around a plain long. The behaviour must stay the same: add returns the new total, and addAll returns the total after the last value (0 for an empty array).
+
+  ```
+  private final Object lock = new Object();
+  private long total;
+
+  public long add(long v) {
+      synchronized (lock) {
+          total = total + v;
+          return total;
+      }
+  }
+
+  public long addAll(long[] values) {
+      long last = 0L;
+      for (long v : values) last = add(v);
+      return last;
+  }
+  ```
+signature: public long addAll(long[] values)
+examples:
+- input: new long[]{1L, 2L, 3L}
+  output: 6L
+reference_links:
+- https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html
+concepts:
+- JAVA.non-atomic-long-double
+tests:
+- args: new long[]{1L, 2L, 3L}
+  expected: 6L
+  hidden: false
+- args: new long[]{}
+  expected: 0L
+  hidden: true
+- args: new long[]{10L, -4L}
+  expected: 6L
+  hidden: true
+- args: new long[]{1L << 40, 1L}
+  expected: (1L << 40) + 1L
+  hidden: true
+reference_solution: |
+  private final AtomicLong total = new AtomicLong();
+
+  public long add(long v) {
+      return total.addAndGet(v);
+  }
+
+  public long addAll(long[] values) {
+      long last = 0L;
+      for (long v : values) last = add(v);
+      return last;
+  }
+grader: java-driver
+status: PUBLISHED

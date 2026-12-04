@@ -1,0 +1,65 @@
+id: java-7448-concurrent-long-sum
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Sum 64-Bit Values From Several Threads
+skills:
+- long
+- double
+- volatile
+- atomicity
+- memory-model
+objectives:
+- Sum 64-Bit Values From Several Threads
+statement: |
+  Implement concurrentSum. Start one thread per value. Each thread adds its value to one shared 64-bit total that starts at 0. The total must be exact even when the sum goes past the 32-bit range, so do not use a plain long field updated by several threads without protection. Use an AtomicLong. Wait for all threads, then return the total. An empty array returns 0.
+
+  Example: values = {1L, 2L, 3L} gives 6.
+signature: public long concurrentSum(long[] values)
+examples:
+- input: values = {1L, 2L, 3L}
+  output: 6L
+reference_links:
+- https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html
+concepts:
+- JAVA.non-atomic-long-double
+tests:
+- args: new long[]{1L, 2L, 3L}
+  expected: 6L
+  hidden: false
+- args: new long[]{}
+  expected: 0L
+  hidden: true
+- args: new long[]{1L << 40, 1L << 40}
+  expected: 2199023255552L
+  hidden: true
+- args: new long[]{-7L, 7L, 100L}
+  expected: 100L
+  hidden: true
+reference_solution: |
+  public long concurrentSum(long[] values) {
+      AtomicLong total = new AtomicLong();
+      List<Thread> threads = new ArrayList<>();
+      for (long v : values) {
+          final long x = v;
+          Thread t = new Thread(() -> total.addAndGet(x));
+          threads.add(t);
+          t.start();
+      }
+      joinAll(threads);
+      return total.get();
+  }
+
+  private static void joinAll(List<Thread> threads) {
+      for (Thread t : threads) {
+          try { t.join(); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+      }
+  }
+grader: java-driver
+status: PUBLISHED

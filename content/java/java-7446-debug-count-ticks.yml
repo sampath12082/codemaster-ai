@@ -1,0 +1,92 @@
+id: java-7446-debug-count-ticks
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Fix Ticks Counted With a volatile long
+skills:
+- long
+- double
+- volatile
+- atomicity
+- memory-model
+objectives:
+- Fix Ticks Counted With a volatile long
+statement: |
+  countTicks should start `workers` threads. Each thread calls tick() `ticksEach` times, then the method waits for all of them and returns the total number of ticks. The developer declared ticks as volatile long, believing that makes ticks++ safe. It does not, so ticks can be lost. Fix the class so the total is exact. Keep the signatures.
+
+  ```
+  private volatile long ticks;
+
+  public void tick() {
+      ticks++;
+  }
+
+  public long countTicks(int workers, int ticksEach) {
+      List<Thread> threads = new ArrayList<>();
+      for (int w = 0; w < workers; w++) {
+          Thread t = new Thread(() -> { for (int i = 0; i < ticksEach; i++) tick(); });
+          threads.add(t);
+          t.start();
+      }
+      joinAll(threads);
+      return ticks;
+  }
+
+  private static void joinAll(List<Thread> threads) {
+      for (Thread t : threads) {
+          try { t.join(); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+      }
+  }
+  ```
+signature: public long countTicks(int workers, int ticksEach)
+examples:
+- input: 4, 25
+  output: 100L
+reference_links:
+- https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html
+concepts:
+- JAVA.non-atomic-long-double
+tests:
+- args: 4, 25
+  expected: 100L
+  hidden: false
+- args: 1, 1
+  expected: 1L
+  hidden: true
+- args: 0, 10
+  expected: 0L
+  hidden: true
+- args: 3, 40
+  expected: 120L
+  hidden: true
+reference_solution: |
+  private final AtomicLong ticks = new AtomicLong();
+
+  public void tick() {
+      ticks.incrementAndGet();
+  }
+
+  public long countTicks(int workers, int ticksEach) {
+      List<Thread> threads = new ArrayList<>();
+      for (int w = 0; w < workers; w++) {
+          Thread t = new Thread(() -> { for (int i = 0; i < ticksEach; i++) tick(); });
+          threads.add(t);
+          t.start();
+      }
+      joinAll(threads);
+      return ticks.get();
+  }
+
+  private static void joinAll(List<Thread> threads) {
+      for (Thread t : threads) {
+          try { t.join(); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+      }
+  }
+grader: java-driver
+status: PUBLISHED

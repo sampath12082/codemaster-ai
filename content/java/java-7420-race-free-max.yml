@@ -1,0 +1,70 @@
+id: java-7420-race-free-max
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Track a Maximum From Many Threads
+skills:
+- compound-actions
+- atomicity
+- check-then-act
+- atomic-variables
+objectives:
+- Track a Maximum From Many Threads
+statement: |
+  Implement raceFreeMax. Start one thread per value. Each thread updates one shared AtomicInteger so that it ends up holding the largest value seen. Use a compareAndSet retry loop, so a smaller value never overwrites a larger one. Wait for all threads, then return the maximum. For an empty array, return Integer.MIN_VALUE.
+
+  Example: values = {3, 9, 2} gives 9.
+signature: public int raceFreeMax(int[] values)
+examples:
+- input: values = {3, 9, 2}
+  output: '9'
+reference_links:
+- https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html
+concepts:
+- JAVA.compound-actions
+tests:
+- args: new int[]{3, 9, 2}
+  expected: '9'
+  hidden: false
+- args: new int[]{}
+  expected: Integer.MIN_VALUE
+  hidden: true
+- args: new int[]{-5, -2, -9}
+  expected: '-2'
+  hidden: true
+- args: new int[]{7, 7, 7}
+  expected: '7'
+  hidden: true
+reference_solution: |
+  public int raceFreeMax(int[] values) {
+      AtomicInteger max = new AtomicInteger(Integer.MIN_VALUE);
+      List<Thread> threads = new ArrayList<>();
+      for (int v : values) {
+          final int x = v;
+          Thread t = new Thread(() -> {
+              while (true) {
+                  int cur = max.get();
+                  if (x <= cur) return;
+                  if (max.compareAndSet(cur, x)) return;
+              }
+          });
+          threads.add(t);
+          t.start();
+      }
+      joinAll(threads);
+      return max.get();
+  }
+
+  private static void joinAll(List<Thread> threads) {
+      for (Thread t : threads) {
+          try { t.join(); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+      }
+  }
+grader: java-driver
+status: PUBLISHED

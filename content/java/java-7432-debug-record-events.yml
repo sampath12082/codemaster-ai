@@ -1,0 +1,91 @@
+id: java-7432-debug-record-events
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Fix Lost Increments From Worker Threads
+skills:
+- lost-update
+- read-modify-write
+- synchronization
+- atomicity
+objectives:
+- Fix Lost Increments From Worker Threads
+statement: |
+  countEvents should start n threads, each calling record() once, wait for them all, and return the number of recorded events. Under load the total is sometimes too small, because count++ in record() loses updates. Fix the class so every event is counted and the total is exact. Keep the signatures.
+
+  ```
+  private int count = 0;
+
+  public void record() {
+      count++;
+  }
+
+  public int countEvents(int n) {
+      List<Thread> threads = new ArrayList<>();
+      for (int i = 0; i < n; i++) {
+          Thread t = new Thread(() -> record());
+          threads.add(t);
+          t.start();
+      }
+      joinAll(threads);
+      return count;
+  }
+
+  private static void joinAll(List<Thread> threads) {
+      for (Thread t : threads) {
+          try { t.join(); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+      }
+  }
+  ```
+signature: public int countEvents(int n)
+examples:
+- input: '7'
+  output: '7'
+reference_links:
+- https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html
+concepts:
+- JAVA.lost-update
+tests:
+- args: '7'
+  expected: '7'
+  hidden: false
+- args: '0'
+  expected: '0'
+  hidden: false
+- args: '1'
+  expected: '1'
+  hidden: true
+- args: '60'
+  expected: '60'
+  hidden: true
+reference_solution: |
+  private final AtomicInteger count = new AtomicInteger();
+
+  public void record() {
+      count.incrementAndGet();
+  }
+
+  public int countEvents(int n) {
+      List<Thread> threads = new ArrayList<>();
+      for (int i = 0; i < n; i++) {
+          Thread t = new Thread(() -> record());
+          threads.add(t);
+          t.start();
+      }
+      joinAll(threads);
+      return count.get();
+  }
+
+  private static void joinAll(List<Thread> threads) {
+      for (Thread t : threads) {
+          try { t.join(); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+      }
+  }
+grader: java-driver
+status: PUBLISHED
