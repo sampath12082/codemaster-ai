@@ -1,0 +1,59 @@
+id: java-8306-refactor-to-one-coarse-lock
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace Two Account Locks With One
+skills:
+- concurrency
+- deadlock
+- liveness
+objectives:
+- Replace Two Account Locks With One
+statement: |
+  The transfer below takes two account locks in argument order. Opposite transfers can deadlock. Refactor it to take only one lock, locks[0], for every transfer. This removes the cycle, because no thread ever holds two locks. Keep the returned balances the same.
+
+  ```
+  public String transfer(Object[] locks, int[] balances, int from, int to, int amount) {
+      synchronized (locks[from]) {
+          synchronized (locks[to]) {
+              balances[from] -= amount;
+              balances[to] += amount;
+          }
+      }
+      return balances[from] + "," + balances[to];
+  }
+  ```
+signature: public String transfer(Object[] locks, int[] balances, int from, int to, int amount)
+examples:
+- input: balances = {100, 50}, from = 0, to = 1, amount = 30
+  output: 70,80
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/management/ThreadMXBean.html
+concepts:
+- JAVA.deadlock
+tests:
+- args: new Object[]{new Object(), new Object()}, new int[]{100, 50}, 0, 1, 30
+  expected: '"70,80"'
+  hidden: false
+- args: new Object[]{new Object(), new Object()}, new int[]{100, 50}, 1, 0, 10
+  expected: '"40,110"'
+  hidden: true
+- args: new Object[]{new Object(), new Object()}, new int[]{100, 50}, 1, 1, 20
+  expected: '"50,50"'
+  hidden: true
+reference_solution: |
+  public String transfer(Object[] locks, int[] balances, int from, int to, int amount) {
+      synchronized (locks[0]) {
+          balances[from] -= amount;
+          balances[to] += amount;
+      }
+      return balances[from] + "," + balances[to];
+  }
+grader: java-driver
+status: PUBLISHED
