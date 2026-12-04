@@ -37,7 +37,10 @@ TECH_LABEL = {
     "DISTRIBUTED_SYSTEMS": "Distributed systems",
 }
 # A subtopic name that is unclear without its area gets a clearer track title.
-TITLE_OVERRIDES = {"java-collectors": "Java: Garbage collectors"}
+TITLE_OVERRIDES = {"java-collectors": "Java: Garbage collectors", "java-stream-collectors": "Java: Stream collectors"}
+# Two subtopics are both called "Collectors" (garbage collectors under the JVM, stream collectors under Core Language).
+# The garbage collector track keeps its original id; the other one is renamed so that track ids stay unique.
+TRACK_ID_OVERRIDES = {("Core Language", "Collectors"): "java-stream-collectors"}
 DIFFICULTY_RANK = {"EASY": 0, "MEDIUM": 1, "HARD": 2}
 
 
@@ -82,7 +85,7 @@ def build(content_dir: Path = cm.CONTENT_DIR, coverage_dir: Path = cm.COVERAGE_D
             if len(members) < MIN_QUESTIONS:
                 continue
             members.sort(key=lambda i: (DIFFICULTY_RANK.get(i.get("difficulty"), 3), i["id"]))
-            track_id = f"{slug(tech)}-{slug(subtopic)}"
+            track_id = TRACK_ID_OVERRIDES.get((domain, subtopic), f"{slug(tech)}-{slug(subtopic)}")
             tracks.append({
                 "id": track_id,
                 "technology": tech,
