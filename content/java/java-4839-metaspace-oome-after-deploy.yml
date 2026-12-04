@@ -1,0 +1,30 @@
+id: java-4839-metaspace-oome-after-deploy
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Metaspace Error After Repeated Redeploys
+skills:
+- metaspace
+- class-loading
+- memory
+objectives:
+- Metaspace Error After Repeated Redeploys
+statement: 'An application server fails with java.lang.OutOfMemoryError: Metaspace after the fifth hot redeploy of a web application. A restart clears the problem. Describe how you would diagnose and fix it.'
+examples:
+- input: 'Scenario: Metaspace Error After Repeated Redeploys'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.oracle.com/javase/specs/jvms/se21/html/jvms-2.html
+concepts:
+- JAVA.metaspace
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A restart clears the error, so the leak is per deployment: old application class loaders are not collected. Take native memory tracking data (-XX:NativeMemoryTracking=summary and jcmd <pid> VM.native_memory summary, with a baseline and a diff after redeploy), count loaded classes with jstat -gcmetacapacity or a class histogram, and take a heap dump after a full GC to find the GC root that keeps an old class loader alive (common causes are ThreadLocal values, JDBC drivers registered with DriverManager, timers and shutdown hooks). Fix the root reference in the application's shutdown path, and verify that Metaspace returns to a stable level after several redeploys. A larger -XX:MaxMetaspaceSize only delays the failure.
+grader: manual-review
+status: PUBLISHED

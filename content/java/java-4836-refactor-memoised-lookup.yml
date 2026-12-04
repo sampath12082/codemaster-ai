@@ -1,0 +1,82 @@
+id: java-4836-refactor-memoised-lookup
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Memoise Repeated Class Lookups
+skills:
+- metaspace
+- class-loading
+- memory
+objectives:
+- Memoise Repeated Class Lookups
+statement: |
+  Refactor the method so the lookup logic sits in a helper, and each distinct name is looked up only once through a cache. The count must still include duplicate names, so the output does not change.
+
+  ```
+  public int countBootstrap(String[] names) {
+      int count = 0;
+      for (String name : names) {
+          try {
+              Class.forName(name, false, null);
+              count++;
+          } catch (ClassNotFoundException e) {
+              // not a bootstrap class
+          }
+      }
+      return count;
+  }
+  ```
+signature: public int countBootstrap(String[] names)
+examples:
+- input: new String[]{"java.lang.String", "java.lang.String", "no.Such"}
+  output: '2'
+reference_links:
+- https://docs.oracle.com/javase/specs/jvms/se21/html/jvms-2.html
+concepts:
+- JAVA.metaspace
+tests:
+- args: new String[]{"java.lang.String", "java.lang.String", "no.Such"}
+  expected: '2'
+  hidden: false
+- args: new String[]{}
+  expected: '0'
+  hidden: true
+- args: new String[]{"java.util.List"}
+  expected: '1'
+  hidden: true
+- args: new String[]{"no.A", "no.B"}
+  expected: '0'
+  hidden: true
+reference_solution: |
+  public int countBootstrap(String[] names) {
+      Map<String, Boolean> cache = new HashMap<String, Boolean>();
+      int count = 0;
+      for (String name : names) {
+          Boolean known = cache.get(name);
+          if (known == null) {
+              known = resolves(name);
+              cache.put(name, known);
+          }
+          if (known) {
+              count++;
+          }
+      }
+      return count;
+  }
+
+  private boolean resolves(String name) {
+      try {
+          Class.forName(name, false, null);
+          return true;
+      } catch (ClassNotFoundException e) {
+          return false;
+      }
+  }
+grader: java-driver
+status: PUBLISHED

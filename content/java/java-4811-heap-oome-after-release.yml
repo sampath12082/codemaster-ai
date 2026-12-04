@@ -1,0 +1,30 @@
+id: java-4811-heap-oome-after-release
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: OutOfMemoryError After a Release
+skills:
+- heap
+- allocation
+- garbage-collection
+objectives:
+- OutOfMemoryError After a Release
+statement: 'Since yesterday''s release, a service fails with java.lang.OutOfMemoryError: Java heap space about 6 hours after start. Old generation occupancy rises steadily between full GCs and never falls. Describe your diagnosis steps and the evidence you need before changing any flag.'
+examples:
+- input: 'Scenario: OutOfMemoryError After a Release'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/gctuning/introduction-garbage-collection-tuning.html
+concepts:
+- JAVA.heap
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Confirm the symptom in GC logs (-Xlog:gc*) and check whether old generation occupancy stays high after full GCs, which means live data is growing rather than garbage piling up. Take a class histogram with jmap -histo:live <pid> or jcmd <pid> GC.class_histogram to find which types dominate. If the process is dying, use -XX:+HeapDumpOnOutOfMemoryError and analyse the dump for the GC root path that keeps the objects alive (for example a static cache, a listener list or a ThreadLocal). Compare the diff with the release to find the change that added the retention path. Fix the retention (bounded cache, unregister the listener, remove the ThreadLocal value), and only then tune heap size, which would hide the leak rather than fix it.
+grader: manual-review
+status: PUBLISHED
