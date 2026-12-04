@@ -1,0 +1,70 @@
+id: java-8904-complete-bus-subscribe-publish
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODE_COMPLETION
+difficulty: MEDIUM
+level: L3
+title: Complete a Small Event Bus
+skills:
+- domain-events
+- event-dispatch
+objectives:
+- Complete a Small Event Bus
+statement: |
+  Complete the method. It uses a small in-process event bus, a map from event type to a list of handlers.
+
+  1. Subscribe a handler for "OrderPlaced" that adds its payload to `seen`.
+  2. For each "Type:payload" entry in order, call every handler registered for Type with the payload. Types with no handler are ignored.
+
+  Return the payloads in `seen` joined by ";".
+
+  ```
+  public String handledPayloads(String[] events) {
+      Map<String, List<Consumer<String>>> bus = new HashMap<>();
+      List<String> seen = new ArrayList<>();
+      // complete: subscribe, then publish
+      return String.join(";", seen);
+  }
+  ```
+signature: public String handledPayloads(String[] events)
+examples:
+- input: events = ["OrderPlaced:o1", "PaymentTaken:p1", "OrderPlaced:o2"]
+  output: o1;o2
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/EventObject.html
+concepts:
+- JAVA.domain-events
+tests:
+- args: new String[]{"OrderPlaced:o1","PaymentTaken:p1","OrderPlaced:o2"}
+  expected: '"o1;o2"'
+  hidden: false
+- args: new String[]{}
+  expected: '""'
+  hidden: true
+- args: new String[]{"PaymentTaken:p9"}
+  expected: '""'
+  hidden: true
+- args: new String[]{"OrderPlaced:a","OrderPlaced:b","OrderPlaced:c"}
+  expected: '"a;b;c"'
+  hidden: true
+reference_solution: |
+  public String handledPayloads(String[] events) {
+      Map<String, List<Consumer<String>>> bus = new HashMap<>();
+      List<String> seen = new ArrayList<>();
+      bus.computeIfAbsent("OrderPlaced", k -> new ArrayList<>()).add(seen::add);
+      for (String e : events) {
+          int i = e.indexOf(':');
+          String type = e.substring(0, i);
+          String payload = e.substring(i + 1);
+          for (Consumer<String> h : bus.getOrDefault(type, Collections.emptyList())) {
+              h.accept(payload);
+          }
+      }
+      return String.join(";", seen);
+  }
+grader: java-driver
+status: PUBLISHED

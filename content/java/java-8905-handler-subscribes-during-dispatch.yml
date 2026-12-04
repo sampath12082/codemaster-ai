@@ -1,0 +1,48 @@
+id: java-8905-handler-subscribes-during-dispatch
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Subscribing While Publishing
+skills:
+- domain-events
+- event-dispatch
+objectives:
+- Subscribing While Publishing
+statement: What does this program print? The handler adds another handler to the same list while the list is being iterated.
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/EventObject.html
+concepts:
+- JAVA.domain-events
+quiz:
+  snippet: |
+    import java.util.*;
+    import java.util.function.*;
+    public class Main {
+        public static void main(String[] args) {
+            List<Consumer<String>> handlers = new ArrayList<>();
+            handlers.add(p -> handlers.add(q -> System.out.println("late " + q)));
+            try {
+                for (Consumer<String> h : handlers) {
+                    h.accept("x");
+                }
+                System.out.println("done");
+            } catch (ConcurrentModificationException e) {
+                System.out.println("CME");
+            }
+        }
+    }
+  options:
+  - done
+  - CME
+  - late x
+  - nothing printed
+  answer: 1
+  explanation: ArrayList's iterator detects the structural change made by add during for-each and throws ConcurrentModificationException on the next call to next(). The catch block prints CME, and "done" is never reached. Dispatch code should iterate over a snapshot when handlers may change the subscriptions.
+grader: quiz
+status: PUBLISHED

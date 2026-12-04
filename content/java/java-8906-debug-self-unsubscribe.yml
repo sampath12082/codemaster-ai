@@ -1,0 +1,69 @@
+id: java-8906-debug-self-unsubscribe
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Self-Unsubscribing Handlers Skip Subscribers
+skills:
+- domain-events
+- event-dispatch
+objectives:
+- Self-Unsubscribing Handlers Skip Subscribers
+statement: |
+  Subscribers receive two ticks in order. A subscriber whose name starts with "once-" removes itself from the list after its first delivery. The method returns every delivery as a comma-separated list of names.
+
+  The buggy version below removes from the list while iterating over it. With three subscribers the first tick silently skips the subscriber after the removed one. Fix the method so the first tick delivers to every subscriber that was present at the start of the tick, and later ticks only reach the remaining subscribers.
+
+  ```
+  public String twoTicks(String[] subscribers) {
+      List<String> subs = new ArrayList<>(Arrays.asList(subscribers));
+      List<String> out = new ArrayList<>();
+      for (int tick = 0; tick < 2; tick++) {
+          for (String s : subs) {
+              out.add(s);
+              if (s.startsWith("once-")) subs.remove(s);
+          }
+      }
+      return String.join(",", out);
+  }
+  ```
+signature: public String twoTicks(String[] subscribers)
+examples:
+- input: subscribers = ["a", "once-b", "c"]
+  output: a,once-b,c,a,c
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/EventObject.html
+concepts:
+- JAVA.domain-events
+tests:
+- args: new String[]{"a","once-b","c"}
+  expected: '"a,once-b,c,a,c"'
+  hidden: false
+- args: new String[]{}
+  expected: '""'
+  hidden: true
+- args: new String[]{"once-x"}
+  expected: '"once-x"'
+  hidden: true
+- args: new String[]{"x","y"}
+  expected: '"x,y,x,y"'
+  hidden: true
+reference_solution: |
+  public String twoTicks(String[] subscribers) {
+      List<String> subs = new ArrayList<>(Arrays.asList(subscribers));
+      List<String> out = new ArrayList<>();
+      for (int tick = 0; tick < 2; tick++) {
+          for (String s : new ArrayList<>(subs)) {
+              out.add(s);
+              if (s.startsWith("once-")) subs.remove(s);
+          }
+      }
+      return String.join(",", out);
+  }
+grader: java-driver
+status: PUBLISHED

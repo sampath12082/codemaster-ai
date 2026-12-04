@@ -1,0 +1,29 @@
+id: java-8911-diagnose-duplicate-emails-async
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Duplicate Emails After Moving Listeners Async
+skills:
+- domain-events
+- event-dispatch
+objectives:
+- Duplicate Emails After Moving Listeners Async
+statement: After three event listeners were moved onto an ExecutorService, customers receive duplicate confirmation emails and an inventory counter sometimes shows a stale value. Diagnose the likely causes and describe the fix.
+examples:
+- input: 'Scenario: Duplicate Emails After Moving Listeners Async'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/EventObject.html
+concepts:
+- JAVA.domain-events
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Start by separating the two symptoms. Duplicates usually come from one of three causes: the listener is registered twice (for example by a container scan and a manual registration), the event is published twice from both the aggregate and the service, or a retry re-runs a listener that already sent the email. Check startup logs for registration counts and correlate the event id in logs to see whether one id produced two sends. The stale counter suggests a race: read-modify-write on shared state from several threads. Fix it with an atomic database update (set quantity = quantity - ?), not an in-memory read followed by a write. Make email sending idempotent with the event id stored before sending, and capture exceptions from executor tasks with a Future or a handler so failures are visible. Add tests that publish the same event twice and check a single side effect.
+grader: manual-review
+status: PUBLISHED

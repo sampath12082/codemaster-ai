@@ -1,0 +1,29 @@
+id: java-8913-case-booking-event-flow
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Event Flow for a Booking Platform
+skills:
+- domain-events
+- event-dispatch
+objectives:
+- Event Flow for a Booking Platform
+statement: A booking platform is a modular monolith. Confirming a booking must reserve seats, send a confirmation email and notify an external partner API. Design the domain event flow, the transactional boundaries, failure handling and the path to splitting services later.
+examples:
+- input: 'Scenario: Event Flow for a Booking Platform'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/EventObject.html
+concepts:
+- JAVA.domain-events
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Seat reservation is an invariant of the Booking or Inventory aggregate, so it happens inside the same transaction as the booking confirmation. Confirmation raises BookingConfirmed with an event id, booking id, seat ids and occurred-at time. Inside the transaction, write an outbox row for the partner notification, so the event is durable if and only if the booking is. After commit, a relay reads the outbox and dispatches; the email listener runs after commit and is idempotent by event id. Partner calls are retried with back-off and moved to a dead-letter table after a limit, with an operator view. Per-booking ordering is kept by keying the outbox relay on booking id. Logging carries a correlation id from the request through each listener. Tests cover the rollback case (no email, no outbox row), duplicate delivery, and partner outage. To split services later, the outbox stream becomes the integration contract and the in-process listeners move behind it without changing the aggregate.
+grader: manual-review
+status: PUBLISHED
