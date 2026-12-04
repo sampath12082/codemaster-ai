@@ -1,0 +1,67 @@
+id: java-4407-refactor-any-token-match
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Refactor a Token List Check to Be Constant-Time
+skills:
+- constant-time
+- secrets
+- timing
+objectives:
+- Refactor a Token List Check to Be Constant-Time
+statement: |
+  Refactor matchesAny so every candidate is compared with MessageDigest.isEqual over the UTF-8 bytes, and the loop never stops at the first match. The result must stay the same: true when at least one candidate equals the supplied token.
+
+  ```
+  public boolean matchesAny(String supplied, String[] candidates) {
+      for (String c : candidates) {
+          if (c.equals(supplied)) {
+              return true;
+          }
+      }
+      return false;
+  }
+  ```
+signature: public boolean matchesAny(String supplied, String[] candidates)
+examples:
+- input: '"abc", new String[]{"x", "abc"}'
+  output: 'true'
+- input: '"abc", new String[]{}'
+  output: 'false'
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/security/MessageDigest.html
+concepts:
+- JAVA.pw-constant-time
+tests:
+- args: '"abc", new String[]{"x", "abc"}'
+  expected: 'true'
+  hidden: false
+- args: '"abc", new String[]{}'
+  expected: 'false'
+  hidden: false
+- args: '"abc", new String[]{"abd", "ab"}'
+  expected: 'false'
+  hidden: true
+- args: '"", new String[]{"", "a"}'
+  expected: 'true'
+  hidden: true
+- args: '"a", new String[]{"b", "a", "c"}'
+  expected: 'true'
+  hidden: true
+reference_solution: |
+  public boolean matchesAny(String supplied, String[] candidates) {
+      byte[] s = supplied.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+      boolean found = false;
+      for (String c : candidates) {
+          found |= java.security.MessageDigest.isEqual(s, c.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+      }
+      return found;
+  }
+grader: java-driver
+status: PUBLISHED

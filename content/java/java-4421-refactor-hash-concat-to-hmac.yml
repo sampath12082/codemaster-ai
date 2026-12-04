@@ -1,0 +1,70 @@
+id: java-4421-refactor-hash-concat-to-hmac
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace a Keyed Hash With a Real HMAC
+skills:
+- hmac
+- message-authentication
+- keys
+objectives:
+- Replace a Keyed Hash With a Real HMAC
+statement: |
+  The sign method below is supposed to authenticate a message with a key, but it hashes the key and message together with SHA-256. That construction is open to length extension. Refactor it to use HmacSHA256 and return the lowercase hex of the tag. Keep the signature.
+
+  ```
+  public String sign(String key, String message) {
+      try {
+          java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
+          byte[] d = md.digest((key + message).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+          StringBuilder sb = new StringBuilder();
+          for (byte b : d) {
+              sb.append(String.format("%02x", b & 0xff));
+          }
+          return sb.toString();
+      } catch (Exception e) {
+          return "error";
+      }
+  }
+  ```
+signature: public String sign(String key, String message)
+examples:
+- input: '"secret", "hello"'
+  output: '"88aab3ede8d3adf94d26ab90d3bafd4a2083070c3bcce9c014ee04a443847c0b"'
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/javax/crypto/Mac.html
+concepts:
+- JAVA.pw-hmac
+tests:
+- args: '"secret", "hello"'
+  expected: '"88aab3ede8d3adf94d26ab90d3bafd4a2083070c3bcce9c014ee04a443847c0b"'
+  hidden: false
+- args: '"k", "hello"'
+  expected: '"406e4b43f87095aa86ca6299d25e875921fefa180f02043bb29bec5681c0c2d0"'
+  hidden: true
+- args: '"secret", ""'
+  expected: '"f9e66e179b6747ae54108f82f8ade8b3c25d76fd30afde6c395822c530196169"'
+  hidden: true
+reference_solution: |
+  public String sign(String key, String message) {
+      try {
+          javax.crypto.Mac mac = javax.crypto.Mac.getInstance("HmacSHA256");
+          mac.init(new javax.crypto.spec.SecretKeySpec(key.getBytes(java.nio.charset.StandardCharsets.UTF_8), "HmacSHA256"));
+          byte[] d = mac.doFinal(message.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+          StringBuilder sb = new StringBuilder();
+          for (byte b : d) {
+              sb.append(String.format("%02x", b & 0xff));
+          }
+          return sb.toString();
+      } catch (Exception e) {
+          return "error";
+      }
+  }
+grader: java-driver
+status: PUBLISHED
