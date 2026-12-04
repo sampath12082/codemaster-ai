@@ -1,0 +1,56 @@
+id: java-3035-missing-modules-on-module-path
+technology: JAVA
+versions:
+- '11'
+- '17'
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Find Missing Modules
+skills:
+- classpath
+- module-path
+- automatic-modules
+objectives:
+- Find Missing Modules
+statement: Given `requires` (each module to the modules it requires) and `available` (the module names present on the module path), return the names that some module requires but that are not available, sorted alphabetically with no duplicates. Modules whose names start with "java." or "jdk." are part of the runtime image and always count as available. A missing module makes the JVM fail at startup with a module-not-found error, so this is the check to run before launch.
+signature: public List<String> missingModules(Map<String, List<String>> requires, Set<String> available)
+examples:
+- input: app requires core and java.sql; core is available
+  output: '[]'
+- input: app requires core and jackson.databind, and only app and core are available
+  output: '[jackson.databind]'
+reference_links:
+- https://openjdk.org/jeps/261
+concepts:
+- JAVA.classpath-vs-modulepath
+tests:
+- args: Map.of("app", List.of("core", "java.sql"), "core", List.of()), Set.of("app", "core")
+  expected: List.of()
+  hidden: true
+- args: Map.of("app", List.of("core", "jackson.databind")), Set.of("app", "core")
+  expected: List.of("jackson.databind")
+  hidden: true
+- args: Map.of("app", List.of("x", "y"), "b", List.of("x")), Set.of("app")
+  expected: List.of("x", "y")
+  hidden: true
+- args: Map.of(), Set.of()
+  expected: List.of()
+  hidden: true
+- args: Map.of("a", List.of("jdk.httpserver", "zz")), Set.of("a")
+  expected: List.of("zz")
+  hidden: true
+reference_solution: |
+  public List<String> missingModules(Map<String, List<String>> requires, Set<String> available) {
+      TreeSet<String> missing = new TreeSet<>();
+      for (List<String> needs : requires.values()) {
+          for (String r : needs) {
+              if (r.startsWith("java.") || r.startsWith("jdk.")) continue;
+              if (!available.contains(r)) missing.add(r);
+          }
+      }
+      return new ArrayList<>(missing);
+  }
+grader: java-driver
+status: PUBLISHED

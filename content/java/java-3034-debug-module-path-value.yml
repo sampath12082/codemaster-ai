@@ -1,0 +1,61 @@
+id: java-3034-debug-module-path-value
+technology: JAVA
+versions:
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Finding the Module Path Argument
+skills:
+- classpath
+- module-path
+- automatic-modules
+objectives:
+- Finding the Module Path Argument
+statement: |
+  `modulePathValue(args)` receives launcher arguments as a list and should return the value after `--module-path` or `-p`, or null when neither flag is present or the flag has no value after it. The current version is wrong: it returns the first element when the flag is missing, fails when the flag is last, and ignores `-p`. Find the bugs and fix the method.
+
+  ```
+  public String modulePathValue(List<String> args) {
+      int i = args.indexOf("--module-path") + 1;
+      return args.get(i);
+  }
+  ```
+signature: public String modulePathValue(List<String> args)
+examples:
+- input: Arrays.asList("-cp", "app.jar", "--module-path", "mods")
+  output: '"mods"'
+- input: Arrays.asList("-cp", "app.jar", "Main")
+  output: 'null'
+reference_links:
+- https://openjdk.org/jeps/261
+concepts:
+- JAVA.classpath-vs-modulepath
+tests:
+- args: Arrays.asList("-cp", "app.jar", "--module-path", "mods")
+  expected: '"mods"'
+  hidden: false
+- args: Arrays.asList("-p", "libs", "-m", "app/com.example.Main")
+  expected: '"libs"'
+  hidden: true
+- args: Arrays.asList("-cp", "app.jar", "Main")
+  expected: 'null'
+  hidden: false
+- args: Arrays.asList("--module-path")
+  expected: 'null'
+  hidden: true
+- args: Arrays.asList()
+  expected: 'null'
+  hidden: true
+reference_solution: |
+  public String modulePathValue(List<String> args) {
+      for (int i = 0; i + 1 < args.size(); i++) {
+          String a = args.get(i);
+          if (a.equals("--module-path") || a.equals("-p")) return args.get(i + 1);
+      }
+      return null;
+  }
+grader: java-driver
+status: PUBLISHED

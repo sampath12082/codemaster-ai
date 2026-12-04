@@ -1,0 +1,77 @@
+id: java-3020-debug-probe-field-access
+technology: JAVA
+versions:
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Probing Field Access
+skills:
+- encapsulation
+- reflection
+- jep-403
+objectives:
+- Probing Field Access
+statement: |
+  `probe(type, fieldName)` should report how a field of a class can be reached by reflection:
+
+  - "readable" when the field exists and setAccessible succeeds;
+  - "missing" when no field with that name is declared on the class;
+  - "blocked" when the field exists but setAccessible is refused because the package is not opened.
+
+  The current version is wrong. It uses getField, which finds only public fields, and it treats every RuntimeException as "missing". Find the bugs and fix the method. Use the fully qualified names java.lang.reflect.Field and java.lang.reflect.InaccessibleObjectException.
+
+  ```
+  public String probe(Class<?> type, String fieldName) {
+      try {
+          java.lang.reflect.Field field = type.getField(fieldName);
+          field.setAccessible(true);
+          return "readable";
+      } catch (NoSuchFieldException e) {
+          return "blocked";
+      } catch (RuntimeException e) {
+          return "missing";
+      }
+  }
+  ```
+signature: public String probe(Class<?> type, String fieldName)
+examples:
+- input: probe(Integer.class, "MAX_VALUE")
+  output: readable
+- input: probe(Object.class, "nope")
+  output: missing
+reference_links:
+- https://openjdk.org/jeps/403
+concepts:
+- JAVA.strong-encapsulation
+tests:
+- args: Integer.class, "MAX_VALUE"
+  expected: '"readable"'
+  hidden: false
+- args: String.class, "value"
+  expected: '"blocked"'
+  hidden: true
+- args: String.class, "nope"
+  expected: '"missing"'
+  hidden: true
+- args: ArrayList.class, "size"
+  expected: '"blocked"'
+  hidden: true
+- args: Object.class, "hashCode"
+  expected: '"missing"'
+  hidden: true
+reference_solution: |
+  public String probe(Class<?> type, String fieldName) {
+      try {
+          java.lang.reflect.Field field = type.getDeclaredField(fieldName);
+          field.setAccessible(true);
+          return "readable";
+      } catch (NoSuchFieldException e) {
+          return "missing";
+      } catch (java.lang.reflect.InaccessibleObjectException e) {
+          return "blocked";
+      }
+  }
+grader: java-driver
+status: PUBLISHED

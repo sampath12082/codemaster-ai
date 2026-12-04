@@ -1,0 +1,70 @@
+id: java-3006-debug-unqualified-exports
+technology: JAVA
+versions:
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Listing Unqualified Exports
+skills:
+- jpms
+- module-info
+- exports
+objectives:
+- Listing Unqualified Exports
+statement: |
+  `unqualifiedExports` should return the packages that a module-info exports to everyone (an unqualified `exports` line), with no duplicates, sorted alphabetically. Qualified exports (`exports p to m;`) must be skipped. The lines may be indented. The current version is wrong. Find the bugs and fix the method.
+
+  ```
+  public List<String> unqualifiedExports(List<String> lines) {
+      List<String> result = new ArrayList<>();
+      for (String line : lines) {
+          if (line.startsWith("exports")) {
+              result.add(line.substring(8).replace(";", "").trim());
+          }
+      }
+      return result;
+  }
+  ```
+signature: public List<String> unqualifiedExports(List<String> lines)
+examples:
+- input: exports com.app.api; and exports com.app.spi to com.app.plugin;
+  output: '[com.app.api]'
+- input: exports b.two; then exports a.one; then exports b.two;
+  output: '[a.one, b.two]'
+reference_links:
+- https://openjdk.org/jeps/261
+concepts:
+- JAVA.jpms-modules
+tests:
+- args: Arrays.asList("module app {", "exports com.app.api;", "exports com.app.spi to com.app.plugin;", "requires java.sql;", "}")
+  expected: List.of("com.app.api")
+  hidden: true
+- args: Arrays.asList("exports b.two;", "exports a.one;", "exports b.two;")
+  expected: List.of("a.one", "b.two")
+  hidden: true
+- args: Arrays.asList("    exports c.three;")
+  expected: List.of("c.three")
+  hidden: true
+- args: Arrays.asList()
+  expected: List.of()
+  hidden: true
+- args: Arrays.asList("exports p.one to x.y;", "exports p.two to x.y, z.w;")
+  expected: List.of()
+  hidden: true
+reference_solution: |
+  public List<String> unqualifiedExports(List<String> lines) {
+      TreeSet<String> result = new TreeSet<>();
+      for (String raw : lines) {
+          String line = raw.trim();
+          if (!line.startsWith("exports ") || !line.endsWith(";")) continue;
+          String body = line.substring("exports ".length(), line.length() - 1).trim();
+          if (body.contains(" to ")) continue;
+          result.add(body);
+      }
+      return new ArrayList<>(result);
+  }
+grader: java-driver
+status: PUBLISHED

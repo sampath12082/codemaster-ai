@@ -1,0 +1,73 @@
+id: java-3036-refactor-launch-args
+technology: JAVA
+versions:
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Refactor the Launch Argument Builder
+skills:
+- classpath
+- module-path
+- automatic-modules
+objectives:
+- Refactor the Launch Argument Builder
+statement: |
+  `buildArgs` builds the launcher arguments for a JVM start. Add `--module-path` and its value when modulePath is set, then `-cp` and the value when classpath is set. Then, if module is set, add `--module` and the module name. Otherwise add the main class when it is set. An empty result must be an empty list.
+
+  The current version builds one string and splits it on spaces. That is wrong for a path that contains a space and gives [""] for an empty result. Refactor it to build a List directly, and keep the order of the arguments.
+
+  ```
+  public List<String> buildArgs(String modulePath, String classpath, String module, String mainClass) {
+      String line = "";
+      if (modulePath != null) line = line + "--module-path " + modulePath + " ";
+      if (classpath != null) line = line + "-cp " + classpath + " ";
+      if (module != null) line = line + "--module " + module;
+      else if (mainClass != null) line = line + mainClass;
+      return Arrays.asList(line.trim().split(" "));
+  }
+  ```
+signature: public List<String> buildArgs(String modulePath, String classpath, String module, String mainClass)
+examples:
+- input: a module path, a classpath and a main class
+  output: '[--module-path, mods, -cp, app.jar, com.Main]'
+reference_links:
+- https://openjdk.org/jeps/261
+concepts:
+- JAVA.classpath-vs-modulepath
+tests:
+- args: '"mods", "app.jar", null, "com.Main"'
+  expected: List.of("--module-path", "mods", "-cp", "app.jar", "com.Main")
+  hidden: true
+- args: null, null, "app/com.example.Main", null
+  expected: List.of("--module", "app/com.example.Main")
+  hidden: true
+- args: '"my mods", null, "app/com.Main", null'
+  expected: List.of("--module-path", "my mods", "--module", "app/com.Main")
+  hidden: true
+- args: null, null, null, null
+  expected: List.of()
+  hidden: true
+reference_solution: |
+  public List<String> buildArgs(String modulePath, String classpath, String module, String mainClass) {
+      List<String> out = new ArrayList<>();
+      if (modulePath != null) {
+          out.add("--module-path");
+          out.add(modulePath);
+      }
+      if (classpath != null) {
+          out.add("-cp");
+          out.add(classpath);
+      }
+      if (module != null) {
+          out.add("--module");
+          out.add(module);
+      } else if (mainClass != null) {
+          out.add(mainClass);
+      }
+      return out;
+  }
+grader: java-driver
+status: PUBLISHED

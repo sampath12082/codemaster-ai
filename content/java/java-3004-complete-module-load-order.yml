@@ -1,0 +1,80 @@
+id: java-3004-complete-module-load-order
+technology: JAVA
+versions:
+- '11'
+- '17'
+- '21'
+type: CODE_COMPLETION
+difficulty: MEDIUM
+level: L3
+title: Complete a Module Load Order
+skills:
+- jpms
+- module-info
+- exports
+objectives:
+- Complete a Module Load Order
+statement: |
+  Each key of `requires` is a module name and its value is the list of modules it requires. Every module appears as a key. Complete the method so it returns every module, placing each module after the modules it requires. When several modules are ready, take them in alphabetical order. If the requirements form a cycle, return an empty list.
+
+  ```
+  import java.util.*;
+
+  public List<String> resolveOrder(Map<String, List<String>> requires) {
+      // complete the method
+  }
+  ```
+signature: public List<String> resolveOrder(Map<String, List<String>> requires)
+examples:
+- input: app requires core and web, web requires core, core requires nothing
+  output: '[core, web, app]'
+- input: two modules that require nothing
+  output: '[a, b]'
+reference_links:
+- https://openjdk.org/jeps/261
+concepts:
+- JAVA.jpms-modules
+tests:
+- args: Map.of("app", List.of("core", "web"), "web", List.of("core"), "core", List.of())
+  expected: List.of("core", "web", "app")
+  hidden: true
+- args: Map.of("b", List.of(), "a", List.of())
+  expected: List.of("a", "b")
+  hidden: true
+- args: Map.of("x", List.of("y"), "y", List.of("x"))
+  expected: List.of()
+  hidden: true
+- args: Map.of("m", List.of("z", "a"), "z", List.of(), "a", List.of())
+  expected: List.of("a", "z", "m")
+  hidden: true
+- args: Map.of()
+  expected: List.of()
+  hidden: true
+reference_solution: |
+  public List<String> resolveOrder(Map<String, List<String>> requires) {
+      Map<String, Integer> pending = new HashMap<>();
+      Map<String, List<String>> dependents = new HashMap<>();
+      for (String module : requires.keySet()) {
+          pending.put(module, requires.get(module).size());
+          for (String dep : requires.get(module)) {
+              dependents.computeIfAbsent(dep, k -> new ArrayList<>()).add(module);
+          }
+      }
+      TreeSet<String> ready = new TreeSet<>();
+      for (Map.Entry<String, Integer> e : pending.entrySet()) {
+          if (e.getValue() == 0) ready.add(e.getKey());
+      }
+      List<String> order = new ArrayList<>();
+      while (!ready.isEmpty()) {
+          String m = ready.pollFirst();
+          order.add(m);
+          for (String d : dependents.getOrDefault(m, List.of())) {
+              int left = pending.get(d) - 1;
+              pending.put(d, left);
+              if (left == 0) ready.add(d);
+          }
+      }
+      return order.size() == requires.size() ? order : new ArrayList<>();
+  }
+grader: java-driver
+status: PUBLISHED

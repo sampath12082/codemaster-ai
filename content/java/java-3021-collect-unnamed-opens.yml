@@ -1,0 +1,71 @@
+id: java-3021-collect-unnamed-opens
+technology: JAVA
+versions:
+- '17'
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Collect Packages Opened to Unnamed Modules
+skills:
+- encapsulation
+- reflection
+- jep-403
+objectives:
+- Collect Packages Opened to Unnamed Modules
+statement: |
+  Launch options arrive as a list of tokens. The option `--add-opens` is followed by one token of the form `module/package=targets`, where targets is a comma-separated list. Return the `module/package` names that are opened to ALL-UNNAMED, meaning ALL-UNNAMED appears in the target list. Return them sorted alphabetically with no duplicates.
+
+  Ignore `--add-exports`, any other flag, a `--add-opens` token that is last in the list, and a spec with no `=`.
+signature: public List<String> openedToUnnamed(List<String> tokens)
+examples:
+- input: --add-opens java.base/java.lang=ALL-UNNAMED
+  output: '[java.base/java.lang]'
+- input: --add-exports java.base/java.util=ALL-UNNAMED
+  output: '[]'
+reference_links:
+- https://openjdk.org/jeps/403
+concepts:
+- JAVA.strong-encapsulation
+tests:
+- args: Arrays.asList("--add-opens", "java.base/java.lang=ALL-UNNAMED")
+  expected: List.of("java.base/java.lang")
+  hidden: true
+- args: Arrays.asList("--add-exports", "java.base/java.util=ALL-UNNAMED", "--add-opens", "java.base/java.util=ALL-UNNAMED")
+  expected: List.of("java.base/java.util")
+  hidden: true
+- args: Arrays.asList("--add-opens", "java.sql/java.sql=jdk.zipfs,ALL-UNNAMED", "--add-opens", "java.base/java.io=jdk.zipfs")
+  expected: List.of("java.sql/java.sql")
+  hidden: true
+- args: Arrays.asList("--add-opens", "java.base/java.lang", "--add-opens", "java.desktop/java.awt=ALL-UNNAMED")
+  expected: List.of("java.desktop/java.awt")
+  hidden: true
+- args: Arrays.asList("--add-opens", "b.mod/p=ALL-UNNAMED", "--add-opens", "a.mod/p=ALL-UNNAMED", "--add-opens", "a.mod/p=ALL-UNNAMED")
+  expected: List.of("a.mod/p", "b.mod/p")
+  hidden: true
+- args: Arrays.asList("-cp", "app.jar", "--add-opens")
+  expected: List.of()
+  hidden: true
+- args: Arrays.asList()
+  expected: List.of()
+  hidden: true
+reference_solution: |
+  public List<String> openedToUnnamed(List<String> tokens) {
+      TreeSet<String> result = new TreeSet<>();
+      for (int i = 0; i + 1 < tokens.size(); i++) {
+          if (!tokens.get(i).equals("--add-opens")) continue;
+          String spec = tokens.get(i + 1);
+          int eq = spec.indexOf('=');
+          if (eq < 0) continue;
+          for (String target : spec.substring(eq + 1).split(",")) {
+              if (target.equals("ALL-UNNAMED")) {
+                  result.add(spec.substring(0, eq));
+                  break;
+              }
+          }
+          i++;
+      }
+      return new ArrayList<>(result);
+  }
+grader: java-driver
+status: PUBLISHED

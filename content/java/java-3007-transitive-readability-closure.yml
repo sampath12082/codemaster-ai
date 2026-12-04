@@ -1,0 +1,63 @@
+id: java-3007-transitive-readability-closure
+technology: JAVA
+versions:
+- '11'
+- '17'
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Modules a Module Reads
+skills:
+- jpms
+- module-info
+- exports
+objectives:
+- Modules a Module Reads
+statement: |
+  Given `requires` (each module to the modules it requires directly) and `transitive` (each module to the modules it requires with the transitive modifier, a subset of `requires`), return the modules that `module` reads, sorted alphabetically, excluding `module` itself.
+
+  A module reads its direct requires. If it reads X and X requires transitive Y, it also reads Y, and this chains: if Y requires transitive Z, it reads Z too. A module that is only required non-transitively does not pass its own requires on to readers.
+
+  Example: app requires core; core requires transitive util; util requires transitive log. app reads core, util and log.
+signature: public List<String> readable(Map<String, List<String>> requires, Map<String, List<String>> transitive, String module)
+examples:
+- input: app requires core, core requires transitive util, util requires transitive log
+  output: '[core, log, util]'
+- input: app requires core, core requires util (not transitive)
+  output: '[core]'
+reference_links:
+- https://openjdk.org/jeps/261
+concepts:
+- JAVA.jpms-modules
+tests:
+- args: Map.of("app", List.of("core", "web"), "core", List.of("util"), "web", List.of("net")), Map.of("core", List.of("util"), "web", List.of("net")), "app"
+  expected: List.of("core", "net", "util", "web")
+  hidden: true
+- args: Map.of("app", List.of("core"), "core", List.of("util"), "util", List.of("log")), Map.of("core", List.of("util"), "util", List.of("log")), "app"
+  expected: List.of("core", "log", "util")
+  hidden: true
+- args: Map.of("app", List.of("core"), "core", List.of("util")), Map.of(), "app"
+  expected: List.of("core")
+  hidden: true
+- args: Map.of("app", List.of("core"), "core", List.of("app")), Map.of("core", List.of("app")), "app"
+  expected: List.of("core")
+  hidden: true
+- args: Map.of("app", List.of("core")), Map.of(), "none"
+  expected: List.of()
+  hidden: true
+reference_solution: |
+  public List<String> readable(Map<String, List<String>> requires, Map<String, List<String>> transitive, String module) {
+      Set<String> seen = new TreeSet<>();
+      Deque<String> queue = new ArrayDeque<>(requires.getOrDefault(module, List.of()));
+      while (!queue.isEmpty()) {
+          String m = queue.poll();
+          if (m.equals(module) || !seen.add(m)) continue;
+          for (String t : transitive.getOrDefault(m, List.of())) {
+              queue.add(t);
+          }
+      }
+      return new ArrayList<>(seen);
+  }
+grader: java-driver
+status: PUBLISHED

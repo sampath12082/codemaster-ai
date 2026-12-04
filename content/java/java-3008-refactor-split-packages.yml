@@ -1,0 +1,79 @@
+id: java-3008-refactor-split-packages
+technology: JAVA
+versions:
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Refactor the Split-Package Check
+skills:
+- jpms
+- module-info
+- exports
+objectives:
+- Refactor the Split-Package Check
+statement: |
+  `splitPackages` takes a map from module name to the packages it contains and returns the packages found in more than one module, sorted alphabetically with no duplicates. The module system forbids split packages, so this check runs before launch. The current version works but is hard to follow. Refactor it so one pass groups owners per package and the result is built from that grouping. The output must stay the same, including for a package listed twice inside one module.
+
+  ```
+  public List<String> splitPackages(Map<String, List<String>> modulePackages) {
+      List<String> result = new ArrayList<>();
+      List<String> names = new ArrayList<>(modulePackages.keySet());
+      for (int i = 0; i < names.size(); i++) {
+          List<String> a = modulePackages.get(names.get(i));
+          for (String pkg : a) {
+              boolean elsewhere = false;
+              for (int j = 0; j < names.size(); j++) {
+                  if (j != i && modulePackages.get(names.get(j)).contains(pkg)) elsewhere = true;
+              }
+              if (elsewhere && !result.contains(pkg)) result.add(pkg);
+          }
+      }
+      Collections.sort(result);
+      return result;
+  }
+  ```
+signature: public List<String> splitPackages(Map<String, List<String>> modulePackages)
+examples:
+- input: core has com.app.api and com.app.util, web has com.app.api
+  output: '[com.app.api]'
+- input: a has p twice and nothing else has p
+  output: '[]'
+reference_links:
+- https://openjdk.org/jeps/261
+concepts:
+- JAVA.jpms-modules
+tests:
+- args: Map.of("core", List.of("com.app.api", "com.app.util"), "web", List.of("com.app.api"))
+  expected: List.of("com.app.api")
+  hidden: true
+- args: Map.of("a", List.of("p", "p"), "b", List.of("q"))
+  expected: List.of()
+  hidden: true
+- args: Map.of("a", List.of("x"), "b", List.of("x"), "c", List.of("x"))
+  expected: List.of("x")
+  hidden: true
+- args: Map.of("m1", List.of("z.one", "a.two"), "m2", List.of("a.two", "z.one"))
+  expected: List.of("a.two", "z.one")
+  hidden: true
+- args: Map.of()
+  expected: List.of()
+  hidden: true
+reference_solution: |
+  public List<String> splitPackages(Map<String, List<String>> modulePackages) {
+      Map<String, Set<String>> owners = new TreeMap<>();
+      for (Map.Entry<String, List<String>> e : modulePackages.entrySet()) {
+          for (String pkg : e.getValue()) {
+              owners.computeIfAbsent(pkg, k -> new TreeSet<>()).add(e.getKey());
+          }
+      }
+      List<String> result = new ArrayList<>();
+      for (Map.Entry<String, Set<String>> e : owners.entrySet()) {
+          if (e.getValue().size() > 1) result.add(e.getKey());
+      }
+      return result;
+  }
+grader: java-driver
+status: PUBLISHED
