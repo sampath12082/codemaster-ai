@@ -1,0 +1,59 @@
+id: java-5646-coding-lru-cache-ops
+technology: JAVA
+versions:
+- '17'
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Run an LRU Cache Over Operations
+skills:
+- jvm
+- garbage-collection
+- shenandoah
+objectives:
+- Run an LRU Cache Over Operations
+statement: 'Implement runCache(capacity, ops). Each operation is either "put:key:value" or "get:key". Keep at most capacity entries with least-recently-used eviction: a get or a put counts as a use. For each get, record its value, or -1 if the key is absent. Return the recorded values joined with commas, or an empty string if there are no gets. Keys are strings without colons, and values are integers.'
+signature: public String runCache(int capacity, String[] ops)
+examples:
+- input: capacity = 2, ops = ["put:a:1", "put:b:2", "get:a", "put:c:3", "get:b", "get:a", "get:c"]
+  output: '"1,-1,1,3"'
+reference_links:
+- https://openjdk.org/jeps/379
+concepts:
+- JAVA.shenandoah-gc
+tests:
+- args: 2, new String[]{"put:a:1","put:b:2","get:a","put:c:3","get:b","get:a","get:c"}
+  expected: '"1,-1,1,3"'
+  hidden: false
+- args: 3, new String[]{}
+  expected: '""'
+  hidden: true
+- args: 3, new String[]{"get:q"}
+  expected: '"-1"'
+  hidden: true
+- args: 1, new String[]{"put:x:5","get:x","put:y:6","get:x","get:y"}
+  expected: '"5,-1,6"'
+  hidden: true
+reference_solution: |
+  public String runCache(int capacity, String[] ops) {
+      final int cap = capacity;
+      Map<String, Integer> cache = new LinkedHashMap<String, Integer>(16, 0.75f, true) {
+          protected boolean removeEldestEntry(Map.Entry<String, Integer> eldest) {
+              return size() > cap;
+          }
+      };
+      List<String> out = new ArrayList<>();
+      for (String op : ops) {
+          String[] p = op.split(":");
+          if (p[0].equals("put")) {
+              cache.put(p[1], Integer.parseInt(p[2]));
+          } else {
+              Integer v = cache.get(p[1]);
+              out.add(String.valueOf(v == null ? -1 : v));
+          }
+      }
+      return String.join(",", out);
+  }
+grader: java-driver
+status: PUBLISHED
