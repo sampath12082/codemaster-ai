@@ -1,0 +1,30 @@
+id: java-8425-diagnose-latency-idle-cpu
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Latency Spike With Idle CPU
+skills:
+- thread-dumps
+- diagnosis
+- monitors
+objectives:
+- Latency Spike With Idle CPU
+statement: During a latency spike the CPU is at 20 percent. A dump shows 150 threads in WAITING (parking) on the same java.util.concurrent lock inside a cache class, and one thread in TIMED_WAITING in a retry sleep. Diagnose the problem.
+examples:
+- input: 'Scenario: Latency Spike With Idle CPU'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/specs/man/jstack.html
+concepts:
+- JAVA.blocked-thread-diagnosis
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Idle CPU and many parked threads point to a lock, not computation. Find the lock object named in the parking line and the thread that owns it, using jstack -l or jcmd Thread.print -l, which lists ownable synchronizers. Read the owner's stack: it probably holds the cache lock while loading from a remote store. The parked threads are then all waiting for that one slow load. Check the cache hit rate and the load latency metrics. Fix by moving the load outside the lock, for example by storing a future per key so only callers of the same key wait, and by adding a timeout on the load. Retry sleeps should be outside any lock. Confirm with a dump taken after the change and a load test with a slow loader.
+grader: manual-review
+status: PUBLISHED

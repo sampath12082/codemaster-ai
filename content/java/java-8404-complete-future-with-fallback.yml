@@ -1,0 +1,58 @@
+id: java-8404-complete-future-with-fallback
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODE_COMPLETION
+difficulty: MEDIUM
+level: L3
+title: Complete a Timed Future Read
+skills:
+- timeouts
+- liveness
+- locks
+objectives:
+- Complete a Timed Future Read
+statement: |
+  Complete the method so it returns the future's value if it arrives within `ms` milliseconds. Otherwise it returns `fallback`. A failed future also returns `fallback`. If the thread is interrupted, restore the interrupt flag and return `fallback`.
+
+  ```
+  public String valueOrFallback(Future<String> f, long ms, String fallback) {
+      // complete: wait at most ms milliseconds for f
+  }
+  ```
+signature: public String valueOrFallback(Future<String> f, long ms, String fallback)
+examples:
+- input: f = a future completed with "ok", ms = 5, fallback = "none"
+  output: '"ok"'
+- input: f = a future that never completes, ms = 5, fallback = "none"
+  output: '"none"'
+reference_links:
+- https://docs.oracle.com/javase/tutorial/essential/concurrency/liveness.html
+concepts:
+- JAVA.timeouts-liveness
+tests:
+- args: CompletableFuture.completedFuture("ok"), 5L, "none"
+  expected: '"ok"'
+  hidden: false
+- args: new CompletableFuture<String>(), 5L, "none"
+  expected: '"none"'
+  hidden: false
+- args: new CompletableFuture<String>(), 1L, "x"
+  expected: '"x"'
+  hidden: true
+reference_solution: |
+  public String valueOrFallback(Future<String> f, long ms, String fallback) {
+      try {
+          return f.get(ms, TimeUnit.MILLISECONDS);
+      } catch (TimeoutException | ExecutionException e) {
+          return fallback;
+      } catch (InterruptedException e) {
+          Thread.currentThread().interrupt();
+          return fallback;
+      }
+  }
+grader: java-driver
+status: PUBLISHED

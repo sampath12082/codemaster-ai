@@ -1,0 +1,59 @@
+id: java-8421-blocked-thread-names
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Names of BLOCKED Threads in a Dump
+skills:
+- thread-dumps
+- diagnosis
+- monitors
+objectives:
+- Names of BLOCKED Threads in a Dump
+statement: 'A thread dump is given as an array of lines. A thread header line starts, after trimming, with a quoted thread name, such as "worker-1" #12. The state line that follows it, after trimming, starts with java.lang.Thread.State: and then the state name. Return the names of the threads whose state is BLOCKED, without the quotes, sorted alphabetically and joined with commas. Return an empty string when no thread is BLOCKED.'
+signature: public String blockedThreads(String[] dump)
+examples:
+- input: thread "a" is BLOCKED and thread "b" is RUNNABLE
+  output: a
+- input: no thread is BLOCKED
+  output: empty string
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/specs/man/jstack.html
+concepts:
+- JAVA.blocked-thread-diagnosis
+tests:
+- args: 'new String[]{"\"a\" #1", "   java.lang.Thread.State: BLOCKED (on object monitor)", "\"b\" #2", "   java.lang.Thread.State: RUNNABLE"}'
+  expected: '"a"'
+  hidden: false
+- args: 'new String[]{"\"x\" #3", "   java.lang.Thread.State: BLOCKED (on object monitor)", "\"y\" #4", "   java.lang.Thread.State: BLOCKED (on object monitor)", "\"m\" #5", "   java.lang.Thread.State: WAITING (parking)"}'
+  expected: '"x,y"'
+  hidden: true
+- args: 'new String[]{"\"b\" #1", "   java.lang.Thread.State: BLOCKED (on object monitor)", "\"a\" #2", "   java.lang.Thread.State: BLOCKED (on object monitor)"}'
+  expected: '"a,b"'
+  hidden: true
+- args: 'new String[]{"\"z\" #9", "   java.lang.Thread.State: RUNNABLE"}'
+  expected: '""'
+  hidden: true
+reference_solution: |
+  public String blockedThreads(String[] dump) {
+      List<String> names = new ArrayList<>();
+      String current = null;
+      for (String raw : dump) {
+          String line = raw.trim();
+          if (line.startsWith("\"")) {
+              int end = line.indexOf('"', 1);
+              current = line.substring(1, end);
+          } else if (line.startsWith("java.lang.Thread.State: BLOCKED") && current != null) {
+              names.add(current);
+          }
+      }
+      Collections.sort(names);
+      return String.join(",", names);
+  }
+grader: java-driver
+status: PUBLISHED

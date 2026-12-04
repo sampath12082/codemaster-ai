@@ -1,0 +1,30 @@
+id: java-8426-review-global-cache-lock
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Reviewing a Cache With One Global Lock
+skills:
+- thread-dumps
+- diagnosis
+- monitors
+objectives:
+- Reviewing a Cache With One Global Lock
+statement: A service caches product data in a HashMap guarded by one ReentrantLock. Every read and write takes the lock, and a cache miss loads from the database while the lock is held. Review the design.
+examples:
+- input: 'Scenario: Reviewing a Cache With One Global Lock'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/specs/man/jstack.html
+concepts:
+- JAVA.blocked-thread-diagnosis
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Holding the lock during a database load serializes every request behind the slowest load, so it is a throughput and latency problem. Replace the global lock with a ConcurrentHashMap for reads, and avoid holding any lock during I/O. For misses, use a per-key future so concurrent requests for the same key share one load while other keys proceed. Be careful with ConcurrentHashMap.computeIfAbsent when the loader is slow: it holds a bin lock while it runs, so a long load can block other keys that hash to the same bin. Add timeouts and failure handling for loads, and metrics for hit rate and load wait time. Use a thread dump taken during a load test to confirm the lock is no longer a hot spot.
+grader: manual-review
+status: PUBLISHED

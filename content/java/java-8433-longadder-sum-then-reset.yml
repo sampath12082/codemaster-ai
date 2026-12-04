@@ -1,0 +1,48 @@
+id: java-8433-longadder-sum-then-reset
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Reading and Resetting a LongAdder
+skills:
+- contention
+- throughput
+- striping
+objectives:
+- Reading and Resetting a LongAdder
+statement: What does this program print? All worker threads are joined before the value is read.
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/atomic/LongAdder.html
+concepts:
+- JAVA.contention-throughput
+quiz:
+  snippet: |
+    import java.util.concurrent.atomic.LongAdder;
+    public class Main {
+        public static void main(String[] args) throws InterruptedException {
+            LongAdder adder = new LongAdder();
+            Thread[] ts = new Thread[4];
+            for (int i = 0; i < ts.length; i++) {
+                ts[i] = new Thread(() -> {
+                    for (int j = 0; j < 1000; j++) adder.increment();
+                });
+                ts[i].start();
+            }
+            for (Thread t : ts) t.join();
+            System.out.println(adder.sumThenReset() + " " + adder.sum());
+        }
+    }
+  options:
+  - 4000 0
+  - 4000 4000
+  - 0 4000
+  - 1000 3000
+  answer: 0
+  explanation: After the joins, every increment is visible, so sumThenReset returns 4000 and resets the adder. The next sum is 0. Calls are evaluated left to right, so the order of the two reads matters.
+grader: quiz
+status: PUBLISHED

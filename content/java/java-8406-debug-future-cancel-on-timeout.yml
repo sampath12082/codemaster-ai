@@ -1,0 +1,66 @@
+id: java-8406-debug-future-cancel-on-timeout
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Cancel a Future That Ran Past Its Deadline
+skills:
+- timeouts
+- liveness
+- locks
+objectives:
+- Cancel a Future That Ran Past Its Deadline
+statement: |
+  The method below should return the future's value if it completes within `ms` milliseconds. If it does not, it must cancel the future so the work stops, and return "timeout". The current version returns null on timeout and leaves the task running.
+
+  ```
+  public String waitOrCancel(Future<String> f, long ms) {
+      try {
+          return f.get(ms, TimeUnit.MILLISECONDS);
+      } catch (TimeoutException e) {
+          return null;
+      } catch (InterruptedException | ExecutionException e) {
+          return "failed";
+      }
+  }
+  ```
+
+  Fix the method.
+signature: public String waitOrCancel(Future<String> f, long ms)
+examples:
+- input: f = a future that never completes, ms = 5
+  output: '"timeout"'
+- input: f = a future completed with "done", ms = 5
+  output: '"done"'
+reference_links:
+- https://docs.oracle.com/javase/tutorial/essential/concurrency/liveness.html
+concepts:
+- JAVA.timeouts-liveness
+tests:
+- args: new CompletableFuture<String>(), 5L
+  expected: '"timeout"'
+  hidden: false
+- args: CompletableFuture.completedFuture("done"), 5L
+  expected: '"done"'
+  hidden: false
+- args: new CompletableFuture<String>(), 1L
+  expected: '"timeout"'
+  hidden: true
+reference_solution: |
+  public String waitOrCancel(Future<String> f, long ms) {
+      try {
+          return f.get(ms, TimeUnit.MILLISECONDS);
+      } catch (TimeoutException e) {
+          f.cancel(true);
+          return "timeout";
+      } catch (InterruptedException | ExecutionException e) {
+          return "failed";
+      }
+  }
+grader: java-driver
+status: PUBLISHED

@@ -1,0 +1,62 @@
+id: java-8435-concurrent-add-exact
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Exact Concurrent Total With LongAdder
+skills:
+- contention
+- throughput
+- striping
+objectives:
+- Exact Concurrent Total With LongAdder
+statement: Implement concurrentAdd. Start a fixed pool of `threads` worker threads. Each worker calls increment() on one shared LongAdder exactly `perThread` times. Wait for all workers, shut the pool down, and return the total. If the thread is interrupted, restore the interrupt flag and return -1. If a worker fails, return -1. The total must be exact, so do not use an ordinary long shared between threads.
+signature: public long concurrentAdd(int threads, int perThread)
+examples:
+- input: threads = 4 and perThread = 1000
+  output: '4000'
+- input: threads = 8 and perThread = 0
+  output: '0'
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/atomic/LongAdder.html
+concepts:
+- JAVA.contention-throughput
+tests:
+- args: 4, 1000
+  expected: 4000L
+  hidden: false
+- args: 1, 5
+  expected: 5L
+  hidden: true
+- args: 8, 0
+  expected: 0L
+  hidden: true
+reference_solution: |
+  public long concurrentAdd(int threads, int perThread) {
+      final LongAdder adder = new LongAdder();
+      ExecutorService pool = Executors.newFixedThreadPool(threads);
+      try {
+          List<Future<?>> futures = new ArrayList<>();
+          for (int i = 0; i < threads; i++) {
+              futures.add(pool.submit(() -> {
+                  for (int j = 0; j < perThread; j++) adder.increment();
+              }));
+          }
+          for (Future<?> f : futures) f.get();
+          return adder.sum();
+      } catch (InterruptedException e) {
+          Thread.currentThread().interrupt();
+          return -1L;
+      } catch (ExecutionException e) {
+          return -1L;
+      } finally {
+          pool.shutdown();
+      }
+  }
+grader: java-driver
+status: PUBLISHED
