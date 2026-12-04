@@ -1,0 +1,35 @@
+id: java-4938-diagnosis-direct-buffer-oom
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Direct Buffer Memory OutOfMemoryError
+skills:
+- jvm
+- nio
+- memory-areas
+objectives:
+- Direct Buffer Memory OutOfMemoryError
+statement: 'After a traffic increase, logs show java.lang.OutOfMemoryError: Direct buffer memory. The heap is at 40 percent. Diagnose and fix.'
+examples:
+- input: 'Scenario: Direct Buffer Memory OutOfMemoryError'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/specs/man/java.html
+concepts:
+- JAVA.direct-memory
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  The JVM hit the direct memory cap, not the heap. The stack trace points to the allocateDirect call or a library call that
+  allocates. Check the effective limit with jcmd <pid> VM.flags, since MaxDirectMemorySize defaults to -Xmx when unset, and watch the
+  direct BufferPoolMXBean value over time. Find the owner of the buffers: a library that allocates per request, an unbounded pool, or
+  buffers held in a map and never released. Mitigation: raise the cap if the container budget allows. Real fix: bounded, reused pools
+  and no per-request direct allocation. When the limit is reached, the JVM calls System.gc() first unless -XX:+DisableExplicitGC is
+  set, so that collection can show up as a latency spike.
+grader: manual-review
+status: PUBLISHED

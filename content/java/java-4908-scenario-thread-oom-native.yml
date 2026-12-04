@@ -1,0 +1,38 @@
+id: java-4908-scenario-thread-oom-native
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Unable to Create Native Thread
+skills:
+- jvm
+- threads
+- memory-areas
+objectives:
+- Unable to Create Native Thread
+statement: |
+  A batch service creates one platform thread per file, about 3,000 files at a time, with the default thread stack size. It
+  fails with java.lang.OutOfMemoryError: unable to create native thread. The heap is half empty. What is going on, and what do
+  you change?
+examples:
+- input: 'Scenario: Unable to Create Native Thread'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/specs/man/java.html
+concepts:
+- JAVA.thread-stacks
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Each platform thread reserves a native stack, by default about 1 MB on 64-bit Linux and Windows. Three thousand threads
+  reserve about 3 GB of address space, plus JVM and kernel overhead, and the OS, a ulimit or a container pids limit refuses to
+  create more. The empty heap is irrelevant because this is native memory. Fix: bound concurrency with a fixed pool sized to the
+  work and a bounded queue, and check ulimit -u and the container pids limit. Lowering -Xss is a last resort, and only after
+  checking the recursion depth the code needs. On Java 21 with blocking I/O, virtual threads with a semaphore for the real
+  bottleneck are an option.
+grader: manual-review
+status: PUBLISHED

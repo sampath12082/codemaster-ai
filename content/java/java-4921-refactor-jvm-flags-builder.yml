@@ -1,0 +1,69 @@
+id: java-4921-refactor-jvm-flags-builder
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Refactor a JVM Flags Builder
+skills:
+- jvm
+- jit
+- memory-areas
+objectives:
+- Refactor a JVM Flags Builder
+statement: |
+  codeCacheOpts builds the JVM options for a code cache of a given size in megabytes. When segmented is false it also adds
+  -XX:-SegmentedCodeCache, which exists on JDK 9 and later. The version below produces the right text but is hard to read. Refactor
+  it to collect the flags in a list and join them with single spaces. The output must stay exactly the same, and the signature
+  stays the same.
+
+  ```
+  public String codeCacheOpts(int reservedMb, boolean segmented) {
+      String[] flags = new String[2];
+      int n = 0;
+      flags[n++] = "-XX:ReservedCodeCacheSize=" + reservedMb + "m";
+      if (!segmented) flags[n++] = "-XX:-SegmentedCodeCache";
+      String out = "";
+      for (int i = 0; i < n; i++) {
+          if (i > 0) out = out + " ";
+          out = out + flags[i];
+      }
+      return out;
+  }
+  ```
+signature: public String codeCacheOpts(int reservedMb, boolean segmented)
+examples:
+- input: reservedMb = 240, segmented = true
+  output: -XX:ReservedCodeCacheSize=240m
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/specs/man/java.html
+concepts:
+- JAVA.code-cache
+tests:
+- args: 240, true
+  expected: '"-XX:ReservedCodeCacheSize=240m"'
+  hidden: false
+- args: 240, false
+  expected: '"-XX:ReservedCodeCacheSize=240m -XX:-SegmentedCodeCache"'
+  hidden: false
+- args: 64, false
+  expected: '"-XX:ReservedCodeCacheSize=64m -XX:-SegmentedCodeCache"'
+  hidden: true
+- args: 1, true
+  expected: '"-XX:ReservedCodeCacheSize=1m"'
+  hidden: true
+reference_solution: |
+  public String codeCacheOpts(int reservedMb, boolean segmented) {
+      java.util.List<String> flags = new java.util.ArrayList<>();
+      flags.add("-XX:ReservedCodeCacheSize=" + reservedMb + "m");
+      if (!segmented) {
+          flags.add("-XX:-SegmentedCodeCache");
+      }
+      return String.join(" ", flags);
+  }
+grader: java-driver
+status: PUBLISHED

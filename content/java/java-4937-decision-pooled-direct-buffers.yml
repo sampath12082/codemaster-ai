@@ -1,0 +1,36 @@
+id: java-4937-decision-pooled-direct-buffers
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Pool, Heap or Allocate Per Message
+skills:
+- jvm
+- nio
+- memory-areas
+objectives:
+- Pool, Heap or Allocate Per Message
+statement: |
+  A network service allocates a fresh 64 KB direct buffer for every incoming message, at 2,000 messages per second. Should it pool
+  direct buffers, use heap buffers, or keep allocating? Decide.
+examples:
+- input: 'Scenario: Pool, Heap or Allocate Per Message'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/specs/man/java.html
+concepts:
+- JAVA.direct-memory
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Keep direct buffers for large socket I/O, because they avoid a copy through a temporary direct buffer, but do not allocate one
+  per message. At 2,000 messages per second that is about 128 MB of buffer churn each second, and reclaiming it depends on the
+  garbage collector running. Pool fixed-size direct buffers in a bounded pool, return them in a finally block, cap the pool size, and
+  set MaxDirectMemorySize explicitly to match the pool budget. Heap buffers suit small, short-lived data. Measure the pool hit rate
+  and the direct buffer pool usage in production.
+grader: manual-review
+status: PUBLISHED

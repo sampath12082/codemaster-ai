@@ -1,0 +1,36 @@
+id: java-4910-review-thread-per-request
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Thread-Per-Request With 10,000 Threads
+skills:
+- jvm
+- threads
+- memory-areas
+objectives:
+- Thread-Per-Request With 10,000 Threads
+statement: |
+  A Java 21 service uses one platform thread per request, with a pool of 10,000 threads doing blocking database calls. Review
+  the thread and stack design.
+examples:
+- input: 'Scenario: Thread-Per-Request With 10,000 Threads'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/specs/man/java.html
+concepts:
+- JAVA.thread-stacks
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Each platform thread costs a native stack reservation and scheduler overhead, and most of the 10,000 sit blocked on I/O.
+  Virtual threads (final in Java 21) suit this blocking style: their frames live on the heap while unmounted, so they are cheap
+  to create. Do not pool virtual threads, and avoid long synchronized blocks, which pin the carrier thread in Java 21; use
+  ReentrantLock instead. Virtual threads do not raise the database limit, so put a semaphore or connection pool limit in front of
+  the database. Keep the default -Xss unless profiling shows a need, and watch thread counts with jcmd Thread.print or JFR.
+grader: manual-review
+status: PUBLISHED
