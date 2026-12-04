@@ -1,0 +1,30 @@
+id: java-7823-diagnosis-rate-limit-overshoot
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: A Rate Limiter That Lets Too Many Requests Through
+skills:
+- atomics
+- counters
+- concurrency
+objectives:
+- A Rate Limiter That Lets Too Many Requests Through
+statement: A rate limiter allows 100 requests per second, but logs show bursts of 130 during peaks. The code reads the AtomicInteger with get(), compares it with the limit, and then calls incrementAndGet(). Diagnose the problem and fix it.
+examples:
+- input: 'Scenario: A Rate Limiter That Lets Too Many Requests Through'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/atomic/AtomicInteger.html
+concepts:
+- JAVA.atomic-variables
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  The check and the update are separate steps, so many threads pass the check before any of them increments. This is a check-then-act race. Fix it with one atomic step: a compareAndSet loop that reads the value, rejects the request if it is at the limit, and otherwise tries to set value plus one, or updateAndGet with a bounded function. Confirm with a load test that counts accepted requests per window. Also check how the window is reset, because a reset racing with increments can admit extra requests.
+grader: manual-review
+status: PUBLISHED

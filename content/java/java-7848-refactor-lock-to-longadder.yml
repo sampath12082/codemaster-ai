@@ -1,0 +1,59 @@
+id: java-7848-refactor-lock-to-longadder
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace a Lock With LongAdder
+skills:
+- longadder
+- counters
+- contention
+objectives:
+- Replace a Lock With LongAdder
+statement: |
+  Refactor recordAll so it no longer uses a lock. It must still return the total of the amounts. Use a LongAdder, which suits a counter that many threads update and only read now and then.
+
+  ```
+  public long recordAll(long[] amounts) {
+      final Object lock = new Object();
+      long[] total = {0L};
+      for (long a : amounts) {
+          synchronized (lock) { total[0] += a; }
+      }
+      return total[0];
+  }
+  ```
+signature: public long recordAll(long[] amounts)
+examples:
+- input: amounts = [1, 2, 3]
+  output: 6L
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/atomic/LongAdder.html
+concepts:
+- JAVA.longadder
+tests:
+- args: new long[]{1L, 2L, 3L}
+  expected: 6L
+  hidden: false
+- args: new long[]{}
+  expected: 0L
+  hidden: true
+- args: new long[]{-4L, 10L}
+  expected: 6L
+  hidden: true
+- args: new long[]{1000000000L, 1000000000L, 1000000000L}
+  expected: 3000000000L
+  hidden: true
+reference_solution: |
+  public long recordAll(long[] amounts) {
+      LongAdder total = new LongAdder();
+      for (long a : amounts) total.add(a);
+      return total.sum();
+  }
+grader: java-driver
+status: PUBLISHED

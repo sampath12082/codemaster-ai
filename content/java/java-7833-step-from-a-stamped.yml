@@ -1,0 +1,56 @@
+id: java-7833-step-from-a-stamped
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Step From A With a Stamp
+skills:
+- aba
+- cas
+- lock-free
+objectives:
+- Step From A With a Stamp
+statement: |
+  Implement stepFromA(ref, target). Read the reference and its stamp together.
+
+  If the reference is not the string "A", return "not-A" and change nothing. Otherwise move the reference to target with one compareAndSet that also advances the stamp by one. If that compareAndSet fails, read again and retry. When it succeeds, return target followed by "@" and the new stamp, for example "C@1".
+
+  Do not use synchronized or locks.
+signature: public String stepFromA(AtomicStampedReference<String> ref, String target)
+examples:
+- input: ref = ("A", 0), target = "C"
+  output: '"C@1"'
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/atomic/AtomicStampedReference.html
+concepts:
+- JAVA.aba-problem
+tests:
+- args: new AtomicStampedReference<String>("A", 0), "C"
+  expected: '"C@1"'
+  hidden: false
+- args: new AtomicStampedReference<String>("A", 7), "Z"
+  expected: '"Z@8"'
+  hidden: true
+- args: new AtomicStampedReference<String>("B", 2), "C"
+  expected: '"not-A"'
+  hidden: true
+- args: new AtomicStampedReference<String>("A", 0), "A"
+  expected: '"A@1"'
+  hidden: true
+reference_solution: |
+  public String stepFromA(AtomicStampedReference<String> ref, String target) {
+      while (true) {
+          int[] holder = new int[1];
+          String current = ref.get(holder);
+          if (!"A".equals(current)) return "not-A";
+          int stamp = holder[0];
+          if (ref.compareAndSet(current, target, stamp, stamp + 1)) return target + "@" + (stamp + 1);
+      }
+  }
+grader: java-driver
+status: PUBLISHED

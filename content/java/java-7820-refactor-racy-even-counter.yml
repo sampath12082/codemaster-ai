@@ -1,0 +1,56 @@
+id: java-7820-refactor-racy-even-counter
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Remove a Data Race From a Parallel Count
+skills:
+- atomics
+- counters
+- concurrency
+objectives:
+- Remove a Data Race From a Parallel Count
+statement: |
+  countEven(values) should count the even numbers in the array using a parallel stream. The code below increments an int array from several threads at once, which is a data race, so the count can be wrong. Refactor it to use an AtomicInteger and keep the parallel stream.
+
+  ```
+  public int countEven(int[] values) {
+      int[] count = new int[1];
+      Arrays.stream(values).parallel().forEach(v -> { if (v % 2 == 0) count[0]++; });
+      return count[0];
+  }
+  ```
+signature: public int countEven(int[] values)
+examples:
+- input: values = [2, 3, 4, 6]
+  output: '3'
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/atomic/AtomicInteger.html
+concepts:
+- JAVA.atomic-variables
+tests:
+- args: new int[]{2, 3, 4, 6}
+  expected: '3'
+  hidden: false
+- args: new int[]{}
+  expected: '0'
+  hidden: true
+- args: new int[]{1, 3, 5}
+  expected: '0'
+  hidden: true
+- args: java.util.stream.IntStream.range(0, 3001).toArray()
+  expected: '1501'
+  hidden: true
+reference_solution: |
+  public int countEven(int[] values) {
+      AtomicInteger count = new AtomicInteger();
+      Arrays.stream(values).parallel().forEach(v -> { if (v % 2 == 0) count.incrementAndGet(); });
+      return count.get();
+  }
+grader: java-driver
+status: PUBLISHED

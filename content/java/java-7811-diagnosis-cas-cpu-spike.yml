@@ -1,0 +1,30 @@
+id: java-7811-diagnosis-cas-cpu-spike
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: CPU Spike in a Lock-Free Path
+skills:
+- cas
+- lock-free
+- atomics
+objectives:
+- CPU Spike in a Lock-Free Path
+statement: After a release, one service shows near 100 percent CPU on several cores. Thread dumps show many threads inside the same CAS-based update method, and request latency has grown. Diagnose the cause and propose a fix.
+examples:
+- input: 'Scenario: CPU Spike in a Lock-Free Path'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/atomic/AtomicInteger.html
+concepts:
+- JAVA.cas
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  The retry loop is spinning: many threads keep failing on the same hot variable. Confirm with thread dumps (RUNNABLE threads at the same line), a profiler, and instrumented retry counts before and after the release. Causes include a new hot key, expensive work moved inside the retry loop, or a change that made every request update one shared value. Fixes: shard the state (LongAdder or per-thread counters), move expensive computation out of the loop so only the final compareAndSet is retried, add backoff, or roll back the release while the fix is prepared.
+grader: manual-review
+status: PUBLISHED

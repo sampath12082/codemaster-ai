@@ -1,0 +1,59 @@
+id: java-7808-refactor-lock-to-atomic-long
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace a Lock With AtomicLong
+skills:
+- cas
+- lock-free
+- atomics
+objectives:
+- Replace a Lock With AtomicLong
+statement: |
+  Refactor the method so it no longer uses a lock. It must still return the total of the values as a long. Use an AtomicLong and keep the code short.
+
+  ```
+  public long total(int[] values) {
+      final Object lock = new Object();
+      long[] sum = {0L};
+      for (int v : values) {
+          synchronized (lock) { sum[0] += v; }
+      }
+      return sum[0];
+  }
+  ```
+signature: public long total(int[] values)
+examples:
+- input: values = [1, 2, 3]
+  output: 6L
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/atomic/AtomicInteger.html
+concepts:
+- JAVA.cas
+tests:
+- args: new int[]{1, 2, 3}
+  expected: 6L
+  hidden: false
+- args: new int[]{}
+  expected: 0L
+  hidden: true
+- args: new int[]{-4, 10}
+  expected: 6L
+  hidden: true
+- args: new int[]{Integer.MAX_VALUE, Integer.MAX_VALUE}
+  expected: 2L * Integer.MAX_VALUE
+  hidden: true
+reference_solution: |
+  public long total(int[] values) {
+      AtomicLong sum = new AtomicLong();
+      for (int v : values) sum.addAndGet(v);
+      return sum.get();
+  }
+grader: java-driver
+status: PUBLISHED
