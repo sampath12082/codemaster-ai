@@ -1,0 +1,66 @@
+id: java-8020-complete-queued-probe
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODE_COMPLETION
+difficulty: MEDIUM
+level: L3
+title: Probe a Queue's Backlog
+skills:
+- thread-pools
+- work-queues
+objectives:
+- Probe a Queue's Backlog
+statement: |
+  Complete `queuedAfter` so it builds a pool with core size 1 and maximum size 1 that uses an ArrayBlockingQueue of the given capacity. It submits `tasks` tasks that all block on a gate, then returns the queue size before the gate opens.
+
+  The gate must open and the pool must shut down before the method returns, even if an exception is thrown. Assume tasks is at most capacity + 1.
+
+  ```
+  public int queuedAfter(int capacity, int tasks) throws InterruptedException {
+      CountDownLatch gate = new CountDownLatch(1);
+      // complete
+  }
+  ```
+signature: public int queuedAfter(int capacity, int tasks) throws InterruptedException
+examples:
+- input: capacity = 5, tasks = 3
+  output: '2'
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/ThreadPoolExecutor.html
+concepts:
+- JAVA.tpe-queue-behaviour
+tests:
+- args: 5, 3
+  expected: '2'
+  hidden: false
+- args: 1, 2
+  expected: '1'
+  hidden: true
+- args: 4, 1
+  expected: '0'
+  hidden: true
+- args: 10, 6
+  expected: '5'
+  hidden: true
+reference_solution: |
+  public int queuedAfter(int capacity, int tasks) throws InterruptedException {
+      CountDownLatch gate = new CountDownLatch(1);
+      ThreadPoolExecutor ex = new ThreadPoolExecutor(1, 1, 60, TimeUnit.SECONDS,
+              new ArrayBlockingQueue<Runnable>(capacity));
+      try {
+          for (int i = 0; i < tasks; i++) {
+              ex.execute(() -> { try { gate.await(); } catch (InterruptedException e) { Thread.currentThread().interrupt(); } });
+          }
+          return ex.getQueue().size();
+      } finally {
+          gate.countDown();
+          ex.shutdown();
+          ex.awaitTermination(10, TimeUnit.SECONDS);
+      }
+  }
+grader: java-driver
+status: PUBLISHED

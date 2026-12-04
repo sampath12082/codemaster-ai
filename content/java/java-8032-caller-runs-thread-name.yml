@@ -1,0 +1,48 @@
+id: java-8032-caller-runs-thread-name
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Which Thread Runs the Rejected Task
+skills:
+- thread-pools
+- rejection-policy
+objectives:
+- Which Thread Runs the Rejected Task
+statement: What does this program print? The first task blocks until the gate opens, so the second task is rejected.
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/ThreadPoolExecutor.html
+concepts:
+- JAVA.rejected-execution
+quiz:
+  snippet: |
+    import java.util.concurrent.*;
+    import java.util.concurrent.atomic.*;
+    public class Main {
+        public static void main(String[] args) throws Exception {
+            CountDownLatch gate = new CountDownLatch(1);
+            AtomicReference<String> where = new AtomicReference<>("none");
+            ThreadPoolExecutor ex = new ThreadPoolExecutor(1, 1, 0, TimeUnit.SECONDS,
+                    new SynchronousQueue<Runnable>(), new ThreadPoolExecutor.CallerRunsPolicy());
+            ex.execute(() -> { try { gate.await(); } catch (InterruptedException e) { } });
+            ex.execute(() -> where.set(Thread.currentThread().getName()));
+            System.out.println(where.get() + " " + ex.getPoolSize());
+            gate.countDown();
+            ex.shutdown();
+            ex.awaitTermination(10, TimeUnit.SECONDS);
+        }
+    }
+  options:
+  - none 1
+  - main 1
+  - pool-1-thread-1 1
+  - main 2
+  answer: 1
+  explanation: The pool has one thread, which is busy with the first task. The SynchronousQueue offer fails and the maximum is reached, so CallerRunsPolicy runs the second task on the main thread. The pool still has one thread.
+grader: quiz
+status: PUBLISHED

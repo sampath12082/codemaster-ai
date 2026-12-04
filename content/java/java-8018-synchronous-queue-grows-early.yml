@@ -1,0 +1,51 @@
+id: java-8018-synchronous-queue-grows-early
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Growth With a SynchronousQueue
+skills:
+- thread-pools
+- work-queues
+objectives:
+- Growth With a SynchronousQueue
+statement: What does this program print? All running tasks block, so no thread is waiting to take from the SynchronousQueue.
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/ThreadPoolExecutor.html
+concepts:
+- JAVA.tpe-queue-behaviour
+quiz:
+  snippet: |
+    import java.util.concurrent.*;
+    public class Main {
+        public static void main(String[] args) throws Exception {
+            CountDownLatch gate = new CountDownLatch(1);
+            ThreadPoolExecutor ex = new ThreadPoolExecutor(1, 3, 60, TimeUnit.SECONDS, new SynchronousQueue<Runnable>());
+            int rejected = 0;
+            for (int i = 0; i < 4; i++) {
+                try {
+                    ex.execute(() -> { try { gate.await(); } catch (InterruptedException e) { } });
+                } catch (RejectedExecutionException e) {
+                    rejected++;
+                }
+            }
+            System.out.println(ex.getPoolSize() + " " + rejected);
+            gate.countDown();
+            ex.shutdown();
+            ex.awaitTermination(10, TimeUnit.SECONDS);
+        }
+    }
+  options:
+  - 1 3
+  - 3 0
+  - 3 1
+  - 4 0
+  answer: 2
+  explanation: Each of the first three tasks gets its own thread, because a SynchronousQueue offer fails when no thread is waiting. The fourth task finds the pool at its maximum of 3, so the default AbortPolicy rejects it. The output is 3 threads and 1 rejection.
+grader: quiz
+status: PUBLISHED

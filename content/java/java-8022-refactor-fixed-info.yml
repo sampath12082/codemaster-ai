@@ -1,0 +1,63 @@
+id: java-8022-refactor-fixed-info
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace the Hand-Built Pool With the Factory
+skills:
+- thread-pools
+- work-queues
+objectives:
+- Replace the Hand-Built Pool With the Factory
+statement: |
+  Refactor `fixedInfo` so the pool comes from Executors.newFixedThreadPool instead of a hand-built ThreadPoolExecutor. The returned string must not change.
+
+  Original:
+
+  ```
+  public String fixedInfo(int n) {
+      ThreadPoolExecutor ex = new ThreadPoolExecutor(n, n, 0L, TimeUnit.MILLISECONDS,
+              new LinkedBlockingQueue<Runnable>());
+      try {
+          return "core=" + ex.getCorePoolSize() + " max=" + ex.getMaximumPoolSize()
+                  + " queue=" + (ex.getQueue().remainingCapacity() == Integer.MAX_VALUE ? "unbounded" : "bounded");
+      } finally {
+          ex.shutdown();
+      }
+  }
+  ```
+signature: public String fixedInfo(int n)
+examples:
+- input: n = 3
+  output: core=3 max=3 queue=unbounded
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/ThreadPoolExecutor.html
+concepts:
+- JAVA.tpe-queue-behaviour
+tests:
+- args: '3'
+  expected: '"core=3 max=3 queue=unbounded"'
+  hidden: false
+- args: '1'
+  expected: '"core=1 max=1 queue=unbounded"'
+  hidden: true
+- args: '8'
+  expected: '"core=8 max=8 queue=unbounded"'
+  hidden: true
+reference_solution: |
+  public String fixedInfo(int n) {
+      ThreadPoolExecutor ex = (ThreadPoolExecutor) Executors.newFixedThreadPool(n);
+      try {
+          return "core=" + ex.getCorePoolSize() + " max=" + ex.getMaximumPoolSize()
+                  + " queue=" + (ex.getQueue().remainingCapacity() == Integer.MAX_VALUE ? "unbounded" : "bounded");
+      } finally {
+          ex.shutdown();
+      }
+  }
+grader: java-driver
+status: PUBLISHED

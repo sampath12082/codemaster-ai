@@ -1,0 +1,85 @@
+id: java-8033-debug-abort-escapes-loop
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Rejections Escape the Loop
+skills:
+- thread-pools
+- rejection-policy
+objectives:
+- Rejections Escape the Loop
+statement: |
+  `submitAll(n)` should submit `n` tasks to a pool with one thread and no queue, using a SynchronousQueue and the default AbortPolicy. The first task blocks until the gate opens. The method returns how many tasks were accepted, so `submitAll(3)` returns 1.
+
+  The current code throws RejectedExecutionException on the second submit, so every call with n >= 2 fails. Fix the method. The gate must open and the pool must shut down in every case.
+
+  ```
+  public int submitAll(int n) throws InterruptedException {
+      CountDownLatch gate = new CountDownLatch(1);
+      ThreadPoolExecutor ex = new ThreadPoolExecutor(1, 1, 60, TimeUnit.SECONDS,
+              new SynchronousQueue<Runnable>());
+      int accepted = 0;
+      try {
+          for (int i = 0; i < n; i++) {
+              ex.execute(() -> { try { gate.await(); } catch (InterruptedException e) { Thread.currentThread().interrupt(); } });
+              accepted++;
+          }
+          return accepted;
+      } finally {
+          gate.countDown();
+          ex.shutdown();
+          ex.awaitTermination(10, TimeUnit.SECONDS);
+      }
+  }
+  ```
+signature: public int submitAll(int n) throws InterruptedException
+examples:
+- input: n = 3
+  output: '1'
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/ThreadPoolExecutor.html
+concepts:
+- JAVA.rejected-execution
+tests:
+- args: '0'
+  expected: '0'
+  hidden: false
+- args: '1'
+  expected: '1'
+  hidden: false
+- args: '3'
+  expected: '1'
+  hidden: false
+- args: '5'
+  expected: '1'
+  hidden: true
+reference_solution: |
+  public int submitAll(int n) throws InterruptedException {
+      CountDownLatch gate = new CountDownLatch(1);
+      ThreadPoolExecutor ex = new ThreadPoolExecutor(1, 1, 60, TimeUnit.SECONDS,
+              new SynchronousQueue<Runnable>());
+      int accepted = 0;
+      try {
+          for (int i = 0; i < n; i++) {
+              try {
+                  ex.execute(() -> { try { gate.await(); } catch (InterruptedException e) { Thread.currentThread().interrupt(); } });
+                  accepted++;
+              } catch (RejectedExecutionException e) {
+                  // rejected: not counted
+              }
+          }
+          return accepted;
+      } finally {
+          gate.countDown();
+          ex.shutdown();
+          ex.awaitTermination(10, TimeUnit.SECONDS);
+      }
+  }
+grader: java-driver
+status: PUBLISHED
