@@ -1,0 +1,62 @@
+id: java-3117-validate-in-readobject
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Validation Inside readObject
+skills:
+- security
+- owasp
+- deserialization
+- filters
+objectives:
+- Validation Inside readObject
+statement: What does this program print?
+reference_links:
+- https://openjdk.org/jeps/290
+concepts:
+- JAVA.deserialization-risk
+quiz:
+  snippet: |
+    import java.io.*;
+    public class Main {
+        static class Amount implements Serializable {
+            private static final long serialVersionUID = 1L;
+            final int cents;
+            Amount(int cents) { this.cents = cents; }
+            private void readObject(ObjectInputStream in) throws IOException, ClassNotFoundException {
+                in.defaultReadObject();
+                if (cents < 0) throw new InvalidObjectException("negative amount");
+            }
+        }
+        static Object read(byte[] data) throws IOException, ClassNotFoundException {
+            ObjectInputStream in = new ObjectInputStream(new ByteArrayInputStream(data));
+            return in.readObject();
+        }
+        public static void main(String[] args) throws Exception {
+            ByteArrayOutputStream b = new ByteArrayOutputStream();
+            ObjectOutputStream out = new ObjectOutputStream(b);
+            out.writeObject(new Amount(-5));
+            out.close();
+            try {
+                read(b.toByteArray());
+                System.out.println("accepted");
+            } catch (InvalidObjectException e) {
+                System.out.println("rejected: " + e.getMessage());
+            }
+        }
+    }
+  options:
+  - 'rejected: negative amount'
+  - accepted
+  - 'rejected: null'
+  - The program throws an exception
+  answer: 0
+  explanation: readObject validates the restored state and throws InvalidObjectException, which the caller receives unchanged. Validation like this is useful, but it runs after the object is built, so it must be combined with filters and limits that act earlier.
+grader: quiz
+status: PUBLISHED

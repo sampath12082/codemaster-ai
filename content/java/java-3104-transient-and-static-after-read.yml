@@ -1,0 +1,53 @@
+id: java-3104-transient-and-static-after-read
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Transient and Static State After a Read
+skills:
+- serialization
+- serialVersionUID
+- compatibility
+objectives:
+- Transient and Static State After a Read
+statement: What does this program print?
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/specs/serialization/index.html
+concepts:
+- JAVA.java-serialization
+quiz:
+  snippet: |
+    import java.io.*;
+    public class Main {
+        static class Account implements Serializable {
+            private static final long serialVersionUID = 1L;
+            static String bank = "A";
+            String owner;
+            transient String password;
+            Account(String owner, String password) { this.owner = owner; this.password = password; }
+        }
+        public static void main(String[] args) throws Exception {
+            ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+            ObjectOutputStream out = new ObjectOutputStream(bytes);
+            out.writeObject(new Account("ana", "secret"));
+            out.close();
+            Account.bank = "B";
+            ObjectInputStream in = new ObjectInputStream(new ByteArrayInputStream(bytes.toByteArray()));
+            Account a = (Account) in.readObject();
+            System.out.println(a.owner + " " + a.password + " " + Account.bank);
+        }
+    }
+  options:
+  - ana null B
+  - ana null A
+  - ana secret B
+  - ana null
+  answer: 0
+  explanation: The owner is written, so it comes back. The transient password is not written and reads as null. The static bank is not in the stream, so the read sees the value the class has at that moment, which is B.
+grader: quiz
+status: PUBLISHED
