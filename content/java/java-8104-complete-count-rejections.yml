@@ -1,0 +1,90 @@
+id: java-8104-complete-count-rejections
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODE_COMPLETION
+difficulty: MEDIUM
+level: L3
+title: Count Rejected Submissions
+skills:
+- thread pools
+- deadlock
+- backpressure
+objectives:
+- Count Rejected Submissions
+statement: |
+  Complete the method so it submits `tasks` blocking tasks to a pool with one thread and a queue of capacity one, using the default abort policy. Count each submission that is rejected and return the count.
+
+  Every task waits on the same latch, so none finishes while the loop runs. Release the latch after the loop, shut the pool down, wait for it to terminate, then return the count.
+
+  ```
+  public int countRejected(int tasks) throws InterruptedException {
+      CountDownLatch release = new CountDownLatch(1);
+      ThreadPoolExecutor pool = new ThreadPoolExecutor(1, 1, 0L, TimeUnit.MILLISECONDS,
+              new ArrayBlockingQueue<Runnable>(1));
+      int rejected = 0;
+      for (int i = 0; i < tasks; i++) {
+          try {
+              pool.execute(() -> {
+                  try { release.await(); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+              });
+          } catch (RejectedExecutionException e) {
+              // complete
+          }
+      }
+      // complete
+      return rejected;
+  }
+  ```
+signature: public int countRejected(int tasks) throws InterruptedException
+examples:
+- input: tasks = 4
+  output: '2'
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/ThreadPoolExecutor.html
+concepts:
+- JAVA.pool-exhaustion
+tests:
+- args: '0'
+  expected: '0'
+  hidden: false
+- args: '1'
+  expected: '0'
+  hidden: false
+- args: '2'
+  expected: '0'
+  hidden: false
+- args: '4'
+  expected: '2'
+  hidden: false
+- args: '6'
+  expected: '4'
+  hidden: true
+- args: '3'
+  expected: '1'
+  hidden: true
+reference_solution: |
+  public int countRejected(int tasks) throws InterruptedException {
+      CountDownLatch release = new CountDownLatch(1);
+      ThreadPoolExecutor pool = new ThreadPoolExecutor(1, 1, 0L, TimeUnit.MILLISECONDS,
+              new ArrayBlockingQueue<Runnable>(1));
+      int rejected = 0;
+      for (int i = 0; i < tasks; i++) {
+          try {
+              pool.execute(() -> {
+                  try { release.await(); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+              });
+          } catch (RejectedExecutionException e) {
+              rejected++;
+          }
+      }
+      release.countDown();
+      pool.shutdown();
+      pool.awaitTermination(10, TimeUnit.SECONDS);
+      return rejected;
+  }
+grader: java-driver
+status: PUBLISHED

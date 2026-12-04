@@ -1,0 +1,69 @@
+id: java-8108-refactor-pool-shutdown-finally
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Always Shut the Pool Down
+skills:
+- thread pools
+- deadlock
+- backpressure
+objectives:
+- Always Shut the Pool Down
+statement: |
+  Refactor sumOfSquares so the pool is shut down even when a get() call throws. The result must not change. Keep the method signature.
+
+  ```
+  public long sumOfSquares(int[] values, int threads) throws Exception {
+      ThreadPoolExecutor pool = new ThreadPoolExecutor(threads, threads, 0L, TimeUnit.MILLISECONDS,
+              new LinkedBlockingQueue<Runnable>());
+      List<Future<Long>> parts = new ArrayList<>();
+      for (final int v : values) {
+          parts.add(pool.submit(() -> (long) v * v));
+      }
+      long total = 0;
+      for (Future<Long> f : parts) total += f.get();
+      pool.shutdown();
+      return total;
+  }
+  ```
+signature: public long sumOfSquares(int[] values, int threads) throws Exception
+examples:
+- input: values = {1,2,3}, threads = 2
+  output: '14'
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/ThreadPoolExecutor.html
+concepts:
+- JAVA.pool-exhaustion
+tests:
+- args: new int[]{1,2,3}, 2
+  expected: 14L
+  hidden: false
+- args: new int[]{}, 1
+  expected: 0L
+  hidden: true
+- args: new int[]{-4,10}, 3
+  expected: 116L
+  hidden: true
+reference_solution: |
+  public long sumOfSquares(int[] values, int threads) throws Exception {
+      ExecutorService pool = Executors.newFixedThreadPool(threads);
+      try {
+          List<Future<Long>> parts = new ArrayList<>();
+          for (final int v : values) {
+              parts.add(pool.submit(() -> (long) v * v));
+          }
+          long total = 0;
+          for (Future<Long> f : parts) total += f.get();
+          return total;
+      } finally {
+          pool.shutdown();
+      }
+  }
+grader: java-driver
+status: PUBLISHED

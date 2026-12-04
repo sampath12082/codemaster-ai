@@ -1,0 +1,57 @@
+id: java-8105-synchronous-queue-rejects
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Synchronous Hand-off at Max Size
+skills:
+- thread pools
+- deadlock
+- backpressure
+objectives:
+- Synchronous Hand-off at Max Size
+statement: What does this program print?
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/ThreadPoolExecutor.html
+concepts:
+- JAVA.pool-exhaustion
+quiz:
+  snippet: |
+    import java.util.concurrent.*;
+    public class Main {
+        public static void main(String[] args) throws Exception {
+            CountDownLatch release = new CountDownLatch(1);
+            ThreadPoolExecutor pool = new ThreadPoolExecutor(1, 1, 0L, TimeUnit.MILLISECONDS,
+                    new SynchronousQueue<Runnable>());
+            pool.execute(() -> {
+                try { release.await(); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+            });
+            try {
+                pool.execute(() -> System.out.println("second"));
+                System.out.println("accepted");
+            } catch (RejectedExecutionException e) {
+                System.out.println("rejected");
+            }
+            release.countDown();
+            pool.shutdown();
+            pool.awaitTermination(5, TimeUnit.SECONDS);
+        }
+    }
+  options:
+  - accepted
+  - rejected
+  - |
+    second
+    accepted
+  - |
+    rejected
+    second
+  answer: 1
+  explanation: The single worker is blocked on the latch, so it is not waiting in poll(). The SynchronousQueue hand-off fails, and the pool is already at maximum size, so the second execute() is rejected. The print in the lambda never runs.
+grader: quiz
+status: PUBLISHED

@@ -1,0 +1,56 @@
+id: java-8135-peak-threads-with-latch
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Measure the Peak Thread Count
+skills:
+- monitoring
+- observability
+- thread pools
+objectives:
+- Measure the Peak Thread Count
+statement: Implement peakThreads(tasks), where tasks is between 1 and 4. Create a ThreadPoolExecutor with core size 1, maximum size 4 and a SynchronousQueue. Submit `tasks` tasks that each wait on one shared CountDownLatch, so none of them finishes while the loop runs. Then release the latch, shut the pool down, wait for termination and return the largest pool size the pool reached. Each submission should start a new thread, because the earlier tasks are still blocked.
+signature: public int peakThreads(int tasks) throws InterruptedException
+examples:
+- input: tasks = 3
+  output: '3'
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/ThreadPoolExecutor.html
+concepts:
+- JAVA.pool-monitoring
+tests:
+- args: '1'
+  expected: '1'
+  hidden: false
+- args: '2'
+  expected: '2'
+  hidden: false
+- args: '4'
+  expected: '4'
+  hidden: false
+- args: '3'
+  expected: '3'
+  hidden: false
+reference_solution: |
+  public int peakThreads(int tasks) throws InterruptedException {
+      CountDownLatch release = new CountDownLatch(1);
+      ThreadPoolExecutor pool = new ThreadPoolExecutor(1, 4, 0L, TimeUnit.MILLISECONDS,
+              new SynchronousQueue<Runnable>());
+      for (int i = 0; i < tasks; i++) {
+          pool.execute(() -> {
+              try { release.await(); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+          });
+      }
+      release.countDown();
+      pool.shutdown();
+      pool.awaitTermination(10, TimeUnit.SECONDS);
+      return pool.getLargestPoolSize();
+  }
+grader: java-driver
+status: PUBLISHED

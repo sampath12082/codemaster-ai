@@ -1,0 +1,30 @@
+id: java-8109-scenario-shared-pool-stall
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Stalled Checkout on a Shared Pool
+skills:
+- thread pools
+- deadlock
+- backpressure
+objectives:
+- Stalled Checkout on a Shared Pool
+statement: A checkout service uses one fixed pool of 20 threads for HTTP handlers and for inventory calls. Under load, all 20 threads sit in Future.get() on inventory tasks that are queued behind them. A thread dump shows the same pattern. Explain what is happening and what you change.
+examples:
+- input: 'Scenario: Stalled Checkout on a Shared Pool'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/ThreadPoolExecutor.html
+concepts:
+- JAVA.pool-exhaustion
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  This is starvation deadlock: the handler tasks occupy every thread while waiting for subtasks that can only run on those threads. Fix it by isolating the dependency in its own bounded pool (a bulkhead), keeping handlers from blocking on tasks in their own pool, and giving every get() a timeout so a stalled dependency fails fast. Add a rejection metric so the next overload is visible, and load-test the new sizes before release.
+grader: manual-review
+status: PUBLISHED

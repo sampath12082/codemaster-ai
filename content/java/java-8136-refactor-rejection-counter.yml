@@ -1,0 +1,82 @@
+id: java-8136-refactor-rejection-counter
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace an Anonymous Handler With a Lambda
+skills:
+- monitoring
+- observability
+- thread pools
+objectives:
+- Replace an Anonymous Handler With a Lambda
+statement: |
+  Refactor rejectedCount so the rejection handler is a lambda, not an anonymous RejectedExecutionHandler class. The count must stay the same. Keep the signature.
+
+  ```
+  public int rejectedCount(int tasks) throws InterruptedException {
+      final AtomicInteger rejected = new AtomicInteger();
+      RejectedExecutionHandler handler = new RejectedExecutionHandler() {
+          @Override
+          public void rejectedExecution(Runnable r, ThreadPoolExecutor executor) {
+              rejected.incrementAndGet();
+          }
+      };
+      ThreadPoolExecutor pool = new ThreadPoolExecutor(1, 1, 0L, TimeUnit.MILLISECONDS,
+              new ArrayBlockingQueue<Runnable>(1), handler);
+      CountDownLatch release = new CountDownLatch(1);
+      for (int i = 0; i < tasks; i++) {
+          pool.execute(() -> {
+              try { release.await(); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+          });
+      }
+      release.countDown();
+      pool.shutdown();
+      pool.awaitTermination(10, TimeUnit.SECONDS);
+      return rejected.get();
+  }
+  ```
+signature: public int rejectedCount(int tasks) throws InterruptedException
+examples:
+- input: tasks = 4
+  output: '2'
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/ThreadPoolExecutor.html
+concepts:
+- JAVA.pool-monitoring
+tests:
+- args: '5'
+  expected: '3'
+  hidden: false
+- args: '2'
+  expected: '0'
+  hidden: false
+- args: '1'
+  expected: '0'
+  hidden: false
+- args: '0'
+  expected: '0'
+  hidden: false
+reference_solution: |
+  public int rejectedCount(int tasks) throws InterruptedException {
+      AtomicInteger rejected = new AtomicInteger();
+      ThreadPoolExecutor pool = new ThreadPoolExecutor(1, 1, 0L, TimeUnit.MILLISECONDS,
+              new ArrayBlockingQueue<Runnable>(1), (r, executor) -> rejected.incrementAndGet());
+      CountDownLatch release = new CountDownLatch(1);
+      for (int i = 0; i < tasks; i++) {
+          pool.execute(() -> {
+              try { release.await(); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+          });
+      }
+      release.countDown();
+      pool.shutdown();
+      pool.awaitTermination(10, TimeUnit.SECONDS);
+      return rejected.get();
+  }
+grader: java-driver
+status: PUBLISHED

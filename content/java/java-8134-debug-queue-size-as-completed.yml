@@ -1,0 +1,63 @@
+id: java-8134-debug-queue-size-as-completed
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Reporting the Wrong Counter
+skills:
+- monitoring
+- observability
+- thread pools
+objectives:
+- Reporting the Wrong Counter
+statement: |
+  finishedTasks(tasks) should return how many tasks the pool completed. The method below returns the queue length after termination, which is always 0, so it fails every test except the empty one. Fix the method. Keep the signature.
+
+  ```
+  public long finishedTasks(int tasks) throws InterruptedException {
+      ThreadPoolExecutor pool = new ThreadPoolExecutor(2, 2, 0L, TimeUnit.MILLISECONDS,
+              new LinkedBlockingQueue<Runnable>());
+      for (int i = 0; i < tasks; i++) {
+          pool.execute(() -> { });
+      }
+      pool.shutdown();
+      pool.awaitTermination(10, TimeUnit.SECONDS);
+      return pool.getQueue().size();
+  }
+  ```
+signature: public long finishedTasks(int tasks) throws InterruptedException
+examples:
+- input: tasks = 3
+  output: 3L
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/ThreadPoolExecutor.html
+concepts:
+- JAVA.pool-monitoring
+tests:
+- args: '0'
+  expected: 0L
+  hidden: false
+- args: '3'
+  expected: 3L
+  hidden: false
+- args: '7'
+  expected: 7L
+  hidden: true
+reference_solution: |
+  public long finishedTasks(int tasks) throws InterruptedException {
+      ThreadPoolExecutor pool = new ThreadPoolExecutor(2, 2, 0L, TimeUnit.MILLISECONDS,
+              new LinkedBlockingQueue<Runnable>());
+      for (int i = 0; i < tasks; i++) {
+          pool.execute(() -> { });
+      }
+      pool.shutdown();
+      pool.awaitTermination(10, TimeUnit.SECONDS);
+      return pool.getCompletedTaskCount();
+  }
+grader: java-driver
+status: PUBLISHED

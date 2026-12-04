@@ -1,0 +1,64 @@
+id: java-8121-barrier-distinct-worker-names
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Name Each Worker Distinctly
+skills:
+- thread factory
+- thread naming
+- daemon threads
+objectives:
+- Name Each Worker Distinctly
+statement: Implement workerNames(threads). Create a fixed pool of exactly `threads` threads from a factory that names them worker-1, worker-2 and so on in creation order. The threads must be daemon threads. Submit one task per thread. Each task waits on a CyclicBarrier sized to the thread count, so every task must run on its own thread. Each task returns its thread name. Return the names sorted in ascending order and shut the pool down before returning.
+signature: public List<String> workerNames(int threads) throws Exception
+examples:
+- input: threads = 2
+  output: '["worker-1", "worker-2"]'
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/ThreadFactory.html
+concepts:
+- JAVA.thread-factory
+tests:
+- args: '1'
+  expected: Arrays.asList("worker-1")
+  hidden: false
+- args: '3'
+  expected: Arrays.asList("worker-1", "worker-2", "worker-3")
+  hidden: true
+- args: '2'
+  expected: Arrays.asList("worker-1", "worker-2")
+  hidden: false
+reference_solution: |
+  public List<String> workerNames(int threads) throws Exception {
+      AtomicInteger count = new AtomicInteger();
+      ThreadFactory factory = r -> {
+          Thread t = new Thread(r, "worker-" + count.incrementAndGet());
+          t.setDaemon(true);
+          return t;
+      };
+      ExecutorService pool = Executors.newFixedThreadPool(threads, factory);
+      try {
+          CyclicBarrier barrier = new CyclicBarrier(threads);
+          List<Future<String>> futures = new ArrayList<>();
+          for (int i = 0; i < threads; i++) {
+              futures.add(pool.submit(() -> {
+                  barrier.await();
+                  return Thread.currentThread().getName();
+              }));
+          }
+          List<String> names = new ArrayList<>();
+          for (Future<String> f : futures) names.add(f.get());
+          Collections.sort(names);
+          return names;
+      } finally {
+          pool.shutdown();
+      }
+  }
+grader: java-driver
+status: PUBLISHED
