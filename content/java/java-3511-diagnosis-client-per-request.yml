@@ -1,0 +1,29 @@
+id: java-3511-diagnosis-client-per-request
+technology: JAVA
+versions:
+- '11'
+- '17'
+- '21'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: A New HttpClient for Every Request
+skills:
+- http-client
+- networking
+- http
+objectives:
+- A New HttpClient for Every Request
+statement: After a release, p99 latency doubles and the process thread count climbs with traffic. A code review finds that each request handler calls HttpClient.newHttpClient(). Diagnose.
+examples:
+- input: 'Scenario: A New HttpClient for Every Request'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.net.http/java/net/http/HttpClient.html
+concepts:
+- JAVA.http-client
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Each client owns its own selector thread, executor and connection pool, so creating one per request means no connection reuse, a fresh TLS handshake every time, and threads that are only reclaimed when the clients are garbage collected. A thread dump shows many HttpClient SelectorManager threads. Confirm by counting clients created per minute, then move to one client per configuration (singleton or DI-scoped), reuse it across requests, and add a test or lint rule against creating clients in handlers. On Java 21 and later, HttpClient implements AutoCloseable, so the owner closes it on shutdown.
+grader: manual-review
+status: PUBLISHED
