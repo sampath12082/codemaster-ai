@@ -1,0 +1,88 @@
+id: java-8532-complete-fj-sum
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODE_COMPLETION
+difficulty: MEDIUM
+level: L3
+title: Complete a Fork/Join Sum
+skills:
+- fork-join
+- divide-and-conquer
+- threshold
+objectives:
+- Complete a Fork/Join Sum
+statement: |
+  Complete the base case and the combine step of the task. Use a sequential loop when the range has THRESHOLD elements or fewer. Otherwise split the range in half, fork the left half, compute the right half, then join the left half and add the results.
+
+  ```
+  public int sum(int[] a) {
+      return ForkJoinPool.commonPool().invoke(new SumTask(a, 0, a.length));
+  }
+  static class SumTask extends RecursiveTask<Integer> {
+      static final int THRESHOLD = 4;
+      private final int[] a;
+      private final int lo, hi;
+      SumTask(int[] a, int lo, int hi) { this.a = a; this.lo = lo; this.hi = hi; }
+      @Override
+      protected Integer compute() {
+          if (hi - lo <= THRESHOLD) {
+              /* complete: sum a[lo..hi) sequentially */
+          }
+          int mid = (lo + hi) >>> 1;
+          SumTask left = new SumTask(a, lo, mid);
+          SumTask right = new SumTask(a, mid, hi);
+          /* complete: fork, compute, join and add */
+      }
+  }
+  ```
+signature: public int sum(int[] a)
+examples:
+- input: a = [1, 2, 3, 4, 5]
+  output: '15'
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/RecursiveTask.html
+concepts:
+- JAVA.fork-join-threshold
+tests:
+- args: new int[]{1,2,3,4,5}
+  expected: '15'
+  hidden: false
+- args: new int[]{}
+  expected: '0'
+  hidden: true
+- args: new int[]{7}
+  expected: '7'
+  hidden: true
+- args: new int[]{10,-3,8,9,-4,0,2,6}
+  expected: '28'
+  hidden: true
+reference_solution: |
+  public int sum(int[] a) {
+      return ForkJoinPool.commonPool().invoke(new SumTask(a, 0, a.length));
+  }
+  static class SumTask extends RecursiveTask<Integer> {
+      static final int THRESHOLD = 4;
+      private final int[] a;
+      private final int lo, hi;
+      SumTask(int[] a, int lo, int hi) { this.a = a; this.lo = lo; this.hi = hi; }
+      @Override
+      protected Integer compute() {
+          if (hi - lo <= THRESHOLD) {
+              int s = 0;
+              for (int i = lo; i < hi; i++) s += a[i];
+              return s;
+          }
+          int mid = (lo + hi) >>> 1;
+          SumTask left = new SumTask(a, lo, mid);
+          SumTask right = new SumTask(a, mid, hi);
+          left.fork();
+          int r = right.compute();
+          return left.join() + r;
+      }
+  }
+grader: java-driver
+status: PUBLISHED
