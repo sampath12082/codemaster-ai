@@ -1,0 +1,69 @@
+id: java-3907-refactor-origin-check-guards
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Refactor an Origin Check Into Guards
+skills:
+- csrf
+- web-security
+- sessions
+objectives:
+- Refactor an Origin Check Into Guards
+statement: |
+  Refactor the nested conditions into guard clauses or a single boolean expression with the same results. An Origin of the literal string null (sent from sandboxed or redirected contexts) must never be allowed. Origin scheme and host compare case-insensitively.
+
+  ```
+  public boolean allowOrigin(String origin, String expected) {
+      if (origin != null) {
+          if (!origin.equals("null")) {
+              if (expected != null) {
+                  if (origin.equalsIgnoreCase(expected)) {
+                      return true;
+                  }
+              }
+          }
+      }
+      return false;
+  }
+  ```
+signature: public boolean allowOrigin(String origin, String expected)
+examples:
+- input: '"https://app.example.com", "https://app.example.com"'
+  output: 'true'
+- input: '"null", "null"'
+  output: 'false'
+reference_links:
+- https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html
+concepts:
+- JAVA.owasp-csrf
+tests:
+- args: '"https://app.example.com", "https://app.example.com"'
+  expected: 'true'
+  hidden: false
+- args: '"https://APP.example.com", "https://app.example.com"'
+  expected: 'true'
+  hidden: true
+- args: '"null", "null"'
+  expected: 'false'
+  hidden: false
+- args: null, "https://app.example.com"
+  expected: 'false'
+  hidden: true
+- args: '"https://evil.example", "https://app.example.com"'
+  expected: 'false'
+  hidden: true
+- args: '"https://app.example.com", null'
+  expected: 'false'
+  hidden: true
+reference_solution: |
+  public boolean allowOrigin(String origin, String expected) {
+      return origin != null && expected != null && !origin.equals("null") && origin.equalsIgnoreCase(expected);
+  }
+grader: java-driver
+status: PUBLISHED

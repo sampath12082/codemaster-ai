@@ -1,0 +1,65 @@
+id: java-3906-debug-csrf-missing-token-passes
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Find Why a Missing Token Passes
+skills:
+- csrf
+- web-security
+- sessions
+objectives:
+- Find Why a Missing Token Passes
+statement: |
+  A state-changing endpoint accepts requests that send no CSRF token. Find the flaw and fix the method so a missing or mismatched token is always rejected.
+
+  ```
+  public boolean tokenOk(String sessionToken, String requestToken) {
+      if (requestToken == null) {
+          return true;   // header missing: let the request through
+      }
+      return sessionToken != null && sessionToken.equals(requestToken);
+  }
+  ```
+signature: public boolean tokenOk(String sessionToken, String requestToken)
+examples:
+- input: '"abc", "abc"'
+  output: 'true'
+- input: '"abc", null'
+  output: 'false'
+reference_links:
+- https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html
+concepts:
+- JAVA.owasp-csrf
+tests:
+- args: '"abc", "abc"'
+  expected: 'true'
+  hidden: false
+- args: '"abc", null'
+  expected: 'false'
+  hidden: false
+- args: null, "abc"
+  expected: 'false'
+  hidden: true
+- args: null, null
+  expected: 'false'
+  hidden: true
+- args: '"abc", "abd"'
+  expected: 'false'
+  hidden: true
+reference_solution: |
+  public boolean tokenOk(String sessionToken, String requestToken) {
+      if (sessionToken == null || requestToken == null) {
+          return false;
+      }
+      return java.security.MessageDigest.isEqual(
+              sessionToken.getBytes(java.nio.charset.StandardCharsets.UTF_8),
+              requestToken.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+  }
+grader: java-driver
+status: PUBLISHED

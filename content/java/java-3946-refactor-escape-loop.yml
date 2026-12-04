@@ -1,0 +1,89 @@
+id: java-3946-refactor-escape-loop
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Refactor Escaping to a StringBuilder
+skills:
+- xss
+- output-encoding
+- web-security
+objectives:
+- Refactor Escaping to a StringBuilder
+statement: |
+  Refactor escapeText so it builds the result with a StringBuilder and a switch instead of repeated string concatenation. The output must stay the same: ampersand, angle brackets are encoded, other characters are copied, and null returns an empty string.
+
+  ```
+  public String escapeText(String s) {
+      if (s == null) {
+          return "";
+      }
+      String out = "";
+      for (int i = 0; i < s.length(); i++) {
+          char c = s.charAt(i);
+          if (c == '&') {
+              out = out + "&amp;";
+          } else if (c == '<') {
+              out = out + "&lt;";
+          } else if (c == '>') {
+              out = out + "&gt;";
+          } else {
+              out = out + c;
+          }
+      }
+      return out;
+  }
+  ```
+signature: public String escapeText(String s)
+examples:
+- input: '"a<b>"'
+  output: '"a&lt;b&gt;"'
+- input: '"Tom & Jerry"'
+  output: '"Tom &amp; Jerry"'
+reference_links:
+- https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html
+concepts:
+- JAVA.owasp-xss-output-encoding
+tests:
+- args: '"a<b>"'
+  expected: '"a&lt;b&gt;"'
+  hidden: false
+- args: '"Tom & Jerry"'
+  expected: '"Tom &amp; Jerry"'
+  hidden: false
+- args: '"&lt;"'
+  expected: '"&amp;lt;"'
+  hidden: false
+- args: '""'
+  expected: '""'
+  hidden: false
+- args: 'null'
+  expected: '""'
+  hidden: false
+- args: '"plain text"'
+  expected: '"plain text"'
+  hidden: true
+reference_solution: |
+  public String escapeText(String s) {
+      if (s == null) {
+          return "";
+      }
+      StringBuilder sb = new StringBuilder();
+      for (int i = 0; i < s.length(); i++) {
+          char c = s.charAt(i);
+          switch (c) {
+              case '&': sb.append("&amp;"); break;
+              case '<': sb.append("&lt;"); break;
+              case '>': sb.append("&gt;"); break;
+              default: sb.append(c);
+          }
+      }
+      return sb.toString();
+  }
+grader: java-driver
+status: PUBLISHED
