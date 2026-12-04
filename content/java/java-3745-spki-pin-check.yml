@@ -1,0 +1,55 @@
+id: java-3745-spki-pin-check
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Verify a Public Key Pin
+skills:
+- tls
+- certificates
+objectives:
+- Verify a Public Key Pin
+statement: Write a method that checks a pin against the DER bytes of a certificate's public key. A pin has the form "sha256/" followed by the standard Base64 encoding of the SHA-256 digest of those bytes. Return true only when the prefix is present and the pin matches. Return false for null input, a missing prefix or a mismatch.
+signature: public boolean pinMatches(String pin, byte[] der)
+examples:
+- input: pin = "sha256/47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=", der = new byte[0]
+  output: 'true'
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/security/java-secure-socket-extension-jsse-reference-guide.html
+concepts:
+- JAVA.tls-validation
+tests:
+- args: '"sha256/47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=", new byte[0]'
+  expected: 'true'
+  hidden: false
+- args: '"sha256/ungWv48Bz+pBQUDeXa4iI7ADYaOWF3qctBD/YfIAFa0=", "abc".getBytes(java.nio.charset.StandardCharsets.UTF_8)'
+  expected: 'true'
+  hidden: true
+- args: '"47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=", new byte[0]'
+  expected: 'false'
+  hidden: true
+- args: '"sha256/ungWv48Bz+pBQUDeXa4iI7ADYaOWF3qctBD/YfIAFa0=", new byte[0]'
+  expected: 'false'
+  hidden: true
+- args: null, new byte[0]
+  expected: 'false'
+  hidden: true
+reference_solution: |
+  public boolean pinMatches(String pin, byte[] der) {
+      final String prefix = "sha256/";
+      if (pin == null || der == null || !pin.startsWith(prefix)) return false;
+      try {
+          java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
+          String actual = Base64.getEncoder().encodeToString(md.digest(der));
+          return pin.substring(prefix.length()).equals(actual);
+      } catch (java.security.NoSuchAlgorithmException e) {
+          return false;
+      }
+  }
+grader: java-driver
+status: PUBLISHED
