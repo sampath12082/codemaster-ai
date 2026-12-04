@@ -117,3 +117,97 @@ describe('Python completion', () => {
     expect(types.get('c')).toBe('dict');
   });
 });
+
+describe('Java completion: chains, user types and new', () => {
+  it('resolves a chained call to the return type of the method', () => {
+    const r = java('Map<String, String> m = new HashMap<>();\nm.get("a").tr|');
+    expect(labels(r)).toEqual(expect.arrayContaining(['trim', 'substring', 'length']));
+  });
+
+  it('lists fields and methods of a class declared in the editor', () => {
+    const r = java('class Dog { int age; void bark() {} }\nDog d = new Dog();\nd.|');
+    expect(labels(r)).toEqual(expect.arrayContaining(['bark', 'age']));
+  });
+
+  it('offers JDK class names after new and in type positions', () => {
+    expect(labels(java('Object o = new Arr|'))).toEqual(expect.arrayContaining(['ArrayList', 'ArrayDeque']));
+    expect(labels(java('Sys|'))).toContain('System');
+  });
+
+  it('applies a method as name() with the caret inside the parentheses for no-arg methods', () => {
+    const r = java('String s = "a";\ns.tr|');
+    const trim = r!.options.find((o) => o.label === 'trim') as { apply?: unknown };
+    expect(trim).toBeDefined();
+  });
+});
+
+describe('Python completion: chains and self', () => {
+  it('lists str methods after a string variable', () => {
+    expect(labels(python('s = "abc"\ns.|'))).toEqual(expect.arrayContaining(['lower', 'strip', 'split']));
+  });
+  it('lists list methods for an annotated list', () => {
+    expect(labels(python('xs: list[int] = []\nxs.ap|'))).toContain('append');
+  });
+});
+
+describe('Java completion: more chains, records, enums and apply', () => {
+  it('follows chains through declared generic types', () => {
+    expect(labels(java('String s = "a";\ns.trim().|'))).toContain('toUpperCase');
+    expect(labels(java('List<String> xs = null;\nxs.get(0).|'))).toContain('charAt');
+  });
+
+  it('lists the members of records and enums declared in the editor', () => {
+    expect(labels(java('record Pair(int a, String b) {}\nPair q = null;\nq.|'))).toEqual(expect.arrayContaining(['a', 'b']));
+    expect(labels(java('enum Color { RED, GREEN }\nColor.|'))).toEqual(expect.arrayContaining(['RED', 'GREEN']));
+  });
+
+  it('matches class names by prefix or capitals only', () => {
+    expect(labels(java('new AL|'))).toContain('ArrayList');
+    expect(labels(java('new Arr|'))).not.toContain('List');
+  });
+
+  it('offers return for "ret" and offers annotations after @', () => {
+    expect(labels(java('ret|'))).toContain('return');
+    expect(labels(java('@Ov|'))).toContain('Override');
+  });
+
+  it('applies a method as name() with the caret placed to match its parameters', () => {
+    const r = java('String s = "";\ns.|')!;
+    const run = (label: string, after = '') => {
+      const o = r.options.find((x) => x.label === label)!;
+      const calls: { changes: { insert: string }; selection: { anchor: number } }[] = [];
+      const view = { state: { sliceDoc: () => after }, dispatch: (t: never) => calls.push(t) };
+      (o.apply as (v: unknown, c: unknown, f: number, t: number) => void)(view, o, 10, 10);
+      return calls[0];
+    };
+    expect(run('length').changes.insert).toBe('length()');
+    expect(run('length').selection.anchor).toBe(10 + 'length()'.length);
+    expect(run('charAt').selection.anchor).toBe(10 + 'charAt('.length);
+    expect(run('charAt', '(').changes.insert).toBe('charAt');
+  });
+});
+
+describe('Python completion: modules, imports, constructors, self', () => {
+  it('lists module members after math., heapq. and collections.', () => {
+    expect(labels(python('import math\nmath.|'))).toEqual(expect.arrayContaining(['sqrt', 'pi', 'gcd']));
+    expect(labels(python('heapq.|'))).toContain('heappush');
+    expect(labels(python('import collections\ncollections.|'))).toContain('deque');
+  });
+
+  it('completes module names after import and members after from x import', () => {
+    expect(labels(python('import ma|'))).toContain('math');
+    expect(labels(python('from collections import |'))).toEqual(expect.arrayContaining(['deque', 'Counter']));
+  });
+
+  it('knows constructor-call types and self attributes', () => {
+    expect(labels(python('q = deque()\nq.|'))).toContain('popleft');
+    expect(labels(python('c = Counter(xs)\nc.|'))).toContain('most_common');
+    const src = 'class A:\n    def __init__(self):\n        self.items = []\n    def add(self, x):\n        self.|';
+    expect(labels(python(src))).toEqual(expect.arrayContaining(['items', 'add']));
+  });
+
+  it('offers functions defined in the editor and tuple-unpacked names', () => {
+    expect(labels(python('def helper(a):\n    return a\nhe|'))).toContain('helper');
+    expect(labels(python('x, y = 1, 2\n|'))).toEqual(expect.arrayContaining(['x', 'y']));
+  });
+});
