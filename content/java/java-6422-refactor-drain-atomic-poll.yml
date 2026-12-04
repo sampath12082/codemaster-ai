@@ -1,0 +1,57 @@
+id: java-6422-refactor-drain-atomic-poll
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Drain With One Atomic Poll
+skills:
+- concurrent-queues
+- lock-free
+objectives:
+- Drain With One Atomic Poll
+statement: |
+  Refactor drainAll so each element is taken with a single poll() call and the loop ends when poll() returns null. The draft checks isEmpty() and then calls poll(). Another thread can empty the queue between those two calls, and the draft then adds null. Keep the same output for a single thread.
+
+  ```
+  public List<String> drainAll(ConcurrentLinkedQueue<String> queue) {
+      List<String> out = new ArrayList<>();
+      while (!queue.isEmpty()) {
+          out.add(queue.poll());
+      }
+      return out;
+  }
+  ```
+signature: public List<String> drainAll(ConcurrentLinkedQueue<String> queue)
+examples:
+- input: queue holds a and b
+  output: '[a, b]'
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/ConcurrentLinkedQueue.html
+concepts:
+- JAVA.concurrent-queues
+tests:
+- args: 'new ConcurrentLinkedQueue<String>(Arrays.asList("a", "b")) '
+  expected: Arrays.asList("a", "b")
+  hidden: false
+- args: new ConcurrentLinkedQueue<String>()
+  expected: new ArrayList<String>()
+  hidden: true
+- args: new ConcurrentLinkedQueue<String>(Arrays.asList("z"))
+  expected: Arrays.asList("z")
+  hidden: true
+reference_solution: |
+  public List<String> drainAll(ConcurrentLinkedQueue<String> queue) {
+      List<String> out = new ArrayList<>();
+      String s;
+      while ((s = queue.poll()) != null) {
+          out.add(s);
+      }
+      return out;
+  }
+grader: java-driver
+status: PUBLISHED
