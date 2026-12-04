@@ -1,0 +1,65 @@
+id: java-6934-debug-join-before-start
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Join Before start
+skills:
+- threads
+- join
+- happens-before
+objectives:
+- Join Before start
+statement: |
+  doubled(x) should start a worker that stores 2 * x, wait for it, and return the stored value. The current version calls join() before start(), so join returns at once and the value is read before the worker runs. Fix the method.
+
+  ```
+  public int doubled(int x) {
+      int[] box = {0};
+      Thread t = new Thread(() -> box[0] = x * 2);
+      try {
+          t.join();   // bug: join before start
+          t.start();
+      } catch (InterruptedException e) {
+          Thread.currentThread().interrupt();
+      }
+      return box[0];
+  }
+  ```
+signature: public int doubled(int x)
+examples:
+- input: '4'
+  output: '8'
+reference_links:
+- https://docs.oracle.com/javase/specs/jls/se17/html/jls-17.html
+concepts:
+- JAVA.thread-join
+tests:
+- args: '4'
+  expected: '8'
+  hidden: false
+- args: '0'
+  expected: '0'
+  hidden: false
+- args: '-3'
+  expected: '-6'
+  hidden: true
+reference_solution: |
+  public int doubled(int x) {
+      int[] box = {0};
+      Thread t = new Thread(() -> box[0] = x * 2);
+      t.start();
+      try {
+          t.join();
+      } catch (InterruptedException e) {
+          Thread.currentThread().interrupt();
+      }
+      return box[0];
+  }
+grader: java-driver
+status: PUBLISHED

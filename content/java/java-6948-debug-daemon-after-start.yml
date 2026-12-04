@@ -1,0 +1,65 @@
+id: java-6948-debug-daemon-after-start
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Setting the Flag Too Late
+skills:
+- threads
+- daemon
+- jvm-exit
+objectives:
+- Setting the Flag Too Late
+statement: |
+  startBackground(label) should start a daemon thread and return label followed by ":daemon". The current version calls start() and then setDaemon(true). setDaemon must come before start(), and when the thread is still alive it throws IllegalThreadStateException. Whether it throws depends on timing, so it is a race. Fix the method.
+
+  ```
+  public String startBackground(String label) {
+      Thread t = new Thread(() -> { });
+      t.start();
+      t.setDaemon(true);   // bug: must be set before start
+      try {
+          t.join();
+      } catch (InterruptedException e) {
+          Thread.currentThread().interrupt();
+      }
+      return label + ":" + (t.isDaemon() ? "daemon" : "user");
+  }
+  ```
+signature: public String startBackground(String label)
+examples:
+- input: '"job"'
+  output: '"job:daemon"'
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Thread.html
+concepts:
+- JAVA.daemon-threads
+tests:
+- args: '"job"'
+  expected: '"job:daemon"'
+  hidden: false
+- args: '"a"'
+  expected: '"a:daemon"'
+  hidden: true
+- args: '""'
+  expected: '":daemon"'
+  hidden: true
+reference_solution: |
+  public String startBackground(String label) {
+      Thread t = new Thread(() -> { });
+      t.setDaemon(true);
+      t.start();
+      try {
+          t.join();
+      } catch (InterruptedException e) {
+          Thread.currentThread().interrupt();
+      }
+      return label + ":" + (t.isDaemon() ? "daemon" : "user");
+  }
+grader: java-driver
+status: PUBLISHED

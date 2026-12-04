@@ -1,0 +1,30 @@
+id: java-6953-diagnosis-lost-writes-on-deploy
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Lost Writes During Redeploy
+skills:
+- threads
+- daemon
+- jvm-exit
+objectives:
+- Lost Writes During Redeploy
+statement: After a deploy, a few hundred buffered writes are missing. The buffer is flushed by a daemon thread, and the process is stopped with a hard kill after a short grace period. Diagnose.
+examples:
+- input: 'Scenario: Lost Writes During Redeploy'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Thread.html
+concepts:
+- JAVA.daemon-threads
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  The daemon thread is abandoned when the JVM exits, so writes still in the buffer are lost, and a finally block in the flusher is not guaranteed to run. Confirm from logs that the flush never completed. Fix: handle SIGTERM with a shutdown hook that stops intake, drains the buffer, and waits; make the flusher non-daemon with a bounded join; and set the grace period to cover the drain. Add a test that the buffer is empty after shutdown.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,65 @@
+id: java-6935-refactor-sleep-to-join
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace a Sleep With join
+skills:
+- threads
+- join
+- happens-before
+objectives:
+- Replace a Sleep With join
+statement: |
+  Refactor sumAsync so it does not guess the finish time with Thread.sleep. Wait for the thread with join() instead. The result must stay the same.
+
+  ```
+  public int sumAsync(int[] nums) {
+      int[] total = new int[1];
+      Thread t = new Thread(() -> { for (int x : nums) total[0] += x; });
+      t.start();
+      try {
+          Thread.sleep(200); // hope the thread has finished
+      } catch (InterruptedException e) {
+          Thread.currentThread().interrupt();
+      }
+      return total[0];
+  }
+  ```
+signature: public int sumAsync(int[] nums)
+examples:
+- input: new int[]{1, 2, 3}
+  output: '6'
+reference_links:
+- https://docs.oracle.com/javase/specs/jls/se17/html/jls-17.html
+concepts:
+- JAVA.thread-join
+tests:
+- args: new int[]{1, 2, 3}
+  expected: '6'
+  hidden: false
+- args: new int[]{}
+  expected: '0'
+  hidden: true
+- args: new int[]{10, -4}
+  expected: '6'
+  hidden: true
+reference_solution: |
+  public int sumAsync(int[] nums) {
+      int[] total = new int[1];
+      Thread t = new Thread(() -> { for (int x : nums) total[0] += x; });
+      t.start();
+      try {
+          t.join();
+      } catch (InterruptedException e) {
+          Thread.currentThread().interrupt();
+      }
+      return total[0];
+  }
+grader: java-driver
+status: PUBLISHED

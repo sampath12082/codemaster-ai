@@ -1,0 +1,63 @@
+id: java-6908-observe-waiting-thread
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Observe a Thread Blocked on a Latch
+skills:
+- threads
+- lifecycle
+- thread-states
+objectives:
+- Observe a Thread Blocked on a Latch
+statement: |
+  Implement observe(label). Start a worker thread that blocks on a CountDownLatch with count 1. From the calling thread, wait until the worker reports WAITING, release the latch, wait for the worker to finish, and return the label, then ": WAITING -> " and the final state of the worker.
+
+  Use a CountDownLatch (java.util.concurrent) and Thread.getState(). Your method must always return the string, and must not leave the worker blocked.
+signature: public String observe(String label)
+examples:
+- input: '"job"'
+  output: '"job: WAITING -> TERMINATED"'
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Thread.html
+concepts:
+- JAVA.thread-lifecycle
+tests:
+- args: '"job"'
+  expected: '"job: WAITING -> TERMINATED"'
+  hidden: false
+- args: '"w"'
+  expected: '"w: WAITING -> TERMINATED"'
+  hidden: true
+- args: '""'
+  expected: '": WAITING -> TERMINATED"'
+  hidden: true
+reference_solution: |
+  public String observe(String label) {
+      CountDownLatch gate = new CountDownLatch(1);
+      Thread t = new Thread(() -> {
+          try {
+              gate.await();
+          } catch (InterruptedException e) {
+              Thread.currentThread().interrupt();
+          }
+      });
+      t.start();
+      while (t.getState() != Thread.State.WAITING) {
+          Thread.yield();
+      }
+      gate.countDown();
+      try {
+          t.join();
+      } catch (InterruptedException e) {
+          Thread.currentThread().interrupt();
+      }
+      return label + ": WAITING -> " + t.getState();
+  }
+grader: java-driver
+status: PUBLISHED

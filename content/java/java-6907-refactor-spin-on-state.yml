@@ -1,0 +1,63 @@
+id: java-6907-refactor-spin-on-state
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace a Spin Loop With join
+skills:
+- threads
+- lifecycle
+- thread-states
+objectives:
+- Replace a Spin Loop With join
+statement: |
+  Refactor waitState so it does not spin on getState() in a busy loop. Use join() to wait for the worker. The result must stay the same: the value is x + 1 wrapped in "value=".
+
+  ```
+  public String waitState(int x) {
+      int[] box = {0};
+      Thread t = new Thread(() -> box[0] = x + 1);
+      t.start();
+      while (t.getState() != Thread.State.TERMINATED) {
+          // spin until the thread finishes
+      }
+      return "value=" + box[0];
+  }
+  ```
+signature: public String waitState(int x)
+examples:
+- input: '5'
+  output: '"value=6"'
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Thread.html
+concepts:
+- JAVA.thread-lifecycle
+tests:
+- args: '5'
+  expected: '"value=6"'
+  hidden: false
+- args: '0'
+  expected: '"value=1"'
+  hidden: false
+- args: '-1'
+  expected: '"value=0"'
+  hidden: true
+reference_solution: |
+  public String waitState(int x) {
+      int[] box = {0};
+      Thread t = new Thread(() -> box[0] = x + 1);
+      t.start();
+      try {
+          t.join();
+      } catch (InterruptedException e) {
+          Thread.currentThread().interrupt();
+      }
+      return "value=" + box[0];
+  }
+grader: java-driver
+status: PUBLISHED

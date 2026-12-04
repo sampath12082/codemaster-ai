@@ -1,0 +1,65 @@
+id: java-6947-daemon-flag-after-start
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Setting Daemon After start
+skills:
+- threads
+- daemon
+- jvm-exit
+objectives:
+- Setting Daemon After start
+statement: What does this program print?
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Thread.html
+concepts:
+- JAVA.daemon-threads
+quiz:
+  snippet: |
+    import java.util.concurrent.CountDownLatch;
+    public class Main {
+        public static void main(String[] args) throws InterruptedException {
+            CountDownLatch gate = new CountDownLatch(1);
+            Thread t = new Thread(() -> {
+                try {
+                    gate.await();
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+            });
+            t.start();
+            try {
+                t.setDaemon(true);
+                System.out.println("daemon set");
+            } catch (IllegalThreadStateException e) {
+                System.out.println("IllegalThreadStateException");
+            } finally {
+                gate.countDown();
+            }
+            t.join();
+            System.out.println(t.isDaemon());
+        }
+    }
+  options:
+  - |
+    daemon set
+    true
+  - |
+    IllegalThreadStateException
+    false
+  - |
+    IllegalThreadStateException
+    true
+  - |
+    daemon set
+    false
+  answer: 1
+  explanation: The thread is blocked on the latch, so it is alive when setDaemon is called. setDaemon throws IllegalThreadStateException on a started thread. The flag stays false, and join() returns after the latch is released.
+grader: quiz
+status: PUBLISHED
