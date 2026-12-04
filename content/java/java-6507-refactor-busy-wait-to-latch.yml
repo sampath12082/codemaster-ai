@@ -1,0 +1,81 @@
+id: java-6507-refactor-busy-wait-to-latch
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace Busy Waiting With a Latch
+skills:
+- concurrency
+- synchronizers
+objectives:
+- Replace Busy Waiting With a Latch
+statement: |
+  Refactor countTasks so that it waits for its tasks with a CountDownLatch instead of spinning on the counter. The results must stay the same: the method returns how many tasks finished.
+
+  ```
+  public int countTasks(int n) {
+      AtomicInteger finished = new AtomicInteger();
+      ExecutorService pool = Executors.newFixedThreadPool(4);
+      try {
+          for (int i = 0; i < n; i++) {
+              pool.execute(() -> finished.incrementAndGet());
+          }
+      } finally {
+          pool.shutdown();
+      }
+      while (finished.get() < n) {
+          Thread.yield();
+      }
+      return finished.get();
+  }
+  ```
+signature: public int countTasks(int n)
+examples:
+- input: n = 3
+  output: '3'
+- input: n = 0
+  output: '0'
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/CountDownLatch.html
+concepts:
+- JAVA.countdown-latch
+tests:
+- args: '0'
+  expected: '0'
+  hidden: false
+- args: '3'
+  expected: '3'
+  hidden: false
+- args: '10'
+  expected: '10'
+  hidden: true
+- args: '25'
+  expected: '25'
+  hidden: true
+reference_solution: |
+  public int countTasks(int n) {
+      AtomicInteger finished = new AtomicInteger();
+      CountDownLatch done = new CountDownLatch(n);
+      ExecutorService pool = Executors.newFixedThreadPool(4);
+      try {
+          for (int i = 0; i < n; i++) {
+              pool.execute(() -> {
+                  finished.incrementAndGet();
+                  done.countDown();
+              });
+          }
+          done.await();
+      } catch (InterruptedException e) {
+          Thread.currentThread().interrupt();
+      } finally {
+          pool.shutdown();
+      }
+      return finished.get();
+  }
+grader: java-driver
+status: PUBLISHED

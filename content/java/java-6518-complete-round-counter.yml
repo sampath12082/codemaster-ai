@@ -1,0 +1,91 @@
+id: java-6518-complete-round-counter
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODE_COMPLETION
+difficulty: MEDIUM
+level: L3
+title: Complete a Round Counter
+skills:
+- concurrency
+- synchronizers
+objectives:
+- Complete a Round Counter
+statement: |
+  Complete the method so that `parties` threads each run `rounds` rounds in lock step, and the barrier action counts the trips. Return the number of trips. Use the TODO lines as guides.
+
+  ```
+  public int countTrips(int parties, int rounds) {
+      AtomicInteger trips = new AtomicInteger();
+      // TODO: create the barrier with `parties` and an action that counts a trip
+      ExecutorService pool = Executors.newFixedThreadPool(parties);
+      try {
+          List<Future<?>> futures = new ArrayList<>();
+          for (int p = 0; p < parties; p++) {
+              futures.add(pool.submit(() -> {
+                  for (int r = 0; r < rounds; r++) {
+                      // TODO: wait at the barrier for this round
+                  }
+                  return null;
+              }));
+          }
+          for (Future<?> f : futures) f.get();
+      } catch (Exception e) {
+          throw new RuntimeException(e);
+      } finally {
+          pool.shutdown();
+      }
+      return trips.get();
+  }
+  ```
+signature: public int countTrips(int parties, int rounds)
+examples:
+- input: 3, 2
+  output: '2'
+- input: 1, 4
+  output: '4'
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/CyclicBarrier.html
+concepts:
+- JAVA.cyclic-barrier
+tests:
+- args: 3, 2
+  expected: '2'
+  hidden: false
+- args: 1, 4
+  expected: '4'
+  hidden: false
+- args: 2, 0
+  expected: '0'
+  hidden: true
+- args: 4, 3
+  expected: '3'
+  hidden: true
+reference_solution: |
+  public int countTrips(int parties, int rounds) {
+      AtomicInteger trips = new AtomicInteger();
+      CyclicBarrier barrier = new CyclicBarrier(parties, () -> trips.incrementAndGet());
+      ExecutorService pool = Executors.newFixedThreadPool(parties);
+      try {
+          List<Future<?>> futures = new ArrayList<>();
+          for (int p = 0; p < parties; p++) {
+              futures.add(pool.submit(() -> {
+                  for (int r = 0; r < rounds; r++) {
+                      barrier.await();
+                  }
+                  return null;
+              }));
+          }
+          for (Future<?> f : futures) f.get();
+      } catch (Exception e) {
+          throw new RuntimeException(e);
+      } finally {
+          pool.shutdown();
+      }
+      return trips.get();
+  }
+grader: java-driver
+status: PUBLISHED

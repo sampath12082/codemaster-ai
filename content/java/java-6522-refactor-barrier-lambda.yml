@@ -1,0 +1,97 @@
+id: java-6522-refactor-barrier-lambda
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Lambda and Atomic Counter for a Barrier Action
+skills:
+- concurrency
+- synchronizers
+objectives:
+- Lambda and Atomic Counter for a Barrier Action
+statement: |
+  Refactor countTrips to use a lambda for the barrier action and an AtomicInteger instead of an anonymous class and a synchronized array slot. The behaviour must stay the same.
+
+  ```
+  public int countTrips(int parties, int rounds) {
+      final int[] trips = {0};
+      CyclicBarrier barrier = new CyclicBarrier(parties, new Runnable() {
+          public void run() {
+              synchronized (trips) {
+                  trips[0]++;
+              }
+          }
+      });
+      ExecutorService pool = Executors.newFixedThreadPool(parties);
+      try {
+          List<Future<?>> futures = new ArrayList<>();
+          for (int p = 0; p < parties; p++) {
+              futures.add(pool.submit(() -> {
+                  for (int r = 0; r < rounds; r++) {
+                      barrier.await();
+                  }
+                  return null;
+              }));
+          }
+          for (Future<?> f : futures) f.get();
+      } catch (Exception e) {
+          throw new RuntimeException(e);
+      } finally {
+          pool.shutdown();
+      }
+      return trips[0];
+  }
+  ```
+signature: public int countTrips(int parties, int rounds)
+examples:
+- input: 3, 2
+  output: '2'
+- input: 1, 4
+  output: '4'
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/CyclicBarrier.html
+concepts:
+- JAVA.cyclic-barrier
+tests:
+- args: 3, 2
+  expected: '2'
+  hidden: false
+- args: 1, 4
+  expected: '4'
+  hidden: false
+- args: 2, 0
+  expected: '0'
+  hidden: true
+- args: 6, 2
+  expected: '2'
+  hidden: true
+reference_solution: |
+  public int countTrips(int parties, int rounds) {
+      AtomicInteger trips = new AtomicInteger();
+      CyclicBarrier barrier = new CyclicBarrier(parties, () -> trips.incrementAndGet());
+      ExecutorService pool = Executors.newFixedThreadPool(parties);
+      try {
+          List<Future<?>> futures = new ArrayList<>();
+          for (int p = 0; p < parties; p++) {
+              futures.add(pool.submit(() -> {
+                  for (int r = 0; r < rounds; r++) {
+                      barrier.await();
+                  }
+                  return null;
+              }));
+          }
+          for (Future<?> f : futures) f.get();
+      } catch (Exception e) {
+          throw new RuntimeException(e);
+      } finally {
+          pool.shutdown();
+      }
+      return trips.get();
+  }
+grader: java-driver
+status: PUBLISHED

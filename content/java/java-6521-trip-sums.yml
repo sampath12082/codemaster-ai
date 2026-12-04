@@ -1,0 +1,77 @@
+id: java-6521-trip-sums
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Record the Sum at Each Trip
+skills:
+- concurrency
+- synchronizers
+objectives:
+- Record the Sum at Each Trip
+statement: |
+  Implement trips(parties, phases). There are `parties` threads. In each phase, every thread adds 1 to its own cell of a shared array, then waits at a CyclicBarrier. The barrier action sums all the cells and records the sum. Return the recorded sums joined with commas, in trip order. Use a pool with one thread per party.
+
+  Each trip sees every party's increment for that phase, so the sums are parties * 1, parties * 2, and so on. With zero phases there are no trips and the result is an empty string.
+signature: public String trips(int parties, int phases)
+examples:
+- input: 2, 3
+  output: '"2,4,6"'
+- input: 3, 1
+  output: '"3"'
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/CyclicBarrier.html
+concepts:
+- JAVA.cyclic-barrier
+tests:
+- args: 1, 0
+  expected: '""'
+  hidden: false
+- args: 4, 2
+  expected: '"4,8"'
+  hidden: true
+- args: 2, 3
+  expected: '"2,4,6"'
+  hidden: false
+- args: 5, 3
+  expected: '"5,10,15"'
+  hidden: true
+reference_solution: |
+  public String trips(int parties, int phases) {
+      AtomicIntegerArray cells = new AtomicIntegerArray(parties);
+      List<String> sums = new ArrayList<>();
+      CyclicBarrier barrier = new CyclicBarrier(parties, () -> {
+          int sum = 0;
+          for (int i = 0; i < parties; i++) {
+              sum += cells.get(i);
+          }
+          sums.add(String.valueOf(sum));
+      });
+      ExecutorService pool = Executors.newFixedThreadPool(parties);
+      try {
+          List<Future<?>> futures = new ArrayList<>();
+          for (int p = 0; p < parties; p++) {
+              final int id = p;
+              futures.add(pool.submit(() -> {
+                  for (int r = 0; r < phases; r++) {
+                      cells.incrementAndGet(id);
+                      barrier.await();
+                  }
+                  return null;
+              }));
+          }
+          for (Future<?> f : futures) f.get();
+      } catch (Exception e) {
+          throw new RuntimeException(e);
+      } finally {
+          pool.shutdown();
+      }
+      return String.join(",", sums);
+  }
+grader: java-driver
+status: PUBLISHED
