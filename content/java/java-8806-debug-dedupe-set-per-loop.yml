@@ -1,0 +1,65 @@
+id: java-8806-debug-dedupe-set-per-loop
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Duplicate Payments Are Applied Twice
+skills:
+- idempotency
+- retries
+- distributed-systems
+objectives:
+- Duplicate Payments Are Applied Twice
+statement: |
+  Retried payment requests are being applied twice. applyOnce should apply each id only once and return the total. For the input {"r1,10","r2,5","r1,10"} this code returns the wrong total. Find the bug and fix the method.
+
+  ```
+  public long applyOnce(String[] requests) {
+      long total = 0;
+      for (String r : requests) {
+          Set<String> seen = new HashSet<>();
+          String[] parts = r.split(",");
+          if (seen.add(parts[0])) {
+              total += Long.parseLong(parts[1]);
+          }
+      }
+      return total;
+  }
+  ```
+signature: public long applyOnce(String[] requests)
+examples:
+- input: requests = ["r1,10", "r2,5", "r1,10"]
+  output: 15L
+reference_links:
+- https://developer.mozilla.org/en-US/docs/Glossary/Idempotent
+concepts:
+- JAVA.idempotency
+tests:
+- args: new String[]{"r1,10","r2,5","r1,10"}
+  expected: 15L
+  hidden: false
+- args: new String[]{}
+  expected: 0L
+  hidden: true
+- args: new String[]{"x,3","x,4","y,1"}
+  expected: 4L
+  hidden: true
+reference_solution: |
+  public long applyOnce(String[] requests) {
+      Set<String> seen = new HashSet<>();
+      long total = 0;
+      for (String r : requests) {
+          String[] parts = r.split(",");
+          if (seen.add(parts[0])) {
+              total += Long.parseLong(parts[1]);
+          }
+      }
+      return total;
+  }
+grader: java-driver
+status: PUBLISHED

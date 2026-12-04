@@ -1,0 +1,66 @@
+id: java-8807-merge-versioned-events
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Idempotent Versioned Merge
+skills:
+- idempotency
+- retries
+- distributed-systems
+objectives:
+- Idempotent Versioned Merge
+statement: |
+  Each event is a string "key,version,value". For every key keep only the event with the highest version. When two events for the same key have the same version, keep the first one seen. Return the sum of the kept values.
+
+  The result must not depend on event order or on duplicates: replaying the same events must give the same answer.
+signature: public long merge(String[] events)
+examples:
+- input: events = ["a,1,10", "a,2,20", "a,1,10"]
+  output: 20L
+reference_links:
+- https://developer.mozilla.org/en-US/docs/Glossary/Idempotent
+concepts:
+- JAVA.idempotency
+tests:
+- args: new String[]{"a,1,10","a,2,20","a,1,10"}
+  expected: 20L
+  hidden: false
+- args: new String[]{"a,2,20","a,1,10"}
+  expected: 20L
+  hidden: true
+- args: new String[]{"a,1,5","b,1,7","a,1,5","b,1,7"}
+  expected: 12L
+  hidden: true
+- args: new String[]{}
+  expected: 0L
+  hidden: true
+- args: new String[]{"a,1,5","a,1,9"}
+  expected: 5L
+  hidden: true
+reference_solution: |
+  public long merge(String[] events) {
+      Map<String, long[]> best = new HashMap<>();
+      for (String e : events) {
+          String[] p = e.split(",");
+          String key = p[0];
+          long version = Long.parseLong(p[1]);
+          long value = Long.parseLong(p[2]);
+          long[] cur = best.get(key);
+          if (cur == null || version > cur[0]) {
+              best.put(key, new long[]{version, value});
+          }
+      }
+      long sum = 0;
+      for (long[] v : best.values()) {
+          sum += v[1];
+      }
+      return sum;
+  }
+grader: java-driver
+status: PUBLISHED
