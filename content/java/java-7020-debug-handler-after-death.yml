@@ -1,0 +1,69 @@
+id: java-7020-debug-handler-after-death
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Handler Installed Too Late
+skills:
+- uncaught-exception
+- threads
+- error-handling
+objectives:
+- Handler Installed Too Late
+statement: |
+  runAndCatch(msg) should return "caught: " followed by the exception message, from a thread that throws IllegalStateException with msg. The code below returns "none" every time. The handler is installed after join, when the thread has already died. Fix the order so the handler is in place before the thread can fail.
+
+  ```
+  public String runAndCatch(String msg) {
+      final String[] seen = { "none" };
+      Thread t = new Thread(() -> { throw new IllegalStateException(msg); });
+      t.start();
+      try {
+          t.join();
+      } catch (InterruptedException e) {
+          Thread.currentThread().interrupt();
+          return "interrupted";
+      }
+      t.setUncaughtExceptionHandler((th, e) -> seen[0] = "caught: " + e.getMessage());
+      return seen[0];
+  }
+  ```
+signature: public String runAndCatch(String msg)
+examples:
+- input: msg = "x"
+  output: '"caught: x"'
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Thread.html
+concepts:
+- JAVA.uncaught-exception-handler
+tests:
+- args: '"x"'
+  expected: '"caught: x"'
+  hidden: false
+- args: '"go"'
+  expected: '"caught: go"'
+  hidden: true
+- args: '""'
+  expected: '"caught: "'
+  hidden: true
+reference_solution: |
+  public String runAndCatch(String msg) {
+      final String[] seen = { "none" };
+      Thread t = new Thread(() -> { throw new IllegalStateException(msg); });
+      t.setUncaughtExceptionHandler((th, e) -> seen[0] = "caught: " + e.getMessage());
+      t.start();
+      try {
+          t.join();
+      } catch (InterruptedException e) {
+          Thread.currentThread().interrupt();
+          return "interrupted";
+      }
+      return seen[0];
+  }
+grader: java-driver
+status: PUBLISHED

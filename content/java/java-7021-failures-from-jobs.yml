@@ -1,0 +1,61 @@
+id: java-7021-failures-from-jobs
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Collect Failures From Jobs
+skills:
+- uncaught-exception
+- threads
+- error-handling
+objectives:
+- Collect Failures From Jobs
+statement: Each string in jobs is a job. A job that starts with "fail:" throws a RuntimeException whose message is the text after "fail:". Run the jobs one at a time, each on its own thread, and wait for each to finish before starting the next. Record the messages of failed jobs with a per-thread handler, so nothing is printed. Return the messages joined with commas, in order. Return an empty string when nothing failed.
+signature: public String failures(String[] jobs)
+examples:
+- input: jobs = {"ok", "fail:a", "fail:b"}
+  output: '"a,b"'
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Thread.html
+concepts:
+- JAVA.uncaught-exception-handler
+tests:
+- args: new String[]{"ok","fail:a","fail:b"}
+  expected: '"a,b"'
+  hidden: false
+- args: new String[]{}
+  expected: '""'
+  hidden: true
+- args: new String[]{"fail:x"}
+  expected: '"x"'
+  hidden: true
+- args: new String[]{"fail:p","ok","fail:q","fail:r"}
+  expected: '"p,q,r"'
+  hidden: true
+reference_solution: |
+  public String failures(String[] jobs) {
+      List<String> out = new ArrayList<>();
+      for (String job : jobs) {
+          final String[] err = new String[1];
+          Thread t = new Thread(() -> {
+              if (job.startsWith("fail:")) throw new RuntimeException(job.substring(5));
+          });
+          t.setUncaughtExceptionHandler((th, e) -> err[0] = e.getMessage());
+          t.start();
+          try {
+              t.join();
+          } catch (InterruptedException e) {
+              Thread.currentThread().interrupt();
+              return "interrupted";
+          }
+          if (err[0] != null) out.add(err[0]);
+      }
+      return String.join(",", out);
+  }
+grader: java-driver
+status: PUBLISHED
