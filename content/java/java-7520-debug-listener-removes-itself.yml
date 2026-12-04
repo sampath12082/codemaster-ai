@@ -1,0 +1,90 @@
+id: java-7520-debug-listener-removes-itself
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Listener That Unsubscribes During Publish
+skills:
+- monitors
+- lock-hold-time
+- callbacks
+objectives:
+- Listener That Unsubscribes During Publish
+statement: |
+  Bus.publish calls every listener while holding the bus lock. A one-shot listener unsubscribes itself during its call. That changes the list being iterated, so the loop throws ConcurrentModificationException. deliveries(n) subscribes one one-shot listener and n counting listeners, publishes one event, and should return n + 1. Fix publish so it copies the listeners under the lock and calls them after the lock is released.
+
+  ```
+  static class Bus {
+      final List<Consumer<String>> listeners = new ArrayList<>();
+      synchronized void subscribe(Consumer<String> c) { listeners.add(c); }
+      synchronized void unsubscribe(Consumer<String> c) { listeners.remove(c); }
+      synchronized void publish(String e) {
+          for (Consumer<String> c : listeners) c.accept(e);
+      }
+  }
+
+  public int deliveries(int n) {
+      Bus bus = new Bus();
+      int[] count = new int[1];
+      Consumer<String> once = new Consumer<String>() {
+          public void accept(String e) { count[0]++; bus.unsubscribe(this); }
+      };
+      bus.subscribe(once);
+      for (int i = 0; i < n; i++) bus.subscribe(e -> count[0]++);
+      bus.publish("event");
+      return count[0];
+  }
+  ```
+signature: public int deliveries(int n)
+examples:
+- input: n = 2
+  output: '3'
+- input: n = 0
+  output: '1'
+reference_links:
+- https://docs.oracle.com/javase/tutorial/essential/concurrency/syncmeth.html
+concepts:
+- JAVA.monitor-hold-time
+tests:
+- args: '0'
+  expected: '1'
+  hidden: false
+- args: '2'
+  expected: '3'
+  hidden: false
+- args: '5'
+  expected: '6'
+  hidden: true
+- args: '10'
+  expected: '11'
+  hidden: true
+reference_solution: |
+  static class Bus {
+      final List<Consumer<String>> listeners = new ArrayList<>();
+      synchronized void subscribe(Consumer<String> c) { listeners.add(c); }
+      synchronized void unsubscribe(Consumer<String> c) { listeners.remove(c); }
+      void publish(String e) {
+          List<Consumer<String>> copy;
+          synchronized (this) { copy = new ArrayList<>(listeners); }
+          for (Consumer<String> c : copy) c.accept(e);
+      }
+  }
+
+  public int deliveries(int n) {
+      Bus bus = new Bus();
+      int[] count = new int[1];
+      Consumer<String> once = new Consumer<String>() {
+          public void accept(String e) { count[0]++; bus.unsubscribe(this); }
+      };
+      bus.subscribe(once);
+      for (int i = 0; i < n; i++) bus.subscribe(e -> count[0]++);
+      bus.publish("event");
+      return count[0];
+  }
+grader: java-driver
+status: PUBLISHED
