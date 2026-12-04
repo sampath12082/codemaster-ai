@@ -1,0 +1,61 @@
+id: java-7722-refactor-synchronized-to-fair
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace synchronized With a Fair ReentrantLock
+skills:
+- fairness
+- reentrant-lock
+- throughput
+objectives:
+- Replace synchronized With a Fair ReentrantLock
+statement: |
+  Requirement: threads waiting to add values must be served in arrival order, so the lock must be fair. Refactor addAll so that it uses a fair ReentrantLock with unlock in finally, instead of the synchronized method. The results must not change. Use the fully qualified name for ReentrantLock.
+
+  ```
+  private int total = 0;
+
+  public synchronized int addAll(int[] values) {
+      for (int v : values) total += v;
+      return total;
+  }
+  ```
+signature: public int addAll(int[] values)
+examples:
+- input: values = {1, 2, 3}
+  output: '6'
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/locks/ReentrantLock.html
+concepts:
+- JAVA.lock-fairness
+tests:
+- args: new int[]{1, 2, 3}
+  expected: '6'
+  hidden: false
+- args: new int[]{}
+  expected: '0'
+  hidden: true
+- args: new int[]{-4}
+  expected: '-4'
+  hidden: true
+reference_solution: |
+  private final java.util.concurrent.locks.ReentrantLock lock = new java.util.concurrent.locks.ReentrantLock(true);
+  private int total = 0;
+
+  public int addAll(int[] values) {
+      lock.lock();
+      try {
+          for (int v : values) total += v;
+          return total;
+      } finally {
+          lock.unlock();
+      }
+  }
+grader: java-driver
+status: PUBLISHED

@@ -1,0 +1,84 @@
+id: java-7708-refactor-rwlock-to-stamped
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace ReentrantReadWriteLock With StampedLock
+skills:
+- stamped-lock
+- optimistic-reads
+- locks
+objectives:
+- Replace ReentrantReadWriteLock With StampedLock
+statement: |
+  Refactor the class so that setAndSum keeps its behaviour but uses a StampedLock. The read of a + b must use an optimistic read, with a read-lock fallback. Keep the method signature. Use fully qualified names for the lock classes.
+
+  ```
+  private final java.util.concurrent.locks.ReentrantReadWriteLock rw = new java.util.concurrent.locks.ReentrantReadWriteLock();
+  private int a = 0, b = 0;
+
+  public int setAndSum(int newA, int newB) {
+      rw.writeLock().lock();
+      try {
+          a = newA;
+          b = newB;
+      } finally {
+          rw.writeLock().unlock();
+      }
+      rw.readLock().lock();
+      try {
+          return a + b;
+      } finally {
+          rw.readLock().unlock();
+      }
+  }
+  ```
+signature: public int setAndSum(int newA, int newB)
+examples:
+- input: newA = 2, newB = 3
+  output: '5'
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/locks/StampedLock.html
+concepts:
+- JAVA.stamped-lock
+tests:
+- args: 2, 3
+  expected: '5'
+  hidden: false
+- args: -1, 1
+  expected: '0'
+  hidden: true
+- args: 0, 0
+  expected: '0'
+  hidden: true
+reference_solution: |
+  private final java.util.concurrent.locks.StampedLock lock = new java.util.concurrent.locks.StampedLock();
+  private int a = 0, b = 0;
+
+  public int setAndSum(int newA, int newB) {
+      long stamp = lock.writeLock();
+      try {
+          a = newA;
+          b = newB;
+      } finally {
+          lock.unlockWrite(stamp);
+      }
+      long read = lock.tryOptimisticRead();
+      int result = a + b;
+      if (!lock.validate(read)) {
+          read = lock.readLock();
+          try {
+              result = a + b;
+          } finally {
+              lock.unlockRead(read);
+          }
+      }
+      return result;
+  }
+grader: java-driver
+status: PUBLISHED

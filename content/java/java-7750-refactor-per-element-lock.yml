@@ -1,0 +1,67 @@
+id: java-7750-refactor-per-element-lock
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Take the Lock Once per Call
+skills:
+- contention
+- profiling
+- throughput
+objectives:
+- Take the Lock Once per Call
+statement: |
+  countAll takes the shared lock once for every element, which causes needless contention. Refactor it so that it sums the values into a local variable without the lock, then takes the lock once to add the local sum to the shared total and returns the total. The results must not change. The starter is below.
+
+  ```
+  private final Object lock = new Object();
+  private long total = 0;
+
+  public long countAll(int[] values) {
+      for (int v : values) {
+          synchronized (lock) {
+              total += v;
+          }
+      }
+      return total;
+  }
+  ```
+signature: public long countAll(int[] values)
+examples:
+- input: values = {1, 2, 3}
+  output: '6'
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.management/java/lang/management/ThreadMXBean.html
+concepts:
+- JAVA.lock-contention
+tests:
+- args: new int[]{1, 2, 3}
+  expected: 6L
+  hidden: false
+- args: new int[]{}
+  expected: 0L
+  hidden: true
+- args: new int[]{-5, 5, 10}
+  expected: 10L
+  hidden: true
+reference_solution: |
+  private final Object lock = new Object();
+  private long total = 0;
+
+  public long countAll(int[] values) {
+      long local = 0;
+      for (int v : values) {
+          local += v;
+      }
+      synchronized (lock) {
+          total += local;
+          return total;
+      }
+  }
+grader: java-driver
+status: PUBLISHED

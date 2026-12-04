@@ -1,0 +1,67 @@
+id: java-7746-complete-shrink-section
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODE_COMPLETION
+difficulty: MEDIUM
+level: L3
+title: Move Work Out of the Lock
+skills:
+- contention
+- profiling
+- throughput
+objectives:
+- Move Work Out of the Lock
+statement: |
+  The method holds the lock while it builds each log entry, which is work that needs no shared state. Complete it so that the entries are built first, outside the lock, and the synchronized block only adds them to the shared log and returns the log size. The starter is below.
+
+  ```
+  private final Object lock = new Object();
+  private final List<String> log = new ArrayList<>();
+
+  public int recordAndCount(int[] values) {
+      synchronized (lock) {
+          for (int v : values) {
+              log.add("value:" + v);
+          }
+          return log.size();
+      }
+  }
+  ```
+signature: public int recordAndCount(int[] values)
+examples:
+- input: values = {1, 2}
+  output: '2'
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.management/java/lang/management/ThreadMXBean.html
+concepts:
+- JAVA.lock-contention
+tests:
+- args: new int[]{1, 2}
+  expected: '2'
+  hidden: false
+- args: new int[]{}
+  expected: '0'
+  hidden: true
+- args: new int[]{7, 7, 7}
+  expected: '3'
+  hidden: true
+reference_solution: |
+  private final Object lock = new Object();
+  private final List<String> log = new ArrayList<>();
+
+  public int recordAndCount(int[] values) {
+      List<String> entries = new ArrayList<>();
+      for (int v : values) {
+          entries.add("value:" + v);
+      }
+      synchronized (lock) {
+          log.addAll(entries);
+          return log.size();
+      }
+  }
+grader: java-driver
+status: PUBLISHED

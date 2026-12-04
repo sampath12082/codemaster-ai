@@ -1,0 +1,65 @@
+id: java-7707-stamped-apply-and-read
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Apply Deltas, Then Read Optimistically
+skills:
+- stamped-lock
+- optimistic-reads
+- locks
+objectives:
+- Apply Deltas, Then Read Optimistically
+statement: Implement applyAndRead(long[] deltas). Keep a running sum in the field sum, guarded by a StampedLock. For each delta, take the write lock, add the delta, and release it. After the loop, read sum with an optimistic read, and fall back to a read lock if validate() fails. Return the sum. Use fully qualified names for the lock classes.
+signature: public long applyAndRead(long[] deltas)
+examples:
+- input: deltas = {1, 2, 3}
+  output: '6'
+- input: deltas = {}
+  output: '0'
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/locks/StampedLock.html
+concepts:
+- JAVA.stamped-lock
+tests:
+- args: new long[]{1, 2, 3}
+  expected: 6L
+  hidden: false
+- args: new long[]{}
+  expected: 0L
+  hidden: true
+- args: new long[]{-5, 10, 3}
+  expected: 8L
+  hidden: true
+reference_solution: |
+  private final java.util.concurrent.locks.StampedLock lock = new java.util.concurrent.locks.StampedLock();
+  private long sum = 0;
+
+  public long applyAndRead(long[] deltas) {
+      for (long d : deltas) {
+          long stamp = lock.writeLock();
+          try {
+              sum += d;
+          } finally {
+              lock.unlockWrite(stamp);
+          }
+      }
+      long read = lock.tryOptimisticRead();
+      long result = sum;
+      if (!lock.validate(read)) {
+          read = lock.readLock();
+          try {
+              result = sum;
+          } finally {
+              lock.unlockRead(read);
+          }
+      }
+      return result;
+  }
+grader: java-driver
+status: PUBLISHED

@@ -1,0 +1,30 @@
+id: java-7725-diagnosis-barging-retries
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Tail Latency From Retry Loops
+skills:
+- fairness
+- reentrant-lock
+- throughput
+objectives:
+- Tail Latency From Retry Loops
+statement: The average latency of a payment worker is normal, but p99 is 40 times higher. Thread dumps show the slow requests waiting on the same ReentrantLock again and again. The code calls tryLock() in a loop with no sleep. Diagnose the problem.
+examples:
+- input: 'Scenario: Tail Latency From Retry Loops'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/locks/ReentrantLock.html
+concepts:
+- JAVA.lock-fairness
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  The retry loop calls tryLock(), which barges ahead of threads already in the queue, so the slow requests keep losing. The lock is non-fair and the loop never waits in the queue. Fix it by replacing the loop with a blocking lock() or a timed tryLock(timeout, unit), which waits in queue order, or use a fair lock on this path. Measure with the p99 metric and the queue length from getQueueLength(), and confirm that the retries stop. Add a test that checks a waiting thread acquires the lock within a fixed number of handoffs.
+grader: manual-review
+status: PUBLISHED

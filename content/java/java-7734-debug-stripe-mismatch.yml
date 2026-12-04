@@ -1,0 +1,71 @@
+id: java-7734-debug-stripe-mismatch
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Match the Lock to the Stripe
+skills:
+- lock-striping
+- granularity
+- concurrency
+objectives:
+- Match the Lock to the Stripe
+statement: |
+  addAndReturn should lock the stripe it updates. Calls with negative keys throw ArrayIndexOutOfBoundsException, and the stripe count that was updated does not match the lock that was held. Find the bug and fix it. The starter is below.
+
+  ```
+  private final java.util.concurrent.locks.ReentrantLock[] locks = new java.util.concurrent.locks.ReentrantLock[8];
+  private final long[] counts = new long[8];
+  { for (int i = 0; i < 8; i++) locks[i] = new java.util.concurrent.locks.ReentrantLock(); }
+
+  public long addAndReturn(int key, long amount) {
+      int s = (key & 0x7fffffff) % 8;
+      locks[s].lock();
+      try {
+          counts[key % 8] += amount;
+          return counts[s];
+      } finally {
+          locks[s].unlock();
+      }
+  }
+  ```
+signature: public long addAndReturn(int key, long amount)
+examples:
+- input: key = 5, amount = 3
+  output: '3'
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html
+concepts:
+- JAVA.lock-granularity
+tests:
+- args: 5, 3
+  expected: 3L
+  hidden: false
+- args: -1, 7
+  expected: 7L
+  hidden: true
+- args: Integer.MIN_VALUE, 2
+  expected: 2L
+  hidden: true
+reference_solution: |
+  private final java.util.concurrent.locks.ReentrantLock[] locks = new java.util.concurrent.locks.ReentrantLock[8];
+  private final long[] counts = new long[8];
+  { for (int i = 0; i < 8; i++) locks[i] = new java.util.concurrent.locks.ReentrantLock(); }
+
+  public long addAndReturn(int key, long amount) {
+      int s = (key & 0x7fffffff) % 8;
+      locks[s].lock();
+      try {
+          counts[s] += amount;
+          return counts[s];
+      } finally {
+          locks[s].unlock();
+      }
+  }
+grader: java-driver
+status: PUBLISHED
