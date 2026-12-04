@@ -1,0 +1,62 @@
+id: java-6050-refactor-threads-to-parallel-sum
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace Threads With a Parallel Sum
+skills:
+- common-pool
+- parallel-streams
+- executors
+objectives:
+- Replace Threads With a Parallel Sum
+statement: |
+  Refactor total. It starts one raw Thread per value and adds into a shared array without synchronisation, which is a race. Rewrite it as a single parallel IntStream sum on the common pool, with no threads created by hand. The result must be the sum of the array.
+
+  ```
+  public int total(int[] values) throws InterruptedException {
+      int[] sum = new int[1];
+      Thread[] threads = new Thread[values.length];
+      for (int i = 0; i < values.length; i++) {
+          final int v = values[i];
+          threads[i] = new Thread(() -> sum[0] += v);
+          threads[i].start();
+      }
+      for (Thread t : threads) {
+          t.join();
+      }
+      return sum[0];
+  }
+  ```
+signature: public int total(int[] values)
+examples:
+- input: new int[]{1, 2, 3}
+  output: '6'
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/ForkJoinPool.html
+concepts:
+- JAVA.common-pool
+tests:
+- args: new int[]{1, 2, 3}
+  expected: '6'
+  hidden: false
+- args: new int[]{}
+  expected: '0'
+  hidden: false
+- args: new int[]{-5, 5, 10}
+  expected: '10'
+  hidden: true
+- args: new int[]{100, 200, 300, 400}
+  expected: '1000'
+  hidden: true
+reference_solution: |
+  public int total(int[] values) {
+      return Arrays.stream(values).parallel().sum();
+  }
+grader: java-driver
+status: PUBLISHED

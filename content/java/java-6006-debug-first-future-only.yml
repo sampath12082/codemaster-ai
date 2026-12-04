@@ -1,0 +1,81 @@
+id: java-6006-debug-first-future-only
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Sum Every Future, Not Just the First
+skills:
+- executors
+- callable
+- exceptions
+objectives:
+- Sum Every Future, Not Just the First
+statement: |
+  sumSquares should return the sum of the squares of all values, computed on a pool, or -1 if a task fails. The code below returns only the first square. Find the bug and fix it.
+
+  ```
+  public int sumSquares(int[] values) {
+      ExecutorService pool = Executors.newFixedThreadPool(2);
+      try {
+          List<Future<Integer>> futures = new ArrayList<>();
+          for (final int v : values) {
+              futures.add(pool.submit(() -> v * v));
+          }
+          for (Future<Integer> f : futures) {
+              return f.get();
+          }
+          return 0;
+      } catch (InterruptedException | ExecutionException e) {
+          return -1;
+      } finally {
+          pool.shutdown();
+      }
+  }
+  ```
+signature: public int sumSquares(int[] values)
+examples:
+- input: new int[]{1, 2, 3}
+  output: '14'
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/Callable.html
+concepts:
+- JAVA.callable-vs-runnable
+tests:
+- args: new int[]{1, 2, 3}
+  expected: '14'
+  hidden: false
+- args: new int[]{}
+  expected: '0'
+  hidden: true
+- args: new int[]{-2}
+  expected: '4'
+  hidden: true
+- args: new int[]{5, 0}
+  expected: '25'
+  hidden: true
+reference_solution: |
+  public int sumSquares(int[] values) {
+      ExecutorService pool = Executors.newFixedThreadPool(2);
+      try {
+          List<Future<Integer>> futures = new ArrayList<>();
+          for (final int v : values) {
+              futures.add(pool.submit(() -> v * v));
+          }
+          int total = 0;
+          for (Future<Integer> f : futures) {
+              total += f.get();
+          }
+          return total;
+      } catch (InterruptedException | ExecutionException e) {
+          return -1;
+      } finally {
+          pool.shutdown();
+      }
+  }
+grader: java-driver
+status: PUBLISHED

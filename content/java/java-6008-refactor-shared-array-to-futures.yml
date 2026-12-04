@@ -1,0 +1,72 @@
+id: java-6008-refactor-shared-array-to-futures
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace a Shared Array With Futures
+skills:
+- executors
+- callable
+- exceptions
+objectives:
+- Replace a Shared Array With Futures
+statement: |
+  Refactor squares so it no longer writes into a shared array from execute(Runnable) tasks. Submit one Callable per value, collect the Futures, and build the result from their values in input order. Return null if any task or wait fails. Shut the pool down in every case.
+
+  ```
+  public int[] squares(int[] in) throws InterruptedException {
+      ExecutorService pool = Executors.newFixedThreadPool(2);
+      final int[] out = new int[in.length];
+      for (int i = 0; i < in.length; i++) {
+          final int idx = i;
+          pool.execute(() -> out[idx] = in[idx] * in[idx]);
+      }
+      pool.shutdown();
+      pool.awaitTermination(1, TimeUnit.MINUTES);
+      return out;
+  }
+  ```
+signature: public int[] squares(int[] in)
+examples:
+- input: new int[]{2, 3}
+  output: new int[]{4, 9}
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/Callable.html
+concepts:
+- JAVA.callable-vs-runnable
+tests:
+- args: new int[]{2, 3}
+  expected: new int[]{4, 9}
+  hidden: false
+- args: new int[]{}
+  expected: new int[0]
+  hidden: false
+- args: new int[]{-1}
+  expected: new int[]{1}
+  hidden: true
+reference_solution: |
+  public int[] squares(int[] in) {
+      ExecutorService pool = Executors.newFixedThreadPool(2);
+      try {
+          List<Future<Integer>> futures = new ArrayList<>();
+          for (final int v : in) {
+              futures.add(pool.submit(() -> v * v));
+          }
+          int[] out = new int[in.length];
+          for (int i = 0; i < in.length; i++) {
+              out[i] = futures.get(i).get();
+          }
+          return out;
+      } catch (InterruptedException | ExecutionException e) {
+          return null;
+      } finally {
+          pool.shutdown();
+      }
+  }
+grader: java-driver
+status: PUBLISHED

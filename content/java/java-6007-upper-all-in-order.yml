@@ -1,0 +1,66 @@
+id: java-6007-upper-all-in-order
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Run Callables and Keep Order
+skills:
+- executors
+- callable
+- exceptions
+objectives:
+- Run Callables and Keep Order
+statement: Write upperAll. It receives an array of words and runs one Callable per word on a fixed pool of 3 threads. Each task returns the word in upper case. Return the results in input order, not completion order. If a task fails (for example a null word), put "ERR" in that slot instead. Always shut the pool down.
+signature: public List<String> upperAll(String[] words)
+examples:
+- input: new String[]{"a", "bc"}
+  output: Arrays.asList("A", "BC")
+- input: new String[]{}
+  output: new ArrayList<String>()
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/Callable.html
+concepts:
+- JAVA.callable-vs-runnable
+tests:
+- args: new String[]{"a", "bc"}
+  expected: Arrays.asList("A", "BC")
+  hidden: false
+- args: new String[]{}
+  expected: new ArrayList<String>()
+  hidden: false
+- args: new String[]{"x", null, "z"}
+  expected: Arrays.asList("X", "ERR", "Z")
+  hidden: true
+reference_solution: |
+  public List<String> upperAll(String[] words) {
+      ExecutorService pool = Executors.newFixedThreadPool(3);
+      try {
+          List<Future<String>> futures = new ArrayList<>();
+          for (final String w : words) {
+              futures.add(pool.submit(new Callable<String>() {
+                  public String call() { return w.toUpperCase(); }
+              }));
+          }
+          List<String> out = new ArrayList<>();
+          for (Future<String> f : futures) {
+              try {
+                  out.add(f.get());
+              } catch (ExecutionException e) {
+                  out.add("ERR");
+              }
+          }
+          return out;
+      } catch (InterruptedException e) {
+          Thread.currentThread().interrupt();
+          return new ArrayList<String>();
+      } finally {
+          pool.shutdown();
+      }
+  }
+grader: java-driver
+status: PUBLISHED

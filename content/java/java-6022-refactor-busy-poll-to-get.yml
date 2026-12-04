@@ -1,0 +1,61 @@
+id: java-6022-refactor-busy-poll-to-get
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace Polling With a Timed get
+skills:
+- executors
+- futures
+- cancellation
+objectives:
+- Replace Polling With a Timed get
+statement: |
+  Refactor readWithin. The current version polls isDone() in a sleep loop, ignores interrupts, and never cancels a task that times out. Rewrite it with a single timed get. Return the value on success, "timeout" after cancelling the future on timeout, "failed" if the task failed, and restore the interrupt status and return "interrupted" if the wait is interrupted.
+
+  ```
+  public String readWithin(Future<String> f, long millis) {
+      long end = System.currentTimeMillis() + millis;
+      while (!f.isDone() && System.currentTimeMillis() < end) {
+          try { Thread.sleep(1); } catch (InterruptedException e) { }
+      }
+      if (!f.isDone()) return "timeout";
+      try { return f.get(); } catch (Exception e) { return "failed"; }
+  }
+  ```
+signature: public String readWithin(Future<String> f, long millis)
+examples:
+- input: CompletableFuture.completedFuture("x"), 100
+  output: '"x"'
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/Future.html
+concepts:
+- JAVA.future-cancel
+tests:
+- args: CompletableFuture.completedFuture("x"), 100
+  expected: '"x"'
+  hidden: false
+- args: new CompletableFuture<String>(), 10
+  expected: '"timeout"'
+  hidden: true
+reference_solution: |
+  public String readWithin(Future<String> f, long millis) {
+      try {
+          return f.get(millis, TimeUnit.MILLISECONDS);
+      } catch (TimeoutException e) {
+          f.cancel(true);
+          return "timeout";
+      } catch (ExecutionException e) {
+          return "failed";
+      } catch (InterruptedException e) {
+          Thread.currentThread().interrupt();
+          return "interrupted";
+      }
+  }
+grader: java-driver
+status: PUBLISHED
