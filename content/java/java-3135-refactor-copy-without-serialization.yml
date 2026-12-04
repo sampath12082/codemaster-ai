@@ -1,0 +1,61 @@
+id: java-3135-refactor-copy-without-serialization
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace a Serialization Copy With a Copy Constructor
+skills:
+- protobuf
+- json
+- schema-evolution
+- contracts
+objectives:
+- Replace a Serialization Copy With a Copy Constructor
+statement: |
+  The method below makes a copy of a list by writing it with ObjectOutputStream and reading it back. Strings are immutable, so a copy of the list's elements is enough. Refactor the method to return a new list with the same elements, without using serialization. The returned list must be equal to the input for every case the original handles.
+
+  ```
+  public List<String> copyOf(List<String> values) {
+      try {
+          java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
+          java.io.ObjectOutputStream out = new java.io.ObjectOutputStream(bytes);
+          out.writeObject(new ArrayList<String>(values));
+          out.close();
+          java.io.ObjectInputStream in = new java.io.ObjectInputStream(new java.io.ByteArrayInputStream(bytes.toByteArray()));
+          List<String> copy = (List<String>) in.readObject();
+          in.close();
+          return copy;
+      } catch (Exception e) {
+          throw new IllegalStateException(e);
+      }
+  }
+  ```
+signature: public List<String> copyOf(List<String> values)
+examples:
+- input: values = ["a", "b"]
+  output: '["a", "b"]'
+reference_links:
+- https://protobuf.dev/programming-guides/proto3/
+concepts:
+- JAVA.serialization-alternatives
+tests:
+- args: Arrays.asList("a", "b")
+  expected: Arrays.asList("a", "b")
+  hidden: false
+- args: new ArrayList<String>()
+  expected: new ArrayList<String>()
+  hidden: true
+- args: Arrays.asList("", "a;b")
+  expected: Arrays.asList("", "a;b")
+  hidden: true
+reference_solution: |
+  public List<String> copyOf(List<String> values) {
+      return new ArrayList<String>(values);
+  }
+grader: java-driver
+status: PUBLISHED

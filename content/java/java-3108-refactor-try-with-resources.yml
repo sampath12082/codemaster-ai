@@ -1,0 +1,81 @@
+id: java-3108-refactor-try-with-resources
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Use try-with-resources for a Round Trip
+skills:
+- serialization
+- serialVersionUID
+- compatibility
+objectives:
+- Use try-with-resources for a Round Trip
+statement: |
+  The method below writes a list with ObjectOutputStream and reads it back with ObjectInputStream, then returns the list size. The streams are closed by hand in finally blocks. Refactor it to use try-with-resources for both streams. The result for every input must stay the same, including -1 when a stream operation throws an IOException.
+
+  ```
+  public int roundTripCount(List<Integer> values) {
+      java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
+      java.io.ObjectOutputStream out = null;
+      try {
+          out = new java.io.ObjectOutputStream(bytes);
+          out.writeObject(new ArrayList<Integer>(values));
+      } catch (java.io.IOException e) {
+          return -1;
+      } finally {
+          if (out != null) {
+              try { out.close(); } catch (java.io.IOException ignored) { }
+          }
+      }
+      java.io.ObjectInputStream in = null;
+      try {
+          in = new java.io.ObjectInputStream(new java.io.ByteArrayInputStream(bytes.toByteArray()));
+          return ((List<?>) in.readObject()).size();
+      } catch (java.io.IOException | ClassNotFoundException e) {
+          return -1;
+      } finally {
+          if (in != null) {
+              try { in.close(); } catch (java.io.IOException ignored) { }
+          }
+      }
+  }
+  ```
+signature: public int roundTripCount(List<Integer> values)
+examples:
+- input: values = [1, 2, 3]
+  output: '3'
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/specs/serialization/index.html
+concepts:
+- JAVA.java-serialization
+tests:
+- args: Arrays.asList(1, 2, 3)
+  expected: '3'
+  hidden: false
+- args: new ArrayList<Integer>()
+  expected: '0'
+  hidden: true
+- args: Arrays.asList(5)
+  expected: '1'
+  hidden: true
+reference_solution: |
+  public int roundTripCount(List<Integer> values) {
+      java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
+      try (java.io.ObjectOutputStream out = new java.io.ObjectOutputStream(bytes)) {
+          out.writeObject(new ArrayList<Integer>(values));
+      } catch (java.io.IOException e) {
+          return -1;
+      }
+      try (java.io.ObjectInputStream in = new java.io.ObjectInputStream(new java.io.ByteArrayInputStream(bytes.toByteArray()))) {
+          return ((List<?>) in.readObject()).size();
+      } catch (java.io.IOException | ClassNotFoundException e) {
+          return -1;
+      }
+  }
+grader: java-driver
+status: PUBLISHED

@@ -1,0 +1,72 @@
+id: java-3118-debug-type-check-only-outer
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Type Check Only Looks at the Outer Object
+skills:
+- security
+- owasp
+- deserialization
+- filters
+objectives:
+- Type Check Only Looks at the Outer Object
+statement: |
+  isSafe decides whether a decoded value may be kept. It should accept only a String, an Integer, or a List whose every element is a String or an Integer. Null is refused. The draft below accepts any List, so a list holding other objects gets through. Fix the method.
+
+  ```
+  public boolean isSafe(Object decoded) {
+      if (decoded instanceof String || decoded instanceof Integer) return true;
+      return decoded instanceof List;
+  }
+  ```
+signature: public boolean isSafe(Object decoded)
+examples:
+- input: decoded = "abc"
+  output: 'true'
+- input: decoded = a list of "a" and 2
+  output: 'true'
+- input: decoded = a list containing an Object
+  output: 'false'
+reference_links:
+- https://openjdk.org/jeps/290
+concepts:
+- JAVA.deserialization-risk
+tests:
+- args: '"abc"'
+  expected: 'true'
+  hidden: false
+- args: Arrays.asList("a", 1)
+  expected: 'true'
+  hidden: false
+- args: new ArrayList<Object>()
+  expected: 'true'
+  hidden: true
+- args: Arrays.asList("a", new Object())
+  expected: 'false'
+  hidden: true
+- args: Arrays.asList("a", null)
+  expected: 'false'
+  hidden: true
+- args: Double.valueOf(1.5)
+  expected: 'false'
+  hidden: true
+- args: 'null'
+  expected: 'false'
+  hidden: true
+reference_solution: |
+  public boolean isSafe(Object decoded) {
+      if (decoded instanceof String || decoded instanceof Integer) return true;
+      if (!(decoded instanceof List)) return false;
+      for (Object item : (List<?>) decoded) {
+          if (!(item instanceof String || item instanceof Integer)) return false;
+      }
+      return true;
+  }
+grader: java-driver
+status: PUBLISHED

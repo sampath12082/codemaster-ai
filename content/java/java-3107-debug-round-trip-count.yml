@@ -1,0 +1,68 @@
+id: java-3107-debug-round-trip-count
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Fix a Round Trip That Returns the Wrong Count
+skills:
+- serialization
+- serialVersionUID
+- compatibility
+objectives:
+- Fix a Round Trip That Returns the Wrong Count
+statement: |
+  countAfterRoundTrip should write a list of the given strings with ObjectOutputStream, read it back, and return how many items the list holds. Return -1 if anything fails. The draft below has two bugs, one that stops the read from working and one in the value it returns. Fix both.
+
+  ```
+  public int countAfterRoundTrip(String[] items) {
+      try {
+          java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
+          java.io.ObjectOutputStream out = new java.io.ObjectOutputStream(bytes);
+          out.writeObject(new ArrayList<String>(Arrays.asList(items)));
+          java.io.ObjectInputStream in = new java.io.ObjectInputStream(new java.io.ByteArrayInputStream(bytes.toByteArray()));
+          List<String> back = (List<String>) in.readObject();
+          return bytes.size();
+      } catch (Exception e) {
+          return -1;
+      }
+  }
+  ```
+signature: public int countAfterRoundTrip(String[] items)
+examples:
+- input: items = {"a", "b", "c"}
+  output: '3'
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/specs/serialization/index.html
+concepts:
+- JAVA.java-serialization
+tests:
+- args: new String[]{"a", "b", "c"}
+  expected: '3'
+  hidden: false
+- args: new String[]{}
+  expected: '0'
+  hidden: true
+- args: new String[]{"x"}
+  expected: '1'
+  hidden: true
+reference_solution: |
+  public int countAfterRoundTrip(String[] items) {
+      try {
+          java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
+          java.io.ObjectOutputStream out = new java.io.ObjectOutputStream(bytes);
+          out.writeObject(new ArrayList<String>(Arrays.asList(items)));
+          out.close();
+          java.io.ObjectInputStream in = new java.io.ObjectInputStream(new java.io.ByteArrayInputStream(bytes.toByteArray()));
+          List<String> back = (List<String>) in.readObject();
+          return back.size();
+      } catch (Exception e) {
+          return -1;
+      }
+  }
+grader: java-driver
+status: PUBLISHED
