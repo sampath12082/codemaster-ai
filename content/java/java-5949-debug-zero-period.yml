@@ -1,0 +1,66 @@
+id: java-5949-debug-zero-period
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Running Once With a Fixed Rate
+skills:
+- scheduling
+- executors
+- timing
+objectives:
+- Running Once With a Fixed Rate
+statement: |
+  once(x) should run x * x once and return the result. The author used scheduleAtFixedRate with a period of 0 and read the box before the task had a chance to run.
+
+  ```
+  public int once(int x) {
+      final int[] box = new int[1];
+      ScheduledExecutorService s = Executors.newSingleThreadScheduledExecutor();
+      s.scheduleAtFixedRate(() -> box[0] = x * x, 0, 0, TimeUnit.MILLISECONDS);
+      s.shutdown();
+      return box[0];
+  }
+  ```
+
+  Find the bugs and fix them. A one-shot result should use schedule with a Callable and get.
+signature: public int once(int x)
+examples:
+- input: x = 3
+  output: '9'
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/ScheduledExecutorService.html
+concepts:
+- JAVA.scheduled-executor
+tests:
+- args: '3'
+  expected: '9'
+  hidden: false
+- args: '0'
+  expected: '0'
+  hidden: false
+- args: '-5'
+  expected: '25'
+  hidden: true
+- args: '11'
+  expected: '121'
+  hidden: true
+reference_solution: |
+  public int once(int x) {
+      ScheduledExecutorService s = Executors.newSingleThreadScheduledExecutor();
+      try {
+          ScheduledFuture<Integer> f = s.schedule(() -> x * x, 0, TimeUnit.MILLISECONDS);
+          return f.get();
+      } catch (InterruptedException | ExecutionException e) {
+          throw new IllegalStateException(e);
+      } finally {
+          s.shutdown();
+      }
+  }
+grader: java-driver
+status: PUBLISHED

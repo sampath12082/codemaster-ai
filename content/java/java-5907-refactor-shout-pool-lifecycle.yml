@@ -1,0 +1,82 @@
+id: java-5907-refactor-shout-pool-lifecycle
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Joining Uppercased Words With a Pool
+skills:
+- executors
+- futures
+- callables
+objectives:
+- Joining Uppercased Words With a Pool
+statement: |
+  The method below uppercases each word on a pool of 4 threads and joins the results with single spaces, in input order. It works, but it never shuts the pool down, so its non-daemon threads keep the JVM alive after main returns. It also builds the output with manual spacing.
+
+  ```
+  public String shout(String[] words) {
+      ExecutorService pool = Executors.newFixedThreadPool(4);
+      List<Future<String>> futures = new ArrayList<>();
+      for (final String w : words) {
+          futures.add(pool.submit(() -> w.toUpperCase()));
+      }
+      StringBuilder sb = new StringBuilder();
+      for (Future<String> f : futures) {
+          try {
+              sb.append(f.get()).append(' ');
+          } catch (Exception e) {
+              throw new IllegalStateException(e);
+          }
+      }
+      return sb.toString().trim();
+  }
+  ```
+
+  Refactor it so the pool is always shut down, and build the result with String.join. The output must stay the same.
+signature: public String shout(String[] words)
+examples:
+- input: words = {"ab", "cd"}
+  output: '"AB CD"'
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/ExecutorService.html
+concepts:
+- JAVA.executor-service
+tests:
+- args: new String[]{"ab", "cd"}
+  expected: '"AB CD"'
+  hidden: false
+- args: new String[]{}
+  expected: '""'
+  hidden: true
+- args: new String[]{"x"}
+  expected: '"X"'
+  hidden: true
+- args: new String[]{"Mixed", "Case"}
+  expected: '"MIXED CASE"'
+  hidden: true
+reference_solution: |
+  public String shout(String[] words) {
+      ExecutorService pool = Executors.newFixedThreadPool(4);
+      try {
+          List<Future<String>> futures = new ArrayList<>();
+          for (final String w : words) {
+              futures.add(pool.submit(() -> w.toUpperCase()));
+          }
+          List<String> results = new ArrayList<>();
+          for (Future<String> f : futures) {
+              results.add(f.get());
+          }
+          return String.join(" ", results);
+      } catch (InterruptedException | ExecutionException e) {
+          throw new IllegalStateException(e);
+      } finally {
+          pool.shutdown();
+      }
+  }
+grader: java-driver
+status: PUBLISHED

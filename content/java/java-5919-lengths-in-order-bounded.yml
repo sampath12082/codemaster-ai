@@ -1,0 +1,60 @@
+id: java-5919-lengths-in-order-bounded
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Word Lengths in Input Order
+skills:
+- executors
+- thread-pools
+- queues
+objectives:
+- Word Lengths in Input Order
+statement: Implement lengthsInOrder(words, workers). Run one task per word on a fixed pool with the given number of workers. Each task returns the word's length. Return the lengths joined with commas, in the same order as the input words, not in completion order. Return an empty string for an empty array. The workers argument is always at least 1. Shut the pool down before returning.
+signature: public String lengthsInOrder(String[] words, int workers)
+examples:
+- input: words = {"ccc", "a", "bb"}, workers = 2
+  output: '"3,1,2"'
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/Executors.html
+concepts:
+- JAVA.executors-factory
+tests:
+- args: new String[]{"ccc", "a", "bb"}, 2
+  expected: '"3,1,2"'
+  hidden: false
+- args: new String[]{}, 3
+  expected: '""'
+  hidden: true
+- args: new String[]{"x"}, 1
+  expected: '"1"'
+  hidden: true
+- args: new String[]{"abcd", "ef", "g", "hi"}, 4
+  expected: '"4,2,1,2"'
+  hidden: true
+reference_solution: |
+  public String lengthsInOrder(String[] words, int workers) {
+      ExecutorService pool = Executors.newFixedThreadPool(workers);
+      try {
+          List<Future<Integer>> futures = new ArrayList<>();
+          for (final String w : words) {
+              futures.add(pool.submit(() -> w.length()));
+          }
+          List<String> out = new ArrayList<>();
+          for (Future<Integer> f : futures) {
+              out.add(String.valueOf(f.get()));
+          }
+          return String.join(",", out);
+      } catch (InterruptedException | ExecutionException e) {
+          throw new IllegalStateException(e);
+      } finally {
+          pool.shutdown();
+      }
+  }
+grader: java-driver
+status: PUBLISHED

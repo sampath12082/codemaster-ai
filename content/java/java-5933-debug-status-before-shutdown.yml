@@ -1,0 +1,74 @@
+id: java-5933-debug-status-before-shutdown
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Status Read Too Early
+skills:
+- executors
+- shutdown
+- lifecycle
+objectives:
+- Status Read Too Early
+statement: |
+  status(n) submits n tasks to a pool of 2 threads, then reports whether the pool has terminated. The expected report is "terminated" for every n, because the method must shut the pool down and wait for it to finish.
+
+  The code below always returns "running".
+
+  ```
+  public String status(int n) {
+      ExecutorService pool = Executors.newFixedThreadPool(2);
+      for (int i = 0; i < n; i++) {
+          final int id = i;
+          pool.submit(() -> id);
+      }
+      String result = pool.isTerminated() ? "terminated" : "running";
+      pool.shutdown();
+      return result;
+  }
+  ```
+
+  Find the bug and fix it.
+signature: public String status(int n)
+examples:
+- input: n = 3
+  output: '"terminated"'
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/ExecutorService.html
+concepts:
+- JAVA.shutdown-await
+tests:
+- args: '3'
+  expected: '"terminated"'
+  hidden: false
+- args: '0'
+  expected: '"terminated"'
+  hidden: false
+- args: '1'
+  expected: '"terminated"'
+  hidden: true
+- args: '5'
+  expected: '"terminated"'
+  hidden: true
+reference_solution: |
+  public String status(int n) {
+      ExecutorService pool = Executors.newFixedThreadPool(2);
+      for (int i = 0; i < n; i++) {
+          final int id = i;
+          pool.submit(() -> id);
+      }
+      pool.shutdown();
+      try {
+          pool.awaitTermination(5, TimeUnit.SECONDS);
+      } catch (InterruptedException e) {
+          Thread.currentThread().interrupt();
+      }
+      return pool.isTerminated() ? "terminated" : "running";
+  }
+grader: java-driver
+status: PUBLISHED

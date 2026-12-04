@@ -1,0 +1,86 @@
+id: java-5906-debug-wrapped-failure-message
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Reading a Failed Task's Message
+skills:
+- executors
+- futures
+- callables
+objectives:
+- Reading a Failed Task's Message
+statement: |
+  failureMessage(x) runs a task on a single-thread pool. The task returns "ok x" for non-negative x and throws IllegalStateException("bad x") for negative x. The method should return the text the caller would show: "ok 3" for 3, and "bad -1" for -1.
+
+  The code below returns the wrong text for failures.
+
+  ```
+  public String failureMessage(int x) {
+      ExecutorService pool = Executors.newSingleThreadExecutor();
+      try {
+          Future<String> f = pool.submit(() -> {
+              if (x < 0) throw new IllegalStateException("bad " + x);
+              return "ok " + x;
+          });
+          return f.get();
+      } catch (ExecutionException e) {
+          return e.getMessage();
+      } catch (InterruptedException e) {
+          Thread.currentThread().interrupt();
+          return "interrupted";
+      } finally {
+          pool.shutdown();
+      }
+  }
+  ```
+
+  Find the bug and fix it.
+signature: public String failureMessage(int x)
+examples:
+- input: x = 3
+  output: '"ok 3"'
+- input: x = -1
+  output: '"bad -1"'
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/ExecutorService.html
+concepts:
+- JAVA.executor-service
+tests:
+- args: '3'
+  expected: '"ok 3"'
+  hidden: false
+- args: '-1'
+  expected: '"bad -1"'
+  hidden: false
+- args: '0'
+  expected: '"ok 0"'
+  hidden: false
+- args: '-20'
+  expected: '"bad -20"'
+  hidden: true
+reference_solution: |
+  public String failureMessage(int x) {
+      ExecutorService pool = Executors.newSingleThreadExecutor();
+      try {
+          Future<String> f = pool.submit(() -> {
+              if (x < 0) throw new IllegalStateException("bad " + x);
+              return "ok " + x;
+          });
+          return f.get();
+      } catch (ExecutionException e) {
+          return e.getCause().getMessage();
+      } catch (InterruptedException e) {
+          Thread.currentThread().interrupt();
+          return "interrupted";
+      } finally {
+          pool.shutdown();
+      }
+  }
+grader: java-driver
+status: PUBLISHED

@@ -1,0 +1,60 @@
+id: java-5948-scheduled-tasks-in-submission-order
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Tasks in Submission Order
+skills:
+- scheduling
+- executors
+- timing
+objectives:
+- Tasks in Submission Order
+statement: Implement runInOrder(names). Schedule one task per name on a single-thread scheduled pool, each with a delay of 0 milliseconds. Each task appends its name followed by a comma to a shared StringBuffer. Wait for all tasks, then return the buffer's text. Tasks with equal delays run in the order they were scheduled, so the result is deterministic. Return an empty string for an empty array. Shut the pool down before returning.
+signature: public String runInOrder(String[] names)
+examples:
+- input: names = {"a", "b", "c"}
+  output: '"a,b,c,"'
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/ScheduledExecutorService.html
+concepts:
+- JAVA.scheduled-executor
+tests:
+- args: new String[]{"a", "b", "c"}
+  expected: '"a,b,c,"'
+  hidden: false
+- args: new String[]{}
+  expected: '""'
+  hidden: true
+- args: new String[]{"x"}
+  expected: '"x,"'
+  hidden: true
+- args: new String[]{"one", "two"}
+  expected: '"one,two,"'
+  hidden: true
+reference_solution: |
+  public String runInOrder(String[] names) {
+      final StringBuffer log = new StringBuffer();
+      ScheduledExecutorService s = Executors.newSingleThreadScheduledExecutor();
+      try {
+          List<ScheduledFuture<?>> futures = new ArrayList<>();
+          for (final String name : names) {
+              futures.add(s.schedule(() -> { log.append(name).append(','); }, 0, TimeUnit.MILLISECONDS));
+          }
+          for (ScheduledFuture<?> f : futures) {
+              f.get();
+          }
+          return log.toString();
+      } catch (InterruptedException | ExecutionException e) {
+          throw new IllegalStateException(e);
+      } finally {
+          s.shutdown();
+      }
+  }
+grader: java-driver
+status: PUBLISHED
