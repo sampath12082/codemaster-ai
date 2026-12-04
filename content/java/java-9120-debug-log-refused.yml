@@ -1,0 +1,73 @@
+id: java-9120-debug-log-refused
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Do Not Log Refused Requests
+skills:
+- rate-limiting
+- distributed-systems
+objectives:
+- Do Not Log Refused Requests
+statement: |
+  The limiter should admit at most limit requests in any trailing window of windowMs, and must not log refused requests. The method below logs every request, so a client that keeps retrying stays blocked. Fix it. Return one character per request: A if admitted, R if refused.
+
+  ```
+  public String decide(long[] ts, int limit, long windowMs) {
+      Deque<Long> log = new ArrayDeque<>();
+      StringBuilder out = new StringBuilder();
+      for (long t : ts) {
+          while (!log.isEmpty() && log.peekFirst() <= t - windowMs) log.pollFirst();
+          if (log.size() < limit) out.append('A');
+          else out.append('R');
+          log.addLast(t);
+      }
+      return out.toString();
+  }
+  ```
+signature: public String decide(long[] ts, int limit, long windowMs)
+examples:
+- input: ts = {0, 1, 2, 10, 11, 12, 21}, limit 2, windowMs 10
+  output: '"AARAARA"'
+reference_links:
+- https://en.wikipedia.org/wiki/Rate_limiting
+concepts:
+- JAVA.dsb-sliding-window-log
+tests:
+- args: new long[]{0,1,2,10,11,12,21}, 2, 10
+  expected: '"AARAARA"'
+  hidden: false
+- args: new long[]{0,5,10,15}, 1, 10
+  expected: '"ARAR"'
+  hidden: true
+- args: new long[]{}, 2, 5
+  expected: '""'
+  hidden: true
+- args: new long[]{0,0,0,0}, 2, 1
+  expected: '"AARR"'
+  hidden: true
+- args: new long[]{5}, 0, 10
+  expected: '"R"'
+  hidden: true
+reference_solution: |
+  public String decide(long[] ts, int limit, long windowMs) {
+      Deque<Long> log = new ArrayDeque<>();
+      StringBuilder out = new StringBuilder();
+      for (long t : ts) {
+          while (!log.isEmpty() && log.peekFirst() <= t - windowMs) log.pollFirst();
+          if (log.size() < limit) {
+              log.addLast(t);
+              out.append('A');
+          } else {
+              out.append('R');
+          }
+      }
+      return out.toString();
+  }
+grader: java-driver
+status: PUBLISHED

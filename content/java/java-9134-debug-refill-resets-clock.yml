@@ -1,0 +1,79 @@
+id: java-9134-debug-refill-resets-clock
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Keep Fractional Refill Progress
+skills:
+- rate-limiting
+- distributed-systems
+objectives:
+- Keep Fractional Refill Progress
+statement: |
+  The bucket should refill one token per period and keep partial progress between requests. The method below moves the refill clock to the current time on every request, so partial progress is lost. Fix it. Return one character per request: A if admitted, R if refused. An empty input returns an empty string.
+
+  ```
+  public String decide(long[] ts, int capacity, long periodMs) {
+      if (ts.length == 0) return "";
+      long tokens = capacity;
+      long last = ts[0];
+      StringBuilder out = new StringBuilder();
+      for (long t : ts) {
+          long earned = (t - last) / periodMs;
+          tokens = Math.min(capacity, tokens + earned);
+          last = t;
+          if (tokens > 0) { tokens--; out.append('A'); }
+          else out.append('R');
+      }
+      return out.toString();
+  }
+  ```
+signature: public String decide(long[] ts, int capacity, long periodMs)
+examples:
+- input: ts = {0, 5, 10, 15, 20}, capacity 1, periodMs 10
+  output: '"ARARA"'
+reference_links:
+- https://en.wikipedia.org/wiki/Token_bucket
+concepts:
+- JAVA.dsb-token-bucket
+tests:
+- args: new long[]{0,5,10,15,20}, 1, 10
+  expected: '"ARARA"'
+  hidden: false
+- args: new long[]{0,0,0}, 2, 10
+  expected: '"AAR"'
+  hidden: true
+- args: new long[]{0,100,100,100,300}, 1, 100
+  expected: '"AARRA"'
+  hidden: true
+- args: new long[]{0,1,2,3}, 3, 100
+  expected: '"AAAR"'
+  hidden: true
+- args: new long[]{}, 3, 10
+  expected: '""'
+  hidden: true
+reference_solution: |
+  public String decide(long[] ts, int capacity, long periodMs) {
+      if (ts.length == 0) return "";
+      long tokens = capacity;
+      long last = ts[0];
+      StringBuilder out = new StringBuilder();
+      for (long t : ts) {
+          long earned = (t - last) / periodMs;
+          if (earned > 0) {
+              tokens = Math.min(capacity, tokens + earned);
+              last += earned * periodMs;
+          }
+          if (tokens == capacity) last = t;
+          if (tokens > 0) { tokens--; out.append('A'); }
+          else out.append('R');
+      }
+      return out.toString();
+  }
+grader: java-driver
+status: PUBLISHED
