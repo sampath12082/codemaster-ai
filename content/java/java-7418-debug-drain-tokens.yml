@@ -1,0 +1,99 @@
+id: java-7418-debug-drain-tokens
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Fix a Token Pool That Hands Out Too Many Tokens
+skills:
+- compound-actions
+- atomicity
+- check-then-act
+- atomic-variables
+objectives:
+- Fix a Token Pool That Hands Out Too Many Tokens
+statement: |
+  drainTokens should start `requests` threads. Each thread tries to take one token from a shared pool that starts with `tokens` tokens. A thread that gets a token counts it. The method returns how many tokens were taken. The result must never be more than the number of tokens. The take method below checks the count and then decrements it, so two threads can both see one token and both take it. Fix take so the check and the decrement form one atomic step. Keep the signatures.
+
+  ```
+  private boolean take(AtomicInteger pool) {
+      if (pool.get() > 0) {
+          pool.decrementAndGet();
+          return true;
+      }
+      return false;
+  }
+
+  public int drainTokens(int tokens, int requests) {
+      AtomicInteger pool = new AtomicInteger(tokens);
+      AtomicInteger taken = new AtomicInteger();
+      List<Thread> threads = new ArrayList<>();
+      for (int i = 0; i < requests; i++) {
+          Thread t = new Thread(() -> { if (take(pool)) taken.incrementAndGet(); });
+          threads.add(t);
+          t.start();
+      }
+      joinAll(threads);
+      return taken.get();
+  }
+
+  private static void joinAll(List<Thread> threads) {
+      for (Thread t : threads) {
+          try { t.join(); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+      }
+  }
+  ```
+signature: public int drainTokens(int tokens, int requests)
+examples:
+- input: tokens = 3, requests = 5
+  output: '3'
+reference_links:
+- https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html
+concepts:
+- JAVA.compound-actions
+tests:
+- args: 3, 5
+  expected: '3'
+  hidden: false
+- args: 5, 2
+  expected: '2'
+  hidden: true
+- args: 0, 4
+  expected: '0'
+  hidden: true
+- args: 4, 4
+  expected: '4'
+  hidden: true
+reference_solution: |
+  private boolean take(AtomicInteger pool) {
+      while (true) {
+          int cur = pool.get();
+          if (cur <= 0) return false;
+          if (pool.compareAndSet(cur, cur - 1)) return true;
+      }
+  }
+
+  public int drainTokens(int tokens, int requests) {
+      AtomicInteger pool = new AtomicInteger(tokens);
+      AtomicInteger taken = new AtomicInteger();
+      List<Thread> threads = new ArrayList<>();
+      for (int i = 0; i < requests; i++) {
+          Thread t = new Thread(() -> { if (take(pool)) taken.incrementAndGet(); });
+          threads.add(t);
+          t.start();
+      }
+      joinAll(threads);
+      return taken.get();
+  }
+
+  private static void joinAll(List<Thread> threads) {
+      for (Thread t : threads) {
+          try { t.join(); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+      }
+  }
+grader: java-driver
+status: PUBLISHED

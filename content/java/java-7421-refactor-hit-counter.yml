@@ -1,0 +1,93 @@
+id: java-7421-refactor-hit-counter
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace a Read Then Set With an Atomic Increment
+skills:
+- compound-actions
+- atomicity
+- check-then-act
+- atomic-variables
+objectives:
+- Replace a Read Then Set With an Atomic Increment
+statement: |
+  Refactor recordHit so that it adds one to the shared counter in a single atomic call. Today it reads the value, adds one, and sets it back, so two threads can overwrite each other's increment. The result of countHits must stay the same, and the method signature must not change.
+
+  ```
+  private final AtomicInteger hits = new AtomicInteger();
+
+  public int recordHit() {
+      int next = hits.get() + 1;
+      hits.set(next);
+      return next;
+  }
+
+  public int countHits(int n) {
+      List<Thread> threads = new ArrayList<>();
+      for (int i = 0; i < n; i++) {
+          Thread t = new Thread(() -> recordHit());
+          threads.add(t);
+          t.start();
+      }
+      joinAll(threads);
+      return hits.get();
+  }
+
+  private static void joinAll(List<Thread> threads) {
+      for (Thread t : threads) {
+          try { t.join(); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+      }
+  }
+  ```
+signature: public int countHits(int n)
+examples:
+- input: '5'
+  output: '5'
+reference_links:
+- https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html
+concepts:
+- JAVA.compound-actions
+tests:
+- args: '5'
+  expected: '5'
+  hidden: false
+- args: '0'
+  expected: '0'
+  hidden: false
+- args: '1'
+  expected: '1'
+  hidden: false
+- args: '40'
+  expected: '40'
+  hidden: true
+reference_solution: |
+  private final AtomicInteger hits = new AtomicInteger();
+
+  public int recordHit() {
+      return hits.incrementAndGet();
+  }
+
+  public int countHits(int n) {
+      List<Thread> threads = new ArrayList<>();
+      for (int i = 0; i < n; i++) {
+          Thread t = new Thread(() -> recordHit());
+          threads.add(t);
+          t.start();
+      }
+      joinAll(threads);
+      return hits.get();
+  }
+
+  private static void joinAll(List<Thread> threads) {
+      for (Thread t : threads) {
+          try { t.join(); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+      }
+  }
+grader: java-driver
+status: PUBLISHED

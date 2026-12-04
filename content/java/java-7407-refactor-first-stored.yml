@@ -1,0 +1,60 @@
+id: java-7407-refactor-first-stored
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace Two Map Calls With One Atomic Call
+skills:
+- data-race
+- race-condition
+- happens-before
+- check-then-act
+objectives:
+- Replace Two Map Calls With One Atomic Call
+statement: |
+  Refactor firstStored so that the first value stored under the key "k" wins. The current code does a containsKey check, then a put, then a get. Two threads can both pass the check. Replace the check and the put with one atomic call on a ConcurrentHashMap. Keep the result the same.
+
+  ```
+  private final Map<String, String> seen = Collections.synchronizedMap(new HashMap<>());
+
+  public String firstStored(String[] values) {
+      for (String v : values) {
+          if (!seen.containsKey("k")) seen.put("k", v);
+      }
+      return seen.get("k");
+  }
+  ```
+signature: public String firstStored(String[] values)
+examples:
+- input: values = {"a", "b"}
+  output: '"a"'
+reference_links:
+- https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html
+concepts:
+- JAVA.race-condition
+tests:
+- args: new String[]{"a", "b"}
+  expected: '"a"'
+  hidden: false
+- args: new String[]{"x"}
+  expected: '"x"'
+  hidden: true
+- args: new String[]{}
+  expected: 'null'
+  hidden: true
+reference_solution: |
+  private final Map<String, String> seen = new ConcurrentHashMap<>();
+
+  public String firstStored(String[] values) {
+      for (String v : values) {
+          seen.putIfAbsent("k", v);
+      }
+      return seen.get("k");
+  }
+grader: java-driver
+status: PUBLISHED

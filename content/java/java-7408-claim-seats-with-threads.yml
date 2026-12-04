@@ -1,0 +1,66 @@
+id: java-7408-claim-seats-with-threads
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Claim Seats From Concurrent Requests
+skills:
+- data-race
+- race-condition
+- happens-before
+- check-then-act
+objectives:
+- Claim Seats From Concurrent Requests
+statement: |
+  Implement claimSeats. It receives seat requests, one String per request. Start one thread per request. Each thread tries to claim its seat in one shared ConcurrentHashMap with a single putIfAbsent call, so a seat can be claimed only once. After all threads finish, return how many requests won a seat. Return 0 for an empty array.
+
+  Example: requests = {"A1", "A1", "B2"} gives 2, because A1 is won once and B2 is won once.
+signature: public int claimSeats(String[] requests)
+examples:
+- input: requests = {"A1", "A1", "B2"}
+  output: '2'
+reference_links:
+- https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html
+concepts:
+- JAVA.race-condition
+tests:
+- args: new String[]{"A1", "A1", "B2"}
+  expected: '2'
+  hidden: false
+- args: new String[]{}
+  expected: '0'
+  hidden: true
+- args: new String[]{"A1", "A1", "A1", "B2", "C3"}
+  expected: '3'
+  hidden: true
+- args: new String[]{"X9"}
+  expected: '1'
+  hidden: true
+reference_solution: |
+  public int claimSeats(String[] requests) {
+      ConcurrentMap<String, Boolean> taken = new ConcurrentHashMap<>();
+      AtomicInteger wins = new AtomicInteger();
+      List<Thread> threads = new ArrayList<>();
+      for (String r : requests) {
+          Thread t = new Thread(() -> {
+              if (taken.putIfAbsent(r, Boolean.TRUE) == null) wins.incrementAndGet();
+          });
+          threads.add(t);
+          t.start();
+      }
+      joinAll(threads);
+      return wins.get();
+  }
+
+  private static void joinAll(List<Thread> threads) {
+      for (Thread t : threads) {
+          try { t.join(); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+      }
+  }
+grader: java-driver
+status: PUBLISHED

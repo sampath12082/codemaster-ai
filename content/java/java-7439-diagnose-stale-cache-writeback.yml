@@ -1,0 +1,31 @@
+id: java-7439-diagnose-stale-cache-writeback
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Balances Lower Than Deposits
+skills:
+- lost-update
+- read-modify-write
+- synchronization
+- atomicity
+objectives:
+- Balances Lower Than Deposits
+statement: After a nightly batch, several customers' balances are lower than the sum of their deposits in the ledger. A cache loads the balance, the API adds a deposit to the cached copy, and writes the whole object back to the database. The batch job also writes the balance. Diagnose and fix.
+examples:
+- input: 'Scenario: Balances Lower Than Deposits'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html
+concepts:
+- JAVA.lost-update
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  The cache is doing a read-modify-write on a copy. Two writers, the API and the batch, overwrite each other with values computed from an old read, so lost updates happen across processes. Confirm with the ledger and the write timestamps. Fix by moving the change into the database as an atomic increment, such as balance = balance + ?, or use a version check on the write. Remove write-back of the whole object from the cache path, and add a reconciliation check to the batch job.
+grader: manual-review
+status: PUBLISHED
