@@ -1,0 +1,59 @@
+id: java-1588-resource-lifecycle-log
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Log a Resource Lifecycle
+skills:
+- exceptions
+- resources
+objectives:
+- Log a Resource Lifecycle
+statement: 'A resource records "open" when created and "close" when closed. `run(failBody, failClose)` uses try-with-resources and returns the log joined with commas: "open", then "body" (or "fail" if the body throws), then "close" (and "closefail" instead if close throws), and if both fail append "suppressed" at the end.'
+signature: public String run(boolean failBody, boolean failClose)
+examples:
+- input: failBody = false, failClose = false
+  output: open,body,close
+reference_links:
+- https://docs.oracle.com/javase/tutorial/essential/exceptions/tryResourceClose.html
+concepts:
+- JAVA.try-with-resources
+tests:
+- args: false, false
+  expected: '"open,body,close"'
+  hidden: false
+- args: true, false
+  expected: '"open,fail,close"'
+  hidden: true
+- args: false, true
+  expected: '"open,body,closefail"'
+  hidden: true
+- args: true, true
+  expected: '"open,fail,closefail,suppressed"'
+  hidden: true
+reference_solution: |
+  static class R implements AutoCloseable {
+      final List<String> log; final boolean failClose;
+      R(List<String> log, boolean failClose) { this.log = log; this.failClose = failClose; log.add("open"); }
+      public void close() {
+          if (failClose) { log.add("closefail"); throw new IllegalStateException("close"); }
+          log.add("close");
+      }
+  }
+  public String run(boolean failBody, boolean failClose) {
+      List<String> log = new ArrayList<>();
+      try (R r = new R(log, failClose)) {
+          if (failBody) { log.add("fail"); throw new RuntimeException("body"); }
+          log.add("body");
+      } catch (RuntimeException e) {
+          if (e.getSuppressed().length > 0) log.add("suppressed");
+      }
+      return String.join(",", log);
+  }
+grader: java-driver
+status: PUBLISHED

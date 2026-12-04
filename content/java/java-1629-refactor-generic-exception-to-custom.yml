@@ -1,0 +1,60 @@
+id: java-1629-refactor-generic-exception-to-custom
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace a Generic Exception With a Custom Type
+skills:
+- exceptions
+- design
+objectives:
+- Replace a Generic Exception With a Custom Type
+statement: |
+  The code throws RuntimeException with a message that callers parse. Refactor to a custom exception type carrying the field name, keeping the result of run ("invalid:<field>" or "ok").
+
+  ```
+  static void check(String field, String value) {
+      if (value.isEmpty()) throw new RuntimeException("invalid:" + field);
+  }
+  public String run(String field, String value) {
+      try { check(field, value); return "ok"; }
+      catch (RuntimeException e) { return e.getMessage(); }
+  }
+  ```
+signature: public String run(String field, String value)
+examples:
+- input: field = "name", value = "x"
+  output: ok
+reference_links:
+- https://docs.oracle.com/javase/tutorial/essential/exceptions/creating.html
+concepts:
+- JAVA.custom-exceptions
+tests:
+- args: '"name", "x"'
+  expected: '"ok"'
+  hidden: false
+- args: '"name", ""'
+  expected: '"invalid:name"'
+  hidden: true
+- args: '"email", ""'
+  expected: '"invalid:email"'
+  hidden: true
+reference_solution: |
+  static class InvalidField extends RuntimeException {
+      final String field;
+      InvalidField(String field) { super("invalid:" + field); this.field = field; }
+  }
+  static void check(String field, String value) {
+      if (value.isEmpty()) throw new InvalidField(field);
+  }
+  public String run(String field, String value) {
+      try { check(field, value); return "ok"; }
+      catch (InvalidField e) { return "invalid:" + e.field; }
+  }
+grader: java-driver
+status: PUBLISHED
