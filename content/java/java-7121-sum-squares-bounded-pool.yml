@@ -1,0 +1,64 @@
+id: java-7121-sum-squares-bounded-pool
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Sum Squares With a Bounded Pool
+skills:
+- threads
+- memory
+- concurrency
+objectives:
+- Sum Squares With a Bounded Pool
+statement: Write `sumSquares(n)`. It returns the sum of i*i for i from 0 to n-1, computed as tasks on a pool with exactly two platform threads. Submit one task per number, collect the results with `Future`, and shut the pool down before returning. Use `long` arithmetic. Return -1 if a task fails or the wait is interrupted.
+signature: public long sumSquares(int n)
+examples:
+- input: '4'
+  output: 14L
+reference_links:
+- https://openjdk.org/jeps/444
+concepts:
+- JAVA.platform-thread-cost
+tests:
+- args: '4'
+  expected: 14L
+  hidden: false
+- args: '0'
+  expected: 0L
+  hidden: false
+- args: '5'
+  expected: 30L
+  hidden: true
+- args: '10'
+  expected: 285L
+  hidden: true
+reference_solution: |
+  public long sumSquares(int n) {
+      ExecutorService pool = Executors.newFixedThreadPool(2);
+      try {
+          List<Future<Long>> futures = new ArrayList<>();
+          for (int i = 0; i < n; i++) {
+              final long x = i;
+              futures.add(pool.submit(() -> x * x));
+          }
+          long total = 0;
+          for (Future<Long> f : futures) {
+              total += f.get();
+          }
+          return total;
+      } catch (InterruptedException e) {
+          Thread.currentThread().interrupt();
+          return -1L;
+      } catch (ExecutionException e) {
+          return -1L;
+      } finally {
+          pool.shutdown();
+      }
+  }
+grader: java-driver
+status: PUBLISHED

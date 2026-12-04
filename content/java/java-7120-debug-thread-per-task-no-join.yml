@@ -1,0 +1,70 @@
+id: java-7120-debug-thread-per-task-no-join
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Count Tasks Before the Threads Finish
+skills:
+- threads
+- memory
+- concurrency
+objectives:
+- Count Tasks Before the Threads Finish
+statement: |
+  `countTasks(n)` should start one platform thread per task, and return how many tasks ran, which is n. It returns 0 most of the time because the method reads the counter before the threads finish. Fix it.
+
+  ```
+  public int countTasks(int n) {
+      AtomicInteger done = new AtomicInteger();
+      for (int i = 0; i < n; i++) {
+          new Thread(() -> done.incrementAndGet()).start();
+      }
+      return done.get();
+  }
+  ```
+signature: public int countTasks(int n)
+examples:
+- input: '3'
+  output: '3'
+reference_links:
+- https://openjdk.org/jeps/444
+concepts:
+- JAVA.platform-thread-cost
+tests:
+- args: '3'
+  expected: '3'
+  hidden: false
+- args: '0'
+  expected: '0'
+  hidden: false
+- args: '10'
+  expected: '10'
+  hidden: true
+- args: '1'
+  expected: '1'
+  hidden: true
+reference_solution: |
+  public int countTasks(int n) {
+      AtomicInteger done = new AtomicInteger();
+      List<Thread> threads = new ArrayList<>();
+      for (int i = 0; i < n; i++) {
+          Thread t = new Thread(() -> done.incrementAndGet());
+          threads.add(t);
+          t.start();
+      }
+      for (Thread t : threads) {
+          try {
+              t.join();
+          } catch (InterruptedException e) {
+              Thread.currentThread().interrupt();
+          }
+      }
+      return done.get();
+  }
+grader: java-driver
+status: PUBLISHED

@@ -1,0 +1,78 @@
+id: java-7106-debug-missing-join
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Fix the Result Read Before the Worker Finishes
+skills:
+- interruption
+- blocking
+- concurrency
+objectives:
+- Fix the Result Read Before the Worker Finishes
+statement: |
+  `stopWorker` should return `name + " stopped"` once the worker has handled the interrupt. The method usually returns null instead. The worker is started and interrupted, and then the result is read straight away, without waiting for the worker. Fix the method.
+
+  ```
+  public String stopWorker(String name) {
+      final BlockingQueue<String> q = new LinkedBlockingQueue<>();
+      final String[] result = new String[1];
+      Thread worker = new Thread(() -> {
+          try {
+              q.take();
+          } catch (InterruptedException e) {
+              result[0] = name + " stopped";
+              Thread.currentThread().interrupt();
+          }
+      });
+      worker.start();
+      worker.interrupt();
+      return result[0];
+  }
+  ```
+signature: public String stopWorker(String name)
+examples:
+- input: '"beta"'
+  output: '"beta stopped"'
+reference_links:
+- https://docs.oracle.com/javase/tutorial/essential/concurrency/interrupt.html
+concepts:
+- JAVA.interruptible-blocking
+tests:
+- args: '"beta"'
+  expected: '"beta stopped"'
+  hidden: false
+- args: '"x"'
+  expected: '"x stopped"'
+  hidden: true
+- args: '"worker-9"'
+  expected: '"worker-9 stopped"'
+  hidden: true
+reference_solution: |
+  public String stopWorker(String name) {
+      final BlockingQueue<String> q = new LinkedBlockingQueue<>();
+      final String[] result = new String[1];
+      Thread worker = new Thread(() -> {
+          try {
+              q.take();
+          } catch (InterruptedException e) {
+              result[0] = name + " stopped";
+              Thread.currentThread().interrupt();
+          }
+      });
+      worker.start();
+      worker.interrupt();
+      try {
+          worker.join();
+      } catch (InterruptedException e) {
+          Thread.currentThread().interrupt();
+      }
+      return result[0];
+  }
+grader: java-driver
+status: PUBLISHED

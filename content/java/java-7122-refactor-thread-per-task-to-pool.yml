@@ -1,0 +1,77 @@
+id: java-7122-refactor-thread-per-task-to-pool
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace Thread per Task With a Fixed Pool
+skills:
+- threads
+- memory
+- concurrency
+objectives:
+- Replace Thread per Task With a Fixed Pool
+statement: |
+  Refactor `runAll(n)` so that it runs the n tasks on a fixed pool of 4 threads instead of starting one platform thread per task. The return value stays the number of completed tasks. Shut the pool down and wait for it to finish, handling interruption.
+
+  ```
+  public int runAll(int n) {
+      AtomicInteger done = new AtomicInteger();
+      List<Thread> threads = new ArrayList<>();
+      for (int i = 0; i < n; i++) {
+          Thread t = new Thread(() -> done.incrementAndGet());
+          threads.add(t);
+          t.start();
+      }
+      for (Thread t : threads) {
+          try {
+              t.join();
+          } catch (InterruptedException e) {
+              Thread.currentThread().interrupt();
+          }
+      }
+      return done.get();
+  }
+  ```
+signature: public int runAll(int n)
+examples:
+- input: '3'
+  output: '3'
+reference_links:
+- https://openjdk.org/jeps/444
+concepts:
+- JAVA.platform-thread-cost
+tests:
+- args: '3'
+  expected: '3'
+  hidden: false
+- args: '0'
+  expected: '0'
+  hidden: false
+- args: '10'
+  expected: '10'
+  hidden: true
+- args: '100'
+  expected: '100'
+  hidden: true
+reference_solution: |
+  public int runAll(int n) {
+      AtomicInteger done = new AtomicInteger();
+      ExecutorService pool = Executors.newFixedThreadPool(4);
+      for (int i = 0; i < n; i++) {
+          pool.execute(() -> done.incrementAndGet());
+      }
+      pool.shutdown();
+      try {
+          pool.awaitTermination(1, TimeUnit.MINUTES);
+      } catch (InterruptedException e) {
+          Thread.currentThread().interrupt();
+      }
+      return done.get();
+  }
+grader: java-driver
+status: PUBLISHED
