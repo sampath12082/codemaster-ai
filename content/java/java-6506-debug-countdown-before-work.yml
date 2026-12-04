@@ -1,0 +1,88 @@
+id: java-6506-debug-countdown-before-work
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Latch Released Before the Work Is Done
+skills:
+- concurrency
+- synchronizers
+objectives:
+- Latch Released Before the Work Is Done
+statement: |
+  sumAfterAll should return the total of all values after every task has finished adding its value. The method has a bug: a worker counts down before it adds, so the main thread can read the total too early. Fix the method.
+
+  ```
+  public int sumAfterAll(int[] values) {
+      ExecutorService pool = Executors.newFixedThreadPool(2);
+      AtomicInteger total = new AtomicInteger();
+      CountDownLatch done = new CountDownLatch(values.length);
+      try {
+          for (int v : values) {
+              pool.execute(() -> {
+                  done.countDown();
+                  total.addAndGet(v);
+              });
+          }
+          done.await();
+      } catch (InterruptedException e) {
+          Thread.currentThread().interrupt();
+      } finally {
+          pool.shutdown();
+      }
+      return total.get();
+  }
+  ```
+signature: public int sumAfterAll(int[] values)
+examples:
+- input: new int[]{1, 2, 3}
+  output: '6'
+- input: new int[]{}
+  output: '0'
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/CountDownLatch.html
+concepts:
+- JAVA.countdown-latch
+tests:
+- args: new int[]{1,2,3}
+  expected: '6'
+  hidden: false
+- args: new int[]{}
+  expected: '0'
+  hidden: false
+- args: new int[]{10,-4}
+  expected: '6'
+  hidden: true
+- args: new int[]{7}
+  expected: '7'
+  hidden: true
+reference_solution: |
+  public int sumAfterAll(int[] values) {
+      ExecutorService pool = Executors.newFixedThreadPool(2);
+      AtomicInteger total = new AtomicInteger();
+      CountDownLatch done = new CountDownLatch(values.length);
+      try {
+          for (int v : values) {
+              pool.execute(() -> {
+                  try {
+                      total.addAndGet(v);
+                  } finally {
+                      done.countDown();
+                  }
+              });
+          }
+          done.await();
+      } catch (InterruptedException e) {
+          Thread.currentThread().interrupt();
+      } finally {
+          pool.shutdown();
+      }
+      return total.get();
+  }
+grader: java-driver
+status: PUBLISHED

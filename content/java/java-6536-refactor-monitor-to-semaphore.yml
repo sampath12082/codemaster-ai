@@ -1,0 +1,109 @@
+id: java-6536-refactor-monitor-to-semaphore
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace Wait and Notify With a Semaphore
+skills:
+- concurrency
+- synchronizers
+objectives:
+- Replace Wait and Notify With a Semaphore
+statement: |
+  Refactor runLimited so that the hand-written monitor (wait, notifyAll and an array counter) is replaced by a Semaphore. The number of completed tasks must stay the same.
+
+  ```
+  public int runLimited(int tasks, int limit) {
+      final Object lock = new Object();
+      final int[] available = {limit};
+      AtomicInteger done = new AtomicInteger();
+      ExecutorService pool = Executors.newFixedThreadPool(4);
+      try {
+          for (int i = 0; i < tasks; i++) {
+              pool.execute(() -> {
+                  try {
+                      synchronized (lock) {
+                          while (available[0] == 0) lock.wait();
+                          available[0]--;
+                      }
+                      done.incrementAndGet();
+                      synchronized (lock) {
+                          available[0]++;
+                          lock.notifyAll();
+                      }
+                  } catch (InterruptedException e) {
+                      Thread.currentThread().interrupt();
+                  }
+              });
+          }
+      } finally {
+          pool.shutdown();
+      }
+      try {
+          pool.awaitTermination(10, TimeUnit.SECONDS);
+      } catch (InterruptedException e) {
+          Thread.currentThread().interrupt();
+      }
+      return done.get();
+  }
+  ```
+signature: public int runLimited(int tasks, int limit)
+examples:
+- input: 5, 2
+  output: '5'
+- input: 8, 3
+  output: '8'
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/Semaphore.html
+concepts:
+- JAVA.semaphore
+tests:
+- args: 0, 1
+  expected: '0'
+  hidden: false
+- args: 5, 2
+  expected: '5'
+  hidden: false
+- args: 12, 3
+  expected: '12'
+  hidden: true
+- args: 6, 1
+  expected: '6'
+  hidden: true
+reference_solution: |
+  public int runLimited(int tasks, int limit) {
+      Semaphore permits = new Semaphore(limit);
+      AtomicInteger done = new AtomicInteger();
+      ExecutorService pool = Executors.newFixedThreadPool(4);
+      try {
+          for (int i = 0; i < tasks; i++) {
+              pool.execute(() -> {
+                  try {
+                      permits.acquire();
+                      try {
+                          done.incrementAndGet();
+                      } finally {
+                          permits.release();
+                      }
+                  } catch (InterruptedException e) {
+                      Thread.currentThread().interrupt();
+                  }
+              });
+          }
+      } finally {
+          pool.shutdown();
+      }
+      try {
+          pool.awaitTermination(10, TimeUnit.SECONDS);
+      } catch (InterruptedException e) {
+          Thread.currentThread().interrupt();
+      }
+      return done.get();
+  }
+grader: java-driver
+status: PUBLISHED

@@ -1,0 +1,29 @@
+id: java-6510-diagnosis-parked-latch-threads
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Request Threads Parked on a Latch
+skills:
+- concurrency
+- synchronizers
+objectives:
+- Request Threads Parked on a Latch
+statement: Thread dumps show 200 request threads parked in CountDownLatch.await in a handler. The downstream call they wait for is healthy. Requests pile up and the pool is exhausted. Diagnose the likely cause and the fix.
+examples:
+- input: 'Scenario: Request Threads Parked on a Latch'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/CountDownLatch.html
+concepts:
+- JAVA.countdown-latch
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  The parked threads show java.util.concurrent.CountDownLatch$Sync as the blocker. The count is never reached, most often because a worker throws before countDown and the countDown is not in finally, or a task was rejected. Confirm by checking the count in a heap or thread-dump tool, logs for the failing tasks, and the executor rejection metrics. The fix is countDown in finally, a timed await that fails the request fast, and a bounded queue with rejection handling.
+grader: manual-review
+status: PUBLISHED

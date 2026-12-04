@@ -1,0 +1,69 @@
+id: java-6535-admission-events
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Admit Requests With tryAcquire
+skills:
+- concurrency
+- synchronizers
+objectives:
+- Admit Requests With tryAcquire
+statement: |
+  Implement admit(capacity, events). A Semaphore with `capacity` permits guards a room. Read the events string one character at a time:
+  - E: a visitor tries to enter with tryAcquire. If it succeeds, the visitor is admitted. If not, the visitor is rejected.
+  - L: a visitor leaves and returns a permit, but only if the room currently holds a visitor. Otherwise ignore it.
+  - Any other character is ignored.
+
+  Return "admitted=<n>,rejected=<m>".
+signature: public String admit(int capacity, String events)
+examples:
+- input: 2, "EEELE"
+  output: '"admitted=3,rejected=1"'
+- input: 1, "EEE"
+  output: '"admitted=1,rejected=2"'
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/Semaphore.html
+concepts:
+- JAVA.semaphore
+tests:
+- args: 3, ""
+  expected: '"admitted=0,rejected=0"'
+  hidden: false
+- args: 1, "ELEL"
+  expected: '"admitted=2,rejected=0"'
+  hidden: true
+- args: 2, "EEELE"
+  expected: '"admitted=3,rejected=1"'
+  hidden: false
+- args: 4, "EEEEEL"
+  expected: '"admitted=4,rejected=1"'
+  hidden: true
+reference_solution: |
+  public String admit(int capacity, String events) {
+      Semaphore permits = new Semaphore(capacity);
+      int admitted = 0;
+      int rejected = 0;
+      int held = 0;
+      for (char c : events.toCharArray()) {
+          if (c == 'E') {
+              if (permits.tryAcquire()) {
+                  admitted++;
+                  held++;
+              } else {
+                  rejected++;
+              }
+          } else if (c == 'L' && held > 0) {
+              permits.release();
+              held--;
+          }
+      }
+      return "admitted=" + admitted + ",rejected=" + rejected;
+  }
+grader: java-driver
+status: PUBLISHED

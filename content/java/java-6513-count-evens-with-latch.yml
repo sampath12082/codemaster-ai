@@ -1,0 +1,67 @@
+id: java-6513-count-evens-with-latch
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Count Evens With a Completion Latch
+skills:
+- concurrency
+- synchronizers
+objectives:
+- Count Evens With a Completion Latch
+statement: Implement countEvens(values). Check each value in a pool of three threads, one task per value. Each task adds one to a shared counter when its value is even, then counts the latch down. The main thread waits for the latch and returns the number of even values. Zero is even, and negative even numbers count too.
+signature: public int countEvens(int[] values)
+examples:
+- input: new int[]{1, 2, 4}
+  output: '2'
+- input: new int[]{}
+  output: '0'
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/CountDownLatch.html
+concepts:
+- JAVA.countdown-latch
+tests:
+- args: new int[]{1,2,4}
+  expected: '2'
+  hidden: false
+- args: new int[]{}
+  expected: '0'
+  hidden: false
+- args: new int[]{7}
+  expected: '0'
+  hidden: true
+- args: new int[]{-2,0,9,6,10}
+  expected: '4'
+  hidden: true
+reference_solution: |
+  public int countEvens(int[] values) {
+      AtomicInteger evens = new AtomicInteger();
+      CountDownLatch done = new CountDownLatch(values.length);
+      ExecutorService pool = Executors.newFixedThreadPool(3);
+      try {
+          for (int v : values) {
+              pool.execute(() -> {
+                  try {
+                      if (v % 2 == 0) {
+                          evens.incrementAndGet();
+                      }
+                  } finally {
+                      done.countDown();
+                  }
+              });
+          }
+          done.await();
+      } catch (InterruptedException e) {
+          Thread.currentThread().interrupt();
+      } finally {
+          pool.shutdown();
+      }
+      return evens.get();
+  }
+grader: java-driver
+status: PUBLISHED

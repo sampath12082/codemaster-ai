@@ -1,0 +1,65 @@
+id: java-6562-debug-exchange-without-timeout
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: A Hand-Off That Waits Forever
+skills:
+- concurrency
+- synchronizers
+objectives:
+- A Hand-Off That Waits Forever
+statement: |
+  handOff(value) should return the partner's value, or "none" if no partner arrives within 10 milliseconds. Right now it blocks forever when nobody else calls exchange. Fix the method so that it returns "none" after the timeout and never hangs. Interruption should return "interrupted".
+
+  ```
+  public String handOff(String value) {
+      Exchanger<String> ex = new Exchanger<>();
+      try {
+          return ex.exchange(value);
+      } catch (InterruptedException e) {
+          Thread.currentThread().interrupt();
+          return "interrupted";
+      }
+  }
+  ```
+signature: public String handOff(String value)
+examples:
+- input: '"a"'
+  output: '"none"'
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/Exchanger.html
+concepts:
+- JAVA.exchanger
+tests:
+- args: '"a"'
+  expected: '"none"'
+  hidden: false
+- args: '""'
+  expected: '"none"'
+  hidden: false
+- args: '"hello"'
+  expected: '"none"'
+  hidden: true
+- args: '"x"'
+  expected: '"none"'
+  hidden: true
+reference_solution: |
+  public String handOff(String value) {
+      Exchanger<String> ex = new Exchanger<>();
+      try {
+          return ex.exchange(value, 10, TimeUnit.MILLISECONDS);
+      } catch (TimeoutException e) {
+          return "none";
+      } catch (InterruptedException e) {
+          Thread.currentThread().interrupt();
+          return "interrupted";
+      }
+  }
+grader: java-driver
+status: PUBLISHED

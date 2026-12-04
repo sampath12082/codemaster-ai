@@ -1,0 +1,85 @@
+id: java-6534-debug-permit-leak
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: A Semaphore That Hangs on the Second Step
+skills:
+- concurrency
+- synchronizers
+objectives:
+- A Semaphore That Hangs on the Second Step
+statement: |
+  countOk(n) should count the odd indexes from 0 to n - 1 (each odd step takes a permit, does its work, and returns the permit). The method hangs for n of 2 or more. Find the leak and fix it.
+
+  ```
+  public int countOk(int n) {
+      Semaphore gate = new Semaphore(1);
+      int ok = 0;
+      for (int i = 0; i < n; i++) {
+          try {
+              gate.acquire();
+          } catch (InterruptedException e) {
+              Thread.currentThread().interrupt();
+              break;
+          }
+          if (i % 2 == 0) {
+              continue;
+          }
+          ok++;
+          gate.release();
+      }
+      return ok;
+  }
+  ```
+signature: public int countOk(int n)
+examples:
+- input: '4'
+  output: '2'
+- input: '1'
+  output: '0'
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/Semaphore.html
+concepts:
+- JAVA.semaphore
+tests:
+- args: '0'
+  expected: '0'
+  hidden: false
+- args: '1'
+  expected: '0'
+  hidden: false
+- args: '4'
+  expected: '2'
+  hidden: false
+- args: '7'
+  expected: '3'
+  hidden: true
+reference_solution: |
+  public int countOk(int n) {
+      Semaphore gate = new Semaphore(1);
+      int ok = 0;
+      for (int i = 0; i < n; i++) {
+          try {
+              gate.acquire();
+          } catch (InterruptedException e) {
+              Thread.currentThread().interrupt();
+              break;
+          }
+          try {
+              if (i % 2 == 1) {
+                  ok++;
+              }
+          } finally {
+              gate.release();
+          }
+      }
+      return ok;
+  }
+grader: java-driver
+status: PUBLISHED

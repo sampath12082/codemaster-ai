@@ -1,0 +1,101 @@
+id: java-6504-complete-start-gate
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODE_COMPLETION
+difficulty: MEDIUM
+level: L3
+title: Complete a Start Gate
+skills:
+- concurrency
+- synchronizers
+objectives:
+- Complete a Start Gate
+statement: |
+  Complete the method so that it starts `workers` tasks behind a start gate, lets them run together, waits for every one to finish, and returns how many completed. Use one CountDownLatch as the start gate and a second one to wait for the workers. The TODO lines show where each piece goes.
+
+  ```
+  public int runAll(int workers) {
+      AtomicInteger done = new AtomicInteger();
+      CountDownLatch start = new CountDownLatch(1);
+      CountDownLatch finished = new CountDownLatch(workers);
+      ExecutorService pool = Executors.newFixedThreadPool(Math.max(1, workers));
+      try {
+          for (int i = 0; i < workers; i++) {
+              pool.execute(() -> {
+                  try {
+                      // TODO: wait for the start gate
+                      done.incrementAndGet();
+                  } catch (InterruptedException e) {
+                      Thread.currentThread().interrupt();
+                  } finally {
+                      // TODO: count this worker as finished
+                  }
+              });
+          }
+          // TODO: open the start gate
+          // TODO: wait until every worker has finished
+      } catch (InterruptedException e) {
+          Thread.currentThread().interrupt();
+      } finally {
+          pool.shutdown();
+      }
+      return done.get();
+  }
+  ```
+signature: public int runAll(int workers)
+examples:
+- input: workers = 3
+  output: '3'
+- input: workers = 0
+  output: '0'
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/CountDownLatch.html
+concepts:
+- JAVA.countdown-latch
+tests:
+- args: '0'
+  expected: '0'
+  hidden: false
+- args: '1'
+  expected: '1'
+  hidden: false
+- args: '5'
+  expected: '5'
+  hidden: true
+- args: '8'
+  expected: '8'
+  hidden: true
+reference_solution: |
+  public int runAll(int workers) {
+      AtomicInteger done = new AtomicInteger();
+      CountDownLatch start = new CountDownLatch(1);
+      CountDownLatch finished = new CountDownLatch(workers);
+      ExecutorService pool = Executors.newFixedThreadPool(Math.max(1, workers));
+      try {
+          for (int i = 0; i < workers; i++) {
+              pool.execute(() -> {
+                  try {
+                      start.await();
+                      done.incrementAndGet();
+                  } catch (InterruptedException e) {
+                      Thread.currentThread().interrupt();
+                  } finally {
+                      finished.countDown();
+                  }
+              });
+          }
+          start.countDown();
+          finished.await();
+      } catch (InterruptedException e) {
+          Thread.currentThread().interrupt();
+      } finally {
+          pool.shutdown();
+      }
+      return done.get();
+  }
+grader: java-driver
+status: PUBLISHED

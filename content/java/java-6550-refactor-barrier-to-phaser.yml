@@ -1,0 +1,97 @@
+id: java-6550-refactor-barrier-to-phaser
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Move Trip Counting Into onAdvance
+skills:
+- concurrency
+- synchronizers
+objectives:
+- Move Trip Counting Into onAdvance
+statement: |
+  Refactor countTrips from a CyclicBarrier with a barrier action to a Phaser whose onAdvance counts each phase. The result must stay the same, and onAdvance must not end the phaser.
+
+  ```
+  public int countTrips(int parties, int rounds) {
+      AtomicInteger trips = new AtomicInteger();
+      CyclicBarrier barrier = new CyclicBarrier(parties, () -> trips.incrementAndGet());
+      ExecutorService pool = Executors.newFixedThreadPool(parties);
+      try {
+          List<Future<?>> futures = new ArrayList<>();
+          for (int p = 0; p < parties; p++) {
+              futures.add(pool.submit(() -> {
+                  for (int r = 0; r < rounds; r++) {
+                      barrier.await();
+                  }
+                  return null;
+              }));
+          }
+          for (Future<?> f : futures) f.get();
+      } catch (Exception e) {
+          throw new RuntimeException(e);
+      } finally {
+          pool.shutdown();
+      }
+      return trips.get();
+  }
+  ```
+signature: public int countTrips(int parties, int rounds)
+examples:
+- input: 3, 2
+  output: '2'
+- input: 1, 4
+  output: '4'
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/Phaser.html
+concepts:
+- JAVA.phaser
+tests:
+- args: 3, 2
+  expected: '2'
+  hidden: false
+- args: 1, 4
+  expected: '4'
+  hidden: false
+- args: 2, 0
+  expected: '0'
+  hidden: true
+- args: 6, 2
+  expected: '2'
+  hidden: true
+reference_solution: |
+  public int countTrips(int parties, int rounds) {
+      AtomicInteger trips = new AtomicInteger();
+      Phaser phaser = new Phaser(parties) {
+          @Override
+          protected boolean onAdvance(int phase, int registeredParties) {
+              trips.incrementAndGet();
+              return false;
+          }
+      };
+      ExecutorService pool = Executors.newFixedThreadPool(parties);
+      try {
+          List<Future<?>> futures = new ArrayList<>();
+          for (int p = 0; p < parties; p++) {
+              futures.add(pool.submit(() -> {
+                  for (int r = 0; r < rounds; r++) {
+                      phaser.arriveAndAwaitAdvance();
+                  }
+                  return null;
+              }));
+          }
+          for (Future<?> f : futures) f.get();
+      } catch (Exception e) {
+          throw new RuntimeException(e);
+      } finally {
+          pool.shutdown();
+      }
+      return trips.get();
+  }
+grader: java-driver
+status: PUBLISHED

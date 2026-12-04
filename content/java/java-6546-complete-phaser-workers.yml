@@ -1,0 +1,99 @@
+id: java-6546-complete-phaser-workers
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODE_COMPLETION
+difficulty: MEDIUM
+level: L3
+title: Complete a Phased Worker Pool
+skills:
+- concurrency
+- synchronizers
+objectives:
+- Complete a Phased Worker Pool
+statement: |
+  Complete the method so that `workers` worker threads run `phases` phases together, and the main thread takes part as one more party. Each worker must register before it starts, wait at every phase, and deregister when done. The main thread waits for the same phases, then returns the phase number. The TODO lines mark the missing calls.
+
+  ```
+  public int runPhases(int workers, int phases) {
+      Phaser phaser = new Phaser(1);
+      ExecutorService pool = Executors.newFixedThreadPool(Math.max(1, workers));
+      try {
+          List<Future<?>> futures = new ArrayList<>();
+          for (int w = 0; w < workers; w++) {
+              // TODO: register this worker
+              futures.add(pool.submit(() -> {
+                  for (int r = 0; r < phases; r++) {
+                      // TODO: arrive and wait for the phase to advance
+                  }
+                  // TODO: deregister when done
+                  return null;
+              }));
+          }
+          for (int r = 0; r < phases; r++) {
+              // TODO: the main thread arrives and waits
+          }
+          for (Future<?> f : futures) f.get();
+      } catch (Exception e) {
+          throw new RuntimeException(e);
+      } finally {
+          pool.shutdown();
+      }
+      return phaser.getPhase();
+  }
+  ```
+signature: public int runPhases(int workers, int phases)
+examples:
+- input: 3, 2
+  output: '2'
+- input: 1, 0
+  output: '0'
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/Phaser.html
+concepts:
+- JAVA.phaser
+tests:
+- args: 3, 2
+  expected: '2'
+  hidden: false
+- args: 1, 0
+  expected: '0'
+  hidden: false
+- args: 4, 5
+  expected: '5'
+  hidden: true
+- args: 2, 1
+  expected: '1'
+  hidden: true
+reference_solution: |
+  public int runPhases(int workers, int phases) {
+      Phaser phaser = new Phaser(1);
+      ExecutorService pool = Executors.newFixedThreadPool(Math.max(1, workers));
+      try {
+          List<Future<?>> futures = new ArrayList<>();
+          for (int w = 0; w < workers; w++) {
+              phaser.register();
+              futures.add(pool.submit(() -> {
+                  for (int r = 0; r < phases; r++) {
+                      phaser.arriveAndAwaitAdvance();
+                  }
+                  phaser.arriveAndDeregister();
+                  return null;
+              }));
+          }
+          for (int r = 0; r < phases; r++) {
+              phaser.arriveAndAwaitAdvance();
+          }
+          for (Future<?> f : futures) f.get();
+      } catch (Exception e) {
+          throw new RuntimeException(e);
+      } finally {
+          pool.shutdown();
+      }
+      return phaser.getPhase();
+  }
+grader: java-driver
+status: PUBLISHED

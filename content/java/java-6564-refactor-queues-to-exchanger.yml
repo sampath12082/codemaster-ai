@@ -1,0 +1,79 @@
+id: java-6564-refactor-queues-to-exchanger
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace Two Queues With an Exchanger
+skills:
+- concurrency
+- synchronizers
+objectives:
+- Replace Two Queues With an Exchanger
+statement: |
+  Refactor swap so that two SynchronousQueues and their manual put and take calls are replaced by one Exchanger. The result must stay the same. The first task passes a and returns what it receives, and the second passes b and returns what it receives.
+
+  ```
+  public String swap(String a, String b) {
+      SynchronousQueue<String> q1 = new SynchronousQueue<>();
+      SynchronousQueue<String> q2 = new SynchronousQueue<>();
+      ExecutorService pool = Executors.newFixedThreadPool(2);
+      try {
+          Future<String> first = pool.submit(() -> {
+              q1.put(a);
+              return q2.take();
+          });
+          Future<String> second = pool.submit(() -> {
+              String got = q1.take();
+              q2.put(b);
+              return got;
+          });
+          return first.get() + "," + second.get();
+      } catch (Exception e) {
+          throw new RuntimeException(e);
+      } finally {
+          pool.shutdown();
+      }
+  }
+  ```
+signature: public String swap(String a, String b)
+examples:
+- input: '"x", "y"'
+  output: '"y,x"'
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/Exchanger.html
+concepts:
+- JAVA.exchanger
+tests:
+- args: '"x", "y"'
+  expected: '"y,x"'
+  hidden: false
+- args: '"", "z"'
+  expected: '"z,"'
+  hidden: true
+- args: '"left", "right"'
+  expected: '"right,left"'
+  hidden: true
+- args: '"p", "q"'
+  expected: '"q,p"'
+  hidden: true
+reference_solution: |
+  public String swap(String a, String b) {
+      Exchanger<String> ex = new Exchanger<>();
+      ExecutorService pool = Executors.newFixedThreadPool(2);
+      try {
+          Future<String> first = pool.submit(() -> ex.exchange(a));
+          Future<String> second = pool.submit(() -> ex.exchange(b));
+          return first.get() + "," + second.get();
+      } catch (Exception e) {
+          throw new RuntimeException(e);
+      } finally {
+          pool.shutdown();
+      }
+  }
+grader: java-driver
+status: PUBLISHED
