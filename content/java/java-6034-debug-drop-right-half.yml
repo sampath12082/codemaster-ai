@@ -1,0 +1,119 @@
+id: java-6034-debug-drop-right-half
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Sum That Drops the Right Half
+skills:
+- fork-join
+- divide-and-conquer
+- executors
+objectives:
+- Sum That Drops the Right Half
+statement: |
+  sum should return the total of all values. The code below forks both halves but returns only the left result, so the right half is lost. Find the bug and fix the return value so both halves are joined.
+
+  ```
+  public long sum(int[] values) {
+      ForkJoinPool pool = new ForkJoinPool(2);
+      try {
+          return pool.invoke(new SumTask(values, 0, values.length));
+      } finally {
+          pool.shutdown();
+      }
+  }
+
+  static class SumTask extends RecursiveTask<Long> {
+      private static final int THRESHOLD = 5;
+      private final int[] values;
+      private final int lo;
+      private final int hi;
+
+      SumTask(int[] values, int lo, int hi) {
+          this.values = values;
+          this.lo = lo;
+          this.hi = hi;
+      }
+
+      @Override
+      protected Long compute() {
+          if (hi - lo < THRESHOLD) {
+              long total = 0;
+              for (int i = lo; i < hi; i++) {
+                  total += values[i];
+              }
+              return total;
+          }
+          int mid = (lo + hi) >>> 1;
+          SumTask left = new SumTask(values, lo, mid);
+          SumTask right = new SumTask(values, mid, hi);
+          left.fork();
+          right.fork();
+          return left.join();
+      }
+  }
+  ```
+signature: public long sum(int[] values)
+examples:
+- input: new int[]{1, 2, 3, 4, 5, 6, 7, 8}
+  output: 36L
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/ForkJoinPool.html
+concepts:
+- JAVA.fork-join
+tests:
+- args: new int[]{1, 2, 3, 4, 5, 6, 7, 8}
+  expected: 36L
+  hidden: false
+- args: new int[]{10, 20}
+  expected: 30L
+  hidden: true
+- args: new int[]{}
+  expected: 0L
+  hidden: true
+reference_solution: |
+  public long sum(int[] values) {
+      ForkJoinPool pool = new ForkJoinPool(2);
+      try {
+          return pool.invoke(new SumTask(values, 0, values.length));
+      } finally {
+          pool.shutdown();
+      }
+  }
+
+  static class SumTask extends RecursiveTask<Long> {
+      private static final int THRESHOLD = 5;
+      private final int[] values;
+      private final int lo;
+      private final int hi;
+
+      SumTask(int[] values, int lo, int hi) {
+          this.values = values;
+          this.lo = lo;
+          this.hi = hi;
+      }
+
+      @Override
+      protected Long compute() {
+          if (hi - lo < THRESHOLD) {
+              long total = 0;
+              for (int i = lo; i < hi; i++) {
+                  total += values[i];
+              }
+              return total;
+          }
+          int mid = (lo + hi) >>> 1;
+          SumTask left = new SumTask(values, lo, mid);
+          SumTask right = new SumTask(values, mid, hi);
+          left.fork();
+          right.fork();
+          return right.join() + left.join();
+      }
+  }
+grader: java-driver
+status: PUBLISHED

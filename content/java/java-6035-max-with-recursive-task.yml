@@ -1,0 +1,82 @@
+id: java-6035-max-with-recursive-task
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Maximum With Fork/Join
+skills:
+- fork-join
+- divide-and-conquer
+- executors
+objectives:
+- Maximum With Fork/Join
+statement: Write maxValue. It returns the largest element of values using a RecursiveTask<Integer> run in a new ForkJoinPool that is shut down afterwards. Split ranges of four or more elements in half, fork the left half, compute the right half and join the left half. Return Integer.MIN_VALUE for an empty array.
+signature: public int maxValue(int[] values)
+examples:
+- input: new int[]{3, 9, -2, 7, 4}
+  output: '9'
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/ForkJoinPool.html
+concepts:
+- JAVA.fork-join
+tests:
+- args: new int[]{3, 9, -2, 7, 4}
+  expected: '9'
+  hidden: false
+- args: new int[]{-5}
+  expected: '-5'
+  hidden: false
+- args: new int[]{}
+  expected: Integer.MIN_VALUE
+  hidden: true
+- args: new int[]{1, 2, 3, 4, 5, 6, 7, 8}
+  expected: '8'
+  hidden: true
+reference_solution: |
+  public int maxValue(int[] values) {
+      if (values.length == 0) {
+          return Integer.MIN_VALUE;
+      }
+      ForkJoinPool pool = new ForkJoinPool(2);
+      try {
+          return pool.invoke(new MaxTask(values, 0, values.length));
+      } finally {
+          pool.shutdown();
+      }
+  }
+
+  static class MaxTask extends RecursiveTask<Integer> {
+      private static final int THRESHOLD = 4;
+      private final int[] values;
+      private final int lo;
+      private final int hi;
+
+      MaxTask(int[] values, int lo, int hi) {
+          this.values = values;
+          this.lo = lo;
+          this.hi = hi;
+      }
+
+      @Override
+      protected Integer compute() {
+          if (hi - lo < THRESHOLD) {
+              int best = values[lo];
+              for (int i = lo + 1; i < hi; i++) {
+                  best = Math.max(best, values[i]);
+              }
+              return best;
+          }
+          int mid = (lo + hi) >>> 1;
+          MaxTask left = new MaxTask(values, lo, mid);
+          MaxTask right = new MaxTask(values, mid, hi);
+          left.fork();
+          return Math.max(right.compute(), left.join());
+      }
+  }
+grader: java-driver
+status: PUBLISHED

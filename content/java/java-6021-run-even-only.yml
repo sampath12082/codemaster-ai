@@ -1,0 +1,65 @@
+id: java-6021-run-even-only
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Cancel the Odd Tasks
+skills:
+- executors
+- futures
+- cancellation
+objectives:
+- Cancel the Odd Tasks
+statement: 'Write runEvenOnly. For each id, create a FutureTask whose Callable returns "task-" plus the id. Cancel every task whose id is odd, before running any task. Then run every task. Return one String per id, in input order: "cancelled" for cancelled tasks, otherwise the task''s result. Do not use an executor.'
+signature: public List<String> runEvenOnly(int[] ids)
+examples:
+- input: new int[]{1, 2, 3, 4}
+  output: Arrays.asList("cancelled", "task-2", "cancelled", "task-4")
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/Future.html
+concepts:
+- JAVA.future-cancel
+tests:
+- args: new int[]{1, 2, 3, 4}
+  expected: Arrays.asList("cancelled", "task-2", "cancelled", "task-4")
+  hidden: false
+- args: new int[]{}
+  expected: new ArrayList<String>()
+  hidden: false
+- args: new int[]{6}
+  expected: Arrays.asList("task-6")
+  hidden: true
+reference_solution: |
+  public List<String> runEvenOnly(int[] ids) {
+      List<FutureTask<String>> tasks = new ArrayList<>();
+      for (final int id : ids) {
+          FutureTask<String> t = new FutureTask<String>(() -> "task-" + id);
+          if (id % 2 != 0) {
+              t.cancel(false);
+          }
+          tasks.add(t);
+      }
+      for (FutureTask<String> t : tasks) {
+          t.run();
+      }
+      List<String> out = new ArrayList<>();
+      for (FutureTask<String> t : tasks) {
+          if (t.isCancelled()) {
+              out.add("cancelled");
+              continue;
+          }
+          try {
+              out.add(t.get());
+          } catch (InterruptedException | ExecutionException e) {
+              out.add("error");
+          }
+      }
+      return out;
+  }
+grader: java-driver
+status: PUBLISHED

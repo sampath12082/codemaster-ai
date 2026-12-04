@@ -1,0 +1,87 @@
+id: java-6032-complete-sum-compute
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODE_COMPLETION
+difficulty: MEDIUM
+level: L3
+title: Complete a Recursive Sum
+skills:
+- fork-join
+- divide-and-conquer
+- executors
+objectives:
+- Complete a Recursive Sum
+statement: |
+  Complete the compute method of SumTask so it returns the sum of values[lo] to values[hi - 1]. Use a threshold: below 5 elements sum directly with a loop. Otherwise split the range in half, fork the left half, compute the right half, and join the left half. The sum method must run the task in a new ForkJoinPool and shut that pool down.
+
+  ```
+  public long sum(int[] values) {
+      // run SumTask in a ForkJoinPool
+  }
+
+  static class SumTask extends RecursiveTask<Long> {
+      // complete compute()
+  }
+  ```
+signature: public long sum(int[] values)
+examples:
+- input: new int[]{1, 2, 3, 4, 5}
+  output: 15L
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/ForkJoinPool.html
+concepts:
+- JAVA.fork-join
+tests:
+- args: new int[]{1, 2, 3, 4, 5}
+  expected: 15L
+  hidden: false
+- args: new int[]{}
+  expected: 0L
+  hidden: true
+- args: new int[]{1, 1, 1, 1, 1, 1, 1, 1, 1, 1}
+  expected: 10L
+  hidden: true
+reference_solution: |
+  public long sum(int[] values) {
+      ForkJoinPool pool = new ForkJoinPool(2);
+      try {
+          return pool.invoke(new SumTask(values, 0, values.length));
+      } finally {
+          pool.shutdown();
+      }
+  }
+
+  static class SumTask extends RecursiveTask<Long> {
+      private static final int THRESHOLD = 5;
+      private final int[] values;
+      private final int lo;
+      private final int hi;
+
+      SumTask(int[] values, int lo, int hi) {
+          this.values = values;
+          this.lo = lo;
+          this.hi = hi;
+      }
+
+      @Override
+      protected Long compute() {
+          if (hi - lo < THRESHOLD) {
+              long total = 0;
+              for (int i = lo; i < hi; i++) {
+                  total += values[i];
+              }
+              return total;
+          }
+          int mid = (lo + hi) >>> 1;
+          SumTask left = new SumTask(values, lo, mid);
+          SumTask right = new SumTask(values, mid, hi);
+          left.fork();
+          return right.compute() + left.join();
+      }
+  }
+grader: java-driver
+status: PUBLISHED

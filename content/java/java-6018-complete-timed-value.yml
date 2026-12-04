@@ -1,0 +1,64 @@
+id: java-6018-complete-timed-value
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODE_COMPLETION
+difficulty: MEDIUM
+level: L3
+title: Complete a Timed Get
+skills:
+- executors
+- futures
+- cancellation
+objectives:
+- Complete a Timed Get
+statement: |
+  Complete valueOrMinusOne. Submit the task to a single-thread executor. Return its value if it finishes within the given milliseconds. Return -1 if it times out, if it fails, or if it is interrupted. On timeout, cancel the task with interruption. Always shut the executor down.
+
+  ```
+  public int valueOrMinusOne(Callable<Integer> task, long millis) {
+      ExecutorService pool = Executors.newSingleThreadExecutor();
+      try {
+          // complete: submit, get with a timeout, cancel on timeout
+      } finally {
+          pool.shutdownNow();
+      }
+  }
+  ```
+signature: public int valueOrMinusOne(Callable<Integer> task, long millis)
+examples:
+- input: () -> 7, 5000
+  output: '7'
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/Future.html
+concepts:
+- JAVA.future-cancel
+tests:
+- args: () -> 7, 5000
+  expected: '7'
+  hidden: false
+- args: () -> { throw new IllegalStateException("x"); }, 5000
+  expected: '-1'
+  hidden: true
+- args: () -> { new CountDownLatch(1).await(); return 1; }, 10
+  expected: '-1'
+  hidden: true
+reference_solution: |
+  public int valueOrMinusOne(Callable<Integer> task, long millis) {
+      ExecutorService pool = Executors.newSingleThreadExecutor();
+      try {
+          Future<Integer> f = pool.submit(task);
+          return f.get(millis, TimeUnit.MILLISECONDS);
+      } catch (TimeoutException e) {
+          return -1;
+      } catch (InterruptedException | ExecutionException e) {
+          return -1;
+      } finally {
+          pool.shutdownNow();
+      }
+  }
+grader: java-driver
+status: PUBLISHED
