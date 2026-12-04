@@ -1,0 +1,70 @@
+id: java-4350-refactor-derive-clear-spec
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Clear the Password Spec in a Finally Block
+skills:
+- password-storage
+- pbkdf2
+- javax-crypto
+objectives:
+- Clear the Password Spec in a Finally Block
+statement: |
+  The method below derives a PBKDF2 key but never clears the PBEKeySpec, and it leaks a checked exception. Refactor it so that the spec is cleared in a finally block, the hex conversion is a separate helper named toHex, and checked exceptions are wrapped in IllegalStateException. The output must not change.
+
+  ```
+  public String derive(String password, byte[] salt, int iterations) throws Exception {
+      javax.crypto.spec.PBEKeySpec spec = new javax.crypto.spec.PBEKeySpec(password.toCharArray(), salt, iterations, 256);
+      javax.crypto.SecretKeyFactory factory = javax.crypto.SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256");
+      byte[] key = factory.generateSecret(spec).getEncoded();
+      StringBuilder sb = new StringBuilder();
+      for (byte b : key) sb.append(String.format("%02x", b));
+      return sb.toString();
+  }
+  ```
+signature: public String derive(String password, byte[] salt, int iterations)
+examples:
+- input: '"password", "salt".getBytes(java.nio.charset.StandardCharsets.UTF_8), 1'
+  output: '"120fb6cffcf8b32c43e7225256c4f837a86548c92ccc35480805987cb70be17b"'
+reference_links:
+- https://www.rfc-editor.org/rfc/rfc8018
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/javax/crypto/spec/PBEKeySpec.html
+- https://docs.oracle.com/en/java/javase/21/docs/specs/security/standard-names.html
+concepts:
+- JAVA.pw-pbkdf2
+tests:
+- args: '"password", "salt".getBytes(java.nio.charset.StandardCharsets.UTF_8), 1'
+  expected: '"120fb6cffcf8b32c43e7225256c4f837a86548c92ccc35480805987cb70be17b"'
+  hidden: false
+- args: '"abc", "0123456789abcdef".getBytes(java.nio.charset.StandardCharsets.US_ASCII), 1'
+  expected: '"e90af32101f3699ab2530f82deffa5024af93e15e6568d87f836a7d185064328"'
+  hidden: true
+- args: '"password", "salt".getBytes(java.nio.charset.StandardCharsets.UTF_8), 2'
+  expected: '"ae4d0c95af6b46d32d0adff928f06dd02a303f8ef3c251dfd6e2d85a95474c43"'
+  hidden: true
+reference_solution: |
+  public String toHex(byte[] bytes) {
+      StringBuilder sb = new StringBuilder();
+      for (byte b : bytes) sb.append(String.format("%02x", b));
+      return sb.toString();
+  }
+
+  public String derive(String password, byte[] salt, int iterations) {
+      javax.crypto.spec.PBEKeySpec spec = new javax.crypto.spec.PBEKeySpec(password.toCharArray(), salt, iterations, 256);
+      try {
+          javax.crypto.SecretKeyFactory factory = javax.crypto.SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256");
+          return toHex(factory.generateSecret(spec).getEncoded());
+      } catch (java.security.GeneralSecurityException e) {
+          throw new IllegalStateException(e);
+      } finally {
+          spec.clearPassword();
+      }
+  }
+grader: java-driver
+status: PUBLISHED

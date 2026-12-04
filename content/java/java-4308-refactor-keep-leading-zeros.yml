@@ -1,0 +1,61 @@
+id: java-4308-refactor-keep-leading-zeros
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Keep Leading Zeros in a Digest
+skills:
+- password-storage
+- hashing
+objectives:
+- Keep Leading Zeros in a Digest
+statement: |
+  Refactor the method so it returns exactly 64 lowercase hexadecimal characters for the SHA-256 digest of the UTF-8 bytes of the input. The current version converts the digest with BigInteger.toString(16), which drops leading zeros, so a digest that starts with a zero nibble comes out short. Keep the SHA-256 and UTF-8 behaviour.
+
+  ```
+  public String digestHex(String input) {
+      try {
+          byte[] d = java.security.MessageDigest.getInstance("SHA-256")
+              .digest(input.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+          return new java.math.BigInteger(1, d).toString(16);
+      } catch (java.security.NoSuchAlgorithmException e) {
+          throw new IllegalStateException(e);
+      }
+  }
+  ```
+signature: public String digestHex(String input)
+examples:
+- input: '"abc"'
+  output: '"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"'
+reference_links:
+- https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html
+- https://pages.nist.gov/800-63-3/sp800-63b.html
+concepts:
+- JAVA.pw-hashing-basics
+tests:
+- args: '"abc"'
+  expected: '"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"'
+  hidden: false
+- args: '""'
+  expected: '"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"'
+  hidden: false
+- args: '"x6"'
+  expected: '"0520220e0f12bb847b57ad4bb3dfe908368a1057a7028b92186e73769fe3cc62"'
+  hidden: true
+reference_solution: |
+  public String digestHex(String input) {
+      try {
+          byte[] d = java.security.MessageDigest.getInstance("SHA-256")
+              .digest(input.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+          return String.format("%064x", new java.math.BigInteger(1, d));
+      } catch (java.security.NoSuchAlgorithmException e) {
+          throw new IllegalStateException(e);
+      }
+  }
+grader: java-driver
+status: PUBLISHED

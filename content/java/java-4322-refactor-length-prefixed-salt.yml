@@ -1,0 +1,90 @@
+id: java-4322-refactor-length-prefixed-salt
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Remove Ambiguity From a Salted Digest
+skills:
+- password-storage
+- salts
+- peppers
+objectives:
+- Remove Ambiguity From a Salted Digest
+statement: |
+  The method below builds its digest input by concatenating the salt and the password. Different pairs can produce the same concatenation, for example salt "ab" with password "c" and salt "a" with password "bc". Rewrite hashWithSalt so the input is unambiguous. Keep sha256Hex in the file.
+
+  The new digest input is: the salt's UTF-8 byte length as a 4-byte big-endian integer, then the salt's UTF-8 bytes, then the password's UTF-8 bytes. The result is the SHA-256 of that input as 64 lowercase hexadecimal characters.
+
+  ```
+  public String sha256Hex(String input) {
+      try {
+          byte[] d = java.security.MessageDigest.getInstance("SHA-256")
+              .digest(input.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+          StringBuilder sb = new StringBuilder();
+          for (byte b : d) sb.append(String.format("%02x", b));
+          return sb.toString();
+      } catch (java.security.NoSuchAlgorithmException e) {
+          throw new IllegalStateException(e);
+      }
+  }
+
+  public String hashWithSalt(String password, String salt) {
+      return sha256Hex(salt + password);
+  }
+  ```
+signature: public String hashWithSalt(String password, String salt)
+examples:
+- input: '"abc", "123"'
+  output: '"ee14b57ba3e0d3b97add7e4c5ce83fcf0b2275f8f3f7cf06d8b3cb7a99dfda49"'
+reference_links:
+- https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html
+- https://www.rfc-editor.org/rfc/rfc9106
+concepts:
+- JAVA.pw-salt-pepper
+tests:
+- args: '"abc", "123"'
+  expected: '"ee14b57ba3e0d3b97add7e4c5ce83fcf0b2275f8f3f7cf06d8b3cb7a99dfda49"'
+  hidden: false
+- args: '"pw", "x"'
+  expected: '"4a77acea520a2f5ceadfc10ba04b044265dec8142ca84eaee7c8971a1d09f72c"'
+  hidden: true
+- args: '"c", "ab"'
+  expected: '"3dc693fb05f87048570cb494badaae90fe011e14b93ac478d40d02462b39b9b3"'
+  hidden: true
+- args: '"bc", "a"'
+  expected: '"f9c4a2ab4de81ade0bbf55389f4a5002ad85ee56ce51f84f159a1e32a7292411"'
+  hidden: true
+reference_solution: |
+  public String sha256Hex(String input) {
+      try {
+          byte[] d = java.security.MessageDigest.getInstance("SHA-256")
+              .digest(input.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+          StringBuilder sb = new StringBuilder();
+          for (byte b : d) sb.append(String.format("%02x", b));
+          return sb.toString();
+      } catch (java.security.NoSuchAlgorithmException e) {
+          throw new IllegalStateException(e);
+      }
+  }
+
+  public String hashWithSalt(String password, String salt) {
+      try {
+          byte[] s = salt.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+          byte[] p = password.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+          java.nio.ByteBuffer buf = java.nio.ByteBuffer.allocate(4 + s.length + p.length);
+          buf.putInt(s.length).put(s).put(p);
+          byte[] d = java.security.MessageDigest.getInstance("SHA-256").digest(buf.array());
+          StringBuilder sb = new StringBuilder();
+          for (byte b : d) sb.append(String.format("%02x", b));
+          return sb.toString();
+      } catch (java.security.NoSuchAlgorithmException e) {
+          throw new IllegalStateException(e);
+      }
+  }
+grader: java-driver
+status: PUBLISHED
