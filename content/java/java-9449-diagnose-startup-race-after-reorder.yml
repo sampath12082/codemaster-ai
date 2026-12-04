@@ -1,0 +1,31 @@
+id: java-9449-diagnose-startup-race-after-reorder
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Connection Refused for 30 Seconds at Startup
+skills:
+- distributed-systems
+- topological-sort
+- dependency-ordering
+- cycle-detection
+objectives:
+- Connection Refused for 30 Seconds at Startup
+statement: After a platform change, the billing service starts before the configuration server and logs connection refused for 30 seconds before it gives up and restarts. The orchestrator starts services from a hardcoded list in its code, and someone moved billing above the configuration server to shorten a deploy. Give your diagnosis and the fix.
+examples:
+- input: 'Scenario: Connection Refused for 30 Seconds at Startup'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://en.wikipedia.org/wiki/Topological_sorting
+concepts:
+- JAVA.dsb-startup-order
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Diagnosis. The hardcoded list is a manual start order that no longer matches the real dependencies. Billing reads its settings at startup, so it fails before the configuration server is listening. The 30 seconds is a retry budget, and the restart loop after it means the service exits when its retries run out. Fix. Move the start order to the dependency graph in config, and let the coordinator derive the order from the edges, so a reorder cannot break it. Put the configuration server in the first tier. Add a readiness wait on the configuration server before billing reads settings. Add a CI check that fails when the hardcoded order violates an edge in the graph, and an alert for any service that restarts several times in a short period.
+grader: manual-review
+status: PUBLISHED

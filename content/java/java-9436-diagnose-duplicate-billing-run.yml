@@ -1,0 +1,31 @@
+id: java-9436-diagnose-duplicate-billing-run
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Duplicate Billing Rows After a Pause
+skills:
+- distributed-systems
+- fencing-tokens
+- distributed-locks
+- leases
+objectives:
+- Duplicate Billing Rows After a Pause
+statement: Since the last release, some customers have two billing rows for one cycle. Logs show that the billing job's lock lease is 10 seconds, that the job renews the lease in the same thread as its billing calls, and that pauses in the job's JVM last 12 to 20 seconds. The billing table has no version column and no token check. Give your diagnosis and plan.
+examples:
+- input: 'Scenario: Duplicate Billing Rows After a Pause'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html
+concepts:
+- JAVA.dsb-fencing-token
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Diagnosis. The lease expires during long pauses. A second job takes the lock and writes the cycle, then the paused job wakes and writes again. The table cannot tell the two writes apart, because it has no version or token check, so both rows land. The release probably shortened the lease or moved renewal into the busy work thread, so the lease lapses while the job is working. Plan. Stop the duplicates first: add a unique constraint on customer and cycle, so the second insert fails. Pass the fencing token with each write and check it in the same transaction, for example with a token column that a write must not lower. Move lease renewal to its own thread, and set the lease well above the longest pause you see. Then find the cause of the 20-second pauses, such as heap size or a batch that allocates too much. Clean up existing duplicates with a reconciliation query that keeps the row with the latest token. Watch lease expirations, renewal failures and the duplicate count.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,31 @@
+id: java-9422-decide-election-rule
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Hand-Rolled Lowest-Id Election or a Lock Service
+skills:
+- distributed-systems
+- leader-election
+- heartbeats
+- failure-detection
+objectives:
+- Hand-Rolled Lowest-Id Election or a Lock Service
+statement: A team runs three replicas of an internal job scheduler. Only one replica may run the scheduler loop at a time. They are choosing between a hand-written lowest-alive-id rule over heartbeats, and a lease from an existing lock service with fencing tokens. Choose one, justify it and state the risks you accept.
+examples:
+- input: 'Scenario: Hand-Rolled Lowest-Id Election or a Lock Service'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://en.wikipedia.org/wiki/Bully_algorithm
+concepts:
+- JAVA.dsb-leader-election
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Use the lock service's lease with fencing tokens. A hand-written heartbeat election is easy to write and hard to get right. A partition gives two leaders, timeouts need tuning, and a paused leader still believes it leads. A managed lease has one source of truth, issues tokens that only grow, and handles renewal and expiry. The scheduler passes its token with every write, and the job store rejects a stale token. Risks accepted: the lock service becomes a dependency, so its outage stops scheduling, and failover waits for the lease to expire, which sets the failover time. Mitigate with a lease length chosen from the downtime you can tolerate, and alert when no leader is held. If the lowest-id rule stays at all, use it only to order candidates, never as the only guard on writes.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,31 @@
+id: java-9425-case-scheduler-failover
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Active-Passive Failover for a Job Scheduler
+skills:
+- distributed-systems
+- leader-election
+- heartbeats
+- failure-detection
+objectives:
+- Active-Passive Failover for a Job Scheduler
+statement: Design active-passive failover for a job scheduler that runs on three replicas. Exactly one replica runs the scheduler loop at a time. A failed leader must hand over within 30 seconds, and a paused leader must never dispatch a job after a new leader has started. The job store is a SQL database under your control. Describe the leader election, the fencing, the handover, the monitoring and how you test the rules.
+examples:
+- input: 'Scenario: Active-Passive Failover for a Job Scheduler'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://en.wikipedia.org/wiki/Bully_algorithm
+concepts:
+- JAVA.dsb-leader-election
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Use a lease from a consensus-backed lock service, with a 15-second lease renewed every five seconds, so expiry plus handover stays under 30 seconds. Each grant comes with a token that only grows. The scheduler loop starts only after it holds the lease, and it renews on a dedicated thread. Every dispatch writes the job row with the token in the same transaction, and the database rejects a write whose token is lower than the highest recorded for the scheduler. A paused leader can dispatch only while its lease is valid, and its writes are rejected once the new leader has written. Handover: the new leader reads the job rows, finds the jobs marked dispatching under an old token, and decides from the job state whether to dispatch them again. Each dispatch carries an idempotency key, so a repeat is safe. Monitoring: alert on lease changes, rejected writes and time without a leader. Tests: a unit test for the token gate, a simulation that pauses the leader after it takes a job but before the write and then wakes it, and fault injection that kills the leader at random points. The checks are that no job is dispatched twice and that a new leader takes over within 30 seconds.
+grader: manual-review
+status: PUBLISHED

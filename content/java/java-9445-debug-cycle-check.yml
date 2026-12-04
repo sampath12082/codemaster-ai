@@ -1,0 +1,106 @@
+id: java-9445-debug-cycle-check
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: A Cycle Returns a Partial Order
+skills:
+- distributed-systems
+- topological-sort
+- dependency-ordering
+- cycle-detection
+objectives:
+- A Cycle Returns a Partial Order
+statement: |
+  `startOrder` returns the services in start order, or an empty list when the services form a cycle. A cycle means some services never become ready, so the order is shorter than `n`.
+
+  A report says that for `n = 3` with pairs `{0, 1}`, `{1, 2}` and `{2, 1}`, the method returns `[0]`. Services 1 and 2 depend on each other, so the correct answer is an empty list.
+
+  ```
+  public List<Integer> startOrder(int n, int[][] before) {
+      int[] unmet = new int[n];
+      List<List<Integer>> next = new ArrayList<List<Integer>>();
+      for (int i = 0; i < n; i++) next.add(new ArrayList<Integer>());
+      for (int[] pair : before) {
+          unmet[pair[1]]++;
+          next.get(pair[0]).add(pair[1]);
+      }
+      PriorityQueue<Integer> ready = new PriorityQueue<Integer>();
+      for (int i = 0; i < n; i++) {
+          if (unmet[i] == 0) ready.add(i);
+      }
+      List<Integer> order = new ArrayList<Integer>();
+      while (!ready.isEmpty()) {
+          int s = ready.poll();
+          order.add(s);
+          for (int t : next.get(s)) {
+              if (--unmet[t] == 0) ready.add(t);
+          }
+      }
+      return order.isEmpty() ? new ArrayList<Integer>() : order;
+  }
+  ```
+
+  Fix the method.
+signature: public List<Integer> startOrder(int n, int[][] before)
+examples:
+- input: n = 3, before = [[0, 1], [1, 2], [2, 1]]
+  output: '[]'
+- input: n = 3, before = [[2, 0], [2, 1]]
+  output: '[2, 0, 1]'
+reference_links:
+- https://en.wikipedia.org/wiki/Topological_sorting
+concepts:
+- JAVA.dsb-startup-order
+tests:
+- args: 3, new int[][]{{0,1},{1,2},{2,1}}
+  expected: new ArrayList<Integer>()
+  hidden: false
+- args: 3, new int[][]{{2,0},{2,1}}
+  expected: Arrays.asList(2, 0, 1)
+  hidden: true
+- args: 2, new int[][]{{0,1},{1,0}}
+  expected: new ArrayList<Integer>()
+  hidden: true
+- args: 0, new int[][]{}
+  expected: new ArrayList<Integer>()
+  hidden: true
+- args: 4, new int[][]{{3,0},{1,2}}
+  expected: Arrays.asList(1, 2, 3, 0)
+  hidden: true
+- args: 5, new int[][]{{4,0},{4,1},{0,2},{1,2}}
+  expected: Arrays.asList(3, 4, 0, 1, 2)
+  hidden: true
+- args: 4, new int[][]{{0,1},{1,2},{2,3},{3,1}}
+  expected: new ArrayList<Integer>()
+  hidden: true
+reference_solution: |
+  public List<Integer> startOrder(int n, int[][] before) {
+      int[] unmet = new int[n];
+      List<List<Integer>> next = new ArrayList<List<Integer>>();
+      for (int i = 0; i < n; i++) next.add(new ArrayList<Integer>());
+      for (int[] pair : before) {
+          unmet[pair[1]]++;
+          next.get(pair[0]).add(pair[1]);
+      }
+      PriorityQueue<Integer> ready = new PriorityQueue<Integer>();
+      for (int i = 0; i < n; i++) {
+          if (unmet[i] == 0) ready.add(i);
+      }
+      List<Integer> order = new ArrayList<Integer>();
+      while (!ready.isEmpty()) {
+          int s = ready.poll();
+          order.add(s);
+          for (int t : next.get(s)) {
+              if (--unmet[t] == 0) ready.add(t);
+          }
+      }
+      return order.size() == n ? order : new ArrayList<Integer>();
+  }
+grader: java-driver
+status: PUBLISHED

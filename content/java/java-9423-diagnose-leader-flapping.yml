@@ -1,0 +1,31 @@
+id: java-9423-diagnose-leader-flapping
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Leadership Flaps Every Few Minutes
+skills:
+- distributed-systems
+- leader-election
+- heartbeats
+- failure-detection
+objectives:
+- Leadership Flaps Every Few Minutes
+statement: Since a network change, the scheduler's leader moves between nodes 2 and 3 about every four minutes. The heartbeat timeout is one second. Logs show heartbeat gaps of 1.1 to 1.4 seconds on both nodes, usually in the same minute. CPU is low, and the network team reports a brief latency spike every few minutes. Give your diagnosis and plan.
+examples:
+- input: 'Scenario: Leadership Flaps Every Few Minutes'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://en.wikipedia.org/wiki/Bully_algorithm
+concepts:
+- JAVA.dsb-leader-election
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Diagnosis. The timeout is shorter than the gaps that the network produces during each spike. When a gap passes one second, the other node assumes the leader is dead and starts an election. Both nodes show gaps in the same minute, which points to the shared network path rather than to either node. Low CPU rules out overload. Plan. First, raise the timeout above the worst observed gap with a margin, so a normal spike does not start an election. Send heartbeats from a dedicated thread, so a busy worker cannot delay them. Add jitter to the election timeout, so two followers do not start at the same instant. Work with the network team on the spike, and track the heartbeat gap histogram per node to confirm the fix. Keep the fencing check on writes, so a false election can never mean two writers. Alert on more than one leader change per hour.
+grader: manual-review
+status: PUBLISHED

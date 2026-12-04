@@ -1,0 +1,85 @@
+id: java-9432-debug-token-gate-high-water
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Stale Writes Lower the High-Water Mark
+skills:
+- distributed-systems
+- fencing-tokens
+- distributed-locks
+- leases
+objectives:
+- Stale Writes Lower the High-Water Mark
+statement: |
+  `acceptWrites` should decide for each write whether the storage accepts it. The storage keeps the highest token it has accepted, starting from -1. A write with a token lower than that value is rejected, and a rejected write never changes the stored value.
+
+  A report says the method returns `[true, false, true]` for `{5, 3, 4}`, but the correct answer is `[true, false, false]`. The stale write `3` lowers the stored value to 3, so the next write, `4`, is accepted.
+
+  ```
+  public List<Boolean> acceptWrites(int[] tokens) {
+      List<Boolean> accepted = new ArrayList<Boolean>();
+      int highest = -1;
+      for (int token : tokens) {
+          if (token < highest) {
+              accepted.add(false);
+          } else {
+              accepted.add(true);
+          }
+          highest = token;
+      }
+      return accepted;
+  }
+  ```
+
+  Fix the method.
+signature: public List<Boolean> acceptWrites(int[] tokens)
+examples:
+- input: tokens = [5, 3, 4]
+  output: '[true, false, false]'
+- input: tokens = [1, 1, 0]
+  output: '[true, true, false]'
+reference_links:
+- https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html
+concepts:
+- JAVA.dsb-fencing-token
+tests:
+- args: new int[]{5,3,4}
+  expected: Arrays.asList(true, false, false)
+  hidden: false
+- args: new int[]{4,6,5}
+  expected: Arrays.asList(true, true, false)
+  hidden: true
+- args: new int[]{9,8,9,10}
+  expected: Arrays.asList(true, false, true, true)
+  hidden: true
+- args: new int[]{}
+  expected: new ArrayList<Boolean>()
+  hidden: true
+- args: new int[]{1,1,0}
+  expected: Arrays.asList(true, true, false)
+  hidden: true
+- args: new int[]{6,2,3,1,7}
+  expected: Arrays.asList(true, false, false, false, true)
+  hidden: true
+reference_solution: |
+  public List<Boolean> acceptWrites(int[] tokens) {
+      List<Boolean> accepted = new ArrayList<Boolean>();
+      int highest = -1;
+      for (int token : tokens) {
+          if (token >= highest) {
+              accepted.add(true);
+              highest = token;
+          } else {
+              accepted.add(false);
+          }
+      }
+      return accepted;
+  }
+grader: java-driver
+status: PUBLISHED

@@ -1,0 +1,30 @@
+id: java-9411-review-wrr-shared-array
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: A Shared Balancer Without Synchronization
+skills:
+- distributed-systems
+- load-balancing
+- weighted-round-robin
+objectives:
+- A Shared Balancer Without Synchronization
+statement: A gateway keeps one smooth weighted round-robin balancer for the whole pool. Request threads call pick on it at the same time. Pick adds the weights into a shared int array, finds the maximum, subtracts the total and returns the server. There is no lock, and the array is not volatile. Review the design and list the defects with fixes.
+examples:
+- input: 'Scenario: A Shared Balancer Without Synchronization'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://en.wikipedia.org/wiki/Weighted_round_robin
+concepts:
+- JAVA.dsb-weighted-round-robin
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Defects. The steps read and write the array in separate operations, so two threads can interleave. One thread can add weights while another subtracts the total, which breaks the zero-sum property, and the picks skew or repeat in an unplanned order. Fix. Make pick atomic: use a lock or a synchronized method around the add, choose and subtract steps. The critical section is short and costs O(n) for n servers, so contention stays low. The lock also gives the memory visibility that an unguarded array does not. Test. Call pick from many threads, then check that the total count per server, over a number of picks that is a multiple of the total weight, equals the weights multiplied by that number of cycles. With the lock in place, the result is exact.
+grader: manual-review
+status: PUBLISHED

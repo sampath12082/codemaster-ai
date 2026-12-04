@@ -1,0 +1,108 @@
+id: java-9446-refactor-successor-lists
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Build the Successor Lists Once
+skills:
+- distributed-systems
+- topological-sort
+- dependency-ordering
+- cycle-detection
+objectives:
+- Build the Successor Lists Once
+statement: |
+  Refactor `startOrder` so that the successor lists are built once, in a helper named `buildNext`. It takes `n` and `before`, and returns a `List<List<Integer>>` where element i lists the services that wait for service i. The main loop should then read those lists, instead of scanning every pair for each started service. Behaviour must not change.
+
+  ```
+  public List<Integer> startOrder(int n, int[][] before) {
+      int[] unmet = new int[n];
+      for (int[] pair : before) {
+          unmet[pair[1]]++;
+      }
+      PriorityQueue<Integer> ready = new PriorityQueue<Integer>();
+      for (int i = 0; i < n; i++) {
+          if (unmet[i] == 0) ready.add(i);
+      }
+      List<Integer> order = new ArrayList<Integer>();
+      while (!ready.isEmpty()) {
+          int s = ready.poll();
+          order.add(s);
+          for (int[] pair : before) {
+              if (pair[0] == s && --unmet[pair[1]] == 0) {
+                  ready.add(pair[1]);
+              }
+          }
+      }
+      return order.size() == n ? order : new ArrayList<Integer>();
+  }
+  ```
+signature: public List<Integer> startOrder(int n, int[][] before)
+examples:
+- input: n = 3, before = [[2, 0], [2, 1]]
+  output: '[2, 0, 1]'
+- input: n = 2, before = [[0, 1], [1, 0]]
+  output: '[]'
+reference_links:
+- https://en.wikipedia.org/wiki/Topological_sorting
+concepts:
+- JAVA.dsb-startup-order
+tests:
+- args: 3, new int[][]{{2,0},{2,1}}
+  expected: Arrays.asList(2, 0, 1)
+  hidden: false
+- args: 2, new int[][]{{0,1},{1,0}}
+  expected: new ArrayList<Integer>()
+  hidden: false
+- args: 4, new int[][]{{0,1},{1,2},{2,3}}
+  expected: Arrays.asList(0, 1, 2, 3)
+  hidden: true
+- args: 0, new int[][]{}
+  expected: new ArrayList<Integer>()
+  hidden: true
+- args: 3, new int[][]{}
+  expected: Arrays.asList(0, 1, 2)
+  hidden: true
+- args: 4, new int[][]{{3,0},{1,2}}
+  expected: Arrays.asList(1, 2, 3, 0)
+  hidden: true
+- args: 5, new int[][]{{4,0},{4,1},{0,2},{1,2}}
+  expected: Arrays.asList(3, 4, 0, 1, 2)
+  hidden: true
+reference_solution: |
+  public List<Integer> startOrder(int n, int[][] before) {
+      int[] unmet = new int[n];
+      List<List<Integer>> next = buildNext(n, before);
+      for (int[] pair : before) {
+          unmet[pair[1]]++;
+      }
+      PriorityQueue<Integer> ready = new PriorityQueue<Integer>();
+      for (int i = 0; i < n; i++) {
+          if (unmet[i] == 0) ready.add(i);
+      }
+      List<Integer> order = new ArrayList<Integer>();
+      while (!ready.isEmpty()) {
+          int s = ready.poll();
+          order.add(s);
+          for (int t : next.get(s)) {
+              if (--unmet[t] == 0) ready.add(t);
+          }
+      }
+      return order.size() == n ? order : new ArrayList<Integer>();
+  }
+
+  private static List<List<Integer>> buildNext(int n, int[][] before) {
+      List<List<Integer>> next = new ArrayList<List<Integer>>();
+      for (int i = 0; i < n; i++) next.add(new ArrayList<Integer>());
+      for (int[] pair : before) {
+          next.get(pair[0]).add(pair[1]);
+      }
+      return next;
+  }
+grader: java-driver
+status: PUBLISHED
