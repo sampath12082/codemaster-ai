@@ -1,0 +1,74 @@
+id: java-3320-debug-skip-first-line
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Returning the Wrong Line
+skills:
+- files
+- streams
+- resources
+objectives:
+- Returning the Wrong Line
+statement: |
+  firstLineLength(text) should return the length of the first line of text, or 0 if there are no lines. The code below returns the length of the second line instead, because of a stray call. Fix it. The method still writes the text to a temporary file, reads it with Files.lines in try-with-resources and deletes the file.
+
+  ```
+  public int firstLineLength(String text) {
+      try {
+          java.nio.file.Path p = java.nio.file.Files.createTempFile("cm", ".txt");
+          java.nio.file.Files.write(p, text.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+          int n;
+          try (java.util.stream.Stream<String> lines = java.nio.file.Files.lines(p)) {
+              n = lines.skip(1).findFirst().orElse("").length();
+          }
+          java.nio.file.Files.delete(p);
+          return n;
+      } catch (java.io.IOException e) {
+          return -1;
+      }
+  }
+  ```
+signature: public int firstLineLength(String text)
+examples:
+- input: text = "hi there\nsecond"
+  output: '8'
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/nio/file/Files.html
+concepts:
+- JAVA.files-lines-resource-leak
+tests:
+- args: '"hi\nworld"'
+  expected: '2'
+  hidden: false
+- args: '""'
+  expected: '0'
+  hidden: false
+- args: '"abc\nd"'
+  expected: '3'
+  hidden: true
+- args: '"x\n"'
+  expected: '1'
+  hidden: true
+reference_solution: |
+  public int firstLineLength(String text) {
+      try {
+          java.nio.file.Path p = java.nio.file.Files.createTempFile("cm", ".txt");
+          java.nio.file.Files.write(p, text.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+          int n;
+          try (java.util.stream.Stream<String> lines = java.nio.file.Files.lines(p)) {
+              n = lines.findFirst().orElse("").length();
+          }
+          java.nio.file.Files.delete(p);
+          return n;
+      } catch (java.io.IOException e) {
+          return -1;
+      }
+  }
+grader: java-driver
+status: PUBLISHED
