@@ -1,0 +1,53 @@
+id: java-3608-refactor-supplier-guard
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Make the Message Lazy
+skills:
+- logging
+- slf4j
+- levels
+objectives:
+- Make the Message Lazy
+statement: |
+  Legacy code builds the message before calling the helper, so the work happens even when logging is disabled:
+
+  ```
+  public String log(boolean enabled, String message) {
+      return enabled ? message : "";
+  }
+  ```
+
+  Refactor it so the message comes in as a Supplier<String> and is only computed when enabled is true. The signature becomes the one below, and the result must be the same as before whenever the message is produced.
+signature: public String log(boolean enabled, Supplier<String> message)
+examples:
+- input: true, () -> "hi"
+  output: '"hi"'
+- input: false, () -> "unused"
+  output: '""'
+reference_links:
+- https://www.slf4j.org/manual.html
+concepts:
+- JAVA.logging-facade
+tests:
+- args: false, () -> { throw new IllegalStateException("should not run"); }
+  expected: '""'
+  hidden: true
+- args: true, () -> "x"
+  expected: '"x"'
+  hidden: false
+- args: false, () -> "unused"
+  expected: '""'
+  hidden: false
+reference_solution: |
+  public String log(boolean enabled, Supplier<String> message) {
+      return enabled ? message.get() : "";
+  }
+grader: java-driver
+status: PUBLISHED
