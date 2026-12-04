@@ -1,0 +1,69 @@
+id: java-2934-debug-private-field-lookup
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Reading a Private Field
+skills:
+- reflection
+- class-objects
+objectives:
+- Reading a Private Field
+statement: |
+  readSecret should return the value of the private String field named secret of the given object, or "none" if there is no such field. It returns "none" for the Vault below, although the field exists. Find the bug and fix it.
+
+  ```
+  static class Vault {
+      private final String secret;
+      Vault(String s) { secret = s; }
+  }
+
+  public String readSecret(Object o) {
+      try {
+          java.lang.reflect.Field f = o.getClass().getField("secret");
+          return (String) f.get(o);
+      } catch (Exception e) {
+          return "none";
+      }
+  }
+  ```
+signature: public String readSecret(Object o)
+examples:
+- input: a Vault holding open
+  output: open
+reference_links:
+- https://docs.oracle.com/javase/tutorial/reflect/
+concepts:
+- JAVA.reflection
+tests:
+- args: new Solution.Vault("open")
+  expected: '"open"'
+  hidden: false
+- args: '"plain"'
+  expected: '"none"'
+  hidden: true
+- args: new Object()
+  expected: '"none"'
+  hidden: true
+reference_solution: |
+  static class Vault {
+      private final String secret;
+      Vault(String s) { secret = s; }
+  }
+
+  public String readSecret(Object o) {
+      try {
+          java.lang.reflect.Field f = o.getClass().getDeclaredField("secret");
+          f.setAccessible(true);
+          return (String) f.get(o);
+      } catch (Exception e) {
+          return "none";
+      }
+  }
+grader: java-driver
+status: PUBLISHED
