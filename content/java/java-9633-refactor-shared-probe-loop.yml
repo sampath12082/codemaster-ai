@@ -1,0 +1,90 @@
+id: java-9633-refactor-shared-probe-loop
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Share the Probe Loop Between Add and Query
+skills:
+- probabilistic
+- hashing
+- membership
+objectives:
+- Share the Probe Loop Between Add and Query
+statement: |
+  The method below answers whether an item may be in a set. It builds a bit array from the added strings, then checks the probes of the query string. Both halves repeat the same three index calculations. Refactor the method so one helper computes the probe positions for both the add and the query path. The answer must not change.
+
+  Probe i of a string s is Math.floorMod(s.hashCode() + 17 * i, 64) for i = 0, 1, 2. The answer is "maybe" when all three probes of the query are set, and "no" otherwise.
+
+  ```
+  public String mayContain(String[] adds, String probe) {
+      boolean[] bits = new boolean[64];
+      for (String a : adds) {
+          int h = a.hashCode();
+          bits[Math.floorMod(h, 64)] = true;
+          bits[Math.floorMod(h + 17, 64)] = true;
+          bits[Math.floorMod(h + 34, 64)] = true;
+      }
+      int h = probe.hashCode();
+      boolean ok = true;
+      if (!bits[Math.floorMod(h, 64)]) ok = false;
+      if (!bits[Math.floorMod(h + 17, 64)]) ok = false;
+      if (!bits[Math.floorMod(h + 34, 64)]) ok = false;
+      return ok ? "maybe" : "no";
+  }
+  ```
+signature: public String mayContain(String[] adds, String probe)
+examples:
+- input: adds = [cat], probe = cat
+  output: '"maybe"'
+- input: adds = [], probe = cat
+  output: '"no"'
+reference_links:
+- https://en.wikipedia.org/wiki/Bloom_filter
+concepts:
+- JAVA.dsb-bloom-filter
+tests:
+- args: new String[]{"cat"}, "cat"
+  expected: '"maybe"'
+  hidden: false
+- args: new String[]{}, "cat"
+  expected: '"no"'
+  hidden: false
+- args: new String[]{"cat","x"}, "x"
+  expected: '"maybe"'
+  hidden: true
+- args: new String[]{"cat"}, "x"
+  expected: '"no"'
+  hidden: true
+- args: new String[]{"cat"}, "dog"
+  expected: '"no"'
+  hidden: true
+reference_solution: |
+  private int[] probes(String s) {
+      int[] out = new int[3];
+      for (int i = 0; i < 3; i++) {
+          out[i] = Math.floorMod(s.hashCode() + 17 * i, 64);
+      }
+      return out;
+  }
+
+  public String mayContain(String[] adds, String probe) {
+      boolean[] bits = new boolean[64];
+      for (String a : adds) {
+          for (int p : probes(a)) {
+              bits[p] = true;
+          }
+      }
+      for (int p : probes(probe)) {
+          if (!bits[p]) {
+              return "no";
+          }
+      }
+      return "maybe";
+  }
+grader: java-driver
+status: PUBLISHED

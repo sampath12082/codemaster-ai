@@ -1,0 +1,63 @@
+id: java-9619-debug-lww-tie-break
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Merge Depends on Argument Order
+skills:
+- crdt
+- replication
+- clocks
+objectives:
+- Merge Depends on Argument Order
+statement: |
+  Two replicas merge the same two writes in opposite order and disagree when the timestamps are equal. The method below resolves ties by argument order, so the result depends on which register is passed first.
+
+  ```
+  public String mergeLww(long tsA, String valA, String nodeA, long tsB, String valB, String nodeB) {
+      if (tsA >= tsB) {
+          return valA;
+      }
+      return valB;
+  }
+  ```
+
+  Fix the method so the result does not depend on argument order. A larger timestamp wins. On equal timestamps the write with the larger node id, compared with String natural order, wins.
+signature: public String mergeLww(long tsA, String valA, String nodeA, long tsB, String valB, String nodeB)
+examples:
+- input: tsA = 5, valA = "a", nodeA = "n1", tsB = 3, valB = "b", nodeB = "n2"
+  output: '"a"'
+reference_links:
+- https://crdt.tech/
+concepts:
+- JAVA.dsb-lww-register
+tests:
+- args: 5L, "a", "n1", 3L, "b", "n2"
+  expected: '"a"'
+  hidden: false
+- args: 5L, "a", "n1", 5L, "b", "n2"
+  expected: '"b"'
+  hidden: false
+- args: 5L, "b", "n2", 5L, "a", "n1"
+  expected: '"b"'
+  hidden: false
+- args: 9L, "x", "n10", 9L, "y", "n9"
+  expected: '"y"'
+  hidden: true
+- args: 2L, "p", "a", 7L, "q", "b"
+  expected: '"q"'
+  hidden: true
+reference_solution: |
+  public String mergeLww(long tsA, String valA, String nodeA, long tsB, String valB, String nodeB) {
+      if (tsA != tsB) {
+          return tsA > tsB ? valA : valB;
+      }
+      return nodeA.compareTo(nodeB) > 0 ? valA : valB;
+  }
+grader: java-driver
+status: PUBLISHED

@@ -1,0 +1,65 @@
+id: java-9620-refactor-winner-branches
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Collapse Winner Branches Into One Decision
+skills:
+- crdt
+- replication
+- clocks
+objectives:
+- Collapse Winner Branches Into One Decision
+statement: |
+  The method below picks the winning value of two last-writer-wins writes. It uses four branches, two of which assign the same value. Refactor it into one clearly named decision. The result must be identical for every input, including equal timestamps and equal node ids.
+
+  ```
+  public String winner(long ts1, String v1, String n1, long ts2, String v2, String n2) {
+      String result = null;
+      if (ts1 > ts2) { result = v1; }
+      if (ts1 < ts2) { result = v2; }
+      if (ts1 == ts2) {
+          int c = n1.compareTo(n2);
+          if (c > 0) { result = v1; }
+          if (c < 0) { result = v2; }
+          if (c == 0) { result = v2; }
+      }
+      return result;
+  }
+  ```
+signature: public String winner(long ts1, String v1, String n1, long ts2, String v2, String n2)
+examples:
+- input: ts1 = 5, v1 = "a", n1 = "n1", ts2 = 3, v2 = "b", n2 = "n2"
+  output: '"a"'
+reference_links:
+- https://crdt.tech/
+concepts:
+- JAVA.dsb-lww-register
+tests:
+- args: 5L, "a", "n1", 3L, "b", "n2"
+  expected: '"a"'
+  hidden: false
+- args: 5L, "a", "n1", 5L, "b", "n2"
+  expected: '"b"'
+  hidden: false
+- args: 5L, "b", "n2", 5L, "a", "n1"
+  expected: '"b"'
+  hidden: false
+- args: 9L, "x", "n10", 9L, "y", "n9"
+  expected: '"y"'
+  hidden: true
+- args: 2L, "p", "a", 7L, "q", "b"
+  expected: '"q"'
+  hidden: true
+reference_solution: |
+  public String winner(long ts1, String v1, String n1, long ts2, String v2, String n2) {
+      boolean firstWins = ts1 > ts2 || (ts1 == ts2 && n1.compareTo(n2) > 0);
+      return firstWins ? v1 : v2;
+  }
+grader: java-driver
+status: PUBLISHED

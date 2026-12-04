@@ -1,0 +1,33 @@
+id: java-9649-snowflake-duplicates-after-restore
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Duplicate Ids After a VM Restore
+skills:
+- ids
+- clocks
+- distributed
+objectives:
+- Duplicate Ids After a VM Restore
+statement: |
+  After a disaster recovery drill, the order service reports unique-key violations on insert. The ids come from a Snowflake-style generator whose worker id is set from the host configuration. The drill restored three VMs from a snapshot taken a day earlier, and the restored hosts kept their old worker ids. The clock on the restored hosts was set forward by the restore process.
+
+  Diagnose the problem, explain why the violations appear only on the restored hosts, and describe the fix.
+examples:
+- input: 'Scenario: Duplicate Ids After a VM Restore'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://github.com/twitter-archive/snowflake/tree/snowflake-2010
+concepts:
+- JAVA.dsb-snowflake-id
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Two live hosts with the same worker id can issue the same timestamp and sequence, so the duplicate-key violation is a real collision. The restored hosts keep their old worker ids while the original hosts still run, which creates a second owner for the same id space. The clock jump forward also means that the restored hosts may issue ids that sort ahead of their real history. Immediate fix: stop the restored hosts or change their worker ids, and check which ids collided. Lasting fix: assign worker ids from a lease with a fencing check at startup, refuse to start a generator whose clock is behind the last persisted timestamp, and add a test for restore into a live cluster.
+grader: manual-review
+status: PUBLISHED

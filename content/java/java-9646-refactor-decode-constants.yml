@@ -1,0 +1,61 @@
+id: java-9646-refactor-decode-constants
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Name the Bit Widths
+skills:
+- ids
+- clocks
+- distributed
+objectives:
+- Name the Bit Widths
+statement: |
+  The method below splits a Snowflake-style id into its fields and returns them as text. It repeats magic numbers for the shifts and the masks. Refactor it with named constants for the widths and a shift computed from them. The output must be the same for every id.
+
+  ```
+  public String decode(long id) {
+      String out = "ts=" + (id >>> 22);
+      out = out + ",worker=" + ((id >>> 12) & 1023);
+      out = out + ",seq=" + (id & 4095);
+      return out;
+  }
+  ```
+signature: public String decode(long id)
+examples:
+- input: 8392709L
+  output: '"ts=2,worker=1,seq=5"'
+reference_links:
+- https://github.com/twitter-archive/snowflake/tree/snowflake-2010
+concepts:
+- JAVA.dsb-snowflake-id
+tests:
+- args: 8392709L
+  expected: '"ts=2,worker=1,seq=5"'
+  hidden: false
+- args: 4194304L
+  expected: '"ts=1,worker=0,seq=0"'
+  hidden: false
+- args: 16781410303L
+  expected: '"ts=4000,worker=1023,seq=4095"'
+  hidden: true
+- args: 4194332672L
+  expected: '"ts=1000,worker=7,seq=0"'
+  hidden: true
+reference_solution: |
+  private static final int SEQUENCE_BITS = 12;
+  private static final int WORKER_BITS = 10;
+
+  public String decode(long id) {
+      long seq = id & ((1L << SEQUENCE_BITS) - 1);
+      long worker = (id >>> SEQUENCE_BITS) & ((1L << WORKER_BITS) - 1);
+      long ts = id >>> (SEQUENCE_BITS + WORKER_BITS);
+      return "ts=" + ts + ",worker=" + worker + ",seq=" + seq;
+  }
+grader: java-driver
+status: PUBLISHED
