@@ -1,0 +1,73 @@
+id: java-5823-refactor-gc-advice-guards
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Refactor GC Advice With Guard Clauses
+skills:
+- system-gc
+- jvm-flags
+objectives:
+- Refactor GC Advice With Guard Clauses
+statement: |
+  Refactor gcAdvice so it returns the same results using guard clauses instead of nested if statements. It returns "collect" when explicit GC is allowed, the max is positive, and used heap is strictly above 90 percent of the max. Otherwise it returns "wait".
+
+  ```
+  public String gcAdvice(long usedBytes, long maxBytes, boolean explicitGcAllowed) {
+      String advice;
+      if (explicitGcAllowed) {
+          if (maxBytes > 0) {
+              if (usedBytes * 10 > maxBytes * 9) {
+                  advice = "collect";
+              } else {
+                  advice = "wait";
+              }
+          } else {
+              advice = "wait";
+          }
+      } else {
+          advice = "wait";
+      }
+      return advice;
+  }
+  ```
+signature: public String gcAdvice(long usedBytes, long maxBytes, boolean explicitGcAllowed)
+examples:
+- input: usedBytes = 95, maxBytes = 100, explicitGcAllowed = true
+  output: collect
+- input: usedBytes = 95, maxBytes = 100, explicitGcAllowed = false
+  output: wait
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/specs/man/java.html
+concepts:
+- JAVA.explicit-gc
+tests:
+- args: 95, 100, true
+  expected: '"collect"'
+  hidden: false
+- args: 90, 100, true
+  expected: '"wait"'
+  hidden: true
+- args: 95, 100, false
+  expected: '"wait"'
+  hidden: true
+- args: 5, 0, true
+  expected: '"wait"'
+  hidden: true
+- args: 100, 100, true
+  expected: '"collect"'
+  hidden: true
+reference_solution: |
+  public String gcAdvice(long usedBytes, long maxBytes, boolean explicitGcAllowed) {
+      if (!explicitGcAllowed || maxBytes <= 0) {
+          return "wait";
+      }
+      return usedBytes * 10 > maxBytes * 9 ? "collect" : "wait";
+  }
+grader: java-driver
+status: PUBLISHED

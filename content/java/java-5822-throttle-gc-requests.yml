@@ -1,0 +1,61 @@
+id: java-5822-throttle-gc-requests
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Throttle Explicit GC Requests
+skills:
+- system-gc
+- jvm-flags
+objectives:
+- Throttle Explicit GC Requests
+statement: Requests to run System.gc() arrive at the times given in seconds, in non-decreasing order. A rate limiter allows at most maxRequests allowed requests in any window of windowSec seconds. A request at time t is allowed only if fewer than maxRequests allowed requests fall in the interval (t - windowSec, t]. Return how many requests were refused.
+signature: public int countThrottled(int[] requestTimesSec, int windowSec, int maxRequests)
+examples:
+- input: requestTimesSec = [0, 1, 2, 3], windowSec = 10, maxRequests = 2
+  output: '2'
+- input: requestTimesSec = [0, 5, 10, 15], windowSec = 10, maxRequests = 1
+  output: '2'
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/specs/man/java.html
+concepts:
+- JAVA.explicit-gc
+tests:
+- args: new int[]{0, 1, 2, 3}, 10, 2
+  expected: '2'
+  hidden: false
+- args: new int[]{}, 10, 2
+  expected: '0'
+  hidden: true
+- args: new int[]{0, 10, 20}, 10, 1
+  expected: '0'
+  hidden: true
+- args: new int[]{1, 2}, 10, 0
+  expected: '2'
+  hidden: true
+- args: new int[]{100, 101, 102}, 5, 3
+  expected: '0'
+  hidden: true
+reference_solution: |
+  public int countThrottled(int[] requestTimesSec, int windowSec, int maxRequests) {
+      Deque<Integer> allowed = new ArrayDeque<>();
+      int refused = 0;
+      for (int t : requestTimesSec) {
+          while (!allowed.isEmpty() && allowed.peekFirst() <= t - windowSec) {
+              allowed.pollFirst();
+          }
+          if (allowed.size() < maxRequests) {
+              allowed.addLast(t);
+          } else {
+              refused++;
+          }
+      }
+      return refused;
+  }
+grader: java-driver
+status: PUBLISHED
