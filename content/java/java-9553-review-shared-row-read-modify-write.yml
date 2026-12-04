@@ -1,0 +1,32 @@
+id: java-9553-review-shared-row-read-modify-write
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: 'Review: One Shared Row, Read-Modify-Write'
+skills:
+- distributed-systems
+- crdt
+- replication
+objectives:
+- 'Review: One Shared Row, Read-Modify-Write'
+statement: A service in each region stores a single global counter row. To increment, it reads the row, adds one in application code, and writes the total back, with no conditional update. Review the design and propose a change.
+examples:
+- input: 'Scenario: Review: One Shared Row, Read-Modify-Write'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://crdt.tech/
+concepts:
+- JAVA.dsb-crdt-counter
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Defect: read-modify-write without a condition loses updates whenever two regions read the same value before either writes. The total can go down or stay flat while increments happen, and there is no way to recover which increments were lost.
+  Fix options: use an atomic increment (an update statement that adds to the column) in the database, if all writers reach one primary. For multi-region writes, replace the row with a G-counter or PN-counter, one slot per region, where each region writes only its own slot and merge takes the maximum. The total becomes the sum, and no increment is lost in any merge order.
+  Migration: backfill the per-region slots from the old total into one slot, switch readers to the sum, then retire the shared row. Add a test that runs concurrent increments and checks the final total.
+grader: manual-review
+status: PUBLISHED

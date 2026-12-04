@@ -1,0 +1,55 @@
+id: java-9533-quorum-read-latest-trace
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Which Value a Quorum Read Returns
+skills:
+- distributed-systems
+- replication
+- quorum
+objectives:
+- Which Value a Quorum Read Returns
+statement: What does this program print?
+reference_links:
+- https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf
+concepts:
+- JAVA.dsb-quorum
+quiz:
+  snippet: |
+    public class Main {
+        static int[] version = new int[3];
+        static String[] value = {"v0", "v0", "v0"};
+        static void write(int[] replicas, int ver, String v) {
+            for (int r : replicas) { version[r] = ver; value[r] = v; }
+        }
+        static String read(int[] replicas) {
+            int best = -1;
+            String out = null;
+            for (int r : replicas) {
+                if (version[r] > best) { best = version[r]; out = value[r]; }
+            }
+            return out;
+        }
+        public static void main(String[] args) {
+            write(new int[]{0, 1}, 1, "A");
+            System.out.print(read(new int[]{1, 2}) + " ");
+            System.out.print(read(new int[]{2, 0}) + " ");
+            write(new int[]{2}, 2, "B");
+            System.out.println(read(new int[]{1, 2}));
+        }
+    }
+  options:
+  - A A B
+  - v0 A B
+  - A v0 B
+  - A A A
+  answer: 0
+  explanation: The write of A reaches replicas 0 and 1. The read of {1, 2} overlaps at replica 1, so it returns A. The read of {2, 0} overlaps at replica 0, so it returns A. The write of B reaches only replica 2 with version 2, and the read of {1, 2} picks the higher version, so it returns B.
+grader: quiz
+status: PUBLISHED

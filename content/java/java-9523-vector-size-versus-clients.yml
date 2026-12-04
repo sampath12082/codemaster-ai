@@ -1,0 +1,31 @@
+id: java-9523-vector-size-versus-clients
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Vector Size When Clients Write Directly
+skills:
+- distributed-systems
+- logical-clocks
+- vector-clock
+objectives:
+- Vector Size When Clients Write Directly
+statement: A key-value store lets millions of mobile clients write to their own records. A plain vector clock keyed by client id would grow with every client that ever touched a key. Compare full vector clocks, version vectors keyed by server id, and dotted version vectors, and recommend a design for this workload.
+examples:
+- input: 'Scenario: Vector Size When Clients Write Directly'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf
+concepts:
+- JAVA.dsb-vector-clock
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Full vector clocks keyed by client id are exact but unbounded: a key touched by many clients accumulates entries that are rarely useful, which slows reads and inflates storage. Version vectors keyed by server id bound the size by the number of servers, so the workload is handled by the coordinating server and the client's write is treated as a server event. Dotted version vectors add a single dot per write, which keeps the concurrency information for siblings without a per-client entry.
+  Recommendation: key by server (the coordinator) and use dotted version vectors, so the vector size tracks replication nodes rather than clients. Cost: the coordinator must be chosen consistently, and a client that writes through different servers gets the same causal treatment because the server assigns the dot. Explicitly state the trade-off: you give up the per-client attribution that a plain client-keyed clock would give.
+grader: manual-review
+status: PUBLISHED

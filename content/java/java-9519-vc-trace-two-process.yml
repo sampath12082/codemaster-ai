@@ -1,0 +1,48 @@
+id: java-9519-vc-trace-two-process
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Vector Clock Trace Across Two Processes
+skills:
+- distributed-systems
+- logical-clocks
+- vector-clock
+objectives:
+- Vector Clock Trace Across Two Processes
+statement: What does this program print?
+reference_links:
+- https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf
+concepts:
+- JAVA.dsb-vector-clock
+quiz:
+  snippet: |
+    import java.util.Arrays;
+    public class Main {
+        static int[][] vc = new int[2][2];
+        static int[] send(int p) { vc[p][p]++; return vc[p].clone(); }
+        static void receive(int p, int[] stamp) {
+            for (int i = 0; i < 2; i++) vc[p][i] = Math.max(vc[p][i], stamp[i]);
+            vc[p][p]++;
+        }
+        public static void main(String[] args) {
+            int[] m1 = send(0);
+            receive(1, m1);
+            int[] m2 = send(1);
+            System.out.println(Arrays.toString(m1) + " " + Arrays.toString(m2) + " " + Arrays.toString(vc[0]));
+        }
+    }
+  options:
+  - '[1, 0] [1, 2] [1, 0]'
+  - '[1, 0] [1, 1] [1, 0]'
+  - '[1, 0] [1, 2] [1, 2]'
+  - '[1, 0] [0, 2] [1, 0]'
+  answer: 0
+  explanation: P0 sends [1, 0]. P1 merges that into [1, 0] and increments its own entry to [1, 1]. P1 sends again and its entry becomes 2, so m2 is [1, 2]. P0 never received m2, so its vector stays [1, 0].
+grader: quiz
+status: PUBLISHED

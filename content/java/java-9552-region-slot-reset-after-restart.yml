@@ -1,0 +1,32 @@
+id: java-9552-region-slot-reset-after-restart
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: A Region's Count Drops After a Restart
+skills:
+- distributed-systems
+- crdt
+- replication
+objectives:
+- A Region's Count Drops After a Restart
+statement: After a rolling restart of one region's counter service, the global total dips by about 5 percent and recovers slowly over the next hour. The increments that were lost are not visible in the logs. Explain the most likely cause and the fix.
+examples:
+- input: 'Scenario: A Region''s Count Drops After a Restart'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://crdt.tech/
+concepts:
+- JAVA.dsb-crdt-counter
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Most likely cause: the restarted node lost its own slot state, so it restarted its slot at zero. Peers still hold the old, higher value for that slot. Merge takes the maximum, so the peers' old value stays until the restarted node's new increments exceed it. Until then, the region's new increments are invisible in the total. The slow recovery matches that: the gap closes only as the local slot catches up to the old value.
+  Evidence: compare the restarted node's slot value with the peer copies after restart; check whether the node loaded a snapshot before the restart; confirm the restart happened without persistence.
+  Fix: persist each slot durably before acknowledging increments, or on restart load the own slot from the most recent peer copy before accepting new increments. Add a startup guard that refuses to increment until its own slot has been recovered from a peer. The lost increments are not recoverable from merge alone, so compare with the source event log for the affected hour if exact counts matter.
+grader: manual-review
+status: PUBLISHED
