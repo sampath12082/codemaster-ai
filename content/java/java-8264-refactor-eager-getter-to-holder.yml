@@ -1,0 +1,72 @@
+id: java-8264-refactor-eager-getter-to-holder
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace a Synchronized Getter With a Holder
+skills:
+- thread-safety
+- singleton
+- class-initialization
+objectives:
+- Replace a Synchronized Getter With a Holder
+statement: |
+  Refactor Config so it no longer uses a synchronized static getter with a null check. Move the creation into a private static nested Holder class, so get() has no lock and the JVM performs the lazy creation. labelFor must return the label "app", a colon, and the key, with the same output as before.
+
+  ```
+  static final class Config {
+      private static Config instance;
+      private final String label = "app";
+      private Config() { }
+      static synchronized Config get() {
+          if (instance == null) instance = new Config();
+          return instance;
+      }
+      String label() { return label; }
+  }
+
+  public String labelFor(String key) {
+      return Config.get().label() + ":" + key;
+  }
+  ```
+signature: public String labelFor(String key)
+examples:
+- input: key = "a"
+  output: '"app:a"'
+reference_links:
+- https://docs.oracle.com/javase/specs/jls/se17/html/jls-12.html
+concepts:
+- JAVA.safe-singleton
+tests:
+- args: '"a"'
+  expected: '"app:a"'
+  hidden: false
+- args: '""'
+  expected: '"app:"'
+  hidden: true
+- args: '"prod"'
+  expected: '"app:prod"'
+  hidden: true
+reference_solution: |
+  static final class Config {
+      private final String label = "app";
+      private Config() { }
+      private static class Holder {
+          static final Config INSTANCE = new Config();
+      }
+      static Config get() {
+          return Holder.INSTANCE;
+      }
+      String label() { return label; }
+  }
+
+  public String labelFor(String key) {
+      return Config.get().label() + ":" + key;
+  }
+grader: java-driver
+status: PUBLISHED

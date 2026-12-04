@@ -1,0 +1,95 @@
+id: java-8260-complete-holder-singleton
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODE_COMPLETION
+difficulty: MEDIUM
+level: L3
+title: Complete a Holder Singleton
+skills:
+- thread-safety
+- singleton
+- class-initialization
+objectives:
+- Complete a Holder Singleton
+statement: |
+  Complete the nested Registry class so that get() creates one instance, lazily, using the holder idiom with a private static nested Holder class. The constructor must stay private. distinctInstances starts threads that each call Registry.get() and returns how many different objects they saw.
+
+  ```
+  static final class Registry {
+      private Registry() { }
+      // complete: Holder class and get()
+  }
+
+  public int distinctInstances(int threads) {
+      Set<Object> seen = ConcurrentHashMap.newKeySet();
+      Thread[] ts = new Thread[threads];
+      for (int i = 0; i < threads; i++) {
+          ts[i] = new Thread(() -> seen.add(Registry.get()));
+          ts[i].start();
+      }
+      for (Thread t : ts) {
+          try {
+              t.join();
+          } catch (InterruptedException e) {
+              Thread.currentThread().interrupt();
+              return -1;
+          }
+      }
+      return seen.size();
+  }
+  ```
+signature: public int distinctInstances(int threads)
+examples:
+- input: threads = 3
+  output: '1'
+reference_links:
+- https://docs.oracle.com/javase/specs/jls/se17/html/jls-12.html
+concepts:
+- JAVA.safe-singleton
+tests:
+- args: '4'
+  expected: '1'
+  hidden: false
+- args: '1'
+  expected: '1'
+  hidden: false
+- args: '8'
+  expected: '1'
+  hidden: true
+- args: '0'
+  expected: '0'
+  hidden: false
+reference_solution: |
+  static final class Registry {
+      private Registry() { }
+      private static class Holder {
+          static final Registry INSTANCE = new Registry();
+      }
+      static Registry get() {
+          return Holder.INSTANCE;
+      }
+  }
+
+  public int distinctInstances(int threads) {
+      Set<Object> seen = ConcurrentHashMap.newKeySet();
+      Thread[] ts = new Thread[threads];
+      for (int i = 0; i < threads; i++) {
+          ts[i] = new Thread(() -> seen.add(Registry.get()));
+          ts[i].start();
+      }
+      for (Thread t : ts) {
+          try {
+              t.join();
+          } catch (InterruptedException e) {
+              Thread.currentThread().interrupt();
+              return -1;
+          }
+      }
+      return seen.size();
+  }
+grader: java-driver
+status: PUBLISHED

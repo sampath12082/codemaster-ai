@@ -8,7 +8,7 @@ Target for every metric: 95%. Metrics below target are flagged INCOMPLETE.
 
 | Technology | Concepts | Question types | Difficulty | Versions | Coding challenges | Tagged items | Status |
 |---|---|---|---|---|---|---|---|
-| Java | 92.6% | 86.4% | 86.5% | 89.2% | 91.8% | 4665 / 4695 | INCOMPLETE |
+| Java | 93.6% | 87.7% | 87.8% | 90.5% | 93.1% | 4735 / 4765 | INCOMPLETE |
 | Spring Boot | 30.0% | 4.5% | 6.9% | 14.3% | 18.5% | 107 / 117 | INCOMPLETE |
 | AWS | 69.0% | 5.5% | 10.0% | 69.0% | 0.0% | 147 / 181 | INCOMPLETE |
 | Distributed systems | 100.0% | 36.2% | 40.5% | 100.0% | 30.8% | 709 / 709 | INCOMPLETE |
@@ -72,7 +72,7 @@ Existing item types map to Level 2 formats as follows. Other types count in no f
 
 **Status: INCOMPLETE.** 5 of 5 metrics are below the 95% target.
 
-Published items: 4695. Tagged: 4665. Untagged: 30. Countable concepts: 377. Versions: 8, 11, 17, 21.
+Published items: 4765. Tagged: 4735. Untagged: 30. Countable concepts: 377. Versions: 8, 11, 17, 21.
 
 Untagged items are not counted, so every number below is a lower bound until they are tagged.
 
@@ -80,11 +80,11 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 | Metric | Achieved / possible | Value | Target | Status |
 |---|---|---|---|---|
-| Concept coverage | 349 / 377 | 92.6% | 95% | INCOMPLETE |
-| Question type coverage | 4562 / 5278 | 86.4% | 95% | INCOMPLETE |
-| Difficulty coverage | 2610 / 3016 | 86.5% | 95% | INCOMPLETE |
-| Version coverage | 1285 / 1440 | 89.2% | 95% | INCOMPLETE |
-| Coding challenge coverage | 346 / 377 | 91.8% | 95% | INCOMPLETE |
+| Concept coverage | 353 / 377 | 93.6% | 95% | INCOMPLETE |
+| Question type coverage | 4631 / 5278 | 87.7% | 95% | INCOMPLETE |
+| Difficulty coverage | 2649 / 3016 | 87.8% | 95% | INCOMPLETE |
+| Version coverage | 1303 / 1440 | 90.5% | 95% | INCOMPLETE |
+| Coding challenge coverage | 351 / 377 | 93.1% | 95% | INCOMPLETE |
 
 ### Coverage by domain
 
@@ -96,7 +96,7 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 | Advanced Java | 62 | 100.0% | 100.0% | 99.6% | OK |
 | JVM | 45 | 95.6% | 93.5% | 92.8% | INCOMPLETE |
 | Concurrency | 37 | 100.0% | 100.0% | 99.7% | OK |
-| Multithreading | 67 | 74.6% | 69.2% | 69.2% | INCOMPLETE |
+| Multithreading | 67 | 80.6% | 76.5% | 76.5% | INCOMPLETE |
 | Architecture and distributed systems | 9 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
 | Distributed systems in Java | 24 | 100.0% | 22.6% | 27.1% | INCOMPLETE |
 | Design principles and patterns | 31 | 100.0% | 100.0% | 100.0% | OK |
@@ -105,44 +105,44 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 
 | Format | Items | Concepts with the format | Concepts without |
 |---|---|---|---|
-| MCQ | 346 | 325 | 52 |
-| MULTI_SELECT | 330 | 326 | 51 |
-| FILL_BLANK | 328 | 324 | 53 |
-| TRUE_FALSE | 332 | 325 | 52 |
-| OUTPUT_PREDICTION | 330 | 324 | 53 |
-| DEBUGGING | 324 | 324 | 53 |
-| CODE_COMPLETION | 324 | 324 | 53 |
-| CODING_CHALLENGE | 407 | 346 | 31 |
-| REFACTORING | 324 | 324 | 53 |
-| SCENARIO_INTERVIEW | 324 | 324 | 53 |
-| ARCHITECTURE_REVIEW | 324 | 324 | 53 |
-| DESIGN_DECISION | 324 | 324 | 53 |
-| PRODUCTION_DIAGNOSIS | 324 | 324 | 53 |
-| CASE_STUDY | 324 | 324 | 53 |
+| MCQ | 351 | 330 | 47 |
+| MULTI_SELECT | 335 | 330 | 47 |
+| FILL_BLANK | 333 | 329 | 48 |
+| TRUE_FALSE | 337 | 330 | 47 |
+| OUTPUT_PREDICTION | 335 | 329 | 48 |
+| DEBUGGING | 329 | 329 | 48 |
+| CODE_COMPLETION | 329 | 329 | 48 |
+| CODING_CHALLENGE | 412 | 351 | 26 |
+| REFACTORING | 329 | 329 | 48 |
+| SCENARIO_INTERVIEW | 329 | 329 | 48 |
+| ARCHITECTURE_REVIEW | 329 | 329 | 48 |
+| DESIGN_DECISION | 329 | 329 | 48 |
+| PRODUCTION_DIAGNOSIS | 329 | 329 | 48 |
+| CASE_STUDY | 329 | 329 | 48 |
 
 ### Difficulty levels (Level 3)
 
 | Level | Source | Items | Concepts with the level | Concepts without |
 |---|---|---|---|---|
-| L1 Beginner | not produced by the mapping | 323 | 317 | 60 |
-| L2 Basic | mapped from EASY | 722 | 331 | 46 |
-| L3 Intermediate | mapped from MEDIUM | 734 | 332 | 45 |
-| L4 Advanced | mapped from HARD | 681 | 334 | 43 |
-| L5 Senior Engineer | not produced by the mapping | 909 | 324 | 53 |
-| L6 Lead Engineer | not produced by the mapping | 324 | 324 | 53 |
-| L7 Architect | not produced by the mapping | 648 | 324 | 53 |
-| L8 Engineering Manager | not produced by the mapping | 324 | 324 | 53 |
+| L1 Beginner | not produced by the mapping | 328 | 322 | 55 |
+| L2 Basic | mapped from EASY | 732 | 336 | 41 |
+| L3 Intermediate | mapped from MEDIUM | 744 | 336 | 41 |
+| L4 Advanced | mapped from HARD | 691 | 339 | 38 |
+| L5 Senior Engineer | not produced by the mapping | 924 | 329 | 48 |
+| L6 Lead Engineer | not produced by the mapping | 329 | 329 | 48 |
+| L7 Architect | not produced by the mapping | 658 | 329 | 48 |
+| L8 Engineering Manager | not produced by the mapping | 329 | 329 | 48 |
 
 ### Versions
 
 | Version | Applicable concepts | Covered | Value |
 |---|---|---|---|
-| 8 | 340 | 291 | 85.6% |
-| 11 | 357 | 307 | 86.0% |
-| 17 | 367 | 339 | 92.4% |
-| 21 | 376 | 348 | 92.6% |
+| 8 | 340 | 296 | 87.1% |
+| 11 | 357 | 312 | 87.4% |
+| 17 | 367 | 343 | 93.5% |
+| 21 | 376 | 352 | 93.6% |
 
-### Missing concepts (28 of 377)
+### Missing concepts (24 of 377)
 
 
 **JVM > Garbage collection > GC tuning**
@@ -155,16 +155,6 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 - `JAVA.monitor-reentrancy` Reentrant acquisition of the same monitor by one thread [8, 11, 17, 21] (micro-concept of JAVA.synchronized-monitor)
 - `JAVA.monitor-hold-time` Keeping monitors short: no blocking I/O or callbacks under a lock [8, 11, 17, 21] (micro-concept of JAVA.synchronized-monitor)
 - `JAVA.lock-object-choice` Choosing a lock object and locking on public objects [8, 11, 17, 21]
-
-**Multithreading > Thread safety design > Confinement and immutability**
-
-- `JAVA.thread-confinement` Thread confinement and stack confinement [8, 11, 17, 21]
-- `JAVA.immutability-thread-safety` Immutability as a thread-safety strategy [8, 11, 17, 21]
-
-**Multithreading > Thread safety design > Designing thread-safe classes**
-
-- `JAVA.guarded-state` Guarded state and class invariants [8, 11, 17, 21]
-- `JAVA.safe-singleton` Double-checked locking and the holder idiom [8, 11, 17, 21]
 
 **Multithreading > Liveness and diagnosis > Liveness failures**
 

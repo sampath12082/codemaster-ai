@@ -1,0 +1,66 @@
+id: java-8249-bounded-guarded-pushes
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Bounded Pushes Under Contention
+skills:
+- thread-safety
+- locking
+- invariants
+objectives:
+- Bounded Pushes Under Contention
+statement: Implement boundedPushes. A buffer has the given capacity. Each value in values gets its own thread that tries to push one item. A push succeeds only if the current size is below capacity. The check and the increment must happen under one lock, so the buffer never holds more than capacity items. Start all the threads, join them all, and return the final size. If a join is interrupted, restore the interrupt flag and return -1.
+signature: public int boundedPushes(int capacity, int[] values)
+examples:
+- input: capacity = 2, values = {1, 2, 3, 4}
+  output: '2'
+reference_links:
+- https://docs.oracle.com/javase/tutorial/essential/concurrency/syncmeth.html
+concepts:
+- JAVA.guarded-state
+tests:
+- args: 2, new int[]{1, 2, 3, 4}
+  expected: '2'
+  hidden: false
+- args: 0, new int[]{1, 2}
+  expected: '0'
+  hidden: true
+- args: 5, new int[]{}
+  expected: '0'
+  hidden: true
+- args: 3, new int[]{7, 7, 7, 7, 7}
+  expected: '3'
+  hidden: true
+reference_solution: |
+  public int boundedPushes(int capacity, int[] values) {
+      final Object lock = new Object();
+      final int[] size = new int[1];
+      Thread[] ts = new Thread[values.length];
+      for (int i = 0; i < values.length; i++) {
+          ts[i] = new Thread(() -> {
+              synchronized (lock) {
+                  if (size[0] < capacity) size[0]++;
+              }
+          });
+          ts[i].start();
+      }
+      for (Thread t : ts) {
+          try {
+              t.join();
+          } catch (InterruptedException e) {
+              Thread.currentThread().interrupt();
+              return -1;
+          }
+      }
+      synchronized (lock) {
+          return size[0];
+      }
+  }
+grader: java-driver
+status: PUBLISHED

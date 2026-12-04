@@ -1,0 +1,109 @@
+id: java-8263-lazy-once-initializer
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Lazy Value Created Exactly Once
+skills:
+- thread-safety
+- singleton
+- class-initialization
+objectives:
+- Lazy Value Created Exactly Once
+statement: |
+  Complete the Lazy class so get() creates the value at most once, even when many threads call it at the same time. Use double-checked locking with a volatile field: read the field first, then, inside synchronized (this), check again before creating the value and incrementing calls. The initCalls method is given. It returns how many times the value was created, so the result must be 1 for any thread count of 1 or more, and 0 for zero threads.
+
+  ```
+  public int initCalls(int threads) {
+      AtomicInteger calls = new AtomicInteger();
+      Lazy lazy = new Lazy(calls);
+      Thread[] ts = new Thread[threads];
+      for (int i = 0; i < threads; i++) {
+          ts[i] = new Thread(() -> lazy.get());
+          ts[i].start();
+      }
+      for (Thread t : ts) {
+          try {
+              t.join();
+          } catch (InterruptedException e) {
+              Thread.currentThread().interrupt();
+              return -1;
+          }
+      }
+      return calls.get();
+  }
+
+  static final class Lazy {
+      private final AtomicInteger calls;
+      // complete: volatile field, constructor and get()
+  }
+  ```
+signature: public int initCalls(int threads)
+examples:
+- input: threads = 4
+  output: '1'
+reference_links:
+- https://docs.oracle.com/javase/specs/jls/se17/html/jls-12.html
+concepts:
+- JAVA.safe-singleton
+tests:
+- args: '1'
+  expected: '1'
+  hidden: false
+- args: '4'
+  expected: '1'
+  hidden: false
+- args: '8'
+  expected: '1'
+  hidden: true
+- args: '0'
+  expected: '0'
+  hidden: false
+reference_solution: |
+  public int initCalls(int threads) {
+      AtomicInteger calls = new AtomicInteger();
+      Lazy lazy = new Lazy(calls);
+      Thread[] ts = new Thread[threads];
+      for (int i = 0; i < threads; i++) {
+          ts[i] = new Thread(() -> lazy.get());
+          ts[i].start();
+      }
+      for (Thread t : ts) {
+          try {
+              t.join();
+          } catch (InterruptedException e) {
+              Thread.currentThread().interrupt();
+              return -1;
+          }
+      }
+      return calls.get();
+  }
+
+  static final class Lazy {
+      private final AtomicInteger calls;
+      private volatile Object value;
+      Lazy(AtomicInteger calls) {
+          this.calls = calls;
+      }
+      Object get() {
+          Object v = value;
+          if (v == null) {
+              synchronized (this) {
+                  v = value;
+                  if (v == null) {
+                      calls.incrementAndGet();
+                      v = new Object();
+                      value = v;
+                  }
+              }
+          }
+          return v;
+      }
+  }
+grader: java-driver
+status: PUBLISHED

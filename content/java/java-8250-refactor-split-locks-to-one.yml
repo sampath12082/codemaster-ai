@@ -1,0 +1,69 @@
+id: java-8250-refactor-split-locks-to-one
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Use One Lock for the Range
+skills:
+- thread-safety
+- locking
+- invariants
+objectives:
+- Use One Lock for the Range
+statement: |
+  Refactor setRange so lo and hi are guarded by one lock, not two. Reject a range where newLo is greater than newHi, returning "invalid". Otherwise store both values under the one lock and return lo, two dots, and hi, such as "1..5". Keep the output the same as the code below.
+
+  ```
+  private final Object loLock = new Object();
+  private final Object hiLock = new Object();
+  private int lo, hi;
+
+  public String setRange(int newLo, int newHi) {
+      if (newLo > newHi) return "invalid";
+      synchronized (loLock) { lo = newLo; }
+      synchronized (hiLock) { hi = newHi; }
+      synchronized (loLock) {
+          synchronized (hiLock) { return lo + ".." + hi; }
+      }
+  }
+  ```
+signature: public String setRange(int newLo, int newHi)
+examples:
+- input: newLo = 1, newHi = 5
+  output: '"1..5"'
+reference_links:
+- https://docs.oracle.com/javase/tutorial/essential/concurrency/syncmeth.html
+concepts:
+- JAVA.guarded-state
+tests:
+- args: 1, 5
+  expected: '"1..5"'
+  hidden: false
+- args: 3, 3
+  expected: '"3..3"'
+  hidden: true
+- args: 6, 2
+  expected: '"invalid"'
+  hidden: true
+- args: -2, 0
+  expected: '"-2..0"'
+  hidden: true
+reference_solution: |
+  private final Object lock = new Object();
+  private int lo, hi;
+
+  public String setRange(int newLo, int newHi) {
+      if (newLo > newHi) return "invalid";
+      synchronized (lock) {
+          lo = newLo;
+          hi = newHi;
+          return lo + ".." + hi;
+      }
+  }
+grader: java-driver
+status: PUBLISHED
