@@ -1,0 +1,83 @@
+id: java-4120-debug-xxe-doctype-leak
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Refuse DOCTYPE Before Expansion
+skills:
+- security
+- owasp
+- xml
+- xxe
+- parser-configuration
+objectives:
+- Refuse DOCTYPE Before Expansion
+statement: |
+  The method below returns the text of a document's root element. A review found that it still accepts a document with a DOCTYPE that declares an internal entity, because the only protections it sets are the expansion and XInclude flags. Fix the method so that any document type declaration is refused. Return null for null input, malformed input or refused input.
+
+  ```
+  public String rootText(String xml) {
+      try {
+          javax.xml.parsers.DocumentBuilderFactory f = javax.xml.parsers.DocumentBuilderFactory.newInstance();
+          f.setExpandEntityReferences(false);
+          f.setXIncludeAware(false);
+          org.w3c.dom.Document d = f.newDocumentBuilder().parse(
+                  new java.io.ByteArrayInputStream(xml.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+          return d.getDocumentElement().getTextContent();
+      } catch (Exception e) {
+          return null;
+      }
+  }
+  ```
+signature: public String rootText(String xml)
+examples:
+- input: '"<a>b</a>"'
+  output: '"b"'
+reference_links:
+- https://cheatsheetseries.owasp.org/cheatsheets/XML_External_Entity_Prevention_Cheat_Sheet.html
+concepts:
+- JAVA.owasp-xxe
+tests:
+- args: '"<a>b</a>"'
+  expected: '"b"'
+  hidden: false
+- args: '"<!DOCTYPE a><a>b</a>"'
+  expected: 'null'
+  hidden: true
+- args: '"<!DOCTYPE a [<!ENTITY e \"x\">]><a>&e;</a>"'
+  expected: 'null'
+  hidden: true
+- args: (String) null
+  expected: 'null'
+  hidden: true
+- args: '"<a>b&amp;c</a>"'
+  expected: '"b&c"'
+  hidden: true
+- args: '"<a>b"'
+  expected: 'null'
+  hidden: true
+reference_solution: |
+  public String rootText(String xml) {
+      if (xml == null) {
+          return null;
+      }
+      try {
+          javax.xml.parsers.DocumentBuilderFactory f = javax.xml.parsers.DocumentBuilderFactory.newInstance();
+          f.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+          f.setFeature(javax.xml.XMLConstants.FEATURE_SECURE_PROCESSING, true);
+          f.setExpandEntityReferences(false);
+          f.setXIncludeAware(false);
+          org.w3c.dom.Document d = f.newDocumentBuilder().parse(
+                  new java.io.ByteArrayInputStream(xml.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+          return d.getDocumentElement().getTextContent();
+      } catch (Exception e) {
+          return null;
+      }
+  }
+grader: java-driver
+status: PUBLISHED
