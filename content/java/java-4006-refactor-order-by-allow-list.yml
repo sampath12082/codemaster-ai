@@ -1,0 +1,61 @@
+id: java-4006-refactor-order-by-allow-list
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Refactor an ORDER BY Built From User Input
+skills:
+- security
+- owasp
+- sql-injection
+- prepared-statements
+objectives:
+- Refactor an ORDER BY Built From User Input
+statement: |
+  The method below puts the caller's column name straight into the SQL text. Refactor it so only fixed column names can reach the statement. Recognise "id", "name" and "price" exactly, in lower case. Any other value sorts by id. The query text must keep the same form for the valid cases.
+
+  ```
+  public String orderBySql(String column) {
+      return "SELECT id, name, price FROM products ORDER BY " + column;
+  }
+  ```
+signature: public String orderBySql(String column)
+examples:
+- input: column = "name"
+  output: SELECT id, name, price FROM products ORDER BY name
+- input: column = "unknown"
+  output: SELECT id, name, price FROM products ORDER BY id
+reference_links:
+- https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html
+concepts:
+- JAVA.owasp-sql-injection
+tests:
+- args: '"name"'
+  expected: '"SELECT id, name, price FROM products ORDER BY name"'
+  hidden: false
+- args: '"price"'
+  expected: '"SELECT id, name, price FROM products ORDER BY price"'
+  hidden: false
+- args: '"id"'
+  expected: '"SELECT id, name, price FROM products ORDER BY id"'
+  hidden: false
+- args: '"created"'
+  expected: '"SELECT id, name, price FROM products ORDER BY id"'
+  hidden: true
+- args: 'null'
+  expected: '"SELECT id, name, price FROM products ORDER BY id"'
+  hidden: true
+reference_solution: |
+  public String orderBySql(String column) {
+      String sort = "id";
+      if ("name".equals(column)) sort = "name";
+      else if ("price".equals(column)) sort = "price";
+      return "SELECT id, name, price FROM products ORDER BY " + sort;
+  }
+grader: java-driver
+status: PUBLISHED
