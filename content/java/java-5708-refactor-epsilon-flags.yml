@@ -1,0 +1,57 @@
+id: java-5708-refactor-epsilon-flags
+technology: JAVA
+versions:
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Simplify a JVM Flag Builder
+skills:
+- gc
+- epsilon
+- testing
+- jvm
+objectives:
+- Simplify a JVM Flag Builder
+statement: |
+  Refactor the method so it builds the same string with less duplication. Keep the exact output: the heap flag first, then a space and the collector flags. Use a ternary and a single heap string, with no duplicated concatenation of the heap flag.
+
+  ```
+  public String jvmFlags(boolean epsilon, int heapMb) {
+      if (epsilon) {
+          return "-Xmx" + heapMb + "m -XX:+UnlockExperimentalVMOptions -XX:+UseEpsilonGC";
+      } else {
+          return "-Xmx" + heapMb + "m -XX:+UseG1GC";
+      }
+  }
+  ```
+signature: public String jvmFlags(boolean epsilon, int heapMb)
+examples:
+- input: epsilon = true, heapMb = 512
+  output: -Xmx512m -XX:+UnlockExperimentalVMOptions -XX:+UseEpsilonGC
+reference_links:
+- https://openjdk.org/jeps/318
+concepts:
+- JAVA.epsilon-gc
+tests:
+- args: true, 512
+  expected: '"-Xmx512m -XX:+UnlockExperimentalVMOptions -XX:+UseEpsilonGC"'
+  hidden: false
+- args: false, 2048
+  expected: '"-Xmx2048m -XX:+UseG1GC"'
+  hidden: true
+- args: true, 64
+  expected: '"-Xmx64m -XX:+UnlockExperimentalVMOptions -XX:+UseEpsilonGC"'
+  hidden: true
+reference_solution: |
+  public String jvmFlags(boolean epsilon, int heapMb) {
+      String heap = "-Xmx" + heapMb + "m";
+      String collector = epsilon
+          ? "-XX:+UnlockExperimentalVMOptions -XX:+UseEpsilonGC"
+          : "-XX:+UseG1GC";
+      return heap + " " + collector;
+  }
+grader: java-driver
+status: PUBLISHED
