@@ -1,0 +1,81 @@
+id: java-3832-debug-over-broad-dotdot-check
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Fix an Over-Broad Dot-Dot Check
+skills:
+- owasp
+- path-traversal
+- file-access
+objectives:
+- Fix an Over-Broad Dot-Dot Check
+statement: |
+  toSafeRelative should refuse names that climb out of the base, and should keep valid names. It currently refuses any name that contains two dots in a row, so the valid name "report..v2.txt" is refused. Fix it to check each segment separately: a segment that is exactly two dots is refused, a dot segment is dropped and empty segments are dropped.
+
+  ```
+  public String toSafeRelative(String name) {
+      if (name == null || name.startsWith("/") || name.contains("..")) {
+          return null;
+      }
+      List<String> parts = new ArrayList<>();
+      for (String p : name.split("/")) {
+          if (!p.equals(".") && !p.isEmpty()) {
+              parts.add(p);
+          }
+      }
+      return String.join("/", parts);
+  }
+  ```
+signature: public String toSafeRelative(String name)
+examples:
+- input: name = "a/./b"
+  output: '"a/b"'
+- input: name = "a/../b"
+  output: 'null'
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html
+concepts:
+- JAVA.owasp-path-traversal
+tests:
+- args: '"report..v2.txt"'
+  expected: '"report..v2.txt"'
+  hidden: false
+- args: '"a/../b"'
+  expected: 'null'
+  hidden: false
+- args: '"reports/2024"'
+  expected: '"reports/2024"'
+  hidden: true
+- args: '"/etc"'
+  expected: 'null'
+  hidden: true
+- args: '"a/./b"'
+  expected: '"a/b"'
+  hidden: false
+- args: 'null'
+  expected: 'null'
+  hidden: false
+reference_solution: |
+  public String toSafeRelative(String name) {
+      if (name == null || name.startsWith("/")) {
+          return null;
+      }
+      List<String> parts = new ArrayList<>();
+      for (String p : name.split("/")) {
+          if (p.equals("..")) {
+              return null;
+          }
+          if (!p.equals(".") && !p.isEmpty()) {
+              parts.add(p);
+          }
+      }
+      return String.join("/", parts);
+  }
+grader: java-driver
+status: PUBLISHED
