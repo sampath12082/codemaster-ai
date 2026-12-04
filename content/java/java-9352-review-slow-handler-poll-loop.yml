@@ -1,0 +1,31 @@
+id: java-9352-review-slow-handler-poll-loop
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: A Slow Handler in the Poll Loop
+skills:
+- distributed-systems
+- consumer-groups
+- partitions
+- rebalancing
+objectives:
+- A Slow Handler in the Poll Loop
+statement: A consumer calls an HTTP service synchronously for each record, inside the poll loop. The call takes 2 to 40 seconds. max.poll.records is 500, and max.poll.interval.ms is left at its default of 5 minutes. Offsets are committed by a timer every five seconds. Review the design.
+examples:
+- input: 'Scenario: A Slow Handler in the Poll Loop'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://kafka.apache.org/documentation/#intro_consumers
+concepts:
+- JAVA.dsb-consumer-group
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Problems. A batch of 500 records at up to 40 seconds each can take about 5.5 hours. That is far past max.poll.interval.ms (300000 ms), so the member is removed, the batch is reprocessed by another consumer, and rebalances follow. The timer commit can record offsets for records whose processing has not finished, so a crash after a commit loses work. Fix: commit manually, after each batch or record is processed, and only up to the contiguous completed offset. Lower max.poll.records so that the batch time stays under the interval. Process with a bounded worker pool, and pause the partitions while work is in flight, or move the slow call to a separate stage with a retry topic. Make the handler idempotent, for example by deduplicating on the event id, because redelivery is expected. Alert on the rebalance count and on consumer lag.
+grader: manual-review
+status: PUBLISHED

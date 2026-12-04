@@ -1,0 +1,63 @@
+id: java-9348-debug-partition-for-key
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Partition Lookup Fails for One Key
+skills:
+- distributed-systems
+- consumer-groups
+- partitions
+- rebalancing
+objectives:
+- Partition Lookup Fails for One Key
+statement: |
+  `partitionFor` should choose a partition for a record key from the key's hash code, so that the same key always maps to the same partition. The result must be between 0 and partitions - 1.
+
+  A bug report says that the key `polygenelubricants` throws ArrayIndexOutOfBoundsException on a 6-partition topic. The method is:
+
+  ```
+  public int partitionFor(String key, int partitions) {
+      return Math.abs(key.hashCode()) % partitions;
+  }
+  ```
+
+  The hash code of `polygenelubricants` is Integer.MIN_VALUE. Math.abs of that value is still negative, so the result is negative. Fix the method.
+signature: public int partitionFor(String key, int partitions)
+examples:
+- input: key = polygenelubricants, partitions = 6
+  output: '4'
+reference_links:
+- https://kafka.apache.org/documentation/#intro_consumers
+concepts:
+- JAVA.dsb-consumer-group
+tests:
+- args: '"polygenelubricants", 6'
+  expected: '4'
+  hidden: true
+- args: '"abc", 3'
+  expected: '0'
+  hidden: true
+- args: '"user-42", 5'
+  expected: '4'
+  hidden: true
+- args: '"", 4'
+  expected: '0'
+  hidden: true
+- args: '"order-7", 1'
+  expected: '0'
+  hidden: true
+- args: '"a", 8'
+  expected: '1'
+  hidden: true
+reference_solution: |
+  public int partitionFor(String key, int partitions) {
+      return Math.floorMod(key.hashCode(), partitions);
+  }
+grader: java-driver
+status: PUBLISHED

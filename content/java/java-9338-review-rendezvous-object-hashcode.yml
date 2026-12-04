@@ -1,0 +1,30 @@
+id: java-9338-review-rendezvous-object-hashcode
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: A Score Built on Object.hashCode
+skills:
+- distributed-systems
+- rendezvous-hashing
+- partitioning
+objectives:
+- A Score Built on Object.hashCode
+statement: A service computes a rendezvous score by mixing `server.hashCode()` with the key's hash. The `server` objects come from a class that does not override `hashCode`. Routing looks stable in tests, but after each restart the clients send the same keys to different servers. Review the design.
+examples:
+- input: 'Scenario: A Score Built on Object.hashCode'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://en.wikipedia.org/wiki/Rendezvous_hashing
+concepts:
+- JAVA.dsb-rendezvous-hashing
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  The defect is that the default Object.hashCode is identity-based. It is not stable across JVM runs, so every server's score changes after each restart. Clients that restart route keys differently, and clients in the same fleet can disagree. Fix: score on a stable identifier, such as the configured server name, with a specified hash function, for example a fixed 64-bit mix over the UTF-8 bytes of the name and the key. Add a test that the score is the same across two JVM runs. Document the hash function as part of the protocol. Break ties on the server name, not on the order in which a collection returns its elements.
+grader: manual-review
+status: PUBLISHED

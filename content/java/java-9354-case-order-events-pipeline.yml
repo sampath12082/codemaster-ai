@@ -1,0 +1,31 @@
+id: java-9354-case-order-events-pipeline
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: An Order Events Pipeline
+skills:
+- distributed-systems
+- consumer-groups
+- partitions
+- rebalancing
+objectives:
+- An Order Events Pipeline
+statement: Design the consumer side of an order events topic with 24 partitions. Per-customer ordering must hold. Side effects, such as sending an email or charging a fee, must happen once per event even when messages are redelivered. The service must scale to 30 instances and deploy rolling without a storm of rebalances. At peak it handles 20,000 events per second. Describe the partition key, assignment and scaling, processing and commit order, idempotency, failure and retry handling, and how you monitor and test it.
+examples:
+- input: 'Scenario: An Order Events Pipeline'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://kafka.apache.org/documentation/#intro_consumers
+concepts:
+- JAVA.dsb-consumer-group
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Partition key: the customer id, so one customer's events land on one partition and stay in order. Scaling: 24 partitions allow only 24 busy consumers, so 6 of the 30 instances would sit idle. Either choose 30 or 60 partitions up front, or accept the limit. At 20,000 per second, each partition handles about 833 per second, so check the headroom. Rolling deploys: use static membership with group.instance.id, and cooperative sticky assignment. Processing: deduplicate with an event id held in a table with a unique constraint. If the side effect is a database write, write the dedupe record in the same transaction. For external side effects, use the provider's idempotency keys, or an outbox. Commit offsets after processing. Failures: retry with backoff through a retry topic, and send to a dead-letter topic after N attempts. Retries break strict order, so either block the partition on transient failures or accept reordering where the business rules allow it. Monitoring: lag per partition, processing time, rebalance count and dead-letter count. Tests: integration tests with a real broker, redelivery tests that force a commit failure, a load test at 20,000 per second, and a rolling-deploy rehearsal.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,30 @@
+id: java-9312-case-travel-booking-saga
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: A Travel Booking Saga
+skills:
+- distributed-systems
+- sagas
+- compensation
+objectives:
+- A Travel Booking Saga
+statement: Design a travel booking saga across flight, hotel and car rental services. A booking must confirm all three or none. The flight provider is slow and sometimes accepts a booking it later cancels. Customers can cancel any part later. The platform takes 2,000 bookings per minute at peak. Describe the saga steps, the compensations, the state model, the idempotency and messaging approach, and how you test it.
+examples:
+- input: 'Scenario: A Travel Booking Saga'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://microservices.io/patterns/data/saga.html
+concepts:
+- JAVA.dsb-saga
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Use an orchestrated saga with states such as PENDING, FLIGHT_HELD, HOTEL_HELD, CAR_HELD, CONFIRMED, COMPENSATING, CANCELLED and MANUAL_REVIEW. Each provider uses hold and then confirm. A hold has an expiry and can be released, so releasing a hold is the compensation. Confirm the non-compensable step last. For flights, confirmation is the pivot: after ticketing, cancelling costs a fee and needs a refund, so the steps after it must be retriable. Derive an idempotency key for each provider call from the saga id and the step. Save saga state in the same transaction as the outbox event. Workers publish the commands, and each step has its own timeout. A reconciliation job asks the providers about sagas whose outcome is unknown. A customer cancellation starts a compensating saga on the same machinery. Load: 2,000 per minute is about 33 per second, which is small. Partition the messages by booking id, and scale the stateless workers horizontally. Tests: state-transition unit tests, contract tests against provider sandboxes or fakes, and fault injection. Inject timeouts at each step, duplicate messages, and a crash after the provider call but before the result is saved. Check that every terminal state leaves no held inventory.
+grader: manual-review
+status: PUBLISHED

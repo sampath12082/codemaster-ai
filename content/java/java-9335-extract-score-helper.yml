@@ -1,0 +1,77 @@
+id: java-9335-extract-score-helper
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Extract the Score Function
+skills:
+- distributed-systems
+- rendezvous-hashing
+- partitioning
+objectives:
+- Extract the Score Function
+statement: |
+  Refactor `ownerFor` so that the scoring formula lives in one helper named `score`. The formula appears twice in the original, once for the first node and once in the loop. Keep the results identical, including the rule that the earlier node wins a tie.
+
+  ```
+  public String ownerFor(String[] nodes, int key) {
+      String best = nodes[0];
+      int bestScore = (nodes[0].length() * 31 + key) % 17;
+      for (int i = 1; i < nodes.length; i++) {
+          int s = (nodes[i].length() * 31 + key) % 17;
+          if (s > bestScore) {
+              bestScore = s;
+              best = nodes[i];
+          }
+      }
+      return best;
+  }
+  ```
+signature: public String ownerFor(String[] nodes, int key)
+examples:
+- input: nodes = [alpha, beta, gamma], key = 12
+  output: '"alpha"'
+reference_links:
+- https://en.wikipedia.org/wiki/Rendezvous_hashing
+concepts:
+- JAVA.dsb-rendezvous-hashing
+tests:
+- args: new String[]{"alpha","beta","gamma"}, 12
+  expected: '"alpha"'
+  hidden: false
+- args: new String[]{"beta","gamma"}, 12
+  expected: '"gamma"'
+  hidden: false
+- args: new String[]{"x"}, 0
+  expected: '"x"'
+  hidden: true
+- args: new String[]{"ab","cd"}, 1
+  expected: '"ab"'
+  hidden: true
+- args: new String[]{"abc","a","zz"}, 3
+  expected: '"zz"'
+  hidden: true
+reference_solution: |
+  private static int score(String node, int key) {
+      return (node.length() * 31 + key) % 17;
+  }
+
+  public String ownerFor(String[] nodes, int key) {
+      String best = nodes[0];
+      int bestScore = score(nodes[0], key);
+      for (int i = 1; i < nodes.length; i++) {
+          int s = score(nodes[i], key);
+          if (s > bestScore) {
+              bestScore = s;
+              best = nodes[i];
+          }
+      }
+      return best;
+  }
+grader: java-driver
+status: PUBLISHED

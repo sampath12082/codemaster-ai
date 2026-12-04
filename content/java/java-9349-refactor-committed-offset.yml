@@ -1,0 +1,64 @@
+id: java-9349-refactor-committed-offset
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Simplify a Committed Offset Calculation
+skills:
+- distributed-systems
+- consumer-groups
+- partitions
+- rebalancing
+objectives:
+- Simplify a Committed Offset Calculation
+statement: |
+  Refactor `committedOffset` to use the Java 8 stream API while keeping the results identical. Kafka commits the offset of the next record to read, which is one past the last processed offset. `processed` holds the offsets handled in this batch, in any order. An empty batch commits 0.
+
+  ```
+  public long committedOffset(long[] processed) {
+      long last = -1;
+      for (int i = 0; i < processed.length; i++) {
+          if (processed[i] > last) {
+              last = processed[i];
+          }
+      }
+      return last + 1;
+  }
+  ```
+signature: public long committedOffset(long[] processed)
+examples:
+- input: processed = [3, 4, 5]
+  output: '6'
+- input: processed = []
+  output: '0'
+reference_links:
+- https://kafka.apache.org/documentation/#intro_consumers
+concepts:
+- JAVA.dsb-consumer-group
+tests:
+- args: new long[]{3,4,5}
+  expected: 6L
+  hidden: false
+- args: new long[]{}
+  expected: 0L
+  hidden: false
+- args: new long[]{10,2,7}
+  expected: 11L
+  hidden: true
+- args: new long[]{0}
+  expected: 1L
+  hidden: true
+- args: new long[]{42,41,43,40}
+  expected: 44L
+  hidden: true
+reference_solution: |
+  public long committedOffset(long[] processed) {
+      return Arrays.stream(processed).max().orElse(-1L) + 1;
+  }
+grader: java-driver
+status: PUBLISHED

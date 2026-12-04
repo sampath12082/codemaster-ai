@@ -1,0 +1,73 @@
+id: java-9321-refactor-ring-lookup-ceiling
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Refactor a Ring Lookup With ceilingEntry
+skills:
+- distributed-systems
+- consistent-hashing
+- partitioning
+objectives:
+- Refactor a Ring Lookup With ceilingEntry
+statement: |
+  Refactor `lookup` so that it uses `TreeMap.ceilingEntry` instead of the manual scan and the `found` flag. The positions may arrive in any order. Keep the results identical: the owner is the node at the first position at or after the key, or the node at the first position when none exists.
+
+  ```
+  public String lookup(int[] positions, String[] names, int key) {
+      TreeMap<Integer, String> ring = new TreeMap<Integer, String>();
+      for (int i = 0; i < positions.length; i++) {
+          ring.put(positions[i], names[i]);
+      }
+      String answer = null;
+      boolean found = false;
+      for (Map.Entry<Integer, String> e : ring.entrySet()) {
+          if (!found && e.getKey() >= key) {
+              answer = e.getValue();
+              found = true;
+          }
+      }
+      if (!found) {
+          answer = ring.firstEntry().getValue();
+      }
+      return answer;
+  }
+  ```
+signature: public String lookup(int[] positions, String[] names, int key)
+examples:
+- input: positions = [50, 10, 90], names = [B, A, C], key = 60
+  output: '"C"'
+reference_links:
+- https://en.wikipedia.org/wiki/Consistent_hashing
+concepts:
+- JAVA.dsb-consistent-hashing
+tests:
+- args: new int[]{50,10,90}, new String[]{"B","A","C"}, 60
+  expected: '"C"'
+  hidden: false
+- args: new int[]{90,10,50}, new String[]{"C","A","B"}, 5
+  expected: '"A"'
+  hidden: false
+- args: new int[]{90,10,50}, new String[]{"C","A","B"}, 50
+  expected: '"B"'
+  hidden: true
+- args: new int[]{90,10,50}, new String[]{"C","A","B"}, 91
+  expected: '"A"'
+  hidden: true
+reference_solution: |
+  public String lookup(int[] positions, String[] names, int key) {
+      TreeMap<Integer, String> ring = new TreeMap<Integer, String>();
+      for (int i = 0; i < positions.length; i++) {
+          ring.put(positions[i], names[i]);
+      }
+      Map.Entry<Integer, String> owner = ring.ceilingEntry(key);
+      if (owner == null) owner = ring.firstEntry();
+      return owner.getValue();
+  }
+grader: java-driver
+status: PUBLISHED

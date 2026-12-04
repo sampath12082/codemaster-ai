@@ -1,0 +1,31 @@
+id: java-9350-scenario-lag-after-rebalance
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Lag Grows After Every Rebalance
+skills:
+- distributed-systems
+- consumer-groups
+- partitions
+- rebalancing
+objectives:
+- Lag Grows After Every Rebalance
+statement: A consumer group of 10 instances rebalances every few minutes after a deploy. After each rebalance, consumer lag on one partition climbs for minutes and then drains. The other partitions are fine. How do you explain and fix this?
+examples:
+- input: 'Scenario: Lag Grows After Every Rebalance'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://kafka.apache.org/documentation/#intro_consumers
+concepts:
+- JAVA.dsb-consumer-group
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Under the eager protocol, every rebalance stops all processing. Each consumer that takes over restarts from the last committed offset, so records processed after that commit are handled again. The lagging partition may also be the one that keeps moving between consumers. It could hold a poison message that fails and is redelivered, or a hot key. Check the rebalance log, the commit behaviour (automatic or manual, and whether commits follow processing), and the poll durations per instance. Fix: use cooperative rebalancing, and use static membership with group.instance.id so that restarts do not rebalance. Commit after processing. Make the handler idempotent, since replays are expected. Set max.poll.records so that one batch finishes well within max.poll.interval.ms. Confirm with lag per partition over time and the rebalance count after the change.
+grader: manual-review
+status: PUBLISHED
