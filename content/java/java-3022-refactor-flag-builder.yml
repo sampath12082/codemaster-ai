@@ -1,0 +1,63 @@
+id: java-3022-refactor-flag-builder
+technology: JAVA
+versions:
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Refactor the Flag Builder
+skills:
+- encapsulation
+- reflection
+- jep-403
+objectives:
+- Refactor the Flag Builder
+statement: |
+  `flagsFor` turns a list of `module/package` names into one `--add-opens` flag each, opening the package to ALL-UNNAMED. Trim each name, skip null and blank entries, drop duplicates (keeping the first) and keep the input order. The current version is correct but verbose. Refactor it with a stream pipeline and keep the output identical.
+
+  ```
+  public List<String> flagsFor(List<String> packages) {
+      List<String> flags = new ArrayList<>();
+      for (int i = 0; i < packages.size(); i++) {
+          String p = packages.get(i);
+          if (p == null || p.trim().length() == 0) continue;
+          String t = p.trim();
+          boolean dup = false;
+          for (String f : flags) {
+              if (f.equals("--add-opens " + t + "=ALL-UNNAMED")) dup = true;
+          }
+          if (!dup) flags.add("--add-opens " + t + "=ALL-UNNAMED");
+      }
+      return flags;
+  }
+  ```
+signature: public List<String> flagsFor(List<String> packages)
+examples:
+- input: java.base/java.lang then java.base/java.util
+  output: '[--add-opens java.base/java.lang=ALL-UNNAMED, --add-opens java.base/java.util=ALL-UNNAMED]'
+reference_links:
+- https://openjdk.org/jeps/403
+concepts:
+- JAVA.strong-encapsulation
+tests:
+- args: Arrays.asList("java.base/java.lang", "java.base/java.util")
+  expected: List.of("--add-opens java.base/java.lang=ALL-UNNAMED", "--add-opens java.base/java.util=ALL-UNNAMED")
+  hidden: true
+- args: Arrays.asList(" java.base/java.io ", "", null, "java.base/java.io")
+  expected: List.of("--add-opens java.base/java.io=ALL-UNNAMED")
+  hidden: true
+- args: Arrays.asList()
+  expected: List.of()
+  hidden: true
+reference_solution: |
+  public List<String> flagsFor(List<String> packages) {
+      return packages.stream()
+          .filter(p -> p != null && !p.isBlank())
+          .map(String::trim)
+          .distinct()
+          .map(p -> "--add-opens " + p + "=ALL-UNNAMED")
+          .collect(Collectors.toList());
+  }
+grader: java-driver
+status: PUBLISHED
