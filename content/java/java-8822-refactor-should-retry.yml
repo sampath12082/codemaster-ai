@@ -1,0 +1,65 @@
+id: java-8822-refactor-should-retry
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Flatten a Nested Retry Decision
+skills:
+- timeouts
+- retries
+- backoff
+- distributed-systems
+objectives:
+- Flatten a Nested Retry Decision
+statement: |
+  Refactor shouldRetry into a single boolean expression with no nested ifs. Behaviour must stay the same. Retry only transient statuses 429, 502, 503 and 504, and only while fewer than 3 attempts have been made. attempt counts the attempts already made.
+
+  ```
+  public boolean shouldRetry(int status, int attempt) {
+      if (attempt < 3) {
+          if (status == 429) {
+              return true;
+          }
+          if (status == 502 || status == 503 || status == 504) {
+              return true;
+          }
+      }
+      return false;
+  }
+  ```
+signature: public boolean shouldRetry(int status, int attempt)
+examples:
+- input: status = 429, attempt = 1
+  output: 'true'
+reference_links:
+- https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/
+concepts:
+- JAVA.timeouts-and-retries
+tests:
+- args: 429, 1
+  expected: 'true'
+  hidden: false
+- args: 400, 1
+  expected: 'false'
+  hidden: false
+- args: 503, 3
+  expected: 'false'
+  hidden: true
+- args: 504, 2
+  expected: 'true'
+  hidden: true
+- args: 500, 1
+  expected: 'false'
+  hidden: true
+reference_solution: |
+  public boolean shouldRetry(int status, int attempt) {
+      boolean transientFailure = status == 429 || status == 502 || status == 503 || status == 504;
+      return attempt < 3 && transientFailure;
+  }
+grader: java-driver
+status: PUBLISHED

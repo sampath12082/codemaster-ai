@@ -1,0 +1,77 @@
+id: java-8820-debug-attempt-budget-check-after
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Attempts That Overrun the Budget
+skills:
+- timeouts
+- retries
+- backoff
+- distributed-systems
+objectives:
+- Attempts That Overrun the Budget
+statement: |
+  attempts(budgetMs, perAttemptMs, failures) simulates a client. Each attempt costs perAttemptMs. The first failures attempts fail, then the next attempt succeeds. The method returns the 1-based number of the successful attempt. An attempt may start only if it can finish within the remaining budget, otherwise return -1.
+
+  The current code starts attempts that do not fit in the budget. Find the bug and fix it.
+
+  ```
+  public int attempts(int budgetMs, int perAttemptMs, int failures) {
+      int spent = 0;
+      int n = 0;
+      while (true) {
+          n++;
+          spent += perAttemptMs;
+          if (n > failures) {
+              return n;
+          }
+          if (spent > budgetMs) {
+              return -1;
+          }
+      }
+  }
+  ```
+signature: public int attempts(int budgetMs, int perAttemptMs, int failures)
+examples:
+- input: budgetMs = 200, perAttemptMs = 60, failures = 2
+  output: '3'
+reference_links:
+- https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/
+concepts:
+- JAVA.timeouts-and-retries
+tests:
+- args: 200, 60, 2
+  expected: '3'
+  hidden: false
+- args: 100, 60, 1
+  expected: '-1'
+  hidden: true
+- args: 50, 60, 0
+  expected: '-1'
+  hidden: true
+- args: 0, 0, 0
+  expected: '1'
+  hidden: true
+reference_solution: |
+  public int attempts(int budgetMs, int perAttemptMs, int failures) {
+      int spent = 0;
+      int n = 0;
+      while (true) {
+          if (spent + perAttemptMs > budgetMs) {
+              return -1;
+          }
+          spent += perAttemptMs;
+          n++;
+          if (n > failures) {
+              return n;
+          }
+      }
+  }
+grader: java-driver
+status: PUBLISHED
