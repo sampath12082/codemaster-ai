@@ -1,0 +1,68 @@
+id: java-4722-refactor-loadable-count
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Move a Try Block Into a Helper
+skills:
+- classloading
+- delegation
+objectives:
+- Move a Try Block Into a Helper
+statement: |
+  Refactor the method so the try and catch move into a private static helper named loadable that returns a boolean, and the count is computed with a stream. Use Class.forName with initialize set to false and the system class loader, so nothing is initialised. Behaviour must stay the same.
+
+  ```
+  public int countLoadable(String[] names) {
+      int count = 0;
+      for (String n : names) {
+          try {
+              Class.forName(n, false, ClassLoader.getSystemClassLoader());
+              count++;
+          } catch (ClassNotFoundException e) {
+              // skip names that cannot be loaded
+          }
+      }
+      return count;
+  }
+  ```
+signature: public int countLoadable(String[] names)
+examples:
+- input: new String[]{"java.lang.String", "no.such.Type"}
+  output: '1'
+reference_links:
+- https://docs.oracle.com/javase/specs/jvms/se21/html/jvms-5.html
+concepts:
+- JAVA.class-loading
+tests:
+- args: new String[]{"java.lang.String","java.util.List"}
+  expected: '2'
+  hidden: true
+- args: new String[]{}
+  expected: '0'
+  hidden: true
+- args: new String[]{"no.such.Type"}
+  expected: '0'
+  hidden: true
+- args: new String[]{"java.lang.Runnable","x.y.Z","java.util.Map"}
+  expected: '2'
+  hidden: true
+reference_solution: |
+  private static boolean loadable(String name) {
+      try {
+          Class.forName(name, false, ClassLoader.getSystemClassLoader());
+          return true;
+      } catch (ClassNotFoundException e) {
+          return false;
+      }
+  }
+  public int countLoadable(String[] names) {
+      return (int) Arrays.stream(names).filter(Solution::loadable).count();
+  }
+grader: java-driver
+status: PUBLISHED
