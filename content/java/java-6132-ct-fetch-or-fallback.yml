@@ -1,0 +1,71 @@
+id: java-6132-ct-fetch-or-fallback
+technology: JAVA
+versions:
+- '11'
+- '17'
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Fetch With a Timeout and Error Mapping
+skills:
+- concurrency
+- completable-future
+- timeouts
+objectives:
+- Fetch With a Timeout and Error Mapping
+statement: |
+  Write `fetchOrFallback` using the helper `lookup`, which is given. Return the value when it arrives. If it does not arrive within 30 milliseconds, return "fallback". If the lookup fails, for example with a null key, return "error". Unwrap a CompletionException before you check the cause. The future must not hang.
+
+  ```
+  static CompletableFuture<String> lookup(String key) {
+      if (key == null) return CompletableFuture.failedFuture(new IllegalArgumentException("null key"));
+      if (key.isEmpty()) return new CompletableFuture<>();   // never completes
+      return CompletableFuture.completedFuture("v:" + key);
+  }
+
+  public String fetchOrFallback(String key) {
+      // write the method
+  }
+  ```
+signature: public String fetchOrFallback(String key)
+examples:
+- input: key = "abc"
+  output: '"v:abc"'
+- input: key = ""
+  output: '"fallback"'
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/CompletableFuture.html
+concepts:
+- JAVA.completable-timeouts
+tests:
+- args: '"abc"'
+  expected: '"v:abc"'
+  hidden: false
+- args: '""'
+  expected: '"fallback"'
+  hidden: false
+- args: '"xyz"'
+  expected: '"v:xyz"'
+  hidden: true
+- args: 'null'
+  expected: '"error"'
+  hidden: false
+reference_solution: |
+  static CompletableFuture<String> lookup(String key) {
+      if (key == null) return CompletableFuture.failedFuture(new IllegalArgumentException("null key"));
+      if (key.isEmpty()) return new CompletableFuture<>();
+      return CompletableFuture.completedFuture("v:" + key);
+  }
+
+  public String fetchOrFallback(String key) {
+      return lookup(key).orTimeout(30, TimeUnit.MILLISECONDS)
+              .handle((v, ex) -> {
+                  if (ex == null) return v;
+                  Throwable cause = ex instanceof CompletionException && ex.getCause() != null ? ex.getCause() : ex;
+                  return cause instanceof TimeoutException ? "fallback" : "error";
+              })
+              .join();
+  }
+grader: java-driver
+status: PUBLISHED

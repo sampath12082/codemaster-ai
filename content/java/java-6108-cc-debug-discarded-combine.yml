@@ -1,0 +1,64 @@
+id: java-6108-cc-debug-discarded-combine
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: A Combined Result That Is Thrown Away
+skills:
+- concurrency
+- completable-future
+- composition
+objectives:
+- A Combined Result That Is Thrown Away
+statement: |
+  The method should return the price of the item minus a flat discount of 5. It returns the undiscounted price instead. Find the bug and fix it. Keep the helper unchanged.
+
+  ```
+  static CompletableFuture<Integer> priceOf(String item) {
+      return CompletableFuture.supplyAsync(() -> item.length() * 10);
+  }
+
+  public int discountedTotal(String item) {
+      CompletableFuture<Integer> price = priceOf(item);
+      CompletableFuture<Integer> discount = CompletableFuture.completedFuture(5);
+      price.thenCombine(discount, (p, d) -> p - d);
+      return price.join();
+  }
+  ```
+signature: public int discountedTotal(String item)
+examples:
+- input: item = "abc"
+  output: '25'
+- input: item = ""
+  output: '-5'
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/CompletableFuture.html
+concepts:
+- JAVA.completable-compose
+tests:
+- args: '"abc"'
+  expected: '25'
+  hidden: false
+- args: '""'
+  expected: '-5'
+  hidden: false
+- args: '"hello"'
+  expected: '45'
+  hidden: true
+reference_solution: |
+  static CompletableFuture<Integer> priceOf(String item) {
+      return CompletableFuture.supplyAsync(() -> item.length() * 10);
+  }
+
+  public int discountedTotal(String item) {
+      CompletableFuture<Integer> price = priceOf(item);
+      CompletableFuture<Integer> discount = CompletableFuture.completedFuture(5);
+      return price.thenCombine(discount, (p, d) -> p - d).join();
+  }
+grader: java-driver
+status: PUBLISHED

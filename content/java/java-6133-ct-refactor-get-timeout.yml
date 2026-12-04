@@ -1,0 +1,67 @@
+id: java-6133-ct-refactor-get-timeout
+technology: JAVA
+versions:
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace a get Timeout With completeOnTimeout
+skills:
+- concurrency
+- completable-future
+- timeouts
+objectives:
+- Replace a get Timeout With completeOnTimeout
+statement: |
+  Refactor `greet` so it no longer uses `Future.get` with a timeout and a try block. The method must keep the same behaviour: return "Hi guest" when the lookup is late or fails, and the greeting otherwise. Use a single chain of completion stages. Keep the signature and the `lookup` helper.
+
+  ```
+  static CompletableFuture<String> lookup(String name) {
+      if (name.isEmpty()) return new CompletableFuture<>();   // never completes
+      return CompletableFuture.completedFuture("Hi " + name);
+  }
+
+  public String greet(String name) {
+      CompletableFuture<String> f = lookup(name);
+      try {
+          return f.get(50, TimeUnit.MILLISECONDS);
+      } catch (TimeoutException e) {
+          return "Hi guest";
+      } catch (InterruptedException | ExecutionException e) {
+          return "Hi guest";
+      }
+  }
+  ```
+signature: public String greet(String name)
+examples:
+- input: name = "Ann"
+  output: '"Hi Ann"'
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/CompletableFuture.html
+concepts:
+- JAVA.completable-timeouts
+tests:
+- args: '"Ann"'
+  expected: '"Hi Ann"'
+  hidden: false
+- args: '""'
+  expected: '"Hi guest"'
+  hidden: true
+- args: '"Bo"'
+  expected: '"Hi Bo"'
+  hidden: true
+reference_solution: |
+  static CompletableFuture<String> lookup(String name) {
+      if (name.isEmpty()) return new CompletableFuture<>();
+      return CompletableFuture.completedFuture("Hi " + name);
+  }
+
+  public String greet(String name) {
+      return lookup(name).completeOnTimeout("Hi guest", 50, TimeUnit.MILLISECONDS)
+              .exceptionally(ex -> "Hi guest")
+              .join();
+  }
+grader: java-driver
+status: PUBLISHED

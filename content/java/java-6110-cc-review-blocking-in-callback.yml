@@ -1,0 +1,30 @@
+id: java-6110-cc-review-blocking-in-callback
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Blocking Inside a Callback
+skills:
+- concurrency
+- completable-future
+- composition
+objectives:
+- Blocking Inside a Callback
+statement: 'A reviewer reads this service code: `return userFuture.thenApply(u -> fetchOrders(u).join());`, where fetchOrders is an HTTP call that returns a CompletableFuture and the stage runs on the default common pool. Review the design.'
+examples:
+- input: 'Scenario: Blocking Inside a Callback'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/CompletableFuture.html
+concepts:
+- JAVA.completable-compose
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  The thenApply callback blocks on join() inside a common-pool thread. The common pool has roughly one worker per core, so a burst of these calls can starve other async stages in the JVM. The thenApply also returns a future of a future, and the join hides that. Replace it with thenCompose(u -> fetchOrders(u)) so nothing blocks. If a blocking client is unavoidable, run it on a dedicated, bounded executor passed to the Async variant, and add a timeout and a metric to each remote call.
+grader: manual-review
+status: PUBLISHED

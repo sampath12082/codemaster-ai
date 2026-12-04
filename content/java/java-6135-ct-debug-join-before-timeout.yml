@@ -1,0 +1,62 @@
+id: java-6135-ct-debug-join-before-timeout
+technology: JAVA
+versions:
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Waiting Before Setting the Timeout
+skills:
+- concurrency
+- completable-future
+- timeouts
+objectives:
+- Waiting Before Setting the Timeout
+statement: |
+  For an empty name, `greet` never returns. It should wait at most 50 milliseconds and then return "Hi guest". Find the bug in the code below and fix it.
+
+  ```
+  static CompletableFuture<String> lookup(String name) {
+      if (name.isEmpty()) return new CompletableFuture<>();   // never completes
+      return CompletableFuture.completedFuture("Hi " + name);
+  }
+
+  public String greet(String name) {
+      CompletableFuture<String> f = lookup(name);
+      String value = f.join();
+      return f.completeOnTimeout("Hi guest", 50, TimeUnit.MILLISECONDS).join();
+  }
+  ```
+signature: public String greet(String name)
+examples:
+- input: name = "Ann"
+  output: '"Hi Ann"'
+- input: name = ""
+  output: '"Hi guest"'
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/CompletableFuture.html
+concepts:
+- JAVA.completable-timeouts
+tests:
+- args: '"Ann"'
+  expected: '"Hi Ann"'
+  hidden: false
+- args: '""'
+  expected: '"Hi guest"'
+  hidden: false
+- args: '"Bo"'
+  expected: '"Hi Bo"'
+  hidden: true
+reference_solution: |
+  static CompletableFuture<String> lookup(String name) {
+      if (name.isEmpty()) return new CompletableFuture<>();
+      return CompletableFuture.completedFuture("Hi " + name);
+  }
+
+  public String greet(String name) {
+      return lookup(name).completeOnTimeout("Hi guest", 50, TimeUnit.MILLISECONDS).join();
+  }
+grader: java-driver
+status: PUBLISHED

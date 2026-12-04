@@ -1,0 +1,30 @@
+id: java-6112-cc-diagnose-common-pool-starvation
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Common Pool Starvation
+skills:
+- concurrency
+- completable-future
+- composition
+objectives:
+- Common Pool Starvation
+statement: After a release, p99 latency climbs and throughput drops. A thread dump shows many ForkJoinPool.commonPool workers waiting in CompletableFuture.waitingGet, each called from a thenApply callback that calls join(). Diagnose the cause and propose a fix.
+examples:
+- input: 'Scenario: Common Pool Starvation'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/CompletableFuture.html
+concepts:
+- JAVA.completable-compose
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Blocking join() inside callbacks on the common pool holds the few worker threads while they wait on remote calls, and other async stages queue behind them. Confirm with the thread dump, pool metrics and the code path. Fix it by replacing the blocking callback with thenCompose so the remote call returns a future, and by moving any unavoidable blocking work to a bounded executor passed explicitly to the Async stage. Add a load test that shows the pool no longer saturates.
+grader: manual-review
+status: PUBLISHED

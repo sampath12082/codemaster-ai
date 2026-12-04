@@ -1,0 +1,56 @@
+id: java-6119-ce-refactor-whencomplete-to-handle
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace a Manual Completion With handle
+skills:
+- concurrency
+- completable-future
+- exception-handling
+objectives:
+- Replace a Manual Completion With handle
+statement: |
+  Refactor `safeLength` so it uses one `handle` stage instead of a separate result future completed inside `whenComplete`. Behaviour must stay the same: a null input returns -1, and any other input returns its length. Keep the signature.
+
+  ```
+  public int safeLength(String s) {
+      CompletableFuture<Integer> out = new CompletableFuture<>();
+      CompletableFuture.supplyAsync(() -> s.length()).whenComplete((v, ex) -> {
+          if (ex != null) out.complete(-1);
+          else out.complete(v);
+      });
+      return out.join();
+  }
+  ```
+signature: public int safeLength(String s)
+examples:
+- input: s = "abc"
+  output: '3'
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/CompletableFuture.html
+concepts:
+- JAVA.completable-exceptions
+tests:
+- args: '"abc"'
+  expected: '3'
+  hidden: false
+- args: '""'
+  expected: '0'
+  hidden: false
+- args: 'null'
+  expected: '-1'
+  hidden: false
+reference_solution: |
+  public int safeLength(String s) {
+      return CompletableFuture.supplyAsync(() -> s.length())
+              .handle((v, ex) -> ex != null ? -1 : v)
+              .join();
+  }
+grader: java-driver
+status: PUBLISHED

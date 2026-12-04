@@ -1,0 +1,55 @@
+id: java-6106-cc-refactor-nested-callbacks
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Flatten Nested Callbacks Into One Chain
+skills:
+- concurrency
+- completable-future
+- composition
+objectives:
+- Flatten Nested Callbacks Into One Chain
+statement: |
+  Refactor `lengthTimesTwo` so the nested callbacks become one chain of composed stages. The behaviour must stay the same: the result is twice the length of `s`. Keep the signature.
+
+  ```
+  public int lengthTimesTwo(String s) {
+      CompletableFuture<Integer> result = new CompletableFuture<>();
+      CompletableFuture.supplyAsync(() -> s.length()).thenAccept(n -> {
+          CompletableFuture.supplyAsync(() -> n * 2).thenAccept(result::complete);
+      });
+      return result.join();
+  }
+  ```
+signature: public int lengthTimesTwo(String s)
+examples:
+- input: s = "abc"
+  output: '6'
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/CompletableFuture.html
+concepts:
+- JAVA.completable-compose
+tests:
+- args: '"abc"'
+  expected: '6'
+  hidden: false
+- args: '""'
+  expected: '0'
+  hidden: true
+- args: '"hello"'
+  expected: '10'
+  hidden: true
+reference_solution: |
+  public int lengthTimesTwo(String s) {
+      return CompletableFuture.supplyAsync(() -> s.length())
+              .thenCompose(n -> CompletableFuture.supplyAsync(() -> n * 2))
+              .join();
+  }
+grader: java-driver
+status: PUBLISHED
