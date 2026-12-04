@@ -1,0 +1,62 @@
+id: java-5136-refactor-collector-nesting
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Flatten the Collector Choice
+skills:
+- jvm
+- gc
+- ergonomics
+objectives:
+- Flatten the Collector Choice
+statement: |
+  The method below chooses a collector with nested ifs. Refactor it into a single condition with the same results.
+
+  ```
+  public String collector(int cpus, long memBytes) {
+      String result;
+      if (cpus >= 2) {
+          if (memBytes >= 2147483648L) {
+              result = "G1";
+          } else {
+              result = "Serial";
+          }
+      } else {
+          result = "Serial";
+      }
+      return result;
+  }
+  ```
+signature: public String collector(int cpus, long memBytes)
+examples:
+- input: 4, 4294967296L
+  output: '"G1"'
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/gctuning/ergonomics.html
+concepts:
+- JAVA.ergonomics
+tests:
+- args: 4, 4294967296L
+  expected: '"G1"'
+  hidden: false
+- args: 1, 4294967296L
+  expected: '"Serial"'
+  hidden: true
+- args: 2, 1024L
+  expected: '"Serial"'
+  hidden: true
+- args: 8, 2147483648L
+  expected: '"G1"'
+  hidden: true
+reference_solution: |
+  public String collector(int cpus, long memBytes) {
+      return (cpus >= 2 && memBytes >= 2147483648L) ? "G1" : "Serial";
+  }
+grader: java-driver
+status: PUBLISHED
