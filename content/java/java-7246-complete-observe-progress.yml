@@ -1,0 +1,75 @@
+id: java-7246-complete-observe-progress
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODE_COMPLETION
+difficulty: MEDIUM
+level: L3
+title: Complete a Progress Observer
+skills:
+- java-memory-model
+- visibility
+- concurrency
+objectives:
+- Complete a Progress Observer
+statement: |
+  Complete the method. A worker increments a shared AtomicInteger `progress` `target` times. The calling thread must poll `progress` until it reaches `target` (without sleep), then join the worker and return the value it reads from `progress`.
+
+  ```
+  public int observeProgress(int target) {
+      final AtomicInteger progress = new AtomicInteger(0);
+      Thread worker = new Thread(() -> {
+          for (int i = 0; i < target; i++) {
+              progress.incrementAndGet();
+          }
+      });
+      worker.start();
+      // complete: poll progress until it reaches target, join the worker, return progress.get()
+  }
+  ```
+signature: public int observeProgress(int target)
+examples:
+- input: target = 5
+  output: '5'
+reference_links:
+- https://docs.oracle.com/javase/specs/jls/se17/html/jls-17.html
+concepts:
+- JAVA.visibility
+tests:
+- args: '5'
+  expected: '5'
+  hidden: false
+- args: '0'
+  expected: '0'
+  hidden: false
+- args: '1'
+  expected: '1'
+  hidden: true
+- args: '50'
+  expected: '50'
+  hidden: true
+reference_solution: |
+  public int observeProgress(int target) {
+      final AtomicInteger progress = new AtomicInteger(0);
+      Thread worker = new Thread(() -> {
+          for (int i = 0; i < target; i++) {
+              progress.incrementAndGet();
+          }
+      });
+      worker.start();
+      while (progress.get() < target) {
+          Thread.yield();
+      }
+      try {
+          worker.join();
+      } catch (InterruptedException e) {
+          Thread.currentThread().interrupt();
+          return -1;
+      }
+      return progress.get();
+  }
+grader: java-driver
+status: PUBLISHED

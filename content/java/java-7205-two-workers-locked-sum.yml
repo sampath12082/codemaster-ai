@@ -1,0 +1,54 @@
+id: java-7205-two-workers-locked-sum
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Two Workers Sharing a Lock
+skills:
+- java-memory-model
+- synchronized
+- happens-before
+objectives:
+- Two Workers Sharing a Lock
+statement: What does this program print?
+reference_links:
+- https://docs.oracle.com/javase/specs/jls/se17/html/jls-17.html
+concepts:
+- JAVA.hb-monitor-unlock-lock
+quiz:
+  snippet: |
+    import java.util.*;
+    public class Main {
+        static final Object lock = new Object();
+        static int shared = 0;
+        public static void main(String[] args) throws InterruptedException {
+            Runnable work = () -> {
+                for (int i = 0; i < 3; i++) {
+                    synchronized (lock) {
+                        shared++;
+                    }
+                }
+            };
+            Thread a = new Thread(work);
+            Thread b = new Thread(work);
+            a.start();
+            b.start();
+            a.join();
+            b.join();
+            System.out.println(shared);
+        }
+    }
+  options:
+  - '6'
+  - '4'
+  - '2'
+  - 'Nondeterministic: any value from 2 to 6'
+  answer: 0
+  explanation: Every increment is inside synchronized(lock), so no update is lost. The joins give happens-before edges from both workers to main, so main always reads 6.
+grader: quiz
+status: PUBLISHED

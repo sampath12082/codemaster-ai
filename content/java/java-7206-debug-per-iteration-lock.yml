@@ -1,0 +1,88 @@
+id: java-7206-debug-per-iteration-lock
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Locking a New Object Each Time
+skills:
+- java-memory-model
+- synchronized
+- happens-before
+objectives:
+- Locking a New Object Each Time
+statement: |
+  countWithThreads(threads, perThread) should start `threads` workers. Each worker adds 1 to a shared counter `perThread` times, then the method joins all workers and returns the total, which should be threads * perThread. The current version locks a new Object on every increment, so the lock never excludes another thread. Fix it so the increments are properly protected and the result is exact. Keep the join and the InterruptedException handling.
+
+  ```
+  public int countWithThreads(int threads, int perThread) {
+      final int[] total = new int[1];
+      List<Thread> workers = new ArrayList<>();
+      for (int t = 0; t < threads; t++) {
+          Thread w = new Thread(() -> {
+              for (int i = 0; i < perThread; i++) {
+                  synchronized (new Object()) {   // bug
+                      total[0]++;
+                  }
+              }
+          });
+          workers.add(w);
+          w.start();
+      }
+      try {
+          for (Thread w : workers) w.join();
+      } catch (InterruptedException e) {
+          Thread.currentThread().interrupt();
+          return -1;
+      }
+      return total[0];
+  }
+  ```
+signature: public int countWithThreads(int threads, int perThread)
+examples:
+- input: threads = 2, perThread = 1000
+  output: '2000'
+reference_links:
+- https://docs.oracle.com/javase/specs/jls/se17/html/jls-17.html
+concepts:
+- JAVA.hb-monitor-unlock-lock
+tests:
+- args: 2, 1000
+  expected: '2000'
+  hidden: false
+- args: 1, 0
+  expected: '0'
+  hidden: true
+- args: 4, 500
+  expected: '2000'
+  hidden: true
+reference_solution: |
+  public int countWithThreads(int threads, int perThread) {
+      final Object lock = new Object();
+      final int[] total = new int[1];
+      List<Thread> workers = new ArrayList<>();
+      for (int t = 0; t < threads; t++) {
+          Thread w = new Thread(() -> {
+              for (int i = 0; i < perThread; i++) {
+                  synchronized (lock) {
+                      total[0]++;
+                  }
+              }
+          });
+          workers.add(w);
+          w.start();
+      }
+      try {
+          for (Thread w : workers) w.join();
+      } catch (InterruptedException e) {
+          Thread.currentThread().interrupt();
+          return -1;
+      }
+      return total[0];
+  }
+grader: java-driver
+status: PUBLISHED

@@ -1,0 +1,69 @@
+id: java-7248-debug-plain-ready-flag
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: A Plain Flag Without Visibility
+skills:
+- java-memory-model
+- visibility
+- concurrency
+objectives:
+- A Plain Flag Without Visibility
+statement: |
+  readWhenReady(value) should start a writer thread that stores value into a long holder and then sets a done flag. The caller spins until it sees done, then returns the stored value. The current version keeps done in a plain boolean array, which gives no visibility guarantee, so the caller may never see the flag change or may read a stale holder. Fix the flag so the writes become visible, and keep the spin loop without sleeps.
+
+  ```
+  public long readWhenReady(long value) {
+      final long[] holder = new long[1];
+      final boolean[] done = new boolean[1];   // bug: plain write, no visibility guarantee
+      Thread writer = new Thread(() -> {
+          holder[0] = value;
+          done[0] = true;
+      });
+      writer.start();
+      while (!done[0]) {
+          Thread.yield();
+      }
+      return holder[0];
+  }
+  ```
+signature: public long readWhenReady(long value)
+examples:
+- input: value = 9000000000L
+  output: '9000000000'
+reference_links:
+- https://docs.oracle.com/javase/specs/jls/se17/html/jls-17.html
+concepts:
+- JAVA.visibility
+tests:
+- args: 9000000000L
+  expected: 9000000000L
+  hidden: false
+- args: 0L
+  expected: 0L
+  hidden: false
+- args: -1L
+  expected: -1L
+  hidden: true
+reference_solution: |
+  public long readWhenReady(long value) {
+      final long[] holder = new long[1];
+      final AtomicBoolean done = new AtomicBoolean(false);
+      Thread writer = new Thread(() -> {
+          holder[0] = value;
+          done.set(true);
+      });
+      writer.start();
+      while (!done.get()) {
+          Thread.yield();
+      }
+      return holder[0];
+  }
+grader: java-driver
+status: PUBLISHED

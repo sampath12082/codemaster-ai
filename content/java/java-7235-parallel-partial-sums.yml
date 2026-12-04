@@ -1,0 +1,68 @@
+id: java-7235-parallel-partial-sums
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Parallel Partial Sums
+skills:
+- java-memory-model
+- threads
+- happens-before
+objectives:
+- Parallel Partial Sums
+statement: Implement `parallelSum`. Split `data` into `parts` contiguous slices, where `parts` is at least 1. Each slice has length data.length / parts, and the last slice also takes any remainder. Start one thread per slice. Each thread writes its partial sum into its own index of the plain array `partials`. Join every thread, then return the total of the partials. No locks and no atomics are needed, because the join edges make the partial sums visible. An empty array gives 0.
+signature: public int parallelSum(int[] data, int parts)
+examples:
+- input: data = [1, 2, 3, 4, 5, 6, 7], parts = 3
+  output: '28'
+reference_links:
+- https://docs.oracle.com/javase/specs/jls/se17/html/jls-17.html
+concepts:
+- JAVA.hb-thread-start-join
+tests:
+- args: new int[]{1, 2, 3, 4, 5, 6, 7}, 3
+  expected: '28'
+  hidden: false
+- args: new int[]{}, 4
+  expected: '0'
+  hidden: true
+- args: new int[]{5}, 3
+  expected: '5'
+  hidden: true
+- args: new int[]{1, 1, 1, 1}, 2
+  expected: '4'
+  hidden: true
+reference_solution: |
+  public int parallelSum(int[] data, int parts) {
+      final int[] partials = new int[parts];
+      List<Thread> workers = new ArrayList<>();
+      int size = data.length / parts;
+      for (int i = 0; i < parts; i++) {
+          final int index = i;
+          final int from = i * size;
+          final int to = (i == parts - 1) ? data.length : (i + 1) * size;
+          Thread w = new Thread(() -> {
+              int s = 0;
+              for (int k = from; k < to; k++) s += data[k];
+              partials[index] = s;
+          });
+          workers.add(w);
+          w.start();
+      }
+      try {
+          for (Thread w : workers) w.join();
+      } catch (InterruptedException e) {
+          Thread.currentThread().interrupt();
+          return -1;
+      }
+      int total = 0;
+      for (int p : partials) total += p;
+      return total;
+  }
+grader: java-driver
+status: PUBLISHED

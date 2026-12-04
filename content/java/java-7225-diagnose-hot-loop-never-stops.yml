@@ -1,0 +1,30 @@
+id: java-7225-diagnose-hot-loop-never-stops
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: A Poller That Never Stops
+skills:
+- java-memory-model
+- volatile
+- happens-before
+objectives:
+- A Poller That Never Stops
+statement: A background poller runs `while (running) { poll(); }`, where `running` is a plain static boolean. Shutdown sets `running = false`, but in production, after the loop is JIT-compiled, the poller keeps running and the pod never exits. Diagnose and fix.
+examples:
+- input: 'Scenario: A Poller That Never Stops'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.oracle.com/javase/specs/jls/se17/html/jls-17.html
+concepts:
+- JAVA.hb-volatile-write-read
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  The loop has no happens-before edge with the writer, so the JIT may keep running in a register and never see false. Confirm with jcmd Thread.print, which shows the poller RUNNABLE inside the loop while shutdown has returned. Fix by declaring running volatile (or using an AtomicBoolean). In shutdown, join the poller with a timeout and log if it does not finish. Add a test that starts and stops the poller with a bounded wait.
+grader: manual-review
+status: PUBLISHED

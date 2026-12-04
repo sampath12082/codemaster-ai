@@ -1,0 +1,80 @@
+id: java-7236-refactor-start-all-then-join
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Start All Workers Before Joining
+skills:
+- java-memory-model
+- threads
+- happens-before
+objectives:
+- Start All Workers Before Joining
+statement: |
+  Refactor `totalLength` so that all workers are started before any of them is joined, which lets them overlap. Once the workers run concurrently, the shared total is no longer safe, so each worker must write into its own slot of an array, and the caller adds the slots after joining. The result must not change.
+
+  ```
+  public int totalLength(String[] words) {
+      final int[] total = new int[1];
+      for (String w : words) {
+          Thread t = new Thread(() -> { total[0] += w.length(); });
+          t.start();
+          try {
+              t.join();
+          } catch (InterruptedException e) {
+              Thread.currentThread().interrupt();
+              return -1;
+          }
+      }
+      return total[0];
+  }
+  ```
+signature: public int totalLength(String[] words)
+examples:
+- input: words = ["ab", "cde", ""]
+  output: '5'
+reference_links:
+- https://docs.oracle.com/javase/specs/jls/se17/html/jls-17.html
+concepts:
+- JAVA.hb-thread-start-join
+tests:
+- args: new String[]{"ab", "cde", ""}
+  expected: '5'
+  hidden: false
+- args: new String[]{}
+  expected: '0'
+  hidden: true
+- args: new String[]{"x"}
+  expected: '1'
+  hidden: true
+- args: new String[]{"hello", "world"}
+  expected: '10'
+  hidden: true
+reference_solution: |
+  public int totalLength(String[] words) {
+      final int[] lengths = new int[words.length];
+      List<Thread> workers = new ArrayList<>();
+      for (int i = 0; i < words.length; i++) {
+          final int index = i;
+          final String w = words[i];
+          Thread t = new Thread(() -> { lengths[index] = w.length(); });
+          workers.add(t);
+          t.start();
+      }
+      try {
+          for (Thread t : workers) t.join();
+      } catch (InterruptedException e) {
+          Thread.currentThread().interrupt();
+          return -1;
+      }
+      int total = 0;
+      for (int n : lengths) total += n;
+      return total;
+  }
+grader: java-driver
+status: PUBLISHED

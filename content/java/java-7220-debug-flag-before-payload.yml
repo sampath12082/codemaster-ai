@@ -1,0 +1,69 @@
+id: java-7220-debug-flag-before-payload
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Flag Set Before the Payload
+skills:
+- java-memory-model
+- volatile
+- happens-before
+objectives:
+- Flag Set Before the Payload
+statement: |
+  handOffOrdered(value) should return the value that the writer thread stores. The writer must store the data first and then publish readiness, so a reader that sees ready == true also sees the data. The current writer publishes ready first and then writes the data, which can let the reader return 0. Fix the order inside the writer. Keep the spin loop and do not add sleeps.
+
+  ```
+  public int handOffOrdered(int value) {
+      final int[] data = new int[1];
+      final AtomicBoolean ready = new AtomicBoolean(false);
+      Thread writer = new Thread(() -> {
+          ready.set(true);     // bug: published before the data is written
+          data[0] = value;
+      });
+      writer.start();
+      while (!ready.get()) {
+          Thread.yield();
+      }
+      return data[0];
+  }
+  ```
+signature: public int handOffOrdered(int value)
+examples:
+- input: value = 42
+  output: '42'
+reference_links:
+- https://docs.oracle.com/javase/specs/jls/se17/html/jls-17.html
+concepts:
+- JAVA.hb-volatile-write-read
+tests:
+- args: '42'
+  expected: '42'
+  hidden: false
+- args: '0'
+  expected: '0'
+  hidden: false
+- args: '-3'
+  expected: '-3'
+  hidden: true
+reference_solution: |
+  public int handOffOrdered(int value) {
+      final int[] data = new int[1];
+      final AtomicBoolean ready = new AtomicBoolean(false);
+      Thread writer = new Thread(() -> {
+          data[0] = value;
+          ready.set(true);
+      });
+      writer.start();
+      while (!ready.get()) {
+          Thread.yield();
+      }
+      return data[0];
+  }
+grader: java-driver
+status: PUBLISHED

@@ -1,0 +1,83 @@
+id: java-7222-refactor-lock-flag-to-atomic
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replacing a Lock-Guarded Flag
+skills:
+- java-memory-model
+- volatile
+- happens-before
+objectives:
+- Replacing a Lock-Guarded Flag
+statement: |
+  Refactor `stopLabelled` so the stop flag is no longer read and written under a lock. Use an `AtomicBoolean` instead, and keep the behaviour: the worker spins until stop is set, the caller sets stop, joins the worker, and returns the label followed by " stopped".
+
+  ```
+  public String stopLabelled(String label) {
+      final Object lock = new Object();
+      final boolean[] stop = new boolean[1];
+      Thread worker = new Thread(() -> {
+          while (true) {
+              synchronized (lock) {
+                  if (stop[0]) break;
+              }
+              Thread.yield();
+          }
+      });
+      worker.start();
+      synchronized (lock) {
+          stop[0] = true;
+      }
+      try {
+          worker.join();
+      } catch (InterruptedException e) {
+          Thread.currentThread().interrupt();
+          return "interrupted";
+      }
+      return label + " stopped";
+  }
+  ```
+signature: public String stopLabelled(String label)
+examples:
+- input: label = "job"
+  output: '"job stopped"'
+reference_links:
+- https://docs.oracle.com/javase/specs/jls/se17/html/jls-17.html
+concepts:
+- JAVA.hb-volatile-write-read
+tests:
+- args: '"job"'
+  expected: '"job stopped"'
+  hidden: false
+- args: '""'
+  expected: '" stopped"'
+  hidden: true
+- args: '"x"'
+  expected: '"x stopped"'
+  hidden: true
+reference_solution: |
+  public String stopLabelled(String label) {
+      final AtomicBoolean stop = new AtomicBoolean(false);
+      Thread worker = new Thread(() -> {
+          while (!stop.get()) {
+              Thread.yield();
+          }
+      });
+      worker.start();
+      stop.set(true);
+      try {
+          worker.join();
+      } catch (InterruptedException e) {
+          Thread.currentThread().interrupt();
+          return "interrupted";
+      }
+      return label + " stopped";
+  }
+grader: java-driver
+status: PUBLISHED

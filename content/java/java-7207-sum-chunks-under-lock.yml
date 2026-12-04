@@ -1,0 +1,69 @@
+id: java-7207-sum-chunks-under-lock
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Sum Chunks Into a Shared Total
+skills:
+- java-memory-model
+- synchronized
+- happens-before
+objectives:
+- Sum Chunks Into a Shared Total
+statement: Implement `totalOfChunks`. Start one thread per chunk. Each thread computes the sum of its chunk and adds that sum into one shared total inside a `synchronized` block on a single lock. Join every thread, then return the total. Use no sleeps and no atomic classes, because the point of this exercise is the monitor. If the input has no chunks, return 0.
+signature: public int totalOfChunks(int[][] chunks)
+examples:
+- input: chunks = {{1, 2}, {3, 4, 5}}
+  output: '15'
+reference_links:
+- https://docs.oracle.com/javase/specs/jls/se17/html/jls-17.html
+concepts:
+- JAVA.hb-monitor-unlock-lock
+tests:
+- args: new int[][]{{1, 2}, {3, 4, 5}}
+  expected: '15'
+  hidden: false
+- args: new int[][]{}
+  expected: '0'
+  hidden: true
+- args: new int[][]{{}, {7}}
+  expected: '7'
+  hidden: true
+- args: new int[][]{{-1, -2}, {10}}
+  expected: '7'
+  hidden: true
+reference_solution: |
+  public int totalOfChunks(int[][] chunks) {
+      final Object lock = new Object();
+      final int[] total = new int[1];
+      List<Thread> workers = new ArrayList<>();
+      for (int[] chunk : chunks) {
+          Thread w = new Thread(() -> {
+              int sum = 0;
+              for (int v : chunk) sum += v;
+              synchronized (lock) {
+                  total[0] += sum;
+              }
+          });
+          workers.add(w);
+          w.start();
+      }
+      for (Thread w : workers) {
+          try {
+              w.join();
+          } catch (InterruptedException e) {
+              Thread.currentThread().interrupt();
+              return -1;
+          }
+      }
+      synchronized (lock) {
+          return total[0];
+      }
+  }
+grader: java-driver
+status: PUBLISHED

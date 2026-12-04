@@ -1,0 +1,93 @@
+id: java-7208-refactor-counter-to-atomic
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Counting Even Steps With AtomicInteger
+skills:
+- java-memory-model
+- synchronized
+- happens-before
+objectives:
+- Counting Even Steps With AtomicInteger
+statement: |
+  Refactor `countUnderLock` below so it does not use a synchronized block or a separate lock object. Use an `AtomicInteger` instead. Behaviour must stay the same: each worker counts the even values of i in [0, perThread) (i = 0, 2, 4, ...), and the method returns the total after joining. Keep the InterruptedException handling.
+
+  ```
+  public int countEvenSteps(int threads, int perThread) {
+      final Object lock = new Object();
+      final int[] total = new int[1];
+      List<Thread> workers = new ArrayList<>();
+      for (int t = 0; t < threads; t++) {
+          Thread w = new Thread(() -> {
+              for (int i = 0; i < perThread; i++) {
+                  if (i % 2 == 0) {
+                      synchronized (lock) {
+                          total[0]++;
+                      }
+                  }
+              }
+          });
+          workers.add(w);
+          w.start();
+      }
+      try {
+          for (Thread w : workers) w.join();
+      } catch (InterruptedException e) {
+          Thread.currentThread().interrupt();
+          return -1;
+      }
+      return total[0];
+  }
+  ```
+signature: public int countEvenSteps(int threads, int perThread)
+examples:
+- input: threads = 2, perThread = 5
+  output: '6'
+reference_links:
+- https://docs.oracle.com/javase/specs/jls/se17/html/jls-17.html
+concepts:
+- JAVA.hb-monitor-unlock-lock
+tests:
+- args: 2, 5
+  expected: '6'
+  hidden: false
+- args: 3, 0
+  expected: '0'
+  hidden: true
+- args: 1, 1
+  expected: '1'
+  hidden: true
+- args: 4, 10
+  expected: '20'
+  hidden: true
+reference_solution: |
+  public int countEvenSteps(int threads, int perThread) {
+      final AtomicInteger total = new AtomicInteger(0);
+      List<Thread> workers = new ArrayList<>();
+      for (int t = 0; t < threads; t++) {
+          Thread w = new Thread(() -> {
+              for (int i = 0; i < perThread; i++) {
+                  if (i % 2 == 0) {
+                      total.incrementAndGet();
+                  }
+              }
+          });
+          workers.add(w);
+          w.start();
+      }
+      try {
+          for (Thread w : workers) w.join();
+      } catch (InterruptedException e) {
+          Thread.currentThread().interrupt();
+          return -1;
+      }
+      return total.get();
+  }
+grader: java-driver
+status: PUBLISHED

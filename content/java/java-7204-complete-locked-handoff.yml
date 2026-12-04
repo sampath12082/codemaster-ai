@@ -1,0 +1,76 @@
+id: java-7204-complete-locked-handoff
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODE_COMPLETION
+difficulty: MEDIUM
+level: L3
+title: Complete a Locked Hand-off
+skills:
+- java-memory-model
+- synchronized
+- happens-before
+objectives:
+- Complete a Locked Hand-off
+statement: |
+  Complete the reader loop. A writer thread stores `value` into `data[0]` and sets `ready[0] = true`, both inside `synchronized (lock)`. The calling thread must return `data[0]` only after it sees `ready[0]` as true, and each check must also happen inside `synchronized (lock)`. Do not use Thread.sleep.
+
+  ```
+  public int lockedHandOff(int value) {
+      final Object lock = new Object();
+      final int[] data = new int[1];
+      final boolean[] ready = new boolean[1];
+      Thread writer = new Thread(() -> {
+          synchronized (lock) {
+              data[0] = value;
+              ready[0] = true;
+          }
+      });
+      writer.start();
+      // complete: loop until ready[0] is true, then return data[0]
+  }
+  ```
+signature: public int lockedHandOff(int value)
+examples:
+- input: value = 42
+  output: '42'
+reference_links:
+- https://docs.oracle.com/javase/specs/jls/se17/html/jls-17.html
+concepts:
+- JAVA.hb-monitor-unlock-lock
+tests:
+- args: '42'
+  expected: '42'
+  hidden: false
+- args: '-7'
+  expected: '-7'
+  hidden: true
+- args: '0'
+  expected: '0'
+  hidden: false
+reference_solution: |
+  public int lockedHandOff(int value) {
+      final Object lock = new Object();
+      final int[] data = new int[1];
+      final boolean[] ready = new boolean[1];
+      Thread writer = new Thread(() -> {
+          synchronized (lock) {
+              data[0] = value;
+              ready[0] = true;
+          }
+      });
+      writer.start();
+      while (true) {
+          synchronized (lock) {
+              if (ready[0]) {
+                  return data[0];
+              }
+          }
+          Thread.yield();
+      }
+  }
+grader: java-driver
+status: PUBLISHED

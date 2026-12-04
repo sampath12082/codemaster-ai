@@ -1,0 +1,74 @@
+id: java-7221-ping-pong-with-volatile-turn
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Alternating Two Threads
+skills:
+- java-memory-model
+- volatile
+- happens-before
+objectives:
+- Alternating Two Threads
+statement: Implement `pingPong`. Two threads take turns for `rounds` rounds each. Thread A goes first, then B, then A, and so on. An `AtomicInteger turn` holds 0 when it is A's turn and 1 when it is B's turn; its get and set methods have volatile semantics, so use them in place of a volatile field. When a thread's turn comes, it increments a shared counter and then hands the turn to the other thread. Each thread spins with Thread.yield() while it is not its turn. Join both threads and return the counter. The expected result is 2 * rounds.
+signature: public int pingPong(int rounds)
+examples:
+- input: rounds = 3
+  output: '6'
+reference_links:
+- https://docs.oracle.com/javase/specs/jls/se17/html/jls-17.html
+concepts:
+- JAVA.hb-volatile-write-read
+tests:
+- args: '3'
+  expected: '6'
+  hidden: false
+- args: '0'
+  expected: '0'
+  hidden: false
+- args: '1'
+  expected: '2'
+  hidden: false
+- args: '50'
+  expected: '100'
+  hidden: true
+reference_solution: |
+  public int pingPong(int rounds) {
+      final AtomicInteger turn = new AtomicInteger(0);
+      final int[] counter = new int[1];
+      Thread a = new Thread(() -> {
+          for (int i = 0; i < rounds; i++) {
+              while (turn.get() != 0) {
+                  Thread.yield();
+              }
+              counter[0]++;
+              turn.set(1);
+          }
+      });
+      Thread b = new Thread(() -> {
+          for (int i = 0; i < rounds; i++) {
+              while (turn.get() != 1) {
+                  Thread.yield();
+              }
+              counter[0]++;
+              turn.set(0);
+          }
+      });
+      a.start();
+      b.start();
+      try {
+          a.join();
+          b.join();
+      } catch (InterruptedException e) {
+          Thread.currentThread().interrupt();
+          return -1;
+      }
+      return counter[0];
+  }
+grader: java-driver
+status: PUBLISHED
