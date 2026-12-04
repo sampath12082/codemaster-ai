@@ -8,7 +8,7 @@ Target for every metric: 95%. Metrics below target are flagged INCOMPLETE.
 
 | Technology | Concepts | Question types | Difficulty | Versions | Coding challenges | Tagged items | Status |
 |---|---|---|---|---|---|---|---|
-| Java | 99.2% | 98.0% | 97.8% | 98.6% | 98.9% | 5288 / 5318 | COMPLETE |
+| Java | 99.2% | 99.0% | 98.7% | 99.2% | 98.9% | 5344 / 5374 | COMPLETE |
 | Spring Boot | 30.0% | 4.5% | 6.9% | 14.3% | 18.5% | 107 / 117 | INCOMPLETE |
 | AWS | 69.0% | 5.5% | 10.0% | 69.0% | 0.0% | 147 / 181 | INCOMPLETE |
 | Distributed systems | 100.0% | 36.2% | 40.5% | 100.0% | 30.8% | 709 / 709 | INCOMPLETE |
@@ -72,7 +72,7 @@ Existing item types map to Level 2 formats as follows. Other types count in no f
 
 **Status: COMPLETE.** 0 of 5 metrics are below the 95% target.
 
-Published items: 5318. Tagged: 5288. Untagged: 30. Countable concepts: 377. Versions: 8, 11, 17, 21.
+Published items: 5374. Tagged: 5344. Untagged: 30. Countable concepts: 377. Versions: 8, 11, 17, 21.
 
 Untagged items are not counted, so every number below is a lower bound until they are tagged.
 
@@ -81,9 +81,9 @@ Untagged items are not counted, so every number below is a lower bound until the
 | Metric | Achieved / possible | Value | Target | Status |
 |---|---|---|---|---|
 | Concept coverage | 374 / 377 | 99.2% | 95% | OK |
-| Question type coverage | 5171 / 5278 | 98.0% | 95% | OK |
-| Difficulty coverage | 2949 / 3016 | 97.8% | 95% | OK |
-| Version coverage | 1420 / 1440 | 98.6% | 95% | OK |
+| Question type coverage | 5223 / 5278 | 99.0% | 95% | OK |
+| Difficulty coverage | 2977 / 3016 | 98.7% | 95% | OK |
+| Version coverage | 1428 / 1440 | 99.2% | 95% | OK |
 | Coding challenge coverage | 373 / 377 | 98.9% | 95% | OK |
 
 ### Coverage by domain
@@ -98,47 +98,47 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 | Concurrency | 37 | 100.0% | 100.0% | 99.7% | OK |
 | Multithreading | 67 | 95.5% | 94.1% | 94.0% | INCOMPLETE |
 | Architecture and distributed systems | 9 | 100.0% | 100.0% | 100.0% | OK |
-| Distributed systems in Java | 24 | 100.0% | 84.5% | 85.4% | INCOMPLETE |
+| Distributed systems in Java | 24 | 100.0% | 100.0% | 100.0% | OK |
 | Design principles and patterns | 31 | 100.0% | 100.0% | 100.0% | OK |
 
 ### Question formats (Level 2)
 
 | Format | Items | Concepts with the format | Concepts without |
 |---|---|---|---|
-| MCQ | 396 | 370 | 7 |
-| MULTI_SELECT | 374 | 369 | 8 |
-| FILL_BLANK | 373 | 369 | 8 |
-| TRUE_FALSE | 376 | 369 | 8 |
-| OUTPUT_PREDICTION | 375 | 369 | 8 |
-| DEBUGGING | 369 | 369 | 8 |
-| CODE_COMPLETION | 369 | 369 | 8 |
+| MCQ | 400 | 374 | 3 |
+| MULTI_SELECT | 378 | 373 | 4 |
+| FILL_BLANK | 377 | 373 | 4 |
+| TRUE_FALSE | 384 | 373 | 4 |
+| OUTPUT_PREDICTION | 379 | 373 | 4 |
+| DEBUGGING | 373 | 373 | 4 |
+| CODE_COMPLETION | 373 | 373 | 4 |
 | CODING_CHALLENGE | 442 | 373 | 4 |
-| REFACTORING | 369 | 369 | 8 |
-| SCENARIO_INTERVIEW | 369 | 369 | 8 |
-| ARCHITECTURE_REVIEW | 369 | 369 | 8 |
-| DESIGN_DECISION | 369 | 369 | 8 |
-| PRODUCTION_DIAGNOSIS | 369 | 369 | 8 |
-| CASE_STUDY | 369 | 369 | 8 |
+| REFACTORING | 373 | 373 | 4 |
+| SCENARIO_INTERVIEW | 373 | 373 | 4 |
+| ARCHITECTURE_REVIEW | 373 | 373 | 4 |
+| DESIGN_DECISION | 373 | 373 | 4 |
+| PRODUCTION_DIAGNOSIS | 373 | 373 | 4 |
+| CASE_STUDY | 373 | 373 | 4 |
 
 ### Difficulty levels (Level 3)
 
 | Level | Source | Items | Concepts with the level | Concepts without |
 |---|---|---|---|---|
-| L1 Beginner | not produced by the mapping | 367 | 361 | 16 |
-| L2 Basic | mapped from EASY | 817 | 372 | 5 |
-| L3 Intermediate | mapped from MEDIUM | 823 | 370 | 7 |
-| L4 Advanced | mapped from HARD | 771 | 370 | 7 |
-| L5 Senior Engineer | not produced by the mapping | 1034 | 369 | 8 |
-| L6 Lead Engineer | not produced by the mapping | 369 | 369 | 8 |
-| L7 Architect | not produced by the mapping | 738 | 369 | 8 |
-| L8 Engineering Manager | not produced by the mapping | 369 | 369 | 8 |
+| L1 Beginner | not produced by the mapping | 375 | 365 | 12 |
+| L2 Basic | mapped from EASY | 825 | 373 | 4 |
+| L3 Intermediate | mapped from MEDIUM | 831 | 373 | 4 |
+| L4 Advanced | mapped from HARD | 779 | 374 | 3 |
+| L5 Senior Engineer | not produced by the mapping | 1042 | 373 | 4 |
+| L6 Lead Engineer | not produced by the mapping | 373 | 373 | 4 |
+| L7 Architect | not produced by the mapping | 746 | 373 | 4 |
+| L8 Engineering Manager | not produced by the mapping | 373 | 373 | 4 |
 
 ### Versions
 
 | Version | Applicable concepts | Covered | Value |
 |---|---|---|---|
-| 8 | 340 | 333 | 97.9% |
-| 11 | 357 | 350 | 98.0% |
+| 8 | 340 | 337 | 99.1% |
+| 11 | 357 | 354 | 99.2% |
 | 17 | 367 | 364 | 99.2% |
 | 21 | 376 | 373 | 99.2% |
 
