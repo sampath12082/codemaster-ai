@@ -1,0 +1,60 @@
+id: java-4618-refactor-failure-counter
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Simplify a Failed-Attempt Counter
+skills:
+- credentials
+- authentication
+objectives:
+- Simplify a Failed-Attempt Counter
+statement: |
+  The method below counts failed logins for a key. The caller builds the key from the client IP and the username, so one attacker cannot lock out a victim account by trying the victim's name from everywhere. The method returns true while the count for the key is 5 or less. Refactor it to a single merge call on the map, keeping the same results.
+
+  ```
+  public boolean allowAttempt(Map<String, Integer> failures, String key) {
+      Integer n = failures.get(key);
+      if (n == null) {
+          failures.put(key, 1);
+      } else {
+          failures.put(key, n + 1);
+      }
+      return failures.get(key) <= 5;
+  }
+  ```
+signature: public boolean allowAttempt(Map<String, Integer> failures, String key)
+examples:
+- input: new HashMap<>(), "10.0.0.1|alice"
+  output: 'true'
+- input: new HashMap<>(Collections.singletonMap("10.0.0.1|alice", 5)), "10.0.0.1|alice"
+  output: 'false'
+reference_links:
+- https://cheatsheetseries.owasp.org/cheatsheets/Credential_Stuffing_Prevention_Cheat_Sheet.html
+concepts:
+- JAVA.pw-credential-threats
+tests:
+- args: new HashMap<>(), "10.0.0.1|alice"
+  expected: 'true'
+  hidden: false
+- args: new HashMap<>(Collections.singletonMap("k", 5)), "k"
+  expected: 'false'
+  hidden: true
+- args: new HashMap<>(Collections.singletonMap("k", 4)), "k"
+  expected: 'true'
+  hidden: true
+- args: new HashMap<>(Collections.singletonMap("other", 9)), "k"
+  expected: 'true'
+  hidden: true
+reference_solution: |
+  public boolean allowAttempt(Map<String, Integer> failures, String key) {
+      failures.merge(key, 1, Integer::sum);
+      return failures.get(key) <= 5;
+  }
+grader: java-driver
+status: PUBLISHED
