@@ -1,0 +1,76 @@
+id: java-8522-longest-run-monoid
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Longest Run With an Associative Reduce
+skills:
+- reduction
+- associativity
+- parallel-streams
+objectives:
+- Longest Run With an Associative Reduce
+statement: |
+  Return the length of the longest run of consecutive 1s in an int array of 0s and 1s. Solve it with a parallel reduce over summaries. Each element becomes a summary (length, leading ones, trailing ones, best run). Two adjacent summaries combine associatively. The result must match a plain left-to-right scan. An empty array gives 0.
+
+  The helper class and methods below are a starting point you can change.
+
+  ```
+  static final class Seg { ... }
+  static Seg leaf(int v) { ... }
+  static Seg join(Seg a, Seg b) { ... }
+  public int longestRun(int[] bits) { ... }
+  ```
+signature: public int longestRun(int[] bits)
+examples:
+- input: bits = [1, 1, 0, 1, 1, 1]
+  output: '3'
+reference_links:
+- https://en.wikipedia.org/wiki/Reduction_operator
+concepts:
+- JAVA.parallel-reduce-associativity
+tests:
+- args: new int[]{1,1,0,1,1,1}
+  expected: '3'
+  hidden: false
+- args: new int[]{}
+  expected: '0'
+  hidden: true
+- args: new int[]{0,0}
+  expected: '0'
+  hidden: true
+- args: new int[]{1}
+  expected: '1'
+  hidden: true
+- args: new int[]{1,0,1,1,0,1,1,1,1}
+  expected: '4'
+  hidden: true
+reference_solution: |
+  static final class Seg {
+      final int len, pre, suf, best;
+      Seg(int len, int pre, int suf, int best) {
+          this.len = len; this.pre = pre; this.suf = suf; this.best = best;
+      }
+  }
+  static Seg leaf(int v) {
+      int x = v == 1 ? 1 : 0;
+      return new Seg(1, x, x, x);
+  }
+  static Seg join(Seg a, Seg b) {
+      int pre = a.pre == a.len ? a.len + b.pre : a.pre;
+      int suf = b.suf == b.len ? b.len + a.suf : b.suf;
+      int best = Math.max(Math.max(a.best, b.best), a.suf + b.pre);
+      return new Seg(a.len + b.len, pre, suf, best);
+  }
+  public int longestRun(int[] bits) {
+      if (bits.length == 0) return 0;
+      Seg s = Arrays.stream(bits).mapToObj(v -> leaf(v)).parallel().reduce((p, q) -> join(p, q)).get();
+      return s.best;
+  }
+grader: java-driver
+status: PUBLISHED

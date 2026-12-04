@@ -1,0 +1,92 @@
+id: java-8534-debug-fj-dropped-half
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: The Right Half Is Ignored
+skills:
+- fork-join
+- divide-and-conquer
+- threshold
+objectives:
+- The Right Half Is Ignored
+statement: |
+  sum(a) should return the sum of all values. The code below splits the range, but the result of the right half is thrown away, so the answer misses part of the array. Fix the combine step. Keep the threshold at 4.
+
+  ```
+  public int sum(int[] a) {
+      return ForkJoinPool.commonPool().invoke(new SumTask(a, 0, a.length));
+  }
+  static class SumTask extends RecursiveTask<Integer> {
+      static final int THRESHOLD = 4;
+      private final int[] a;
+      private final int lo, hi;
+      SumTask(int[] a, int lo, int hi) { this.a = a; this.lo = lo; this.hi = hi; }
+      @Override
+      protected Integer compute() {
+          if (hi - lo <= THRESHOLD) {
+              int s = 0;
+              for (int i = lo; i < hi; i++) s += a[i];
+              return s;
+          }
+          int mid = (lo + hi) >>> 1;
+          SumTask left = new SumTask(a, lo, mid);
+          SumTask right = new SumTask(a, mid, hi);
+          left.fork();
+          right.compute();
+          return left.join();
+      }
+  }
+  ```
+signature: public int sum(int[] a)
+examples:
+- input: a = [1, 2, 3, 4, 5]
+  output: '15'
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/RecursiveTask.html
+concepts:
+- JAVA.fork-join-threshold
+tests:
+- args: new int[]{1,2,3,4,5}
+  expected: '15'
+  hidden: false
+- args: new int[]{}
+  expected: '0'
+  hidden: true
+- args: new int[]{7}
+  expected: '7'
+  hidden: true
+- args: new int[]{10,-3,8,9,-4,0,2,6}
+  expected: '28'
+  hidden: true
+reference_solution: |
+  public int sum(int[] a) {
+      return ForkJoinPool.commonPool().invoke(new SumTask(a, 0, a.length));
+  }
+  static class SumTask extends RecursiveTask<Integer> {
+      static final int THRESHOLD = 4;
+      private final int[] a;
+      private final int lo, hi;
+      SumTask(int[] a, int lo, int hi) { this.a = a; this.lo = lo; this.hi = hi; }
+      @Override
+      protected Integer compute() {
+          if (hi - lo <= THRESHOLD) {
+              int s = 0;
+              for (int i = lo; i < hi; i++) s += a[i];
+              return s;
+          }
+          int mid = (lo + hi) >>> 1;
+          SumTask left = new SumTask(a, lo, mid);
+          SumTask right = new SumTask(a, mid, hi);
+          left.fork();
+          int r = right.compute();
+          return left.join() + r;
+      }
+  }
+grader: java-driver
+status: PUBLISHED
