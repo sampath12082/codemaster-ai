@@ -1,0 +1,50 @@
+id: java-6408-refactor-poll-or-default
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Remove the Check-Then-Act Race
+skills:
+- blocking-queues
+- producer-consumer
+objectives:
+- Remove the Check-Then-Act Race
+statement: |
+  Refactor the method so it takes the head of the queue with one atomic poll() call instead of checking isEmpty() first. Another thread can empty the queue between the two calls. The method must not block. Keep the behaviour: return the head if there is one, otherwise the fallback.
+
+  ```
+  public int pollOrDefault(BlockingQueue<Integer> queue, int fallback) {
+      if (!queue.isEmpty()) return queue.poll();
+      return fallback;
+  }
+  ```
+signature: public int pollOrDefault(BlockingQueue<Integer> queue, int fallback)
+examples:
+- input: queue holds [4, 5] and fallback is 0
+  output: '4'
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/BlockingQueue.html
+concepts:
+- JAVA.blocking-queues
+tests:
+- args: new LinkedBlockingQueue<Integer>(Arrays.asList(7)), 0
+  expected: '7'
+  hidden: false
+- args: new LinkedBlockingQueue<Integer>(), 5
+  expected: '5'
+  hidden: false
+- args: new LinkedBlockingQueue<Integer>(Arrays.asList(1, 2)), 9
+  expected: '1'
+  hidden: true
+reference_solution: |
+  public int pollOrDefault(BlockingQueue<Integer> queue, int fallback) {
+      Integer head = queue.poll();
+      return head == null ? fallback : head;
+  }
+grader: java-driver
+status: PUBLISHED

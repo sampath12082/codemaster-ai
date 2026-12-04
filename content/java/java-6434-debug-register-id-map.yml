@@ -1,0 +1,58 @@
+id: java-6434-debug-register-id-map
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Assign Sequential Ids Safely
+skills:
+- synchronized-wrappers
+- thread-safety
+objectives:
+- Assign Sequential Ids Safely
+statement: |
+  registerId(ids, key) returns the id for key. A new key gets the next id, and the first key gets 1. The same key always returns the same id. Callers from several threads share one synchronized map, so the check and the insert must happen under the map's lock.
+
+  The draft below is wrong. It starts ids at 0 and does not lock the check-then-act sequence.
+
+  ```
+  public int registerId(Map<String, Integer> ids, String key) {
+      if (!ids.containsKey(key)) {
+          ids.put(key, ids.size());
+      }
+      return ids.get(key);
+  }
+  ```
+signature: public int registerId(Map<String, Integer> ids, String key)
+examples:
+- input: ids = {a=1} and key = b
+  output: '2'
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Collections.html
+concepts:
+- JAVA.synchronized-wrappers
+tests:
+- args: Collections.synchronizedMap(new HashMap<String, Integer>()), "a"
+  expected: '1'
+  hidden: false
+- args: Collections.synchronizedMap(new HashMap<String, Integer>(Collections.singletonMap("a", 1))), "b"
+  expected: '2'
+  hidden: false
+- args: Collections.synchronizedMap(new HashMap<String, Integer>(Collections.singletonMap("a", 1))), "a"
+  expected: '1'
+  hidden: true
+reference_solution: |
+  public int registerId(Map<String, Integer> ids, String key) {
+      synchronized (ids) {
+          if (!ids.containsKey(key)) {
+              ids.put(key, ids.size() + 1);
+          }
+          return ids.get(key);
+      }
+  }
+grader: java-driver
+status: PUBLISHED
