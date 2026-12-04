@@ -1,0 +1,74 @@
+id: java-7048-debug-steps-swallowed
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Steps That Keep Running After an Interrupt
+skills:
+- interruption
+- exceptions
+- threads
+objectives:
+- Steps That Keep Running After an Interrupt
+statement: |
+  runSteps(steps, interruptFirst) pauses for one millisecond per step with Thread.sleep(1). If the thread is interrupted, the pause throws. The method must stop the loop and keep the status set. The code below ignores the exception, so with interruptFirst set, the first step clears the flag and the rest run. Its result is "done=2 interrupted=false" for three steps. Fix it. The result format is "done=N interrupted=B", where B is read before cleanup, and the status is cleared at the end.
+
+  ```
+  public String runSteps(String[] steps, boolean interruptFirst) {
+      if (interruptFirst) Thread.currentThread().interrupt();
+      int done = 0;
+      for (String step : steps) {
+          try {
+              Thread.sleep(1);
+              done++;
+          } catch (InterruptedException e) {
+              // ignored: keep going
+          }
+      }
+      boolean stillInterrupted = Thread.currentThread().isInterrupted();
+      Thread.interrupted();
+      return "done=" + done + " interrupted=" + stillInterrupted;
+  }
+  ```
+signature: public String runSteps(String[] steps, boolean interruptFirst)
+examples:
+- input: steps = {"a","b"}, interruptFirst = false
+  output: '"done=2 interrupted=false"'
+reference_links:
+- https://docs.oracle.com/javase/tutorial/essential/concurrency/interrupt.html
+concepts:
+- JAVA.interrupt-swallowing
+tests:
+- args: new String[]{"a","b","c"}, true
+  expected: '"done=0 interrupted=true"'
+  hidden: false
+- args: new String[]{"a","b"}, false
+  expected: '"done=2 interrupted=false"'
+  hidden: true
+- args: new String[]{}, true
+  expected: '"done=0 interrupted=true"'
+  hidden: true
+reference_solution: |
+  public String runSteps(String[] steps, boolean interruptFirst) {
+      if (interruptFirst) Thread.currentThread().interrupt();
+      int done = 0;
+      for (String step : steps) {
+          try {
+              Thread.sleep(1);
+              done++;
+          } catch (InterruptedException e) {
+              Thread.currentThread().interrupt();
+              break;
+          }
+      }
+      boolean stillInterrupted = Thread.currentThread().isInterrupted();
+      Thread.interrupted();
+      return "done=" + done + " interrupted=" + stillInterrupted;
+  }
+grader: java-driver
+status: PUBLISHED

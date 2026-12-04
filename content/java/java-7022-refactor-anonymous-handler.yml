@@ -1,0 +1,74 @@
+id: java-7022-refactor-anonymous-handler
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace an Anonymous Handler With a Lambda
+skills:
+- uncaught-exception
+- threads
+- error-handling
+objectives:
+- Replace an Anonymous Handler With a Lambda
+statement: |
+  Refactor the method so the handler is a lambda instead of an anonymous class. Behaviour must stay the same: the result is "caught: " followed by the message.
+
+  ```
+  public String recordFailure(String msg) {
+      final String[] seen = { "none" };
+      Thread t = new Thread(() -> { throw new IllegalArgumentException(msg); });
+      t.setUncaughtExceptionHandler(new Thread.UncaughtExceptionHandler() {
+          @Override
+          public void uncaughtException(Thread th, Throwable e) {
+              seen[0] = "caught: " + e.getMessage();
+          }
+      });
+      t.start();
+      try {
+          t.join();
+      } catch (InterruptedException e) {
+          Thread.currentThread().interrupt();
+          return "interrupted";
+      }
+      return seen[0];
+  }
+  ```
+signature: public String recordFailure(String msg)
+examples:
+- input: msg = "bad"
+  output: '"caught: bad"'
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Thread.html
+concepts:
+- JAVA.uncaught-exception-handler
+tests:
+- args: '"bad"'
+  expected: '"caught: bad"'
+  hidden: false
+- args: '""'
+  expected: '"caught: "'
+  hidden: true
+- args: '"n=3"'
+  expected: '"caught: n=3"'
+  hidden: true
+reference_solution: |
+  public String recordFailure(String msg) {
+      final String[] seen = { "none" };
+      Thread t = new Thread(() -> { throw new IllegalArgumentException(msg); });
+      t.setUncaughtExceptionHandler((th, e) -> seen[0] = "caught: " + e.getMessage());
+      t.start();
+      try {
+          t.join();
+      } catch (InterruptedException e) {
+          Thread.currentThread().interrupt();
+          return "interrupted";
+      }
+      return seen[0];
+  }
+grader: java-driver
+status: PUBLISHED

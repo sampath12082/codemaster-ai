@@ -1,0 +1,57 @@
+id: java-7035-cancellable-steps
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Cancellable Step Runner
+skills:
+- interruption
+- cancellation
+- threads
+objectives:
+- Cancellable Step Runner
+statement: 'Run the steps in order on an accumulator that starts at 1. A step "add:N" adds N, and a step "mul:N" multiplies by N. Before running step i, if i equals cancelAt, interrupt the current thread. Before each step, check the interrupt status: if it is set, stop and return "cancelled:" followed by the accumulator. If every step runs, return "done:" followed by the accumulator. Clear the status before returning so the caller''s thread stays clean. A cancelAt value that no step reaches means no cancellation.'
+signature: public String runSteps(String[] steps, int cancelAt)
+examples:
+- input: steps = {"add:2", "mul:5", "add:1"}, cancelAt = -1
+  output: '"done:16"'
+reference_links:
+- https://docs.oracle.com/javase/tutorial/essential/concurrency/interrupt.html
+concepts:
+- JAVA.interruption
+tests:
+- args: new String[]{"add:2","mul:5","add:1"}, -1
+  expected: '"done:16"'
+  hidden: false
+- args: new String[]{"add:2","mul:5","add:1"}, 1
+  expected: '"cancelled:3"'
+  hidden: true
+- args: new String[]{}, 0
+  expected: '"done:1"'
+  hidden: true
+- args: new String[]{"mul:3"}, 0
+  expected: '"cancelled:1"'
+  hidden: true
+reference_solution: |
+  public String runSteps(String[] steps, int cancelAt) {
+      long acc = 1;
+      for (int i = 0; i < steps.length; i++) {
+          if (i == cancelAt) Thread.currentThread().interrupt();
+          if (Thread.currentThread().isInterrupted()) {
+              Thread.interrupted();
+              return "cancelled:" + acc;
+          }
+          String[] parts = steps[i].split(":");
+          long n = Long.parseLong(parts[1]);
+          acc = parts[0].equals("add") ? acc + n : acc * n;
+      }
+      Thread.interrupted();
+      return "done:" + acc;
+  }
+grader: java-driver
+status: PUBLISHED

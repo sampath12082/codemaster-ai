@@ -1,0 +1,57 @@
+id: java-7008-refactor-names-to-stream
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace a Loop With a Stream
+skills:
+- thread-names
+- priority
+- concurrency
+objectives:
+- Replace a Loop With a Stream
+statement: |
+  Refactor the method to a single stream pipeline that gives the same result: create n unstarted threads named worker-1 to worker-n, and join their names with commas. The loop below sets the name after construction. Behaviour must stay the same.
+
+  ```
+  public String listWorkers(int n) {
+      List<String> names = new ArrayList<>();
+      for (int i = 1; i <= n; i++) {
+          Thread t = new Thread(() -> { });
+          t.setName("worker-" + i);
+          names.add(t.getName());
+      }
+      return String.join(",", names);
+  }
+  ```
+signature: public String listWorkers(int n)
+examples:
+- input: n = 2
+  output: worker-1,worker-2
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Thread.html
+concepts:
+- JAVA.thread-naming
+tests:
+- args: '3'
+  expected: '"worker-1,worker-2,worker-3"'
+  hidden: false
+- args: '0'
+  expected: '""'
+  hidden: true
+- args: '2'
+  expected: '"worker-1,worker-2"'
+  hidden: false
+reference_solution: |
+  public String listWorkers(int n) {
+      return IntStream.rangeClosed(1, n)
+          .mapToObj(i -> new Thread(() -> { }, "worker-" + i).getName())
+          .collect(Collectors.joining(","));
+  }
+grader: java-driver
+status: PUBLISHED

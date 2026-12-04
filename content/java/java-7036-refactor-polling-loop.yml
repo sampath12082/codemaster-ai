@@ -1,0 +1,63 @@
+id: java-7036-refactor-polling-loop
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace an Exception Loop With a Flag Check
+skills:
+- interruption
+- cancellation
+- threads
+objectives:
+- Replace an Exception Loop With a Flag Check
+statement: |
+  Refactor the loop so it stops on the status flag instead of relying on an exception. Behaviour must stay the same when no interrupt occurs: count up to n, or stop at zero for n <= 0. If the thread is interrupted, the loop must stop and keep the status set.
+
+  ```
+  public int loop(int n) {
+      int count = 0;
+      while (true) {
+          try {
+              if (count >= n) break;
+              count++;
+              Thread.sleep(0);
+          } catch (InterruptedException e) {
+              break;
+          }
+      }
+      return count;
+  }
+  ```
+signature: public int loop(int n)
+examples:
+- input: n = 5
+  output: '5'
+reference_links:
+- https://docs.oracle.com/javase/tutorial/essential/concurrency/interrupt.html
+concepts:
+- JAVA.interruption
+tests:
+- args: '5'
+  expected: '5'
+  hidden: false
+- args: '0'
+  expected: '0'
+  hidden: false
+- args: '-2'
+  expected: '0'
+  hidden: true
+reference_solution: |
+  public int loop(int n) {
+      int count = 0;
+      while (count < n && !Thread.currentThread().isInterrupted()) {
+          count++;
+      }
+      return count;
+  }
+grader: java-driver
+status: PUBLISHED
