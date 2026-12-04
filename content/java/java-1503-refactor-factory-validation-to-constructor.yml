@@ -1,0 +1,58 @@
+id: java-1503-refactor-factory-validation-to-constructor
+technology: JAVA
+versions:
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Move Validation Into the Constructor
+skills:
+- records
+- validation
+objectives:
+- Move Validation Into the Constructor
+statement: |
+  The record is validated only in a factory method, so direct construction bypasses the check. Refactor so the compact constructor validates (percent from 0 to 100), keeping results of run ("ok:<value>" or "bad").
+
+  ```
+  record Percent(int v) {
+      static Percent of(int v) { if (v < 0 || v > 100) throw new IllegalArgumentException(); return new Percent(v); }
+  }
+  public String run(int v) {
+      try { return "ok:" + Percent.of(v).v(); } catch (IllegalArgumentException e) { return "bad"; }
+  }
+  ```
+signature: public String run(int v)
+examples:
+- input: v = 50
+  output: ok:50
+reference_links:
+- https://openjdk.org/jeps/395
+concepts:
+- JAVA.record-compact-constructor
+tests:
+- args: '50'
+  expected: '"ok:50"'
+  hidden: false
+- args: '-1'
+  expected: '"bad"'
+  hidden: true
+- args: '101'
+  expected: '"bad"'
+  hidden: true
+- args: '0'
+  expected: '"ok:0"'
+  hidden: false
+- args: '100'
+  expected: '"ok:100"'
+  hidden: false
+reference_solution: |
+  record Percent(int v) {
+      Percent { if (v < 0 || v > 100) throw new IllegalArgumentException(); }
+  }
+  public String run(int v) {
+      try { return "ok:" + new Percent(v).v(); } catch (IllegalArgumentException e) { return "bad"; }
+  }
+grader: java-driver
+status: PUBLISHED
