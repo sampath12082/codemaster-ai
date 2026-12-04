@@ -1,0 +1,69 @@
+id: java-6836-refactor-bounded-pool
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Bound the Pool's Queue
+skills:
+- backpressure
+- bounded-queues
+- rejection-policies
+objectives:
+- Bound the Pool's Queue
+statement: |
+  The method below uses newFixedThreadPool, whose queue is unbounded, so a burst of submissions can grow memory without limit. Refactor it to a ThreadPoolExecutor with two core threads, an ArrayBlockingQueue of capacity 4, and CallerRunsPolicy, so the submitting thread slows down when the queue is full. Shut the pool down in a finally block. The sum must not change.
+
+  ```
+  public long sumSquares(int[] values) throws Exception {
+      ExecutorService pool = Executors.newFixedThreadPool(2);
+      List<Future<Long>> futures = new ArrayList<>();
+      for (final int v : values) {
+          futures.add(pool.submit(() -> (long) v * v));
+      }
+      long sum = 0;
+      for (Future<Long> f : futures) sum += f.get();
+      pool.shutdown();
+      return sum;
+  }
+  ```
+signature: public long sumSquares(int[] values) throws Exception
+examples:
+- input: new int[]{4}
+  output: '16'
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ThreadPoolExecutor.html
+concepts:
+- JAVA.backpressure
+tests:
+- args: new int[]{1, 2, 3}
+  expected: 14L
+  hidden: true
+- args: new int[]{}
+  expected: 0L
+  hidden: true
+- args: new int[]{-2, 10}
+  expected: 104L
+  hidden: true
+reference_solution: |
+  public long sumSquares(int[] values) throws Exception {
+      ExecutorService pool = new ThreadPoolExecutor(2, 2, 0L, TimeUnit.MILLISECONDS,
+              new ArrayBlockingQueue<Runnable>(4), new ThreadPoolExecutor.CallerRunsPolicy());
+      try {
+          List<Future<Long>> futures = new ArrayList<>();
+          for (final int v : values) {
+              futures.add(pool.submit(() -> (long) v * v));
+          }
+          long sum = 0;
+          for (Future<Long> f : futures) sum += f.get();
+          return sum;
+      } finally {
+          pool.shutdown();
+      }
+  }
+grader: java-driver
+status: PUBLISHED

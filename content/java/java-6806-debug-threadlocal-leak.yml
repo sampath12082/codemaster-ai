@@ -1,0 +1,80 @@
+id: java-6806-debug-threadlocal-leak
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Fix a ThreadLocal Leak Between Requests
+skills:
+- thread-per-request
+- thread-pools
+- blocking-io
+objectives:
+- Fix a ThreadLocal Leak Between Requests
+statement: |
+  probeLeak(user) runs a first task on a single pooled worker that stores the user in a ThreadLocal, and then runs a second task, which simulates the next request and should see no user. The second task reports "anonymous" when the ThreadLocal is empty. The code below leaks: the worker is reused and the first task never clears the value, so the second request reports the first user.
+
+  Keep the static field exactly as given and fix the method so that probeLeak("alice") returns "anonymous".
+
+  ```
+  static final ThreadLocal<String> CTX = new ThreadLocal<>();
+
+  public String probeLeak(String user) throws Exception {
+      ExecutorService pool = Executors.newFixedThreadPool(1);
+      try {
+          pool.submit(() -> CTX.set(user)).get();
+          return pool.submit(() -> {
+              String u = CTX.get();
+              return u == null ? "anonymous" : u;
+          }).get();
+      } finally {
+          pool.shutdown();
+      }
+  }
+  ```
+signature: public String probeLeak(String user) throws Exception
+examples:
+- input: '"carol"'
+  output: '"anonymous"'
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/Executors.html
+concepts:
+- JAVA.thread-per-request
+tests:
+- args: '"alice"'
+  expected: '"anonymous"'
+  hidden: false
+- args: '"bob"'
+  expected: '"anonymous"'
+  hidden: true
+- args: '"dave"'
+  expected: '"anonymous"'
+  hidden: true
+reference_solution: |
+  static final ThreadLocal<String> CTX = new ThreadLocal<>();
+
+  public String probeLeak(String user) throws Exception {
+      ExecutorService pool = Executors.newFixedThreadPool(1);
+      try {
+          pool.submit(() -> {
+              CTX.set(user);
+              try {
+                  // the request's own work would run here
+              } finally {
+                  CTX.remove();
+              }
+          }).get();
+          return pool.submit(() -> {
+              String u = CTX.get();
+              return u == null ? "anonymous" : u;
+          }).get();
+      } finally {
+          pool.shutdown();
+      }
+  }
+grader: java-driver
+status: PUBLISHED

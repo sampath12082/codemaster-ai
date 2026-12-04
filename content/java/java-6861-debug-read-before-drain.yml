@@ -1,0 +1,61 @@
+id: java-6861-debug-read-before-drain
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Read the Actor's State After Its Mailbox Drains
+skills:
+- actors
+- message-passing
+- mailboxes
+objectives:
+- Read the Actor's State After Its Mailbox Drains
+statement: |
+  sumViaMailbox(values) sends each value to a single-thread mailbox that adds it to a total. The code below returns the total without waiting for the mailbox to process the messages, so it usually returns 0 or a partial sum. Fix the method so that it returns the sum of all the values. Wait for the mailbox to finish before reading the total.
+
+  ```
+  public int sumViaMailbox(int[] values) throws Exception {
+      ExecutorService mailbox = Executors.newSingleThreadExecutor();
+      int[] total = {0};
+      for (int v : values) mailbox.submit(() -> total[0] += v);
+      mailbox.shutdown();
+      return total[0];
+  }
+  ```
+signature: public int sumViaMailbox(int[] values) throws Exception
+examples:
+- input: new int[]{5, 5}
+  output: '10'
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/Executors.html
+concepts:
+- JAVA.actor-model
+tests:
+- args: new int[]{1, 2, 3}
+  expected: '6'
+  hidden: true
+- args: new int[]{}
+  expected: '0'
+  hidden: true
+- args: new int[]{-4, 10, 7}
+  expected: '13'
+  hidden: true
+- args: new int[]{100}
+  expected: '100'
+  hidden: true
+reference_solution: |
+  public int sumViaMailbox(int[] values) throws Exception {
+      ExecutorService mailbox = Executors.newSingleThreadExecutor();
+      int[] total = {0};
+      for (int v : values) mailbox.submit(() -> total[0] += v);
+      mailbox.shutdown();
+      mailbox.awaitTermination(1, TimeUnit.MINUTES);
+      return total[0];
+  }
+grader: java-driver
+status: PUBLISHED

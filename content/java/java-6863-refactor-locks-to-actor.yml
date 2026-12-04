@@ -1,0 +1,67 @@
+id: java-6863-refactor-locks-to-actor
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace Locks With an Owner Thread
+skills:
+- actors
+- message-passing
+- mailboxes
+objectives:
+- Replace Locks With an Owner Thread
+statement: |
+  The code below uses a synchronized Tally class so several threads can add to one total. Refactor sumAll so that one actor thread owns the total: every addition becomes a message to a single-thread mailbox, and no method in the code uses synchronized. The returned sum must not change.
+
+  ```
+  static class Tally {
+      private int count;
+      public synchronized void add(int x) { count += x; }
+      public synchronized int total() { return count; }
+  }
+
+  public int sumAll(int[] values) throws Exception {
+      Tally tally = new Tally();
+      for (int v : values) tally.add(v);
+      return tally.total();
+  }
+  ```
+signature: public int sumAll(int[] values) throws Exception
+examples:
+- input: new int[]{4, 4}
+  output: '8'
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/Executors.html
+concepts:
+- JAVA.actor-model
+tests:
+- args: new int[]{1, 2, 3}
+  expected: '6'
+  hidden: true
+- args: new int[]{}
+  expected: '0'
+  hidden: true
+- args: new int[]{-5, 10}
+  expected: '5'
+  hidden: true
+- args: new int[]{7, 7, 7}
+  expected: '21'
+  hidden: true
+reference_solution: |
+  public int sumAll(int[] values) throws Exception {
+      ExecutorService owner = Executors.newSingleThreadExecutor();
+      try {
+          int[] total = {0};
+          for (int v : values) owner.submit(() -> total[0] += v);
+          return owner.submit(() -> total[0]).get();
+      } finally {
+          owner.shutdown();
+      }
+  }
+grader: java-driver
+status: PUBLISHED

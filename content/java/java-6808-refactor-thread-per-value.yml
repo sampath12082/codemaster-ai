@@ -1,0 +1,67 @@
+id: java-6808-refactor-thread-per-value
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace One Thread per Value With a Pool
+skills:
+- thread-per-request
+- thread-pools
+- blocking-io
+objectives:
+- Replace One Thread per Value With a Pool
+statement: |
+  Refactor the method so that it uses a fixed pool of three workers instead of starting one Thread per value. The output list must stay in input order and the method signature must stay the same.
+
+  ```
+  public List<Integer> squares(int[] values) throws Exception {
+      Integer[] out = new Integer[values.length];
+      List<Thread> threads = new ArrayList<>();
+      for (int i = 0; i < values.length; i++) {
+          final int idx = i;
+          Thread t = new Thread(() -> out[idx] = values[idx] * values[idx]);
+          threads.add(t);
+          t.start();
+      }
+      for (Thread t : threads) t.join();
+      return Arrays.asList(out);
+  }
+  ```
+signature: public List<Integer> squares(int[] values) throws Exception
+examples:
+- input: new int[]{2, 3}
+  output: '[4, 9]'
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/Executors.html
+concepts:
+- JAVA.thread-per-request
+tests:
+- args: new int[]{1, 2, 3}
+  expected: Arrays.asList(1, 4, 9)
+  hidden: false
+- args: new int[]{}
+  expected: new ArrayList<Integer>()
+  hidden: true
+- args: new int[]{-4, 0, 10, 7}
+  expected: Arrays.asList(16, 0, 100, 49)
+  hidden: true
+reference_solution: |
+  public List<Integer> squares(int[] values) throws Exception {
+      ExecutorService pool = Executors.newFixedThreadPool(3);
+      try {
+          List<Future<Integer>> futures = new ArrayList<>();
+          for (final int v : values) futures.add(pool.submit(() -> v * v));
+          List<Integer> out = new ArrayList<>();
+          for (Future<Integer> f : futures) out.add(f.get());
+          return out;
+      } finally {
+          pool.shutdown();
+      }
+  }
+grader: java-driver
+status: PUBLISHED
