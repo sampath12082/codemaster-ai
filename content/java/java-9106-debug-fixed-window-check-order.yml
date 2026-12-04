@@ -1,0 +1,70 @@
+id: java-9106-debug-fixed-window-check-order
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Fix the Boundary Check Order
+skills:
+- rate-limiting
+- distributed-systems
+objectives:
+- Fix the Boundary Check Order
+statement: |
+  The method should count how many requests a fixed window limiter admits. Each window index is t / size, and at most limit requests are admitted per window. The method below gets the count wrong at a window boundary. Find the bug and fix the method.
+
+  ```
+  public int allowed(long[] ts, int limit, long size) {
+      long window = -1;
+      int count = 0, allowed = 0;
+      for (long t : ts) {
+          if (count < limit) allowed++;
+          long w = t / size;
+          if (w != window) { window = w; count = 0; }
+          count++;
+      }
+      return allowed;
+  }
+  ```
+signature: public int allowed(long[] ts, int limit, long size)
+examples:
+- input: ts = {1, 2, 11, 12}, limit 2, size 10
+  output: '4'
+reference_links:
+- https://en.wikipedia.org/wiki/Rate_limiting
+concepts:
+- JAVA.dsb-fixed-window
+tests:
+- args: new long[]{1,2,11,12}, 2, 10
+  expected: '4'
+  hidden: false
+- args: new long[]{}, 2, 10
+  expected: '0'
+  hidden: false
+- args: new long[]{1,2,3}, 2, 10
+  expected: '2'
+  hidden: true
+- args: new long[]{0,10,20}, 1, 10
+  expected: '3'
+  hidden: true
+- args: new long[]{5,6,7,8}, 0, 10
+  expected: '0'
+  hidden: true
+reference_solution: |
+  public int allowed(long[] ts, int limit, long size) {
+      long window = -1;
+      int count = 0, allowed = 0;
+      for (long t : ts) {
+          long w = t / size;
+          if (w != window) { window = w; count = 0; }
+          if (count < limit) allowed++;
+          count++;
+      }
+      return allowed;
+  }
+grader: java-driver
+status: PUBLISHED

@@ -1,0 +1,78 @@
+id: java-9136-refactor-redundant-guard
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Remove the Redundant Guard
+skills:
+- rate-limiting
+- distributed-systems
+objectives:
+- Remove the Redundant Guard
+statement: |
+  Refactor the method to remove the guard around the refill, because adding zero tokens changes nothing. Also write the results into a char array of the input length. The behaviour must stay identical.
+
+  ```
+  public String decide(long[] ts, int capacity, long periodMs) {
+      if (ts.length == 0) return "";
+      long tokens = capacity;
+      long last = ts[0];
+      StringBuilder out = new StringBuilder();
+      for (long t : ts) {
+          long earned = (t - last) / periodMs;
+          if (earned > 0) {
+              tokens = Math.min(capacity, tokens + earned);
+              last += earned * periodMs;
+          }
+          if (tokens == capacity) last = t;
+          if (tokens > 0) { tokens--; out.append('A'); }
+          else out.append('R');
+      }
+      return out.toString();
+  }
+  ```
+signature: public String decide(long[] ts, int capacity, long periodMs)
+examples:
+- input: ts = {0, 0, 0}, capacity 2, periodMs 10
+  output: '"AAR"'
+reference_links:
+- https://en.wikipedia.org/wiki/Token_bucket
+concepts:
+- JAVA.dsb-token-bucket
+tests:
+- args: new long[]{0,0,0}, 2, 10
+  expected: '"AAR"'
+  hidden: false
+- args: new long[]{0,5,10,15,20}, 1, 10
+  expected: '"ARARA"'
+  hidden: true
+- args: new long[]{}, 3, 10
+  expected: '""'
+  hidden: true
+- args: new long[]{0,100,100,100,300}, 1, 100
+  expected: '"AARRA"'
+  hidden: true
+reference_solution: |
+  public String decide(long[] ts, int capacity, long periodMs) {
+      if (ts.length == 0) return "";
+      long tokens = capacity;
+      long last = ts[0];
+      char[] out = new char[ts.length];
+      for (int i = 0; i < ts.length; i++) {
+          long t = ts[i];
+          long earned = (t - last) / periodMs;
+          tokens = Math.min(capacity, tokens + earned);
+          last += earned * periodMs;
+          if (tokens == capacity) last = t;
+          if (tokens > 0) { tokens--; out[i] = 'A'; }
+          else out[i] = 'R';
+      }
+      return new String(out);
+  }
+grader: java-driver
+status: PUBLISHED

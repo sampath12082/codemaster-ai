@@ -1,0 +1,60 @@
+id: java-9148-debug-bound-int-shift
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Fix the Shift That Overflows
+skills:
+- retries
+- distributed-systems
+objectives:
+- Fix the Shift That Overflows
+statement: |
+  The bound should be base times 2 to the power attempt, capped at capMs. This version is correct for small attempts but returns wrong values for larger attempt numbers. Find the cause and fix the method.
+
+  ```
+  public long bound(int attempt, long baseMs, long capMs) {
+      long exp = baseMs * (1 << attempt);
+      return Math.min(exp, capMs);
+  }
+  ```
+signature: public long bound(int attempt, long baseMs, long capMs)
+examples:
+- input: attempt = 3, baseMs = 100, capMs = 1000
+  output: '800'
+reference_links:
+- https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/
+concepts:
+- JAVA.dsb-backoff-jitter
+tests:
+- args: 3, 100, 1000
+  expected: 800L
+  hidden: false
+- args: 0, 100, 1000
+  expected: 100L
+  hidden: true
+- args: 5, 100, 1000
+  expected: 1000L
+  hidden: true
+- args: 31, 100, 1000
+  expected: 1000L
+  hidden: true
+- args: 32, 100, 1000
+  expected: 1000L
+  hidden: true
+- args: 40, 1, 1000000
+  expected: 1000000L
+  hidden: true
+reference_solution: |
+  public long bound(int attempt, long baseMs, long capMs) {
+      long exp = baseMs;
+      for (int i = 0; i < attempt && exp < capMs; i++) exp *= 2;
+      return Math.min(exp, capMs);
+  }
+grader: java-driver
+status: PUBLISHED

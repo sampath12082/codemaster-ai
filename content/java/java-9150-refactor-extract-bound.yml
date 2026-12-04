@@ -1,0 +1,63 @@
+id: java-9150-refactor-extract-bound
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Extract the Bound Calculation
+skills:
+- retries
+- distributed-systems
+objectives:
+- Extract the Bound Calculation
+statement: |
+  Refactor the method by extracting the bound calculation into a private method named bound, and have sleepMs call it. The results must stay identical. The sleep is the bound scaled by permille, where 1000 means the full bound.
+
+  ```
+  public long sleepMs(int attempt, long baseMs, long capMs, int permille) {
+      long exp = baseMs;
+      for (int i = 0; i < attempt && exp < capMs; i++) exp *= 2;
+      long bound = exp > capMs ? capMs : exp;
+      return bound * permille / 1000;
+  }
+  ```
+signature: public long sleepMs(int attempt, long baseMs, long capMs, int permille)
+examples:
+- input: attempt 0, baseMs 100, capMs 1000, permille 500
+  output: '50'
+reference_links:
+- https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/
+concepts:
+- JAVA.dsb-backoff-jitter
+tests:
+- args: 0, 100, 1000, 500
+  expected: 50L
+  hidden: false
+- args: 3, 100, 1000, 1000
+  expected: 800L
+  hidden: true
+- args: 4, 100, 1000, 250
+  expected: 250L
+  hidden: true
+- args: 10, 100, 1000, 0
+  expected: 0L
+  hidden: true
+- args: 2, 100, 1000, 999
+  expected: 399L
+  hidden: true
+reference_solution: |
+  public long sleepMs(int attempt, long baseMs, long capMs, int permille) {
+      return bound(attempt, baseMs, capMs) * permille / 1000;
+  }
+
+  private long bound(int attempt, long baseMs, long capMs) {
+      long exp = baseMs;
+      for (int i = 0; i < attempt && exp < capMs; i++) exp *= 2;
+      return Math.min(exp, capMs);
+  }
+grader: java-driver
+status: PUBLISHED
