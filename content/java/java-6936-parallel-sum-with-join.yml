@@ -1,0 +1,69 @@
+id: java-6936-parallel-sum-with-join
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Parallel Sum With Join
+skills:
+- threads
+- join
+- happens-before
+objectives:
+- Parallel Sum With Join
+statement: Implement sumParallel(nums, parts). Split nums into at most parts contiguous chunks of near-equal size. Sum each chunk on its own thread. Wait for all threads with join(), then return the total. parts is at least 1. parts may be larger than the array length, and then some chunks are empty.
+signature: public int sumParallel(int[] nums, int parts)
+examples:
+- input: new int[]{1, 2, 3, 4, 5}, 2
+  output: '15'
+reference_links:
+- https://docs.oracle.com/javase/specs/jls/se17/html/jls-17.html
+concepts:
+- JAVA.thread-join
+tests:
+- args: new int[]{1, 2, 3, 4, 5}, 2
+  expected: '15'
+  hidden: false
+- args: new int[]{}, 3
+  expected: '0'
+  hidden: true
+- args: new int[]{10, 20, 30}, 5
+  expected: '60'
+  hidden: true
+- args: new int[]{7, -2, 9, 1}, 3
+  expected: '15'
+  hidden: true
+reference_solution: |
+  public int sumParallel(int[] nums, int parts) {
+      int n = nums.length;
+      int chunk = (n + parts - 1) / parts;
+      final int[] partial = new int[parts];
+      Thread[] threads = new Thread[parts];
+      for (int p = 0; p < parts; p++) {
+          final int idx = p;
+          final int from = Math.min(n, p * chunk);
+          final int to = Math.min(n, from + chunk);
+          threads[p] = new Thread(() -> {
+              int s = 0;
+              for (int i = from; i < to; i++) s += nums[i];
+              partial[idx] = s;
+          });
+          threads[p].start();
+      }
+      int total = 0;
+      for (int p = 0; p < parts; p++) {
+          try {
+              threads[p].join();
+          } catch (InterruptedException e) {
+              Thread.currentThread().interrupt();
+          }
+          total += partial[p];
+      }
+      return total;
+  }
+grader: java-driver
+status: PUBLISHED

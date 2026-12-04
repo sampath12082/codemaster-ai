@@ -1,0 +1,69 @@
+id: java-6906-debug-restart-same-thread
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Running a Task Twice
+skills:
+- threads
+- lifecycle
+- thread-states
+objectives:
+- Running a Task Twice
+statement: |
+  runTwice(x) should add x to a total twice, using two runs of the task, and return the total. The current version fails with IllegalThreadStateException on the second run, because it calls start() again on the same Thread object. Fix the method.
+
+  ```
+  public int runTwice(int x) {
+      int[] total = new int[1];
+      Thread t = new Thread(() -> total[0] += x);
+      try {
+          t.start();
+          t.join();
+          t.start();   // second run on the same Thread object
+          t.join();
+      } catch (InterruptedException e) {
+          Thread.currentThread().interrupt();
+      }
+      return total[0];
+  }
+  ```
+signature: public int runTwice(int x)
+examples:
+- input: '5'
+  output: '10'
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Thread.html
+concepts:
+- JAVA.thread-lifecycle
+tests:
+- args: '5'
+  expected: '10'
+  hidden: false
+- args: '0'
+  expected: '0'
+  hidden: false
+- args: '-3'
+  expected: '-6'
+  hidden: true
+reference_solution: |
+  public int runTwice(int x) {
+      int[] total = new int[1];
+      for (int round = 0; round < 2; round++) {
+          Thread t = new Thread(() -> total[0] += x);
+          t.start();
+          try {
+              t.join();
+          } catch (InterruptedException e) {
+              Thread.currentThread().interrupt();
+          }
+      }
+      return total[0];
+  }
+grader: java-driver
+status: PUBLISHED

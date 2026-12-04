@@ -1,0 +1,72 @@
+id: java-6949-refactor-extract-daemon-factory
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Extract a Daemon Thread Factory
+skills:
+- threads
+- daemon
+- jvm-exit
+objectives:
+- Extract a Daemon Thread Factory
+statement: |
+  Refactor countBackground so the daemon setup is moved into a helper named newDaemon(Runnable). The helper must set daemon status before start(). The result must stay the same.
+
+  ```
+  public int countBackground(int n) {
+      int[] box = {0};
+      Thread t = new Thread(() -> { for (int i = 0; i < n; i++) box[0]++; });
+      t.setDaemon(true);
+      t.start();
+      try {
+          t.join();
+      } catch (InterruptedException e) {
+          Thread.currentThread().interrupt();
+      }
+      return box[0];
+  }
+  ```
+signature: public int countBackground(int n)
+examples:
+- input: '3'
+  output: '3'
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Thread.html
+concepts:
+- JAVA.daemon-threads
+tests:
+- args: '3'
+  expected: '3'
+  hidden: false
+- args: '0'
+  expected: '0'
+  hidden: false
+- args: '10'
+  expected: '10'
+  hidden: true
+reference_solution: |
+  static Thread newDaemon(Runnable task) {
+      Thread t = new Thread(task);
+      t.setDaemon(true);
+      return t;
+  }
+
+  public int countBackground(int n) {
+      int[] box = {0};
+      Thread t = newDaemon(() -> { for (int i = 0; i < n; i++) box[0]++; });
+      t.start();
+      try {
+          t.join();
+      } catch (InterruptedException e) {
+          Thread.currentThread().interrupt();
+      }
+      return box[0];
+  }
+grader: java-driver
+status: PUBLISHED
