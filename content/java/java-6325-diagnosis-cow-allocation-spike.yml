@@ -1,0 +1,30 @@
+id: java-6325-diagnosis-cow-allocation-spike
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Allocation Spike From a Hot Cache Update
+skills:
+- concurrency
+- concurrent-collections
+- lists
+objectives:
+- Allocation Spike From a Hot Cache Update
+statement: After a hot per-request cache of 5,000 entries moves to CopyOnWriteArrayList for lock-free reads, p99 latency rises and GC pauses get longer. A recording shows large Object[] allocations in the update path and much CPU time in Arrays.copyOf.
+examples:
+- input: 'Scenario: Allocation Spike From a Hot Cache Update'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/CopyOnWriteArrayList.html
+concepts:
+- JAVA.copy-on-write-list
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  The workload is write-heavy: each update copies the 5,000-element array, so the allocation rate is roughly the update rate times the array size. The design assumed read-mostly access, and the measurements show otherwise. Confirm with JFR allocation samples and by counting reads and writes per second. Fix it by using ConcurrentHashMap for per-key updates, or by batching updates and publishing one new array per batch. Add a metric for writes per second so the assumption is watched.
+grader: manual-review
+status: PUBLISHED

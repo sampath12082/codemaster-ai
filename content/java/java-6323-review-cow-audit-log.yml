@@ -1,0 +1,30 @@
+id: java-6323-review-cow-audit-log
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Audit Log Buffer With Copy-on-Write
+skills:
+- concurrency
+- concurrent-collections
+- lists
+objectives:
+- Audit Log Buffer With Copy-on-Write
+statement: A pull request appends about 500 audit events per second to a CopyOnWriteArrayList. A background thread drains and clears it every minute. Review the design.
+examples:
+- input: 'Scenario: Audit Log Buffer With Copy-on-Write'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/CopyOnWriteArrayList.html
+concepts:
+- JAVA.copy-on-write-list
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Each append copies the whole array, so the cost grows with the buffer size. With a buffer that reaches about 30,000 entries per minute, that is millions of element copies per minute plus heavy array allocation. The clear and drain also copy. This is a write-heavy workload, which is the case the collection is weakest at. Replace it with a ConcurrentLinkedQueue or a bounded BlockingQueue, drained in batches with drainTo, and add a limit on the buffer size. Add a benchmark that compares the two designs at the expected write rate.
+grader: manual-review
+status: PUBLISHED

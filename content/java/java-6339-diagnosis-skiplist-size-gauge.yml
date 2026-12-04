@@ -1,0 +1,30 @@
+id: java-6339-diagnosis-skiplist-size-gauge
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Expensive size Call in a Metrics Gauge
+skills:
+- concurrency
+- concurrent-collections
+- sorted-maps
+objectives:
+- Expensive size Call in a Metrics Gauge
+statement: A Prometheus gauge calls size() on a ConcurrentSkipListMap that holds 8 million entries every 15 seconds. CPU use rises and some scrapes time out. Diagnose the problem.
+examples:
+- input: 'Scenario: Expensive size Call in a Metrics Gauge'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ConcurrentSkipListMap.html
+concepts:
+- JAVA.concurrent-skiplist
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  size() walks all 8 million entries on each call, so the gauge does a full traversal every scrape and competes with the writers. A profiler shows the time inside the skip list traversal under the gauge's thread. Fix it by keeping a LongAdder that is incremented only when put returns null and decremented when remove actually removes an entry, then reading that counter in the gauge. Add a test that checks the counter matches size() after a mixed sequence of operations.
+grader: manual-review
+status: PUBLISHED

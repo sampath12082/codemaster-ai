@@ -1,0 +1,61 @@
+id: java-6307-refactor-chm-remove-lock
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Remove the Explicit Lock From a Count
+skills:
+- concurrency
+- concurrent-collections
+- maps
+objectives:
+- Remove the Explicit Lock From a Count
+statement: |
+  Refactor the method so it no longer uses synchronized or a synchronized map. Store the counts in a ConcurrentHashMap and update each count with merge. The result must stay the same: count the words by their first letter, and return an ordinary HashMap. Every word has at least one character.
+
+  ```
+  public Map<String, Integer> initialCounts(List<String> words) {
+      Map<String, Integer> counts = Collections.synchronizedMap(new HashMap<String, Integer>());
+      for (String w : words) {
+          synchronized (counts) {
+              String first = w.substring(0, 1);
+              Integer old = counts.get(first);
+              counts.put(first, old == null ? 1 : old + 1);
+          }
+      }
+      return new HashMap<String, Integer>(counts);
+  }
+  ```
+signature: public Map<String, Integer> initialCounts(List<String> words)
+examples:
+- input: words = ["apple", "avocado", "banana"]
+  output: a=2, b=1
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html
+concepts:
+- JAVA.concurrent-hashmap
+tests:
+- args: Arrays.asList("apple", "avocado", "banana")
+  expected: new HashMap<String, Integer>() {{ put("a", 2); put("b", 1); }}
+  hidden: false
+- args: Collections.<String>emptyList()
+  expected: new HashMap<String, Integer>()
+  hidden: true
+- args: Arrays.asList("zebra")
+  expected: new HashMap<String, Integer>() {{ put("z", 1); }}
+  hidden: true
+reference_solution: |
+  public Map<String, Integer> initialCounts(List<String> words) {
+      ConcurrentHashMap<String, Integer> counts = new ConcurrentHashMap<>();
+      for (String w : words) {
+          counts.merge(w.substring(0, 1), 1, Integer::sum);
+      }
+      return new HashMap<>(counts);
+  }
+grader: java-driver
+status: PUBLISHED
