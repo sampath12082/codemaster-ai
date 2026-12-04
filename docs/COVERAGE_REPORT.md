@@ -8,7 +8,7 @@ Target for every metric: 95%. Metrics below target are flagged INCOMPLETE.
 
 | Technology | Concepts | Question types | Difficulty | Versions | Coding challenges | Tagged items | Status |
 |---|---|---|---|---|---|---|---|
-| Java | 72.4% | 59.8% | 60.4% | 68.1% | 68.7% | 3245 / 3275 | INCOMPLETE |
+| Java | 72.9% | 60.7% | 61.4% | 68.9% | 69.5% | 3301 / 3331 | INCOMPLETE |
 | Spring Boot | 30.0% | 4.5% | 6.9% | 14.3% | 18.5% | 107 / 117 | INCOMPLETE |
 | AWS | 69.0% | 5.5% | 10.0% | 69.0% | 0.0% | 147 / 181 | INCOMPLETE |
 | Distributed systems | 100.0% | 36.2% | 40.5% | 100.0% | 30.8% | 709 / 709 | INCOMPLETE |
@@ -72,7 +72,7 @@ Existing item types map to Level 2 formats as follows. Other types count in no f
 
 **Status: INCOMPLETE.** 5 of 5 metrics are below the 95% target.
 
-Published items: 3275. Tagged: 3245. Untagged: 30. Countable concepts: 377. Versions: 8, 11, 17, 21.
+Published items: 3331. Tagged: 3301. Untagged: 30. Countable concepts: 377. Versions: 8, 11, 17, 21.
 
 Untagged items are not counted, so every number below is a lower bound until they are tagged.
 
@@ -80,11 +80,11 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 | Metric | Achieved / possible | Value | Target | Status |
 |---|---|---|---|---|
-| Concept coverage | 273 / 377 | 72.4% | 95% | INCOMPLETE |
-| Question type coverage | 3154 / 5278 | 59.8% | 95% | INCOMPLETE |
-| Difficulty coverage | 1822 / 3016 | 60.4% | 95% | INCOMPLETE |
-| Version coverage | 980 / 1440 | 68.1% | 95% | INCOMPLETE |
-| Coding challenge coverage | 259 / 377 | 68.7% | 95% | INCOMPLETE |
+| Concept coverage | 275 / 377 | 72.9% | 95% | INCOMPLETE |
+| Question type coverage | 3206 / 5278 | 60.7% | 95% | INCOMPLETE |
+| Difficulty coverage | 1851 / 3016 | 61.4% | 95% | INCOMPLETE |
+| Version coverage | 992 / 1440 | 68.9% | 95% | INCOMPLETE |
+| Coding challenge coverage | 262 / 377 | 69.5% | 95% | INCOMPLETE |
 
 ### Coverage by domain
 
@@ -94,7 +94,7 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 |---|---|---|---|---|---|
 | Core Language | 102 | 100.0% | 100.0% | 100.0% | OK |
 | Advanced Java | 62 | 100.0% | 100.0% | 99.6% | OK |
-| JVM | 45 | 73.3% | 59.5% | 60.0% | INCOMPLETE |
+| JVM | 45 | 77.8% | 67.8% | 68.1% | INCOMPLETE |
 | Concurrency | 37 | 35.1% | 2.9% | 5.4% | INCOMPLETE |
 | Multithreading | 67 | 11.9% | 1.1% | 1.5% | INCOMPLETE |
 | Architecture and distributed systems | 9 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
@@ -105,50 +105,48 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 
 | Format | Items | Concepts with the format | Concepts without |
 |---|---|---|---|
-| MCQ | 245 | 228 | 149 |
-| MULTI_SELECT | 228 | 226 | 151 |
-| FILL_BLANK | 225 | 223 | 154 |
-| TRUE_FALSE | 231 | 226 | 151 |
-| OUTPUT_PREDICTION | 228 | 224 | 153 |
-| DEBUGGING | 221 | 221 | 156 |
-| CODE_COMPLETION | 221 | 221 | 156 |
-| CODING_CHALLENGE | 320 | 259 | 118 |
-| REFACTORING | 221 | 221 | 156 |
-| SCENARIO_INTERVIEW | 221 | 221 | 156 |
-| ARCHITECTURE_REVIEW | 221 | 221 | 156 |
-| DESIGN_DECISION | 221 | 221 | 156 |
-| PRODUCTION_DIAGNOSIS | 221 | 221 | 156 |
-| CASE_STUDY | 221 | 221 | 156 |
+| MCQ | 249 | 231 | 146 |
+| MULTI_SELECT | 231 | 229 | 148 |
+| FILL_BLANK | 229 | 227 | 150 |
+| TRUE_FALSE | 237 | 230 | 147 |
+| OUTPUT_PREDICTION | 232 | 227 | 150 |
+| DEBUGGING | 225 | 225 | 152 |
+| CODE_COMPLETION | 225 | 225 | 152 |
+| CODING_CHALLENGE | 323 | 262 | 115 |
+| REFACTORING | 225 | 225 | 152 |
+| SCENARIO_INTERVIEW | 225 | 225 | 152 |
+| ARCHITECTURE_REVIEW | 225 | 225 | 152 |
+| DESIGN_DECISION | 225 | 225 | 152 |
+| PRODUCTION_DIAGNOSIS | 225 | 225 | 152 |
+| CASE_STUDY | 225 | 225 | 152 |
 
 ### Difficulty levels (Level 3)
 
 | Level | Source | Items | Concepts with the level | Concepts without |
 |---|---|---|---|---|
-| L1 Beginner | not produced by the mapping | 222 | 218 | 159 |
-| L2 Basic | mapped from EASY | 518 | 234 | 143 |
-| L3 Intermediate | mapped from MEDIUM | 529 | 251 | 126 |
-| L4 Advanced | mapped from HARD | 476 | 235 | 142 |
-| L5 Senior Engineer | not produced by the mapping | 616 | 221 | 156 |
-| L6 Lead Engineer | not produced by the mapping | 221 | 221 | 156 |
-| L7 Architect | not produced by the mapping | 442 | 221 | 156 |
-| L8 Engineering Manager | not produced by the mapping | 221 | 221 | 156 |
+| L1 Beginner | not produced by the mapping | 228 | 222 | 155 |
+| L2 Basic | mapped from EASY | 526 | 238 | 139 |
+| L3 Intermediate | mapped from MEDIUM | 536 | 253 | 124 |
+| L4 Advanced | mapped from HARD | 484 | 238 | 139 |
+| L5 Senior Engineer | not produced by the mapping | 627 | 225 | 152 |
+| L6 Lead Engineer | not produced by the mapping | 225 | 225 | 152 |
+| L7 Architect | not produced by the mapping | 450 | 225 | 152 |
+| L8 Engineering Manager | not produced by the mapping | 225 | 225 | 152 |
 
 ### Versions
 
 | Version | Applicable concepts | Covered | Value |
 |---|---|---|---|
-| 8 | 340 | 215 | 63.2% |
-| 11 | 357 | 226 | 63.3% |
-| 17 | 367 | 266 | 72.5% |
-| 21 | 376 | 273 | 72.6% |
+| 8 | 340 | 219 | 64.4% |
+| 11 | 357 | 230 | 64.4% |
+| 17 | 367 | 268 | 73.0% |
+| 21 | 376 | 275 | 73.1% |
 
-### Missing concepts (104 of 377)
+### Missing concepts (102 of 377)
 
 
 **JVM > Garbage collection > GC fundamentals**
 
-- `JAVA.generational-hypothesis` Generational hypothesis and young and old generations [8, 11, 17, 21]
-- `JAVA.gc-pause-kinds` Minor, mixed, full collections and stop-the-world pauses [8, 11, 17, 21]
 - `JAVA.allocation-rate` Allocation rate and GC pressure [8, 11, 17, 21]
 
 **JVM > Garbage collection > Collectors**
