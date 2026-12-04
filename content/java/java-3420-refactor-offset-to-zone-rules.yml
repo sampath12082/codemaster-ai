@@ -1,0 +1,53 @@
+id: java-3420-refactor-offset-to-zone-rules
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Move Offset Lookup to ZoneRules
+skills:
+- time-zones
+- dst
+objectives:
+- Use ZoneRules to read the offset at an instant.
+statement: |
+  Refactor the legacy java.util.TimeZone code to java.time. Behaviour must stay the same: return the UTC offset in seconds that the zone has at the given instant, with daylight saving included.
+
+  ```
+  public int offsetSeconds(String zone, String instant) {
+      long millis = java.time.Instant.parse(instant).toEpochMilli();
+      return java.util.TimeZone.getTimeZone(zone).getOffset(millis) / 1000;
+  }
+  ```
+signature: public int offsetSeconds(String zone, String instant)
+examples:
+- input: zone = "America/New_York", instant = "2024-07-01T12:00:00Z"
+  output: '-14400'
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/ZoneId.html
+concepts:
+- JAVA.timezone-pitfalls
+tests:
+- args: '"America/New_York","2024-07-01T12:00:00Z"'
+  expected: '-14400'
+  hidden: false
+- args: '"America/New_York","2024-01-15T12:00:00Z"'
+  expected: '-18000'
+  hidden: true
+- args: '"Asia/Kolkata","2024-07-01T00:00:00Z"'
+  expected: '19800'
+  hidden: true
+- args: '"UTC","2024-07-01T00:00:00Z"'
+  expected: '0'
+  hidden: true
+reference_solution: |
+  public int offsetSeconds(String zone, String instant) {
+      return java.time.ZoneId.of(zone).getRules()
+              .getOffset(java.time.Instant.parse(instant)).getTotalSeconds();
+  }
+grader: java-driver
+status: PUBLISHED
