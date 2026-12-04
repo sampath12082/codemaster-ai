@@ -1,0 +1,66 @@
+id: java-4932-debug-direct-buffer-flip
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Fix a Direct Buffer Checksum
+skills:
+- jvm
+- nio
+- memory-areas
+objectives:
+- Fix a Direct Buffer Checksum
+statement: |
+  checksum should return the sum of the byte values in data. Java bytes are signed, so -1 counts as -1. The method below copies
+  the bytes into a direct buffer and then reads them back, but it returns 0 for every input. Find the bug and fix it.
+
+  ```
+  public int checksum(byte[] data) {
+      java.nio.ByteBuffer buf = java.nio.ByteBuffer.allocateDirect(data.length);
+      buf.put(data);
+      int sum = 0;
+      while (buf.hasRemaining()) {
+          sum += buf.get();
+      }
+      return sum;
+  }
+  ```
+signature: public int checksum(byte[] data)
+examples:
+- input: data = [1, 2, 3]
+  output: '6'
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/specs/man/java.html
+concepts:
+- JAVA.direct-memory
+tests:
+- args: new byte[]{1, 2, 3}
+  expected: '6'
+  hidden: false
+- args: new byte[]{}
+  expected: '0'
+  hidden: true
+- args: new byte[]{-1, 2}
+  expected: '1'
+  hidden: true
+- args: new byte[]{100, 100, 100}
+  expected: '300'
+  hidden: true
+reference_solution: |
+  public int checksum(byte[] data) {
+      java.nio.ByteBuffer buf = java.nio.ByteBuffer.allocateDirect(data.length);
+      buf.put(data);
+      buf.flip();
+      int sum = 0;
+      while (buf.hasRemaining()) {
+          sum += buf.get();
+      }
+      return sum;
+  }
+grader: java-driver
+status: PUBLISHED

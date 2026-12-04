@@ -1,0 +1,38 @@
+id: java-4936-scenario-rss-grows-heap-flat
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: RSS Climbs While the Heap Is Flat
+skills:
+- jvm
+- nio
+- memory-areas
+objectives:
+- RSS Climbs While the Heap Is Flat
+statement: |
+  A container is killed by the orchestrator for exceeding its memory limit. The heap graph is flat at 1 GB out of a 4 GB maximum,
+  but RSS climbs from 2 GB to 6 GB over a day. Walk through your diagnosis.
+examples:
+- input: 'Scenario: RSS Climbs While the Heap Is Flat'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/specs/man/java.html
+concepts:
+- JAVA.direct-memory
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A flat heap with growing RSS means memory outside the heap: direct buffers, thread stacks, the code cache, Metaspace, mapped
+  files or a native library. Start with the JDK buffer pools. The BufferPoolMXBean named direct reports used bytes and count, and
+  ManagementFactory.getPlatformMXBeans(BufferPoolMXBean.class) exposes it as a metric; the mapped pool does the same for mapped files.
+  Then run with -XX:NativeMemoryTracking=summary, take a baseline with jcmd <pid> VM.native_memory baseline, and diff later with
+  jcmd <pid> VM.native_memory summary.diff. Check the thread count for stacks and Compiler.codecache for the code cache. If direct
+  buffers grow, look for per-request allocations, unpooled buffers and mappings that stay open. The fix follows the category, and the
+  orchestrator limit should include native headroom.
+grader: manual-review
+status: PUBLISHED

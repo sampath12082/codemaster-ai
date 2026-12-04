@@ -1,0 +1,69 @@
+id: java-4935-refactor-bulk-copy
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Refactor Per-Byte Copies to a Bulk Put
+skills:
+- jvm
+- nio
+- memory-areas
+objectives:
+- Refactor Per-Byte Copies to a Bulk Put
+statement: |
+  countNonZero copies the bytes into a direct buffer and counts the non-zero ones. The version below copies one byte at a time
+  with absolute put calls and reads them back the same way. Refactor it to use one bulk put, then count the non-zero bytes by reading
+  the buffer sequentially. Keep the result the same, keep the direct buffer, and keep the signature.
+
+  ```
+  public int countNonZero(byte[] data) {
+      java.nio.ByteBuffer buf = java.nio.ByteBuffer.allocateDirect(data.length);
+      for (int i = 0; i < data.length; i++) {
+          buf.put(i, data[i]);
+      }
+      int count = 0;
+      for (int i = 0; i < data.length; i++) {
+          if (buf.get(i) != 0) count++;
+      }
+      return count;
+  }
+  ```
+signature: public int countNonZero(byte[] data)
+examples:
+- input: data = [0, 1, 0, -2]
+  output: '2'
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/specs/man/java.html
+concepts:
+- JAVA.direct-memory
+tests:
+- args: new byte[]{0, 1, 0, -2}
+  expected: '2'
+  hidden: false
+- args: new byte[]{}
+  expected: '0'
+  hidden: true
+- args: new byte[]{0, 0}
+  expected: '0'
+  hidden: true
+- args: new byte[]{5, 5, 5}
+  expected: '3'
+  hidden: true
+reference_solution: |
+  public int countNonZero(byte[] data) {
+      java.nio.ByteBuffer buf = java.nio.ByteBuffer.allocateDirect(data.length);
+      buf.put(data);
+      buf.flip();
+      int count = 0;
+      while (buf.hasRemaining()) {
+          if (buf.get() != 0) count++;
+      }
+      return count;
+  }
+grader: java-driver
+status: PUBLISHED
