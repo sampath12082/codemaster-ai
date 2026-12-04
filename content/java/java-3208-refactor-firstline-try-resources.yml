@@ -1,0 +1,69 @@
+id: java-3208-refactor-firstline-try-resources
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace a Manual Close With Try-With-Resources
+skills:
+- byte-streams
+- stream-wrapping
+objectives:
+- Replace a Manual Close With Try-With-Resources
+statement: |
+  Refactor the method so the reader is closed by try-with-resources instead of a finally block. The behaviour must not change: return the first line, or an empty string when there is no line.
+
+  ```
+  public String firstLine(String text) {
+      java.io.BufferedReader r = new java.io.BufferedReader(new java.io.StringReader(text));
+      String line = null;
+      try {
+          line = r.readLine();
+      } catch (java.io.IOException e) {
+          return "";
+      } finally {
+          try {
+              r.close();
+          } catch (java.io.IOException e) {
+              // ignore
+          }
+      }
+      return line == null ? "" : line;
+  }
+  ```
+signature: public String firstLine(String text)
+examples:
+- input: text = "one\ntwo"
+  output: '"one"'
+reference_links:
+- https://docs.oracle.com/javase/tutorial/essential/io/bytestreams.html
+concepts:
+- JAVA.io-streams
+tests:
+- args: '"abc\ndef"'
+  expected: '"abc"'
+  hidden: false
+- args: '""'
+  expected: '""'
+  hidden: false
+- args: '"\nabc"'
+  expected: '""'
+  hidden: true
+- args: '"x"'
+  expected: '"x"'
+  hidden: true
+reference_solution: |
+  public String firstLine(String text) {
+      try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.StringReader(text))) {
+          String line = r.readLine();
+          return line == null ? "" : line;
+      } catch (java.io.IOException e) {
+          return "";
+      }
+  }
+grader: java-driver
+status: PUBLISHED
