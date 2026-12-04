@@ -1,0 +1,62 @@
+id: java-5833-fix-full-gc-count
+technology: JAVA
+versions:
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Counting Full GCs
+skills:
+- gc-logs
+- diagnostics
+objectives:
+- Counting Full GCs
+statement: |
+  countFullGc should count the lines that contain Pause Full. It misses a line where the text starts at the first character, which happens with pre-formatted exports and in tests. Find and fix the bug.
+
+  ```
+  public int countFullGc(List<String> lines) {
+      int count = 0;
+      for (String line : lines) {
+          if (line.indexOf("Pause Full") > 0) {
+              count++;
+          }
+      }
+      return count;
+  }
+  ```
+signature: public int countFullGc(List<String> lines)
+examples:
+- input: lines = ["Pause Full (System.gc())", "Pause Young (Normal)"]
+  output: '1'
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/specs/man/java.html
+concepts:
+- JAVA.gc-log-analysis
+tests:
+- args: Arrays.asList("Pause Full (Allocation Failure)", "Pause Young")
+  expected: '1'
+  hidden: false
+- args: new ArrayList<String>()
+  expected: '0'
+  hidden: true
+- args: Arrays.asList("[1.0s] Pause Full (Metadata GC Threshold)", "Pause Full (System.gc())")
+  expected: '2'
+  hidden: true
+- args: Arrays.asList("Pause Young")
+  expected: '0'
+  hidden: true
+reference_solution: |
+  public int countFullGc(List<String> lines) {
+      int count = 0;
+      for (String line : lines) {
+          if (line.contains("Pause Full")) {
+              count++;
+          }
+      }
+      return count;
+  }
+grader: java-driver
+status: PUBLISHED

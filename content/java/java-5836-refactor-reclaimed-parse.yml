@@ -1,0 +1,56 @@
+id: java-5836-refactor-reclaimed-parse
+technology: JAVA
+versions:
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Simplify Heap Transition Parsing
+skills:
+- gc-logs
+- diagnostics
+objectives:
+- Simplify Heap Transition Parsing
+statement: |
+  Refactor reclaimedMb so it uses split on the arrow instead of index arithmetic. It returns the megabytes reclaimed, which is the before value minus the after value, and the results must stay the same for inputs in the form 24M->4M(64M).
+
+  ```
+  public int reclaimedMb(String heap) {
+      int arrow = heap.indexOf("->");
+      int before = Integer.parseInt(heap.substring(0, arrow - 1));
+      int after = Integer.parseInt(heap.substring(arrow + 2, heap.indexOf('(') - 1));
+      return before - after;
+  }
+  ```
+signature: public int reclaimedMb(String heap)
+examples:
+- input: heap = "24M->4M(64M)"
+  output: '20'
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/specs/man/java.html
+concepts:
+- JAVA.gc-log-analysis
+tests:
+- args: '"24M->4M(64M)"'
+  expected: '20'
+  hidden: false
+- args: '"512M->128M(1024M)"'
+  expected: '384'
+  hidden: true
+- args: '"8M->8M(16M)"'
+  expected: '0'
+  hidden: true
+- args: '"100M->0M(200M)"'
+  expected: '100'
+  hidden: true
+reference_solution: |
+  public int reclaimedMb(String heap) {
+      String[] parts = heap.split("->");
+      int before = Integer.parseInt(parts[0].replace("M", ""));
+      int after = Integer.parseInt(parts[1].substring(0, parts[1].indexOf('M')));
+      return before - after;
+  }
+grader: java-driver
+status: PUBLISHED
