@@ -1,0 +1,72 @@
+id: java-5606-debug-shared-buffer-chunks
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Chunks That Lose Their Contents
+skills:
+- jvm
+- garbage-collection
+- parallel
+objectives:
+- Chunks That Lose Their Contents
+statement: |
+  chunks(a, size) should split the array into consecutive chunks of the given size, with a shorter last chunk, and return the text of the list of chunks, for example [[1, 2], [3]]. The code reuses one buffer list to save allocation, but the output is wrong. Fix it, and keep the single buffer for building chunks.
+
+  ```
+  public String chunks(int[] a, int size) {
+      List<List<Integer>> out = new ArrayList<>();
+      List<Integer> cur = new ArrayList<>();
+      for (int x : a) {
+          cur.add(x);
+          if (cur.size() == size) {
+              out.add(cur);
+              cur.clear();
+          }
+      }
+      if (!cur.isEmpty()) out.add(cur);
+      return out.toString();
+  }
+  ```
+signature: public String chunks(int[] a, int size)
+examples:
+- input: a = [1, 2, 3, 4, 5], size = 2
+  output: '[[1, 2], [3, 4], [5]]'
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/gctuning/
+concepts:
+- JAVA.parallel-gc
+tests:
+- args: new int[]{1,2,3,4,5}, 2
+  expected: '"[[1, 2], [3, 4], [5]]"'
+  hidden: false
+- args: new int[]{}, 3
+  expected: '"[]"'
+  hidden: true
+- args: new int[]{7,8}, 2
+  expected: '"[[7, 8]]"'
+  hidden: true
+- args: new int[]{1,2,3}, 1
+  expected: '"[[1], [2], [3]]"'
+  hidden: true
+reference_solution: |
+  public String chunks(int[] a, int size) {
+      List<List<Integer>> out = new ArrayList<>();
+      List<Integer> cur = new ArrayList<>();
+      for (int x : a) {
+          cur.add(x);
+          if (cur.size() == size) {
+              out.add(new ArrayList<>(cur));
+              cur.clear();
+          }
+      }
+      if (!cur.isEmpty()) out.add(new ArrayList<>(cur));
+      return out.toString();
+  }
+grader: java-driver
+status: PUBLISHED

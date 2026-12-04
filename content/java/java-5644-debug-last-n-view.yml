@@ -1,0 +1,58 @@
+id: java-5644-debug-last-n-view
+technology: JAVA
+versions:
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: A Tail View That Breaks After Clear
+skills:
+- jvm
+- garbage-collection
+- shenandoah
+objectives:
+- A Tail View That Breaks After Clear
+statement: |
+  lastN(values, n) should return the last n values as text, for example [3, 4]. It releases the large backing list afterwards to help the collector. The method throws ConcurrentModificationException at runtime because the subList view is still used after the backing list is cleared. Fix it so the result is copied before the backing list is cleared.
+
+  ```
+  public String lastN(int[] values, int n) {
+      List<Integer> all = new ArrayList<>();
+      for (int v : values) all.add(v);
+      List<Integer> tail = all.subList(Math.max(0, all.size() - n), all.size());
+      all.clear();
+      return tail.toString();
+  }
+  ```
+signature: public String lastN(int[] values, int n)
+examples:
+- input: values = [1, 2, 3, 4], n = 2
+  output: '"[3, 4]"'
+reference_links:
+- https://openjdk.org/jeps/379
+concepts:
+- JAVA.shenandoah-gc
+tests:
+- args: new int[]{1,2,3,4}, 2
+  expected: '"[3, 4]"'
+  hidden: false
+- args: new int[]{}, 3
+  expected: '"[]"'
+  hidden: true
+- args: new int[]{5}, 3
+  expected: '"[5]"'
+  hidden: true
+- args: new int[]{7,8,9}, 0
+  expected: '"[]"'
+  hidden: true
+reference_solution: |
+  public String lastN(int[] values, int n) {
+      List<Integer> all = new ArrayList<>();
+      for (int v : values) all.add(v);
+      List<Integer> tail = new ArrayList<>(all.subList(Math.max(0, all.size() - n), all.size()));
+      all.clear();
+      return tail.toString();
+  }
+grader: java-driver
+status: PUBLISHED
