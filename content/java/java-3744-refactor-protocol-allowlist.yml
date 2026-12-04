@@ -1,0 +1,62 @@
+id: java-3744-refactor-protocol-allowlist
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Move Protocol Checks Into an Allow-List
+skills:
+- tls
+- certificates
+objectives:
+- Move Protocol Checks Into an Allow-List
+statement: |
+  Refactor the method so the accepted TLS protocols come from one allow-list, TLSv1.2 and TLSv1.3. Keep the behaviour: return the first offered protocol that is on the list, or "NONE" if none is. Older protocols such as TLSv1 are never accepted.
+
+  ```
+  public String pickProtocol(String[] offered) {
+      for (String p : offered) {
+          if (p.equals("TLSv1.2")) return "TLSv1.2";
+          if (p.equals("TLSv1.3")) return "TLSv1.3";
+      }
+      return "NONE";
+  }
+  ```
+signature: public String pickProtocol(String[] offered)
+examples:
+- input: offered = new String[]{"TLSv1", "TLSv1.3"}
+  output: '"TLSv1.3"'
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/security/java-secure-socket-extension-jsse-reference-guide.html
+concepts:
+- JAVA.tls-validation
+tests:
+- args: new String[]{"TLSv1", "TLSv1.3"}
+  expected: '"TLSv1.3"'
+  hidden: false
+- args: new String[]{"SSLv3", "TLSv1.1"}
+  expected: '"NONE"'
+  hidden: false
+- args: new String[]{}
+  expected: '"NONE"'
+  hidden: true
+- args: new String[]{"TLSv1.2", "TLSv1.3"}
+  expected: '"TLSv1.2"'
+  hidden: true
+- args: new String[]{"TLSv1.3", "TLSv1.2"}
+  expected: '"TLSv1.3"'
+  hidden: true
+reference_solution: |
+  public String pickProtocol(String[] offered) {
+      java.util.List<String> allowed = Arrays.asList("TLSv1.2", "TLSv1.3");
+      for (String p : offered) {
+          if (allowed.contains(p)) return p;
+      }
+      return "NONE";
+  }
+grader: java-driver
+status: PUBLISHED
