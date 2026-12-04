@@ -8,7 +8,7 @@ Target for every metric: 95%. Metrics below target are flagged INCOMPLETE.
 
 | Technology | Concepts | Question types | Difficulty | Versions | Coding challenges | Tagged items | Status |
 |---|---|---|---|---|---|---|---|
-| Java | 96.3% | 90.9% | 90.9% | 93.3% | 95.8% | 4900 / 4930 | INCOMPLETE |
+| Java | 97.1% | 91.7% | 91.7% | 94.1% | 96.6% | 4942 / 4972 | INCOMPLETE |
 | Spring Boot | 30.0% | 4.5% | 6.9% | 14.3% | 18.5% | 107 / 117 | INCOMPLETE |
 | AWS | 69.0% | 5.5% | 10.0% | 69.0% | 0.0% | 147 / 181 | INCOMPLETE |
 | Distributed systems | 100.0% | 36.2% | 40.5% | 100.0% | 30.8% | 709 / 709 | INCOMPLETE |
@@ -72,7 +72,7 @@ Existing item types map to Level 2 formats as follows. Other types count in no f
 
 **Status: INCOMPLETE.** 3 of 5 metrics are below the 95% target.
 
-Published items: 4930. Tagged: 4900. Untagged: 30. Countable concepts: 377. Versions: 8, 11, 17, 21.
+Published items: 4972. Tagged: 4942. Untagged: 30. Countable concepts: 377. Versions: 8, 11, 17, 21.
 
 Untagged items are not counted, so every number below is a lower bound until they are tagged.
 
@@ -80,11 +80,11 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 | Metric | Achieved / possible | Value | Target | Status |
 |---|---|---|---|---|
-| Concept coverage | 363 / 377 | 96.3% | 95% | OK |
-| Question type coverage | 4796 / 5278 | 90.9% | 95% | INCOMPLETE |
-| Difficulty coverage | 2743 / 3016 | 90.9% | 95% | INCOMPLETE |
-| Version coverage | 1343 / 1440 | 93.3% | 95% | INCOMPLETE |
-| Coding challenge coverage | 361 / 377 | 95.8% | 95% | OK |
+| Concept coverage | 366 / 377 | 97.1% | 95% | OK |
+| Question type coverage | 4838 / 5278 | 91.7% | 95% | INCOMPLETE |
+| Difficulty coverage | 2767 / 3016 | 91.7% | 95% | INCOMPLETE |
+| Version coverage | 1355 / 1440 | 94.1% | 95% | INCOMPLETE |
+| Coding challenge coverage | 364 / 377 | 96.6% | 95% | OK |
 
 ### Coverage by domain
 
@@ -97,7 +97,7 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 | JVM | 45 | 95.6% | 93.5% | 92.8% | INCOMPLETE |
 | Concurrency | 37 | 100.0% | 100.0% | 99.7% | OK |
 | Multithreading | 67 | 95.5% | 94.1% | 94.0% | INCOMPLETE |
-| Architecture and distributed systems | 9 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
+| Architecture and distributed systems | 9 | 33.3% | 33.3% | 33.3% | INCOMPLETE |
 | Distributed systems in Java | 24 | 100.0% | 22.6% | 27.1% | INCOMPLETE |
 | Design principles and patterns | 31 | 100.0% | 100.0% | 100.0% | OK |
 
@@ -105,44 +105,44 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 
 | Format | Items | Concepts with the format | Concepts without |
 |---|---|---|---|
-| MCQ | 363 | 342 | 35 |
-| MULTI_SELECT | 346 | 341 | 36 |
-| FILL_BLANK | 345 | 341 | 36 |
-| TRUE_FALSE | 349 | 342 | 35 |
-| OUTPUT_PREDICTION | 347 | 341 | 36 |
-| DEBUGGING | 341 | 341 | 36 |
-| CODE_COMPLETION | 341 | 341 | 36 |
-| CODING_CHALLENGE | 422 | 361 | 16 |
-| REFACTORING | 341 | 341 | 36 |
-| SCENARIO_INTERVIEW | 341 | 341 | 36 |
-| ARCHITECTURE_REVIEW | 341 | 341 | 36 |
-| DESIGN_DECISION | 341 | 341 | 36 |
-| PRODUCTION_DIAGNOSIS | 341 | 341 | 36 |
-| CASE_STUDY | 341 | 341 | 36 |
+| MCQ | 366 | 345 | 32 |
+| MULTI_SELECT | 349 | 344 | 33 |
+| FILL_BLANK | 348 | 344 | 33 |
+| TRUE_FALSE | 352 | 345 | 32 |
+| OUTPUT_PREDICTION | 350 | 344 | 33 |
+| DEBUGGING | 344 | 344 | 33 |
+| CODE_COMPLETION | 344 | 344 | 33 |
+| CODING_CHALLENGE | 425 | 364 | 13 |
+| REFACTORING | 344 | 344 | 33 |
+| SCENARIO_INTERVIEW | 344 | 344 | 33 |
+| ARCHITECTURE_REVIEW | 344 | 344 | 33 |
+| DESIGN_DECISION | 344 | 344 | 33 |
+| PRODUCTION_DIAGNOSIS | 344 | 344 | 33 |
+| CASE_STUDY | 344 | 344 | 33 |
 
 ### Difficulty levels (Level 3)
 
 | Level | Source | Items | Concepts with the level | Concepts without |
 |---|---|---|---|---|
-| L1 Beginner | not produced by the mapping | 340 | 334 | 43 |
-| L2 Basic | mapped from EASY | 756 | 348 | 29 |
-| L3 Intermediate | mapped from MEDIUM | 767 | 348 | 29 |
-| L4 Advanced | mapped from HARD | 715 | 349 | 28 |
-| L5 Senior Engineer | not produced by the mapping | 958 | 341 | 36 |
-| L6 Lead Engineer | not produced by the mapping | 341 | 341 | 36 |
-| L7 Architect | not produced by the mapping | 682 | 341 | 36 |
-| L8 Engineering Manager | not produced by the mapping | 341 | 341 | 36 |
+| L1 Beginner | not produced by the mapping | 343 | 337 | 40 |
+| L2 Basic | mapped from EASY | 762 | 351 | 26 |
+| L3 Intermediate | mapped from MEDIUM | 773 | 351 | 26 |
+| L4 Advanced | mapped from HARD | 721 | 352 | 25 |
+| L5 Senior Engineer | not produced by the mapping | 967 | 344 | 33 |
+| L6 Lead Engineer | not produced by the mapping | 344 | 344 | 33 |
+| L7 Architect | not produced by the mapping | 688 | 344 | 33 |
+| L8 Engineering Manager | not produced by the mapping | 344 | 344 | 33 |
 
 ### Versions
 
 | Version | Applicable concepts | Covered | Value |
 |---|---|---|---|
-| 8 | 340 | 306 | 90.0% |
-| 11 | 357 | 322 | 90.2% |
-| 17 | 367 | 353 | 96.2% |
-| 21 | 376 | 362 | 96.3% |
+| 8 | 340 | 309 | 90.9% |
+| 11 | 357 | 325 | 91.0% |
+| 17 | 367 | 356 | 97.0% |
+| 21 | 376 | 365 | 97.1% |
 
-### Missing concepts (14 of 377)
+### Missing concepts (11 of 377)
 
 
 **JVM > Garbage collection > GC tuning**
@@ -155,12 +155,6 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 - `JAVA.monitor-reentrancy` Reentrant acquisition of the same monitor by one thread [8, 11, 17, 21] (micro-concept of JAVA.synchronized-monitor)
 - `JAVA.monitor-hold-time` Keeping monitors short: no blocking I/O or callbacks under a lock [8, 11, 17, 21] (micro-concept of JAVA.synchronized-monitor)
 - `JAVA.lock-object-choice` Choosing a lock object and locking on public objects [8, 11, 17, 21]
-
-**Architecture and distributed systems > Scalability > Resource pooling and caching**
-
-- `JAVA.connection-pooling` Connection pool sizing and leak detection [8, 11, 17, 21]
-- `JAVA.in-process-caching` Bounded in-process caches and eviction policies [8, 11, 17, 21]
-- `JAVA.io-bound-scaling` Scaling I/O-bound services: blocking versus asynchronous [8, 11, 17, 21]
 
 **Architecture and distributed systems > Distributed systems > Failure handling in Java services**
 
