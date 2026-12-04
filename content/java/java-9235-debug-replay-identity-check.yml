@@ -1,0 +1,60 @@
+id: java-9235-debug-replay-identity-check
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Replay Check Uses Object Identity
+skills:
+- distributed-systems
+- idempotency
+- api-design
+objectives:
+- Replay Check Uses Object Identity
+statement: |
+  replayOrProcess(storedResponse, incomingBody, storedBody) should return the stored response when one exists and the incoming body has the same text as the stored body. Otherwise it should return "process". Retries often arrive as new string objects, so the text must be compared, not the object.
+
+  The current version compares the references instead. Fix the method.
+
+  ```
+  public String replayOrProcess(String storedResponse, String incomingBody, String storedBody) {
+      if (storedResponse != null && incomingBody == storedBody) {
+          return storedResponse;
+      }
+      return "process";
+  }
+  ```
+signature: public String replayOrProcess(String storedResponse, String incomingBody, String storedBody)
+examples:
+- input: '"done", "abc", "abc"'
+  output: '"done"'
+reference_links:
+- https://stripe.com/docs/api/idempotent_requests
+concepts:
+- JAVA.dsb-idempotency-store
+tests:
+- args: '"done", "abc", "abc"'
+  expected: '"done"'
+  hidden: false
+- args: '"done", new String("abc"), "abc"'
+  expected: '"done"'
+  hidden: true
+- args: '"done", "abc", "abd"'
+  expected: '"process"'
+  hidden: true
+- args: null, "abc", "abc"
+  expected: '"process"'
+  hidden: true
+reference_solution: |
+  public String replayOrProcess(String storedResponse, String incomingBody, String storedBody) {
+      if (storedResponse != null && storedBody.equals(incomingBody)) {
+          return storedResponse;
+      }
+      return "process";
+  }
+grader: java-driver
+status: PUBLISHED

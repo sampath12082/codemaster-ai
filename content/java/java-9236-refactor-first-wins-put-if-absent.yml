@@ -1,0 +1,67 @@
+id: java-9236-refactor-first-wins-put-if-absent
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replacing Check-Then-Put With putIfAbsent
+skills:
+- distributed-systems
+- idempotency
+- api-design
+objectives:
+- Replacing Check-Then-Put With putIfAbsent
+statement: |
+  firstWins(keys, values) returns, for each position, the value stored for that key. The first value seen for a key is the one kept. The result is the stored values joined by commas.
+
+  The current code checks for the key and then puts it. In a concurrent version that gap lets two requests both store. Replace the check and the put with one putIfAbsent call. The result must not change.
+
+  ```
+  public String firstWins(String[] keys, String[] values) {
+      Map<String, String> seen = new HashMap<>();
+      StringBuilder out = new StringBuilder();
+      for (int i = 0; i < keys.length; i++) {
+          if (!seen.containsKey(keys[i])) {
+              seen.put(keys[i], values[i]);
+          }
+          if (i > 0) out.append(',');
+          out.append(seen.get(keys[i]));
+      }
+      return out.toString();
+  }
+  ```
+signature: public String firstWins(String[] keys, String[] values)
+examples:
+- input: new String[]{"a","b","a"}, new String[]{"1","2","3"}
+  output: '"1,2,1"'
+reference_links:
+- https://stripe.com/docs/api/idempotent_requests
+concepts:
+- JAVA.dsb-idempotency-store
+tests:
+- args: new String[]{"a","b","a"}, new String[]{"1","2","3"}
+  expected: '"1,2,1"'
+  hidden: false
+- args: new String[]{}, new String[]{}
+  expected: '""'
+  hidden: true
+- args: new String[]{"x","x"}, new String[]{"p","q"}
+  expected: '"p,p"'
+  hidden: true
+reference_solution: |
+  public String firstWins(String[] keys, String[] values) {
+      Map<String, String> seen = new HashMap<>();
+      StringBuilder out = new StringBuilder();
+      for (int i = 0; i < keys.length; i++) {
+          seen.putIfAbsent(keys[i], values[i]);
+          if (i > 0) out.append(',');
+          out.append(seen.get(keys[i]));
+      }
+      return out.toString();
+  }
+grader: java-driver
+status: PUBLISHED

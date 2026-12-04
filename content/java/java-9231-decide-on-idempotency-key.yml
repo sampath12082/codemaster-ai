@@ -1,0 +1,65 @@
+id: java-9231-decide-on-idempotency-key
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Deciding What a Repeated Request Gets
+skills:
+- distributed-systems
+- idempotency
+- api-design
+objectives:
+- Deciding What a Repeated Request Gets
+statement: |
+  Write the method. A request arrives with an idempotency key. status is "NONE" when no record exists, "IN_PROGRESS" while the first request is still running, or "DONE" once a response has been stored. sameBody is true when the new body matches the stored fingerprint. expired is true when the stored record is older than the retention window.
+
+  An expired record, or no record, means the request is processed. While a record is IN_PROGRESS, a matching body waits and a different body conflicts. Once a record is DONE, a matching body gets the stored response replayed and a different body conflicts. Return "PROCESS", "WAIT", "REPLAY" or "CONFLICT".
+signature: public String decide(String status, boolean sameBody, boolean expired)
+examples:
+- input: status DONE, same body, not expired
+  output: REPLAY
+- input: status IN_PROGRESS, different body, not expired
+  output: CONFLICT
+reference_links:
+- https://stripe.com/docs/api/idempotent_requests
+concepts:
+- JAVA.dsb-idempotency-store
+tests:
+- args: '"NONE", true, false'
+  expected: '"PROCESS"'
+  hidden: true
+- args: '"NONE", false, false'
+  expected: '"PROCESS"'
+  hidden: false
+- args: '"IN_PROGRESS", true, false'
+  expected: '"WAIT"'
+  hidden: true
+- args: '"IN_PROGRESS", false, false'
+  expected: '"CONFLICT"'
+  hidden: true
+- args: '"DONE", true, false'
+  expected: '"REPLAY"'
+  hidden: true
+- args: '"DONE", false, false'
+  expected: '"CONFLICT"'
+  hidden: true
+- args: '"DONE", true, true'
+  expected: '"PROCESS"'
+  hidden: true
+- args: '"IN_PROGRESS", true, true'
+  expected: '"PROCESS"'
+  hidden: true
+reference_solution: |
+  public String decide(String status, boolean sameBody, boolean expired) {
+      if (expired || status.equals("NONE")) return "PROCESS";
+      if (status.equals("IN_PROGRESS")) return sameBody ? "WAIT" : "CONFLICT";
+      if (status.equals("DONE")) return sameBody ? "REPLAY" : "CONFLICT";
+      return "CONFLICT";
+  }
+grader: java-driver
+status: PUBLISHED

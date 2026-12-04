@@ -1,0 +1,65 @@
+id: java-9221-debug-allow-call-boundary
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Refusing Calls at the Reset Boundary
+skills:
+- distributed-systems
+- circuit-breaker
+- resilience
+objectives:
+- Refusing Calls at the Reset Boundary
+statement: |
+  allowCall(state, now, openedAt, resetMillis) decides whether a call may go to the dependency. Closed and half-open breakers allow calls. A tripped breaker allows a call once resetMillis have passed since it tripped, including at exactly that moment.
+
+  The current version refuses a call exactly at the boundary, and it also refuses half-open calls. Fix the method.
+
+  ```
+  public boolean allowCall(String state, long now, long openedAt, long resetMillis) {
+      if (state.equals("OPEN")) {
+          return now - openedAt > resetMillis;
+      }
+      return state.equals("CLOSED");
+  }
+  ```
+signature: public boolean allowCall(String state, long now, long openedAt, long resetMillis)
+examples:
+- input: '"OPEN", now 999, opened 0, reset 1000'
+  output: 'false'
+- input: '"OPEN", now 1000, opened 0, reset 1000'
+  output: 'true'
+reference_links:
+- https://martinfowler.com/bliki/CircuitBreaker.html
+concepts:
+- JAVA.dsb-circuit-breaker
+tests:
+- args: '"CLOSED", 0, 0, 1000'
+  expected: 'true'
+  hidden: false
+- args: '"HALF_OPEN", 5, 0, 1000'
+  expected: 'true'
+  hidden: true
+- args: '"OPEN", 999, 0, 1000'
+  expected: 'false'
+  hidden: true
+- args: '"OPEN", 1000, 0, 1000'
+  expected: 'true'
+  hidden: true
+- args: '"OPEN", 1500, 1000, 100'
+  expected: 'true'
+  hidden: true
+reference_solution: |
+  public boolean allowCall(String state, long now, long openedAt, long resetMillis) {
+      if (state.equals("OPEN")) {
+          return now - openedAt >= resetMillis;
+      }
+      return true;
+  }
+grader: java-driver
+status: PUBLISHED
