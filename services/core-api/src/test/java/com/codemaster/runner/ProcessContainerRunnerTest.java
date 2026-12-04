@@ -233,4 +233,16 @@ class ProcessContainerRunnerTest {
             assertThat(files).isEmpty();
         }
     }
+
+    @Test
+    void javaScriptsUseTheFastJvmFlagsAndKeepTheTwoStepCompile() {
+        String script = ProcessContainerRunner.scriptFor(Language.JAVA);
+
+        // Both compiles start javac with the fast flags; the learner's file is still compiled alone.
+        assertThat(script).contains(ProcessContainerRunner.JAVAC + " -d . -sourcepath /nonexistent Solution.java");
+        assertThat(script).contains(ProcessContainerRunner.JAVAC + " -d . -cp . Driver.java");
+        assertThat(script).contains(ProcessContainerRunner.JAVA + " -cp . Driver");
+        // The program itself stays on full tiered compilation so a hot loop is not slowed down.
+        assertThat(ProcessContainerRunner.JAVA).doesNotContain("TieredStopAtLevel");
+    }
 }

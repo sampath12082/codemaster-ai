@@ -12,8 +12,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.Callable;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.concurrent.FutureTask;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
@@ -93,22 +97,32 @@ public class ProcessContainerRunner implements ContainerRunner {
         if (learnerFiles(spec, List.of(), true) == null) {
             return internalError(spec.tests().size(), spec.language() + " is not supported by the Docker runner yet");
         }
+        List<Integer> visible = new ArrayList<>();
+        List<Integer> hidden = new ArrayList<>();
+        for (int i = 0; i < spec.tests().size(); i++) {
+            (spec.tests().get(i).hidden() ? hidden : visible).add(i);
+        }
+        // The expected-value container, the visible container and the hidden container do not depend on each
+        // other: each gets only its own files, and the expected values are needed only when judging. They run
+        // side by side, so a grade takes about as long as its slowest container, not the sum of all three.
+        List<Future<?>> started = new ArrayList<>();
         try {
-            List<String> expected = expectedHashes(spec);
-            List<Integer> visible = new ArrayList<>();
-            List<Integer> hidden = new ArrayList<>();
-            for (int i = 0; i < spec.tests().size(); i++) {
-                (spec.tests().get(i).hidden() ? hidden : visible).add(i);
-            }
-            LearnerRun visibleRun = visible.isEmpty() ? null
-                    : runLearner(spec, visible, expected, true, Limits.sample());
+            Future<List<String>> expectedFuture = start(started, () -> expectedHashes(spec));
+            Future<ContainerOutput> visibleFuture = visible.isEmpty() ? null
+                    : start(started, () -> runLearnerContainer(spec, visible, true, Limits.sample()));
+            Future<ContainerOutput> hiddenFuture = includeHidden && !hidden.isEmpty()
+                    ? start(started, () -> runLearnerContainer(spec, hidden, false, spec.limits())) : null;
+
+            List<String> expected = await(expectedFuture);
+            LearnerRun visibleRun = visibleFuture == null ? null
+                    : judgeFor(spec, visible, expected, true, await(visibleFuture));
             if (visibleRun != null && visibleRun.status() == ExecutionResult.Status.INTERNAL_ERROR) {
                 return internalError(spec.tests().size(), "the driver produced no result");
             }
             boolean compileFailed = visibleRun != null && visibleRun.status() == ExecutionResult.Status.COMPILE_ERROR;
             LearnerRun hiddenRun = null;
-            if (includeHidden && !hidden.isEmpty() && !compileFailed) {
-                hiddenRun = runLearner(spec, hidden, expected, false, spec.limits());
+            if (hiddenFuture != null && !compileFailed) {
+                hiddenRun = judgeFor(spec, hidden, expected, false, await(hiddenFuture));
                 if (hiddenRun.status() == ExecutionResult.Status.INTERNAL_ERROR) {
                     return internalError(spec.tests().size(), "the driver produced no result");
                 }
@@ -116,6 +130,32 @@ public class ProcessContainerRunner implements ContainerRunner {
             return combine(visibleRun, hiddenRun, visible.size(), includeHidden ? hidden.size() : 0);
         } catch (RunnerFailure e) {
             return internalError(spec.tests().size(), e.getMessage());
+        } finally {
+            // A container whose result is no longer needed (compile error, failed expected run) is stopped.
+            started.forEach(f -> f.cancel(true));
+        }
+    }
+
+    /** Containers of one grade run on virtual threads: they only wait on a docker process. */
+    private static final ExecutorService CONTAINER_THREADS = Executors.newVirtualThreadPerTaskExecutor();
+
+    private static <T> Future<T> start(List<Future<?>> started, Callable<T> task) {
+        Future<T> future = CONTAINER_THREADS.submit(task);
+        started.add(future);
+        return future;
+    }
+
+    private static <T> T await(Future<T> future) throws RunnerFailure {
+        try {
+            return future.get();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new RunnerFailure("interrupted");
+        } catch (ExecutionException e) {
+            if (e.getCause() instanceof RunnerFailure failure) {
+                throw failure;
+            }
+            throw new RunnerFailure("the run failed: " + e.getCause());
         }
     }
 
@@ -189,16 +229,25 @@ public class ProcessContainerRunner implements ContainerRunner {
         };
     }
 
+    /**
+     * Start-up flags that make a short-lived JVM cheaper. javac is a short compile, so it runs C1-only on the
+     * serial collector, with the default class-data archive. These change speed only: the container's memory,
+     * pids, network and filesystem limits are untouched.
+     */
+    static final String JAVAC = "javac -J-XX:TieredStopAtLevel=1 -J-XX:+UseSerialGC -J-Xshare:auto";
+    /** The learner's program keeps full tiered compilation (a hot loop must not run slower), but starts on the serial collector. */
+    static final String JAVA = "java -XX:+UseSerialGC -Xshare:auto";
+
     /** Copies the inputs into the work directory, compiles the learner's code, then runs the driver. */
     static String scriptFor(Language language) {
         return switch (language) {
             // The learner's file is compiled on its own, with no source path, so that compile messages can
             // never quote the driver and its test inputs.
-            case JAVA -> copyInputs() + "javac -d . -sourcepath /nonexistent " + JavaDriver.SOLUTION_FILE
+            case JAVA -> copyInputs() + JAVAC + " -d . -sourcepath /nonexistent " + JavaDriver.SOLUTION_FILE
                     + " > compile.log 2>&1" + onCompileFailure("cat compile.log")
-                    + "javac -d . -cp . " + JavaDriver.DRIVER_FILE + " > /dev/null 2>&1"
+                    + JAVAC + " -d . -cp . " + JavaDriver.DRIVER_FILE + " > /dev/null 2>&1"
                     + onCompileFailure("echo " + ResultProtocol.SIGNATURE)
-                    + "java -cp . Driver";
+                    + JAVA + " -cp . Driver";
             case PYTHON -> copyInputs() + "python " + PythonDriver.CHECK_FILE + " > compile.log 2>&1"
                     + onCompileFailure("cat compile.log") + "python " + PythonDriver.DRIVER_FILE;
             case SQL -> throw new IllegalStateException("no driver for " + language);
@@ -207,7 +256,8 @@ public class ProcessContainerRunner implements ContainerRunner {
 
     static String expectedScriptFor(ExecutionSpec spec) {
         return switch (spec.language()) {
-            case JAVA -> copyInputs() + "javac -d . " + JavaDriver.DRIVER_FILE + " > compile.log 2>&1 && java -cp . Driver";
+            case JAVA -> copyInputs() + JAVAC + " -d . " + JavaDriver.DRIVER_FILE + " > compile.log 2>&1 && "
+                    + JAVA + " -cp . Driver";
             case PYTHON -> copyInputs() + "python " + PythonDriver.DRIVER_FILE;
             case SQL -> throw new IllegalStateException("no driver for " + spec.language());
         };
@@ -240,12 +290,16 @@ public class ProcessContainerRunner implements ContainerRunner {
     }
 
     /** One container run of the learner's code for a set of tests (by position in the spec). */
-    private LearnerRun runLearner(ExecutionSpec spec, List<Integer> positions, List<String> expectedAll,
-            boolean visible, Limits limits) throws RunnerFailure {
+    private ContainerOutput runLearnerContainer(ExecutionSpec spec, List<Integer> positions, boolean visible,
+            Limits limits) throws RunnerFailure {
+        List<TestCase> tests = positions.stream().map(spec.tests()::get).toList();
+        return runContainer(spec.image(), limits, learnerFiles(spec, tests, visible), scriptFor(spec.language()));
+    }
+
+    private static LearnerRun judgeFor(ExecutionSpec spec, List<Integer> positions, List<String> expectedAll,
+            boolean visible, ContainerOutput out) {
         List<TestCase> tests = positions.stream().map(spec.tests()::get).toList();
         List<String> expected = positions.stream().map(expectedAll::get).toList();
-        ContainerOutput out = runContainer(spec.image(), limits, learnerFiles(spec, tests, visible),
-                scriptFor(spec.language()));
         return judge(spec.language(), spec.code(), tests, expected, visible, out);
     }
 
@@ -440,8 +494,10 @@ public class ProcessContainerRunner implements ContainerRunner {
             return new ContainerOutput(false, process.exitValue(), stdout, stderr,
                     (System.nanoTime() - started) / 1_000_000, overflow.get());
         } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
+            // Cancelled (or the request was). Stop the container too, before restoring the interrupt flag.
             process.destroyForcibly();
+            killContainer(name);
+            Thread.currentThread().interrupt();
             throw new RunnerFailure("interrupted");
         } catch (ExecutionException | TimeoutException e) {
             process.destroyForcibly();
