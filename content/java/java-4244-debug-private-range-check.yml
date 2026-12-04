@@ -1,0 +1,69 @@
+id: java-4244-debug-private-range-check
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Missing Private Ranges
+skills:
+- ssrf
+- url-validation
+- allow-list
+objectives:
+- Missing Private Ranges
+statement: |
+  A URL importer must refuse internal destinations. It is given only IPv4 literals, never hostnames. The check below only looks at a few string prefixes, so it misses 172.16.0.0/12, the link-local range 169.254.0.0/16 and the any-local address. Fix the method so it returns true for loopback, private (site-local), link-local and any-local IPv4 literals, and false for other addresses.
+
+  ```
+  public boolean isPrivateLiteral(String host) {
+      return host.startsWith("10.") || host.startsWith("127.") || host.startsWith("192.168.");
+  }
+  ```
+signature: public boolean isPrivateLiteral(String host)
+examples:
+- input: host = "172.16.5.4"
+  output: 'true'
+- input: host = "8.8.8.8"
+  output: 'false'
+reference_links:
+- https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html
+concepts:
+- JAVA.owasp-ssrf
+tests:
+- args: '"172.16.5.4"'
+  expected: 'true'
+  hidden: false
+- args: '"8.8.8.8"'
+  expected: 'false'
+  hidden: false
+- args: '"10.1.1.1"'
+  expected: 'true'
+  hidden: true
+- args: '"169.254.169.254"'
+  expected: 'true'
+  hidden: true
+- args: '"127.0.0.1"'
+  expected: 'true'
+  hidden: true
+- args: '"192.168.0.1"'
+  expected: 'true'
+  hidden: true
+- args: '"0.0.0.0"'
+  expected: 'true'
+  hidden: true
+reference_solution: |
+  public boolean isPrivateLiteral(String host) {
+      try {
+          java.net.InetAddress a = java.net.InetAddress.getByName(host);
+          return a.isLoopbackAddress() || a.isSiteLocalAddress()
+              || a.isLinkLocalAddress() || a.isAnyLocalAddress();
+      } catch (java.net.UnknownHostException e) {
+          return true;
+      }
+  }
+grader: java-driver
+status: PUBLISHED

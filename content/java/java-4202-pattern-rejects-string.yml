@@ -1,0 +1,48 @@
+id: java-4202-pattern-rejects-string
+technology: JAVA
+versions:
+- '11'
+- '17'
+- '21'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Rejecting an Unlisted Class
+skills:
+- deserialization
+- allow-list
+- object-input-filter
+objectives:
+- Rejecting an Unlisted Class
+statement: What does this program print?
+reference_links:
+- https://cheatsheetseries.owasp.org/cheatsheets/Deserialization_Cheat_Sheet.html
+concepts:
+- JAVA.owasp-deserialization-filter
+quiz:
+  snippet: |
+    import java.io.*;
+    public class Main {
+        public static void main(String[] args) throws Exception {
+            ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+            try (ObjectOutputStream out = new ObjectOutputStream(bytes)) {
+                out.writeObject(new java.util.ArrayList<String>());
+            }
+            ObjectInputFilter onlyIntegers = ObjectInputFilter.Config.createFilter("java.lang.Integer;!*");
+            try (ObjectInputStream in = new ObjectInputStream(new ByteArrayInputStream(bytes.toByteArray()))) {
+                in.setObjectInputFilter(onlyIntegers);
+                System.out.println("read: " + in.readObject());
+            } catch (InvalidClassException e) {
+                System.out.println("rejected");
+            }
+        }
+    }
+  options:
+  - 'read: []'
+  - rejected
+  - '[]'
+  - java.util.ArrayList
+  answer: 1
+  explanation: The pattern allows java.lang.Integer and then !* rejects every other class. When the stream reads the ArrayList class descriptor, the filter rejects it and ObjectInputStream throws InvalidClassException before any object is built. Plain String values are written inline and are not checked against class patterns.
+grader: quiz
+status: PUBLISHED

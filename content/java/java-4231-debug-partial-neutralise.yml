@@ -1,0 +1,73 @@
+id: java-4231-debug-partial-neutralise
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Carriage Returns Still Break Lines
+skills:
+- log-injection
+- neutralising
+- output-encoding
+objectives:
+- Carriage Returns Still Break Lines
+statement: |
+  A reviewer reports that a value containing a carriage return still splits lines in the log viewer, and that tabs and other control characters are not handled. The method below only replaces LF. Fix it so:
+
+  - LF becomes the two characters \n.
+  - CR becomes the two characters \r.
+  - Any other ISO control character becomes a question mark.
+  - All other characters are kept as they are.
+
+  ```
+  public String clean(String value) {
+      return value.replace("\n", "\\n");
+  }
+  ```
+signature: public String clean(String value)
+examples:
+- input: '"a\nb"'
+  output: '"a\\nb"'
+reference_links:
+- https://cwe.mitre.org/data/definitions/117.html
+concepts:
+- JAVA.owasp-log-injection
+tests:
+- args: '"a\nb"'
+  expected: '"a\\nb"'
+  hidden: false
+- args: '"x\ry"'
+  expected: '"x\\ry"'
+  hidden: true
+- args: '"p\tq"'
+  expected: '"p?q"'
+  hidden: true
+- args: '""'
+  expected: '""'
+  hidden: true
+- args: '"plain text"'
+  expected: '"plain text"'
+  hidden: true
+reference_solution: |
+  public String clean(String value) {
+      StringBuilder sb = new StringBuilder();
+      for (int i = 0; i < value.length(); i++) {
+          char c = value.charAt(i);
+          if (c == '\n') {
+              sb.append("\\n");
+          } else if (c == '\r') {
+              sb.append("\\r");
+          } else if (Character.isISOControl(c)) {
+              sb.append('?');
+          } else {
+              sb.append(c);
+          }
+      }
+      return sb.toString();
+  }
+grader: java-driver
+status: PUBLISHED

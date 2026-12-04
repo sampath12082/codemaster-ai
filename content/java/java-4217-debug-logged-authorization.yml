@@ -1,0 +1,60 @@
+id: java-4217-debug-logged-authorization
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: A Log Line That Leaks a Token
+skills:
+- logging
+- sensitive-data
+- monitoring
+objectives:
+- A Log Line That Leaks a Token
+statement: |
+  A request logger writes the Authorization header into each log line. Bearer tokens in logs are readable by anyone with log access, so the line is a security defect. Fix the method so it writes "[redacted]" when a header is present, and "none" when it is missing or empty. The method, the path and the layout of the line stay the same.
+
+  ```
+  public String describe(String method, String path, String authHeader) {
+      return method + " " + path + " auth=" + authHeader;
+  }
+  ```
+signature: public String describe(String method, String path, String authHeader)
+examples:
+- input: method = "GET", path = "/orders", authHeader = "Bearer abc"
+  output: '"GET /orders auth=[redacted]"'
+- input: method = "POST", path = "/login", authHeader = null
+  output: '"POST /login auth=none"'
+reference_links:
+- https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html
+concepts:
+- JAVA.owasp-logging-failures
+tests:
+- args: '"GET", "/orders", "Bearer abc"'
+  expected: '"GET /orders auth=[redacted]"'
+  hidden: false
+- args: '"POST", "/login", null'
+  expected: '"POST /login auth=none"'
+  hidden: false
+- args: '"GET", "/", ""'
+  expected: '"GET / auth=none"'
+  hidden: true
+- args: '"PUT", "/items/7", "Basic dXNlcjpwdw=="'
+  expected: '"PUT /items/7 auth=[redacted]"'
+  hidden: true
+reference_solution: |
+  public String describe(String method, String path, String authHeader) {
+      String auth;
+      if (authHeader == null || authHeader.isEmpty()) {
+          auth = "none";
+      } else {
+          auth = "[redacted]";
+      }
+      return method + " " + path + " auth=" + auth;
+  }
+grader: java-driver
+status: PUBLISHED
