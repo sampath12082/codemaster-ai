@@ -1,0 +1,71 @@
+id: java-8608-refactor-sleep-to-join
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace a Sleep With Joins
+skills:
+- concurrency-testing
+- testing
+- threads
+objectives:
+- Replace a Sleep With Joins
+statement: |
+  The helper below collects a name from each worker thread. It only works because the fixed sleep is long enough, which makes the test flaky on a slow machine. Refactor it to wait for every worker with join and remove the sleep. The returned value must stay the same: the names sorted as strings and joined with commas.
+
+  ```
+  public String collect(int n) {
+      List<String> out = Collections.synchronizedList(new ArrayList<String>());
+      for (int i = 0; i < n; i++) {
+          final int id = i;
+          new Thread(() -> out.add("w" + id)).start();
+      }
+      try { Thread.sleep(200); } catch (InterruptedException e) { }
+      Collections.sort(out);
+      return String.join(",", out);
+  }
+  ```
+signature: public String collect(int n)
+examples:
+- input: n = 3
+  output: '"w0,w1,w2"'
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/package-summary.html
+concepts:
+- JAVA.concurrency-testing
+tests:
+- args: '3'
+  expected: '"w0,w1,w2"'
+  hidden: false
+- args: '0'
+  expected: '""'
+  hidden: false
+- args: '1'
+  expected: '"w0"'
+  hidden: false
+- args: '12'
+  expected: '"w0,w1,w10,w11,w2,w3,w4,w5,w6,w7,w8,w9"'
+  hidden: true
+reference_solution: |
+  public String collect(int n) {
+      List<String> out = Collections.synchronizedList(new ArrayList<String>());
+      List<Thread> workers = new ArrayList<>();
+      for (int i = 0; i < n; i++) {
+          final int id = i;
+          Thread t = new Thread(() -> out.add("w" + id));
+          workers.add(t);
+          t.start();
+      }
+      for (Thread t : workers) {
+          try { t.join(); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+      }
+      Collections.sort(out);
+      return String.join(",", out);
+  }
+grader: java-driver
+status: PUBLISHED

@@ -1,0 +1,58 @@
+id: java-8619-enumerate-sc-interleavings
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Sequentially Consistent Outcomes
+skills:
+- jcstress
+- memory-model
+- testing
+objectives:
+- Sequentially Consistent Outcomes
+statement: The program below enumerates every sequentially consistent interleaving of a store-buffer litmus test. Thread 1 runs x = 1 and then r1 = y. Thread 2 runs y = 1 and then r2 = x. Each interleaving keeps the program order inside each thread. What does the program print?
+reference_links:
+- https://github.com/openjdk/jcstress
+concepts:
+- JAVA.jcstress
+quiz:
+  snippet: |
+    import java.util.*;
+    public class Main {
+        public static void main(String[] args) {
+            int[][] orders = {
+                {1, 1, 2, 2}, {1, 2, 1, 2}, {1, 2, 2, 1},
+                {2, 1, 1, 2}, {2, 1, 2, 1}, {2, 2, 1, 1}
+            };
+            Set<String> seen = new TreeSet<>();
+            for (int[] order : orders) {
+                int x = 0, y = 0, r1 = 0, r2 = 0;
+                int next1 = 0, next2 = 0;
+                for (int thread : order) {
+                    if (thread == 1) {
+                        if (next1 == 0) x = 1; else r1 = y;
+                        next1++;
+                    } else {
+                        if (next2 == 0) y = 1; else r2 = x;
+                        next2++;
+                    }
+                }
+                seen.add("r1=" + r1 + ",r2=" + r2);
+            }
+            System.out.println(String.join(" | ", seen));
+        }
+    }
+  options:
+  - r1=0,r2=1 | r1=1,r2=0 | r1=1,r2=1
+  - r1=0,r2=0 | r1=0,r2=1 | r1=1,r2=0 | r1=1,r2=1
+  - r1=1,r2=1
+  - r1=0,r2=0 | r1=1,r2=1
+  answer: 0
+  explanation: Every sequentially consistent interleaving gives one of (0,1), (1,0) or (1,1). The pair (0,0) never appears in this model. Real JVMs can produce (0,0) with plain fields, which is why jcstress is needed to check the real memory model.
+grader: quiz
+status: PUBLISHED

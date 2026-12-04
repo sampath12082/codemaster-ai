@@ -1,0 +1,71 @@
+id: java-8607-challenge-executor-chunk-sum
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Chunked Sum With an Executor
+skills:
+- concurrency-testing
+- testing
+- threads
+objectives:
+- Chunked Sum With an Executor
+statement: |
+  Write a method that sums an int array by splitting it into `chunks` contiguous pieces of nearly equal size. Sum each piece in a separate task on a fixed thread pool, then add the partial sums. Return the total as a long. An empty array gives 0. The method must shut its pool down before it returns. Assume chunks is at least 1.
+
+  The result must be deterministic, so do not rely on the order in which the tasks finish.
+signature: public long sumWithExecutor(int[] values, int chunks)
+examples:
+- input: values = [1, 2, 3, 4, 5], chunks = 2
+  output: '15'
+- input: values = [], chunks = 3
+  output: '0'
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/package-summary.html
+concepts:
+- JAVA.concurrency-testing
+tests:
+- args: new int[]{1, 2, 3, 4, 5}, 2
+  expected: 15L
+  hidden: false
+- args: new int[]{}, 3
+  expected: 0L
+  hidden: false
+- args: new int[]{10}, 4
+  expected: 10L
+  hidden: false
+- args: IntStream.range(0, 1000).toArray(), 7
+  expected: 499500L
+  hidden: true
+reference_solution: |
+  public long sumWithExecutor(int[] values, int chunks) {
+      if (values.length == 0) return 0L;
+      ExecutorService pool = Executors.newFixedThreadPool(Math.max(1, chunks));
+      try {
+          List<Future<Long>> parts = new ArrayList<>();
+          int size = (values.length + chunks - 1) / chunks;
+          for (int start = 0; start < values.length; start += size) {
+              final int from = start;
+              final int to = Math.min(values.length, start + size);
+              parts.add(pool.submit(() -> {
+                  long s = 0;
+                  for (int i = from; i < to; i++) s += values[i];
+                  return s;
+              }));
+          }
+          long total = 0;
+          for (Future<Long> f : parts) total += f.get();
+          return total;
+      } catch (InterruptedException | ExecutionException e) {
+          throw new IllegalStateException(e);
+      } finally {
+          pool.shutdown();
+      }
+  }
+grader: java-driver
+status: PUBLISHED
