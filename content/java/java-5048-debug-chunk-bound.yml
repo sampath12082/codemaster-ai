@@ -1,0 +1,62 @@
+id: java-5048-debug-chunk-bound
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Chunk Loop Past the End
+skills:
+- jvm
+- safepoints
+- gc
+objectives:
+- Chunk Loop Past the End
+statement: |
+  The chunked sum below throws an exception for short arrays, because the inner loop bound ignores the length of the array. Fix it while keeping the chunk structure.
+
+  ```
+  public long chunkedSum(int[] xs) {
+      long total = 0;
+      for (int start = 0; start < xs.length; start += 1024) {
+          for (int i = start; i < start + 1024; i++) {
+              total += xs[i];
+          }
+      }
+      return total;
+  }
+  ```
+signature: public long chunkedSum(int[] xs)
+examples:
+- input: xs = {1, 2, 3}
+  output: '6'
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/vm/
+concepts:
+- JAVA.safepoints
+tests:
+- args: new int[]{1,2,3}
+  expected: 6L
+  hidden: false
+- args: new int[]{}
+  expected: 0L
+  hidden: true
+- args: new int[]{4}
+  expected: 4L
+  hidden: true
+reference_solution: |
+  public long chunkedSum(int[] xs) {
+      long total = 0;
+      for (int start = 0; start < xs.length; start += 1024) {
+          int end = Math.min(start + 1024, xs.length);
+          for (int i = start; i < end; i++) {
+              total += xs[i];
+          }
+      }
+      return total;
+  }
+grader: java-driver
+status: PUBLISHED
