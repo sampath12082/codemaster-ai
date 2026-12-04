@@ -1,0 +1,72 @@
+id: java-7234-debug-restart-same-thread
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Restarting the Same Thread Object
+skills:
+- java-memory-model
+- threads
+- happens-before
+objectives:
+- Restarting the Same Thread Object
+statement: |
+  runTwice(base) should run a task on two separate threads, each incrementing a shared AtomicInteger once, wait for both, and return base plus the number of runs (expected base + 2). The current version calls start() on the same Thread object a second time, which throws IllegalThreadStateException. A Thread can only be started once. Fix it by using two Thread objects, and keep the join so the count is read after both runs.
+
+  ```
+  public int runTwice(int base) {
+      final AtomicInteger runs = new AtomicInteger();
+      Thread t = new Thread(() -> runs.incrementAndGet());
+      t.start();
+      try {
+          t.join();
+          t.start();   // bug: a Thread can only be started once
+          t.join();
+      } catch (InterruptedException e) {
+          Thread.currentThread().interrupt();
+          return -1;
+      }
+      return base + runs.get();
+  }
+  ```
+signature: public int runTwice(int base)
+examples:
+- input: base = 10
+  output: '12'
+reference_links:
+- https://docs.oracle.com/javase/specs/jls/se17/html/jls-17.html
+concepts:
+- JAVA.hb-thread-start-join
+tests:
+- args: '10'
+  expected: '12'
+  hidden: false
+- args: '0'
+  expected: '2'
+  hidden: false
+- args: '-2'
+  expected: '0'
+  hidden: true
+reference_solution: |
+  public int runTwice(int base) {
+      final AtomicInteger runs = new AtomicInteger();
+      Thread first = new Thread(() -> runs.incrementAndGet());
+      Thread second = new Thread(() -> runs.incrementAndGet());
+      first.start();
+      second.start();
+      try {
+          first.join();
+          second.join();
+      } catch (InterruptedException e) {
+          Thread.currentThread().interrupt();
+          return -1;
+      }
+      return base + runs.get();
+  }
+grader: java-driver
+status: PUBLISHED

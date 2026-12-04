@@ -1,0 +1,80 @@
+id: java-7250-refactor-lock-counter-to-atomic
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Counter Read Under a Lock
+skills:
+- java-memory-model
+- visibility
+- concurrency
+objectives:
+- Counter Read Under a Lock
+statement: |
+  Refactor `countUnderLock` so the counter is an `AtomicInteger` and no lock object is used. The behaviour must not change: a worker performs n increments under the lock, the caller joins it, and then reads the count under the same lock.
+
+  ```
+  public int countUnderLock(int n) {
+      final Object lock = new Object();
+      final int[] count = new int[1];
+      Thread worker = new Thread(() -> {
+          for (int i = 0; i < n; i++) {
+              synchronized (lock) {
+                  count[0]++;
+              }
+          }
+      });
+      worker.start();
+      try {
+          worker.join();
+      } catch (InterruptedException e) {
+          Thread.currentThread().interrupt();
+          return -1;
+      }
+      synchronized (lock) {
+          return count[0];
+      }
+  }
+  ```
+signature: public int countUnderLock(int n)
+examples:
+- input: n = 5
+  output: '5'
+reference_links:
+- https://docs.oracle.com/javase/specs/jls/se17/html/jls-17.html
+concepts:
+- JAVA.visibility
+tests:
+- args: '5'
+  expected: '5'
+  hidden: false
+- args: '0'
+  expected: '0'
+  hidden: false
+- args: '100'
+  expected: '100'
+  hidden: true
+reference_solution: |
+  public int countUnderLock(int n) {
+      final AtomicInteger count = new AtomicInteger(0);
+      Thread worker = new Thread(() -> {
+          for (int i = 0; i < n; i++) {
+              count.incrementAndGet();
+          }
+      });
+      worker.start();
+      try {
+          worker.join();
+      } catch (InterruptedException e) {
+          Thread.currentThread().interrupt();
+          return -1;
+      }
+      return count.get();
+  }
+grader: java-driver
+status: PUBLISHED

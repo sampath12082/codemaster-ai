@@ -8,7 +8,7 @@ Target for every metric: 95%. Metrics below target are flagged INCOMPLETE.
 
 | Technology | Concepts | Question types | Difficulty | Versions | Coding challenges | Tagged items | Status |
 |---|---|---|---|---|---|---|---|
-| Java | 84.4% | 77.2% | 77.4% | 80.8% | 82.8% | 4178 / 4208 | INCOMPLETE |
+| Java | 85.4% | 78.3% | 78.5% | 81.9% | 83.8% | 4234 / 4264 | INCOMPLETE |
 | Spring Boot | 30.0% | 4.5% | 6.9% | 14.3% | 18.5% | 107 / 117 | INCOMPLETE |
 | AWS | 69.0% | 5.5% | 10.0% | 69.0% | 0.0% | 147 / 181 | INCOMPLETE |
 | Distributed systems | 100.0% | 36.2% | 40.5% | 100.0% | 30.8% | 709 / 709 | INCOMPLETE |
@@ -72,7 +72,7 @@ Existing item types map to Level 2 formats as follows. Other types count in no f
 
 **Status: INCOMPLETE.** 5 of 5 metrics are below the 95% target.
 
-Published items: 4208. Tagged: 4178. Untagged: 30. Countable concepts: 377. Versions: 8, 11, 17, 21.
+Published items: 4264. Tagged: 4234. Untagged: 30. Countable concepts: 377. Versions: 8, 11, 17, 21.
 
 Untagged items are not counted, so every number below is a lower bound until they are tagged.
 
@@ -80,11 +80,11 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 | Metric | Achieved / possible | Value | Target | Status |
 |---|---|---|---|---|
-| Concept coverage | 318 / 377 | 84.4% | 95% | INCOMPLETE |
-| Question type coverage | 4077 / 5278 | 77.2% | 95% | INCOMPLETE |
-| Difficulty coverage | 2335 / 3016 | 77.4% | 95% | INCOMPLETE |
-| Version coverage | 1163 / 1440 | 80.8% | 95% | INCOMPLETE |
-| Coding challenge coverage | 312 / 377 | 82.8% | 95% | INCOMPLETE |
+| Concept coverage | 322 / 377 | 85.4% | 95% | INCOMPLETE |
+| Question type coverage | 4133 / 5278 | 78.3% | 95% | INCOMPLETE |
+| Difficulty coverage | 2367 / 3016 | 78.5% | 95% | INCOMPLETE |
+| Version coverage | 1179 / 1440 | 81.9% | 95% | INCOMPLETE |
+| Coding challenge coverage | 316 / 377 | 83.8% | 95% | INCOMPLETE |
 
 ### Coverage by domain
 
@@ -96,7 +96,7 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 | Advanced Java | 62 | 100.0% | 100.0% | 99.6% | OK |
 | JVM | 45 | 95.6% | 93.5% | 92.8% | INCOMPLETE |
 | Concurrency | 37 | 100.0% | 100.0% | 99.7% | OK |
-| Multithreading | 67 | 28.4% | 17.5% | 17.9% | INCOMPLETE |
+| Multithreading | 67 | 34.3% | 23.5% | 23.9% | INCOMPLETE |
 | Architecture and distributed systems | 9 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
 | Distributed systems in Java | 24 | 100.0% | 22.6% | 27.1% | INCOMPLETE |
 | Design principles and patterns | 31 | 100.0% | 100.0% | 100.0% | OK |
@@ -105,44 +105,44 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 
 | Format | Items | Concepts with the format | Concepts without |
 |---|---|---|---|
-| MCQ | 311 | 290 | 87 |
-| MULTI_SELECT | 295 | 292 | 85 |
-| FILL_BLANK | 293 | 290 | 87 |
-| TRUE_FALSE | 298 | 291 | 86 |
-| OUTPUT_PREDICTION | 296 | 290 | 87 |
-| DEBUGGING | 289 | 289 | 88 |
-| CODE_COMPLETION | 289 | 289 | 88 |
-| CODING_CHALLENGE | 373 | 312 | 65 |
-| REFACTORING | 289 | 289 | 88 |
-| SCENARIO_INTERVIEW | 289 | 289 | 88 |
-| ARCHITECTURE_REVIEW | 289 | 289 | 88 |
-| DESIGN_DECISION | 289 | 289 | 88 |
-| PRODUCTION_DIAGNOSIS | 289 | 289 | 88 |
-| CASE_STUDY | 289 | 289 | 88 |
+| MCQ | 315 | 294 | 83 |
+| MULTI_SELECT | 299 | 296 | 81 |
+| FILL_BLANK | 297 | 294 | 83 |
+| TRUE_FALSE | 302 | 295 | 82 |
+| OUTPUT_PREDICTION | 300 | 294 | 83 |
+| DEBUGGING | 293 | 293 | 84 |
+| CODE_COMPLETION | 293 | 293 | 84 |
+| CODING_CHALLENGE | 377 | 316 | 61 |
+| REFACTORING | 293 | 293 | 84 |
+| SCENARIO_INTERVIEW | 293 | 293 | 84 |
+| ARCHITECTURE_REVIEW | 293 | 293 | 84 |
+| DESIGN_DECISION | 293 | 293 | 84 |
+| PRODUCTION_DIAGNOSIS | 293 | 293 | 84 |
+| CASE_STUDY | 293 | 293 | 84 |
 
 ### Difficulty levels (Level 3)
 
 | Level | Source | Items | Concepts with the level | Concepts without |
 |---|---|---|---|---|
-| L1 Beginner | not produced by the mapping | 289 | 283 | 94 |
-| L2 Basic | mapped from EASY | 652 | 296 | 81 |
-| L3 Intermediate | mapped from MEDIUM | 664 | 301 | 76 |
-| L4 Advanced | mapped from HARD | 612 | 299 | 78 |
-| L5 Senior Engineer | not produced by the mapping | 805 | 289 | 88 |
-| L6 Lead Engineer | not produced by the mapping | 289 | 289 | 88 |
-| L7 Architect | not produced by the mapping | 578 | 289 | 88 |
-| L8 Engineering Manager | not produced by the mapping | 289 | 289 | 88 |
+| L1 Beginner | not produced by the mapping | 293 | 287 | 90 |
+| L2 Basic | mapped from EASY | 660 | 300 | 77 |
+| L3 Intermediate | mapped from MEDIUM | 672 | 305 | 72 |
+| L4 Advanced | mapped from HARD | 620 | 303 | 74 |
+| L5 Senior Engineer | not produced by the mapping | 817 | 293 | 84 |
+| L6 Lead Engineer | not produced by the mapping | 293 | 293 | 84 |
+| L7 Architect | not produced by the mapping | 586 | 293 | 84 |
+| L8 Engineering Manager | not produced by the mapping | 293 | 293 | 84 |
 
 ### Versions
 
 | Version | Applicable concepts | Covered | Value |
 |---|---|---|---|
-| 8 | 340 | 262 | 77.1% |
-| 11 | 357 | 276 | 77.3% |
-| 17 | 367 | 308 | 83.9% |
-| 21 | 376 | 317 | 84.3% |
+| 8 | 340 | 266 | 78.2% |
+| 11 | 357 | 280 | 78.4% |
+| 17 | 367 | 312 | 85.0% |
+| 21 | 376 | 321 | 85.4% |
 
-### Missing concepts (59 of 377)
+### Missing concepts (55 of 377)
 
 
 **JVM > Garbage collection > GC tuning**
@@ -152,10 +152,6 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 
 **Multithreading > Java Memory Model > Ordering and visibility**
 
-- `JAVA.hb-monitor-unlock-lock` Unlock of a monitor happens-before a later lock of the same monitor [8, 11, 17, 21] (micro-concept of JAVA.happens-before)
-- `JAVA.hb-volatile-write-read` A volatile write happens-before a later read of the same variable [8, 11, 17, 21] (micro-concept of JAVA.happens-before)
-- `JAVA.hb-thread-start-join` Thread.start and Thread.join create happens-before edges [8, 11, 17, 21] (micro-concept of JAVA.happens-before)
-- `JAVA.visibility` Visibility of writes across threads [8, 11, 17, 21]
 - `JAVA.reordering` Instruction reordering and unsynchronized code [8, 11, 17, 21]
 - `JAVA.final-field-semantics` Final field guarantees after construction [8, 11, 17, 21]
 - `JAVA.safe-publication` Safe publication of objects [8, 11, 17, 21]

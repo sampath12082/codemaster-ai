@@ -1,0 +1,30 @@
+id: java-7253-diagnose-stale-cache-reads
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Some Pods Serve Old Cache Data
+skills:
+- java-memory-model
+- visibility
+- concurrency
+objectives:
+- Some Pods Serve Old Cache Data
+statement: A cache is refreshed by a background thread that assigns a new HashMap to a plain static field. Request threads read the field without synchronization. In production, after each refresh, a subset of pods serves old data for minutes while the others are fine. Diagnose and fix.
+examples:
+- input: 'Scenario: Some Pods Serve Old Cache Data'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.oracle.com/javase/specs/jls/se17/html/jls-17.html
+concepts:
+- JAVA.visibility
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  This is a visibility bug. The reference write has no happens-before edge to the request threads, and a hot read loop may keep an old reference in a register. Confirm by finding every access to the field, checking which paths read it in a loop, and reproducing with a JCStress-style test. Fix by making the field volatile or an AtomicReference, and treating the published map as immutable so its contents are safe once the reference is seen. Add a metric for the cache version each pod is serving to catch this early.
+grader: manual-review
+status: PUBLISHED
