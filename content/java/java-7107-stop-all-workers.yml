@@ -1,0 +1,71 @@
+id: java-7107-stop-all-workers
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Stop N Blocked Workers
+skills:
+- interruption
+- blocking
+- concurrency
+objectives:
+- Stop N Blocked Workers
+statement: Write `stopAll(n)`. It starts `n` worker threads. Each worker calls `take()` on one shared empty `LinkedBlockingQueue<String>`, so it blocks. The method then interrupts every worker and waits for all of them to finish. It returns how many workers handled an InterruptedException. Every worker must end, so the method returns only after all of them have finished. Use the interrupt status correctly.
+signature: public int stopAll(int n)
+examples:
+- input: '3'
+  output: '3'
+reference_links:
+- https://docs.oracle.com/javase/tutorial/essential/concurrency/interrupt.html
+concepts:
+- JAVA.interruptible-blocking
+tests:
+- args: '3'
+  expected: '3'
+  hidden: false
+- args: '0'
+  expected: '0'
+  hidden: false
+- args: '5'
+  expected: '5'
+  hidden: true
+- args: '1'
+  expected: '1'
+  hidden: true
+reference_solution: |
+  public int stopAll(int n) {
+      final BlockingQueue<String> q = new LinkedBlockingQueue<>();
+      final AtomicInteger stopped = new AtomicInteger();
+      List<Thread> threads = new ArrayList<>();
+      for (int i = 0; i < n; i++) {
+          Thread t = new Thread(() -> {
+              try {
+                  q.take();
+              } catch (InterruptedException e) {
+                  stopped.incrementAndGet();
+                  Thread.currentThread().interrupt();
+              }
+          });
+          threads.add(t);
+          t.start();
+      }
+      for (Thread t : threads) {
+          t.interrupt();
+      }
+      for (Thread t : threads) {
+          try {
+              t.join();
+          } catch (InterruptedException e) {
+              Thread.currentThread().interrupt();
+              break;
+          }
+      }
+      return stopped.get();
+  }
+grader: java-driver
+status: PUBLISHED
