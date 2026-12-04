@@ -1,0 +1,62 @@
+id: java-7831-debug-stamp-not-advanced
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: A Stamp That Never Moves
+skills:
+- aba
+- cas
+- lock-free
+objectives:
+- A Stamp That Never Moves
+statement: |
+  advanceStamp(ref, from, to) should work like this: if the current reference equals from, set it to to, and return the new stamp, which is one more than the old stamp. If the current reference is not from, change nothing and return -1.
+
+  The code below does the check correctly, but it returns the wrong stamp when the change succeeds. Find the bug and fix it.
+
+  ```
+  public int advanceStamp(AtomicStampedReference<String> ref, String from, String to) {
+      int[] holder = new int[1];
+      String current = ref.get(holder);
+      if (!from.equals(current)) return -1;
+      if (ref.compareAndSet(current, to, holder[0], holder[0])) return holder[0];
+      return -1;
+  }
+  ```
+signature: public int advanceStamp(AtomicStampedReference<String> ref, String from, String to)
+examples:
+- input: ref holds "A" with stamp 3, from = "A", to = "B"
+  output: '4'
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/atomic/AtomicStampedReference.html
+concepts:
+- JAVA.aba-problem
+tests:
+- args: new AtomicStampedReference<String>("A", 3), "A", "B"
+  expected: '4'
+  hidden: false
+- args: new AtomicStampedReference<String>("A", 0), "X", "B"
+  expected: '-1'
+  hidden: true
+- args: new AtomicStampedReference<String>("start", 7), "start", "end"
+  expected: '8'
+  hidden: true
+- args: new AtomicStampedReference<String>("A", 9), "A", "A"
+  expected: '10'
+  hidden: true
+reference_solution: |
+  public int advanceStamp(AtomicStampedReference<String> ref, String from, String to) {
+      int[] holder = new int[1];
+      String current = ref.get(holder);
+      if (!from.equals(current)) return -1;
+      if (ref.compareAndSet(current, to, holder[0], holder[0] + 1)) return holder[0] + 1;
+      return -1;
+  }
+grader: java-driver
+status: PUBLISHED

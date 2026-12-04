@@ -1,0 +1,68 @@
+id: java-7834-refactor-lock-to-stamped-ref
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace a Lock and a Counter With a Stamped Reference
+skills:
+- aba
+- cas
+- lock-free
+objectives:
+- Replace a Lock and a Counter With a Stamped Reference
+statement: |
+  writesSummary(writes) applies each write in order and returns the final value and the number of writes, joined as "value#count". The code below keeps the state and the version in two fields under a lock, so the two can be read out of step.
+
+  Refactor it so the value and the version live in one AtomicStampedReference, and each write is applied with a compareAndSet loop. Keep the output format the same.
+
+  ```
+  public String writesSummary(String[] writes) {
+      final Object lock = new Object();
+      String[] state = {"init"};
+      int[] version = {0};
+      for (String w : writes) {
+          synchronized (lock) { state[0] = w; version[0]++; }
+      }
+      return state[0] + "#" + version[0];
+  }
+  ```
+signature: public String writesSummary(String[] writes)
+examples:
+- input: writes = ["a", "b"]
+  output: '"b#2"'
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/atomic/AtomicStampedReference.html
+concepts:
+- JAVA.aba-problem
+tests:
+- args: new String[]{"a", "b"}
+  expected: '"b#2"'
+  hidden: false
+- args: new String[]{}
+  expected: '"init#0"'
+  hidden: true
+- args: new String[]{"x"}
+  expected: '"x#1"'
+  hidden: true
+- args: new String[]{"a", "a", "a"}
+  expected: '"a#3"'
+  hidden: true
+reference_solution: |
+  public String writesSummary(String[] writes) {
+      AtomicStampedReference<String> ref = new AtomicStampedReference<>("init", 0);
+      for (String w : writes) {
+          while (true) {
+              int[] holder = new int[1];
+              String current = ref.get(holder);
+              if (ref.compareAndSet(current, w, holder[0], holder[0] + 1)) break;
+          }
+      }
+      return ref.getReference() + "#" + ref.getStamp();
+  }
+grader: java-driver
+status: PUBLISHED
