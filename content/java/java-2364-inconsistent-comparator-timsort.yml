@@ -1,0 +1,30 @@
+id: java-2364-inconsistent-comparator-timsort
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Intermittent Contract Violation
+skills:
+- comparators
+- ordering
+- contracts
+objectives:
+- Intermittent Contract Violation
+statement: 'A nightly job sorts scores with the comparator (a, b) -> a.score > b.score ? -1 : 1. Sometimes the job fails with IllegalArgumentException: Comparison method violates its general contract! Diagnose it.'
+examples:
+- input: 'Scenario: Intermittent Contract Violation'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Comparator.html
+concepts:
+- JAVA.comparable-comparator
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  The comparator never returns 0, so compare(a, a) returns 1 when the scores are equal, which breaks the requirement that compare(x, x) is 0. It is also not antisymmetric when scores tie, because both compare(a, b) and compare(b, a) return 1. TimSort detects the inconsistency during merges and throws, and whether it does depends on input order, which explains the intermittent failures. Reproduce with a list containing equal scores and check that compare(a, a) is not 0. Fix: return Integer.compare(b.score, a.score) for descending order, which is 0 on ties, then add a secondary key if needed. Add a unit test that sorts lists with duplicates and checks reflexivity and symmetry over a small sample.
+grader: manual-review
+status: PUBLISHED
