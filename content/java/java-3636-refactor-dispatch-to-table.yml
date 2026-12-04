@@ -1,0 +1,66 @@
+id: java-3636-refactor-dispatch-to-table
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace a Dispatch Chain With a Table
+skills:
+- mockito
+- test-doubles
+- verification
+objectives:
+- Replace a Dispatch Chain With a Table
+statement: |
+  Legacy fake code applies a named operation to a string:
+
+  ```
+  public String dispatch(String method, String arg) {
+      if (method.equals("upper")) return arg.toUpperCase();
+      if (method.equals("lower")) return arg.toLowerCase();
+      if (method.equals("trim")) return arg.trim();
+      return "unsupported: " + method;
+  }
+  ```
+
+  Refactor it to a static Map from method name to UnaryOperator<String>. Results must stay the same, including the "unsupported: " message for unknown names.
+signature: public String dispatch(String method, String arg)
+examples:
+- input: '"upper", "ab"'
+  output: '"AB"'
+- input: '"zap", "q"'
+  output: '"unsupported: zap"'
+reference_links:
+- https://site.mockito.org/
+concepts:
+- JAVA.mockito
+tests:
+- args: '"upper", "ab"'
+  expected: '"AB"'
+  hidden: false
+- args: '"lower", "XY"'
+  expected: '"xy"'
+  hidden: false
+- args: '"trim", "  x "'
+  expected: '"x"'
+  hidden: false
+- args: '"zap", "q"'
+  expected: '"unsupported: zap"'
+  hidden: false
+reference_solution: |
+  private static final Map<String, UnaryOperator<String>> OPS = new HashMap<>();
+  static {
+      OPS.put("upper", s -> s.toUpperCase());
+      OPS.put("lower", s -> s.toLowerCase());
+      OPS.put("trim", s -> s.trim());
+  }
+  public String dispatch(String method, String arg) {
+      UnaryOperator<String> op = OPS.get(method);
+      return op == null ? "unsupported: " + method : op.apply(arg);
+  }
+grader: java-driver
+status: PUBLISHED
