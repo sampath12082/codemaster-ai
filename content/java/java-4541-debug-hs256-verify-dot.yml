@@ -1,0 +1,82 @@
+id: java-4541-debug-hs256-verify-dot
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Verifying the Signing Input
+skills:
+- security
+- jwt
+- token-verification
+objectives:
+- Verifying the Signing Input
+statement: |
+  verifyHs256(token, secret) should return the payload segment when the signature is valid for the shared secret, and null otherwise. The method below returns null for every token, including ones signed correctly. Fix the bug.
+
+  ```
+  public String verifyHs256(String token, String secret) {
+      String[] parts = token.split("\\.");
+      if (parts.length != 3) return null;
+      try {
+          String signingInput = parts[0] + parts[1];
+          javax.crypto.Mac mac = javax.crypto.Mac.getInstance("HmacSHA256");
+          mac.init(new javax.crypto.spec.SecretKeySpec(secret.getBytes(java.nio.charset.StandardCharsets.UTF_8), "HmacSHA256"));
+          String expected = java.util.Base64.getUrlEncoder().withoutPadding()
+                  .encodeToString(mac.doFinal(signingInput.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+          return java.security.MessageDigest.isEqual(expected.getBytes(java.nio.charset.StandardCharsets.UTF_8),
+                  parts[2].getBytes(java.nio.charset.StandardCharsets.UTF_8)) ? parts[1] : null;
+      } catch (java.security.GeneralSecurityException e) {
+          return null;
+      }
+  }
+  ```
+signature: public String verifyHs256(String token, String secret)
+examples:
+- input: token = a valid token signed with the shared secret
+  output: the payload segment
+- input: token = the same token with a changed payload
+  output: 'null'
+reference_links:
+- https://www.rfc-editor.org/rfc/rfc8725
+- https://www.rfc-editor.org/rfc/rfc7519
+concepts:
+- JAVA.pw-jwt
+tests:
+- args: '"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI0MiIsInJvbGUiOiJyZWFkZXIifQ.xIyKoJ9DMKBNQpSkI0c5gJnI8XXolPxwppRDlXCfVpY", "demo-only-key-not-a-secret-0123456789"'
+  expected: '"eyJzdWIiOiI0MiIsInJvbGUiOiJyZWFkZXIifQ"'
+  hidden: false
+- args: '"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwicm9sZSI6ImFkbWluIn0.xIyKoJ9DMKBNQpSkI0c5gJnI8XXolPxwppRDlXCfVpY", "demo-only-key-not-a-secret-0123456789"'
+  expected: 'null'
+  hidden: true
+- args: '"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI0MiIsInJvbGUiOiJyZWFkZXIifQ.xIyKoJ9DMKBNQpSkI0c5gJnI8XXolPxwppRDlXCfVpY", "wrong-key"'
+  expected: 'null'
+  hidden: true
+- args: '"abc.def", "demo-only-key-not-a-secret-0123456789"'
+  expected: 'null'
+  hidden: true
+- args: '"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI0MiIsInJvbGUiOiJyZWFkZXIifQ.", "demo-only-key-not-a-secret-0123456789"'
+  expected: 'null'
+  hidden: true
+reference_solution: |
+  public String verifyHs256(String token, String secret) {
+      String[] parts = token.split("\\.");
+      if (parts.length != 3) return null;
+      try {
+          String signingInput = parts[0] + "." + parts[1];
+          javax.crypto.Mac mac = javax.crypto.Mac.getInstance("HmacSHA256");
+          mac.init(new javax.crypto.spec.SecretKeySpec(secret.getBytes(java.nio.charset.StandardCharsets.UTF_8), "HmacSHA256"));
+          String expected = java.util.Base64.getUrlEncoder().withoutPadding()
+                  .encodeToString(mac.doFinal(signingInput.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+          return java.security.MessageDigest.isEqual(expected.getBytes(java.nio.charset.StandardCharsets.UTF_8),
+                  parts[2].getBytes(java.nio.charset.StandardCharsets.UTF_8)) ? parts[1] : null;
+      } catch (java.security.GeneralSecurityException e) {
+          return null;
+      }
+  }
+grader: java-driver
+status: PUBLISHED

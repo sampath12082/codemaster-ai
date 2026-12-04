@@ -1,0 +1,65 @@
+id: java-4518-debug-replay-guard
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Rejecting a Replayed Step
+skills:
+- security
+- otp
+- hmac
+- totp
+objectives:
+- Rejecting a Replayed Step
+statement: |
+  acceptStep returns the time step when it is within window of now and strictly newer than lastAccepted. Otherwise it returns -1. The method below accepts a code that was already used, so a replayed code succeeds. Fix it.
+
+  ```
+  public long acceptStep(long lastAccepted, long now, long step, long window) {
+      if (Math.abs(step - now) <= window && step >= lastAccepted) {
+          return step;
+      }
+      return -1L;
+  }
+  ```
+signature: public long acceptStep(long lastAccepted, long now, long step, long window)
+examples:
+- input: lastAccepted = 5, now = 10, step = 9, window = 1
+  output: '9'
+- input: lastAccepted = 9, now = 10, step = 9, window = 1
+  output: '-1'
+reference_links:
+- https://www.rfc-editor.org/rfc/rfc4226
+- https://www.rfc-editor.org/rfc/rfc6238
+concepts:
+- JAVA.pw-otp
+tests:
+- args: 5L, 10L, 9L, 1L
+  expected: 9L
+  hidden: true
+- args: 9L, 10L, 9L, 1L
+  expected: -1L
+  hidden: true
+- args: 5L, 10L, 8L, 1L
+  expected: -1L
+  hidden: true
+- args: 0L, 10L, 9L, 1L
+  expected: 9L
+  hidden: true
+- args: 0L, 10L, 10L, 0L
+  expected: 10L
+  hidden: true
+reference_solution: |
+  public long acceptStep(long lastAccepted, long now, long step, long window) {
+      if (Math.abs(step - now) <= window && step > lastAccepted) {
+          return step;
+      }
+      return -1L;
+  }
+grader: java-driver
+status: PUBLISHED
