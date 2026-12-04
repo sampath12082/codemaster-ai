@@ -1,0 +1,72 @@
+id: java-2247-debug-lru-insertion-order
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: A Bounded Cache That Forgets Recent Reads
+skills:
+- linkedhashmap
+- ordering
+- lru
+objectives:
+- A Bounded Cache That Forgets Recent Reads
+statement: |
+  cacheKeys feeds each access into a bounded cache of the given capacity. An access to a key that is present is a read with get, and a missing key is added with put. When the cache is full, the least recently used key must be evicted. The attempt below keeps insertion order, so reads do not refresh a key's position and the wrong key is evicted. Fix the constructor call.
+
+  ```
+  public String cacheKeys(int capacity, String[] accesses) {
+      Map<String, Integer> cache = new LinkedHashMap<String, Integer>(16, 0.75f, false) {
+          @Override
+          protected boolean removeEldestEntry(Map.Entry<String, Integer> eldest) {
+              return size() > capacity;
+          }
+      };
+      for (String k : accesses) {
+          if (cache.containsKey(k)) cache.get(k);
+          else cache.put(k, 1);
+      }
+      return String.join(",", cache.keySet());
+  }
+  ```
+signature: public String cacheKeys(int capacity, String[] accesses)
+examples:
+- input: capacity = 2, accesses = {"a", "b", "a", "c"}
+  output: '"a,c"'
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/LinkedHashMap.html
+concepts:
+- JAVA.linkedhashmap
+tests:
+- args: 2, new String[]{"a","b","a","c"}
+  expected: '"a,c"'
+  hidden: false
+- args: 1, new String[]{"x","y"}
+  expected: '"y"'
+  hidden: true
+- args: 3, new String[]{"a","b","c","a"}
+  expected: '"b,c,a"'
+  hidden: true
+- args: 2, new String[]{}
+  expected: '""'
+  hidden: true
+reference_solution: |
+  public String cacheKeys(int capacity, String[] accesses) {
+      Map<String, Integer> cache = new LinkedHashMap<String, Integer>(16, 0.75f, true) {
+          @Override
+          protected boolean removeEldestEntry(Map.Entry<String, Integer> eldest) {
+              return size() > capacity;
+          }
+      };
+      for (String k : accesses) {
+          if (cache.containsKey(k)) cache.get(k);
+          else cache.put(k, 1);
+      }
+      return String.join(",", cache.keySet());
+  }
+grader: java-driver
+status: PUBLISHED
