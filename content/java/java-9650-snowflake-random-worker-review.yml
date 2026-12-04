@@ -1,0 +1,33 @@
+id: java-9650-snowflake-random-worker-review
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review of Random Worker Ids at Container Start
+skills:
+- ids
+- clocks
+- distributed
+objectives:
+- Review of Random Worker Ids at Container Start
+statement: |
+  A design gives each container a worker id chosen at random from 0 to 1023 when it starts. The doc says collisions are rare because there are only a few hundred containers, and that the id generator is therefore safe.
+
+  Review the design. What is right, what is risky, and what would you change?
+examples:
+- input: 'Scenario: Review of Random Worker Ids at Container Start'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://github.com/twitter-archive/snowflake/tree/snowflake-2010
+concepts:
+- JAVA.dsb-snowflake-id
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  The random choice is not safe. By the birthday bound, collisions are likely well before the space is full: with 300 containers the chance of at least one collision is already high, roughly 1 minus e to the power of minus n squared over 2N, which is about 0.9 for 300 containers in 1024 slots. A collision produces duplicate ids. Propose a worker id lease from a coordination service such as etcd or ZooKeeper, or a database row with a unique constraint, acquired at startup and renewed with a heartbeat. The generator should also refuse to issue ids if the lease is lost. Ask the authors for the collision estimate for their real container count and a failure test.
+grader: manual-review
+status: PUBLISHED

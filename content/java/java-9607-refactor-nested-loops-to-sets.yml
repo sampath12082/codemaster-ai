@@ -1,0 +1,69 @@
+id: java-9607-refactor-nested-loops-to-sets
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace Nested Loops With Set Operations
+skills:
+- crdt
+- replication
+- sets
+objectives:
+- Replace Nested Loops With Set Operations
+statement: |
+  The method below returns the members of a two-phase set replica: elements in adds that are not in removes, each once, sorted and joined with commas. It works, but it uses nested loops and a manual duplicate check.
+
+  ```
+  public String presentAfter(String[] adds, String[] removes) {
+      List<String> result = new ArrayList<>();
+      for (int i = 0; i < adds.length; i++) {
+          boolean removed = false;
+          for (int j = 0; j < removes.length; j++) {
+              if (adds[i].equals(removes[j])) {
+                  removed = true;
+              }
+          }
+          if (!removed && !result.contains(adds[i])) {
+              result.add(adds[i]);
+          }
+      }
+      Collections.sort(result);
+      return String.join(",", result);
+  }
+  ```
+
+  Refactor the method to use set operations. The output must stay the same for every input.
+signature: public String presentAfter(String[] adds, String[] removes)
+examples:
+- input: adds = [b, a, b], removes = [c]
+  output: '"a,b"'
+reference_links:
+- https://crdt.tech/
+concepts:
+- JAVA.dsb-crdt-set
+tests:
+- args: new String[]{"b","a","b"}, new String[]{"c"}
+  expected: '"a,b"'
+  hidden: false
+- args: new String[]{"a"}, new String[]{"a"}
+  expected: '""'
+  hidden: false
+- args: new String[]{}, new String[]{}
+  expected: '""'
+  hidden: true
+- args: new String[]{"z","m"}, new String[]{"q"}
+  expected: '"m,z"'
+  hidden: true
+reference_solution: |
+  public String presentAfter(String[] adds, String[] removes) {
+      Set<String> live = new TreeSet<>(Arrays.asList(adds));
+      live.removeAll(Arrays.asList(removes));
+      return String.join(",", live);
+  }
+grader: java-driver
+status: PUBLISHED
