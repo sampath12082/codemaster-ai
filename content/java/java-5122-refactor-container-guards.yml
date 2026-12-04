@@ -1,0 +1,71 @@
+id: java-5122-refactor-container-guards
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Refactor Nested Checks Into Guards
+skills:
+- jvm
+- containers
+- memory
+objectives:
+- Refactor Nested Checks Into Guards
+statement: |
+  The method below validates a limit and a percent with deeply nested ifs. Refactor it with guard clauses so each invalid case returns early. The returned strings must stay the same.
+
+  ```
+  public String memoryPlan(long limitBytes, int percent) {
+      String result;
+      if (limitBytes > 0) {
+          if (percent > 0) {
+              if (percent <= 100) {
+                  result = "heap=" + (limitBytes * percent / 100);
+              } else {
+                  result = "invalid";
+              }
+          } else {
+              result = "invalid";
+          }
+      } else {
+          result = "invalid";
+      }
+      return result;
+  }
+  ```
+signature: public String memoryPlan(long limitBytes, int percent)
+examples:
+- input: 1000L, 50
+  output: '"heap=500"'
+reference_links:
+- https://docs.oracle.com/en/java/javase/21/gctuning/ergonomics.html
+concepts:
+- JAVA.container-awareness
+tests:
+- args: 1000L, 50
+  expected: '"heap=500"'
+  hidden: false
+- args: 0L, 50
+  expected: '"invalid"'
+  hidden: false
+- args: 1000L, 0
+  expected: '"invalid"'
+  hidden: true
+- args: 1000L, 101
+  expected: '"invalid"'
+  hidden: true
+- args: 1000L, 100
+  expected: '"heap=1000"'
+  hidden: true
+reference_solution: |
+  public String memoryPlan(long limitBytes, int percent) {
+      if (limitBytes <= 0) return "invalid";
+      if (percent <= 0 || percent > 100) return "invalid";
+      return "heap=" + (limitBytes * percent / 100);
+  }
+grader: java-driver
+status: PUBLISHED
