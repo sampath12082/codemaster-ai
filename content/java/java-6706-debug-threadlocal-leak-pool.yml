@@ -1,0 +1,63 @@
+id: java-6706-debug-threadlocal-leak-pool
+technology: JAVA
+versions:
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Stale Thread-Local Text Across Tasks
+skills:
+- virtual-threads
+- concurrency
+- executors
+objectives:
+- Stale Thread-Local Text Across Tasks
+statement: |
+  tags(names) should return each name's text, comma-joined: for [a, b] the result is "a,b". The method runs every task on one reused platform thread, so the thread-local buffer keeps text from earlier tasks and the second result becomes "ab". Fix it so each task starts with an empty buffer, and each task runs on its own virtual thread.
+
+  ```
+  public String tags(String[] names) throws Exception {
+      ThreadLocal<StringBuilder> buf = ThreadLocal.withInitial(StringBuilder::new);
+      ExecutorService pool = Executors.newSingleThreadExecutor();
+      List<String> out = new ArrayList<>();
+      for (String n : names) {
+          out.add(pool.submit(() -> buf.get().append(n).toString()).get());
+      }
+      pool.shutdown();
+      return String.join(",", out);
+  }
+  ```
+signature: public String tags(String[] names) throws Exception
+examples:
+- input: new String[]{"a","b"}
+  output: '"a,b"'
+reference_links:
+- https://openjdk.org/jeps/444
+concepts:
+- JAVA.virtual-thread-pooling
+tests:
+- args: new String[]{"a","b"}
+  expected: '"a,b"'
+  hidden: false
+- args: new String[]{}
+  expected: '""'
+  hidden: true
+- args: new String[]{"x"}
+  expected: '"x"'
+  hidden: true
+- args: new String[]{"ab","c"}
+  expected: '"ab,c"'
+  hidden: true
+reference_solution: |
+  public String tags(String[] names) throws Exception {
+      ThreadLocal<StringBuilder> buf = ThreadLocal.withInitial(StringBuilder::new);
+      List<String> out = new ArrayList<>();
+      try (ExecutorService pool = Executors.newVirtualThreadPerTaskExecutor()) {
+          for (String n : names) {
+              out.add(pool.submit(() -> buf.get().append(n).toString()).get());
+          }
+      }
+      return String.join(",", out);
+  }
+grader: java-driver
+status: PUBLISHED

@@ -1,0 +1,74 @@
+id: java-6720-debug-swallowed-failure
+technology: JAVA
+versions:
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Failures Hidden as Empty Results
+skills:
+- structured-concurrency
+- concurrency
+- preview-features
+objectives:
+- Failures Hidden as Empty Results
+statement: |
+  upper(ids) should return the uppercased ids joined with "+", or the text "failed" if any task fails. For ["a", null] the code below returns "A+" because it swallows the NullPointerException and adds an empty string. Fix it so a failed task fails the whole result, and cancel the remaining subtasks.
+
+  ```
+  public String upper(String[] ids) {
+      try (ExecutorService scope = Executors.newVirtualThreadPerTaskExecutor()) {
+          List<Future<String>> futures = new ArrayList<>();
+          for (String id : ids) futures.add(scope.submit(() -> id.toUpperCase()));
+          List<String> out = new ArrayList<>();
+          for (Future<String> f : futures) {
+              try {
+                  out.add(f.get());
+              } catch (Exception e) {
+                  out.add("");
+              }
+          }
+          return String.join("+", out);
+      }
+  }
+  ```
+signature: public String upper(String[] ids)
+examples:
+- input: new String[]{"a","b"}
+  output: '"A+B"'
+reference_links:
+- https://openjdk.org/jeps/453
+concepts:
+- JAVA.structured-concurrency
+tests:
+- args: new String[]{"a","b"}
+  expected: '"A+B"'
+  hidden: false
+- args: new String[]{}
+  expected: '""'
+  hidden: true
+- args: new String[]{"a",null}
+  expected: '"failed"'
+  hidden: true
+- args: new String[]{"xy"}
+  expected: '"XY"'
+  hidden: true
+reference_solution: |
+  public String upper(String[] ids) {
+      try (ExecutorService scope = Executors.newVirtualThreadPerTaskExecutor()) {
+          List<Future<String>> futures = new ArrayList<>();
+          for (String id : ids) futures.add(scope.submit(() -> id.toUpperCase()));
+          List<String> out = new ArrayList<>();
+          for (Future<String> f : futures) {
+              try {
+                  out.add(f.get());
+              } catch (Exception e) {
+                  for (Future<String> other : futures) other.cancel(true);
+                  return "failed";
+              }
+          }
+          return String.join("+", out);
+      }
+  }
+grader: java-driver
+status: PUBLISHED

@@ -1,0 +1,47 @@
+id: java-6734-debug-get-outside-scope
+technology: JAVA
+versions:
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Reading a Scoped Value After the Scope Ends
+skills:
+- scoped-values
+- concurrency
+- thread-local
+objectives:
+- Reading a Scoped Value After the Scope Ends
+statement: |
+  The method should keep the request id from the scoped value REQUEST_ID for later inspection. The code binds the value, but the read happens after run() has returned, so it throws NoSuchElementException. Find and fix the bug.
+
+  ```
+  static final ScopedValue<String> REQUEST_ID = ScopedValue.newInstance();
+  static String lastId;
+
+  static void serve(String id) {
+      ScopedValue.where(REQUEST_ID, id).run(() -> System.out.println("handling"));
+      lastId = REQUEST_ID.get();
+  }
+  ```
+examples:
+- input: 'Scenario: Reading a Scoped Value After the Scope Ends'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://openjdk.org/jeps/446
+concepts:
+- JAVA.scoped-values
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A scoped value is bound only while run or call is executing. Read it inside the block and copy the value out there:
+
+  static void serve(String id) {
+      ScopedValue.where(REQUEST_ID, id).run(() -> {
+          System.out.println("handling");
+          lastId = REQUEST_ID.get();
+      });
+  }
+
+  Do not expect a binding to outlive its block. If the value is needed later, pass it as an argument or store a copy.
+grader: manual-review
+status: PUBLISHED

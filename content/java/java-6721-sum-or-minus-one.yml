@@ -1,0 +1,60 @@
+id: java-6721-sum-or-minus-one
+technology: JAVA
+versions:
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Fail Fast on a Negative Value
+skills:
+- structured-concurrency
+- concurrency
+- preview-features
+objectives:
+- Fail Fast on a Negative Value
+statement: Return the sum of the values. If any value is negative, return -1 instead. Check each value on its own virtual thread inside a scope that waits for every task before the method returns. When one check fails, cancel the other subtasks so no work is left running after the method returns.
+signature: public int sumOrMinusOne(int[] values)
+examples:
+- input: new int[]{1,2,3}
+  output: '6'
+reference_links:
+- https://openjdk.org/jeps/453
+concepts:
+- JAVA.structured-concurrency
+tests:
+- args: new int[]{1,2,3}
+  expected: '6'
+  hidden: false
+- args: new int[]{1,-2}
+  expected: '-1'
+  hidden: true
+- args: new int[]{}
+  expected: '0'
+  hidden: true
+- args: new int[]{0,7}
+  expected: '7'
+  hidden: true
+reference_solution: |
+  public int sumOrMinusOne(int[] values) {
+      try (ExecutorService scope = Executors.newVirtualThreadPerTaskExecutor()) {
+          List<Future<Integer>> futures = new ArrayList<>();
+          for (int v : values) {
+              futures.add(scope.submit(() -> {
+                  if (v < 0) throw new IllegalArgumentException("negative");
+                  return v;
+              }));
+          }
+          int total = 0;
+          for (Future<Integer> f : futures) {
+              try {
+                  total += f.get();
+              } catch (Exception e) {
+                  for (Future<Integer> other : futures) other.cancel(true);
+                  return -1;
+              }
+          }
+          return total;
+      }
+  }
+grader: java-driver
+status: PUBLISHED
