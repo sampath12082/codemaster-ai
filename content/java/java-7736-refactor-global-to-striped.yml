@@ -1,0 +1,74 @@
+id: java-7736-refactor-global-to-striped
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace a Global Lock With Stripe Locks
+skills:
+- lock-striping
+- granularity
+- concurrency
+objectives:
+- Replace a Global Lock With Stripe Locks
+statement: |
+  addAll currently holds one lock for the whole object. Refactor it to use one lock per stripe, using the same counts array. Each key takes only its own stripe lock. The total must be computed while holding all stripe locks, taken in ascending index order and released in finally. The returned value must not change. Use fully qualified names for the lock class.
+
+  ```
+  private final long[] counts = new long[8];
+
+  public synchronized long addAll(int[] keys) {
+      for (int k : keys) counts[(k & 0x7fffffff) % 8]++;
+      long total = 0;
+      for (long c : counts) total += c;
+      return total;
+  }
+  ```
+signature: public long addAll(int[] keys)
+examples:
+- input: keys = {1, 2, 9}
+  output: '3'
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html
+concepts:
+- JAVA.lock-granularity
+tests:
+- args: new int[]{1, 2, 9}
+  expected: 3L
+  hidden: false
+- args: new int[]{}
+  expected: 0L
+  hidden: true
+- args: new int[]{-1, -2}
+  expected: 2L
+  hidden: true
+reference_solution: |
+  private final long[] counts = new long[8];
+  private final java.util.concurrent.locks.ReentrantLock[] locks = new java.util.concurrent.locks.ReentrantLock[8];
+  { for (int i = 0; i < 8; i++) locks[i] = new java.util.concurrent.locks.ReentrantLock(); }
+
+  public long addAll(int[] keys) {
+      for (int k : keys) {
+          int s = (k & 0x7fffffff) % 8;
+          locks[s].lock();
+          try {
+              counts[s]++;
+          } finally {
+              locks[s].unlock();
+          }
+      }
+      long total = 0;
+      for (int i = 0; i < 8; i++) locks[i].lock();
+      try {
+          for (long c : counts) total += c;
+      } finally {
+          for (int i = 7; i >= 0; i--) locks[i].unlock();
+      }
+      return total;
+  }
+grader: java-driver
+status: PUBLISHED

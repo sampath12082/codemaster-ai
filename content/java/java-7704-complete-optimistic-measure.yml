@@ -1,0 +1,80 @@
+id: java-7704-complete-optimistic-measure
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODE_COMPLETION
+difficulty: MEDIUM
+level: L3
+title: Measure a Point With an Optimistic Read
+skills:
+- stamped-lock
+- optimistic-reads
+- locks
+objectives:
+- Measure a Point With an Optimistic Read
+statement: |
+  Complete the method so it moves the point by (dx, dy) under the write lock, then returns its distance from the origin. Measure with an optimistic read of x and y. If validate() fails, take a read lock and read again. The starter below is given.
+
+  ```
+  private final java.util.concurrent.locks.StampedLock lock = new java.util.concurrent.locks.StampedLock();
+  private double x = 0, y = 0;
+
+  public double moveAndMeasure(double dx, double dy) {
+      long stamp = lock.writeLock();
+      try {
+          x += dx;
+          y += dy;
+      } finally {
+          lock.unlockWrite(stamp);
+      }
+      // complete: optimistic read, validate, readLock fallback, return the distance
+  }
+  ```
+signature: public double moveAndMeasure(double dx, double dy)
+examples:
+- input: dx = 3, dy = 4
+  output: '5.0'
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/locks/StampedLock.html
+concepts:
+- JAVA.stamped-lock
+tests:
+- args: 3, 4
+  expected: '5.0'
+  hidden: false
+- args: 0, 0
+  expected: '0.0'
+  hidden: true
+- args: -6, 8
+  expected: '10.0'
+  hidden: true
+reference_solution: |
+  private final java.util.concurrent.locks.StampedLock lock = new java.util.concurrent.locks.StampedLock();
+  private double x = 0, y = 0;
+
+  public double moveAndMeasure(double dx, double dy) {
+      long stamp = lock.writeLock();
+      try {
+          x += dx;
+          y += dy;
+      } finally {
+          lock.unlockWrite(stamp);
+      }
+      long read = lock.tryOptimisticRead();
+      double cx = x, cy = y;
+      if (!lock.validate(read)) {
+          read = lock.readLock();
+          try {
+              cx = x;
+              cy = y;
+          } finally {
+              lock.unlockRead(read);
+          }
+      }
+      return Math.sqrt(cx * cx + cy * cy);
+  }
+grader: java-driver
+status: PUBLISHED

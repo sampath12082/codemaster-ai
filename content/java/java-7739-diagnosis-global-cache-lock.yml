@@ -1,0 +1,30 @@
+id: java-7739-diagnosis-global-cache-lock
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: One Lock Takes 60 Percent of Request Time
+skills:
+- lock-striping
+- granularity
+- concurrency
+objectives:
+- One Lock Takes 60 Percent of Request Time
+statement: A profile shows that about 60 percent of request time is spent waiting for one monitor in a cache class. Thread dumps show many threads blocked on the same object. The cache is a HashMap wrapped in synchronized methods. Diagnose and propose a fix.
+examples:
+- input: 'Scenario: One Lock Takes 60 Percent of Request Time'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/ConcurrentHashMap.html
+concepts:
+- JAVA.lock-granularity
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  The single monitor serializes every cache operation, so the threads queue behind it. Confirm with thread dumps and the monitor-enter events in Java Flight Recorder, which name the lock object and the wait time. Fix it by replacing the map with ConcurrentHashMap, which already uses fine-grained locking, or by splitting the cache into stripes with one lock each. Keep the value computation outside any lock, and use computeIfAbsent only for short functions. Verify with the same profile and a load test that compares p99 latency.
+grader: manual-review
+status: PUBLISHED

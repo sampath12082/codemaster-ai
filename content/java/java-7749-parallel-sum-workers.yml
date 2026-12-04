@@ -1,0 +1,68 @@
+id: java-7749-parallel-sum-workers
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Split Work Across Workers
+skills:
+- contention
+- profiling
+- throughput
+objectives:
+- Split Work Across Workers
+statement: Implement accumulate(values, workers). Split the array into `workers` contiguous ranges whose sizes differ by at most one. Start one Thread per range. Each thread sums its own range into its own slot of an array, so no lock is shared while summing. Join all threads, then return the total. Assume workers is at least 1 and values may be empty.
+signature: public long accumulate(long[] values, int workers)
+examples:
+- input: values = {1, 2, 3, 4}, workers = 2
+  output: '10'
+reference_links:
+- https://docs.oracle.com/en/java/javase/17/docs/api/java.management/java/lang/management/ThreadMXBean.html
+concepts:
+- JAVA.lock-contention
+tests:
+- args: new long[]{1, 2, 3, 4}, 2
+  expected: 10L
+  hidden: false
+- args: new long[]{}, 4
+  expected: 0L
+  hidden: true
+- args: new long[]{5}, 3
+  expected: 5L
+  hidden: true
+- args: new long[]{-1, 2, -3, 4, 5}, 4
+  expected: 7L
+  hidden: true
+reference_solution: |
+  public long accumulate(long[] values, int workers) {
+      final long[] partial = new long[workers];
+      Thread[] threads = new Thread[workers];
+      int n = values.length;
+      for (int w = 0; w < workers; w++) {
+          final int id = w;
+          final int from = (int) ((long) n * w / workers);
+          final int to = (int) ((long) n * (w + 1) / workers);
+          threads[w] = new Thread(() -> {
+              long sum = 0;
+              for (int i = from; i < to; i++) sum += values[i];
+              partial[id] = sum;
+          });
+          threads[w].start();
+      }
+      long total = 0;
+      for (int w = 0; w < workers; w++) {
+          try {
+              threads[w].join();
+          } catch (InterruptedException e) {
+              Thread.currentThread().interrupt();
+          }
+          total += partial[w];
+      }
+      return total;
+  }
+grader: java-driver
+status: PUBLISHED
