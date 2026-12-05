@@ -1,0 +1,28 @@
+id: ds-10963-diagnose-auth-after-rotation
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Authentication Failures After a Password Rotation
+skills:
+- configuration
+- secrets
+- twelve-factor
+objectives:
+- Authentication Failures After a Password Rotation
+statement: Two hours after the database password was rotated, three of the twenty services begin returning authentication errors. The others work. Their pods were started before the rotation and have not restarted since. Diagnose the likely cause and the immediate and lasting fixes.
+examples:
+- input: 'Scenario: Authentication Failures After a Password Rotation'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://12factor.net/config
+- https://owasp.org/www-project-cheat-sheets/cheatsheets/Secrets_Management_Cheat_Sheet.html
+concepts:
+- DISTRIBUTED_SYSTEMS.config-and-secrets
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Likely cause: the three services read the secret once at startup and keep using the old password in their connection pool. The old connections fail when the database revokes it, or new connections fail once the old credential is gone. The other services either restart often or refresh their credentials. Evidence: the authentication error messages and the time they start, the pod start times, the secret version each pod has loaded, and the database log of failed logins by user. Immediate fix: restart the three deployments so they read the current secret, and confirm the errors stop. Lasting fix: refresh credentials in the connection pool or on each new connection, alert on authentication failures by secret version, keep the old credential valid for an overlap during rotation, and add the rotation to the staging test so this is caught before production.
+grader: manual-review
+status: PUBLISHED

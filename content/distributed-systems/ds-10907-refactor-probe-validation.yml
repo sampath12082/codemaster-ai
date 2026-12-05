@@ -1,0 +1,77 @@
+id: ds-10907-refactor-probe-validation
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Flatten the Probe Configuration Checks
+skills:
+- containers
+- kubernetes
+- orchestration
+objectives:
+- Flatten the Probe Configuration Checks
+statement: |
+  The method below checks the settings of a health probe and returns "ok" or the first problem found, in this order: a negative initial delay, a period that is not positive, a timeout that is not less than the period, and a failure threshold below 1. The logic is correct but deeply nested. Refactor it with guard clauses so that every input gives the same result as before.
+
+  ```
+  public String validateProbe(int initialDelay, int period, int timeout, int failureThreshold) {
+      String result;
+      if (initialDelay >= 0) {
+          if (period > 0) {
+              if (timeout < period) {
+                  if (failureThreshold >= 1) {
+                      result = "ok";
+                  } else {
+                      result = "threshold must be at least 1";
+                  }
+              } else {
+                  result = "timeout must be less than period";
+              }
+          } else {
+              result = "period must be positive";
+          }
+      } else {
+          result = "initial delay must not be negative";
+      }
+      return result;
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public String validateProbe(int initialDelay, int period, int timeout, int failureThreshold)
+signature: public String validateProbe(int initialDelay, int period, int timeout, int failureThreshold)
+examples:
+- input: 0, 10, 5, 3
+  output: '"ok"'
+- input: 0, 10, 10, 1
+  output: '"timeout must be less than period"'
+reference_links:
+- https://kubernetes.io/docs/concepts/workloads/pods/
+- https://kubernetes.io/docs/concepts/workloads/controllers/deployment/
+- https://kubernetes.io/docs/concepts/configuration/liveness-readiness-startup-probes/
+concepts:
+- DISTRIBUTED_SYSTEMS.containers-orchestration
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public String validateProbe(int initialDelay, int period, int timeout, int failureThreshold) {
+      if (initialDelay < 0) {
+          return "initial delay must not be negative";
+      }
+      if (period <= 0) {
+          return "period must be positive";
+      }
+      if (timeout >= period) {
+          return "timeout must be less than period";
+      }
+      if (failureThreshold < 1) {
+          return "threshold must be at least 1";
+      }
+      return "ok";
+  }
+grader: manual-review
+status: PUBLISHED

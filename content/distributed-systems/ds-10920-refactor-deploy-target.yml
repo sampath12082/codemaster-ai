@@ -1,0 +1,70 @@
+id: ds-10920-refactor-deploy-target
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Flatten the Deploy Target Decision
+skills:
+- ci-cd
+- pipelines
+- deployment
+objectives:
+- Flatten the Deploy Target Decision
+statement: |
+  The method below decides where a build goes. Builds from other branches stop at "build-only". Builds from the main branch that are not tagged go to "staging". Tagged main builds wait for "awaiting-approval" until approved, and then go to "production". The nesting is correct but hard to scan. Refactor it with guard clauses so that every input gives the same result as before.
+
+  ```
+  public String deployTarget(boolean isMain, boolean tagged, boolean approved) {
+      String target;
+      if (isMain) {
+          if (tagged) {
+              if (approved) {
+                  target = "production";
+              } else {
+                  target = "awaiting-approval";
+              }
+          } else {
+              target = "staging";
+          }
+      } else {
+          target = "build-only";
+      }
+      return target;
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public String deployTarget(boolean isMain, boolean tagged, boolean approved)
+signature: public String deployTarget(boolean isMain, boolean tagged, boolean approved)
+examples:
+- input: true, true, true
+  output: '"production"'
+- input: false, true, true
+  output: '"build-only"'
+reference_links:
+- https://martinfowler.com/articles/microservices.html
+- https://continuousdelivery.com/
+- https://sre.google/sre-book/release-engineering/
+concepts:
+- DISTRIBUTED_SYSTEMS.ci-cd-per-service
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public String deployTarget(boolean isMain, boolean tagged, boolean approved) {
+      if (!isMain) {
+          return "build-only";
+      }
+      if (!tagged) {
+          return "staging";
+      }
+      if (!approved) {
+          return "awaiting-approval";
+      }
+      return "production";
+  }
+grader: manual-review
+status: PUBLISHED
