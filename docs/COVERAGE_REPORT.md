@@ -12,7 +12,7 @@ Target for every metric: 95%. Metrics below target are flagged INCOMPLETE.
 | Spring Boot | 30.0% | 4.5% | 6.9% | 14.3% | 18.5% | 107 / 117 | INCOMPLETE |
 | AWS | 69.0% | 5.5% | 10.0% | 69.0% | 0.0% | 147 / 181 | INCOMPLETE |
 | Distributed systems | 100.0% | 100.0% | 98.9% | 100.0% | 100.0% | 1992 / 1992 | COMPLETE |
-| Solution architecture | 87.5% | 87.5% | 87.5% | 87.5% | 87.5% | 392 / 392 | INCOMPLETE |
+| Solution architecture | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 448 / 448 | COMPLETE |
 
 ## Focus areas (target 95% on all three)
 
@@ -983,19 +983,19 @@ None.
 
 ## Solution architecture
 
-**Status: INCOMPLETE.** 5 of 5 metrics are below the 95% target.
+**Status: COMPLETE.** 0 of 5 metrics are below the 95% target.
 
-Published items: 392. Tagged: 392. Untagged: 0. Countable concepts: 32. Versions: CURRENT.
+Published items: 448. Tagged: 448. Untagged: 0. Countable concepts: 32. Versions: CURRENT.
 
 ### Metrics
 
 | Metric | Achieved / possible | Value | Target | Status |
 |---|---|---|---|---|
-| Concept coverage | 28 / 32 | 87.5% | 95% | INCOMPLETE |
-| Question type coverage | 392 / 448 | 87.5% | 95% | INCOMPLETE |
-| Difficulty coverage | 224 / 256 | 87.5% | 95% | INCOMPLETE |
-| Version coverage | 28 / 32 | 87.5% | 95% | INCOMPLETE |
-| Coding challenge coverage | 28 / 32 | 87.5% | 95% | INCOMPLETE |
+| Concept coverage | 32 / 32 | 100.0% | 95% | OK |
+| Question type coverage | 448 / 448 | 100.0% | 95% | OK |
+| Difficulty coverage | 256 / 256 | 100.0% | 95% | OK |
+| Version coverage | 32 / 32 | 100.0% | 95% | OK |
+| Coding challenge coverage | 32 / 32 | 100.0% | 95% | OK |
 
 ### Coverage by domain
 
@@ -1006,55 +1006,49 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 | Architecture foundations | 8 | 100.0% | 100.0% | 100.0% | OK |
 | Architecture styles and integration | 9 | 100.0% | 100.0% | 100.0% | OK |
 | Data and platform architecture | 8 | 100.0% | 100.0% | 100.0% | OK |
-| Security, cost and change | 7 | 42.9% | 42.9% | 42.9% | INCOMPLETE |
+| Security, cost and change | 7 | 100.0% | 100.0% | 100.0% | OK |
 
 ### Question formats (Level 2)
 
 | Format | Items | Concepts with the format | Concepts without |
 |---|---|---|---|
-| MCQ | 28 | 28 | 4 |
-| MULTI_SELECT | 28 | 28 | 4 |
-| FILL_BLANK | 28 | 28 | 4 |
-| TRUE_FALSE | 28 | 28 | 4 |
-| OUTPUT_PREDICTION | 28 | 28 | 4 |
-| DEBUGGING | 28 | 28 | 4 |
-| CODE_COMPLETION | 28 | 28 | 4 |
-| CODING_CHALLENGE | 28 | 28 | 4 |
-| REFACTORING | 28 | 28 | 4 |
-| SCENARIO_INTERVIEW | 28 | 28 | 4 |
-| ARCHITECTURE_REVIEW | 28 | 28 | 4 |
-| DESIGN_DECISION | 28 | 28 | 4 |
-| PRODUCTION_DIAGNOSIS | 28 | 28 | 4 |
-| CASE_STUDY | 28 | 28 | 4 |
+| MCQ | 32 | 32 | 0 |
+| MULTI_SELECT | 32 | 32 | 0 |
+| FILL_BLANK | 32 | 32 | 0 |
+| TRUE_FALSE | 32 | 32 | 0 |
+| OUTPUT_PREDICTION | 32 | 32 | 0 |
+| DEBUGGING | 32 | 32 | 0 |
+| CODE_COMPLETION | 32 | 32 | 0 |
+| CODING_CHALLENGE | 32 | 32 | 0 |
+| REFACTORING | 32 | 32 | 0 |
+| SCENARIO_INTERVIEW | 32 | 32 | 0 |
+| ARCHITECTURE_REVIEW | 32 | 32 | 0 |
+| DESIGN_DECISION | 32 | 32 | 0 |
+| PRODUCTION_DIAGNOSIS | 32 | 32 | 0 |
+| CASE_STUDY | 32 | 32 | 0 |
 
 ### Difficulty levels (Level 3)
 
 | Level | Source | Items | Concepts with the level | Concepts without |
 |---|---|---|---|---|
-| L1 Beginner | not produced by the mapping | 28 | 28 | 4 |
-| L2 Basic | mapped from EASY | 56 | 28 | 4 |
-| L3 Intermediate | mapped from MEDIUM | 56 | 28 | 4 |
-| L4 Advanced | mapped from HARD | 56 | 28 | 4 |
-| L5 Senior Engineer | not produced by the mapping | 84 | 28 | 4 |
-| L6 Lead Engineer | not produced by the mapping | 28 | 28 | 4 |
-| L7 Architect | not produced by the mapping | 56 | 28 | 4 |
-| L8 Engineering Manager | not produced by the mapping | 28 | 28 | 4 |
+| L1 Beginner | not produced by the mapping | 32 | 32 | 0 |
+| L2 Basic | mapped from EASY | 64 | 32 | 0 |
+| L3 Intermediate | mapped from MEDIUM | 64 | 32 | 0 |
+| L4 Advanced | mapped from HARD | 64 | 32 | 0 |
+| L5 Senior Engineer | not produced by the mapping | 96 | 32 | 0 |
+| L6 Lead Engineer | not produced by the mapping | 32 | 32 | 0 |
+| L7 Architect | not produced by the mapping | 64 | 32 | 0 |
+| L8 Engineering Manager | not produced by the mapping | 32 | 32 | 0 |
 
 ### Versions
 
 | Version | Applicable concepts | Covered | Value |
 |---|---|---|---|
-| CURRENT | 32 | 28 | 87.5% |
+| CURRENT | 32 | 32 | 100.0% |
 
-### Missing concepts (4 of 32)
+### Missing concepts (0 of 32)
 
-
-**Security, cost and change > Cost, sourcing and modernisation > Business-driven decisions**
-
-- `SOLUTION_ARCHITECTURE.sa-build-vs-buy` Build versus buy and vendor lock-in [CURRENT]
-- `SOLUTION_ARCHITECTURE.sa-cost-tco` Cost modelling and total cost of ownership [CURRENT]
-- `SOLUTION_ARCHITECTURE.sa-cloud-migration` Cloud migration strategies (rehost, replatform, refactor) [CURRENT]
-- `SOLUTION_ARCHITECTURE.sa-legacy-modernisation` Legacy modernisation and incremental replacement [CURRENT]
+None.
 
 ### Not measurable yet
 
