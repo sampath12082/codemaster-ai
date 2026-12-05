@@ -1,0 +1,28 @@
+id: ds-11610-global-or-per-entity-order
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Global Order or Per-User Order for Notifications
+skills:
+- ordering
+- partition-keys
+- idempotence
+objectives:
+- Global Order or Per-User Order for Notifications
+statement: A notification service sends messages to users. Product asks for strict ordering of all notifications across all users so that support sees one timeline. Decide what ordering the design should guarantee, which key and partition scheme you would choose, and what you would not promise.
+examples:
+- input: 'Scenario: Global Order or Per-User Order for Notifications'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://kafka.apache.org/documentation/
+- https://aws.amazon.com/builders-library/
+concepts:
+- DISTRIBUTED_SYSTEMS.ordering-guarantees
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Recommendation: order per user, not globally. Use the user id as the key so one user's notifications stay in one partition in order. Build the support timeline by sorting on the event time at read time, and record a producer sequence number so that the timeline can break ties. Reason: a global order needs a single partition, which caps throughput at one partition's write and read path and couples unrelated users. Do not promise product a global order; promise per-user order and a timestamp that queries can sort by. Trade-offs: sorting by event time can misplace events when clocks are skewed, which is why the sequence number matters. Revisit when a regulator or a dependency truly needs one total order; then one partition for that stream is a deliberate, bounded choice with a stated throughput limit. Production angle: monitor per-partition throughput for hot users. Interview angle: state the scope of the ordering, not just the word order.
+grader: manual-review
+status: PUBLISHED

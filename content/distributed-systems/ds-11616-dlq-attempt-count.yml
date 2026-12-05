@@ -1,0 +1,49 @@
+id: ds-11616-dlq-attempt-count
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Counting Dead-Lettered Messages
+skills:
+- dead-letter
+- poison-messages
+- retries
+objectives:
+- Counting Dead-Lettered Messages
+statement: 'The program below sends a message to the dead-letter path after the third failed attempt. It processes four messages in order: two healthy messages named ok, and two poison messages that always fail. What does it print?'
+reference_links:
+- https://www.enterpriseintegrationpatterns.com/DeadLetterChannel.html
+- https://aws.amazon.com/builders-library/
+concepts:
+- DISTRIBUTED_SYSTEMS.dead-letter-queues
+quiz:
+  snippet: |
+    public class Main {
+        public static void main(String[] args) {
+            int maxAttempts = 3;
+            String[] messages = {"ok", "poison", "ok", "poison"};
+            int dead = 0;
+            int delivered = 0;
+            for (String m : messages) {
+                int attempt = 0;
+                boolean done = false;
+                while (!done) {
+                    attempt++;
+                    if (m.equals("ok")) { delivered++; done = true; }
+                    else if (attempt >= maxAttempts) { dead++; done = true; }
+                }
+            }
+            System.out.println("delivered=" + delivered + " dead=" + dead);
+        }
+    }
+  options:
+  - delivered=2 dead=2
+  - delivered=4 dead=0
+  - delivered=2 dead=6
+  - delivered=3 dead=1
+  answer: 0
+  explanation: Each healthy message is delivered on its first attempt, giving delivered=2. Each poison message fails three times and is then counted as dead, giving dead=2. The number of attempts does not change the counters, so dashboards must count dead-letter events, not attempts.
+grader: quiz
+status: PUBLISHED

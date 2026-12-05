@@ -1,0 +1,28 @@
+id: ds-11647-review-billing-transactions
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: A Transactional Producer Is Not Enough
+skills:
+- delivery-semantics
+- idempotence
+- transactions
+objectives:
+- A Transactional Producer Is Not Enough
+statement: Review this design. A billing service uses a transactional Kafka producer to write invoices and a payment event. Consumers commit offsets after processing, use the default isolation, and write each message to a database. The team says that because transactions are used, no invoice is ever duplicated or lost.
+examples:
+- input: 'Scenario: A Transactional Producer Is Not Enough'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://kafka.apache.org/documentation/
+- https://aws.amazon.com/builders-library/
+concepts:
+- DISTRIBUTED_SYSTEMS.kafka-delivery
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Risks: the transaction covers only the Kafka writes. The database write is outside it, so a crash after the database commit and before the offset commit replays the message and writes again unless the write is idempotent. Consumers use the default isolation, read_uncommitted, so they can see records from aborted transactions and act on them. Producer: a transactional id must be stable per producer instance, and an application that reuses an id across instances gets fenced or leaves state inconsistent; a producer that does not handle abort and retry loses work silently. Loss: never losing a record needs acks=all, enough replicas and a minimum in-sync replica count on critical topics, and a retention period longer than the worst recovery. Changes: set the consumer isolation to read_committed; store the processed event id in the same database transaction as the business write, or use an upsert keyed by invoice id; commit offsets after the database commit; give each producer instance a stable transactional id; handle abort and retry explicitly; and set acks=all with a minimum in-sync replica count for critical topics. Verify: fault injection that kills a consumer between the database commit and the offset commit, expecting exactly one invoice row, and a check that aborted records are never visible.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,28 @@
+id: ds-11637-ride-events-partitioning
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Location and Status Events for a Ride Platform
+skills:
+- partitions
+- consumer-groups
+- offsets
+objectives:
+- Location and Status Events for a Ride Platform
+statement: A ride-sharing platform emits location and status events for two million active drivers, about 300,000 events per second at peak. Dispatch needs per-driver order for status changes, analytics needs throughput, and the fraud team reads all events each hour. Plan the topic layout, partitioning, consumer groups, scaling, rollout and monitoring. Say what you would not promise.
+examples:
+- input: 'Scenario: Location and Status Events for a Ride Platform'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://kafka.apache.org/documentation/
+- https://aws.amazon.com/builders-library/
+concepts:
+- DISTRIBUTED_SYSTEMS.kafka-partitions-groups
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Topics: separate location pings from status changes, since they have different retention and ordering needs. Status changes are keyed by driver id, which keeps one driver's status changes in order for dispatch. Partitions: estimate from the peak rate and the per-partition throughput measured in a load test, with headroom for a year, and set the count once because changing it remaps keys. Location: dispatch needs only the latest position, so a compacted topic keyed by driver id gives consumers the last location, with the note that compaction keeps no history; history for the fraud team goes to a separate retained topic. Consumer groups: dispatch, analytics and fraud each have their own group so they progress independently; fraud reads hourly, so its lag is expected and is monitored against its own target. Scaling: consumers up to the partition count, with a measured limit per instance; test rebalance time at peak size. Rollout: run the new topics beside the old ones, mirror traffic, compare dispatch decisions, then move one consumer at a time. Monitoring: lag per partition and group, byte rate per partition for hot cities, rebalance duration, and dispatch decision latency. Do not promise: order across drivers, a real-time position for every ping, or that a hot city never lags. Customer view: riders see an arrival estimate that updates from the latest location, and a stale position is marked as stale.
+grader: manual-review
+status: PUBLISHED

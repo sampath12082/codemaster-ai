@@ -1,0 +1,28 @@
+id: ds-11636-one-partition-lag-grows
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: One Partition Falls Behind
+skills:
+- partitions
+- consumer-groups
+- offsets
+objectives:
+- One Partition Falls Behind
+statement: A consumer group of six consumers reads a topic with six partitions. Five partitions have near-zero lag, but partition three's lag grows by 20,000 messages per minute. The consumer for partition three shows normal CPU and no errors. Diagnose the cause and what you would change.
+examples:
+- input: 'Scenario: One Partition Falls Behind'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://kafka.apache.org/documentation/
+- https://aws.amazon.com/builders-library/
+concepts:
+- DISTRIBUTED_SYSTEMS.kafka-partitions-groups
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Diagnosis: most traffic goes to partition three, so one partition gets far more messages than the others and its single consumer cannot keep up. Likely causes: a hot key such as a default empty key or a single tenant with a bulk import, or a single heavy producer. Normal CPU suggests the consumer is not computing hard; check whether it is blocked on a synchronous call, a slow database write, or large batches. Evidence: messages and bytes per partition per minute, the top keys in recent records from that partition, producer metrics per partition, and the processing time per record. Adding consumers does not help one partition, because a partition has one consumer in the group. Changes: confirm the hot key, then decide whether it is a data problem to fix at the producer, such as a null key or a better key, or a tenant to split; if order allows, fan the hot key out over sub-keys with a merge step; raise processing speed for that consumer only when its work is the limit. Measure: lag and byte rate per partition after the change, and whether order held for the affected key.
+grader: manual-review
+status: PUBLISHED

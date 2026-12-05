@@ -1,0 +1,28 @@
+id: ds-11608-refund-before-charge
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: A Refund Arrives Before the Charge
+skills:
+- ordering
+- partition-keys
+- idempotence
+objectives:
+- A Refund Arrives Before the Charge
+statement: 'A payments consumer reads two events for one order from the same topic: a refund, then a few seconds later the charge it refers to. The refund handler rejects the refund because no charge exists, and the refund is lost. Walk through how you would explain the cause in an interview, what you would ask the team, and how you would fix the producer and the consumer.'
+examples:
+- input: 'Scenario: A Refund Arrives Before the Charge'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://kafka.apache.org/documentation/
+- https://aws.amazon.com/builders-library/
+concepts:
+- DISTRIBUTED_SYSTEMS.ordering-guarantees
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Clarify first: which key the producer uses for each event, how many partitions the topic has, whether the charge and refund share a topic, and whether the consumer retries rejected messages or commits offsets first. Cause: if the two events went to different partitions, there is no order between them, so the consumer can see the refund first. Retries can also reorder within one partition when idempotence is off and several requests were in flight. Producer fix: use the order id as the key for both events so they share a partition, and enable idempotence so retries keep order. Consumer fix: do not drop a refund that arrives before its charge; park it and retry with backoff until the charge exists, and send it to a dead-letter queue after a limit. Verify: publish refund and charge across several partitions in a test and check the final state, and alert on parked events older than a threshold. Production angle: the consumer must be idempotent, so a redelivered refund after it was applied changes nothing. Interview angle: say that order is a per-key property, and state what would need a global order and why that is expensive.
+grader: manual-review
+status: PUBLISHED

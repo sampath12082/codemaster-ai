@@ -1,0 +1,43 @@
+id: ds-11603-key-partition-routing
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Routing the Events of One Order
+skills:
+- ordering
+- partition-keys
+- idempotence
+objectives:
+- Routing the Events of One Order
+statement: The program below routes events to three partitions with a deterministic hash of the key. Kafka's default partitioner uses a different hash, so treat this as a model of key routing that keeps the same key on the same partition. What does the program print?
+reference_links:
+- https://kafka.apache.org/documentation/
+- https://aws.amazon.com/builders-library/
+concepts:
+- DISTRIBUTED_SYSTEMS.ordering-guarantees
+quiz:
+  snippet: |
+    import java.util.*;
+    public class Main {
+        public static void main(String[] args) {
+            Map<Integer, List<String>> partitions = new TreeMap<>();
+            String[][] events = {{"order-7", "created"}, {"order-9", "created"}, {"order-7", "paid"}, {"order-7", "shipped"}};
+            for (String[] e : events) {
+                int p = Math.floorMod(e[0].hashCode(), 3);
+                partitions.computeIfAbsent(p, k -> new ArrayList<>()).add(e[1]);
+            }
+            System.out.println(partitions.get(Math.floorMod("order-7".hashCode(), 3)));
+        }
+    }
+  options:
+  - '[created, paid, shipped]'
+  - '[created, created, paid, shipped]'
+  - '[created, shipped]'
+  - '[paid, shipped]'
+  answer: 0
+  explanation: 'All three events for order-7 hash to the same partition, so they keep their produce order. The order-9 event lands in a different partition and does not appear in this list. The point is the routing rule: one key, one partition, one order. Kafka''s real partitioner hashes the serialized key with murmur2, but the lesson is the same.'
+grader: quiz
+status: PUBLISHED

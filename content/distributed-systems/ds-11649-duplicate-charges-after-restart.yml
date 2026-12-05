@@ -1,0 +1,28 @@
+id: ds-11649-duplicate-charges-after-restart
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Duplicate Charges After a Rolling Restart
+skills:
+- delivery-semantics
+- idempotence
+- transactions
+objectives:
+- Duplicate Charges After a Rolling Restart
+statement: After a rolling restart of the payment consumers, about 0.3 percent of customers were charged twice. The producer has idempotence enabled and the topic uses acks=all. The consumers commit offsets on a five-second timer in the background and write to a database. Diagnose the cause and the fix.
+examples:
+- input: 'Scenario: Duplicate Charges After a Rolling Restart'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://kafka.apache.org/documentation/
+- https://aws.amazon.com/builders-library/
+concepts:
+- DISTRIBUTED_SYSTEMS.kafka-delivery
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Diagnosis: the consumers write to the database, and the background offset commit runs on a timer. A crash after a write but before the next commit replays up to five seconds of messages on restart, so the same charge is written again. Producer idempotence protects against producer retries only, so it does not explain these duplicates. Evidence: consumer logs showing offsets processed after the last committed offset, database writes timestamped inside the restart window, and the restart timeline per instance. Immediate step: stop further replays, pause the group if needed, and reconcile the duplicates with the payment provider using payment ids. Fix: store the payment id as a unique key in the same database transaction as the charge record, and skip or upsert duplicates; turn off background auto-commit and commit offsets after the database commit; and use graceful shutdown so in-flight messages finish before the consumer leaves the group. Verify: restart consumers during a load test and check that each payment id is charged exactly once. Measure: duplicates per restart, which must be zero, and the replay window size.
+grader: manual-review
+status: PUBLISHED

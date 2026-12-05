@@ -1,0 +1,28 @@
+id: ds-11648-delivery-guarantee-choice
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: At-Most-Once, At-Least-Once or Exactly-Once for Order Status
+skills:
+- delivery-semantics
+- idempotence
+- transactions
+objectives:
+- At-Most-Once, At-Least-Once or Exactly-Once for Order Status
+statement: 'A team builds an order-status feed that customers read. Three options are on the table: at-most-once delivery for lowest latency, at-least-once delivery with idempotent consumers, and exactly-once transactions across the whole path including the database. Choose one, justify it, and say what you would not do.'
+examples:
+- input: 'Scenario: At-Most-Once, At-Least-Once or Exactly-Once for Order Status'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://kafka.apache.org/documentation/
+- https://aws.amazon.com/builders-library/
+concepts:
+- DISTRIBUTED_SYSTEMS.kafka-delivery
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Recommendation: at-least-once delivery with idempotent consumers keyed by event id. Reason: order status is a state change that customers read, and losing an update is worse than seeing a duplicate; an idempotent consumer makes duplicates harmless. At-most-once accepts silent loss, which is unacceptable for status. Exactly-once across the database needs coupling that Kafka and the database do not provide end to end, so it adds cost and fragility; it is worth the cost only when the side effect stays inside Kafka. Do not rely on producer retry settings alone, since they do not cover consumer crashes, and do not assume duplicates never happen. Trade-offs: idempotence needs a stored set of processed ids with a retention period, and the consumer should treat each event as a state version rather than a command. Revisit when the feed moves to processing inside Kafka, where transactions give the stronger guarantee, or when latency targets rule out the extra write. Production angle: monitor the duplicate rate and consumer lag. Interview angle: state which failure each option accepts.
+grader: manual-review
+status: PUBLISHED
