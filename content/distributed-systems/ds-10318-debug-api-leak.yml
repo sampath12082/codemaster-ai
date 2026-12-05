@@ -1,0 +1,85 @@
+id: ds-10318-debug-api-leak
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Fix a Module API That Leaks Its Internal List
+skills:
+- system-design
+- architecture
+objectives:
+- Fix a Module API That Leaks Its Internal List
+statement: |
+  The catalog module should let callers read its SKUs without being able to change them. The method below returns the internal list, so a caller's clear() empties the module's own data. The expected output is the size before the caller touched the view. Find the bug and fix the method.
+
+  ```
+  public String run(String[] skus) {
+      Catalog catalog = new Catalog(skus);
+      List<String> view = catalog.skusForCaller();
+      view.clear();
+      return "size=" + catalog.size();
+  }
+
+  static class Catalog {
+      private final List<String> skus = new ArrayList<>();
+
+      Catalog(String[] initial) {
+          for (String s : initial) {
+              skus.add(s);
+          }
+      }
+
+      List<String> skusForCaller() {
+          return skus;
+      }
+
+      int size() {
+          return skus.size();
+      }
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public String run(String[] skus)
+signature: public String run(String[] skus)
+examples:
+- input: skus = [a, b]
+  output: size=2
+reference_links:
+- https://martinfowler.com/bliki/MonolithFirst.html
+- https://martinfowler.com/articles/microservices.html
+concepts:
+- DISTRIBUTED_SYSTEMS.modular-monolith
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public String run(String[] skus) {
+      Catalog catalog = new Catalog(skus);
+      List<String> view = catalog.skusForCaller();
+      view.clear();
+      return "size=" + catalog.size();
+  }
+
+  static class Catalog {
+      private final List<String> skus = new ArrayList<>();
+
+      Catalog(String[] initial) {
+          for (String s : initial) {
+              skus.add(s);
+          }
+      }
+
+      List<String> skusForCaller() {
+          return new ArrayList<>(skus);
+      }
+
+      int size() {
+          return skus.size();
+      }
+  }
+grader: manual-review
+status: PUBLISHED

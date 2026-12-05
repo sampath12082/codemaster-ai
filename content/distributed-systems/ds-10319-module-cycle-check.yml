@@ -1,0 +1,71 @@
+id: ds-10319-module-cycle-check
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Detect a Cyclic Module Dependency
+skills:
+- system-design
+- architecture
+objectives:
+- Detect a Cyclic Module Dependency
+statement: |
+  In a modular monolith, module dependencies should form a directed acyclic graph. Each entry "a>b" means module a depends on module b. Return true when the dependencies contain a cycle, and false otherwise. Return false for an empty list.
+
+  Write the solution in Java, as a method with this signature:
+
+      public boolean hasCycle(String[] deps)
+
+  Write the solution in Java, as a method with this signature:
+
+      public boolean hasCycle(String[] deps)
+signature: public boolean hasCycle(String[] deps)
+examples:
+- input: deps = [a>b, b>c]
+  output: 'false'
+- input: deps = [a>b, b>a]
+  output: 'true'
+reference_links:
+- https://martinfowler.com/bliki/MonolithFirst.html
+- https://martinfowler.com/articles/microservices.html
+concepts:
+- DISTRIBUTED_SYSTEMS.modular-monolith
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public boolean hasCycle(String[] deps) {
+      Map<String, List<String>> out = new HashMap<>();
+      Map<String, Integer> indegree = new HashMap<>();
+      for (String d : deps) {
+          int i = d.indexOf('>');
+          String from = d.substring(0, i);
+          String to = d.substring(i + 1);
+          out.computeIfAbsent(from, k -> new ArrayList<>()).add(to);
+          indegree.putIfAbsent(from, 0);
+          indegree.merge(to, 1, Integer::sum);
+      }
+      Deque<String> ready = new ArrayDeque<>();
+      for (Map.Entry<String, Integer> e : indegree.entrySet()) {
+          if (e.getValue() == 0) {
+              ready.add(e.getKey());
+          }
+      }
+      int seen = 0;
+      while (!ready.isEmpty()) {
+          String m = ready.poll();
+          seen++;
+          for (String n : out.getOrDefault(m, Collections.emptyList())) {
+              int left = indegree.get(n) - 1;
+              indegree.put(n, left);
+              if (left == 0) {
+                  ready.add(n);
+              }
+          }
+      }
+      return seen < indegree.size();
+  }
+grader: manual-review
+status: PUBLISHED

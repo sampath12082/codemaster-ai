@@ -1,0 +1,91 @@
+id: ds-10359-refactor-split-shared-model
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Split One Row Shape Into Two Context Models
+skills:
+- system-design
+- architecture
+objectives:
+- Split One Row Shape Into Two Context Models
+statement: |
+  Billing and login read the same row shape and use its fields directly, so a change to the row affects both. Refactor so each context has its own model: a Billing class that only accumulates balances, and a Login class that only counts active sessions. The run method parses each row once and passes each context only what it needs. Keep the output: "billing=<total>,login=<active count>".
+
+  Current code:
+
+  ```
+  public String run(String[] rows) {
+      int billingTotal = 0;
+      int loginActive = 0;
+      for (String r : rows) {
+          String[] f = r.split(":");
+          billingTotal += Integer.parseInt(f[1]);
+          if (f[2].equals("true")) {
+              loginActive++;
+          }
+      }
+      return "billing=" + billingTotal + ",login=" + loginActive;
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public String run(String[] rows)
+
+  Write the solution in Java, as a method with this signature:
+
+      public String run(String[] rows)
+signature: public String run(String[] rows)
+examples:
+- input: rows = [u1:10:true, u2:5:false]
+  output: billing=15,login=1
+reference_links:
+- https://martinfowler.com/bliki/BoundedContext.html
+- https://martinfowler.com/articles/microservices.html
+concepts:
+- DISTRIBUTED_SYSTEMS.bounded-context
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public String run(String[] rows) {
+      Billing billing = new Billing();
+      Login login = new Login();
+      for (String r : rows) {
+          String[] f = r.split(":");
+          billing.addBalance(Integer.parseInt(f[1]));
+          login.record(f[2].equals("true"));
+      }
+      return "billing=" + billing.total() + ",login=" + login.activeCount();
+  }
+
+  static class Billing {
+      private int total;
+
+      void addBalance(int amount) {
+          total += amount;
+      }
+
+      int total() {
+          return total;
+      }
+  }
+
+  static class Login {
+      private int active;
+
+      void record(boolean isActive) {
+          if (isActive) {
+              active++;
+          }
+      }
+
+      int activeCount() {
+          return active;
+      }
+  }
+grader: manual-review
+status: PUBLISHED

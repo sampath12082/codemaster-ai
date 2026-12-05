@@ -1,0 +1,77 @@
+id: ds-10371-longest-sync-chain
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Longest Synchronous Call Chain
+skills:
+- system-design
+- architecture
+objectives:
+- Longest Synchronous Call Chain
+statement: |
+  Each calls entry "a>b" means service a makes a synchronous call to service b. The calls form a directed graph. Return the largest number of calls in any chain of calls, which is the deepest synchronous path a request can take. Return 0 when there are no calls. Return -1 when the calls contain a cycle, because a cycle has no finite depth.
+
+  Write the solution in Java, as a method with this signature:
+
+      public int longestChain(String[] calls)
+
+  Write the solution in Java, as a method with this signature:
+
+      public int longestChain(String[] calls)
+signature: public int longestChain(String[] calls)
+examples:
+- input: 'calls = [a>b, b>c], '
+  output: '2'
+- input: calls = [a>b, b>a]
+  output: '-1'
+reference_links:
+- https://martinfowler.com/articles/break-monolith-into-microservices.html
+- https://martinfowler.com/articles/microservices.html
+concepts:
+- DISTRIBUTED_SYSTEMS.service-granularity
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public int longestChain(String[] calls) {
+      Map<String, List<String>> out = new HashMap<>();
+      Map<String, Integer> indeg = new HashMap<>();
+      for (String c : calls) {
+          int i = c.indexOf('>');
+          String from = c.substring(0, i);
+          String to = c.substring(i + 1);
+          out.computeIfAbsent(from, k -> new ArrayList<>()).add(to);
+          indeg.putIfAbsent(from, 0);
+          indeg.merge(to, 1, Integer::sum);
+      }
+      Map<String, Integer> depth = new HashMap<>();
+      Deque<String> ready = new ArrayDeque<>();
+      for (Map.Entry<String, Integer> e : indeg.entrySet()) {
+          if (e.getValue() == 0) {
+              ready.add(e.getKey());
+              depth.put(e.getKey(), 0);
+          }
+      }
+      int processed = 0;
+      int best = 0;
+      while (!ready.isEmpty()) {
+          String m = ready.poll();
+          processed++;
+          int d = depth.get(m);
+          best = Math.max(best, d);
+          for (String n : out.getOrDefault(m, Collections.emptyList())) {
+              depth.merge(n, d + 1, Math::max);
+              int left = indeg.get(n) - 1;
+              indeg.put(n, left);
+              if (left == 0) {
+                  ready.add(n);
+              }
+          }
+      }
+      return processed < indeg.size() ? -1 : best;
+  }
+grader: manual-review
+status: PUBLISHED
