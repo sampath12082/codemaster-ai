@@ -1,0 +1,38 @@
+id: spring-14276-checksum-mismatch-after-edit
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Checksum Mismatch After a Typo Fix
+skills:
+- migrations
+- schema
+- spring-boot
+objectives:
+- Checksum Mismatch After a Typo Fix
+statement: |
+  After a deploy to staging, the application refuses to start. The error says "Migration checksum mismatch for migration version 4". Production runs fine. A developer fixed a typo in a comment inside V4__add_invoice_table.sql last week. Staging had already run the older version of that script.
+
+  Diagnose the cause, say how you would confirm it, and give the fix.
+examples:
+- input: 'Scenario: Checksum Mismatch After a Typo Fix'
+  output: Checksum changed after apply; confirm from history; revert and use a new script; add a CI guard
+reference_links:
+- https://flywaydb.org/documentation/concepts/migrations
+- https://docs.spring.io/spring-boot/reference/data/sql.html
+concepts:
+- SPRING_BOOT.flyway
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: Flyway stores a checksum for each applied script. The edited file has a different checksum from the one staging recorded, so validation fails. The typo fix was harmless, but Flyway does not know that.
+  Confirm: compare the file's history in version control with the checksum in flyway_schema_history for version 4. The mismatch appears on the staging database only, because production applied the old text before the edit.
+  Fix: revert the edit to V4. Put the typo fix in a new script, such as V5, that changes nothing in the schema, or leave the comment as it is. Repairing the history with a Flyway repair is possible, but use it only after the team agrees, because it rewrites the recorded checksum.
+  Prevent: a CI check that fails when an applied script changes, and a review rule for migration files.
+grader: manual-review
+status: PUBLISHED

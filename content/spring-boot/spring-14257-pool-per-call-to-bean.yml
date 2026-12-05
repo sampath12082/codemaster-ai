@@ -1,0 +1,57 @@
+id: spring-14257-pool-per-call-to-bean
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Use the Shared Pool Instead of Creating One
+skills:
+- connection-pool
+- hikari
+- spring-boot
+objectives:
+- Use the Shared Pool Instead of Creating One
+statement: |
+  The method below creates a new Hikari pool on every call. Each pool opens its own connections and is never closed, so the database gets crowded.
+
+  ```java
+  public Connection openConnection(String url, String user, String password) throws SQLException {
+      HikariConfig config = new HikariConfig();
+      config.setJdbcUrl(url);
+      config.setUsername(user);
+      config.setPassword(password);
+      HikariDataSource ds = new HikariDataSource(config);
+      return ds.getConnection();
+  }
+  ```
+
+  Refactor the method so it uses the DataSource bean that Spring Boot creates. Move the URL, the user and the password into application properties, and keep the method's job the same: give the caller a connection.
+signature: public Connection openConnection()
+examples:
+- input: openConnection() on a running application
+  output: a connection from the one shared pool
+reference_links:
+- https://github.com/brettwooldridge/HikariCP/wiki/About-Pool-Sizing
+- https://docs.spring.io/spring-boot/reference/data/sql.html
+concepts:
+- SPRING_BOOT.connection-pool
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  private final DataSource dataSource;
+
+  public MyService(DataSource dataSource) {
+      this.dataSource = dataSource;
+  }
+
+  public Connection openConnection() throws SQLException {
+      return dataSource.getConnection();
+  }
+
+  Explanation for the reviewer: Spring Boot builds one pool from spring.datasource.* settings and shares it. The caller must still close the connection it gets, or the pool runs out. Better still, use JdbcTemplate so the code does not handle connections directly.
+grader: manual-review
+status: PUBLISHED

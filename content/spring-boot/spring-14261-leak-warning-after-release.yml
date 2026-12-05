@@ -1,0 +1,38 @@
+id: spring-14261-leak-warning-after-release
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Leak Warnings After a Release
+skills:
+- connection-pool
+- hikari
+- spring-boot
+objectives:
+- Leak Warnings After a Release
+statement: |
+  After a release, the application logs warnings that a connection was held for longer than the leak threshold. The log includes a stack trace that points to a method in the report export code. The method gets a connection, writes a file, and returns early when the file is missing. The pool then runs out after a few hours.
+
+  Diagnose the cause, say how you would confirm it, and give the fix.
+examples:
+- input: 'Scenario: Leak Warnings After a Release'
+  output: Early return skips the close; confirm by reproduction and the active count; fix with try-with-resources
+reference_links:
+- https://github.com/brettwooldridge/HikariCP/wiki/About-Pool-Sizing
+- https://docs.spring.io/spring-boot/reference/data/sql.html
+concepts:
+- SPRING_BOOT.connection-pool
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Likely cause: the export method opens a connection and returns early on the missing-file path without closing it. Each early return keeps one connection out of the pool.
+  Confirm: read the stack trace, reproduce with a missing file in a test, and check that the pool's active count rises with each failed export.
+  Fix: wrap the connection in try-with-resources so every return path closes it. Check the file before getting a connection, so the early return does not hold one at all.
+  Prevent: keep the leak threshold on in staging, and add a test that counts active connections after a failed export.
+grader: manual-review
+status: PUBLISHED

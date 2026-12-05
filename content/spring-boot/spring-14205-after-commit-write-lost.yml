@@ -1,0 +1,52 @@
+id: spring-14205-after-commit-write-lost
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: A Write After Commit That Is Not Saved
+skills:
+- transactions
+- domain-events
+- spring-boot
+objectives:
+- A Write After Commit That Is Not Saved
+statement: |
+  The team wants a listener that writes an audit row after an order is committed. In testing, the audit row sometimes does not appear. The listener code is below.
+
+  ```java
+  @Component
+  public class AuditListener {
+      private final AuditRepository audits;
+
+      public AuditListener(AuditRepository audits) {
+          this.audits = audits;
+      }
+
+      @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+      public void onOrderPlaced(OrderPlaced event) {
+          audits.save(new Audit(event.id()));
+      }
+  }
+  ```
+
+  Find the defect and explain why the row is not reliably saved. Then fix the listener. Say when your fix is right and when it is not needed.
+signature: public void onOrderPlaced(OrderPlaced event)
+examples:
+- input: An order is committed and the listener runs
+  output: The audit row is not reliably saved; add a new transaction with REQUIRES_NEW
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/event.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction.html
+concepts:
+- SPRING_BOOT.transactional-event-listener
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Defect: the listener runs after the order transaction has finished. Nothing starts a new transaction for the audit save, so the write is not reliably committed and may be lost. Fix: put @Transactional(propagation = Propagation.REQUIRES_NEW) on onOrderPlaced. The audit write then runs in its own transaction after the order commit. Keep in mind that a failure in the audit transaction does not undo the order, so log it and alert on it. If the audit must be all-or-nothing with the order, write it inside the original transaction instead, using BEFORE_COMMIT or a normal listener.
+grader: manual-review
+status: PUBLISHED

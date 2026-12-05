@@ -1,0 +1,40 @@
+id: spring-14213-bookshop-order-events
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Bookshop Order Events Rollout
+skills:
+- transactions
+- domain-events
+- spring-boot
+objectives:
+- Bookshop Order Events Rollout
+statement: |
+  A small online bookshop saves orders in a relational database. After an order is saved, four things should happen: a confirmation email, a stock update, a message to the analytics dashboard, and a loyalty point update. Today one service does all four inside the save method.
+
+  Design the change. Explain which steps become after-commit listeners, which phase each one uses, how failures are handled, how you would test the change, and which step should stay in the main transaction. Describe a safe rollout order.
+examples:
+- input: 'Scenario: Bookshop Order Events Rollout'
+  output: Which steps stay in the transaction, which become after-commit listeners, failure handling, tests and a rollout order
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/event.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction.html
+concepts:
+- SPRING_BOOT.transactional-event-listener
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Stay in the transaction: the stock update, because stock must match the saved order, and the loyalty points if they must be exact with the order.
+  Move to AFTER_COMMIT listeners: the confirmation email and the analytics message. They should run only for saved orders and can be retried without touching the order.
+  Failure handling: log failures with the order id, retry the after-commit work with a limit, and alert on repeats. A failure after commit does not undo the order, so explain that to the team.
+  Testing: integration tests for commit and rollback paths; one test that a rolled back order sends no email; a test that a failing listener does not undo the order.
+  Rollout: add the events and the listeners behind a flag, run both paths in staging for a week, compare counts, then remove the old direct calls.
+  Do not use listeners when work must be all-or-nothing with the order, such as stock, or when the message must survive a crash; use an outbox there.
+grader: manual-review
+status: PUBLISHED

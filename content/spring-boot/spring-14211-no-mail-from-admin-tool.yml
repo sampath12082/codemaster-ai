@@ -1,0 +1,38 @@
+id: spring-14211-no-mail-from-admin-tool
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: No Emails From the Admin Tool
+skills:
+- transactions
+- domain-events
+- spring-boot
+objectives:
+- No Emails From the Admin Tool
+statement: |
+  Since last week, orders created by the staff admin tool never get a confirmation email. Orders created by the website do get one. The listener that sends the email is marked with @TransactionalEventListener and has no other settings. The admin tool calls the same order service method, and the method publishes the same event.
+
+  Find the most likely cause, say how you would confirm it, and give the fix.
+examples:
+- input: 'Scenario: No Emails From the Admin Tool'
+  output: A likely cause (no transaction, fallbackExecution false), a confirmation step, and a fix
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/event.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction.html
+concepts:
+- SPRING_BOOT.transactional-event-listener
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Likely cause: the admin tool calls the service without a transaction. The event is published, but no transaction is active. The listener has the default fallbackExecution = false, so Spring silently skips it. The website path runs inside a transaction, so it works.
+  How to confirm: enable debug logging for the transaction and event classes, or add a test that calls the admin path and checks whether the listener runs. Compare the call stack with and without @Transactional on the caller.
+  Fix: start a transaction in the admin path, for example by marking the calling service method @Transactional. Alternatively, set fallbackExecution = true on the listener, but only if running at once is acceptable, since then the email goes out before any commit.
+  Prevention: add an integration test per entry point, so each path that publishes the event is checked.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,50 @@
+id: spring-14217-concatenated-email-lookup
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: A Lookup Built by Joining Text
+skills:
+- jdbc
+- sql
+- spring-boot
+objectives:
+- A Lookup Built by Joining Text
+statement: |
+  The method below looks up a user id by email. It works in testing. A reviewer says it is unsafe.
+
+  ```java
+  public long findUserId(String email) {
+      String sql = "select id from users where email = '" + email + "'";
+      return jdbcTemplate.queryForObject(sql, Long.class);
+  }
+  ```
+
+  Find the defect and explain the risk in plain words. Fix the method. Then say what it should do when no user has that email.
+signature: public long findUserId(String email)
+examples:
+- input: findUserId("ana@example.com")
+  output: the id of the user Ana, through a placeholder
+- input: findUserId("x' or '1'='1")
+  output: no match; the text is treated as data
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/jdbc/core.html
+- https://docs.spring.io/spring-boot/reference/data/sql.html
+concepts:
+- SPRING_BOOT.jdbc-template
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Defect: the email text is joined into the SQL string. A crafted value can close the quote and change the query, which is SQL injection. Fix: use a placeholder and pass the email as an argument.
+
+      String sql = "select id from users where email = ?";
+      return jdbcTemplate.queryForObject(sql, Long.class, email);
+
+  No-match case: queryForObject throws EmptyResultDataAccessException. Decide what the caller needs. Either let the caller handle the exception in one place, or use query() with a list and return an Optional<Long>, so that not found is a normal answer.
+grader: manual-review
+status: PUBLISHED

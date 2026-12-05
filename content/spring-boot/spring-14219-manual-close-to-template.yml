@@ -1,0 +1,56 @@
+id: spring-14219-manual-close-to-template
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace Manual Connection Handling
+skills:
+- jdbc
+- sql
+- spring-boot
+objectives:
+- Replace Manual Connection Handling
+statement: |
+  The method below reads city names. It closes the connection at the end. If the loop throws an exception, the close lines never run, and the connection is leaked.
+
+  ```java
+  public List<String> findCityNames(DataSource dataSource) throws SQLException {
+      List<String> names = new ArrayList<>();
+      Connection conn = dataSource.getConnection();
+      PreparedStatement ps = conn.prepareStatement("select name from cities order by name");
+      ResultSet rs = ps.executeQuery();
+      while (rs.next()) {
+          names.add(rs.getString("name"));
+      }
+      rs.close();
+      ps.close();
+      conn.close();
+      return names;
+  }
+  ```
+
+  Refactor this method to use JdbcTemplate. Keep the result the same: the names in name order. Make sure the connection is always returned to the pool, even when an error happens.
+signature: public List<String> findCityNames(JdbcTemplate jdbcTemplate)
+examples:
+- input: cities Leeds and York are stored
+  output: '[Leeds, York]'
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/jdbc/core.html
+- https://docs.spring.io/spring-boot/reference/data/sql.html
+concepts:
+- SPRING_BOOT.jdbc-template
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  public List<String> findCityNames(JdbcTemplate jdbcTemplate) {
+      return jdbcTemplate.queryForList("select name from cities order by name", String.class);
+  }
+
+  Explanation for the reviewer: JdbcTemplate gets a connection, runs the query and returns the connection in a finally block, so an exception in the loop cannot leak it. The method no longer needs throws SQLException, because the template translates the error into Spring's exception types.
+grader: manual-review
+status: PUBLISHED

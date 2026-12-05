@@ -1,0 +1,61 @@
+id: spring-14255-connection-never-closed
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: A Method That Leaks Connections
+skills:
+- connection-pool
+- hikari
+- spring-boot
+objectives:
+- A Method That Leaks Connections
+statement: |
+  The method below loads items from the database. After about ten calls, every request fails with a message that no connection is available. The pool is not configured wrongly.
+
+  ```java
+  public List<Item> loadItems() throws SQLException {
+      Connection conn = dataSource.getConnection();
+      PreparedStatement ps = conn.prepareStatement("select id from items");
+      ResultSet rs = ps.executeQuery();
+      List<Item> items = new ArrayList<>();
+      while (rs.next()) {
+          items.add(new Item(rs.getLong(1)));
+      }
+      return items;
+  }
+  ```
+
+  Find the defect, explain why the pool runs out, and fix the method. Say what the fix should look like in every method that gets a connection.
+signature: public List<Item> loadItems() throws SQLException
+examples:
+- input: loadItems() called 20 times in a row
+  output: 20 lists of items, and the pool is still healthy
+reference_links:
+- https://github.com/brettwooldridge/HikariCP/wiki/About-Pool-Sizing
+- https://docs.spring.io/spring-boot/reference/data/sql.html
+concepts:
+- SPRING_BOOT.connection-pool
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Defect: the connection, the statement and the result set are never closed. Each call borrows a connection and keeps it, so after as many calls as the pool size, no connection is free. Fix: use try-with-resources so the three objects close on every path, including errors.
+
+      try (Connection conn = dataSource.getConnection();
+           PreparedStatement ps = conn.prepareStatement("select id from items");
+           ResultSet rs = ps.executeQuery()) {
+          List<Item> items = new ArrayList<>();
+          while (rs.next()) {
+              items.add(new Item(rs.getLong(1)));
+          }
+          return items;
+      }
+
+  Explanation for the reviewer: the rule for every method is to borrow and release in the same block. Better still, use JdbcTemplate, which does this for you.
+grader: manual-review
+status: PUBLISHED

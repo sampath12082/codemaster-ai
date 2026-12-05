@@ -1,0 +1,38 @@
+id: spring-14259-pool-budget-across-services
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Pool Sizes Across Several Services
+skills:
+- connection-pool
+- hikari
+- spring-boot
+objectives:
+- Pool Sizes Across Several Services
+statement: |
+  Four services share one database that accepts 100 connections in total. Each service runs three instances. Each instance sets its Hikari maximum pool size to 20. Some background jobs also open their own connections.
+
+  Review this budget. What is the risk, and how would you plan the sizes?
+examples:
+- input: 'Scenario: Pool Sizes Across Several Services'
+  output: Worst case 240 connections exceeds 100; write a per-service budget, reserve for jobs, and monitor the total
+reference_links:
+- https://github.com/brettwooldridge/HikariCP/wiki/About-Pool-Sizing
+- https://docs.spring.io/spring-boot/reference/data/sql.html
+concepts:
+- SPRING_BOOT.connection-pool
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Risk: the worst case is 4 services times 3 instances times 20 connections, which is 240 connections, more than the database allows. Background jobs add more. When the limit is hit, new connections fail, and services fail together.
+  Plan: write the budget down. Reserve connections for admin use and for jobs. Divide the rest among services by their load, then set each instance's pool as that share divided by the instance count.
+  Also: scale by adding instances carefully, since every new instance adds a pool. Consider a database connection pooler in front of the database when many instances are needed.
+  Monitor the total open connections against the limit and alert before the limit is reached.
+grader: manual-review
+status: PUBLISHED

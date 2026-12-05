@@ -1,0 +1,39 @@
+id: spring-14209-order-saved-then-warehouse
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Telling a Warehouse About a Saved Order
+skills:
+- transactions
+- domain-events
+- spring-boot
+objectives:
+- Telling a Warehouse About a Saved Order
+statement: |
+  An online shop saves each order in its database. A separate warehouse system must hear about each saved order so that it can pack the goods.
+
+  Interview question: should the order service call the warehouse API inside the save method, or should it publish an event that a listener handles after the commit? Explain how you would decide. Say what happens when the warehouse is down, and what you would tell the team.
+examples:
+- input: 'Scenario: Telling a Warehouse About a Saved Order'
+  output: A comparison of a direct call and an after-commit listener, with a failure policy, a note on lost messages and the outbox option
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/event.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction.html
+concepts:
+- SPRING_BOOT.transactional-event-listener
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A direct call inside the save method is risky. The warehouse can receive an order that is later rolled back, and a failed commit leaves the two systems out of step.
+  An after-commit listener fixes the first problem: the warehouse hears about only saved orders. But the listener runs after the order is final, so if the warehouse call fails, the order stays saved. The listener cannot roll the order back.
+  So the design needs a failure policy: retry with a limit, log the failure with the order id, and alert on repeated failures. For a strict guarantee that no message is lost even if the app crashes, store the message in an outbox table in the same transaction and send it from a separate job.
+  Explain that @Async on the listener adds a thread hop and loses the original transaction context, so it must be an explicit choice.
+  Trade-offs to state: a listener is simple and fits most cases; an outbox is more work and fits messages that must not be lost.
+grader: manual-review
+status: PUBLISHED

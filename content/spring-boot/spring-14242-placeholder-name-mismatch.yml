@@ -1,0 +1,52 @@
+id: spring-14242-placeholder-name-mismatch
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: A Named Value That Was Never Supplied
+skills:
+- sql-injection
+- jdbc
+- spring-boot
+objectives:
+- A Named Value That Was Never Supplied
+statement: |
+  The method below fails at runtime with the message "No value supplied for the SQL parameter 'state'". The developer is sure the map is filled.
+
+  ```java
+  public List<Order> ordersFor(String status) {
+      String sql = "select id, status, total from orders where status = :state";
+      Map<String, Object> params = Map.of("status", status);
+      return namedJdbc.query(sql, params,
+              (rs, rowNum) -> new Order(rs.getLong("id"), rs.getString("status"), rs.getBigDecimal("total")));
+  }
+  ```
+
+  Find the defect, explain why the message appears, and fix it. Mention a second risk that Map.of creates when status can be null.
+signature: public List<Order> ordersFor(String status)
+examples:
+- input: ordersFor("open")
+  output: orders with status open, after the fix
+- input: ordersFor(null)
+  output: a clear error, not a silent wrong result
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/jdbc/core.html
+- https://docs.spring.io/spring-boot/reference/data/sql.html
+- https://owasp.org/www-community/attacks/SQL_Injection
+concepts:
+- SPRING_BOOT.named-parameters
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Defect: the SQL asks for a name called state, but the map supplies a name called status. The names must match exactly. Fix: use the same name on both sides, for example :status in the SQL.
+
+  Second risk: Map.of does not accept null values, so a null status throws a NullPointerException before the query runs. Handle a null status first, either by rejecting it with a clear message or by using a map that allows null.
+
+  Explanation for the reviewer: named parameters match by name, not by position. A typo in either place is a runtime error, which is why tests that call the method matter.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,65 @@
+id: spring-14272-schema-in-java-to-script
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Move Schema Changes From Java Into a Flyway Script
+skills:
+- migrations
+- schema
+- spring-boot
+objectives:
+- Move Schema Changes From Java Into a Flyway Script
+statement: |
+  The class below creates and changes a table from Java code at startup. Every schema change means editing this class, and there is no history of what ran.
+
+  ```java
+  @Component
+  public class SchemaSetup implements ApplicationRunner {
+      private final JdbcTemplate jdbcTemplate;
+
+      public SchemaSetup(JdbcTemplate jdbcTemplate) {
+          this.jdbcTemplate = jdbcTemplate;
+      }
+
+      @Override
+      public void run(ApplicationArguments args) {
+          jdbcTemplate.execute("create table if not exists customers (id bigint primary key, name varchar(100))");
+          jdbcTemplate.execute("alter table customers add column if not exists city varchar(100)");
+      }
+  }
+  ```
+
+  Refactor the schema change so that Flyway owns it. Write the SQL as two versioned scripts, and remove the Java class. Say what the database does on the first start and on later starts.
+signature: V1__create_customers.sql and V2__add_customer_city.sql
+examples:
+- input: First start on an empty database
+  output: V1 and V2 run once, in order
+- input: Later starts
+  output: Flyway sees both as applied and runs nothing
+reference_links:
+- https://flywaydb.org/documentation/concepts/migrations
+- https://docs.spring.io/spring-boot/reference/data/sql.html
+concepts:
+- SPRING_BOOT.flyway
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  src/main/resources/db/migration/V1__create_customers.sql:
+
+      CREATE TABLE customers (id BIGINT PRIMARY KEY, name VARCHAR(100));
+
+  src/main/resources/db/migration/V2__add_customer_city.sql:
+
+      ALTER TABLE customers ADD COLUMN city VARCHAR(100);
+
+  Delete the SchemaSetup class.
+
+  Explanation for the reviewer: the first start creates the table and adds the column, each once, in version order. On later starts, Flyway compares the history table and runs nothing. The scripts are plain SQL that the team can review. The statement avoids IF NOT EXISTS on purpose, because not every database supports it in ALTER statements, and Flyway already prevents a second run.
+grader: manual-review
+status: PUBLISHED

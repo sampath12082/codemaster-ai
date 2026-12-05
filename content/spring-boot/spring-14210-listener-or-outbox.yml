@@ -1,0 +1,37 @@
+id: spring-14210-listener-or-outbox
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Choosing Between a Listener and an Outbox Table
+skills:
+- transactions
+- domain-events
+- spring-boot
+objectives:
+- Choosing Between a Listener and an Outbox Table
+statement: |
+  A bookshop must send a confirmation email when an order is placed. The mail service is sometimes slow, and sometimes down for a few minutes.
+
+  Choose an approach: a plain after-commit listener that sends the email, or an outbox table that stores the email request in the same transaction and a background job sends it later. Name the factors you used, state your choice, and say when your choice would be wrong.
+examples:
+- input: 'Scenario: Choosing Between a Listener and an Outbox Table'
+  output: A stated choice with factors, the reason it fits, and the case where it fails
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/event.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction.html
+concepts:
+- SPRING_BOOT.transactional-event-listener
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Choice for most teams: an after-commit listener with retries and logging. It is short, easy to test, and an email that is sent a minute late is acceptable. The listener runs only for saved orders, so customers never get a confirmation for a failed order.
+  Factors: how bad a lost email is, how long the mail service can be down, how many emails per minute, and how much code the team can maintain.
+  When the choice is wrong: if a missing email has a legal or money cost, or if the app can crash between commit and send and the message must not be lost, use an outbox table. The outbox row is written in the same transaction as the order, and a job sends and marks it done. This adds a table, a job and retry rules, so do not use it for a simple nice-to-have message.
+grader: manual-review
+status: PUBLISHED
