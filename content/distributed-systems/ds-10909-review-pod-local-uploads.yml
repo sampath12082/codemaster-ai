@@ -1,0 +1,29 @@
+id: ds-10909-review-pod-local-uploads
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Reviewing Uploads Stored in the Container's Disk
+skills:
+- containers
+- kubernetes
+- orchestration
+objectives:
+- Reviewing Uploads Stored in the Container's Disk
+statement: Review this design. A Deployment runs the order API with three replicas. Customer invoice PDFs are written to the container's local filesystem under /app/invoices, and a background job reads them later. The team says it works in staging.
+examples:
+- input: 'Scenario: Reviewing Uploads Stored in the Container''s Disk'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://kubernetes.io/docs/concepts/workloads/pods/
+- https://kubernetes.io/docs/concepts/workloads/controllers/deployment/
+- https://kubernetes.io/docs/concepts/configuration/liveness-readiness-startup-probes/
+concepts:
+- DISTRIBUTED_SYSTEMS.containers-orchestration
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Findings: the container's writable layer is lost when a pod is replaced, which happens on every rollout, node drain and scale-down. Each replica holds only its own files, so the background job on one pod cannot see invoices written by another, and a request routed elsewhere will not find a file. Staging hides this because it has one replica and few deployments. Recommended design: store invoices in an object store or a shared volume with a clear owner, keep the API stateless, write the file reference in the database, and have the job read from the shared store. If a volume is unavoidable, a ReadWriteMany volume with its own backup and retention policy is needed. The review should also check that the file size and retention policy are written down, and that the team has a test that runs with more than one replica.
+grader: manual-review
+status: PUBLISHED

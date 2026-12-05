@@ -1,0 +1,70 @@
+id: ds-10946-refactor-flag-precedence
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Flatten the Flag Precedence
+skills:
+- feature-flags
+- dark-launch
+- rollout
+- flags
+objectives:
+- Flatten the Flag Precedence
+statement: |
+  The method below resolves a flag for one user in this order: a kill switch turns the feature off; an allowlisted user gets it on; a rollout of zero or less keeps it off; otherwise the feature is on when the bucket is below the rollout percentage. The logic is correct, but the nesting and the repeated returns are hard to read. Refactor it with guard clauses, keeping the same result for every input.
+
+  ```
+  public boolean resolve(boolean killed, boolean allowlisted, int percent, int bucket) {
+      boolean on;
+      if (!killed) {
+          if (allowlisted) {
+              on = true;
+          } else {
+              if (percent > 0) {
+                  on = bucket < percent;
+              } else {
+                  on = false;
+              }
+          }
+      } else {
+          on = false;
+      }
+      return on;
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public boolean resolve(boolean killed, boolean allowlisted, int percent, int bucket)
+signature: public boolean resolve(boolean killed, boolean allowlisted, int percent, int bucket)
+examples:
+- input: false, true, 0, 99
+  output: 'true'
+- input: true, true, 100, 0
+  output: 'false'
+reference_links:
+- https://martinfowler.com/articles/feature-toggles.html
+- https://featureflags.io/
+concepts:
+- DISTRIBUTED_SYSTEMS.feature-flags
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public boolean resolve(boolean killed, boolean allowlisted, int percent, int bucket) {
+      if (killed) {
+          return false;
+      }
+      if (allowlisted) {
+          return true;
+      }
+      if (percent <= 0) {
+          return false;
+      }
+      return bucket < percent;
+  }
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,29 @@
+id: ds-10911-diagnose-crashloop-after-config
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Pods in CrashLoopBackOff After a Config Change
+skills:
+- containers
+- kubernetes
+- orchestration
+objectives:
+- Pods in CrashLoopBackOff After a Config Change
+statement: After a ConfigMap change that raised the cache size, all pods of the catalogue service enter CrashLoopBackOff within two minutes of starting. The logs show the process is killed before it logs anything useful. The liveness probe has initialDelaySeconds of 5 and failureThreshold of 2. Diagnose the cause and propose the fix.
+examples:
+- input: 'Scenario: Pods in CrashLoopBackOff After a Config Change'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://kubernetes.io/docs/concepts/workloads/pods/
+- https://kubernetes.io/docs/concepts/workloads/controllers/deployment/
+- https://kubernetes.io/docs/concepts/configuration/liveness-readiness-startup-probes/
+concepts:
+- DISTRIBUTED_SYSTEMS.containers-orchestration
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Likely cause: the larger cache takes longer to warm up on start, so the process has not reached its serving loop when the liveness probe begins failing. The kubelet then kills it, and the restart repeats the same warm-up, which is the crash loop. Evidence to collect: the pod events (liveness failures, exit code 137 for a kill), the time from start to the first successful health response, and memory use during warm-up against the memory limit, which can also cause an OOM kill. Immediate fix: roll back the ConfigMap or raise the liveness probe delay. Durable fix: add a startup probe that allows the warm-up its full duration, keep liveness checks simple and independent of the cache, and make the readiness probe reflect whether the cache is warm. Also check that the memory limit covers the larger cache, and load-test the change in staging with a production-sized dataset before it ships.
+grader: manual-review
+status: PUBLISHED

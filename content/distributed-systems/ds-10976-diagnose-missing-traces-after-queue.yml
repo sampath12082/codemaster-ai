@@ -1,0 +1,29 @@
+id: ds-10976-diagnose-missing-traces-after-queue
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Traces Stop at the Message Queue
+skills:
+- observability
+- logs
+- metrics
+- traces
+objectives:
+- Traces Stop at the Message Queue
+statement: Since the order service started publishing events to a queue, traces end at the publisher. The consumer creates new traces with no link to the request that caused them. Logs in the consumer have no trace id. Diagnose the cause and propose the fix.
+examples:
+- input: 'Scenario: Traces Stop at the Message Queue'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://opentelemetry.io/docs/concepts/signals/
+- https://sre.google/sre-book/monitoring-distributed-systems/
+concepts:
+- DISTRIBUTED_SYSTEMS.three-pillars
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Likely cause: the trace context is not propagated through the message. HTTP calls carry the context in headers that the instrumentation adds automatically, but the queue client does not copy it into the message headers, so the consumer starts a new trace. The same pattern explains the missing trace id in consumer logs, because the logging context is set only from the incoming request. Evidence: the message headers on a published event, the span links or parent ids on the consumer side, and whether the consumer's instrumentation reads headers at all. Fix: inject the trace context into message headers at publish time, extract it at consume time and start the consumer span as a child or linked span, set the trace id in the consumer's logging context, and add a test that fails when a published message lacks the header. Mention the trade-off: a long-lived consumer may run for hours, so link spans rather than making every event one long trace.
+grader: manual-review
+status: PUBLISHED
