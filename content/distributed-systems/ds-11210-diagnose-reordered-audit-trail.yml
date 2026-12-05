@@ -1,0 +1,28 @@
+id: ds-11210-diagnose-reordered-audit-trail
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Refunds Recorded Before Their Payments
+skills:
+- clock-skew
+- ntp
+- timestamps
+objectives:
+- Refunds Recorded Before Their Payments
+statement: After a fleet image upgrade, the audit trail shows a refund before its payment for about 0.3% of orders. Ordering is done by the timestamp each service writes. Hosts in one availability zone show clocks about two seconds ahead of the others, and the change happened on the same day as the upgrade. Diagnose the cause, the immediate fix, and the long-term change.
+examples:
+- input: 'Scenario: Refunds Recorded Before Their Payments'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://en.wikipedia.org/wiki/Network_Time_Protocol
+- https://jepsen.io/consistency
+concepts:
+- DISTRIBUTED_SYSTEMS.clock-skew
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Likely cause: the upgrade changed or broke time synchronisation on the hosts in that zone, so their clocks drifted, and the audit trail orders events by wall-clock time. Evidence to collect: the time-sync daemon status and offset on each host, the measured offset from a reference source over time, and the set of out-of-order pairs grouped by host. If the bad pairs cluster on the drifted hosts and the offset matches the discrepancy, the cause is confirmed. Immediate fix: restore the time source on those hosts and confirm the offset is back within tolerance, then re-sort the affected audit entries using the causal ordering available (request ids and sequence numbers), not the raw timestamp. Long-term: record a per-order sequence or causal id, order audit records by that, keep wall-clock time for display only, and alert on host offset above a small threshold. Postmortem action: include time-sync health in the upgrade checklist and test ordering with injected skew before rollout.
+grader: manual-review
+status: PUBLISHED

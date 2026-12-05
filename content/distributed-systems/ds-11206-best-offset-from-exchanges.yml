@@ -1,0 +1,57 @@
+id: ds-11206-best-offset-from-exchanges
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Pick the Clock Offset From the Least Delayed Exchange
+skills:
+- clock-skew
+- ntp
+- timestamps
+objectives:
+- Pick the Clock Offset From the Least Delayed Exchange
+statement: |
+  A client estimates its clock offset from a server using request and reply timestamps. Each exchange is an array `{t0, t1, t2, t3}`: t0 is when the client sent the request, t1 when the server received it, t2 when the server sent the reply, and t3 when the client received it. The first two are read from the client clock and the last two from the server clock, so the estimate assumes the network delay is symmetric.
+
+  For each exchange, compute:
+  - the round-trip delay `(t3 - t0) - (t2 - t1)`
+  - the offset estimate `((t1 - t0) + (t2 - t3)) / 2`, using Java integer division
+
+  Return the offset estimate of the exchange with the smallest round-trip delay. If two exchanges tie on delay, use the first one. A smaller delay means the estimate is less likely to be distorted by queuing, so it is the more trustworthy one.
+
+  Write the solution in Java, as a method with this signature:
+
+      public long bestOffset(long[][] exchanges)
+signature: public long bestOffset(long[][] exchanges)
+examples:
+- input: '{0, 50, 52, 40}, {0, 100, 110, 30}'
+  output: '90'
+reference_links:
+- https://en.wikipedia.org/wiki/Network_Time_Protocol
+- https://jepsen.io/consistency
+concepts:
+- DISTRIBUTED_SYSTEMS.clock-skew
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public long bestOffset(long[][] exchanges) {
+      long bestDelay = Long.MAX_VALUE;
+      long bestOffset = 0;
+      for (long[] e : exchanges) {
+          long t0 = e[0];
+          long t1 = e[1];
+          long t2 = e[2];
+          long t3 = e[3];
+          long delay = (t3 - t0) - (t2 - t1);
+          if (delay < bestDelay) {
+              bestDelay = delay;
+              bestOffset = ((t1 - t0) + (t2 - t3)) / 2;
+          }
+      }
+      return bestOffset;
+  }
+grader: manual-review
+status: PUBLISHED

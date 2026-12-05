@@ -1,0 +1,28 @@
+id: ds-11237-review-vector-clock-row-storage
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Vector Clocks Stored in Every Row
+skills:
+- vector-clocks
+- concurrency
+- version-vectors
+objectives:
+- Vector Clocks Stored in Every Row
+statement: Review this design. Each row in a key-value store carries a vector clock with one entry per client that has ever written it. Some rows now carry about 800 entries, and reads that fetch many rows are slow. Identify the risks, propose a bounded design, name the metrics you would add, and state the trade-offs.
+examples:
+- input: 'Scenario: Vector Clocks Stored in Every Row'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://en.wikipedia.org/wiki/Vector_clock
+- https://martinfowler.com/articles/patterns-of-distributed-systems/
+concepts:
+- DISTRIBUTED_SYSTEMS.vector-clocks
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Risks: vector size grows with every client that has ever written, so storage, network and comparison cost grow without bound, and reads that compare vectors become slow. Pruning by age can create false conflicts. Proposal: index the vector by a bounded set of replica ids rather than by client, or use dotted version vectors so that only a small vector plus one dot per write is kept. Store the vector in a separate column so that scans that do not need it stay cheap. Metrics: vector entries per row (p50, p99 and max), bytes per row, conflict rate, and false conflicts found by a canary of repeated sequential edits. Trade-offs: a replica-indexed vector loses per-client history, so the conflict detector cannot say which client wrote; a dotted vector adds a little complexity; pruning trades storage for a small risk of false conflicts, which should be documented and monitored.
+grader: manual-review
+status: PUBLISHED

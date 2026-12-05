@@ -1,0 +1,28 @@
+id: ds-11249-diagnose-hlc-stuck-far-ahead
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Records Written an Hour in the Future
+skills:
+- hybrid-logical-clocks
+- clock-skew
+- causality
+objectives:
+- Records Written an Hour in the Future
+statement: A snapshot read returns records stamped about an hour ahead of the current wall time, and some regions show them as pending for an hour. One host was found with its clock set an hour ahead after a maintenance change. The store uses hybrid logical clock stamps for every write. Diagnose the cause, the immediate mitigation, and the long-term fix.
+examples:
+- input: 'Scenario: Records Written an Hour in the Future'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://cse.buffalo.edu/tech-reports/2014-04.pdf
+- https://jepsen.io/consistency
+concepts:
+- DISTRIBUTED_SYSTEMS.hybrid-logical-clocks
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the hybrid logical clock takes the largest physical time it has seen, so one host with a fast clock pulls every node that talks to it forward; the first component of every stamp is now an hour ahead, and reads at the current wall time miss the new records or see them as pending. Evidence: compare the first component of stamps with wall time per host, find the host whose physical reading is ahead, and check its time-sync status and the maintenance change log. Immediate mitigation: remove the bad host from the cluster or correct its clock and restart its time sync, then decide what to do with stamps already advanced; reads should use a bounded window instead of the raw first component. Long-term: reject incoming messages whose physical part is further ahead than a configured maximum, alert when a node's first component leads its physical clock, and make clock sync part of the maintenance checklist. Postmortem action: add a fault-injection test where one node's clock jumps forward and check that the others stay within the bound.
+grader: manual-review
+status: PUBLISHED

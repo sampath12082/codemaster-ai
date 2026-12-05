@@ -1,0 +1,28 @@
+id: ds-11248-decide-hlc-or-commit-wait
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: HLC Stamps or Commit Wait for Global Snapshots
+skills:
+- hybrid-logical-clocks
+- clock-skew
+- causality
+objectives:
+- HLC Stamps or Commit Wait for Global Snapshots
+statement: 'A global commerce store needs snapshot reads across regions. Options are: hybrid logical clock stamps with no waiting, a central sequence service that every region calls, or commit wait based on tightly bounded clock uncertainty. Decide which option to use for the inventory data, justify the choice, and say what would make the choice wrong.'
+examples:
+- input: 'Scenario: HLC Stamps or Commit Wait for Global Snapshots'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://cse.buffalo.edu/tech-reports/2014-04.pdf
+- https://jepsen.io/consistency
+concepts:
+- DISTRIBUTED_SYSTEMS.hybrid-logical-clocks
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Recommended for most data: hybrid logical clock stamps. They give causal consistency and snapshot reads without a central bottleneck, and they cost a few bytes per write. A central sequence service gives a total order and is simple to reason about, but every write pays a cross-region round trip and the service becomes a failure point. Commit wait with tightly bounded uncertainty gives external consistency, but it only works when the platform can bound clock error to a few milliseconds, and the wait adds latency to every commit. Choose commit wait only if the business needs strict real-time ordering across regions, such as a stock count that must never be oversold. The choice would be wrong if clocks are not bounded, because then the stamps can order writes in a way that a customer can see as impossible; in that case use the central sequence for those keys and HLC for the rest.
+grader: manual-review
+status: PUBLISHED

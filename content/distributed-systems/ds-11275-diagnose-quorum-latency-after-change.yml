@@ -1,0 +1,29 @@
+id: ds-11275-diagnose-quorum-latency-after-change
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: p99 Latency Doubled After Quorum Reads Were Enabled
+skills:
+- pacelc
+- latency
+- consistency
+- partitions
+objectives:
+- p99 Latency Doubled After Quorum Reads Were Enabled
+statement: After a change, every product page read goes through a quorum across two regions to be sure it is current. The p99 read latency rose from about 25 ms to about 190 ms, and error rates did not change. The team wants to keep the freshness but cut the latency. Diagnose the cause, the immediate mitigation, and the long-term design.
+examples:
+- input: 'Scenario: p99 Latency Doubled After Quorum Reads Were Enabled'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://en.wikipedia.org/wiki/PACELC_theorem
+- https://en.wikipedia.org/wiki/CAP_theorem
+concepts:
+- DISTRIBUTED_SYSTEMS.pacelc
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the change moved a high-volume, staleness-tolerant read from the local replica to a cross-region quorum, so every read waits for the remote region, which explains a jump from about 25 ms to about 190 ms at the tail. Evidence: compare p50 and p99 by read path, check the cross-region round-trip time, and confirm that the quorum path is the only change in the window. Immediate mitigation: revert product pages to local reads with a short staleness bound, and keep the quorum path for the few reads that need it. Long-term design: classify reads by the staleness they can tolerate, serve most product reads locally in the PA/EL style, and invalidate cached pages on publish events so freshness comes from events rather than from every read. Keep a freshness budget per page type and alert on the local replica's lag. Test: load test with the cross-region link slowed to confirm the local path stays within budget.
+grader: manual-review
+status: PUBLISHED

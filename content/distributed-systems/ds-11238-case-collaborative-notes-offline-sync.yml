@@ -1,0 +1,28 @@
+id: ds-11238-case-collaborative-notes-offline-sync
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Syncing Notes Edited Offline on Several Devices
+skills:
+- vector-clocks
+- concurrency
+- version-vectors
+objectives:
+- Syncing Notes Edited Offline on Several Devices
+statement: A notes product lets users edit the same note on phones, tablets and the web, often offline for days. Users report that some edits disappear, and others appear as duplicated paragraphs. Propose a sync design covering conflict detection, merging, storage, rollout, operations, cost, and the user-facing trade-offs.
+examples:
+- input: 'Scenario: Syncing Notes Edited Offline on Several Devices'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://en.wikipedia.org/wiki/Vector_clock
+- https://martinfowler.com/articles/patterns-of-distributed-systems/
+concepts:
+- DISTRIBUTED_SYSTEMS.vector-clocks
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Diagnosis: the current design keeps the latest device timestamp per note, so concurrent offline edits overwrite each other and the duplicates come from a retry that resends an edit without its id. Strategy: each note has a version vector with one entry per device, with a stable device id and a persisted counter. The server stores every concurrent branch as a sibling. Merging uses a CRDT for text, so two offline insertions at different positions merge without loss, and a resolution view appears only when the same sentence changed in incompatible ways. Idempotency: every edit has a client-generated id, and the server ignores a repeat, which removes duplicates from retries. Storage: prune device entries that have been inactive for a long period and keep the sibling history only until the user resolves it. Rollout: shadow-write the new vectors for one cohort, compare with the old results, then switch reads. Operations: track siblings per note, merge failures, false conflicts from pruning, and sync latency. Cost: more storage for siblings and version data, and a merge service to run. Customer trade-off: the app may ask the user to resolve a rare conflict, which is better than silent loss, and users should see a clear message that nothing was lost.
+grader: manual-review
+status: PUBLISHED

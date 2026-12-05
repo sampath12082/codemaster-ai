@@ -1,0 +1,28 @@
+id: ds-11211-review-lww-profile-service
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Reviewing Last-Writer-Wins Profiles From Mobile Clients
+skills:
+- clock-skew
+- ntp
+- timestamps
+objectives:
+- Reviewing Last-Writer-Wins Profiles From Mobile Clients
+statement: Review this design. A profile service stores each user's profile fields. Mobile apps send updates stamped with the device clock. The service keeps the update with the largest timestamp per field. Users report that some profile edits made on a phone are lost after they edit on a laptop. Identify the risks, propose a better ordering and conflict model, name the metrics you would add, and state the trade-offs.
+examples:
+- input: 'Scenario: Reviewing Last-Writer-Wins Profiles From Mobile Clients'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://en.wikipedia.org/wiki/Network_Time_Protocol
+- https://jepsen.io/consistency
+concepts:
+- DISTRIBUTED_SYSTEMS.clock-skew
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Risks: device clocks are unreliable and can be ahead by minutes or behind after a long offline period, so the device with the fastest clock wins. Last-writer-wins at field level also loses concurrent edits silently, and the user has no record of the loss. There is no check that rejects implausible timestamps. Proposal: have the service stamp receipt time and keep a version per field; use a version vector or a per-field sequence from the server so that concurrent edits are detected rather than resolved by clock. Where the field is a simple value such as a phone number, keep the newest by server sequence and record the overwritten value for support. Where the field is free text, use a merge strategy or ask the user to resolve. Metrics: count of overwritten values per field, number of implausible device timestamps, and sync conflicts per day. Trade-offs: version vectors grow with the number of devices, so prune them; conflicts become visible to users, which needs UI design; server sequences need a single writer per profile or a merge. Keep last-writer-wins only for low-value fields where a silent loss is acceptable and documented.
+grader: manual-review
+status: PUBLISHED

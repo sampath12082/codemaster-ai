@@ -1,0 +1,28 @@
+id: ds-11251-case-cross-region-snapshot-reads
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Consistent Inventory Snapshots Across Three Regions
+skills:
+- hybrid-logical-clocks
+- clock-skew
+- causality
+objectives:
+- Consistent Inventory Snapshots Across Three Regions
+statement: A retailer runs its inventory service in three regions. Checkout needs a snapshot of stock that is consistent with the orders it has already accepted, and reporting needs a snapshot that is consistent with the same orders. Propose a design covering stamps, snapshot reads, the rollout, operations, cost, and the customer-facing trade-offs.
+examples:
+- input: 'Scenario: Consistent Inventory Snapshots Across Three Regions'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://cse.buffalo.edu/tech-reports/2014-04.pdf
+- https://jepsen.io/consistency
+concepts:
+- DISTRIBUTED_SYSTEMS.hybrid-logical-clocks
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Diagnosis: each region answers reads from its own replica, so checkout can see an order without the matching stock change, and reports can mix states from different regions. Strategy: every write carries a hybrid logical clock stamp that respects causality, and each order records the stamp of the stock changes it depends on. Checkout reads at its own stamp, so it sees the stock change and the order together. Reporting reads at a chosen stamp that is a few seconds behind the current time, which gives a consistent snapshot without waiting. Replicas apply writes in stamp order and expose a safe stamp up to which they are complete. Rollout: start with reporting, which tolerates staleness, then move checkout after the safe-stamp metric is stable, behind a flag. Operations: track the lag between safe stamp and wall time per region, the rate of reads that had to wait, and any clock skew alerts. Cost: extra bytes per write and a small amount of waiting for the safe stamp. Customer trade-off: checkout is consistent and always current; reports can be a few seconds old, which is clearly labelled.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,73 @@
+id: ds-11220-refactor-lamport-helpers
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Extract the Lamport Update Into Helpers
+skills:
+- lamport-clocks
+- happens-before
+- logical-time
+objectives:
+- Extract the Lamport Update Into Helpers
+statement: |
+  The method below computes Lamport stamps correctly, but the update rules are written inline with repeated temporary variables, and the local and receive branches are hard to compare. Refactor it so that the single rule for advancing the counter lives in one helper, `nextStamp(counter, event)`, and the method only loops, calls the helper, and stores the result. Keep the same signature and the same output for every input.
+
+  ```
+  public long[] lamportStamps(String[] events) {
+      long[] out = new long[events.length];
+      long c = 0;
+      for (int i = 0; i < events.length; i++) {
+          if (events[i].equals("local")) {
+              long next = c + 1;
+              c = next;
+              out[i] = c;
+          } else {
+              long t = Long.parseLong(events[i]);
+              long m;
+              if (c > t) { m = c; } else { m = t; }
+              long next2 = m + 1;
+              c = next2;
+              out[i] = c;
+          }
+      }
+      return out;
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public long[] lamportStamps(String[] events)
+signature: public long[] lamportStamps(String[] events)
+examples:
+- input: '["local", "7", "local"]'
+  output: '[1, 8, 9]'
+reference_links:
+- https://en.wikipedia.org/wiki/Lamport_timestamp
+- https://martinfowler.com/articles/patterns-of-distributed-systems/
+concepts:
+- DISTRIBUTED_SYSTEMS.lamport-clocks
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public long[] lamportStamps(String[] events) {
+      long[] stamps = new long[events.length];
+      long counter = 0;
+      for (int i = 0; i < events.length; i++) {
+          counter = nextStamp(counter, events[i]);
+          stamps[i] = counter;
+      }
+      return stamps;
+  }
+
+  private static long nextStamp(long counter, String event) {
+      if (event.equals("local")) {
+          return counter + 1;
+      }
+      return Math.max(counter, Long.parseLong(event)) + 1;
+  }
+grader: manual-review
+status: PUBLISHED

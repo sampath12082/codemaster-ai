@@ -1,0 +1,28 @@
+id: ds-11236-diagnose-false-concurrency-after-deploy
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Users Get Conflict Prompts for Their Own Edits
+skills:
+- vector-clocks
+- concurrency
+- version-vectors
+objectives:
+- Users Get Conflict Prompts for Their Own Edits
+statement: After a release, users report conflict prompts for edits they made alone. The conflict rate roughly doubled. The release changed the client so that each browser tab generates a new client id on load, and the server keeps one vector entry per client id. Diagnose the cause, the immediate fix, and the long-term change.
+examples:
+- input: 'Scenario: Users Get Conflict Prompts for Their Own Edits'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://en.wikipedia.org/wiki/Vector_clock
+- https://martinfowler.com/articles/patterns-of-distributed-systems/
+concepts:
+- DISTRIBUTED_SYSTEMS.vector-clocks
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the vector gets a new entry for every tab and every page load, so a single user's later edit does not dominate the vector of an earlier edit made in another tab, and the server reads the history as concurrent. Evidence: count vector entries per user over time, correlate conflicts with new tab ids, and compare the conflict rate before and after the release. Immediate fix: roll back the client change, or make the server ignore the id of short-lived tabs by mapping tabs to one stable device id. Long-term: use a stable replica or device id stored in local storage, persist the counter, add pruning for ids unused for a long period, and add a metric for vector size per item. Postmortem action: add a test that opens two tabs and edits in sequence, and expect no conflict.
+grader: manual-review
+status: PUBLISHED

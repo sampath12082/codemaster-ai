@@ -1,0 +1,44 @@
+id: ds-11204-lease-skew-margin-sign
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Fix the Lease Check That Ignores Skew
+skills:
+- clock-skew
+- ntp
+- timestamps
+objectives:
+- Fix the Lease Check That Ignores Skew
+statement: |
+  A lease was granted by a server and expires at `leaseEndMillis` on the server's clock. The holder's clock may be behind the server's by up to `maxSkewMillis`. The holder must stop using the lease before `leaseEndMillis - maxSkewMillis`, so that the server never grants it to someone else while the holder still believes it is valid. The method below moves the cut-off the wrong way, so the holder keeps using the lease too long. Find the defect and fix the method. Keep the same signature.
+
+  ```
+  public boolean leaseValid(long leaseEndMillis, long localNowMillis, long maxSkewMillis) {
+      return localNowMillis < leaseEndMillis + maxSkewMillis;
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public boolean leaseValid(long leaseEndMillis, long localNowMillis, long maxSkewMillis)
+signature: public boolean leaseValid(long leaseEndMillis, long localNowMillis, long maxSkewMillis)
+examples:
+- input: leaseEnd = 1000, now = 960, maxSkew = 50
+  output: 'false'
+reference_links:
+- https://en.wikipedia.org/wiki/Network_Time_Protocol
+- https://jepsen.io/consistency
+concepts:
+- DISTRIBUTED_SYSTEMS.clock-skew
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public boolean leaseValid(long leaseEndMillis, long localNowMillis, long maxSkewMillis) {
+      return localNowMillis < leaseEndMillis - maxSkewMillis;
+  }
+grader: manual-review
+status: PUBLISHED

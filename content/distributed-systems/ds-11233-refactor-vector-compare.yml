@@ -1,0 +1,79 @@
+id: ds-11233-refactor-vector-compare
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Refactor the Vector Comparison Into a Helper
+skills:
+- vector-clocks
+- concurrency
+- version-vectors
+objectives:
+- Refactor the Vector Comparison Into a Helper
+statement: |
+  The method below compares two vector clocks correctly, but it scans the vectors three times and repeats the same flags in several places. Refactor it so that the single question "is x entrywise less than or equal to y" lives in one helper, and the method only combines two answers. Keep the same signature and the same result for every input.
+
+  ```
+  public String compareVectors(int[] a, int[] b) {
+      boolean aLessOrEqual = true;
+      for (int i = 0; i < a.length; i++) {
+          if (a[i] > b[i]) { aLessOrEqual = false; }
+      }
+      boolean bLessOrEqual = true;
+      for (int i = 0; i < a.length; i++) {
+          if (b[i] > a[i]) { bLessOrEqual = false; }
+      }
+      boolean same = true;
+      for (int i = 0; i < a.length; i++) {
+          if (a[i] != b[i]) { same = false; }
+      }
+      if (same) { return "EQUAL"; }
+      if (aLessOrEqual) { return "BEFORE"; }
+      if (bLessOrEqual) { return "AFTER"; }
+      return "CONCURRENT";
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public String compareVectors(int[] a, int[] b)
+signature: public String compareVectors(int[] a, int[] b)
+examples:
+- input: a = [1, 0], b = [2, 0]
+  output: BEFORE
+reference_links:
+- https://en.wikipedia.org/wiki/Vector_clock
+- https://martinfowler.com/articles/patterns-of-distributed-systems/
+concepts:
+- DISTRIBUTED_SYSTEMS.vector-clocks
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public String compareVectors(int[] a, int[] b) {
+      boolean aLe = lessOrEqual(a, b);
+      boolean bLe = lessOrEqual(b, a);
+      if (aLe && bLe) {
+          return "EQUAL";
+      }
+      if (aLe) {
+          return "BEFORE";
+      }
+      if (bLe) {
+          return "AFTER";
+      }
+      return "CONCURRENT";
+  }
+
+  private static boolean lessOrEqual(int[] x, int[] y) {
+      for (int i = 0; i < x.length; i++) {
+          if (x[i] > y[i]) {
+              return false;
+          }
+      }
+      return true;
+  }
+grader: manual-review
+status: PUBLISHED

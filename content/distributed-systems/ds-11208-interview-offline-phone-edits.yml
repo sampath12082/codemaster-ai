@@ -1,0 +1,28 @@
+id: ds-11208-interview-offline-phone-edits
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Vanishing Edits in an Offline Notes App
+skills:
+- clock-skew
+- ntp
+- timestamps
+objectives:
+- Vanishing Edits in an Offline Notes App
+statement: 'In an interview you are told: a note-taking app lets phones edit the same note while offline. Each edit is stamped with the phone''s clock and the server keeps the latest stamp. Clocks on some phones are several minutes wrong. Users report that edits disappear after sync. Walk through how you would confirm the cause, the fix you would ship first, and the design you would move to. Say what you would not do.'
+examples:
+- input: 'Scenario: Vanishing Edits in an Offline Notes App'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://en.wikipedia.org/wiki/Network_Time_Protocol
+- https://jepsen.io/consistency
+concepts:
+- DISTRIBUTED_SYSTEMS.clock-skew
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Clarify first: how edits are stamped, how far off device clocks can be, whether the server checks stamps against its own clock, and whether users expect merges or a single winner. Confirm the cause by comparing device time with server receipt time for the lost edits; a skewed phone clock that is ahead will beat every later edit from other devices. Immediate step: reject or flag stamps that are far ahead of server time, and record the server receipt time next to the device stamp so nothing is silently dropped. Design: order edits by causality rather than by the device clock. Hybrid logical clocks give a total order that respects happens-before while staying close to real time. For concurrent edits, version vectors show that two edits are in conflict, and the app should keep both or merge them. For text, a CRDT or operational transform merges edits without losing any. Do not simply trust NTP, because devices offline for long periods drift, and do not push the problem to users with a silent last-writer rule. Interview angle: state the trade-off between a simple total order that can pick a wrong winner and a conflict model that asks the user or merges automatically.
+grader: manual-review
+status: PUBLISHED

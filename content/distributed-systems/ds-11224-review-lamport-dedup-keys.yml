@@ -1,0 +1,28 @@
+id: ds-11224-review-lamport-dedup-keys
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Reviewing Lamport Stamps as Deduplication Keys
+skills:
+- lamport-clocks
+- happens-before
+- logical-time
+objectives:
+- Reviewing Lamport Stamps as Deduplication Keys
+statement: Review this design. A message consumer deduplicates events by a key made from the producer's Lamport counter and the producer's id. The team believes the pair is unique, so duplicates are dropped safely. Identify the risks, propose a sound key, name the metrics you would add, and state the trade-offs.
+examples:
+- input: 'Scenario: Reviewing Lamport Stamps as Deduplication Keys'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://en.wikipedia.org/wiki/Lamport_timestamp
+- https://martinfowler.com/articles/patterns-of-distributed-systems/
+concepts:
+- DISTRIBUTED_SYSTEMS.lamport-clocks
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Risks: a Lamport counter is not guaranteed unique per producer if the producer restarts with a reset counter, if two producer instances share an id, or if a counter is bumped by receives, so two different events can get the same pair and a real event is dropped as a duplicate. Counter values are also not dense, so gaps tell you nothing. Proposal: use a key that the producer generates and persists for each event, such as a UUID or a per-producer sequence number stored durably, and keep the Lamport stamp only for ordering. If the producer has no durable sequence, combine the producer's instance id with a boot epoch and the counter. Metrics: number of dropped duplicates per producer, number of key collisions detected by comparing payload hashes, and counter resets observed per producer. Trade-offs: a random UUID needs a store for the seen keys with a retention window, so a duplicate arriving after the window is processed again; a durable sequence needs a single writer per producer. Keep the Lamport stamp for ordering decisions, not for identity.
+grader: manual-review
+status: PUBLISHED
