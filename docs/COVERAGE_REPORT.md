@@ -8,7 +8,7 @@ Target for every metric: 95%. Metrics below target are flagged INCOMPLETE.
 
 | Technology | Concepts | Question types | Difficulty | Versions | Coding challenges | Tagged items | Status |
 |---|---|---|---|---|---|---|---|
-| Java | 100.0% | 100.0% | 99.7% | 100.0% | 100.0% | 5400 / 5430 | COMPLETE |
+| Java | 94.0% | 94.0% | 93.8% | 93.8% | 94.0% | 5400 / 5430 | INCOMPLETE |
 | Spring Boot | 30.0% | 4.5% | 6.9% | 14.3% | 18.5% | 107 / 117 | INCOMPLETE |
 | AWS | 69.0% | 5.5% | 10.0% | 69.0% | 0.0% | 147 / 181 | INCOMPLETE |
 | Distributed systems | 100.0% | 36.2% | 40.5% | 100.0% | 30.8% | 709 / 709 | INCOMPLETE |
@@ -70,9 +70,9 @@ Existing item types map to Level 2 formats as follows. Other types count in no f
 
 ## Java
 
-**Status: COMPLETE.** 0 of 5 metrics are below the 95% target.
+**Status: INCOMPLETE.** 5 of 5 metrics are below the 95% target.
 
-Published items: 5430. Tagged: 5400. Untagged: 30. Countable concepts: 377. Versions: 8, 11, 17, 21.
+Published items: 5430. Tagged: 5400. Untagged: 30. Countable concepts: 401. Versions: 8, 11, 17, 21.
 
 Untagged items are not counted, so every number below is a lower bound until they are tagged.
 
@@ -80,11 +80,11 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 | Metric | Achieved / possible | Value | Target | Status |
 |---|---|---|---|---|
-| Concept coverage | 377 / 377 | 100.0% | 95% | OK |
-| Question type coverage | 5278 / 5278 | 100.0% | 95% | OK |
-| Difficulty coverage | 3008 / 3016 | 99.7% | 95% | OK |
-| Version coverage | 1440 / 1440 | 100.0% | 95% | OK |
-| Coding challenge coverage | 377 / 377 | 100.0% | 95% | OK |
+| Concept coverage | 377 / 401 | 94.0% | 95% | INCOMPLETE |
+| Question type coverage | 5278 / 5614 | 94.0% | 95% | INCOMPLETE |
+| Difficulty coverage | 3008 / 3208 | 93.8% | 95% | INCOMPLETE |
+| Version coverage | 1440 / 1536 | 93.8% | 95% | INCOMPLETE |
+| Coding challenge coverage | 377 / 401 | 94.0% | 95% | INCOMPLETE |
 
 ### Coverage by domain
 
@@ -99,52 +99,87 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 | Multithreading | 67 | 100.0% | 100.0% | 99.8% | OK |
 | Architecture and distributed systems | 9 | 100.0% | 100.0% | 100.0% | OK |
 | Distributed systems in Java | 24 | 100.0% | 100.0% | 100.0% | OK |
-| Design principles and patterns | 31 | 100.0% | 100.0% | 100.0% | OK |
+| Design principles and patterns | 55 | 56.4% | 56.4% | 56.4% | INCOMPLETE |
 
 ### Question formats (Level 2)
 
 | Format | Items | Concepts with the format | Concepts without |
 |---|---|---|---|
-| MCQ | 404 | 377 | 0 |
-| MULTI_SELECT | 382 | 377 | 0 |
-| FILL_BLANK | 381 | 377 | 0 |
-| TRUE_FALSE | 388 | 377 | 0 |
-| OUTPUT_PREDICTION | 383 | 377 | 0 |
-| DEBUGGING | 377 | 377 | 0 |
-| CODE_COMPLETION | 377 | 377 | 0 |
-| CODING_CHALLENGE | 446 | 377 | 0 |
-| REFACTORING | 377 | 377 | 0 |
-| SCENARIO_INTERVIEW | 377 | 377 | 0 |
-| ARCHITECTURE_REVIEW | 377 | 377 | 0 |
-| DESIGN_DECISION | 377 | 377 | 0 |
-| PRODUCTION_DIAGNOSIS | 377 | 377 | 0 |
-| CASE_STUDY | 377 | 377 | 0 |
+| MCQ | 404 | 377 | 24 |
+| MULTI_SELECT | 382 | 377 | 24 |
+| FILL_BLANK | 381 | 377 | 24 |
+| TRUE_FALSE | 388 | 377 | 24 |
+| OUTPUT_PREDICTION | 383 | 377 | 24 |
+| DEBUGGING | 377 | 377 | 24 |
+| CODE_COMPLETION | 377 | 377 | 24 |
+| CODING_CHALLENGE | 446 | 377 | 24 |
+| REFACTORING | 377 | 377 | 24 |
+| SCENARIO_INTERVIEW | 377 | 377 | 24 |
+| ARCHITECTURE_REVIEW | 377 | 377 | 24 |
+| DESIGN_DECISION | 377 | 377 | 24 |
+| PRODUCTION_DIAGNOSIS | 377 | 377 | 24 |
+| CASE_STUDY | 377 | 377 | 24 |
 
 ### Difficulty levels (Level 3)
 
 | Level | Source | Items | Concepts with the level | Concepts without |
 |---|---|---|---|---|
-| L1 Beginner | not produced by the mapping | 379 | 369 | 8 |
-| L2 Basic | mapped from EASY | 833 | 377 | 0 |
-| L3 Intermediate | mapped from MEDIUM | 839 | 377 | 0 |
-| L4 Advanced | mapped from HARD | 787 | 377 | 0 |
-| L5 Senior Engineer | not produced by the mapping | 1054 | 377 | 0 |
-| L6 Lead Engineer | not produced by the mapping | 377 | 377 | 0 |
-| L7 Architect | not produced by the mapping | 754 | 377 | 0 |
-| L8 Engineering Manager | not produced by the mapping | 377 | 377 | 0 |
+| L1 Beginner | not produced by the mapping | 379 | 369 | 32 |
+| L2 Basic | mapped from EASY | 833 | 377 | 24 |
+| L3 Intermediate | mapped from MEDIUM | 839 | 377 | 24 |
+| L4 Advanced | mapped from HARD | 787 | 377 | 24 |
+| L5 Senior Engineer | not produced by the mapping | 1054 | 377 | 24 |
+| L6 Lead Engineer | not produced by the mapping | 377 | 377 | 24 |
+| L7 Architect | not produced by the mapping | 754 | 377 | 24 |
+| L8 Engineering Manager | not produced by the mapping | 377 | 377 | 24 |
 
 ### Versions
 
 | Version | Applicable concepts | Covered | Value |
 |---|---|---|---|
-| 8 | 340 | 340 | 100.0% |
-| 11 | 357 | 357 | 100.0% |
-| 17 | 367 | 367 | 100.0% |
-| 21 | 376 | 376 | 100.0% |
+| 8 | 364 | 340 | 93.4% |
+| 11 | 381 | 357 | 93.7% |
+| 17 | 391 | 367 | 93.9% |
+| 21 | 400 | 376 | 94.0% |
 
-### Missing concepts (0 of 377)
+### Missing concepts (24 of 401)
 
-None.
+
+**Design principles and patterns > General design principles > Everyday design rules**
+
+- `JAVA.dp-dry` DRY: one source of truth and when duplication is fine [8, 11, 17, 21]
+- `JAVA.dp-kiss` KISS: the simplest design that works [8, 11, 17, 21]
+- `JAVA.dp-yagni` YAGNI: building only what is needed now [8, 11, 17, 21]
+- `JAVA.dp-composition-over-inheritance` Composition over inheritance [8, 11, 17, 21]
+- `JAVA.dp-law-of-demeter` Law of Demeter and train-wreck calls [8, 11, 17, 21]
+- `JAVA.dp-separation-of-concerns` Separation of concerns and layering of responsibilities [8, 11, 17, 21]
+- `JAVA.dp-cohesion-coupling` High cohesion and low coupling [8, 11, 17, 21]
+- `JAVA.dp-tell-dont-ask` Tell, don't ask: behaviour next to data [8, 11, 17, 21]
+- `JAVA.dp-fail-fast` Fail fast and validating at the boundary [8, 11, 17, 21]
+- `JAVA.dp-least-astonishment` Principle of least astonishment in APIs [8, 11, 17, 21]
+
+**Design principles and patterns > More structural and behavioural patterns > Structural**
+
+- `JAVA.dp-bridge-pattern` Bridge: separating abstraction from implementation [8, 11, 17, 21]
+- `JAVA.dp-flyweight-pattern` Flyweight and sharing immutable state [8, 11, 17, 21]
+
+**Design principles and patterns > More structural and behavioural patterns > Behavioural**
+
+- `JAVA.dp-mediator-pattern` Mediator and centralised collaboration [8, 11, 17, 21]
+- `JAVA.dp-visitor-pattern` Visitor and double dispatch [8, 11, 17, 21]
+- `JAVA.dp-interpreter-pattern` Interpreter for small grammars [8, 11, 17, 21]
+- `JAVA.dp-iterator-pattern` Iterator and custom traversal [8, 11, 17, 21]
+- `JAVA.dp-memento-pattern` Memento and snapshot or restore [8, 11, 17, 21]
+- `JAVA.dp-null-object-pattern` Null object instead of null checks [8, 11, 17, 21]
+- `JAVA.dp-pattern-selection` Choosing a pattern from a scenario, and when not to use one [8, 11, 17, 21]
+
+**Design principles and patterns > Enterprise patterns > Data and domain patterns**
+
+- `JAVA.dp-repository-pattern` Repository as a collection-like abstraction over storage [8, 11, 17, 21]
+- `JAVA.dp-unit-of-work` Unit of Work and transaction boundaries [8, 11, 17, 21]
+- `JAVA.dp-specification-pattern` Specification for composable business rules [8, 11, 17, 21]
+- `JAVA.dp-cqrs` CQRS: separate read and write models [8, 11, 17, 21]
+- `JAVA.dp-event-sourcing` Event sourcing and rebuilding state from events [8, 11, 17, 21]
 
 ### Untagged published items
 
