@@ -1,0 +1,32 @@
+id: spring-15053-consumer-stops-after-pool-closes
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Errors During Shutdown Because a Queue Consumer Outlives the Database Pool on Spring Boot 3.2
+skills:
+- lifecycle
+- smart-lifecycle
+- startup-order
+- shutdown-order
+- phases
+objectives:
+- Errors During Shutdown Because a Queue Consumer Outlives the Database Pool on Spring Boot 3.2
+statement: After a deploy of a Spring Boot 3.2 service, the logs show database errors at the moment of shutdown. The errors come from a queue consumer that keeps reading messages after the database pool has closed. The consumer is a SmartLifecycle bean. What do you check first, and what do you change?
+examples:
+- input: 'Scenario: Errors During Shutdown Because a Queue Consumer Outlives the Database Pool on Spring Boot 3.2'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/beans/context-introduction.html#context-functionality-lifecycle
+- https://docs.spring.io/spring-boot/reference/features/spring-application.html
+concepts:
+- SPRING_BOOT.smart-lifecycle
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  First, check the phases: the consumer's stop must run before the pool closes, so the consumer needs a higher phase than the pool. Print the phase of each bean at startup and compare. Next, check the consumer's stop method: if it returns at once and does not wait for the current message, the loop keeps running into the closed pool. Fix it by setting a stopping flag in stop, waiting until the current message is done, and then calling the callback. Also raise the consumer's phase above the pool's phase if it was lower. Verify by stopping the app while messages are arriving, and checking that the logs show no database errors after the stop begins.
+grader: manual-review
+status: PUBLISHED

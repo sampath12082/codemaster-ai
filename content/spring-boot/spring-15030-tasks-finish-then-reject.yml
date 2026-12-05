@@ -1,0 +1,56 @@
+id: spring-15030-tasks-finish-then-reject
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Shutdown Finishes Queued Work and Rejects New Work
+skills:
+- shutdown
+- embedded-server
+- deployments
+- in-flight-requests
+- lifecycle
+objectives:
+- Shutdown Finishes Queued Work and Rejects New Work
+statement: The program below submits three tasks to a pool, then calls shutdown(), waits for the pool to finish, and submits one more task. What does it print?
+reference_links:
+- https://docs.spring.io/spring-boot/reference/web/server.html#web.server.shutdown
+- https://docs.spring.io/spring-framework/reference/core/beans/context-introduction.html#context-functionality-lifecycle
+concepts:
+- SPRING_BOOT.graceful-shutdown
+quiz:
+  snippet: |
+    import java.util.concurrent.*;
+    import java.util.concurrent.atomic.AtomicInteger;
+
+    public class Main {
+        public static void main(String[] args) throws Exception {
+            ExecutorService pool = Executors.newFixedThreadPool(1);
+            AtomicInteger done = new AtomicInteger();
+            for (int i = 0; i < 3; i++) {
+                pool.submit(() -> { done.incrementAndGet(); });
+            }
+            pool.shutdown();
+            boolean finished = pool.awaitTermination(10, TimeUnit.SECONDS);
+            String late;
+            try {
+                pool.submit(() -> { done.incrementAndGet(); });
+                late = "accepted";
+            } catch (RejectedExecutionException e) {
+                late = "rejected";
+            }
+            System.out.println("done=" + done.get() + " finished=" + finished + " late=" + late);
+        }
+    }
+  options:
+  - done=3 finished=true late=accepted
+  - done=3 finished=true late=rejected
+  - done=0 finished=false late=rejected
+  - done=3 finished=false late=rejected
+  answer: 1
+  explanation: 'This is the same idea as graceful shutdown in a thread pool. shutdown() stops new work from being accepted, but the three tasks already queued still run to the end. awaitTermination waits until they are all done, so the count is 3 and finished is true. The last submit is refused with RejectedExecutionException, so late is rejected. The web server does the same thing: it stops taking new requests and lets the running ones finish. Option 1 is what an abrupt stop would not give, because after shutdown new work is refused.'
+grader: quiz
+status: PUBLISHED

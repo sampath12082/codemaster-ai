@@ -1,0 +1,32 @@
+id: spring-15066-one-instance-runs-the-job
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Making a Scheduled Job Run on Only One of Three Instances on Spring Boot 3.0
+skills:
+- scheduling
+- scheduled
+- cron
+- fixed-rate
+- fixed-delay
+objectives:
+- Making a Scheduled Job Run on Only One of Three Instances on Spring Boot 3.0
+statement: A Spring Boot 3.0 service runs on three instances behind a load balancer. A nightly job sends reminder records to a database table, and running it three times would create duplicate rows. The team considers a database lock (such as ShedLock), a leader election through a shared service, or moving the job to a separate worker. Decide, and explain the trade-offs.
+examples:
+- input: 'Scenario: Making a Scheduled Job Run on Only One of Three Instances on Spring Boot 3.0'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/integration/scheduling.html
+- https://docs.spring.io/spring-boot/reference/features/task-execution-and-scheduling.html
+concepts:
+- SPRING_BOOT.scheduled-tasks
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Decision: use a database lock with a time limit, such as ShedLock, because the service already has a database and the lock is simple to test. Each run tries to take a named lock with a lock time longer than the expected job time, and only the instance that gets the lock runs the job. Trade-offs: the lock depends on the database clock and on the job finishing within its lock time, so set a sensible lock length and log when the lock is taken. A leader election service adds a new system to run and to monitor, so it is only worth it when many jobs need leaders. A separate worker is the right move when the job grows large, but it is more to deploy. Check the choice with a test that starts two instances at once and counts the runs.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,82 @@
+id: spring-15065-flatten-run-decision
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Flatten the Run Decision
+skills:
+- scheduling
+- scheduled
+- cron
+- fixed-rate
+- fixed-delay
+objectives:
+- Flatten the Run Decision
+statement: |
+  The method below decides what a scheduled job does on one tick. Rules, checked in this order:
+  1. If the job is not enabled, return "SKIP_DISABLED".
+  2. If the job is enabled but this instance is not the leader, return "SKIP_NOT_LEADER".
+  3. If the job is enabled, this instance is the leader, and the job is already running, return "SKIP_BUSY".
+  4. Otherwise return "RUN".
+
+  The nested code gives those results. Rewrite it with early returns, keeping the same signature and results.
+
+  ```
+  public String runDecision(boolean enabled, boolean leader, boolean alreadyRunning) {
+      String result;
+      if (enabled) {
+          if (leader) {
+              if (alreadyRunning) {
+                  result = "SKIP_BUSY";
+              } else {
+                  result = "RUN";
+              }
+          } else {
+              result = "SKIP_NOT_LEADER";
+          }
+      } else {
+          result = "SKIP_DISABLED";
+      }
+      return result;
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public String runDecision(boolean enabled, boolean leader, boolean alreadyRunning)
+signature: public String runDecision(boolean enabled, boolean leader, boolean alreadyRunning)
+examples:
+- input: true, true, false
+  output: '"RUN"'
+- input: false, true, false
+  output: '"SKIP_DISABLED"'
+reference_links:
+- https://docs.spring.io/spring-framework/reference/integration/scheduling.html
+- https://docs.spring.io/spring-boot/reference/features/task-execution-and-scheduling.html
+concepts:
+- SPRING_BOOT.scheduled-tasks
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public String runDecision(boolean enabled, boolean leader, boolean alreadyRunning) {
+      // A disabled job never runs, whatever the other values are.
+      if (!enabled) {
+          return "SKIP_DISABLED";
+      }
+      // Only one instance runs the job, so the others skip this tick.
+      if (!leader) {
+          return "SKIP_NOT_LEADER";
+      }
+      // The leader must not start a second run while one is still going.
+      if (alreadyRunning) {
+          return "SKIP_BUSY";
+      }
+      return "RUN";
+  }
+grader: manual-review
+status: PUBLISHED

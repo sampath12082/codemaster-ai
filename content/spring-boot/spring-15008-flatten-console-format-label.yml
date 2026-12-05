@@ -1,0 +1,81 @@
+id: spring-15008-flatten-console-format-label
+technology: SPRING_BOOT
+versions:
+- '3.5'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Flatten a Chain of Nested Checks
+skills:
+- logging
+- structured-logging
+- json-logs
+- observability
+objectives:
+- Flatten a Chain of Nested Checks
+statement: |
+  The method below returns a short label for a logging format value. The value comes from the property logging.structured.format.console. Rules: null means plain text, so the label is "plain text". The value ecs gives "JSON (ECS)", gelf gives "JSON (GELF)" and logstash gives "JSON (Logstash)". Any other value, including the empty string, gives "unknown".
+
+  The code works, but the nested ifs are hard to read. Rewrite it with early returns, so that each rule is one line. Keep the same signature and give the same results.
+
+  ```
+  public String formatLabel(String format) {
+      String label;
+      if (format != null) {
+          if (format.equals("ecs")) {
+              label = "JSON (ECS)";
+          } else {
+              if (format.equals("gelf")) {
+                  label = "JSON (GELF)";
+              } else {
+                  if (format.equals("logstash")) {
+                      label = "JSON (Logstash)";
+                  } else {
+                      label = "unknown";
+                  }
+              }
+          }
+      } else {
+          label = "plain text";
+      }
+      return label;
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public String formatLabel(String format)
+signature: public String formatLabel(String format)
+examples:
+- input: '"ecs"'
+  output: '"JSON (ECS)"'
+- input: 'null'
+  output: '"plain text"'
+reference_links:
+- https://docs.spring.io/spring-boot/reference/features/logging.html
+- https://owasp.org/Top10/A09_2021-Security_Logging_and_Monitoring_Failures/
+concepts:
+- SPRING_BOOT.structured-logging
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public String formatLabel(String format) {
+      // No value means the console keeps plain text.
+      if (format == null) {
+          return "plain text";
+      }
+      // Each known layout has one label. Anything else is reported as unknown.
+      if (format.equals("ecs")) {
+          return "JSON (ECS)";
+      }
+      if (format.equals("gelf")) {
+          return "JSON (GELF)";
+      }
+      if (format.equals("logstash")) {
+          return "JSON (Logstash)";
+      }
+      return "unknown";
+  }
+grader: manual-review
+status: PUBLISHED

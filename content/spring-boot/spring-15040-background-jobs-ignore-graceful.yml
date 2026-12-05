@@ -1,0 +1,32 @@
+id: spring-15040-background-jobs-ignore-graceful
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Reviewing a Spring Boot 3.0 Service Where Background Jobs Ignore Graceful Stop
+skills:
+- shutdown
+- embedded-server
+- deployments
+- in-flight-requests
+- lifecycle
+objectives:
+- Reviewing a Spring Boot 3.0 Service Where Background Jobs Ignore Graceful Stop
+statement: A Spring Boot 3.0 service turns on graceful shutdown. It also runs a background job that reads messages from a queue on its own thread, outside any web request. During deploys, the job is cut off in the middle of a batch and some messages are processed twice. Review the design and recommend changes.
+examples:
+- input: 'Scenario: Reviewing a Spring Boot 3.0 Service Where Background Jobs Ignore Graceful Stop'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-boot/reference/web/server.html#web.server.shutdown
+- https://docs.spring.io/spring-framework/reference/core/beans/context-introduction.html#context-functionality-lifecycle
+concepts:
+- SPRING_BOOT.graceful-shutdown
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Problem: graceful shutdown covers the web server only. The queue reader is not a web request, so the server does not wait for it, and the job stops in the middle of a batch. Recommendation: make the job stop itself. Give it a SmartLifecycle bean or a DisposableBean that sets a flag, stops taking new messages, and finishes the current batch before the bean is released. Set the phase so the job stops before the database connections close. Make the processing idempotent, so that a message seen twice has no double effect, for example by storing a processed id. Test the stop by sending a batch and calling the stop during it.
+grader: manual-review
+status: PUBLISHED

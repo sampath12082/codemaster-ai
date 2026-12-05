@@ -1,0 +1,78 @@
+id: spring-15037-flatten-stop-decision
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Flatten the Stop Decision
+skills:
+- shutdown
+- embedded-server
+- deployments
+- in-flight-requests
+- lifecycle
+objectives:
+- Flatten the Stop Decision
+statement: |
+  The method below chooses what happens when the application stops. Rules: if graceful is false, return "STOP_NOW". If graceful is true and no requests are running, return "STOP". If graceful is true, requests are still running, and the time limit has passed, return "FORCE_STOP". Otherwise return "WAIT".
+
+  The method gives those results, but the nesting is hard to read. Rewrite it with early returns and keep the same signature and results.
+
+  ```
+  public String stopDecision(boolean graceful, int activeRequests, boolean limitPassed) {
+      String result;
+      if (graceful) {
+          if (activeRequests == 0) {
+              result = "STOP";
+          } else {
+              if (limitPassed) {
+                  result = "FORCE_STOP";
+              } else {
+                  result = "WAIT";
+              }
+          }
+      } else {
+          result = "STOP_NOW";
+      }
+      return result;
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public String stopDecision(boolean graceful, int activeRequests, boolean limitPassed)
+signature: public String stopDecision(boolean graceful, int activeRequests, boolean limitPassed)
+examples:
+- input: false, 4, false
+  output: '"STOP_NOW"'
+- input: true, 0, false
+  output: '"STOP"'
+reference_links:
+- https://docs.spring.io/spring-boot/reference/web/server.html#web.server.shutdown
+- https://docs.spring.io/spring-framework/reference/core/beans/context-introduction.html#context-functionality-lifecycle
+concepts:
+- SPRING_BOOT.graceful-shutdown
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public String stopDecision(boolean graceful, int activeRequests, boolean limitPassed) {
+      // Without graceful mode the server stops at once.
+      if (!graceful) {
+          return "STOP_NOW";
+      }
+      // Nothing is running, so the stop can finish now.
+      if (activeRequests == 0) {
+          return "STOP";
+      }
+      // Requests are running. Cut them off only when the limit has passed.
+      if (limitPassed) {
+          return "FORCE_STOP";
+      }
+      return "WAIT";
+  }
+grader: manual-review
+status: PUBLISHED
