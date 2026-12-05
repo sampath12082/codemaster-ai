@@ -1,0 +1,32 @@
+id: sa-12739-cross-region-calls-after-rehost
+technology: SOLUTION_ARCHITECTURE
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Slower Pages After a Rehost
+skills:
+- cloud-migration
+- rehost
+- replatform
+- refactor
+- cutover
+- rollback
+objectives:
+- Slower Pages After a Rehost
+statement: Two weeks after a rehost, the median response time of an application has doubled, and database CPU is normal. The application servers moved to a new cloud region, but the database stayed in the old data centre, and each page makes about 40 database calls. Users complain, and the team proposes upgrading the application servers. Diagnose the immediate cause, the design gap, and the fix you would ship now and later.
+examples:
+- input: 'Scenario: Slower Pages After a Rehost'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/prescriptive-guidance/latest/migration-strategies/welcome.html
+- https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/migrate/
+- https://martinfowler.com/bliki/StranglerFigApplication.html
+concepts:
+- SOLUTION_ARCHITECTURE.sa-cloud-migration
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Immediate cause: each database call now crosses the network between the new region and the old site. With about 40 calls per page, the added round-trip time makes up most of the response time, and the database is not the bottleneck. Upgrading the application servers will not help, because the time is spent waiting on the network. Evidence: trace spans for each database call, the round-trip time between the two locations, application CPU use, and the timing of the same page from each location. Design gap: the rehost was planned as a move of the application tier only. Nobody measured how often the tiers talk to each other, so the chatty access pattern was not checked against the new network path. Now: move the database or a read replica into the same region as the application, or add a cache close to the application for read-heavy data, and batch the calls for the most common pages. Later: replatform or move the database in a planned window, add a latency budget per user action to the migration checklist, and measure calls per page as a release check. Measures: round trips per page, the p95 response time, and the number of cross-region calls per minute.
+grader: manual-review
+status: PUBLISHED
