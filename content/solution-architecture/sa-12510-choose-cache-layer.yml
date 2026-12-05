@@ -1,0 +1,30 @@
+id: sa-12510-choose-cache-layer
+technology: SOLUTION_ARCHITECTURE
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Choosing Where to Cache a Read-Heavy API
+skills:
+- caching
+- cache-aside
+- ttl
+- invalidation
+- cache-stampede
+objectives:
+- Choosing Where to Cache a Read-Heavy API
+statement: A read-heavy API returns product details that change a few times a day. Options are a CDN in front of the API, a shared in-memory store such as Redis, and a local in-process cache in each service instance. Choose the layer or layers, justify the choice, and say what you would not do.
+examples:
+- input: 'Scenario: Choosing Where to Cache a Read-Heavy API'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://aws.amazon.com/caching/best-practices/
+- https://redis.io/docs/latest/
+concepts:
+- SOLUTION_ARCHITECTURE.sa-caching-strategy
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Recommended: a CDN for responses that are the same for every caller, with a surrogate key for purges, plus a shared store such as Redis for data that the services compose or that must stay consistent across instances. A local in-process cache is useful for very hot, tiny values, but each instance then holds its own copy, so purges must reach every instance and staleness differs per pod. Use the CDN for public, anonymous responses only, since a shared CDN entry is served to everyone. Use the shared store when many services need one copy and a purge must be seen at once. What not to do: do not add all three layers for a dataset that changes rarely and is small, because each layer adds invalidation paths and debugging effort. Decision triggers: revisit when the origin request rate or the purge fan-out grows. Measure: hit ratio per layer, staleness after a change, purge latency and origin load. Assumption: product details are the same for all callers, so the CDN can serve them safely.
+grader: manual-review
+status: PUBLISHED

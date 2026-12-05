@@ -1,0 +1,30 @@
+id: sa-12513-cache-strategy-global-marketplace
+technology: SOLUTION_ARCHITECTURE
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Caching Strategy for a Global Marketplace
+skills:
+- caching
+- cache-aside
+- ttl
+- invalidation
+- cache-stampede
+objectives:
+- Caching Strategy for a Global Marketplace
+statement: A global marketplace serves buyers in four regions. Product pages are read 500 times more often than they change. Stock counts must be accurate at checkout, search results can be a few minutes old, and each region has its own legal rules for the storage of personal data. The team has a single Redis cluster in one region, and checkout latency from distant regions is high. Plan the caching layers per data type, the keys and expiry, the invalidation, the regional design, and the rollout. Include what a buyer sees if a region loses its cache.
+examples:
+- input: 'Scenario: Caching Strategy for a Global Marketplace'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://aws.amazon.com/caching/best-practices/
+- https://redis.io/docs/latest/
+concepts:
+- SOLUTION_ARCHITECTURE.sa-caching-strategy
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Diagnosis: the data types have different freshness needs, so one caching rule will fail. Design: product pages are public and go to a CDN with a time to live of several minutes and purge by product on change. Search results use a regional cache keyed by query and locale with a short time to live. Stock counts are never served from a cache at checkout; the reservation is written to the authoritative store, and a regional read replica can show stock on product pages with a few seconds of lag. Personal data such as carts stays in a regional store that keeps records in its own country, so no shared global cache holds it. Invalidation: product changes publish events that purge CDN keys and regional caches, with a measured purge lag target. Rollout: start with product pages in one region, compare origin load and purge lag, then add search and stock views, with a switch per layer. Failure: if a regional cache is lost, product pages are served from the CDN or the origin with more load, search becomes slower, and checkout still reads stock from the authoritative store, so a buyer may wait but is not sold an unavailable item. Measure: hit ratio per layer and region, purge lag, checkout latency by region, and stock oversell count (must be zero). Trade-off: regional stores add operating cost, but they meet residency rules and cut the distance to the buyer.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,57 @@
+id: sa-12507-lru-database-reads
+technology: SOLUTION_ARCHITECTURE
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Count Database Reads Behind an LRU Cache
+skills:
+- caching
+- cache-aside
+- ttl
+- invalidation
+- cache-stampede
+objectives:
+- Count Database Reads Behind an LRU Cache
+statement: |
+  A cache-aside layer sits in front of a database and uses least-recently-used eviction. Each request is a key. A request that finds its key in the cache is a hit and does not read the database. A request that does not find its key is a miss, which reads the database and then stores the key, evicting the least recently used key if the cache already holds capacity keys. A get on a cached key counts as a use. Return the number of database reads for the sequence of requests. If capacity is zero or less, nothing is cached, so every request reads the database.
+
+  Write the solution in Java, as a method with this signature:
+
+      public int dbReads(String[] requests, int capacity)
+signature: public int dbReads(String[] requests, int capacity)
+examples:
+- input: requests = ["a", "b", "a", "c", "b", "a"], capacity = 2
+  output: '5'
+- input: requests = [], capacity = 4
+  output: '0'
+reference_links:
+- https://aws.amazon.com/caching/best-practices/
+- https://redis.io/docs/latest/
+concepts:
+- SOLUTION_ARCHITECTURE.sa-caching-strategy
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public int dbReads(String[] requests, int capacity) {
+      if (capacity <= 0) {
+          return requests.length;
+      }
+      Map<String, Boolean> cache = new LinkedHashMap<>(16, 0.75f, true) {
+          protected boolean removeEldestEntry(Map.Entry<String, Boolean> e) {
+              return size() > capacity;
+          }
+      };
+      int misses = 0;
+      for (String key : requests) {
+          if (cache.get(key) == null) {
+              misses++;
+              cache.put(key, Boolean.TRUE);
+          }
+      }
+      return misses;
+  }
+grader: manual-review
+status: PUBLISHED

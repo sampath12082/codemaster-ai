@@ -1,0 +1,48 @@
+id: sa-12520-retry-policy-off-by-one
+technology: SOLUTION_ARCHITECTURE
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Retry Only Retryable Errors, Within the Limit
+skills:
+- resilience
+- rto
+- rpo
+- disaster-recovery
+- failover
+objectives:
+- Retry Only Retryable Errors, Within the Limit
+statement: |
+  A client should retry a call only for server errors (status 500 and above) and for status 429 (too many requests). It must never retry other client errors. The attempt number is 1 for the first attempt, and a retry is allowed only while the attempt number is less than maxAttempts. The method below retries every server error, misses 429, and allows one retry too many. Find the defects and fix the method. Keep the same signature.
+
+  ```
+  public boolean shouldRetry(int httpStatus, int attempt, int maxAttempts) {
+      return httpStatus >= 500 && attempt <= maxAttempts;
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public boolean shouldRetry(int httpStatus, int attempt, int maxAttempts)
+signature: public boolean shouldRetry(int httpStatus, int attempt, int maxAttempts)
+examples:
+- input: httpStatus = 503, attempt = 3, maxAttempts = 3
+  output: 'false'
+- input: httpStatus = 429, attempt = 1, maxAttempts = 3
+  output: 'true'
+reference_links:
+- https://sre.google/sre-book/addressing-cascading-failures/
+- https://aws.amazon.com/builders-library/
+concepts:
+- SOLUTION_ARCHITECTURE.sa-resilience-dr
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public boolean shouldRetry(int httpStatus, int attempt, int maxAttempts) {
+      return (httpStatus >= 500 || httpStatus == 429) && attempt < maxAttempts;
+  }
+grader: manual-review
+status: PUBLISHED

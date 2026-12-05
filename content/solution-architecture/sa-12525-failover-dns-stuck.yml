@@ -1,0 +1,30 @@
+id: sa-12525-failover-dns-stuck
+technology: SOLUTION_ARCHITECTURE
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Users Still Reach the Failed Region After Failover
+skills:
+- resilience
+- rto
+- rpo
+- disaster-recovery
+- failover
+objectives:
+- Users Still Reach the Failed Region After Failover
+statement: During a regional failure, the team promotes the standby database and switches the application to the standby region. For about 25 minutes, a share of users still hit the failed region and get errors, although the DNS record shows the new address. Support also reports that some orders show as paid twice after recovery. Diagnose the immediate cause, the design gap, and the fix you would ship first and then later.
+examples:
+- input: 'Scenario: Users Still Reach the Failed Region After Failover'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://sre.google/sre-book/addressing-cascading-failures/
+- https://aws.amazon.com/builders-library/
+concepts:
+- SOLUTION_ARCHITECTURE.sa-resilience-dr
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Immediate cause: some clients and resolvers cached the old answer beyond the time to live the team assumed, and a client pinned to an address kept using the failed region. The duplicate payments came from retries that were sent to both regions while the switch was happening, with no shared idempotency record across the two databases. Evidence: resolver answers over the period, the time to live actually returned, client error rates by address, and duplicate payment keys across regions. Mitigation now: keep the failed region's endpoint disabled, reconcile duplicate payments against the provider, and refund the duplicates. Design gap: the failover relied on DNS alone with no health-based routing or connection drain, and the idempotency store was not replicated before the switch. Fix first: a global load balancer with health checks, a documented connection drain, and replication of idempotency keys before promotion. Later: a drill that measures how long old answers survive, and an alert when two regions accept the same idempotency key.
+grader: manual-review
+status: PUBLISHED
