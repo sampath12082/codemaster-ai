@@ -1,0 +1,70 @@
+id: spring-14731-checkout-guard-clauses
+technology: SPRING_BOOT
+versions:
+- '3.2'
+- '3.5'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Flatten Checkout Rules With Guard Clauses
+skills:
+- insecure-design
+- abuse-cases
+- rate-limits
+- business-rules
+- owasp
+objectives:
+- Use guard clauses to make rule order visible.
+statement: |
+  The method below returns the result of a checkout request. The rules are: a quantity outside 1 to 100 is REJECTED, first, whatever the login state. A valid quantity from a visitor who is not logged in gives NEEDS_LOGIN. A valid quantity from a logged-in user gives OK.
+
+  The method is correct, but the nested if statements are hard to read. Refactor it with guard clauses, which means checking the reject cases first and returning early. The results must be the same for every input. Keep the same signature.
+
+  ```
+  public String checkout(int quantity, boolean loggedIn) {
+      String result;
+      if (quantity >= 1 && quantity <= 100) {
+          if (loggedIn) {
+              result = "OK";
+          } else {
+              result = "NEEDS_LOGIN";
+          }
+      } else {
+          result = "REJECTED";
+      }
+      return result;
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public String checkout(int quantity, boolean loggedIn)
+signature: public String checkout(int quantity, boolean loggedIn)
+examples:
+- input: 5, true
+  output: '"OK"'
+- input: 0, true
+  output: '"REJECTED"'
+reference_links:
+- https://owasp.org/Top10/A04_2021-Insecure_Design/
+- https://cheatsheetseries.owasp.org/cheatsheets/Threat_Modeling_Cheat_Sheet.html
+- https://docs.spring.io/spring-boot/reference/
+concepts:
+- SPRING_BOOT.owasp-a04-insecure-design
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public String checkout(int quantity, boolean loggedIn) {
+      // Guard clause: reject a bad quantity before anything else is checked.
+      if (quantity < 1 || quantity > 100) {
+          return "REJECTED";
+      }
+      // Guard clause: a visitor must log in before the order can go on.
+      if (!loggedIn) {
+          return "NEEDS_LOGIN";
+      }
+      return "OK";
+  }
+grader: manual-review
+status: PUBLISHED

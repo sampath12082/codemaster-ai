@@ -1,0 +1,35 @@
+id: spring-14773-logged-out-every-five-minutes
+technology: SPRING_BOOT
+versions:
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Diagnosing Users Logged Out at Random Times
+skills:
+- authentication
+- login-security
+- sessions
+- passwords
+- owasp
+objectives:
+- Trace random sign-outs to per-server session storage.
+statement: |
+  A Spring Boot 3.5 application runs on three servers behind a load balancer. Since the team moved from one server to three, users report being signed out after a few minutes. Signing in works, and the user sees the page, then is sent back to the sign-in page on a later request. The sessions are stored in the memory of each server. No code changed in the sign-in flow.
+
+  Explain how you would confirm the cause, what you would do to stop the sign-outs now, and what you would change so the problem does not come back.
+examples:
+- input: 'Scenario: Diagnosing Users Logged Out at Random Times'
+  output: Confirm in-memory sessions per server, enable stickiness as a stopgap, move sessions to a shared store, and test a server stop during a session.
+reference_links:
+- https://owasp.org/Top10/A07_2021-Identification_and_Authentication_Failures/
+- https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html
+- https://docs.spring.io/spring-security/reference/
+concepts:
+- SPRING_BOOT.owasp-a07-auth-failures
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  The likely cause is that each server keeps its own session in memory. A request that lands on a different server does not find the session, so the user looks signed out. To confirm, check the load balancer's stickiness setting, and check the log lines for the session ID on different servers, or run a test that signs in and sends several requests. To stop it now, enable sticky sessions at the load balancer, which keeps a user on one server, and accept that a server restart still signs users out. The lasting fix is a shared session store, such as a database or a cache service that all servers use, so any server can read the session. Test the change by stopping one server during a session and checking that the user stays signed in. Also check that sessions expire, so a shared store does not grow without limit.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,61 @@
+id: spring-14703-sort-column-allow-list-bug
+technology: SPRING_BOOT
+versions:
+- '3.2'
+- '3.5'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Return Only Known Sort Columns
+skills:
+- sql-injection
+- named-parameters
+- allow-list
+- owasp
+- spring-data
+objectives:
+- Use an allow-list for names that cannot be bound as values.
+- Never return raw user text as a column name.
+statement: |
+  A search page lets users pick a column to sort by. The method below should return the column name for the ORDER BY part of a query. It may return only id, name or created. Any other text should give id, and so should null. Names are matched exactly, so Name is not allowed.
+
+  The method returns whatever text the user sent. A caller could then place any SQL into the query. Find the defect and fix the method so that it returns only the allowed names.
+
+  ```
+  public String sortColumn(String requested) {
+      if (requested == null) {
+          return "id";
+      }
+      return requested;
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public String sortColumn(String requested)
+signature: public String sortColumn(String requested)
+examples:
+- input: '"name"'
+  output: '"name"'
+- input: '"unknown"'
+  output: '"id"'
+reference_links:
+- https://owasp.org/Top10/A03_2021-Injection/
+- https://cheatsheetseries.owasp.org/cheatsheets/Query_Parameterization_Cheat_Sheet.html
+- https://docs.spring.io/spring-data/jpa/reference/jpa/query-methods.html
+concepts:
+- SPRING_BOOT.owasp-a03-injection
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public String sortColumn(String requested) {
+      // Allow-list: only these exact names may be returned.
+      if ("id".equals(requested) || "name".equals(requested) || "created".equals(requested)) {
+          return requested;
+      }
+      // Anything else, including null, falls back to the safe default.
+      return "id";
+  }
+grader: manual-review
+status: PUBLISHED

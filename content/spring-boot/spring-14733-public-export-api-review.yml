@@ -1,0 +1,35 @@
+id: spring-14733-public-export-api-review
+technology: SPRING_BOOT
+versions:
+- '3.2'
+- '3.5'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: 'Review: A Public Export Endpoint With No Limits'
+skills:
+- insecure-design
+- abuse-cases
+- rate-limits
+- business-rules
+- owasp
+objectives:
+- Review a public endpoint for missing design limits.
+statement: |
+  A Spring Boot 3.5 service has a public endpoint, GET /api/export, that returns every row of the orders table as JSON. It has no page size, no rate limit and no check on who calls it. The product team says the endpoint is used by a partner once a day. The team asks you to review the design before it goes to production.
+
+  Describe the findings you would raise, the order you would raise them in, and the change you would ask for in each case.
+examples:
+- input: 'Scenario: Review: A Public Export Endpoint With No Limits'
+  output: 'Findings in order: no authentication, no page size, no per-partner rate limit, and an over-broad response, each with a change and a test.'
+reference_links:
+- https://owasp.org/Top10/A04_2021-Insecure_Design/
+- https://cheatsheetseries.owasp.org/cheatsheets/Threat_Modeling_Cheat_Sheet.html
+- https://docs.spring.io/spring-boot/reference/
+concepts:
+- SPRING_BOOT.owasp-a04-insecure-design
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A useful review starts with the risk: the endpoint can return every order to anyone who calls it, and a single request can use a lot of memory and database time. The first finding is the missing authentication, which is a must-fix before release. The second is the missing page size: the endpoint should use paging with a maximum, and a partner that needs everything should use a job that writes a file in batches, or a time window that limits the rows. The third is the missing rate limit, which should be set per partner. The fourth is the design of the response, which should include only the fields the partner needs, so that a field added later is not exposed by default. Each finding should come with a test: an anonymous call is refused, a page request above the maximum is capped, and the response does not include internal columns. Raise the findings in that order.
+grader: manual-review
+status: PUBLISHED

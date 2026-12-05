@@ -1,0 +1,69 @@
+id: spring-14769-sign-in-guard-clauses
+technology: SPRING_BOOT
+versions:
+- '3.2'
+- '3.5'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Flatten the Sign-In Decision
+skills:
+- authentication
+- login-security
+- sessions
+- passwords
+- owasp
+objectives:
+- Order guard clauses so the most important refusal comes first.
+statement: |
+  The method below returns the result of a sign-in attempt. The rules are: a locked account gives LOCKED, whatever the password. An account that is not locked, but is not found, or has the wrong password, gives INVALID. Only a found account with the right password, and no lock, gives OK.
+
+  The method is correct, but the nested if statements are hard to read. Refactor it with guard clauses that return early, in the order: locked first, then the invalid cases, then OK. The results must be the same for every input. Keep the same signature.
+
+  ```
+  public String signIn(boolean locked, boolean userFound, boolean passwordOk) {
+      String result;
+      if (!locked) {
+          if (userFound && passwordOk) {
+              result = "OK";
+          } else {
+              result = "INVALID";
+          }
+      } else {
+          result = "LOCKED";
+      }
+      return result;
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public String signIn(boolean locked, boolean userFound, boolean passwordOk)
+signature: public String signIn(boolean locked, boolean userFound, boolean passwordOk)
+examples:
+- input: false, true, true
+  output: '"OK"'
+- input: true, true, true
+  output: '"LOCKED"'
+reference_links:
+- https://owasp.org/Top10/A07_2021-Identification_and_Authentication_Failures/
+- https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html
+- https://docs.spring.io/spring-security/reference/
+concepts:
+- SPRING_BOOT.owasp-a07-auth-failures
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public String signIn(boolean locked, boolean userFound, boolean passwordOk) {
+      // A lock is checked first, so a locked account never reaches the password check.
+      if (locked) {
+          return "LOCKED";
+      }
+      if (!userFound || !passwordOk) {
+          return "INVALID";
+      }
+      return "OK";
+  }
+grader: manual-review
+status: PUBLISHED
