@@ -31,7 +31,7 @@ import coverage_model as cm  # noqa: E402
 REPO_ROOT = cm.REPO_ROOT
 DEFAULT_OUT = REPO_ROOT / "docs" / "COVERAGE_REPORT.md"
 TECHNOLOGIES = (("JAVA", "Java"), ("SPRING_BOOT", "Spring Boot"), ("AWS", "AWS"),
-                ("DISTRIBUTED_SYSTEMS", "Distributed systems"))
+                ("DISTRIBUTED_SYSTEMS", "Distributed systems"), ("SOLUTION_ARCHITECTURE", "Solution architecture"))
 
 NOT_MEASURABLE_COMMON = (
     "Levels L1 and L5 to L8 are recorded only when an item declares `level` explicitly. Items without it map "
@@ -79,6 +79,10 @@ NOT_MEASURABLE_BY_TECH = {
         "Every distributed-systems concept uses CURRENT, so version coverage only shows that a concept has an item.",
         "Only the Microservices architecture domain has items so far. The Distributed systems fundamentals domain "
         "of coverage/distributed-systems.yml has none yet.",
+    ),
+    "SOLUTION_ARCHITECTURE": (
+        "Solution architecture items are quiz and written-answer items. Nothing is executed, so the answer keys are checked by review.",
+        "Every solution-architecture concept uses CURRENT, so version coverage only shows that a concept has an item.",
     ),
 }
 

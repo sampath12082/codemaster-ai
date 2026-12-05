@@ -12,6 +12,7 @@ Target for every metric: 95%. Metrics below target are flagged INCOMPLETE.
 | Spring Boot | 30.0% | 4.5% | 6.9% | 14.3% | 18.5% | 107 / 117 | INCOMPLETE |
 | AWS | 69.0% | 5.5% | 10.0% | 69.0% | 0.0% | 147 / 181 | INCOMPLETE |
 | Distributed systems | 100.0% | 36.2% | 40.5% | 100.0% | 30.8% | 709 / 709 | INCOMPLETE |
+| Solution architecture | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0 / 0 | INCOMPLETE |
 
 ## Focus areas (target 95% on all three)
 
@@ -23,6 +24,8 @@ Defined in `coverage/focus.yml`. Item counts are tag counts, so one item that ta
 | B. SOLID, design patterns and architecture styles (Java and Spring) | 34 | 476 | 100.0% | 100.0% | 100.0% | OK |
 | C. System design (tracks, named systems, reviews, incidents) | 28 | 392 | 100.0% | 100.0% | 100.0% | OK |
 | D. CI/CD governance | 16 | 224 | 100.0% | 100.0% | 100.0% | OK |
+| E. Design principles (SOLID and general principles) | 17 | 238 | 100.0% | 100.0% | 100.0% | OK |
+| F. Design patterns (creational, structural, behavioural, enterprise, anti-patterns) | 35 | 490 | 100.0% | 100.0% | 100.0% | OK |
 
 ## Metric definitions
 
@@ -977,3 +980,142 @@ None.
 - Distributed systems items are quiz items (MCQ, MULTI_SELECT, TRUE_FALSE, FILL_BLANK, OUTPUT_PREDICTION). Nothing is executed, and the server checks only the quiz format, so the answer keys are checked by review.
 - Every distributed-systems concept uses CURRENT, so version coverage only shows that a concept has an item.
 - Only the Microservices architecture domain has items so far. The Distributed systems fundamentals domain of coverage/distributed-systems.yml has none yet.
+
+## Solution architecture
+
+**Status: INCOMPLETE.** 5 of 5 metrics are below the 95% target.
+
+Published items: 0. Tagged: 0. Untagged: 0. Countable concepts: 32. Versions: CURRENT.
+
+### Metrics
+
+| Metric | Achieved / possible | Value | Target | Status |
+|---|---|---|---|---|
+| Concept coverage | 0 / 32 | 0.0% | 95% | INCOMPLETE |
+| Question type coverage | 0 / 448 | 0.0% | 95% | INCOMPLETE |
+| Difficulty coverage | 0 / 256 | 0.0% | 95% | INCOMPLETE |
+| Version coverage | 0 / 32 | 0.0% | 95% | INCOMPLETE |
+| Coding challenge coverage | 0 / 32 | 0.0% | 95% | INCOMPLETE |
+
+### Coverage by domain
+
+The same three headline metrics, computed over the leaves of each domain, so a finished area is not hidden by an unfinished one.
+
+| Domain | Concepts | Concept coverage | Question types | Difficulty | Status |
+|---|---|---|---|---|---|
+| Architecture foundations | 8 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
+| Architecture styles and integration | 9 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
+| Data and platform architecture | 8 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
+| Security, cost and change | 7 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
+
+### Question formats (Level 2)
+
+| Format | Items | Concepts with the format | Concepts without |
+|---|---|---|---|
+| MCQ | 0 | 0 | 32 |
+| MULTI_SELECT | 0 | 0 | 32 |
+| FILL_BLANK | 0 | 0 | 32 |
+| TRUE_FALSE | 0 | 0 | 32 |
+| OUTPUT_PREDICTION | 0 | 0 | 32 |
+| DEBUGGING | 0 | 0 | 32 |
+| CODE_COMPLETION | 0 | 0 | 32 |
+| CODING_CHALLENGE | 0 | 0 | 32 |
+| REFACTORING | 0 | 0 | 32 |
+| SCENARIO_INTERVIEW | 0 | 0 | 32 |
+| ARCHITECTURE_REVIEW | 0 | 0 | 32 |
+| DESIGN_DECISION | 0 | 0 | 32 |
+| PRODUCTION_DIAGNOSIS | 0 | 0 | 32 |
+| CASE_STUDY | 0 | 0 | 32 |
+
+### Difficulty levels (Level 3)
+
+| Level | Source | Items | Concepts with the level | Concepts without |
+|---|---|---|---|---|
+| L1 Beginner | not produced by the mapping | 0 | 0 | 32 |
+| L2 Basic | mapped from EASY | 0 | 0 | 32 |
+| L3 Intermediate | mapped from MEDIUM | 0 | 0 | 32 |
+| L4 Advanced | mapped from HARD | 0 | 0 | 32 |
+| L5 Senior Engineer | not produced by the mapping | 0 | 0 | 32 |
+| L6 Lead Engineer | not produced by the mapping | 0 | 0 | 32 |
+| L7 Architect | not produced by the mapping | 0 | 0 | 32 |
+| L8 Engineering Manager | not produced by the mapping | 0 | 0 | 32 |
+
+### Versions
+
+| Version | Applicable concepts | Covered | Value |
+|---|---|---|---|
+| CURRENT | 32 | 0 | 0.0% |
+
+### Missing concepts (32 of 32)
+
+
+**Architecture foundations > Requirements and quality attributes > Driving the design**
+
+- `SOLUTION_ARCHITECTURE.sa-quality-attributes` Quality attributes and non-functional requirements [CURRENT]
+- `SOLUTION_ARCHITECTURE.sa-tradeoff-analysis` Trade-off analysis between competing quality attributes [CURRENT]
+- `SOLUTION_ARCHITECTURE.sa-constraints-assumptions` Constraints, assumptions and risks [CURRENT]
+- `SOLUTION_ARCHITECTURE.sa-stakeholder-concerns` Stakeholder concerns and architecture views [CURRENT]
+
+**Architecture foundations > Communicating and governing architecture > Documentation and decisions**
+
+- `SOLUTION_ARCHITECTURE.sa-adr` Architecture decision records [CURRENT]
+- `SOLUTION_ARCHITECTURE.sa-c4-diagrams` C4 model and useful architecture diagrams [CURRENT]
+- `SOLUTION_ARCHITECTURE.sa-fitness-functions` Fitness functions and architecture governance [CURRENT]
+- `SOLUTION_ARCHITECTURE.sa-tech-debt-architecture` Architectural technical debt and when to pay it down [CURRENT]
+
+**Architecture styles and integration > Choosing a style > Style selection**
+
+- `SOLUTION_ARCHITECTURE.sa-monolith-modular-microservices` Monolith, modular monolith or microservices for a given context [CURRENT]
+- `SOLUTION_ARCHITECTURE.sa-event-driven-architecture` Event-driven architecture: when it fits and what it costs [CURRENT]
+- `SOLUTION_ARCHITECTURE.sa-serverless-architecture` Serverless architecture trade-offs [CURRENT]
+- `SOLUTION_ARCHITECTURE.sa-multi-tenancy` Multi-tenancy models and isolation [CURRENT]
+
+**Architecture styles and integration > Integration > Connecting systems**
+
+- `SOLUTION_ARCHITECTURE.sa-sync-vs-async-integration` Synchronous versus asynchronous integration [CURRENT]
+- `SOLUTION_ARCHITECTURE.sa-api-gateway-bff` API gateway and backend-for-frontend [CURRENT]
+- `SOLUTION_ARCHITECTURE.sa-api-contracts-versioning` API contracts, versioning and compatibility [CURRENT]
+- `SOLUTION_ARCHITECTURE.sa-broker-selection` Choosing a message broker or streaming platform [CURRENT]
+- `SOLUTION_ARCHITECTURE.sa-orchestration-vs-choreography` Orchestration versus choreography [CURRENT]
+
+**Data and platform architecture > Data architecture > Data decisions**
+
+- `SOLUTION_ARCHITECTURE.sa-data-ownership` Data ownership and database per service [CURRENT]
+- `SOLUTION_ARCHITECTURE.sa-polyglot-persistence` Choosing data stores: relational, document, key-value, search [CURRENT]
+- `SOLUTION_ARCHITECTURE.sa-consistency-choices` Consistency, availability and partition trade-offs in design [CURRENT]
+- `SOLUTION_ARCHITECTURE.sa-caching-strategy` Caching strategy at system level [CURRENT]
+
+**Data and platform architecture > Platform and operations > Running the system**
+
+- `SOLUTION_ARCHITECTURE.sa-resilience-dr` Resilience, RTO, RPO and disaster recovery strategies [CURRENT]
+- `SOLUTION_ARCHITECTURE.sa-scalability-capacity` Scalability and capacity planning [CURRENT]
+- `SOLUTION_ARCHITECTURE.sa-observability-architecture` Observability architecture: logs, metrics, traces and SLOs [CURRENT]
+- `SOLUTION_ARCHITECTURE.sa-multi-region` Multi-region and multi-cloud trade-offs [CURRENT]
+
+**Security, cost and change > Security and compliance > Secure by design**
+
+- `SOLUTION_ARCHITECTURE.sa-zero-trust` Zero trust and defence in depth [CURRENT]
+- `SOLUTION_ARCHITECTURE.sa-identity-architecture` Identity, authentication and authorisation architecture [CURRENT]
+- `SOLUTION_ARCHITECTURE.sa-compliance-residency` Compliance, data residency and auditability [CURRENT]
+
+**Security, cost and change > Cost, sourcing and modernisation > Business-driven decisions**
+
+- `SOLUTION_ARCHITECTURE.sa-build-vs-buy` Build versus buy and vendor lock-in [CURRENT]
+- `SOLUTION_ARCHITECTURE.sa-cost-tco` Cost modelling and total cost of ownership [CURRENT]
+- `SOLUTION_ARCHITECTURE.sa-cloud-migration` Cloud migration strategies (rehost, replatform, refactor) [CURRENT]
+- `SOLUTION_ARCHITECTURE.sa-legacy-modernisation` Legacy modernisation and incremental replacement [CURRENT]
+
+### Not measurable yet
+
+- Levels L1 and L5 to L8 are recorded only when an item declares `level` explicitly. Items without it map EASY to L2, MEDIUM to L3 and HARD to L4, so older items never reach L1 or L5 to L8.
+- The server still has three difficulty values. A declared level must agree with its difficulty (L1, L2 EASY; L3 MEDIUM; L4 to L8 HARD), so the app shows EASY, MEDIUM or HARD, not the finer level.
+- Formats other than the quiz types, coding and scenario are written-answer or java-driver items whose `type` names the format. The `type` is a label: nothing checks that the item really is a debugging or refactoring exercise except review.
+- Level 5 practical dimensions (debugging, optimisation, performance, code review, security, production support) are not recorded per item.
+- Level 6 interview company styles and categories are not recorded per item.
+- Level 8 learner analytics (mastery, accuracy and retention trends) are not implemented, so no learner data is measured here.
+- Level 9 quality rules: the validator checks schema, ids, hidden-test leaks and tag validity. It does not check duplicates in meaning, ambiguity, realism or factual currency.
+- Level 20 (15-dimension matrix) is not recorded per item.
+- Tags are declared by the author. The audit checks that a tag exists and that its versions apply. It cannot check that a question really exercises the concept.
+- Published items without tags are excluded from every metric. Their count is shown per technology.
+- Solution architecture items are quiz and written-answer items. Nothing is executed, so the answer keys are checked by review.
+- Every solution-architecture concept uses CURRENT, so version coverage only shows that a concept has an item.
