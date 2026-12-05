@@ -1,0 +1,30 @@
+id: ds-11374-decide-leader-coordination
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Choosing Leader Coordination for a Batch Scheduler
+skills:
+- consensus
+- raft
+- paxos
+- leader-election
+- majorities
+objectives:
+- Choosing Leader Coordination for a Batch Scheduler
+statement: 'A team needs one active leader for a batch scheduler. Options: a Raft-based coordination service with leases and fencing tokens, a conditional update on a database row with an expiry, a Redis lock with an expiry, or a Paxos-based library. Decide, justify your choice, and say what must be true for the choice to be safe.'
+examples:
+- input: 'Scenario: Choosing Leader Coordination for a Batch Scheduler'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://raft.github.io/
+- https://lamport.azurewebsites.net/pubs/paxos-simple.pdf
+concepts:
+- DISTRIBUTED_SYSTEMS.consensus-raft
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Recommended: a consensus-based coordination service with leases and fencing tokens. It guarantees at most one leader per term, and it issues a monotonic token that the protected resource can check. A database row with a conditional update is simpler and acceptable when the database is already the source of truth and is highly available. The row's expiry acts as the lease, and the row version acts as the token. A Redis lock with an expiry is unsafe for correctness: a paused client can keep acting after its lease expires, and without a fencing token the resource cannot reject its writes. A Paxos-based library gives the same safety as Raft, so the choice depends on team familiarity and tooling. For the choice to be safe, the resource must check the fencing token, timing assumptions must affect only liveness and never correctness, and lease durations must exceed the normal pause budget. When not to use consensus: when the leader only controls an optimisation, such as cache warming, where two leaders are harmless. Interview angle: the fencing token is the point, not the lease. Production angle: monitor lease renewals, election counts, and rejected stale tokens.
+grader: manual-review
+status: PUBLISHED

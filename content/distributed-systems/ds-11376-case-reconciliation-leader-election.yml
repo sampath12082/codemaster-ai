@@ -1,0 +1,30 @@
+id: ds-11376-case-reconciliation-leader-election
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Leader Election for a Multi-Region Reconciliation Service
+skills:
+- consensus
+- raft
+- paxos
+- leader-election
+- majorities
+objectives:
+- Leader Election for a Multi-Region Reconciliation Service
+statement: A payments company runs a reconciliation service in two regions. Only one active reconciler may write settlement adjustments for a merchant at any time. Today the team uses a lock in a cache with a 30-second expiry, and during a region failover two reconcilers occasionally wrote adjustments for the same merchant. Design the coordination approach, the handling of failover and partitions, the rollout and tests, and the trade-offs.
+examples:
+- input: 'Scenario: Leader Election for a Multi-Region Reconciliation Service'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://raft.github.io/
+- https://lamport.azurewebsites.net/pubs/paxos-simple.pdf
+concepts:
+- DISTRIBUTED_SYSTEMS.consensus-raft
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Requirements: safety matters more than availability for adjustments, so two writers for one merchant must never happen. The work is per merchant, so leases can be per merchant or per group of merchants. Design: a consensus-backed coordination service, replicated across the regions with a quorum, issues a lease and a monotonic fencing token for each merchant. The adjustment store checks the token with a conditional write and rejects any write whose token is lower than the highest it has accepted. Failover: the new region obtains a higher token, and writers in the old region hold stale tokens and are rejected. Partitions: if the coordination quorum is unreachable, reconcilers stop writing and queue their work, which is fail closed. A cache-based lock is not acceptable, because expiry does not stop a paused holder from writing. Rollout: shadow the fencing checks and log rejections without enforcing them, then enforce per merchant cohort, and run a game day that pauses the active reconciler past its lease and fails a region. Tests: fault injection with long pauses and clock skew, and an invariant check that no merchant has accepted adjustments from two different tokens. Trade-offs: cross-region consensus adds latency to lease renewal; fail closed delays settlement during partitions; per-merchant leases mean many objects to monitor. Interview and production angle: alert on rejected tokens, renewal latency, and queue depth during partitions.
+grader: manual-review
+status: PUBLISHED

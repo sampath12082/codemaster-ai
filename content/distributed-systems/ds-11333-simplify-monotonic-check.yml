@@ -1,0 +1,69 @@
+id: ds-11333-simplify-monotonic-check
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Simplify the Monotonic Check
+skills:
+- consistency
+- session-guarantees
+- read-your-writes
+- monotonic-reads
+objectives:
+- Simplify the Monotonic Check
+statement: |
+  The method below returns one boolean per read in a session: true when the read's position is at least every position seen before it. Positions are non-negative integers. The behaviour is correct, but the first read is a special case and the choice between true and false is written out with nested branches. Refactor it so that there is no special case for the first read and no nested if-else. Use a running maximum that starts at -1. The same inputs must give the same outputs.
+
+  ```
+  public boolean[] monotonicOk(int[] positions) {
+      boolean[] ok = new boolean[positions.length];
+      int highest = -1;
+      for (int i = 0; i < positions.length; i++) {
+          boolean good;
+          if (i == 0) {
+              good = true;
+          } else {
+              if (positions[i] >= highest) {
+                  good = true;
+              } else {
+                  good = false;
+              }
+          }
+          if (positions[i] > highest) {
+              highest = positions[i];
+          }
+          ok[i] = good;
+      }
+      return ok;
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public boolean[] monotonicOk(int[] positions)
+signature: public boolean[] monotonicOk(int[] positions)
+examples:
+- input: positions = [3, 5, 4]
+  output: '[true, true, false]'
+reference_links:
+- https://jepsen.io/consistency
+- https://learn.microsoft.com/en-us/azure/cosmos-db/consistency-levels
+concepts:
+- DISTRIBUTED_SYSTEMS.session-guarantees
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public boolean[] monotonicOk(int[] positions) {
+      boolean[] ok = new boolean[positions.length];
+      int highest = -1;
+      for (int i = 0; i < positions.length; i++) {
+          ok[i] = positions[i] >= highest;
+          highest = Math.max(highest, positions[i]);
+      }
+      return ok;
+  }
+grader: manual-review
+status: PUBLISHED

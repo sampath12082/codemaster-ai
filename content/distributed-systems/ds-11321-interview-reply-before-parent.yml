@@ -1,0 +1,30 @@
+id: ds-11321-interview-reply-before-parent
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Replies Appearing Before Their Parent in an Interview
+skills:
+- consistency
+- causality
+- eventual-consistency
+- happens-before
+objectives:
+- Replies Appearing Before Their Parent in an Interview
+statement: 'In an interview you are told: a comment thread is replicated across three regions, and users sometimes see a reply before the comment it answers. Explain the guarantee you would add, how you would implement it at a basic level, and what you would give up.'
+examples:
+- input: 'Scenario: Replies Appearing Before Their Parent in an Interview'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://jepsen.io/consistency
+- https://learn.microsoft.com/en-us/azure/cosmos-db/consistency-levels
+- https://cassandra.apache.org/doc/latest/
+concepts:
+- DISTRIBUTED_SYSTEMS.causal-eventual
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Clarify whether the thread needs causal order only, how many regions there are, and whether there is a single leader for writes. Name the requirement: causal consistency, so that a reply is applied only after its parent. Mechanism: each write carries its dependencies, such as the parent id or a vector of what the writer had seen. A replica buffers a write until its dependencies are applied, which is the same rule as a causal delivery queue. Basic implementation: a dependency list or vector clock per write, and a pending buffer per replica. Do not rely on wall-clock timestamps alone, because clock skew can order a reply before its parent. What you give up: latency, since buffered writes wait; memory for the pending buffer; and the complexity of a dependency that never arrives, which needs a timeout and an alert. When not to use this: a single leader with synchronous replication already preserves the order, and showing a reply a little late may be acceptable. Interview angle: name the guarantee precisely and say that causal consistency is cheaper than linearizability. Production angle: track the size of the pending buffer and the age of its oldest write.
+grader: manual-review
+status: PUBLISHED

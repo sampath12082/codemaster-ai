@@ -1,0 +1,56 @@
+id: ds-11329-session-token-check
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Checking Replica Positions Against a Session Token
+skills:
+- consistency
+- session-guarantees
+- read-your-writes
+- monotonic-reads
+objectives:
+- Checking Replica Positions Against a Session Token
+statement: The program checks two things. First, it compares each replica's applied position with the session token 5, and writes "ok" when the replica has reached the token and "stale" when it has not, separated by commas. Second, it walks through three reads with the positions 4, 2 and 6, counts the reads that go backwards, and keeps the highest position seen. It prints the first result, a space, the number of backward reads, a space, and the highest position seen. What does it print?
+reference_links:
+- https://jepsen.io/consistency
+- https://learn.microsoft.com/en-us/azure/cosmos-db/consistency-levels
+concepts:
+- DISTRIBUTED_SYSTEMS.session-guarantees
+quiz:
+  snippet: |
+    public class Main {
+        public static void main(String[] args) {
+            int[] replicaLog = {3, 5, 4};
+            int token = 5;
+            StringBuilder out = new StringBuilder();
+            for (int i = 0; i < replicaLog.length; i++) {
+                out.append(replicaLog[i] >= token ? "ok" : "stale");
+                if (i < replicaLog.length - 1) {
+                    out.append(",");
+                }
+            }
+            int seen = 0;
+            int regressions = 0;
+            for (int r : new int[]{4, 2, 6}) {
+                if (r >= seen) {
+                    seen = r;
+                } else {
+                    regressions++;
+                }
+            }
+            out.append(" ").append(regressions).append(" ").append(seen);
+            System.out.println(out);
+        }
+    }
+  options:
+  - ok,stale,ok 1 6
+  - stale,ok,stale 1 6
+  - stale,ok,stale 0 6
+  - ok,ok,ok 0 6
+  answer: 1
+  explanation: Positions 3 and 4 have not reached token 5, so those replicas are stale for this session, and the replica at position 5 is acceptable. The reads go 4, 2, 6. The read at 2 goes back behind 4, which is one regression, and the highest position seen ends at 6. Monotonic reads forbids the regression, and the token check is the mechanism that enforces read-your-writes.
+grader: quiz
+status: PUBLISHED

@@ -1,0 +1,52 @@
+id: ds-11303-real-time-violation-pairs
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Counting Real-Time Ordering Violations
+skills:
+- consistency
+- linearizability
+- real-time-order
+objectives:
+- Counting Real-Time Ordering Violations
+statement: The program below counts ordered pairs (a, b) of operations where a ended before b started, b is a read, and b returned a smaller value than a. What does it print?
+reference_links:
+- https://jepsen.io/consistency
+- https://learn.microsoft.com/en-us/azure/cosmos-db/consistency-levels
+concepts:
+- DISTRIBUTED_SYSTEMS.linearizability
+quiz:
+  snippet: |
+    import java.util.List;
+
+    public class Main {
+        record Op(String kind, int start, int end, int value) {}
+
+        public static void main(String[] args) {
+            List<Op> ops = List.of(
+                new Op("write", 0, 4, 1),
+                new Op("read", 5, 6, 1),
+                new Op("read", 7, 8, 0));
+            int violations = 0;
+            for (Op a : ops) {
+                for (Op b : ops) {
+                    if (a.end() < b.start() && b.kind().equals("read") && b.value() < a.value()) {
+                        violations++;
+                    }
+                }
+            }
+            System.out.println(violations);
+        }
+    }
+  options:
+  - '0'
+  - '1'
+  - '2'
+  - '3'
+  answer: 2
+  explanation: Two pairs qualify. The write of 1 finished at time 4, before the read starting at 7 returned 0. The read that returned 1 finished at time 6, before the read that returned 0 started at time 7. Both break real-time order for a register whose values only move forward. The program counts pairwise violations; it is not a full linearizability checker, which must search for one order of all operations that fits every real-time constraint.
+grader: quiz
+status: PUBLISHED

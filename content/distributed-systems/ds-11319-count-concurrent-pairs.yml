@@ -1,0 +1,70 @@
+id: ds-11319-count-concurrent-pairs
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Count Concurrent Event Pairs
+skills:
+- consistency
+- causality
+- eventual-consistency
+- happens-before
+objectives:
+- Count Concurrent Event Pairs
+statement: |
+  Each event has a vector clock with one counter per replica, and all clocks have the same length. Event i happened before event j when every entry of clock i is at most the matching entry of clock j, and at least one entry is strictly smaller. Two events are concurrent when neither happened before the other. Given the clocks, return the number of pairs (i, j) with i < j that are concurrent. Assume no two events have identical clocks.
+
+  Write the solution in Java, as a method with this signature:
+
+      public int countConcurrentPairs(int[][] clocks)
+signature: public int countConcurrentPairs(int[][] clocks)
+examples:
+- input: clocks = [[1, 0, 0], [1, 1, 0], [0, 0, 2]]
+  output: '2'
+reference_links:
+- https://jepsen.io/consistency
+- https://learn.microsoft.com/en-us/azure/cosmos-db/consistency-levels
+- https://cassandra.apache.org/doc/latest/
+concepts:
+- DISTRIBUTED_SYSTEMS.causal-eventual
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public int countConcurrentPairs(int[][] clocks) {
+      int count = 0;
+      for (int i = 0; i < clocks.length; i++) {
+          for (int j = i + 1; j < clocks.length; j++) {
+              boolean iFirst = true;
+              boolean iStrict = false;
+              for (int k = 0; k < clocks[i].length; k++) {
+                  if (clocks[i][k] > clocks[j][k]) {
+                      iFirst = false;
+                  }
+                  if (clocks[i][k] < clocks[j][k]) {
+                      iStrict = true;
+                  }
+              }
+              boolean jFirst = true;
+              boolean jStrict = false;
+              for (int k = 0; k < clocks[j].length; k++) {
+                  if (clocks[j][k] > clocks[i][k]) {
+                      jFirst = false;
+                  }
+                  if (clocks[j][k] < clocks[i][k]) {
+                      jStrict = true;
+                  }
+              }
+              boolean iBeforeJ = iFirst && iStrict;
+              boolean jBeforeI = jFirst && jStrict;
+              if (!iBeforeJ && !jBeforeI) {
+                  count++;
+              }
+          }
+      }
+      return count;
+  }
+grader: manual-review
+status: PUBLISHED

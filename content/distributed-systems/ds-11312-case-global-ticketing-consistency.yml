@@ -1,0 +1,28 @@
+id: ds-11312-case-global-ticketing-consistency
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Seat Sales Across Regions for a Major Event
+skills:
+- consistency
+- linearizability
+- real-time-order
+objectives:
+- Seat Sales Across Regions for a Major Event
+statement: A global ticketing platform sells seats for a major event. Seats are sold from several regions. The inventory store is replicated across regions with asynchronous replication, and users see seat maps from their nearest replica. During the on-sale, the same seat is sold twice from two regions. Design the consistency model for inventory and the seat map, the write path for a purchase, the behaviour during a region partition, the rollout and tests, and the customer-facing trade-offs.
+examples:
+- input: 'Scenario: Seat Sales Across Regions for a Major Event'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://jepsen.io/consistency
+- https://learn.microsoft.com/en-us/azure/cosmos-db/consistency-levels
+concepts:
+- DISTRIBUTED_SYSTEMS.linearizability
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Consistency model: seat-level linearizability, with one authoritative owner per seat, so a sale is a conditional write that succeeds once. Do not make the whole catalogue linearizable: event pages, pricing and seat maps can be stale. Write path: a purchase places a short hold with an expiry on the owner of the seat (a conditional write), then takes payment, then converts the hold into a sale. Seat map: eventually consistent with a freshness marker, and the owner validates each purchase attempt, so a stale map shows a seat as free only until the attempt fails cleanly. Partition: the owner region keeps selling its own seats; other regions either use pre-allocated blocks of seats or fail closed with a clear message, and the choice is made explicitly before the event, not during it. Rollout: shadow the conditional holds for one event, load test at twice the expected on-sale peak, then a game day that cuts a region from the others. Operational checks: duplicate sales must be zero, verified by a reconciliation job; hold expiry time; replication lag per region. Trade-offs: blocks reduce cross-region latency but can strand seats; queueing improves fairness but lengthens waits; holds that expire can frustrate users who are paying. Interview angle: state the guarantee at seat level and explain why global linearizability is not needed. Production angle: alert on hold conflicts, hold expiries and reconciliation mismatches.
+grader: manual-review
+status: PUBLISHED

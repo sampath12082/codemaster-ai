@@ -1,0 +1,79 @@
+id: ds-11318-complete-causal-apply-loop
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: CODE_COMPLETION
+difficulty: MEDIUM
+level: L3
+title: Complete the Causal Apply Loop
+skills:
+- consistency
+- causality
+- eventual-consistency
+- happens-before
+objectives:
+- Complete the Causal Apply Loop
+statement: |
+  A replica holds pending writes, given as `owners[k]`, the replica that issued write k, and `deps[k]`, its dependency vector. The replica's `applied` array counts writes applied per replica. Write k is ready when `applied[i] >= deps[k][i]` for every index i. Applying a ready write adds 1 to `applied[owners[k]]`, marks it done and counts it. Repeat passes until a pass applies nothing, and return the number of writes applied. Each write is applied at most once. Complete the two marked parts.
+
+  ```
+  public int applyReady(int[] applied, int[] owners, int[][] deps) {
+      boolean[] done = new boolean[owners.length];
+      int count = 0;
+      boolean progress = true;
+      while (progress) {
+          progress = false;
+          for (int k = 0; k < owners.length; k++) {
+              // complete: if write k is not done and every dependency is applied,
+              // apply it, mark it done, count it, and set progress
+          }
+      }
+      return count;
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public int applyReady(int[] applied, int[] owners, int[][] deps)
+signature: public int applyReady(int[] applied, int[] owners, int[][] deps)
+examples:
+- input: applied = [0, 0], owners = [0, 1], deps = [[0, 0], [1, 0]]
+  output: '2'
+reference_links:
+- https://jepsen.io/consistency
+- https://learn.microsoft.com/en-us/azure/cosmos-db/consistency-levels
+- https://cassandra.apache.org/doc/latest/
+concepts:
+- DISTRIBUTED_SYSTEMS.causal-eventual
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public int applyReady(int[] applied, int[] owners, int[][] deps) {
+      boolean[] done = new boolean[owners.length];
+      int count = 0;
+      boolean progress = true;
+      while (progress) {
+          progress = false;
+          for (int k = 0; k < owners.length; k++) {
+              if (done[k]) {
+                  continue;
+              }
+              boolean ready = true;
+              for (int i = 0; i < applied.length; i++) {
+                  if (applied[i] < deps[k][i]) {
+                      ready = false;
+                  }
+              }
+              if (ready) {
+                  applied[owners[k]]++;
+                  done[k] = true;
+                  count++;
+                  progress = true;
+              }
+          }
+      }
+      return count;
+  }
+grader: manual-review
+status: PUBLISHED

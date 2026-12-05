@@ -1,0 +1,29 @@
+id: ds-11363-case-catalogue-conflict-plan
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Conflict Plan for a Multi-Region Catalogue Editor
+skills:
+- conflict-resolution
+- last-write-wins
+- crdt
+- merge
+objectives:
+- Conflict Plan for a Multi-Region Catalogue Editor
+statement: A retailer's product catalogue is edited by merchandisers in five regions, sometimes offline, and by bulk imports from suppliers. Prices, descriptions, tags, images and deletions all change. Users report that prices flip back after an import, tags vanish, and deleted products return. Design the conflict plan per field, the merge and ordering rules, the handling of offline edits and imports, the rollout, the tests, and the trade-offs.
+examples:
+- input: 'Scenario: Conflict Plan for a Multi-Region Catalogue Editor'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://crdt.tech/
+- https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf
+concepts:
+- DISTRIBUTED_SYSTEMS.conflict-resolution
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Per field: prices are owned by a single approver per product, written with a version check, so two concurrent price changes never merge silently; a stale import is rejected and reported. Descriptions use last-write-wins per field with a server-assigned sequence, and a rule that a human edit beats an import for the same field. Tags use an observed-remove set so an added tag and a removed tag from different editors both survive correctly. Images are a set of references, so adds merge and removals use tombstones. Deletions are tombstones with a retention window, so that a product deleted in one region cannot return from a stale import. Offline edits are queued with the version they were based on, and a conflict is shown to the editor when the field changed underneath them. Bulk imports are applied as one batch per supplier with a version guard. Rollout: start with tags and deletions, then prices behind a flag, then imports; shadow the new rules and compare with the current outcome. Tests: property-based convergence tests with random orders of edits, imports and deletes, and a test that a deleted product never returns. Trade-offs: owners and version checks add friction for editors; tombstones keep data longer; rejected imports need a review queue. Interview and production angle: decide merge rules per field, and monitor rejected writes and resurrected products, which must be zero.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,55 @@
+id: ds-11316-vector-clock-before
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Comparing Vector Clocks
+skills:
+- consistency
+- causality
+- eventual-consistency
+- happens-before
+objectives:
+- Comparing Vector Clocks
+statement: 'Each event carries a vector clock with one counter per replica. The program compares two clocks with `before(a, b)`, which returns true when every entry of a is at most the matching entry of b and at least one entry is strictly smaller. It prints four results separated by single spaces: before(post, reply), before(reply, post), before(post, other) and before(other, post). What does it print?'
+reference_links:
+- https://jepsen.io/consistency
+- https://learn.microsoft.com/en-us/azure/cosmos-db/consistency-levels
+- https://cassandra.apache.org/doc/latest/
+concepts:
+- DISTRIBUTED_SYSTEMS.causal-eventual
+quiz:
+  snippet: |
+    public class Main {
+        static boolean before(int[] a, int[] b) {
+            boolean strictlyLess = false;
+            for (int i = 0; i < a.length; i++) {
+                if (a[i] > b[i]) {
+                    return false;
+                }
+                if (a[i] < b[i]) {
+                    strictlyLess = true;
+                }
+            }
+            return strictlyLess;
+        }
+
+        public static void main(String[] args) {
+            int[] post = {1, 0, 0};
+            int[] reply = {1, 1, 0};
+            int[] other = {0, 0, 2};
+            System.out.println(before(post, reply) + " " + before(reply, post) + " "
+                + before(post, other) + " " + before(other, post));
+        }
+    }
+  options:
+  - true true false false
+  - false true false true
+  - true false false false
+  - false false false false
+  answer: 2
+  explanation: The reply's clock [1,1,0] dominates the post's clock [1,0,0] and never falls below it, so the post happened before the reply, and the reverse check fails at the second entry. The other event is larger than the post in its third entry, while the post is larger in its first entry, so neither clock dominates the other. Those two events are concurrent, and causal consistency allows any order for them.
+grader: quiz
+status: PUBLISHED

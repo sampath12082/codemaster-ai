@@ -1,0 +1,69 @@
+id: ds-11320-flatten-happened-before
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Flatten the Happened-Before Check
+skills:
+- consistency
+- causality
+- eventual-consistency
+- happens-before
+objectives:
+- Flatten the Happened-Before Check
+statement: |
+  The method below returns true when clock `a` happened before clock `b`: every entry of `a` is at most the matching entry of `b`, and at least one entry is strictly smaller. Both arrays have the same length, and entries are non-negative integers. The behaviour is correct, but it uses two flags and a final if-else. Refactor it with a single loop, an early return when an entry of `a` is larger, and a plain return of the strict flag. The same inputs must give the same outputs.
+
+  ```
+  public boolean happenedBefore(int[] a, int[] b) {
+      boolean allLessOrEqual = true;
+      boolean anyLess = false;
+      for (int i = 0; i < a.length; i++) {
+          if (a[i] > b[i]) {
+              allLessOrEqual = false;
+          }
+          if (a[i] < b[i]) {
+              anyLess = true;
+          }
+      }
+      if (allLessOrEqual && anyLess) {
+          return true;
+      } else {
+          return false;
+      }
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public boolean happenedBefore(int[] a, int[] b)
+signature: public boolean happenedBefore(int[] a, int[] b)
+examples:
+- input: a = [1, 0, 0], b = [1, 1, 0]
+  output: 'true'
+reference_links:
+- https://jepsen.io/consistency
+- https://learn.microsoft.com/en-us/azure/cosmos-db/consistency-levels
+- https://cassandra.apache.org/doc/latest/
+concepts:
+- DISTRIBUTED_SYSTEMS.causal-eventual
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public boolean happenedBefore(int[] a, int[] b) {
+      boolean anyLess = false;
+      for (int i = 0; i < a.length; i++) {
+          if (a[i] > b[i]) {
+              return false;
+          }
+          if (a[i] < b[i]) {
+              anyLess = true;
+          }
+      }
+      return anyLess;
+  }
+grader: manual-review
+status: PUBLISHED

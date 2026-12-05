@@ -1,0 +1,30 @@
+id: ds-11322-review-timestamp-ordered-cache
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Reviewing a Cache That Orders Comments by Client Time
+skills:
+- consistency
+- causality
+- eventual-consistency
+- happens-before
+objectives:
+- Reviewing a Cache That Orders Comments by Client Time
+statement: Review this design. Comment updates go to a cache in every region. Each update carries the client's wall-clock time, and the cache keeps the update with the newest timestamp. Replies are stored as separate records that reference their parent. Identify the risks and propose a fix.
+examples:
+- input: 'Scenario: Reviewing a Cache That Orders Comments by Client Time'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://jepsen.io/consistency
+- https://learn.microsoft.com/en-us/azure/cosmos-db/consistency-levels
+- https://cassandra.apache.org/doc/latest/
+concepts:
+- DISTRIBUTED_SYSTEMS.causal-eventual
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Risks: client clocks are skewed, so an older update can win. A reply record can reach the cache before its parent record, and a reader then sees an orphan reply. The design does not track dependencies, so causal order is never enforced. Last-write-wins on the thread body and separate reply records create two sources of truth that can disagree. Proposal: order each thread's writes with a server-assigned sequence (one writer per thread), or carry version vectors from the write path, not client time. Store each reply with the parent version it depends on, and serve it only when that version is present. If the business allows, keep the replies in a grow-only set rather than a single value. Trade-offs: a server sequence adds a hop and a per-thread leader; version vectors add metadata and comparison cost. When not to apply this fix: a read-mostly cache where a reply shown a few seconds late is acceptable. Monitoring: orphan reply count, cache version skew, and overwrites where an older update replaced a newer one. Interview angle: last-write-wins by client time is not a causal guarantee, and saying so is the point of the review.
+grader: manual-review
+status: PUBLISHED

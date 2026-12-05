@@ -11,7 +11,7 @@ Target for every metric: 95%. Metrics below target are flagged INCOMPLETE.
 | Java | 100.0% | 100.0% | 99.8% | 100.0% | 100.0% | 5736 / 5766 | COMPLETE |
 | Spring Boot | 30.0% | 4.5% | 6.9% | 14.3% | 18.5% | 107 / 117 | INCOMPLETE |
 | AWS | 69.0% | 5.5% | 10.0% | 69.0% | 0.0% | 147 / 181 | INCOMPLETE |
-| Distributed systems | 100.0% | 74.8% | 75.5% | 100.0% | 72.7% | 1487 / 1487 | INCOMPLETE |
+| Distributed systems | 100.0% | 78.6% | 79.1% | 100.0% | 76.9% | 1564 / 1564 | INCOMPLETE |
 | Solution architecture | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0 / 0 | INCOMPLETE |
 
 ## Focus areas (target 95% on all three)
@@ -900,17 +900,17 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 
 **Status: INCOMPLETE.** 3 of 5 metrics are below the 95% target.
 
-Published items: 1487. Tagged: 1487. Untagged: 0. Countable concepts: 143. Versions: CURRENT.
+Published items: 1564. Tagged: 1564. Untagged: 0. Countable concepts: 143. Versions: CURRENT.
 
 ### Metrics
 
 | Metric | Achieved / possible | Value | Target | Status |
 |---|---|---|---|---|
 | Concept coverage | 143 / 143 | 100.0% | 95% | OK |
-| Question type coverage | 1497 / 2002 | 74.8% | 95% | INCOMPLETE |
-| Difficulty coverage | 864 / 1144 | 75.5% | 95% | INCOMPLETE |
+| Question type coverage | 1574 / 2002 | 78.6% | 95% | INCOMPLETE |
+| Difficulty coverage | 905 / 1144 | 79.1% | 95% | INCOMPLETE |
 | Version coverage | 143 / 143 | 100.0% | 95% | OK |
-| Coding challenge coverage | 104 / 143 | 72.7% | 95% | INCOMPLETE |
+| Coding challenge coverage | 110 / 143 | 76.9% | 95% | INCOMPLETE |
 
 ### Coverage by domain
 
@@ -919,7 +919,7 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 | Domain | Concepts | Concept coverage | Question types | Difficulty | Status |
 |---|---|---|---|---|---|
 | Microservices architecture | 50 | 100.0% | 100.0% | 98.0% | OK |
-| Distributed systems fundamentals | 53 | 100.0% | 31.9% | 35.8% | INCOMPLETE |
+| Distributed systems fundamentals | 53 | 100.0% | 42.3% | 45.5% | INCOMPLETE |
 | System design programme | 24 | 100.0% | 100.0% | 100.0% | OK |
 | CI/CD and delivery governance | 16 | 100.0% | 100.0% | 100.0% | OK |
 
@@ -927,33 +927,33 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 
 | Format | Items | Concepts with the format | Concepts without |
 |---|---|---|---|
-| MCQ | 121 | 125 | 18 |
-| MULTI_SELECT | 111 | 117 | 26 |
-| FILL_BLANK | 105 | 104 | 39 |
-| TRUE_FALSE | 106 | 107 | 36 |
-| OUTPUT_PREDICTION | 108 | 108 | 35 |
-| DEBUGGING | 104 | 104 | 39 |
-| CODE_COMPLETION | 104 | 104 | 39 |
-| CODING_CHALLENGE | 104 | 104 | 39 |
-| REFACTORING | 104 | 104 | 39 |
-| SCENARIO_INTERVIEW | 104 | 104 | 39 |
-| ARCHITECTURE_REVIEW | 104 | 104 | 39 |
-| DESIGN_DECISION | 104 | 104 | 39 |
-| PRODUCTION_DIAGNOSIS | 104 | 104 | 39 |
-| CASE_STUDY | 104 | 104 | 39 |
+| MCQ | 124 | 128 | 15 |
+| MULTI_SELECT | 114 | 120 | 23 |
+| FILL_BLANK | 111 | 110 | 33 |
+| TRUE_FALSE | 112 | 113 | 30 |
+| OUTPUT_PREDICTION | 113 | 113 | 30 |
+| DEBUGGING | 110 | 110 | 33 |
+| CODE_COMPLETION | 110 | 110 | 33 |
+| CODING_CHALLENGE | 110 | 110 | 33 |
+| REFACTORING | 110 | 110 | 33 |
+| SCENARIO_INTERVIEW | 110 | 110 | 33 |
+| ARCHITECTURE_REVIEW | 110 | 110 | 33 |
+| DESIGN_DECISION | 110 | 110 | 33 |
+| PRODUCTION_DIAGNOSIS | 110 | 110 | 33 |
+| CASE_STUDY | 110 | 110 | 33 |
 
 ### Difficulty levels (Level 3)
 
 | Level | Source | Items | Concepts with the level | Concepts without |
 |---|---|---|---|---|
-| L1 Beginner | not produced by the mapping | 94 | 94 | 49 |
-| L2 Basic | mapped from EASY | 201 | 115 | 28 |
-| L3 Intermediate | mapped from MEDIUM | 238 | 121 | 22 |
-| L4 Advanced | mapped from HARD | 226 | 118 | 25 |
-| L5 Senior Engineer | not produced by the mapping | 312 | 104 | 39 |
-| L6 Lead Engineer | not produced by the mapping | 104 | 104 | 39 |
-| L7 Architect | not produced by the mapping | 208 | 104 | 39 |
-| L8 Engineering Manager | not produced by the mapping | 104 | 104 | 39 |
+| L1 Beginner | not produced by the mapping | 100 | 100 | 43 |
+| L2 Basic | mapped from EASY | 210 | 121 | 22 |
+| L3 Intermediate | mapped from MEDIUM | 247 | 121 | 22 |
+| L4 Advanced | mapped from HARD | 237 | 123 | 20 |
+| L5 Senior Engineer | not produced by the mapping | 330 | 110 | 33 |
+| L6 Lead Engineer | not produced by the mapping | 110 | 110 | 33 |
+| L7 Architect | not produced by the mapping | 220 | 110 | 33 |
+| L8 Engineering Manager | not produced by the mapping | 110 | 110 | 33 |
 
 ### Versions
 

@@ -1,0 +1,62 @@
+id: ds-11346-flatten-write-status
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Flatten the Write Status Decision
+skills:
+- quorums
+- replication
+- consistency
+- overlap
+objectives:
+- Flatten the Write Status Decision
+statement: |
+  A write needs `w` acknowledgements from `n` replicas. `acks` is the number received so far, and `down` is the number of replicas known to be unreachable. The status is "committed" when `acks >= w`. Otherwise it is "failed" when the replicas that have not failed cannot reach `w`, and "pending" when they still can. The method below is correct, but it computes a temporary value and nests the branches. Refactor it with guard clauses and no temporary variables, so that the same inputs give the same statuses. Assume all inputs are non-negative.
+
+  ```
+  public String writeStatus(int acks, int w, int n, int down) {
+      String status;
+      if (acks >= w) {
+          status = "committed";
+      } else {
+          int remaining = n - down - acks;
+          if (acks + remaining < w) {
+              status = "failed";
+          } else {
+              status = "pending";
+          }
+      }
+      return status;
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public String writeStatus(int acks, int w, int n, int down)
+signature: public String writeStatus(int acks, int w, int n, int down)
+examples:
+- input: acks = 1, w = 2, n = 3, down = 0
+  output: '"pending"'
+reference_links:
+- https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf
+- https://cassandra.apache.org/doc/latest/
+concepts:
+- DISTRIBUTED_SYSTEMS.quorums
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public String writeStatus(int acks, int w, int n, int down) {
+      if (acks >= w) {
+          return "committed";
+      }
+      if (n - down < w) {
+          return "failed";
+      }
+      return "pending";
+  }
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,30 @@
+id: ds-11375-diagnose-two-schedulers-after-pause
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Two Schedulers Run the Same Batch After a Pause
+skills:
+- consensus
+- raft
+- paxos
+- leader-election
+- majorities
+objectives:
+- Two Schedulers Run the Same Batch After a Pause
+statement: After a long garbage collection pause on the scheduler leader, two schedulers ran the same nightly batch for about ten minutes, and some invoices were sent twice. The leader lock is held in a coordination store with a 15-second lease. The batch writes to a billing database that accepts writes from any worker. Diagnose the cause, the immediate mitigation, and the fix.
+examples:
+- input: 'Scenario: Two Schedulers Run the Same Batch After a Pause'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://raft.github.io/
+- https://lamport.azurewebsites.net/pubs/paxos-simple.pdf
+concepts:
+- DISTRIBUTED_SYSTEMS.consensus-raft
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Immediate cause: the old leader paused for longer than its lease, did not know it had lost leadership, and kept acting after a new leader was elected. The billing database accepted both sets of writes because they carried no fencing token and it did not check the leader's term. Evidence: garbage collection pause logs against the lease expiry time, the coordination store's election events, billing writes that carry the old leader's identity after the new election, and invoice ids that appear twice. Immediate mitigation: stop the batch, deduplicate invoices by invoice id, and send corrections to affected customers. Design gap: a lease alone does not stop a paused holder, and the resource does not check any token. Fix: issue a fencing token with each leadership term from the coordination store, require every billing write to carry it, and reject lower tokens. Make invoice sends idempotent with the invoice id as the key. Monitor GC pauses against the lease length. Postmortem action: a test that pauses the leader past its lease. Production angle: leases bound leadership in time, but only fencing tokens protect the resource.
+grader: manual-review
+status: PUBLISHED
