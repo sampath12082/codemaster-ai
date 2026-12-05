@@ -1,0 +1,55 @@
+id: ds-11146-simplify-fencing-check
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Simplify the Fencing Check
+skills:
+- network-partition
+- cap
+- split-brain
+- quorum
+objectives:
+- Simplify the Fencing Check
+statement: |
+  A storage writer uses fencing tokens. A write is allowed only when its lease is still valid and its token is at least the highest token the storage has seen, so a paused old leaseholder cannot overwrite newer work. The nested version below is correct. Refactor it into one expression with the same behaviour.
+
+  ```
+  public boolean mayWrite(long currentToken, long lastSeenToken, boolean leaseValid) {
+      boolean allowed;
+      if (leaseValid) {
+          if (currentToken >= lastSeenToken) {
+              allowed = true;
+          } else {
+              allowed = false;
+          }
+      } else {
+          allowed = false;
+      }
+      return allowed;
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public boolean mayWrite(long currentToken, long lastSeenToken, boolean leaseValid)
+signature: public boolean mayWrite(long currentToken, long lastSeenToken, boolean leaseValid)
+examples:
+- input: currentToken = 4, lastSeenToken = 5, leaseValid = true
+  output: 'false'
+reference_links:
+- https://en.wikipedia.org/wiki/CAP_theorem
+- https://jepsen.io/analyses
+concepts:
+- DISTRIBUTED_SYSTEMS.network-partition
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public boolean mayWrite(long currentToken, long lastSeenToken, boolean leaseValid) {
+      return leaseValid && currentToken >= lastSeenToken;
+  }
+grader: manual-review
+status: PUBLISHED

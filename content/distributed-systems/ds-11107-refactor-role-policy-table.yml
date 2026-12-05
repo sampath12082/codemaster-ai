@@ -1,0 +1,69 @@
+id: ds-11107-refactor-role-policy-table
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace Role Branches With a Policy Table
+skills:
+- zero-trust
+- identity
+- least-privilege
+- mtls
+objectives:
+- Replace Role Branches With a Policy Table
+statement: |
+  The method below decides whether a role may perform an action. Each new role adds another branch, and the rules are hard to compare. Refactor it so the rules live in one policy table with a default deny. The behaviour must not change: admin may do anything, billing may read and write, support may read, and every other role is denied.
+
+  ```
+  public String decide(String role, String action) {
+      if (role.equals("admin")) {
+          return "allow";
+      } else if (role.equals("billing")) {
+          if (action.equals("read") || action.equals("write")) {
+              return "allow";
+          } else {
+              return "deny";
+          }
+      } else if (role.equals("support")) {
+          if (action.equals("read")) {
+              return "allow";
+          } else {
+              return "deny";
+          }
+      } else {
+          return "deny";
+      }
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public String decide(String role, String action)
+signature: public String decide(String role, String action)
+examples:
+- input: role = billing, action = write
+  output: allow
+- input: role = support, action = write
+  output: deny
+reference_links:
+- https://csrc.nist.gov/pubs/sp/800/207/final
+- https://www.rfc-editor.org/rfc/rfc8446
+concepts:
+- DISTRIBUTED_SYSTEMS.zero-trust
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public String decide(String role, String action) {
+      if ("admin".equals(role)) {
+          return "allow";
+      }
+      Map<String, Set<String>> grants = Map.of(
+          "billing", Set.of("read", "write"),
+          "support", Set.of("read"));
+      return grants.getOrDefault(role, Set.of()).contains(action) ? "allow" : "deny";
+  }
+grader: manual-review
+status: PUBLISHED

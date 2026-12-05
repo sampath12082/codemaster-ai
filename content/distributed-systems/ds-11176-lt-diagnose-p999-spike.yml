@@ -1,0 +1,29 @@
+id: ds-11176-lt-diagnose-p999-spike
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: A p999 Spike Appears After a Cache Change
+skills:
+- tail-latency
+- percentiles
+- hedged-requests
+- slo
+objectives:
+- A p999 Spike Appears After a Cache Change
+statement: After a cache configuration change, the 99.9th percentile of a read API rose from 400 ms to 2.5 seconds for about 20 minutes. The median and the 99th percentile barely moved. Diagnose the likely causes and describe the evidence you would collect.
+examples:
+- input: 'Scenario: A p999 Spike Appears After a Cache Change'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://research.google/pubs/the-tail-at-scale/
+- https://sre.google/sre-book/monitoring-distributed-systems/
+concepts:
+- DISTRIBUTED_SYSTEMS.latency-tail
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Likely causes: a burst of cache misses on a hot set of keys, for example after an eviction policy change or a flush, sends a small share of requests to the database where they queue behind each other; connection pool waits affect only the requests that arrive during saturation; a retry or timeout change created a second slow attempt for the very slowest requests; or a rebalancing task competed for the same threads. Evidence: the cache hit rate per key group over time, database queue depth and pool wait times, retries per request and their timing, and traces for requests in the p999 group. Immediate mitigation: restore the previous configuration or warm the cache for the hot keys before the change. Follow-up: add a gradual rollout for cache changes, alert on p999 and on hit-rate drops together, and check that the timeout and retry settings still match the cache's new behaviour.
+grader: manual-review
+status: PUBLISHED

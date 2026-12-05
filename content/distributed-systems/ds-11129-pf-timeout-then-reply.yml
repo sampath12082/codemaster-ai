@@ -1,0 +1,52 @@
+id: ds-11129-pf-timeout-then-reply
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: A Reply Arrives After the Caller Gave Up
+skills:
+- partial-failure
+- idempotency
+- timeouts
+- retries
+objectives:
+- A Reply Arrives After the Caller Gave Up
+statement: 'A client retries request r1 after a timeout, while the server still applies each new request once. The program prints one letter per request: T if the client gave up before the server''s reply, otherwise O. It also prints how many charges the server applied. What does it print?'
+reference_links:
+- https://sre.google/sre-book/addressing-cascading-failures/
+- https://en.wikipedia.org/wiki/Idempotence
+concepts:
+- DISTRIBUTED_SYSTEMS.partial-failure
+quiz:
+  snippet: |
+    import java.util.*;
+
+    public class Main {
+        public static void main(String[] args) {
+            Map<String, Integer> ledger = new HashMap<>();
+            String[] requests = {"r1", "r1", "r2"};
+            int[] clientWaitMs = {5, 50, 5};
+            int serverDelayMs = 20;
+            int applied = 0;
+            for (int i = 0; i < requests.length; i++) {
+                boolean clientGaveUp = serverDelayMs > clientWaitMs[i];
+                if (!ledger.containsKey(requests[i])) {
+                    ledger.put(requests[i], 1);
+                    applied++;
+                }
+                System.out.print(clientGaveUp ? "T" : "O");
+            }
+            System.out.println(" applied=" + applied);
+        }
+    }
+  options:
+  - TOT applied=2
+  - TTT applied=3
+  - OOO applied=2
+  - TOT applied=3
+  answer: 0
+  explanation: The first request is applied and the client gives up, so the caller will not know the result. The second request is a retry of r1, which the ledger recognises, so it is not applied again, and the longer wait means the client receives the reply. The third request is new and applied. The result is one charge per request ID even though the client sent two requests for r1.
+grader: quiz
+status: PUBLISHED

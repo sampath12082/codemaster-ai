@@ -1,0 +1,29 @@
+id: ds-11163-fd-diagnose-false-failovers
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Instances Are Failed Over During a Traffic Spike
+skills:
+- failure-detection
+- heartbeats
+- timeouts
+- membership
+objectives:
+- Instances Are Failed Over During a Traffic Spike
+statement: During a sale, the monitor removes about 15 percent of healthy instances from the pool for one to two minutes, then they return. Latency rises for all users. No instances crashed. Diagnose the likely causes, the evidence to collect, and the changes you would make.
+examples:
+- input: 'Scenario: Instances Are Failed Over During a Traffic Spike'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://en.wikipedia.org/wiki/Failure_detector
+- https://sre.google/sre-book/monitoring-distributed-systems/
+concepts:
+- DISTRIBUTED_SYSTEMS.failure-detection
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Likely causes: under load the heartbeat handler on each instance is delayed by garbage collection or thread starvation, so beats arrive after the timeout; the collector or the network path is saturated, which delays many beats at once; or the monitor's own processing queue grows, which makes it judge healthy instances as silent. The simultaneous removal of many instances points to a shared cause such as the collector, not to individual failures. Evidence: the heartbeat delay distribution per instance and per collector, GC pause logs, CPU and thread pool saturation, collector queue depth, and the removal log with the timeout reason. Changes: move heartbeats off the request thread pool, give them a separate queue, scale the collectors, set a safe removal limit so the monitor will not remove more than a set share of the pool in one interval, and confirm suspicion with a direct probe. Re-test with a load test that includes the sale traffic pattern.
+grader: manual-review
+status: PUBLISHED
