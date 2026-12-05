@@ -1,0 +1,29 @@
+id: ds-11124-fal-diagnose-p99-after-split
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: p99 Latency Triples After Splitting a Monolith
+skills:
+- fallacies
+- networking
+- latency
+- distributed-design
+objectives:
+- p99 Latency Triples After Splitting a Monolith
+statement: Two weeks after a checkout path was split into services, the median latency is unchanged but the 99th percentile has tripled. Error rates are normal. Diagnose the likely causes and describe the evidence you would collect before changing anything.
+examples:
+- input: 'Scenario: p99 Latency Triples After Splitting a Monolith'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://en.wikipedia.org/wiki/Fallacies_of_distributed_computing
+- https://sre.google/sre-book/monitoring-distributed-systems/
+concepts:
+- DISTRIBUTED_SYSTEMS.fallacies
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  The median staying flat while the tail grows is a sign of waiting: some requests now wait on a slow remote call, a retry, a connection pool queue or a cold instance, while most do not. Likely causes: a dependency with occasional slow responses now sits on the synchronous path; retries on timeout add a second full attempt for a small share of requests; connection pools are too small, so requests queue; DNS or service discovery adds delay on some instances; or the cross-service call uses a timeout far longer than the caller's budget. Evidence: distributed traces that show time spent per span at p99, the retry rate and retry reasons, pool wait times, and per-instance latency. Changes after evidence: tighten per-hop timeouts within the overall budget, remove a retry where it is not idempotent, size pools for the tail, and move non-blocking calls off the path. Measure the p99 again after each change.
+grader: manual-review
+status: PUBLISHED

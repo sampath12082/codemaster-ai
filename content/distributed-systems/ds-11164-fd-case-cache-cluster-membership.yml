@@ -1,0 +1,29 @@
+id: ds-11164-fd-case-cache-cluster-membership
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Membership Changes in a Large Cache Cluster
+skills:
+- failure-detection
+- heartbeats
+- timeouts
+- membership
+objectives:
+- Membership Changes in a Large Cache Cluster
+statement: A cache cluster has 300 nodes that join and leave through autoscaling. Clients route keys using the membership list, which is updated by a gossip protocol with failure detection. Some clients occasionally send requests to nodes that have been removed, and cache hit rates drop after each scaling event. Design the membership and failure detection so that scaling is smooth, and explain the trade-offs.
+examples:
+- input: 'Scenario: Membership Changes in a Large Cache Cluster'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://en.wikipedia.org/wiki/Failure_detector
+- https://sre.google/sre-book/monitoring-distributed-systems/
+concepts:
+- DISTRIBUTED_SYSTEMS.failure-detection
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Design: nodes announce joins and leaves explicitly, so a planned removal does not need to be detected as a failure. Failure detection by gossip uses indirect probes, where a node that fails to answer is probed through other members before being marked suspect, which reduces false removals caused by one slow path. Clients keep a membership version, and a request sent to a removed node is answered with a redirect to the current owner. Scaling events are throttled, so new nodes warm their keys before taking full traffic, and removals drain keys to the successors before the node leaves. Measures: stale-route rate, suspicion and removal counts, hit rate during scaling, and time to converge on a new membership. Trade-offs: indirect probes and warm-up add latency to membership changes, and draining takes time and network capacity, but they protect the hit rate and avoid a thundering herd on the backing store.
+grader: manual-review
+status: PUBLISHED

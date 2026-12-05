@@ -1,0 +1,29 @@
+id: ds-11135-pf-review-retry-everywhere
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Reviewing a Gateway That Retries Every Failure
+skills:
+- partial-failure
+- idempotency
+- timeouts
+- retries
+objectives:
+- Reviewing a Gateway That Retries Every Failure
+statement: Review a gateway that retries every timeout and every 5xx response up to five times, with no idempotency keys. Each downstream service has a 30-second timeout. Identify the risks, the likely failure modes under load, and propose a revised retry design.
+examples:
+- input: 'Scenario: Reviewing a Gateway That Retries Every Failure'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://sre.google/sre-book/addressing-cascading-failures/
+- https://en.wikipedia.org/wiki/Idempotence
+concepts:
+- DISTRIBUTED_SYSTEMS.partial-failure
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Risks: retries on writes can duplicate orders or payments, because the first attempt may have succeeded. Five retries with 30-second timeouts can hold a request for 2.5 minutes, which exhausts threads and connections in the gateway and in callers. Retrying a 5xx from an overloaded service multiplies the load on it at the moment it can least take it, which turns a partial failure into a cascading one. Revised design: retry only idempotent operations, or write operations with idempotency keys; cap the attempts at two or three; use exponential backoff with jitter and a retry budget per service, such as a limit of retries as a share of normal traffic; set timeouts from the overall request budget rather than a fixed 30 seconds; and stop retrying when a circuit breaker is open. Verify with a test in which one dependency is slow and failing.
+grader: manual-review
+status: PUBLISHED

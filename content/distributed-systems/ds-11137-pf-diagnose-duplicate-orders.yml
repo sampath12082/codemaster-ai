@@ -1,0 +1,29 @@
+id: ds-11137-pf-diagnose-duplicate-orders
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Customers Receive Duplicate Orders After a Network Blip
+skills:
+- partial-failure
+- idempotency
+- timeouts
+- retries
+objectives:
+- Customers Receive Duplicate Orders After a Network Blip
+statement: After a short network problem between the web tier and the order service, support reports about 300 duplicate orders. Each duplicate has the same cart and a different order ID. Diagnose the likely cause, the evidence to collect, the customer-facing fix and the prevention.
+examples:
+- input: 'Scenario: Customers Receive Duplicate Orders After a Network Blip'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://sre.google/sre-book/addressing-cascading-failures/
+- https://en.wikipedia.org/wiki/Idempotence
+concepts:
+- DISTRIBUTED_SYSTEMS.partial-failure
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Likely cause: the web tier timed out and retried the create-order call, and the order service did not recognise the retry, so each attempt created an order. The different order IDs point to the server generating new IDs for each attempt rather than using a client-supplied key. Evidence: request logs with the client request ID, the retry count per request, the timeout configuration on the web tier, and the order records grouped by cart and time window. Also check whether the first order was eventually completed. Immediate fix: identify duplicates by cart hash and window, cancel and refund the extra orders after checking they were not shipped, and contact customers. Prevention: require an idempotency key from the client for create-order, store the key with the resulting order, return the existing order on a repeat, and add an alert on orders with the same cart within a short window. Test the path with injected timeouts before the next release.
+grader: manual-review
+status: PUBLISHED

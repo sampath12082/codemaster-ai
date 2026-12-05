@@ -1,0 +1,29 @@
+id: ds-11150-np-diagnose-duplicate-leaders
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Two Nodes Report Themselves as Leader for Ten Minutes
+skills:
+- network-partition
+- cap
+- split-brain
+- quorum
+objectives:
+- Two Nodes Report Themselves as Leader for Ten Minutes
+statement: Monitoring shows two nodes in a cluster reporting themselves as leader for about ten minutes, after a network incident between two racks. Writes were accepted by both during that time. Diagnose the cause, the evidence you need, and the data repair plan.
+examples:
+- input: 'Scenario: Two Nodes Report Themselves as Leader for Ten Minutes'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://en.wikipedia.org/wiki/CAP_theorem
+- https://jepsen.io/analyses
+concepts:
+- DISTRIBUTED_SYSTEMS.network-partition
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Likely cause: leader election used a timeout without a majority lease, or the old leader did not step down because it could not reach the others, and there was no fencing on storage. Evidence: election logs with terms or epochs, the times each node lost and regained connectivity, the storage write logs that show which leader wrote, and the client connections per node. Repair plan: identify the writes accepted by the stale leader using the term numbers, check which of them conflict with the new leader's writes, replay or merge them according to the data's rules, and list the business records that need manual review. Prevention: use an election protocol with terms and a majority vote, fence the old leader's storage writes using the term, alert on two leaders, and test a rack partition in a drill. Also check whether clients kept sending to the old leader because of stale DNS or cached routing.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,59 @@
+id: ds-11133-refactor-retry-decision
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Extract the Retry Decision
+skills:
+- partial-failure
+- idempotency
+- timeouts
+- retries
+objectives:
+- Extract the Retry Decision
+statement: |
+  A client decides whether to retry a call after a timeout. It retries only when attempts remain, the call timed out, and the operation is idempotent, so a repeat cannot cause a second effect. The nested version below is correct but hard to scan. Refactor it into one expression, with the same behaviour.
+
+  ```
+  public boolean shouldRetry(int attempt, int maxAttempts, boolean timedOut, boolean isIdempotent) {
+      boolean retry;
+      if (attempt < maxAttempts) {
+          if (timedOut) {
+              if (isIdempotent) {
+                  retry = true;
+              } else {
+                  retry = false;
+              }
+          } else {
+              retry = false;
+          }
+      } else {
+          retry = false;
+      }
+      return retry;
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public boolean shouldRetry(int attempt, int maxAttempts, boolean timedOut, boolean isIdempotent)
+signature: public boolean shouldRetry(int attempt, int maxAttempts, boolean timedOut, boolean isIdempotent)
+examples:
+- input: attempt = 1, maxAttempts = 3, timedOut = true, isIdempotent = true
+  output: 'true'
+reference_links:
+- https://sre.google/sre-book/addressing-cascading-failures/
+- https://en.wikipedia.org/wiki/Idempotence
+concepts:
+- DISTRIBUTED_SYSTEMS.partial-failure
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public boolean shouldRetry(int attempt, int maxAttempts, boolean timedOut, boolean isIdempotent) {
+      return attempt < maxAttempts && timedOut && isIdempotent;
+  }
+grader: manual-review
+status: PUBLISHED
