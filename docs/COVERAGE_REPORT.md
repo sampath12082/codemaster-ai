@@ -8,7 +8,7 @@ Target for every metric: 95%. Metrics below target are flagged INCOMPLETE.
 
 | Technology | Concepts | Question types | Difficulty | Versions | Coding challenges | Tagged items | Status |
 |---|---|---|---|---|---|---|---|
-| Java | 95.0% | 95.0% | 94.8% | 94.8% | 95.0% | 5456 / 5486 | INCOMPLETE |
+| Java | 96.0% | 96.0% | 95.8% | 95.8% | 96.0% | 5512 / 5542 | COMPLETE |
 | Spring Boot | 30.0% | 4.5% | 6.9% | 14.3% | 18.5% | 107 / 117 | INCOMPLETE |
 | AWS | 69.0% | 5.5% | 10.0% | 69.0% | 0.0% | 147 / 181 | INCOMPLETE |
 | Distributed systems | 100.0% | 36.2% | 40.5% | 100.0% | 30.8% | 709 / 709 | INCOMPLETE |
@@ -70,9 +70,9 @@ Existing item types map to Level 2 formats as follows. Other types count in no f
 
 ## Java
 
-**Status: INCOMPLETE.** 2 of 5 metrics are below the 95% target.
+**Status: COMPLETE.** 0 of 5 metrics are below the 95% target.
 
-Published items: 5486. Tagged: 5456. Untagged: 30. Countable concepts: 401. Versions: 8, 11, 17, 21.
+Published items: 5542. Tagged: 5512. Untagged: 30. Countable concepts: 401. Versions: 8, 11, 17, 21.
 
 Untagged items are not counted, so every number below is a lower bound until they are tagged.
 
@@ -80,11 +80,11 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 | Metric | Achieved / possible | Value | Target | Status |
 |---|---|---|---|---|
-| Concept coverage | 381 / 401 | 95.0% | 95% | OK |
-| Question type coverage | 5334 / 5614 | 95.0% | 95% | OK |
-| Difficulty coverage | 3040 / 3208 | 94.8% | 95% | INCOMPLETE |
-| Version coverage | 1456 / 1536 | 94.8% | 95% | INCOMPLETE |
-| Coding challenge coverage | 381 / 401 | 95.0% | 95% | OK |
+| Concept coverage | 385 / 401 | 96.0% | 95% | OK |
+| Question type coverage | 5390 / 5614 | 96.0% | 95% | OK |
+| Difficulty coverage | 3072 / 3208 | 95.8% | 95% | OK |
+| Version coverage | 1472 / 1536 | 95.8% | 95% | OK |
+| Coding challenge coverage | 385 / 401 | 96.0% | 95% | OK |
 
 ### Coverage by domain
 
@@ -99,58 +99,54 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 | Multithreading | 67 | 100.0% | 100.0% | 99.8% | OK |
 | Architecture and distributed systems | 9 | 100.0% | 100.0% | 100.0% | OK |
 | Distributed systems in Java | 24 | 100.0% | 100.0% | 100.0% | OK |
-| Design principles and patterns | 55 | 63.6% | 63.6% | 63.6% | INCOMPLETE |
+| Design principles and patterns | 55 | 70.9% | 70.9% | 70.9% | INCOMPLETE |
 
 ### Question formats (Level 2)
 
 | Format | Items | Concepts with the format | Concepts without |
 |---|---|---|---|
-| MCQ | 408 | 381 | 20 |
-| MULTI_SELECT | 386 | 381 | 20 |
-| FILL_BLANK | 385 | 381 | 20 |
-| TRUE_FALSE | 392 | 381 | 20 |
-| OUTPUT_PREDICTION | 387 | 381 | 20 |
-| DEBUGGING | 381 | 381 | 20 |
-| CODE_COMPLETION | 381 | 381 | 20 |
-| CODING_CHALLENGE | 450 | 381 | 20 |
-| REFACTORING | 381 | 381 | 20 |
-| SCENARIO_INTERVIEW | 381 | 381 | 20 |
-| ARCHITECTURE_REVIEW | 381 | 381 | 20 |
-| DESIGN_DECISION | 381 | 381 | 20 |
-| PRODUCTION_DIAGNOSIS | 381 | 381 | 20 |
-| CASE_STUDY | 381 | 381 | 20 |
+| MCQ | 412 | 385 | 16 |
+| MULTI_SELECT | 390 | 385 | 16 |
+| FILL_BLANK | 389 | 385 | 16 |
+| TRUE_FALSE | 396 | 385 | 16 |
+| OUTPUT_PREDICTION | 391 | 385 | 16 |
+| DEBUGGING | 385 | 385 | 16 |
+| CODE_COMPLETION | 385 | 385 | 16 |
+| CODING_CHALLENGE | 454 | 385 | 16 |
+| REFACTORING | 385 | 385 | 16 |
+| SCENARIO_INTERVIEW | 385 | 385 | 16 |
+| ARCHITECTURE_REVIEW | 385 | 385 | 16 |
+| DESIGN_DECISION | 385 | 385 | 16 |
+| PRODUCTION_DIAGNOSIS | 385 | 385 | 16 |
+| CASE_STUDY | 385 | 385 | 16 |
 
 ### Difficulty levels (Level 3)
 
 | Level | Source | Items | Concepts with the level | Concepts without |
 |---|---|---|---|---|
-| L1 Beginner | not produced by the mapping | 383 | 373 | 28 |
-| L2 Basic | mapped from EASY | 841 | 381 | 20 |
-| L3 Intermediate | mapped from MEDIUM | 847 | 381 | 20 |
-| L4 Advanced | mapped from HARD | 795 | 381 | 20 |
-| L5 Senior Engineer | not produced by the mapping | 1066 | 381 | 20 |
-| L6 Lead Engineer | not produced by the mapping | 381 | 381 | 20 |
-| L7 Architect | not produced by the mapping | 762 | 381 | 20 |
-| L8 Engineering Manager | not produced by the mapping | 381 | 381 | 20 |
+| L1 Beginner | not produced by the mapping | 387 | 377 | 24 |
+| L2 Basic | mapped from EASY | 849 | 385 | 16 |
+| L3 Intermediate | mapped from MEDIUM | 855 | 385 | 16 |
+| L4 Advanced | mapped from HARD | 803 | 385 | 16 |
+| L5 Senior Engineer | not produced by the mapping | 1078 | 385 | 16 |
+| L6 Lead Engineer | not produced by the mapping | 385 | 385 | 16 |
+| L7 Architect | not produced by the mapping | 770 | 385 | 16 |
+| L8 Engineering Manager | not produced by the mapping | 385 | 385 | 16 |
 
 ### Versions
 
 | Version | Applicable concepts | Covered | Value |
 |---|---|---|---|
-| 8 | 364 | 344 | 94.5% |
-| 11 | 381 | 361 | 94.8% |
-| 17 | 391 | 371 | 94.9% |
-| 21 | 400 | 380 | 95.0% |
+| 8 | 364 | 348 | 95.6% |
+| 11 | 381 | 365 | 95.8% |
+| 17 | 391 | 375 | 95.9% |
+| 21 | 400 | 384 | 96.0% |
 
-### Missing concepts (20 of 401)
+### Missing concepts (16 of 401)
 
 
 **Design principles and patterns > General design principles > Everyday design rules**
 
-- `JAVA.dp-law-of-demeter` Law of Demeter and train-wreck calls [8, 11, 17, 21]
-- `JAVA.dp-separation-of-concerns` Separation of concerns and layering of responsibilities [8, 11, 17, 21]
-- `JAVA.dp-cohesion-coupling` High cohesion and low coupling [8, 11, 17, 21]
-- `JAVA.dp-tell-dont-ask` Tell, don't ask: behaviour next to data [8, 11, 17, 21]
 - `JAVA.dp-fail-fast` Fail fast and validating at the boundary [8, 11, 17, 21]
 - `JAVA.dp-least-astonishment` Principle of least astonishment in APIs [8, 11, 17, 21]
 
