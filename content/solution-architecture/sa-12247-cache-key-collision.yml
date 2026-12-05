@@ -1,0 +1,43 @@
+id: sa-12247-cache-key-collision
+technology: SOLUTION_ARCHITECTURE
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Tenant data leaking through a cache key
+skills:
+- multi-tenancy
+- isolation
+- data-architecture
+objectives:
+- Tenant data leaking through a cache key
+statement: A plan lookup caches results under a key that does not include the tenant. Predict the printed line for the three calls in the snippet.
+reference_links:
+- https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/overview
+- https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/considerations/tenancy-models
+concepts:
+- SOLUTION_ARCHITECTURE.sa-multi-tenancy
+quiz:
+  snippet: |
+    cache = {}
+
+    def key(tenant, name):
+        return f"{name}"
+
+    def get_plan(tenant):
+        k = key(tenant, "plan")
+        if k not in cache:
+            cache[k] = f"plan-of-{tenant}"
+        return cache[k]
+
+    print(get_plan("acme"), get_plan("globex"), len(cache))
+  options:
+  - plan-of-acme plan-of-globex 2
+  - plan-of-acme plan-of-acme 1
+  - plan-of-globex plan-of-globex 1
+  - plan-of-acme plan-of-acme 2
+  answer: 1
+  explanation: The key ignores the tenant, so globex reads the cached entry written for acme. Only one entry exists. This is the classic leak in a shared cache, and the fix is to put the tenant in the key.
+grader: quiz
+status: PUBLISHED

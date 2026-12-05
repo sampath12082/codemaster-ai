@@ -1,0 +1,40 @@
+id: sa-12205-module-call-idempotent
+technology: SOLUTION_ARCHITECTURE
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Retried checkout calls do not charge twice
+skills:
+- architecture-styles
+- modularity
+- trade-offs
+objectives:
+- Retried checkout calls do not charge twice
+statement: A checkout retries a charge after a timeout. Predict the printed line. The function is called three times, and the receipts are returned from a dictionary keyed by order id.
+reference_links:
+- https://martinfowler.com/bliki/MonolithFirst.html
+- https://martinfowler.com/articles/microservices.html
+concepts:
+- SOLUTION_ARCHITECTURE.sa-monolith-modular-microservices
+quiz:
+  snippet: |
+    processed = {}
+
+    def charge(order_id, cents):
+        if order_id in processed:
+            return processed[order_id]
+        processed[order_id] = f"rcpt-{len(processed) + 1}"
+        return processed[order_id]
+
+    print(charge("A1", 500), charge("A1", 500), charge("B2", 300), len(processed))
+  options:
+  - rcpt-1 rcpt-2 rcpt-3 3
+  - rcpt-1 rcpt-1 rcpt-2 2
+  - rcpt-1 rcpt-2 rcpt-2 2
+  - rcpt-1 rcpt-1 rcpt-2 3
+  answer: 1
+  explanation: The second call for A1 finds the order already processed and returns the same receipt, so only two receipts exist. The count is read after all three calls, so it is 2. Keying work by a stable id is the same idea that makes retries safe when the call crosses a network.
+grader: quiz
+status: PUBLISHED

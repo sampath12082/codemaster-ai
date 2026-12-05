@@ -1,0 +1,46 @@
+id: sa-12208-checkout-cross-module-tables
+technology: SOLUTION_ARCHITECTURE
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Stop checkout reading other modules' tables
+skills:
+- architecture-styles
+- modularity
+- trade-offs
+objectives:
+- Stop checkout reading other modules' tables
+statement: |
+  Refactor the checkout code below so that it never reads or writes another module's tables. Catalog and inventory must be reached through their public interfaces, and the behaviour stays the same.
+
+  ```python
+  class CheckoutService:
+      def __init__(self, db):
+          self.db = db
+
+      def checkout(self, cart_id):
+          rows = self.db.execute(
+              "SELECT p.price, s.qty FROM products p JOIN stock s ON s.sku = p.sku WHERE p.sku IN "
+              "(SELECT sku FROM cart_items WHERE cart_id = ?)", (cart_id,))
+          for price, qty in rows:
+              if qty < 1:
+                  raise ValueError("out of stock")
+          self.db.execute("UPDATE stock SET qty = qty - 1 WHERE sku IN (SELECT sku FROM cart_items WHERE cart_id = ?)",
+                          (cart_id,))
+          return sum(price for price, _ in rows)
+  ```
+examples:
+- input: 'Scenario: Stop checkout reading other modules'' tables'
+  output: Joins and updates replaced by CatalogApi and InventoryApi calls, with a reserve-and-release path
+reference_links:
+- https://martinfowler.com/bliki/MonolithFirst.html
+- https://martinfowler.com/articles/microservices.html
+concepts:
+- SOLUTION_ARCHITECTURE.sa-monolith-modular-microservices
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Replace the join and the update with calls to CatalogApi.prices(skus) and InventoryApi.reserve(sku, qty, order_ref). Checkout owns only cart and order data. The reservation result decides whether checkout fails, and a failed later step releases the reservations. Keep one behaviour test that covers out-of-stock and the total, and add a check (an import linter or an architecture test) that forbids other modules' table names in checkout.
+grader: manual-review
+status: PUBLISHED

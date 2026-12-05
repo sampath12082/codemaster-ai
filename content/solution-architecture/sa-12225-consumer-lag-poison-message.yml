@@ -1,0 +1,28 @@
+id: sa-12225-consumer-lag-poison-message
+technology: SOLUTION_ARCHITECTURE
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Consumer lag grows after a deploy
+skills:
+- event-driven
+- messaging
+- consistency
+objectives:
+- Consumer lag grows after a deploy
+statement: Two hours after a deploy, consumer lag for the shipping consumer grows without limit. The broker and its brokers look healthy. The logs show the same message being retried every few seconds, failing on a field that a new version of the producer now sends as null. Diagnose and recommend fixes.
+examples:
+- input: 'Scenario: Consumer lag grows after a deploy'
+  output: A poison message blocks the partition; bounded retries, a dead-letter queue, a compatible schema and lag alerts
+reference_links:
+- https://martinfowler.com/articles/201701-event-driven.html
+- https://martinfowler.com/eaaDev/EventSourcing.html
+concepts:
+- SOLUTION_ARCHITECTURE.sa-event-driven-architecture
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: a poison message. The consumer has no bounded retry, so one message blocks its partition and every later event waits. The schema change was not compatible. Immediate: route the message to a dead-letter queue after a bounded number of attempts, fix the consumer to accept null, and replay the parked message. Structural: a compatibility check in the schema registry or the pipeline, a rule that producers add fields as optional, contract tests between producer and consumer, and an alert on lag and on DLQ depth. Trade-off: a DLQ can hide problems if nobody owns it, so give it an owner and a runbook.
+grader: manual-review
+status: PUBLISHED
