@@ -1,0 +1,28 @@
+id: ds-11461-review-replica-balance-reads
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Balance Checks on a Streaming Replica
+skills:
+- replication
+- failover
+- consistency
+objectives:
+- Balance Checks on a Streaming Replica
+statement: Review this design. A payments service reads account balances from a streaming replica for every endpoint, including the balance check before a transfer. Replica lag alerts fire at 30 seconds. Failover automation promotes whichever replica reports the newest timestamp. Identify the risks, propose changes, and say what you would keep.
+examples:
+- input: 'Scenario: Balance Checks on a Streaming Replica'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://www.postgresql.org/docs/current/warm-standby.html
+- https://dev.mysql.com/doc/refman/8.0/en/replication.html
+concepts:
+- DISTRIBUTED_SYSTEMS.leader-follower
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Risks: the balance check before a transfer can read a stale balance, so a customer can spend money they no longer have; the lag alert at 30 seconds is too loose for a money path; promoting by timestamp can choose a replica that is behind in log position, which loses committed transfers; and replica reads may not show the customer's own recent transfer. Changes: route balance checks that guard a debit to the primary, or to a replica only when its applied position is at or after the customer's last write and the lag is well under a second; keep reads for statements and dashboards on replicas. Lower the lag alert and make it page for money paths. Change promotion to choose the replica with the highest applied log position, and fence the old primary so it cannot accept writes after promotion. Keep: the replica for reporting and browse traffic, the streaming setup, and the lag metric. Measure: stale balance rejections, lag distribution, failover data loss in drills, and the share of debit checks sent to the primary. Trade-off: more traffic on the primary costs capacity, which is the price of correctness on this path.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,28 @@
+id: ds-11447-config-and-discovery-500-services
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Configuration and Discovery for 500 Services
+skills:
+- coordination
+- zookeeper
+- etcd
+objectives:
+- Configuration and Discovery for 500 Services
+statement: In an interview, design configuration distribution and service discovery for 500 services across two data centres. Decide whether a coordination service should hold service registrations, configuration values and the job leader lock. Describe the failure behaviour when the cluster loses quorum, and say what you would keep out of the store.
+examples:
+- input: 'Scenario: Configuration and Discovery for 500 Services'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://zookeeper.apache.org/doc/current/zookeeperOver.html
+- https://etcd.io/docs/
+concepts:
+- DISTRIBUTED_SYSTEMS.coordination-services
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Clarify first: how often configuration changes, how many watchers there are, how fresh discovery must be, and how much a stale value costs. Design: a small consensus cluster per data centre, or one spanning both only if the latency between them is low enough for consensus. Store registrations as leased keys, so a crashed instance disappears when its lease expires; store configuration as versioned keys with watches; keep the job leader lock as a lease with a token. Clients cache the last known values and keep serving them when the store is unreachable, because a stale config is usually safer than an outage. Failure: if the cluster loses quorum, writes stop and reads may be served from client caches; discovery must not be rebuilt from scratch, so clients keep their last list. Keep out: large payloads, secrets (use a secrets manager), analytics data, and any high-churn application records. Interview angle: point out that the store is a dependency for every service, so its availability and its client caching decide the blast radius. Production angle: watch the number of watchers, the database size, leader elections and write latency.
+grader: manual-review
+status: PUBLISHED

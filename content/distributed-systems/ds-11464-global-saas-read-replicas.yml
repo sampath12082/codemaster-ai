@@ -1,0 +1,28 @@
+id: ds-11464-global-saas-read-replicas
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Stale Dashboards Across Three Continents
+skills:
+- replication
+- failover
+- consistency
+objectives:
+- Stale Dashboards Across Three Continents
+statement: A global SaaS product has one write region and read replicas on three continents. Customers complain about stale dashboards, and the company is considering automatic failover. Plan the lag targets, read routing, failover policy, and customer-facing behaviour.
+examples:
+- input: 'Scenario: Stale Dashboards Across Three Continents'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://www.postgresql.org/docs/current/warm-standby.html
+- https://dev.mysql.com/doc/refman/8.0/en/replication.html
+concepts:
+- DISTRIBUTED_SYSTEMS.leader-follower
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Diagnosis: dashboards are read-heavy and tolerant of seconds of staleness, but customers expect to see their own edits. Lag targets: set a lag objective per region, for example under two seconds at the 99th percentile in normal operation, and alert when a replica passes it for five minutes. Read routing: serve dashboards from the nearest replica, and send a customer's reads to the writer region for a short window after that customer's own write, or until the replica reports the write position. Failover policy: automatic failover only within a region where lag is small and the old primary can be fenced; cross-region failover is a planned or semi-automatic step with an operator approval, because the recovery point depends on lag at that moment. Customer-facing behaviour: show a freshness indicator on dashboards when data is older than the objective, and an explicit notice during a failover, with the time of the last confirmed write. Operational checks: lag per replica, failover drill results, and the share of reads sent to the writer. Trade-offs: the writer region carries more traffic, cross-region failover is slower than a local one, and the freshness indicator adds UI work. Present the failover trade-off to leadership as a recovery point decision, not only an engineering choice.
+grader: manual-review
+status: PUBLISHED

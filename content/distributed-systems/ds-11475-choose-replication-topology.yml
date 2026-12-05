@@ -1,0 +1,28 @@
+id: ds-11475-choose-replication-topology
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Replication Topology for an Internal Ticketing System
+skills:
+- replication
+- conflict-resolution
+- quorums
+objectives:
+- Replication Topology for an Internal Ticketing System
+statement: 'An internal ticketing system has users in two regions with 80 milliseconds between them. Options: a single leader with failover, a leader per region with asynchronous cross-region replication, leaderless quorums across three zones, or a CRDT-based document store. Choose one, justify it, and say when you would not choose multi-leader.'
+examples:
+- input: 'Scenario: Replication Topology for an Internal Ticketing System'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf
+- https://en.wikipedia.org/wiki/Multi-master_replication
+concepts:
+- DISTRIBUTED_SYSTEMS.multi-leader
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Recommended: a single leader with asynchronous read replicas in the second region, plus a documented failover. Ticket updates are low-volume, conflicts are rare if a ticket is edited by one person at a time, and a single writer gives a clear history. Users in the second region get local reads, and writes pay the 80 millisecond link, which a ticketing workflow tolerates. A leader per region fits only when users in each region edit disjoint tickets, which must be designed in: ownership by region, with conflicts rare and resolved by last update plus a visible history. Leaderless quorums add read repair and conflict handling for little benefit at this scale. A CRDT store is worth it for collaborative editing of the same text, which tickets do not need. What not to do: do not choose multi-leader for convenience when two people edit the same ticket often, and do not hide conflicts from users. Decision triggers: if the users in one region edit tickets owned by the other often, or if the write latency is unacceptable, revisit the choice. Measure: concurrent edit count per ticket, conflict reports, and write latency per region.
+grader: manual-review
+status: PUBLISHED

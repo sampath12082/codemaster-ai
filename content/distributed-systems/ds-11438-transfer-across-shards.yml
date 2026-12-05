@@ -1,0 +1,28 @@
+id: ds-11438-transfer-across-shards
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Money Transfers Across Two Shards
+skills:
+- two-phase-commit
+- transactions
+- atomicity
+objectives:
+- Money Transfers Across Two Shards
+statement: A bank transfers money between accounts stored on two database shards. Transfers must never create or destroy money, but the bank also needs p99 latency under 300 milliseconds and a regional failover. Propose the transaction strategy, the failure handling, the operational checks, and the trade-offs.
+examples:
+- input: 'Scenario: Money Transfers Across Two Shards'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://en.wikipedia.org/wiki/Two-phase_commit_protocol
+- https://microservices.io/patterns/data/saga.html
+concepts:
+- DISTRIBUTED_SYSTEMS.two-phase-commit
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Diagnosis: a transfer touches two shards, so a local transaction is not enough. Options: two-phase commit across the shards, which keeps atomicity but holds locks across the network and blocks on coordinator failure; or a saga with a debit, a credit and a compensation, which is faster and fails more gracefully but shows intermediate states. Recommendation for this bank: put a transfer intent in a durable log first, then run the debit and credit as idempotent steps keyed by the transfer identifier, with a recovery job that completes or compensates every intent. Keep balances consistent by making each shard debit conditional on sufficient funds. Latency: the steps run in parallel where possible, and the synchronous path is one log write plus one shard round trip for the customer. Failover: the intent log is replicated across regions, and recovery runs in the surviving region with the same idempotency keys. Operational checks: intents older than the target completion time, compensation counts, sum of balances per batch against a ledger total, and p99 per step. Trade-offs: customers may see pending transfers for seconds, the design needs careful support tooling, and cross-region replication of the log costs latency. Present the pending-state rule to product and compliance, because it changes what customers and auditors see.
+grader: manual-review
+status: PUBLISHED

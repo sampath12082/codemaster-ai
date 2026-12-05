@@ -1,0 +1,28 @@
+id: ds-11476-diverged-addresses-after-partition
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Customer Addresses Reverting After a Partition
+skills:
+- replication
+- conflict-resolution
+- quorums
+objectives:
+- Customer Addresses Reverting After a Partition
+statement: After a 20 minute partition between two write regions, about 1 percent of customer addresses reverted to older values. Both regions show normal latency now, and clock drift on one region's hosts reached 3 seconds during the incident. Diagnose the problem and give the immediate and lasting actions.
+examples:
+- input: 'Scenario: Customer Addresses Reverting After a Partition'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf
+- https://en.wikipedia.org/wiki/Multi-master_replication
+concepts:
+- DISTRIBUTED_SYSTEMS.multi-leader
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Diagnosis: the two regions accepted concurrent address updates during the partition, and the store resolved them by timestamp. Hosts in the drifting region stamped their writes up to 3 seconds in the past, so older edits from the other region beat newer ones. Evidence: the conflict or overwrite logs if they exist, pairs of updates for the same customer within a few seconds, the clock offset metrics for each host, and the replication queue depth during the partition. Immediate actions: identify the affected customers from the update history, restore the newest address from the audit log, and notify support. Pause conflict-prone writes if the partition recurs. Lasting fixes: fix clock synchronisation and alert on offset above a few hundred milliseconds; replace raw timestamps with a version or a hybrid logical clock for conflict decisions; keep both values as siblings when the rule cannot decide and let the customer or support resolve them; and add a monthly test that partitions the regions and checks the address merge. Decision: last-write-wins is acceptable only for data where losing an older edit is harmless, and addresses are not that data.
+grader: manual-review
+status: PUBLISHED

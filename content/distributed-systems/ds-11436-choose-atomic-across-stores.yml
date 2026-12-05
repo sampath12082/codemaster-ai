@@ -1,0 +1,28 @@
+id: ds-11436-choose-atomic-across-stores
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Charge Recording Across Two Stores
+skills:
+- two-phase-commit
+- transactions
+- atomicity
+objectives:
+- Charge Recording Across Two Stores
+statement: 'A payment service must record a charge in its own database and notify a separate ledger service in the same request. Options: two-phase commit across both stores, a saga with a compensating refund, a transactional outbox with idempotent consumers, or one shared database. Choose one, justify it, and say what you would not do.'
+examples:
+- input: 'Scenario: Charge Recording Across Two Stores'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://en.wikipedia.org/wiki/Two-phase_commit_protocol
+- https://microservices.io/patterns/data/saga.html
+concepts:
+- DISTRIBUTED_SYSTEMS.two-phase-commit
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Recommended: a transactional outbox with idempotent consumers. The charge and an outbox record commit in one local transaction, so the charge is never recorded without the intent to notify. A relay delivers the event to the ledger, and the ledger deduplicates by charge identifier, so retries are safe. A saga with refunds is the fallback when the ledger cannot be made idempotent; it handles failures with compensating actions, but a refund is a customer-visible event and must be designed. Two-phase commit across the payment database and the ledger holds locks across a network call and blocks when either side is in doubt, which is poor for a payment path. A shared database removes the boundary, but it couples the services and may conflict with ownership rules. What not to do: do not call the ledger synchronously inside the database transaction, and do not assume the first delivery is the only one. Decision triggers: if the ledger is owned by a third party with no idempotency, a saga with compensations becomes the main design. Measure outbox lag, duplicate deliveries, and unmatched charges, which should be zero after reconciliation.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,64 @@
+id: ds-11420-refactor-write-decision
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Refactor the Write Decision
+skills:
+- distributed-locks
+- fencing
+- leases
+objectives:
+- Refactor the Write Decision
+statement: |
+  The method below decides what a storage node does with a write. It is correct, but the same check appears in two branches, and the same result is written twice. Refactor it so every input returns the same string as before.
+
+  Rules to preserve: without a held lock the result is REJECT_NO_LOCK. With a held lock, a token greater than lastAccepted gives ACCEPT, and any other token gives REJECT_STALE.
+
+  ```
+  public String writeDecision(boolean held, long token, long lastAccepted) {
+      String decision;
+      if (held) {
+          if (token > lastAccepted) {
+              decision = "ACCEPT";
+          } else {
+              decision = "REJECT_STALE";
+          }
+      } else {
+          if (token > lastAccepted) {
+              decision = "REJECT_NO_LOCK";
+          } else {
+              decision = "REJECT_NO_LOCK";
+          }
+      }
+      return decision;
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public String writeDecision(boolean held, long token, long lastAccepted)
+signature: public String writeDecision(boolean held, long token, long lastAccepted)
+examples:
+- input: held = true, token = 5, lastAccepted = 3
+  output: ACCEPT
+- input: held = false, token = 9, lastAccepted = 1
+  output: REJECT_NO_LOCK
+reference_links:
+- https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html
+concepts:
+- DISTRIBUTED_SYSTEMS.distributed-locks
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public String writeDecision(boolean held, long token, long lastAccepted) {
+      if (!held) {
+          return "REJECT_NO_LOCK";
+      }
+      return token > lastAccepted ? "ACCEPT" : "REJECT_STALE";
+  }
+grader: manual-review
+status: PUBLISHED

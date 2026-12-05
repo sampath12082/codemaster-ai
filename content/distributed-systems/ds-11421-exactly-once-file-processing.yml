@@ -1,0 +1,27 @@
+id: ds-11421-exactly-once-file-processing
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Processing Each Uploaded File Once
+skills:
+- distributed-locks
+- fencing
+- leases
+objectives:
+- Processing Each Uploaded File Once
+statement: In an interview, a job must process each uploaded file once. Three workers poll a queue, and each takes a Redis lock on the file before processing it. A worker can pause for a long garbage collection and then write its result after its lock has expired. Explain how you would stop duplicate output, what you would change in the lock design, and when a lock is the wrong tool.
+examples:
+- input: 'Scenario: Processing Each Uploaded File Once'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html
+concepts:
+- DISTRIBUTED_SYSTEMS.distributed-locks
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Clarify first: the cost of a duplicate, how long processing takes, and whether the output can be keyed by file. Diagnosis: the lock is a lease, and a paused holder can write after another worker has taken over. Fix in the storage: the output record carries the file identifier and a fencing token or version, and the write succeeds only when the stored version is older, so the second write is rejected or merged. Better still, make the write idempotent: a unique constraint on the file identifier and output stage means a second insert fails cleanly. Lock design: use a store that issues tokens, such as a lease in etcd, and pass the token to the write; a Redis lock alone does not give that. Also set the lock lifetime above the expected maximum processing time and renew it, and never treat expiry as proof that the work stopped. When a lock is the wrong tool: when a database unique constraint or an optimistic version check already protects the write, a lock only adds a failure mode. Locks are better for efficiency, such as avoiding costly duplicate processing, than for correctness. Production angle: alert on duplicate output keys and on lock expiry during processing, and test with an injected pause. Interview angle: state that the storage must enforce the rule, because the client's view of the lock is not trustworthy under pauses.
+grader: manual-review
+status: PUBLISHED

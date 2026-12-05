@@ -1,0 +1,28 @@
+id: ds-11474-review-lww-order-status
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Order Status Updates With Wall-Clock Timestamps
+skills:
+- replication
+- conflict-resolution
+- quorums
+objectives:
+- Order Status Updates With Wall-Clock Timestamps
+statement: Review this design. Two regional write leaders replicate order status updates. Each update carries the wall-clock time from the application server, and the store keeps the value with the latest timestamp. Support reports that orders move from shipped back to packed. Identify the risks, propose changes, and say what you would keep.
+examples:
+- input: 'Scenario: Order Status Updates With Wall-Clock Timestamps'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf
+- https://en.wikipedia.org/wiki/Multi-master_replication
+concepts:
+- DISTRIBUTED_SYSTEMS.multi-leader
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Risks: last-write-wins with wall-clock timestamps lets a server with a slow clock overwrite a newer status, which explains orders going backwards. Status is a state machine, so an older status arriving late has no business overwriting a newer one, and the store has no rule for that. Concurrent updates from two regions are silently discarded, and no one is alerted. Changes: store status as a monotonic sequence per order, with the writer assigned one per order or a version incremented by the order service, and reject any transition that goes backwards; use a state machine that allows only forward transitions from each status. Where two regions can both move an order, route all updates for an order to one home region, which removes the conflict. Keep: the replication topology for reads, the event log for audit, and the order identifiers. Measure: rejected backward transitions, concurrent updates per order, clock offset between hosts, and the number of customer complaints about status. Trade-off: home regions add latency for orders that move between regions, which is acceptable for status changes that are not frequent.
+grader: manual-review
+status: PUBLISHED

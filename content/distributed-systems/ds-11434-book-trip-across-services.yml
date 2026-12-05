@@ -1,0 +1,28 @@
+id: ds-11434-book-trip-across-services
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Atomic Trip Booking Across Three Services
+skills:
+- two-phase-commit
+- transactions
+- atomicity
+objectives:
+- Atomic Trip Booking Across Three Services
+statement: In an interview you must make a trip booking atomic across flight, hotel and car services, each with its own database. Explain whether you would use two-phase commit, what you would use instead, how compensation works, and what the customer sees when a step fails midway. Say when two-phase commit is the right answer.
+examples:
+- input: 'Scenario: Atomic Trip Booking Across Three Services'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://en.wikipedia.org/wiki/Two-phase_commit_protocol
+- https://microservices.io/patterns/data/saga.html
+concepts:
+- DISTRIBUTED_SYSTEMS.two-phase-commit
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Clarify first: whether the services support prepare and commit, how long a booking takes, and what a partial trip costs the customer. Recommendation: a saga. Each service performs a local transaction and publishes an event or response. If a later step fails, earlier steps run compensations, such as cancelling the hotel hold, and each step is idempotent so retries are safe. Use a transactional outbox so the database write and the event publish happen together. Two-phase commit across three independent services would hold locks across network calls, which is slow, and it blocks when the coordinator fails; few external providers support the prepare step. Customer view: the booking shows as pending until all steps succeed, and a failed step returns a clear message with the compensation status, not a silent gap. When 2PC is right: all participants are databases you control, inside one data centre, with XA support and a short transaction, such as moving rows between two databases you own. Measure: saga completion time, compensation rate, and stuck pending bookings, with an alert and a manual resolution path. Interview angle: name the trade-off between isolation and availability, and say that the saga gives eventual consistency, not isolation.
+grader: manual-review
+status: PUBLISHED

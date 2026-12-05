@@ -1,0 +1,28 @@
+id: ds-11437-in-doubt-after-coordinator-crash
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Prepared Transactions Left Behind
+skills:
+- two-phase-commit
+- transactions
+- atomicity
+objectives:
+- Prepared Transactions Left Behind
+statement: After a coordinator host was replaced, 14 payment transactions stayed in the prepared state on two database participants for more than an hour. Rows were locked, checkout timed out for customers buying the same item, and the coordinator's log for those transactions was on the replaced disk. Diagnose the problem and give the immediate actions and the design fix.
+examples:
+- input: 'Scenario: Prepared Transactions Left Behind'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://en.wikipedia.org/wiki/Two-phase_commit_protocol
+- https://microservices.io/patterns/data/saga.html
+concepts:
+- DISTRIBUTED_SYSTEMS.two-phase-commit
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Diagnosis: the transactions are in doubt. Each participant voted yes and waits for a decision that the new coordinator cannot find, because the log was on the replaced disk. The locks block other transactions on the same rows. Immediate actions: list the in-doubt transactions on each participant with the database's prepared-transaction view; compare each with the payment provider's record of the charge to determine the real outcome; then resolve them with the outcome that matches the provider, committing or rolling back as the administrator's runbook says, and record each decision. Watch for a mismatch, because a wrong manual decision can split the outcome, so check each pair. Also raise lock timeouts for checkout and show a retryable message. Design fix: store the coordinator log on durable replicated storage, and make the decision recovery automatic by having a new coordinator read the log and answer in-doubt participants. Add an alert for any prepared transaction older than a few seconds and a reconciliation job that matches the provider's charges to local outcomes. Postmortem: test coordinator replacement in staging with in-flight transactions.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,27 @@
+id: ds-11422-review-redlock-inventory
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Reviewing a Redlock Guard on Inventory
+skills:
+- distributed-locks
+- fencing
+- leases
+objectives:
+- Reviewing a Redlock Guard on Inventory
+statement: Review this design. Inventory adjustments are guarded by a Redlock-style lock across five Redis nodes with a 10 second TTL. The holder reads the stock level, computes the new value, writes it to PostgreSQL, and then releases the lock. Some stock counts are wrong after deploys. Identify the risks, propose changes, and say what you would keep.
+examples:
+- input: 'Scenario: Reviewing a Redlock Guard on Inventory'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html
+concepts:
+- DISTRIBUTED_SYSTEMS.distributed-locks
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Risks: the TTL of 10 seconds is shorter than a long pause or a slow database write, so two holders can update the same stock row. Redlock depends on timing assumptions that are hard to guarantee under pauses and clock changes. The read-compute-write sequence is not atomic at the database, so even a correct lock does not stop a lost update when the database receives two writes. The deploy problem suggests that clients with different TTL settings or lock names can overlap. Changes: move the stock change into one conditional update in PostgreSQL, such as UPDATE ... SET quantity = quantity - n WHERE quantity >= n, or use a version column with an optimistic check; then the lock is unnecessary for correctness. If a lock is still wanted to reduce contention, make it advisory and keep the database as the authority. Add a fencing token from a consensus-backed lock if the lock must guard other side effects. Keep: the single write path, the audit log of adjustments, and a reconciliation job that compares stock with the ledger. Trade-offs: conditional updates can fail under contention, so the retry policy and the user message must be designed. Measure: rejected conditional updates, retry counts, and mismatches found by reconciliation.
+grader: manual-review
+status: PUBLISHED
