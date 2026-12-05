@@ -1,0 +1,69 @@
+id: java-10233-cqrs-stale-read
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Read Model Before Projection Runs
+skills:
+- architecture
+- read-models
+- design-patterns
+objectives:
+- Read Model Before Projection Runs
+statement: The write side appends amounts to a log, and a projector copies them into the read model only when project() is called. What does the program print?
+reference_links:
+- https://martinfowler.com/bliki/CQRS.html
+concepts:
+- JAVA.dp-cqrs
+quiz:
+  snippet: |
+    import java.util.*;
+
+    public class Main {
+        static List<Integer> log = new ArrayList<>();
+        static int readModel = 0;
+        static int projectedUpTo = 0;
+
+        static void write(int amount) {
+            log.add(amount);
+        }
+
+        static void project() {
+            while (projectedUpTo < log.size()) {
+                readModel += log.get(projectedUpTo);
+                projectedUpTo++;
+            }
+        }
+
+        public static void main(String[] args) {
+            write(5);
+            write(7);
+            project();
+            write(-2);
+            System.out.println(readModel + " " + log.size());
+            project();
+            System.out.println(readModel + " " + log.size());
+        }
+    }
+  options:
+  - |
+    12 3
+    10 3
+  - |
+    10 3
+    10 3
+  - |
+    12 3
+    12 3
+  - |
+    12 2
+    12 2
+  answer: 0
+  explanation: After the first projection the read model holds 12 while the log has 2 entries. The write of -2 is in the log but not yet projected, so the first line shows 12 and 3 entries. After the second projection the read model catches up to 10.
+grader: quiz
+status: PUBLISHED

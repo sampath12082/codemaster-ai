@@ -1,0 +1,74 @@
+id: java-10236-refactor-category-totals
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Total Rows With a Grouping Stream
+skills:
+- architecture
+- read-models
+- design-patterns
+objectives:
+- Total Rows With a Grouping Stream
+statement: |
+  Refactor the method so the totals are computed with one grouping stream into a TreeMap, then turned into "category=total" strings in category order. Keep the behaviour and the signature.
+
+  ```
+  public String[] totals(String[] rows) {
+      Map<String, Integer> sums = new HashMap<>();
+      for (String row : rows) {
+          String[] parts = row.split(" ");
+          if (sums.containsKey(parts[0])) {
+              sums.put(parts[0], sums.get(parts[0]) + Integer.parseInt(parts[1]));
+          } else {
+              sums.put(parts[0], Integer.parseInt(parts[1]));
+          }
+      }
+      List<String> keys = new ArrayList<>(sums.keySet());
+      Collections.sort(keys);
+      String[] out = new String[keys.size()];
+      for (int i = 0; i < keys.size(); i++) {
+          out[i] = keys.get(i) + "=" + sums.get(keys.get(i));
+      }
+      return out;
+  }
+  ```
+signature: public String[] totals(String[] rows)
+examples:
+- input: rows = {"food 3", "tax 1", "food 4"}
+  output: '["food=7", "tax=1"]'
+- input: rows = {}
+  output: '[]'
+reference_links:
+- https://martinfowler.com/bliki/CQRS.html
+concepts:
+- JAVA.dp-cqrs
+tests:
+- args: new String[]{"food 3", "tax 1", "food 4"}
+  expected: new String[]{"food=7", "tax=1"}
+  hidden: false
+- args: new String[]{}
+  expected: new String[0]
+  hidden: true
+- args: new String[]{"x 2"}
+  expected: new String[]{"x=2"}
+  hidden: true
+- args: new String[]{"b 1", "a 1", "b 2"}
+  expected: new String[]{"a=1", "b=3"}
+  hidden: true
+reference_solution: |
+  public String[] totals(String[] rows) {
+      Map<String, Integer> sums = Arrays.stream(rows)
+          .map(r -> r.split(" "))
+          .collect(Collectors.groupingBy(p -> p[0], TreeMap::new, Collectors.summingInt(p -> Integer.parseInt(p[1]))));
+      return sums.entrySet().stream()
+          .map(e -> e.getKey() + "=" + e.getValue())
+          .toArray(String[]::new);
+  }
+grader: java-driver
+status: PUBLISHED

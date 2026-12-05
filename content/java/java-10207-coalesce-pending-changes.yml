@@ -1,0 +1,82 @@
+id: java-10207-coalesce-pending-changes
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Coalesce Changes Before Commit
+skills:
+- design-patterns
+- transactions
+- persistence
+objectives:
+- Coalesce Changes Before Commit
+statement: |
+  Implement the coalescing a unit of work performs before commit. Each change is "KIND key", where KIND is NEW, DIRTY or REMOVED, and several changes can name the same key. The result per key is:
+
+  - a single change keeps its kind;
+  - NEW followed by DIRTY stays NEW, because the row is not written yet;
+  - DIRTY followed by DIRTY stays DIRTY;
+  - DIRTY followed by REMOVED becomes REMOVED;
+  - NEW followed by REMOVED cancels out, so the key is dropped.
+
+  The input never has a change for a key after that key was REMOVED. Return one "KIND key" string for each surviving key, ordered by the first appearance of the key in the input. Return an empty array when nothing survives.
+signature: public String[] coalesce(String[] changes)
+examples:
+- input: changes = {"NEW a", "DIRTY a", "DIRTY b", "NEW c", "REMOVED c", "REMOVED b"}
+  output: '["NEW a", "REMOVED b"]'
+- input: changes = {}
+  output: '[]'
+reference_links:
+- https://martinfowler.com/eaaCatalog/unitOfWork.html
+concepts:
+- JAVA.dp-unit-of-work
+tests:
+- args: new String[]{"NEW a", "DIRTY a", "DIRTY b", "NEW c", "REMOVED c", "REMOVED b"}
+  expected: new String[]{"NEW a", "REMOVED b"}
+  hidden: false
+- args: new String[]{}
+  expected: new String[0]
+  hidden: true
+- args: new String[]{"DIRTY x", "DIRTY x"}
+  expected: new String[]{"DIRTY x"}
+  hidden: true
+- args: new String[]{"NEW k", "REMOVED k"}
+  expected: new String[0]
+  hidden: true
+- args: new String[]{"DIRTY p", "REMOVED p", "NEW q"}
+  expected: new String[]{"REMOVED p", "NEW q"}
+  hidden: true
+- args: new String[]{"NEW m", "DIRTY m", "DIRTY m"}
+  expected: new String[]{"NEW m"}
+  hidden: true
+reference_solution: |
+  public String[] coalesce(String[] changes) {
+      Map<String, String> state = new LinkedHashMap<>();
+      for (String c : changes) {
+          int space = c.indexOf(' ');
+          String kind = c.substring(0, space);
+          String key = c.substring(space + 1);
+          String prev = state.get(key);
+          if (prev == null) {
+              state.put(key, kind);
+          } else if (prev.equals("NEW") && kind.equals("REMOVED")) {
+              state.remove(key);
+          } else if (prev.equals("NEW")) {
+              // NEW then DIRTY stays NEW
+          } else {
+              state.put(key, kind);
+          }
+      }
+      List<String> out = new ArrayList<>();
+      for (Map.Entry<String, String> e : state.entrySet()) {
+          out.add(e.getValue() + " " + e.getKey());
+      }
+      return out.toArray(new String[0]);
+  }
+grader: java-driver
+status: PUBLISHED
