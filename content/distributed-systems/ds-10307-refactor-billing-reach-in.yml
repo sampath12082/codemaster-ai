@@ -1,0 +1,80 @@
+id: ds-10307-refactor-billing-reach-in
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace a Reach-In With a Published Lookup
+skills:
+- system-design
+- architecture
+objectives:
+- Replace a Reach-In With a Published Lookup
+statement: |
+  Billing reads the catalog's internal price table directly. Any change to how the catalog stores prices breaks billing. Refactor so billing asks the catalog through a method priceOf(sku), and the price table becomes private to the catalog. Keep the signature and the output.
+
+  Current code:
+
+  ```
+  public String run(String[] catalog, String[] order) {
+      Map<String, Integer> prices = new HashMap<>();
+      for (String entry : catalog) {
+          int i = entry.indexOf('=');
+          prices.put(entry.substring(0, i), Integer.parseInt(entry.substring(i + 1)));
+      }
+      int total = 0;
+      for (String line : order) {
+          int i = line.indexOf('*');
+          total += prices.get(line.substring(0, i)) * Integer.parseInt(line.substring(i + 1));
+      }
+      return "total=" + total;
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public String run(String[] catalog, String[] order)
+
+  Write the solution in Java, as a method with this signature:
+
+      public String run(String[] catalog, String[] order)
+signature: public String run(String[] catalog, String[] order)
+examples:
+- input: catalog = [tea=300, cake=450], order = [tea*2, cake*1]
+  output: total=1050
+reference_links:
+- https://martinfowler.com/bliki/MonolithFirst.html
+- https://martinfowler.com/articles/microservices.html
+concepts:
+- DISTRIBUTED_SYSTEMS.monolith-vs-microservices
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public String run(String[] catalog, String[] order) {
+      Catalog cat = new Catalog(catalog);
+      int total = 0;
+      for (String line : order) {
+          int i = line.indexOf('*');
+          total += cat.priceOf(line.substring(0, i)) * Integer.parseInt(line.substring(i + 1));
+      }
+      return "total=" + total;
+  }
+
+  static class Catalog {
+      private final Map<String, Integer> prices = new HashMap<>();
+
+      Catalog(String[] entries) {
+          for (String entry : entries) {
+              int i = entry.indexOf('=');
+              prices.put(entry.substring(0, i), Integer.parseInt(entry.substring(i + 1)));
+          }
+      }
+
+      int priceOf(String sku) {
+          return prices.get(sku);
+      }
+  }
+grader: manual-review
+status: PUBLISHED

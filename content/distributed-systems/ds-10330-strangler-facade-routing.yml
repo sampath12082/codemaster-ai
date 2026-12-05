@@ -1,0 +1,55 @@
+id: ds-10330-strangler-facade-routing
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Facade Routing for Two Capabilities
+skills:
+- system-design
+- architecture
+objectives:
+- Facade Routing for Two Capabilities
+statement: The program sends requests for billing and orders through a facade for ids 1, 2 and 3. Only billing is migrated, and the facade sends a migrated request to the new implementation only when its id is even. It prints one line that holds the responses followed by the counters. What is that line?
+reference_links:
+- https://martinfowler.com/bliki/StranglerFigApplication.html
+- https://martinfowler.com/articles/microservices.html
+concepts:
+- DISTRIBUTED_SYSTEMS.strangler-fig
+quiz:
+  snippet: |
+    import java.util.*;
+
+    public class Main {
+        static int legacyCalls = 0;
+        static int newCalls = 0;
+
+        static String handle(String capability, int id, Set<String> migrated) {
+            if (migrated.contains(capability) && id % 2 == 0) {
+                newCalls++;
+                return capability + "-new-" + id;
+            }
+            legacyCalls++;
+            return capability + "-legacy-" + id;
+        }
+
+        public static void main(String[] args) {
+            Set<String> migrated = new HashSet<>(List.of("billing"));
+            StringBuilder out = new StringBuilder();
+            for (int id = 1; id <= 3; id++) {
+                out.append(handle("billing", id, migrated)).append(' ');
+                out.append(handle("orders", id, migrated)).append(' ');
+            }
+            System.out.println(out.toString().trim() + " | legacy=" + legacyCalls + " new=" + newCalls);
+        }
+    }
+  options:
+  - billing-legacy-1 orders-legacy-1 billing-new-2 orders-legacy-2 billing-legacy-3 orders-legacy-3 | legacy=5 new=1
+  - billing-legacy-1 orders-legacy-1 billing-legacy-2 orders-legacy-2 billing-legacy-3 orders-legacy-3 | legacy=6 new=0
+  - billing-new-1 orders-legacy-1 billing-legacy-2 orders-legacy-2 billing-new-3 orders-legacy-3 | legacy=4 new=2
+  - billing-legacy-1 orders-legacy-1 billing-new-2 orders-legacy-2 billing-legacy-3 orders-legacy-3 | legacy=4 new=2
+  answer: 0
+  explanation: Billing is migrated, but only even ids reach the new implementation, so id 2 is new and ids 1 and 3 stay legacy. Orders is not migrated, so all its calls are legacy. That gives five legacy calls and one new call. The facade keeps the decision in one place, so the counters show exactly how much traffic has moved.
+grader: quiz
+status: PUBLISHED

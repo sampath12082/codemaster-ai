@@ -1,0 +1,82 @@
+id: ds-10346-refactor-orders-owner
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Let the Owner of Orders Answer the Question
+skills:
+- system-design
+- architecture
+objectives:
+- Let the Owner of Orders Answer the Question
+statement: |
+  The shipping code reads the orders table directly through a shared static list and counts paid orders itself. Any change to how orders store their rows breaks shipping. Refactor so an Orders class owns its rows and exposes paidCount(), and the run method asks the owner for the count. Keep the output.
+
+  Current code:
+
+  ```
+  static List<String> sharedOrders = new ArrayList<>();
+
+  public String run(String[] orderRows) {
+      sharedOrders.clear();
+      for (String r : orderRows) {
+          sharedOrders.add(r);
+      }
+      int shipping = 0;
+      for (String r : sharedOrders) {
+          if (r.endsWith(":paid")) {
+              shipping++;
+          }
+      }
+      return "paid=" + shipping;
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public String run(String[] orderRows)
+
+  Write the solution in Java, as a method with this signature:
+
+      public String run(String[] orderRows)
+signature: public String run(String[] orderRows)
+examples:
+- input: orderRows = [o1:paid, o2:open, o3:paid]
+  output: paid=2
+reference_links:
+- https://en.wikipedia.org/wiki/Conway%27s_law
+- https://martinfowler.com/articles/microservices.html
+concepts:
+- DISTRIBUTED_SYSTEMS.conways-law
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public String run(String[] orderRows) {
+      Orders orders = new Orders(orderRows);
+      return "paid=" + orders.paidCount();
+  }
+
+  static class Orders {
+      private final List<String> rows = new ArrayList<>();
+
+      Orders(String[] initial) {
+          for (String r : initial) {
+              rows.add(r);
+          }
+      }
+
+      int paidCount() {
+          int n = 0;
+          for (String r : rows) {
+              if (r.endsWith(":paid")) {
+                  n++;
+              }
+          }
+          return n;
+      }
+  }
+grader: manual-review
+status: PUBLISHED

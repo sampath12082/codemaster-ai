@@ -1,0 +1,31 @@
+id: ds-10310-orders-split-checkout-slowed
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Checkout Slowed After the Orders Split
+skills:
+- system-design
+- architecture
+objectives:
+- Checkout Slowed After the Orders Split
+statement: Six weeks after the orders module moved to its own service, checkout p99 rose from 600 ms to 2.1 seconds. A release also broke three teams because they shared a database schema that the orders service changed. Diagnose the likely causes and list the first five actions.
+examples:
+- input: 'Scenario: Checkout Slowed After the Orders Split'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://martinfowler.com/bliki/MonolithFirst.html
+- https://martinfowler.com/articles/microservices.html
+concepts:
+- DISTRIBUTED_SYSTEMS.monolith-vs-microservices
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Likely causes: checkout now calls orders synchronously on the request path, so latency adds up and orders' tail latency becomes checkout's. The split is incomplete: shared tables and shared schema still couple the services, so a migration in orders breaks readers. There are probably no timeouts, fallbacks or consumer contract tests.
+
+  First actions: (1) pull distributed traces for checkout and find which hop grew; (2) check error and retry rates on the orders call; (3) freeze schema changes on shared tables and add a compatibility rule; (4) put a timeout, a circuit breaker and a fallback on the orders call; (5) plan to move the readers to an owned API or to events, with consumer-driven contract tests.
+
+  Verify with traces and a before-and-after p99 comparison, not with a guess.
+grader: manual-review
+status: PUBLISHED

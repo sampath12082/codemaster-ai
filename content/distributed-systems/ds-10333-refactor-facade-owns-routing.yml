@@ -1,0 +1,73 @@
+id: ds-10333-refactor-facade-owns-routing
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Put the Legacy Call Behind a Routing Facade
+skills:
+- system-design
+- architecture
+objectives:
+- Put the Legacy Call Behind a Routing Facade
+statement: |
+  The order lookup calls the legacy implementation directly, so the caller is tied to the old system. Refactor so the caller only talks to a Facade class, which decides between the legacy and the new implementation. For now the migrated set is empty, so every lookup stays on the legacy path. Keep the output: each order id produces "legacy:<id>;".
+
+  Current code:
+
+  ```
+  public String run(String[] orderIds) {
+      StringBuilder sb = new StringBuilder();
+      for (String id : orderIds) {
+          sb.append(legacyLookup(id)).append(';');
+      }
+      return sb.toString();
+  }
+
+  static String legacyLookup(String id) {
+      return "legacy:" + id;
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public String run(String[] orderIds)
+
+  Write the solution in Java, as a method with this signature:
+
+      public String run(String[] orderIds)
+signature: public String run(String[] orderIds)
+examples:
+- input: orderIds = [o1, o2]
+  output: legacy:o1;legacy:o2;
+reference_links:
+- https://martinfowler.com/bliki/StranglerFigApplication.html
+- https://martinfowler.com/articles/microservices.html
+concepts:
+- DISTRIBUTED_SYSTEMS.strangler-fig
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public String run(String[] orderIds) {
+      Facade facade = new Facade();
+      StringBuilder sb = new StringBuilder();
+      for (String id : orderIds) {
+          sb.append(facade.lookup(id)).append(';');
+      }
+      return sb.toString();
+  }
+
+  static class Facade {
+      private final Set<String> migrated = new HashSet<>();
+
+      String lookup(String id) {
+          if (migrated.contains(id)) {
+              return "new:" + id;
+          }
+          return "legacy:" + id;
+      }
+  }
+grader: manual-review
+status: PUBLISHED
