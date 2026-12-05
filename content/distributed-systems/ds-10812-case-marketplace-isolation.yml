@@ -1,0 +1,27 @@
+id: ds-10812-case-marketplace-isolation
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Isolating Search, Checkout and Analytics in a Marketplace
+skills:
+- resilience
+- isolation
+- bulkheads
+objectives:
+- Isolating Search, Checkout and Analytics in a Marketplace
+statement: 'A marketplace shares one database connection pool among search, checkout and seller analytics. During a sale, an analytics job runs and checkout fails. Propose the isolation strategy across the platform: pool sizing, which workloads get which resources, a rollout plan, operational checks, cost, and the customer-facing trade-offs.'
+examples:
+- input: 'Scenario: Isolating Search, Checkout and Analytics in a Marketplace'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://learn.microsoft.com/en-us/azure/architecture/patterns/bulkhead
+concepts:
+- DISTRIBUTED_SYSTEMS.bulkhead
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Diagnosis: long analytics queries exhaust the shared connection pool, and checkout queues behind them. Strategy: checkout gets its own pool sized from peak concurrent transactions; search reads from replicas with its own pool; analytics runs on a replica or a warehouse with a low concurrency cap and statement timeouts, and has no access to the checkout pool. Sizing: database connections are scarce, so the sum of pools must fit the database limit with headroom; verify with a load test at twice the expected sale peak. Rollout: move analytics first because it is the lowest risk, then split checkout's pool behind a feature flag, with a dashboard of pool wait time per workload and a tested rollback. Operational checks: pool wait time and timeouts per workload, replication lag for read traffic, and an alert when analytics competes for the checkout pool. Cost: replicas and a warehouse add monthly cost, to be weighed against lost sales during the event. Customer trade-offs: analytics can be an hour old and search can lag by seconds, but checkout must be fresh. Present these to the business as product decisions, not only engineering ones.
+grader: manual-review
+status: PUBLISHED

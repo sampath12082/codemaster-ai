@@ -1,0 +1,28 @@
+id: ds-10834-review-layered-limits
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Reviewing Rate Limits at Two Layers
+skills:
+- rate-limiting
+- throttling
+- api-design
+objectives:
+- Reviewing Rate Limits at Two Layers
+statement: 'Review this design: the gateway applies a fixed window of 100 requests per minute per user, and every service also applies its own fixed window of 100 requests per minute per user. Identify the risks and propose a better design.'
+examples:
+- input: 'Scenario: Reviewing Rate Limits at Two Layers'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://learn.microsoft.com/en-us/azure/architecture/patterns/throttling
+- https://sre.google/sre-book/handling-overload/
+concepts:
+- DISTRIBUTED_SYSTEMS.rate-limiting
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Risks: the two limits are not coordinated, so a user can get 100 requests at the gateway and 100 more at each service, which multiplies the effective limit. A fixed window allows up to twice the limit at a boundary. Counting requests ignores cost, so one user can still overload an expensive endpoint. Per-service counters kept in memory may reset on restart. Proposal: one authoritative limit at the edge keyed by user and plan, with a token bucket for bursts; cost weights for expensive calls; internal services protected by concurrency limits and load shedding rather than a second per-user quota. Metrics: rejections per layer, latency after limiting, and fairness across users. Trade-off: centralising the limit adds a dependency on the counter store, so define its failure behaviour and cache decisions briefly where that is safe.
+grader: manual-review
+status: PUBLISHED

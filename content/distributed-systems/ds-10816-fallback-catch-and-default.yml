@@ -1,0 +1,55 @@
+id: ds-10816-fallback-catch-and-default
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Catching the Failure and Returning a Default
+skills:
+- resilience
+- graceful-degradation
+- fallbacks
+objectives:
+- Catching the Failure and Returning a Default
+statement: The program calls a fetch method that fails for some ids, and wraps each call in a fallback that returns "default" when the failure happens. It prints the four results separated by spaces. What does it print?
+reference_links:
+- https://sre.google/sre-book/handling-overload/
+- https://sre.google/sre-book/addressing-cascading-failures/
+concepts:
+- DISTRIBUTED_SYSTEMS.fallbacks-degradation
+quiz:
+  snippet: |
+    public class Main {
+        static String fetch(int id) {
+            if (id % 3 == 0) {
+                throw new IllegalStateException("down");
+            }
+            return "item" + id;
+        }
+
+        static String withFallback(int id) {
+            try {
+                return fetch(id);
+            } catch (IllegalStateException e) {
+                return "default";
+            }
+        }
+
+        public static void main(String[] args) {
+            StringBuilder sb = new StringBuilder();
+            for (int i = 1; i <= 4; i++) {
+                sb.append(withFallback(i)).append(' ');
+            }
+            System.out.println(sb.toString().trim());
+        }
+    }
+  options:
+  - item1 item2 default item4
+  - item1 item2 item3 item4
+  - default default default default
+  - item1 item2 IllegalStateException item4
+  answer: 0
+  explanation: Ids 1, 2 and 4 succeed. Id 3 is divisible by three, so fetch throws, and the fallback returns the default value for that one call only. The other calls are unaffected. A fallback limited to the failing call is the intended shape; a fallback that hides every failure is the risk discussed in the true-or-false item.
+grader: quiz
+status: PUBLISHED

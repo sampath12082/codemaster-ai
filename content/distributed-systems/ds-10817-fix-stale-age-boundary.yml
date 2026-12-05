@@ -1,0 +1,56 @@
+id: ds-10817-fix-stale-age-boundary
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Fix the Stale Cache Boundary
+skills:
+- resilience
+- graceful-degradation
+- fallbacks
+objectives:
+- Fix the Stale Cache Boundary
+statement: |
+  A quote service returns the live price when the live source is up. If it is down, it returns the cached price, but only when the cached value is no older than `maxStale` seconds; a value exactly `maxStale` seconds old is still acceptable. Otherwise it returns -1, meaning no price is available. The method below rejects cached values at the exact boundary. Find the defect and fix the method.
+
+  ```
+  public int quote(boolean live, int liveValue, int cachedValue, int cacheAgeSeconds, int maxStale) {
+      if (live) {
+          return liveValue;
+      }
+      if (cacheAgeSeconds < maxStale) {
+          return cachedValue;
+      }
+      return -1;
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public int quote(boolean live, int liveValue, int cachedValue, int cacheAgeSeconds, int maxStale)
+signature: public int quote(boolean live, int liveValue, int cachedValue, int cacheAgeSeconds, int maxStale)
+examples:
+- input: live = false, cacheAgeSeconds = 30, maxStale = 30, cachedValue = 90
+  output: '90'
+reference_links:
+- https://sre.google/sre-book/handling-overload/
+- https://sre.google/sre-book/addressing-cascading-failures/
+concepts:
+- DISTRIBUTED_SYSTEMS.fallbacks-degradation
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public int quote(boolean live, int liveValue, int cachedValue, int cacheAgeSeconds, int maxStale) {
+      if (live) {
+          return liveValue;
+      }
+      if (cacheAgeSeconds <= maxStale) {
+          return cachedValue;
+      }
+      return -1;
+  }
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,28 @@
+id: ds-10849-diagnose-latency-without-shedding
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Latency Climbs but Nothing Is Shed
+skills:
+- load-shedding
+- overload
+- priority
+objectives:
+- Latency Climbs but Nothing Is Shed
+statement: Checkout p99 latency has risen from 300 ms to 6 seconds over 20 minutes. CPU is at 70 percent, the shed counter is zero, and the thread pool shows queued tasks growing. Diagnose the problem and say what you would change so this does not happen again.
+examples:
+- input: 'Scenario: Latency Climbs but Nothing Is Shed'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://sre.google/sre-book/handling-overload/
+- https://sre.google/sre-book/addressing-cascading-failures/
+concepts:
+- DISTRIBUTED_SYSTEMS.load-shedding
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Likely cause: the shedder reacts to CPU or to a request count that does not capture waiting time, so it never triggers while requests sit in a queue behind slow I/O. Check: queue wait time against service time, the thread pool queue size, downstream latency (a database or payment call that slowed), connection pool wait time, and garbage collection pauses. Mitigation: reduce concurrency towards the slow dependency, shed based on queue delay, and roll back any recent change to that dependency. Design fix: admission control on the age of the oldest queued request and on in-flight concurrency, timeouts on every call, and an alert on queue wait rather than on CPU alone. Postmortem: latency injection tests would have shown that CPU is a poor overload signal when work is waiting on I/O.
+grader: manual-review
+status: PUBLISHED

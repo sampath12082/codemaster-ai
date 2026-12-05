@@ -1,0 +1,27 @@
+id: ds-10862-case-restart-storm
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: A Restart Storm After a Database Failover
+skills:
+- health-checks
+- readiness
+- liveness
+objectives:
+- A Restart Storm After a Database Failover
+statement: A database failover takes 90 seconds. During it, every application pod fails its liveness probe, and the orchestrator restarts them all. After the database recovers, the restarted pods cannot reconnect quickly enough, and the service is down for 40 minutes. Design a fix and the operating model that prevents a repeat, including the test plan, rollout and customer trade-offs.
+examples:
+- input: 'Scenario: A Restart Storm After a Database Failover'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://learn.microsoft.com/en-us/azure/architecture/patterns/health-endpoint-monitoring
+concepts:
+- DISTRIBUTED_SYSTEMS.health-checks
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: liveness depended on the database, so a dependency outage was treated as a process failure. The restarts emptied connection pools and caches, and a surge of reconnections and cold caches made recovery slow. Fix: liveness checks only the process. Readiness can remove instances during the failover so traffic stops, while the process stays up and retries with exponential backoff and jitter. Connection pools reconnect automatically, and the orchestrator limits how many pods restart at once. Caches get a warm-up grace period. Test plan: a game day that fails over the staging database under replayed production-like traffic, checking that restarts stay at zero and measuring recovery time. Rollout: change probes one service at a time with dashboards watched during each change. Operating model: a rule that no liveness probe calls a dependency, a probe review checklist, and a failover runbook. Customer trade-off: during a failover the service returns errors or degraded responses for its duration, which is far better than a 40-minute outage; agree that expectation with the business.
+grader: manual-review
+status: PUBLISHED

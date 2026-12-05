@@ -1,0 +1,27 @@
+id: ds-10859-review-deep-health-endpoint
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Reviewing a Deep Health Endpoint
+skills:
+- health-checks
+- readiness
+- liveness
+objectives:
+- Reviewing a Deep Health Endpoint
+statement: 'Review this design: the liveness endpoint runs a query against the primary database, calls two downstream APIs, and returns 503 if any of them fails. The orchestrator restarts a pod after three failed probes. Identify the risks and propose changes.'
+examples:
+- input: 'Scenario: Reviewing a Deep Health Endpoint'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://learn.microsoft.com/en-us/azure/architecture/patterns/health-endpoint-monitoring
+concepts:
+- DISTRIBUTED_SYSTEMS.health-checks
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Risks: a database or downstream outage restarts every pod at once, which removes capacity exactly when it is needed and can start a restart storm. Restarts also clear caches and connection pools, which slows recovery. The probe adds load to the database, and a slow dependency makes the probe time out, so a healthy pod is killed. Proposal: liveness checks only the process, with no dependencies; readiness checks local state and, if required, one dependency with a short timeout and a grace period; deeper status on a separate path for dashboards. Add a startup probe for slow starters. Metrics: restarts per deployment, probe failures per check, and time to ready. Trade-off: if readiness ignores a broken database, the pod receives traffic and returns errors, so choose the required dependencies deliberately.
+grader: manual-review
+status: PUBLISHED

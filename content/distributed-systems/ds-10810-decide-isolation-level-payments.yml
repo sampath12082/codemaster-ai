@@ -1,0 +1,27 @@
+id: ds-10810-decide-isolation-level-payments
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Choosing the Isolation Level for Payment Calls
+skills:
+- resilience
+- isolation
+- bulkheads
+objectives:
+- Choosing the Isolation Level for Payment Calls
+statement: 'A checkout service calls three payment providers. Choose an isolation approach among: a thread pool per provider, a semaphore limit per provider on the caller''s threads, separate service instances per provider, or separate clusters. Decide, justify your choice, and say when a per-process bulkhead is not enough.'
+examples:
+- input: 'Scenario: Choosing the Isolation Level for Payment Calls'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://learn.microsoft.com/en-us/azure/architecture/patterns/bulkhead
+concepts:
+- DISTRIBUTED_SYSTEMS.bulkhead
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Recommended: a bounded client pool or a semaphore per provider inside the checkout service, plus timeouts. It isolates the common failure (a slow or hung provider) at low cost and keeps one deployable. A thread pool suits blocking clients; a semaphore suits asynchronous clients, because it limits in-flight calls without adding threads. Separate instances or clusters are justified when one provider's failure could take down shared infrastructure, when tenants or regulation need hard separation, or when one provider needs different scaling. A per-process bulkhead is not enough when the shared resource lives outside the process, such as a database, a broker or a network link, or when all instances share a provider-side limit. Then limit at the shared resource or the gateway as well. Measure: rejection rate per compartment, provider latency, and checkout success per provider.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,28 @@
+id: ds-10847-review-unbounded-queue-retries
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Reviewing an Unbounded Request Queue
+skills:
+- load-shedding
+- overload
+- priority
+objectives:
+- Reviewing an Unbounded Request Queue
+statement: 'Review this design: requests go into an unbounded in-memory queue in front of a worker pool. Workers retry failed calls three times immediately. Identify the risks and propose changes.'
+examples:
+- input: 'Scenario: Reviewing an Unbounded Request Queue'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://sre.google/sre-book/handling-overload/
+- https://sre.google/sre-book/addressing-cascading-failures/
+concepts:
+- DISTRIBUTED_SYSTEMS.load-shedding
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Risks: an unbounded queue grows until memory runs out, and latency rises without limit. By the time a request is served the client has given up, so the work is wasted. Immediate retries multiply the load on an already overloaded pool, up to four times, which turns a slowdown into an outage. There is no priority, so critical work waits behind background work. Proposal: a bounded queue that rejects when full, a queue timeout that drops stale requests, retries with exponential backoff, jitter and a retry budget, separate queues or priority lanes, and admission driven by queueing delay as well as queue length. Metrics: queue depth, age of the oldest item, rejections per priority, retry rate. Trade-off: rejection is visible, so pair it with clear errors and fallbacks, and test the behaviour at twice the normal load.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,62 @@
+id: ds-10829-fix-token-bucket-refill-cap
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Fix the Token Bucket Refill
+skills:
+- rate-limiting
+- throttling
+- api-design
+objectives:
+- Fix the Token Bucket Refill
+statement: |
+  A token bucket starts full at `capacity` tokens. Each step first refills `refill` tokens, but the bucket never holds more than `capacity`. Then the step grants up to perStep[s] tokens, limited by the tokens available, and removes what it grants. Return the total number of tokens granted over all steps.
+
+  The method below refills without the cap, so the bucket can hold more than its capacity and grants too many tokens. Find the defect and fix the method.
+
+  ```
+  public int allowedCount(int capacity, int refill, int[] perStep) {
+      int tokens = capacity;
+      int total = 0;
+      for (int want : perStep) {
+          tokens += refill;
+          int granted = Math.min(tokens, want);
+          tokens -= granted;
+          total += granted;
+      }
+      return total;
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public int allowedCount(int capacity, int refill, int[] perStep)
+signature: public int allowedCount(int capacity, int refill, int[] perStep)
+examples:
+- input: capacity = 3, refill = 1, perStep = [5, 0, 0, 10]
+  output: '6'
+reference_links:
+- https://learn.microsoft.com/en-us/azure/architecture/patterns/throttling
+- https://sre.google/sre-book/handling-overload/
+concepts:
+- DISTRIBUTED_SYSTEMS.rate-limiting
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public int allowedCount(int capacity, int refill, int[] perStep) {
+      int tokens = capacity;
+      int total = 0;
+      for (int want : perStep) {
+          tokens = Math.min(capacity, tokens + refill);
+          int granted = Math.min(tokens, want);
+          tokens -= granted;
+          total += granted;
+      }
+      return total;
+  }
+grader: manual-review
+status: PUBLISHED
