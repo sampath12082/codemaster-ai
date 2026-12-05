@@ -1,0 +1,47 @@
+id: ds-10654-choreo-event-chain
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Tracing an Event Chain
+skills:
+- sagas
+- compensation
+- messaging
+objectives:
+- Tracing an Event Chain
+statement: Services react to events on a shared bus in this program. What does it print?
+reference_links:
+- https://microservices.io/patterns/data/saga.html
+- https://learn.microsoft.com/en-us/azure/architecture/reference-architecture/saga/saga
+concepts:
+- DISTRIBUTED_SYSTEMS.saga-choreography
+quiz:
+  snippet: |
+    import java.util.*;
+    public class Main {
+        public static void main(String[] args) {
+            Deque<String> bus = new ArrayDeque<>();
+            List<String> log = new ArrayList<>();
+            bus.add("OrderCreated");
+            while (!bus.isEmpty()) {
+                String e = bus.poll();
+                log.add(e);
+                if (e.equals("OrderCreated")) bus.add("PaymentRequested");
+                else if (e.equals("PaymentRequested")) bus.add("PaymentFailed");
+                else if (e.equals("PaymentFailed")) bus.add("OrderCancelled");
+            }
+            System.out.println(String.join(">", log));
+        }
+    }
+  options:
+  - OrderCreated>OrderCancelled
+  - PaymentFailed>OrderCancelled
+  - OrderCreated>PaymentRequested>PaymentFailed>OrderCancelled
+  - OrderCreated>PaymentRequested
+  answer: 2
+  explanation: Each service publishes the next event after handling its own. The payment failure leads to the cancellation through the chain, with no coordinator. In a real system the same chain must be visible in traces, because no single component records the whole sequence.
+grader: quiz
+status: PUBLISHED

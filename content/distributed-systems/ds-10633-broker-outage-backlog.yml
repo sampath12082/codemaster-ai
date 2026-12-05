@@ -1,0 +1,28 @@
+id: ds-10633-broker-outage-backlog
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: The Broker Is Down for Forty Minutes
+skills:
+- transactions
+- messaging
+- outbox
+objectives:
+- The Broker Is Down for Forty Minutes
+statement: An order service writes orders and outbox rows in one transaction. The message broker is unavailable for forty minutes. Customers keep placing orders. Explain what happens to the outbox, what the team should do during the outage, and how to recover without duplicate or missing messages.
+examples:
+- input: 'Scenario: The Broker Is Down for Forty Minutes'
+  output: A recovery plan that covers the backlog, retries, ordering, idempotent consumers and reconciliation
+reference_links:
+- https://microservices.io/patterns/data/transactional-outbox.html
+- https://debezium.io/documentation/reference/stable/transformations/outbox-event-router.html
+concepts:
+- DISTRIBUTED_SYSTEMS.outbox-pattern
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  During the outage, orders still commit because the outbox write is local, so the service stays available. The outbox table grows and the relay retries with backoff, so it should not spin. Actions during the outage: watch the outbox backlog and its age, set a limit where the team pages, and make sure the relay's retry does not exhaust connections. Recovery: when the broker returns, the relay publishes in the original order per aggregate, and consumers deduplicate by message id, so repeated sends are harmless. Check: compare counts of committed orders with published messages after recovery, and reconcile any gap. Interview angle: say explicitly that the order is accepted even though the event is late, and that the customer-facing status should reflect that.
+grader: manual-review
+status: PUBLISHED

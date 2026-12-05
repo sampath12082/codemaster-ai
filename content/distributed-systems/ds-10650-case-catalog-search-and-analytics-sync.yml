@@ -1,0 +1,28 @@
+id: ds-10650-case-catalog-search-and-analytics-sync
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Syncing a Product Catalog to Search and Analytics
+skills:
+- cdc
+- replication
+- logs
+objectives:
+- Syncing a Product Catalog to Search and Analytics
+statement: 'A retailer keeps its product catalog in a relational database. Search needs the catalog within seconds, and analytics needs history including deleted products. A full rebuild of the search index takes six hours. Describe the CDC design: capture, ordering, deletes, backfills, the handling of schema changes, and how you would check that search and the catalog agree.'
+examples:
+- input: 'Scenario: Syncing a Product Catalog to Search and Analytics'
+  output: A design with capture, ordering, deletes, backfill, schema handling and consistency checks
+reference_links:
+- https://microservices.io/patterns/data/transaction-log-tailing.html
+- https://debezium.io/documentation/reference/stable/
+concepts:
+- DISTRIBUTED_SYSTEMS.change-data-capture
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Capture: a log-based connector publishes row changes per table, keyed by product id, so each product's changes stay in order within a partition. Search: the consumer upserts documents and handles deletes as removals, so products do not linger. Analytics: keep the change history with the log position and the deleted flag, so queries can see products removed last quarter. Backfill: take an initial snapshot in batches, then replay from the position where the snapshot started, and deduplicate by position so the two streams meet correctly. Schema changes: expand-and-contract with a registry; consumers ignore unknown fields. Consistency checks: a daily sample comparing counts and checksums per shard, plus a per-product comparison for recently changed products. Measures: end-to-end lag, delete propagation time and mismatch rate. Partitioning by product id fixes order per product but not across products, which search does not need.
+grader: manual-review
+status: PUBLISHED

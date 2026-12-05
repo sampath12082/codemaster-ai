@@ -1,0 +1,28 @@
+id: ds-10611-review-read-model-design
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: 'Review: The Write Service Queries Its Own Read Model'
+skills:
+- cqrs
+- read-models
+- system-design
+objectives:
+- 'Review: The Write Service Queries Its Own Read Model'
+statement: Review this design. The order service writes orders to its database and also answers customer queries by reading a read-model table in the same database, which a projector updates in the same transaction as each write. The team says this is CQRS. A second team reads the order table directly for reporting. Give the review findings, ordered by severity.
+examples:
+- input: 'Scenario: Review: The Write Service Queries Its Own Read Model'
+  output: A review that lists findings by severity, with a clear recommendation
+reference_links:
+- https://martinfowler.com/bliki/CQRS.html
+- https://learn.microsoft.com/en-us/azure/architecture/patterns/cqrs
+concepts:
+- DISTRIBUTED_SYSTEMS.cqrs
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Findings, most severe first. (1) Not CQRS in the useful sense: the read model is updated in the same transaction, so the split gives no independent scaling and no independent evolution. Reads still compete with writes for the same database. (2) The reporting team reads the write table directly, which couples them to the internal schema; expose a published read model or a change feed instead. (3) Same-transaction projection makes the write path slower as the number of projections grows. Decide whether to keep the update in the transaction (strong consistency, no lag) or move it to an asynchronous projector (lag, separate scaling). (4) No version or lag is exposed to clients, so stale reads cannot be detected. Recommendation: keep the design if the team wants consistency and the scale is modest, and rename it accurately; otherwise move projections to a separate process and publish a versioned read API.
+grader: manual-review
+status: PUBLISHED

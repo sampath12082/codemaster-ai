@@ -1,0 +1,28 @@
+id: ds-10662-diagnosis-stuck-orders-after-deploy
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Orders Stuck in Pending After a Deploy
+skills:
+- sagas
+- compensation
+- messaging
+objectives:
+- Orders Stuck in Pending After a Deploy
+statement: After a deploy of the inventory service, about 3 percent of orders stay in PENDING_INVENTORY. The dead-letter queue has events with a field the new code no longer reads. Customers are charged for these orders. Diagnose and fix.
+examples:
+- input: 'Scenario: Orders Stuck in Pending After a Deploy'
+  output: A diagnosis of the schema change in flight, replay and compensation, plus expand-and-contract and timeouts
+reference_links:
+- https://microservices.io/patterns/data/saga.html
+- https://learn.microsoft.com/en-us/azure/architecture/reference-architecture/saga/saga
+concepts:
+- DISTRIBUTED_SYSTEMS.saga-choreography
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the new inventory code changed a required field or its name, and the events already in flight or produced by the old code fail validation and go to the dead-letter queue. Evidence: the dead-letter messages, their schema version and the deploy time. Immediate action: pause the money side (do not capture payment for pending orders), fix the consumer to accept both versions, and replay the dead-letter queue after the fix. Recovery: for each order, confirm the reservation state and either complete the step or run the compensation for the payment. Fix: expand-and-contract for event fields, a schema check in the pipeline, and a timeout that raises an alert for any order pending past its step time. Verify: the dead-letter queue is empty, pending counts return to baseline and the reconciliation shows no uncharged or unreserved orders.
+grader: manual-review
+status: PUBLISHED
