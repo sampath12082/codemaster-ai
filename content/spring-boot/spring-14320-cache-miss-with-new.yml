@@ -1,0 +1,61 @@
+id: spring-14320-cache-miss-with-new
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: The Cache Never Hits
+skills:
+- spring-boot
+- caching
+- performance
+- production
+objectives:
+- The Cache Never Hits
+statement: |
+  The team sees the database query run on every request, even though the method is annotated with @Cacheable and the app has @EnableCaching. The code is below. Find the cause and write the fix.
+
+  ```java
+  @Configuration
+  @EnableCaching
+  public class CacheConfig {
+  }
+
+  @Service
+  public class PriceService {
+      private final PriceRepository repository;
+      public PriceService(PriceRepository repository) { this.repository = repository; }
+
+      @Cacheable("prices")
+      public BigDecimal priceFor(String sku) { return repository.load(sku); }
+  }
+
+  @RestController
+  public class PriceController {
+      @GetMapping("/price/{sku}")
+      public BigDecimal price(@PathVariable String sku) {
+          PriceService service = new PriceService(null);   // the bug is here
+          return service.priceFor(sku);
+      }
+  }
+  ```
+examples:
+- input: 'Scenario: The Cache Never Hits'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/integration/cache.html
+- https://docs.spring.io/spring-boot/reference/io/caching.html
+concepts:
+- SPRING_BOOT.cache-abstraction
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: PriceController creates a PriceService with new. An object created with new is not a Spring bean, so it has no caching proxy and the annotation is ignored. The repository is also null in that object, so the call would fail if the cache were missed. The result is that caching never runs, and the app shows no error for it.
+  Fix: remove the new call, inject PriceService into the controller through its constructor, and call the injected bean. Spring then passes the proxy.
+  Check: a test that starts the context and calls the controller twice, verifying that the repository is called once. Also review any code that creates beans with new.
+grader: manual-review
+status: PUBLISHED

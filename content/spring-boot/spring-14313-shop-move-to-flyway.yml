@@ -1,0 +1,41 @@
+id: spring-14313-shop-move-to-flyway
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Moving a Shop Off Automatic Schema Updates
+skills:
+- spring-boot
+- data
+- caching
+- production
+objectives:
+- Moving a Shop Off Automatic Schema Updates
+statement: A small online shop has run for three years with ddl-auto=update in production. Its database has about 40 tables. Nobody is sure which changes were made by hand. The team has three months and two developers. The shop must stay open during the move. Describe a plan to move to Flyway with validate. Cover how to capture the current schema, how to avoid downtime for customers, and how to prove that production matches the code afterwards.
+examples:
+- input: 'Scenario: Moving a Shop Off Automatic Schema Updates'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-boot/reference/data/sql.html
+- https://documentation.red-gate.com/flyway
+- https://www.liquibase.org/get-started/documentation
+concepts:
+- SPRING_BOOT.ddl-auto-risks
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  1. Freeze schema changes for the move. Take a full backup and test that it restores.
+  2. Capture the current schema with a schema dump, and store it as V1__baseline.sql. Set spring.flyway.baseline-on-migrate=true and spring.flyway.baseline-version so that Flyway marks the existing state as applied.
+  3. Run validate against a copy of production. Each reported difference becomes a migration script: hand changes are written down, not left implicit.
+  4. Test the scripts on a copy with production-sized data. Measure the run time of any table rewrite.
+  5. For changes that need downtime, use expand and contract: add the new column first, let the code write to both, backfill, then switch reads and drop the old column in a later release.
+  6. Switch production to validate in a release window with a rollback plan. Confirm that startup validation passes and that the Flyway history table lists every script.
+  7. Afterwards, keep validate on and make every schema change a reviewed script.
+  Risks: a missed hand change will block startup, which is the intended safety. Plan a time for the team to fix it, not to disable validate.
+grader: manual-review
+status: PUBLISHED

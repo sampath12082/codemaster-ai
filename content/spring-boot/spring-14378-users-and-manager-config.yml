@@ -1,0 +1,78 @@
+id: spring-14378-users-and-manager-config
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Configure Users and the Manager
+skills:
+- spring-boot
+- security
+- authorisation
+- defensive-design
+objectives:
+- Configure Users and the Manager
+statement: |
+  Write a configuration class named SecurityUsers. It must provide these beans:
+
+  1. A PasswordEncoder bean, using the delegating encoder factory.
+  2. A UserDetailsService bean with one in-memory user: username ana, password secret (stored encoded), and the role ADMIN.
+  3. An AuthenticationManager bean, built from the AuthenticationConfiguration parameter by returning its manager.
+
+  Add a comment that says the in-memory user is for a demo only. Write the class with its package and imports.
+examples:
+- input: 'Scenario: Configure Users and the Manager'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-security/reference/servlet/authentication/passwords/index.html
+- https://docs.spring.io/spring-security/reference/servlet/authentication/architecture.html
+- https://docs.spring.io/spring-boot/reference/web/spring-security.html
+concepts:
+- SPRING_BOOT.authentication-manager
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  package com.example.security;
+
+  import org.springframework.context.annotation.Bean;
+  import org.springframework.context.annotation.Configuration;
+  import org.springframework.security.authentication.AuthenticationManager;
+  import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
+  import org.springframework.security.crypto.factory.PasswordEncoderFactories;
+  import org.springframework.security.crypto.password.PasswordEncoder;
+  import org.springframework.security.core.userdetails.User;
+  import org.springframework.security.core.userdetails.UserDetails;
+  import org.springframework.security.core.userdetails.UserDetailsService;
+  import org.springframework.security.provisioning.InMemoryUserDetailsManager;
+
+  @Configuration
+  public class SecurityUsers {
+
+      @Bean
+      public PasswordEncoder passwordEncoder() {
+          return PasswordEncoderFactories.createDelegatingPasswordEncoder();
+      }
+
+      // Demo only: a production app loads users from a database and never hardcodes a password.
+      @Bean
+      public UserDetailsService userDetailsService(PasswordEncoder encoder) {
+          UserDetails admin = User.withUsername("ana")
+                  .password(encoder.encode("secret"))
+                  .roles("ADMIN")
+                  .build();
+          return new InMemoryUserDetailsManager(admin);
+      }
+
+      @Bean
+      public AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception {
+          return config.getAuthenticationManager();
+      }
+  }
+
+  Reviewer notes: the encoder bean must be the delegating one, so the stored value has a prefix. A candidate who writes the hash without encode, storing the plain password, is wrong. A candidate who omits the demo comment loses a point on defensive design.
+grader: manual-review
+status: PUBLISHED

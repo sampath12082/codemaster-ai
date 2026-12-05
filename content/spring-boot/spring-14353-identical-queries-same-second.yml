@@ -1,0 +1,38 @@
+id: spring-14353-identical-queries-same-second
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Identical Queries in the Same Second
+skills:
+- spring-boot
+- caching
+- concurrency
+- performance
+- production
+objectives:
+- Identical Queries in the Same Second
+statement: The database slow-query log shows one expensive query repeated 40 times in the same second, every 30 minutes. The application's cache has a 30-minute expiry and 40 instances of the app are running. Describe the likely cause, how to confirm it and the fix.
+examples:
+- input: 'Scenario: Identical Queries in the Same Second'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/integration/cache/annotations.html
+- https://docs.spring.io/spring-framework/reference/integration/cache.html
+- https://github.com/ben-manes/caffeine/wiki/Efficiency
+concepts:
+- SPRING_BOOT.cache-stampede
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Likely cause: a stampede. The entries share one 30-minute expiry and expire together. Each instance is missing at the same time, so the same query runs from many instances at once.
+  Confirm: compare the timestamps of the repeated queries with the cache expiry times; they should line up at each half hour. Check the cache miss counter per instance around that time. Check that the cache does not use sync = true or any other single-loader rule.
+  Fix: jitter the expiry so entries spread across the half hour; use sync = true for the per-instance load; and add a shared refresh (for example a scheduled job that refreshes the most used keys in one place) so the 40 instances do not each query.
+  Prevention: an alert on repeated identical queries within one second, and a load test that reproduces an expiry.
+grader: manual-review
+status: PUBLISHED

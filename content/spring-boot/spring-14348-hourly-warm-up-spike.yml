@@ -1,0 +1,66 @@
+id: spring-14348-hourly-warm-up-spike
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: A Spike at the Top of Every Hour
+skills:
+- spring-boot
+- caching
+- concurrency
+- performance
+- production
+objectives:
+- A Spike at the Top of Every Hour
+statement: |
+  Every hour at minute zero, the database CPU jumps for about a minute. The code below is the report cache with a scheduled warm-up. Find the cause and write the fix.
+
+  ```java
+  @Configuration
+  @EnableCaching
+  @EnableScheduling
+  public class CacheConfig {
+      @Bean
+      public CacheManager cacheManager() {
+          CaffeineCacheManager manager = new CaffeineCacheManager("reports");
+          manager.setCacheSpecification("maximumSize=5000,expireAfterWrite=1h");
+          return manager;
+      }
+  }
+
+  @Service
+  public class ReportWarmUp {
+      private final ReportService reports;
+      private final List<Long> topIds;
+
+      @Scheduled(cron = "0 0 * * * *")
+      public void warmUp() {
+          for (long id : topIds) {
+              reports.report(id);
+          }
+      }
+  }
+  ```
+examples:
+- input: 'Scenario: A Spike at the Top of Every Hour'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/integration/cache/annotations.html
+- https://docs.spring.io/spring-framework/reference/integration/cache.html
+- https://github.com/ben-manes/caffeine/wiki/Efficiency
+concepts:
+- SPRING_BOOT.cache-stampede
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the warm-up runs at minute zero and loads every top id in one loop. Each loaded entry is written at the same moment with the same one-hour expiry, so all of them expire together at the next minute zero. Every request then misses at once, and the database receives the whole load in a burst.
+  Confirm: check the write times of the entries, which cluster at the hour, and check the database query log for the same query repeated in the same second.
+  Fix: add jitter to the expiry (a custom cache manager or a per-entry expiry), spread the warm-up over the hour instead of one loop at minute zero, and use sync = true on the report method so that concurrent misses load once per instance.
+  Prevention: a test that checks the expiry spread, and a dashboard panel for misses per second.
+grader: manual-review
+status: PUBLISHED

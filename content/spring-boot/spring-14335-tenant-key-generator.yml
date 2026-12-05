@@ -1,0 +1,56 @@
+id: spring-14335-tenant-key-generator
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Build a Tenant-Aware Key Generator
+skills:
+- spring-boot
+- caching
+- performance
+- production
+objectives:
+- Build a Tenant-Aware Key Generator
+statement: |
+  Write a Spring configuration class named CacheKeyConfig. It defines a KeyGenerator bean named tenantKeyGenerator. The generator builds the key from the first two method arguments: a tenant id (String) and an order id (long), joined with a colon. For example, the arguments "acme" and 42 give the key acme:42.
+
+  Also write one service method that uses this generator. Name the cache orders. The method is findOrder(String tenantId, long orderId) and it returns an Order.
+
+  Write the configuration class and the service method. Use the Spring annotations that the code needs.
+examples:
+- input: 'Scenario: Build a Tenant-Aware Key Generator'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/integration/cache/annotations.html
+- https://docs.spring.io/spring-boot/reference/io/caching.html
+- https://github.com/ben-manes/caffeine/wiki/Specification
+concepts:
+- SPRING_BOOT.cache-keys-eviction
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  @Configuration
+  public class CacheKeyConfig {
+      @Bean("tenantKeyGenerator")
+      public KeyGenerator tenantKeyGenerator() {
+          // params[0] is the tenant id, params[1] is the order id
+          return (target, method, params) -> params[0] + ":" + params[1];
+      }
+  }
+
+  @Service
+  public class OrderService {
+      @Cacheable(cacheNames = "orders", keyGenerator = "tenantKeyGenerator")
+      public Order findOrder(String tenantId, long orderId) {
+          return loadFromDatabase(tenantId, orderId);
+      }
+  }
+
+  Reviewer notes: the generator and the annotation must refer to the same bean name. A candidate who uses key = "#tenantId + ':' + #orderId" also meets the goal, and should be credited, because it is simpler. A candidate who names a key generator but forgets the @Bean is wrong: the name is then not found at startup.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,65 @@
+id: spring-14347-compute-once-per-key
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Loading Once Per Key
+skills:
+- spring-boot
+- caching
+- concurrency
+- performance
+- production
+objectives:
+- Loading Once Per Key
+statement: The code imitates a cache using ConcurrentHashMap and computeIfAbsent, which runs the loader only when the key is missing. The calls are made one after another. How many times is the database counter increased, and what does the last line show?
+reference_links:
+- https://docs.spring.io/spring-framework/reference/integration/cache/annotations.html
+- https://docs.spring.io/spring-framework/reference/integration/cache.html
+- https://github.com/ben-manes/caffeine/wiki/Efficiency
+concepts:
+- SPRING_BOOT.cache-stampede
+quiz:
+  snippet: |
+    import java.util.concurrent.ConcurrentHashMap;
+    public class Main {
+        static final ConcurrentHashMap<String, String> cache = new ConcurrentHashMap<>();
+        static int dbCalls = 0;
+        static String loadReport(String id) {
+            return cache.computeIfAbsent(id, k -> {
+                dbCalls++;
+                return "report for " + k;
+            });
+        }
+        public static void main(String[] args) {
+            loadReport("q1");
+            loadReport("q1");
+            loadReport("q2");
+            loadReport("q1");
+            System.out.println("db calls: " + dbCalls);
+            System.out.println(cache.get("q2"));
+        }
+    }
+  options:
+  - |
+    db calls: 2
+    report for q2
+  - |
+    db calls: 4
+    report for q2
+  - |
+    db calls: 3
+    report for q2
+  - |
+    db calls: 2
+    report for q1
+  answer: 0
+  explanation: The first call for q1 is a miss, so the loader runs once. The second q1 call finds the value and does not run the loader. The call for q2 is a second miss, so the loader runs again. The last q1 call is a hit. The counter is 2. The last line reads the value stored for q2. The loader runs only for keys that are not yet stored, which is what a single-loader cache does for each key. Across threads, sync = true gives the same guarantee within one instance.
+grader: quiz
+status: PUBLISHED

@@ -1,0 +1,36 @@
+id: spring-14325-memory-grows-simple-cache
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Memory Climbs for a Week
+skills:
+- spring-boot
+- caching
+- performance
+- production
+objectives:
+- Memory Climbs for a Week
+statement: A service's memory use rises slowly for a week and then restarts happen. A heap dump shows that most memory is held by one cache named reports. The team's configuration does not set a cache provider, so Boot uses the simple cache manager. Describe the likely cause, how to confirm it, and the fix.
+examples:
+- input: 'Scenario: Memory Climbs for a Week'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/integration/cache.html
+- https://docs.spring.io/spring-boot/reference/io/caching.html
+concepts:
+- SPRING_BOOT.cache-abstraction
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Likely cause: the simple cache manager stores entries in a map with no size limit and no expiry. Every new key stays until the process stops, so the heap grows with the number of distinct keys.
+  Confirm: check the cache type in the startup log or the actuator cache endpoint, count the entries in the dump, and see whether the keys include a value that changes often, such as a timestamp or a request id.
+  Fix: add Caffeine to the project and set spring.cache.type=caffeine with spring.cache.caffeine.spec set to a maximum size and an expiry, such as maximumSize=10000,expireAfterWrite=10m. Also remove any key part that changes on every call.
+  Prevention: a metric for cache size and hit rate, an alert on memory growth, and a review rule that every cache has a size and an expiry.
+grader: manual-review
+status: PUBLISHED

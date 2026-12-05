@@ -1,0 +1,71 @@
+id: spring-14364-chain-lambda-migration
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Move a Filter Chain to the Lambda Style
+skills:
+- spring-boot
+- security
+- authorisation
+- defensive-design
+objectives:
+- Move a Filter Chain to the Lambda Style
+statement: |
+  A Boot 2.7 application extends WebSecurityConfigurerAdapter and chains its rules with .and(). The team is moving to Boot 3.2 and must replace this with a SecurityFilterChain bean that uses the lambda style. Show the before code and the after code. Keep the same rules: /public/** open to all, /admin/** for the ADMIN role, and everything else needs a login.
+
+  Before:
+
+  ```java
+  @Configuration
+  @EnableWebSecurity
+  public class WebConfig extends WebSecurityConfigurerAdapter {
+      @Override
+      protected void configure(HttpSecurity http) throws Exception {
+          http.authorizeRequests()
+              .antMatchers("/public/**").permitAll()
+              .antMatchers("/admin/**").hasRole("ADMIN")
+              .anyRequest().authenticated()
+              .and()
+              .formLogin();
+      }
+  }
+  ```
+
+  Then name two changes a reviewer should check after the migration.
+examples:
+- input: 'Scenario: Move a Filter Chain to the Lambda Style'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-security/reference/servlet/authorization/authorize-http-requests.html
+- https://docs.spring.io/spring-security/reference/servlet/configuration/java.html
+- https://docs.spring.io/spring-boot/reference/web/spring-security.html
+concepts:
+- SPRING_BOOT.security-filter-chain
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  After:
+  @Configuration
+  @EnableWebSecurity
+  public class WebConfig {
+      @Bean
+      public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+          http.authorizeHttpRequests(auth -> auth
+                  .requestMatchers("/public/**").permitAll()
+                  .requestMatchers("/admin/**").hasRole("ADMIN")
+                  .anyRequest().authenticated())
+              .formLogin(Customizer.withDefaults());
+          return http.build();
+      }
+  }
+
+  Changes to check after the migration:
+  1. The class no longer extends WebSecurityConfigurerAdapter, and the bean is a SecurityFilterChain. Check that no other class still extends the removed base class.
+  2. authorizeRequests and antMatchers became authorizeHttpRequests and requestMatchers. The rule order is unchanged, and the specific rules still come first.
+  Reviewer notes: a candidate who keeps .and() chaining is not using the Spring Security 6 style. A candidate who says the rules changed meaning, when they did not, is also wrong: the migration is a rename and a restructure.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,38 @@
+id: spring-14339-eviction-storm-after-deploy
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Cache Empties at the Same Moment
+skills:
+- spring-boot
+- caching
+- performance
+- production
+objectives:
+- Cache Empties at the Same Moment
+statement: Every day at 09:00, the database load spikes for about two minutes. The spike matches the moment a large set of cached entries expires. The entries were all loaded during the morning deploy and have the same expiry of one hour. Describe the cause, how to confirm it and the fix.
+examples:
+- input: 'Scenario: Cache Empties at the Same Moment'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/integration/cache/annotations.html
+- https://docs.spring.io/spring-boot/reference/io/caching.html
+- https://github.com/ben-manes/caffeine/wiki/Specification
+concepts:
+- SPRING_BOOT.cache-keys-eviction
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: many entries were written at the same moment with the same time-to-live, so they expire together. Every request then misses at once and queries the database, which is a form of expiry storm.
+  Confirm: plot the cache miss rate and the entry write times, and check that the expiries line up. The timestamps of the writes will cluster at the deploy.
+  Fix: add random jitter to each entry's time-to-live, for example a base of one hour plus up to ten minutes of random extra time, so expiries spread out. Warm the cache gradually instead of all at once after a deploy.
+  Also: limit the number of concurrent loads for the same key, for example with sync = true, which is covered in the stampede leaf.
+  Prevention: a test or review check that flags a fixed expiry shared by a large set of entries written together.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,40 @@
+id: spring-14352-stampede-fix-choice
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Choose a Stampede Fix for Three Instances
+skills:
+- spring-boot
+- caching
+- concurrency
+- performance
+- production
+objectives:
+- Choose a Stampede Fix for Three Instances
+statement: 'An internal reporting app runs on three instances. A slow report takes about four seconds to build and is cached for 15 minutes. Three fixes are on the table: sync = true, a distributed lock in Redis, or serving stale data while the value refreshes in the background. Write a short decision with one choice, two reasons, one trade-off and the condition for choosing a different fix.'
+examples:
+- input: 'Scenario: Choose a Stampede Fix for Three Instances'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/integration/cache/annotations.html
+- https://docs.spring.io/spring-framework/reference/integration/cache.html
+- https://github.com/ben-manes/caffeine/wiki/Efficiency
+concepts:
+- SPRING_BOOT.cache-stampede
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Decision: sync = true, plus jitter on the expiry.
+  Reason 1: it is one annotation and needs no new infrastructure. Each instance runs the four-second build at most once per key, which bounds the load to three builds per expiry.
+  Reason 2: the reports are internal, so a waiting request of four seconds is acceptable, and the team already runs one cache per instance.
+  Trade-off: up to three builds per expiry rather than one, and the first request on each instance waits four seconds.
+  Choose a Redis lock if the build is very expensive and three builds are too many. Choose stale-while-revalidate if users must never wait four seconds, and a value that is a few minutes old is acceptable.
+  Reject a manual lock: it is correct but needs careful code to release on failure.
+grader: manual-review
+status: PUBLISHED

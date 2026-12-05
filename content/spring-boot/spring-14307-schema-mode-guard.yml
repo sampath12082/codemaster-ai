@@ -1,0 +1,63 @@
+id: spring-14307-schema-mode-guard
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Refuse Dangerous Schema Modes at Startup
+skills:
+- spring-boot
+- data
+- caching
+- production
+objectives:
+- Refuse Dangerous Schema Modes at Startup
+statement: |
+  Write a Java class named DdlAutoGuard that implements Spring Boot's EnvironmentPostProcessor interface. It must follow these rules:
+
+  1. Read the active profiles from the environment. If the profile prod is active and the property spring.jpa.hibernate.ddl-auto is create or create-drop, throw an IllegalStateException. The message must contain the property value.
+  2. Use none as the default when the property is not set.
+  3. In every other case, do nothing.
+
+  Why this works: an EnvironmentPostProcessor runs before the application context and Hibernate start. The check therefore happens before any table is dropped. The class is registered in META-INF/spring.factories under the key org.springframework.boot.env.EnvironmentPostProcessor.
+
+  Example: profile prod with ddl-auto=create-drop throws an exception. Profile dev with ddl-auto=create-drop does nothing.
+
+  Write only the Java class, with its package and imports.
+examples:
+- input: 'Scenario: Refuse Dangerous Schema Modes at Startup'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-boot/reference/data/sql.html
+- https://documentation.red-gate.com/flyway
+- https://www.liquibase.org/get-started/documentation
+concepts:
+- SPRING_BOOT.ddl-auto-risks
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  package com.example.config;
+
+  import java.util.Arrays;
+  import org.springframework.boot.SpringApplication;
+  import org.springframework.boot.env.EnvironmentPostProcessor;
+  import org.springframework.core.env.ConfigurableEnvironment;
+
+  public class DdlAutoGuard implements EnvironmentPostProcessor {
+      @Override
+      public void postProcessEnvironment(ConfigurableEnvironment environment, SpringApplication application) {
+          boolean prod = Arrays.asList(environment.getActiveProfiles()).contains("prod");
+          String ddlAuto = environment.getProperty("spring.jpa.hibernate.ddl-auto", "none");
+          if (prod && (ddlAuto.equals("create") || ddlAuto.equals("create-drop"))) {
+              throw new IllegalStateException("ddl-auto=" + ddlAuto + " is not allowed in production");
+          }
+      }
+  }
+
+  Notes for the reviewer: the class must be listed in META-INF/spring.factories. A candidate who uses an ApplicationRunner or a @PostConstruct check is wrong on timing: Hibernate has already dropped the tables by then. A strong answer names that timing problem. Accept a @Component check only if the candidate explains the timing trade-off.
+grader: manual-review
+status: PUBLISHED

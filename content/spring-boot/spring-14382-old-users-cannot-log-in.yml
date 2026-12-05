@@ -1,0 +1,37 @@
+id: spring-14382-old-users-cannot-log-in
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Some Users Cannot Log In After Migration
+skills:
+- spring-boot
+- security
+- authorisation
+- defensive-design
+objectives:
+- Some Users Cannot Log In After Migration
+statement: After moving passwords from plain text to bcrypt, about 15 percent of users get a 401 response when they log in with the right password. Users created after the migration log in fine. Describe the likely cause, how to confirm it and the fix.
+examples:
+- input: 'Scenario: Some Users Cannot Log In After Migration'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-security/reference/servlet/authentication/passwords/index.html
+- https://docs.spring.io/spring-security/reference/servlet/authentication/architecture.html
+- https://docs.spring.io/spring-boot/reference/web/spring-security.html
+concepts:
+- SPRING_BOOT.authentication-manager
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Likely cause: the migration hashed some rows but not all, or the migration did not run for rows that were not touched. Those rows still hold a plain text password, or an old hash format without a prefix. The delegating encoder cannot choose a method for them, so the check fails and the login returns 401.
+  Confirm: count the stored values by format, using their prefix. Look for rows with no braces at the start. Check the logs for the encoder error on those users, and compare the rate with the list of unmigrated rows.
+  Fix: write a migration that hashes each remaining row with the prefix. Also let the application upgrade the hash at the next successful login, using the encoder's upgrade check, so old formats disappear over time.
+  Prevention: a test that loads a row of each old format and checks that it logs in, and a database check that refuses rows without a prefix.
+grader: manual-review
+status: PUBLISHED

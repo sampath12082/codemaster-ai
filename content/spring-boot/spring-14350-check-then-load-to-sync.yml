@@ -1,0 +1,59 @@
+id: spring-14350-check-then-load-to-sync
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace a Manual Check-Then-Load
+skills:
+- spring-boot
+- caching
+- concurrency
+- performance
+- production
+objectives:
+- Replace a Manual Check-Then-Load
+statement: |
+  A service checks a map, loads the value when it is missing, and stores it. Under load, many threads miss at the same time and each one calls the slow client. Refactor it to the cache abstraction with a single loader per key.
+
+  Before:
+
+  ```java
+  public Report report(long id) {
+      Report cached = cache.get(id);
+      if (cached == null) {
+          cached = client.fetch(id);
+          cache.put(id, cached);
+      }
+      return cached;
+  }
+  ```
+
+  Show the after version, and say what the new version does not solve.
+examples:
+- input: 'Scenario: Replace a Manual Check-Then-Load'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/integration/cache/annotations.html
+- https://docs.spring.io/spring-framework/reference/integration/cache.html
+- https://github.com/ben-manes/caffeine/wiki/Efficiency
+concepts:
+- SPRING_BOOT.cache-stampede
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  After:
+  @Cacheable(cacheNames = "reports", key = "#id", sync = true)
+  public Report report(long id) {
+      return client.fetch(id);
+  }
+
+  What it fixes: concurrent misses for one key share a single fetch within the instance. The map and the lock are no longer hand-written, and the cache has a standard provider with a size limit and an expiry.
+  What it does not solve: duplicate fetches across several instances; a slow fetch still makes the first caller wait; and a failed fetch is not cached, so each waiting caller may retry the call.
+  Check: a test that starts 20 threads for the same id and verifies one call to the client.
+grader: manual-review
+status: PUBLISHED

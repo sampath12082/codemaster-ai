@@ -1,0 +1,73 @@
+id: spring-14349-single-loader-report
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Single-Loader Report Service
+skills:
+- spring-boot
+- caching
+- concurrency
+- performance
+- production
+objectives:
+- Single-Loader Report Service
+statement: |
+  Write a Spring service class named ReportService with these parts:
+
+  1. It receives a ReportClient through its constructor. ReportClient has the method Report fetch(long id), which is slow.
+  2. report(long id) returns the report. It must be cached in a cache named reports, keyed by id. Only one thread may run the slow fetch for the same id at a time, within this instance.
+  3. refresh(long id) removes the cached report for that id, so the next call fetches it again.
+
+  Example: report(9) is slow the first time. A second call to report(9) after the first finished does not call fetch. After refresh(9), the next report(9) calls fetch again.
+
+  Write the class with its package and imports. Mention in one sentence why report uses a single loader and why this does not cover several instances.
+examples:
+- input: 'Scenario: Single-Loader Report Service'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/integration/cache/annotations.html
+- https://docs.spring.io/spring-framework/reference/integration/cache.html
+- https://github.com/ben-manes/caffeine/wiki/Efficiency
+concepts:
+- SPRING_BOOT.cache-stampede
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  package com.example.reports;
+
+  import org.springframework.cache.annotation.CacheEvict;
+  import org.springframework.cache.annotation.Cacheable;
+  import org.springframework.stereotype.Service;
+
+  @Service
+  public class ReportService {
+      private final ReportClient client;
+
+      public ReportService(ReportClient client) {
+          this.client = client;
+      }
+
+      // sync = true: one thread loads for each id, the others wait and read the stored value.
+      @Cacheable(cacheNames = "reports", key = "#id", sync = true)
+      public Report report(long id) {
+          return client.fetch(id);
+      }
+
+      // The eviction is a separate method, so the sync rule on report still applies.
+      @CacheEvict(cacheNames = "reports", key = "#id")
+      public void refresh(long id) {
+          // The annotation does the work; the body is empty on purpose.
+      }
+  }
+
+  Why one loader: sync = true locks on the key, so concurrent misses for the same id do not each call the slow fetch.
+  Why not several instances: the lock lives in one process. Two instances each run the fetch once for the same id. A shared cache or a distributed lock is needed for a single load across instances.
+  Reviewer notes: a candidate who puts @CacheEvict on the report method itself is wrong, because it would clear the entry on every read. A candidate who writes a manual lock around the call is correct but more code than needed.
+grader: manual-review
+status: PUBLISHED

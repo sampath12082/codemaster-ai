@@ -1,0 +1,39 @@
+id: spring-14341-session-cache-rollout
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Rolling Out a Cache to Three Services
+skills:
+- spring-boot
+- caching
+- performance
+- production
+objectives:
+- Rolling Out a Cache to Three Services
+statement: 'A company runs three Spring Boot services that all read the same customer record. Each service has its own database copy for reporting, and each one caches the record. After a support call, a customer changed their address, but one service still shows the old address for about an hour. The team wants the change visible in under 30 seconds everywhere, without making the database a bottleneck. Describe the plan: the keys, the expiry, how changes reach each cache, and the test that proves the result.'
+examples:
+- input: 'Scenario: Rolling Out a Cache to Three Services'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/integration/cache/annotations.html
+- https://docs.spring.io/spring-boot/reference/io/caching.html
+- https://github.com/ben-manes/caffeine/wiki/Specification
+concepts:
+- SPRING_BOOT.cache-keys-eviction
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Diagnosis: each service has an independent local cache with a long expiry and no change signal, so the services disagree for up to an hour.
+  Keys: customer id only, never the whole customer object.
+  Expiry: a short expiry, around 20 seconds, with jitter, so that the cache is never much older than the target. This keeps the database load within the limit.
+  Changes: the customer service publishes a change event. Each consumer evicts the customer id from its local cache when the event arrives. The short expiry is the backstop if an event is lost.
+  Alternative: a shared Redis cache. It gives one view, but every read becomes a network call and Redis becomes a critical part of the system. Choose it only if the reads per second justify it.
+  Test: an end-to-end test changes the address, waits for the event, then reads from all three services and checks the new address within 30 seconds. Also measure the database query count before and after to prove the load stays inside the limit.
+grader: manual-review
+status: PUBLISHED
