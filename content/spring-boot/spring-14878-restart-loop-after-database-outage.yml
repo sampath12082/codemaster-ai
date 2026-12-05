@@ -1,0 +1,35 @@
+id: spring-14878-restart-loop-after-database-outage
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Containers Restart in a Loop After a Database Outage
+skills:
+- spring-boot-actuator
+- health-indicator
+- health-groups
+- health-status
+objectives:
+- Containers Restart in a Loop After a Database Outage
+statement: |
+  During a database outage, the platform restarts every container of a Spring Boot 3.5 service again and again. The app does not crash, and its logs show the app started normally. The health configuration has a liveness group that includes the database health check.
+
+  Find the likely cause, give the fix, and describe how you would check the fix before the next database outage.
+examples:
+- input: 'Scenario: Containers Restart in a Loop After a Database Outage'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-boot/reference/actuator/endpoints.html
+- https://docs.spring.io/spring-boot/reference/actuator/health.html
+concepts:
+- SPRING_BOOT.health-indicators
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Likely cause: the liveness group includes the database check. When the database is down, liveness reports DOWN, and the platform restarts the container. The new container also cannot reach the database, so it fails the same way, which creates a restart loop. The app was fine, so the restarts only add load.
+  Fix: remove the database check from the liveness group, and keep it in readiness. Readiness then stops traffic to containers that cannot reach the database, without restarts. Check: in staging, stop the database and watch the container count and restart count. Readiness should turn DOWN, liveness should stay UP, and no restart should happen. Start the database again and confirm traffic returns.
+grader: manual-review
+status: PUBLISHED

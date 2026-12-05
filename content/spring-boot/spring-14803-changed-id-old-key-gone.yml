@@ -1,0 +1,59 @@
+id: spring-14803-changed-id-old-key-gone
+technology: SPRING_BOOT
+versions:
+- '3.2'
+- '3.5'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: What Happens to the Old Session ID
+skills:
+- spring-security
+- session-management
+- session-fixation
+- session-timeout
+objectives:
+- What Happens to the Old Session ID
+statement: A developer writes this small program. It models what a login does to the session store. Each session ID is a key, and the value is the user data. Read the code, then choose the output.
+reference_links:
+- https://docs.spring.io/spring-security/reference/servlet/authentication/session-management.html
+- https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html
+concepts:
+- SPRING_BOOT.owasp-session-management
+quiz:
+  snippet: |
+    import java.util.HashMap;
+    import java.util.Map;
+
+    public class Main {
+        public static void main(String[] args) {
+            Map<String, String> store = new HashMap<>();
+            store.put("id-abc", "user=alice");
+
+            // Model of a session ID change at login: copy the data to a new ID, then remove the old one.
+            String data = store.remove("id-abc");
+            store.put("id-xyz", data);
+
+            System.out.println("old: " + store.get("id-abc"));
+            System.out.println("new: " + store.get("id-xyz"));
+        }
+    }
+  options:
+  - |
+    old: user=alice
+    new: user=alice
+  - |
+    old: null
+    new: user=alice
+  - |
+    old: null
+    new: null
+  - |
+    old: user=alice
+    new: null
+  answer: 1
+  explanation: |
+    Correct: old: null, new: user=alice. The data moved to the new key, and the old key was removed. This is the same idea as session fixation defense. The ID the attacker knew now points to nothing, so the attacker cannot use it.
+    Wrong: the options that show user=alice under old keep the old ID alive, which is the problem the change is meant to remove. The option that shows null for both loses the data, which a real login does not do. The last option has the data under the old key and nothing under the new one, which is backwards.
+grader: quiz
+status: PUBLISHED

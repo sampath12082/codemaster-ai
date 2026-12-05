@@ -9,7 +9,7 @@ Target for every metric: 95%. Metrics below target are flagged INCOMPLETE.
 | Technology | Concepts | Question types | Difficulty | Versions | Coding challenges | Tagged items | Status |
 |---|---|---|---|---|---|---|---|
 | Java | 100.0% | 100.0% | 99.8% | 100.0% | 100.0% | 5736 / 5766 | COMPLETE |
-| Spring Boot | 60.5% | 56.8% | 56.6% | 59.3% | 56.5% | 1613 / 1623 | INCOMPLETE |
+| Spring Boot | 61.5% | 59.7% | 59.3% | 60.4% | 59.5% | 1693 / 1703 | INCOMPLETE |
 | AWS | 69.0% | 5.5% | 10.0% | 69.0% | 0.0% | 147 / 181 | INCOMPLETE |
 | Distributed systems | 100.0% | 100.0% | 98.9% | 100.0% | 100.0% | 1992 / 1992 | COMPLETE |
 | Solution architecture | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 448 / 448 | COMPLETE |
@@ -201,7 +201,7 @@ None.
 
 **Status: INCOMPLETE.** 5 of 5 metrics are below the 95% target.
 
-Published items: 1623. Tagged: 1613. Untagged: 10. Countable concepts: 200. Versions: 2.5, 2.7, 3.0, 3.2, 3.5.
+Published items: 1703. Tagged: 1693. Untagged: 10. Countable concepts: 200. Versions: 2.5, 2.7, 3.0, 3.2, 3.5.
 
 Untagged items are not counted, so every number below is a lower bound until they are tagged.
 
@@ -209,11 +209,11 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 | Metric | Achieved / possible | Value | Target | Status |
 |---|---|---|---|---|
-| Concept coverage | 121 / 200 | 60.5% | 95% | INCOMPLETE |
-| Question type coverage | 1591 / 2800 | 56.8% | 95% | INCOMPLETE |
-| Difficulty coverage | 905 / 1600 | 56.6% | 95% | INCOMPLETE |
-| Version coverage | 537 / 905 | 59.3% | 95% | INCOMPLETE |
-| Coding challenge coverage | 113 / 200 | 56.5% | 95% | INCOMPLETE |
+| Concept coverage | 123 / 200 | 61.5% | 95% | INCOMPLETE |
+| Question type coverage | 1671 / 2800 | 59.7% | 95% | INCOMPLETE |
+| Difficulty coverage | 949 / 1600 | 59.3% | 95% | INCOMPLETE |
+| Version coverage | 547 / 905 | 60.4% | 95% | INCOMPLETE |
+| Coding challenge coverage | 119 / 200 | 59.5% | 95% | INCOMPLETE |
 
 ### Coverage by domain
 
@@ -224,8 +224,8 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 | Core container and dependency injection | 33 | 100.0% | 100.0% | 100.0% | OK |
 | Web and REST | 30 | 80.0% | 80.0% | 80.0% | INCOMPLETE |
 | Data access | 31 | 93.5% | 87.8% | 87.5% | INCOMPLETE |
-| Security | 30 | 100.0% | 87.6% | 85.8% | INCOMPLETE |
-| Observability and operations | 24 | 4.2% | 0.3% | 0.5% | INCOMPLETE |
+| Security | 30 | 100.0% | 100.0% | 97.5% | OK |
+| Observability and operations | 24 | 12.5% | 8.6% | 8.9% | INCOMPLETE |
 | Messaging and integration | 5 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
 | Testing | 9 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
 | Performance and startup | 5 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
@@ -237,45 +237,45 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 
 | Format | Items | Concepts with the format | Concepts without |
 |---|---|---|---|
-| MCQ | 122 | 120 | 80 |
-| MULTI_SELECT | 113 | 114 | 86 |
-| FILL_BLANK | 114 | 114 | 86 |
-| TRUE_FALSE | 117 | 113 | 87 |
-| OUTPUT_PREDICTION | 114 | 113 | 87 |
-| DEBUGGING | 113 | 113 | 87 |
-| CODE_COMPLETION | 113 | 113 | 87 |
-| CODING_CHALLENGE | 129 | 113 | 87 |
-| REFACTORING | 113 | 113 | 87 |
-| SCENARIO_INTERVIEW | 113 | 113 | 87 |
-| ARCHITECTURE_REVIEW | 113 | 113 | 87 |
-| DESIGN_DECISION | 113 | 113 | 87 |
-| PRODUCTION_DIAGNOSIS | 113 | 113 | 87 |
-| CASE_STUDY | 113 | 113 | 87 |
+| MCQ | 125 | 123 | 77 |
+| MULTI_SELECT | 118 | 119 | 81 |
+| FILL_BLANK | 120 | 120 | 80 |
+| TRUE_FALSE | 123 | 119 | 81 |
+| OUTPUT_PREDICTION | 120 | 119 | 81 |
+| DEBUGGING | 119 | 119 | 81 |
+| CODE_COMPLETION | 119 | 119 | 81 |
+| CODING_CHALLENGE | 135 | 119 | 81 |
+| REFACTORING | 119 | 119 | 81 |
+| SCENARIO_INTERVIEW | 119 | 119 | 81 |
+| ARCHITECTURE_REVIEW | 119 | 119 | 81 |
+| DESIGN_DECISION | 119 | 119 | 81 |
+| PRODUCTION_DIAGNOSIS | 119 | 119 | 81 |
+| CASE_STUDY | 119 | 119 | 81 |
 
 ### Difficulty levels (Level 3)
 
 | Level | Source | Items | Concepts with the level | Concepts without |
 |---|---|---|---|---|
-| L1 Beginner | not produced by the mapping | 109 | 105 | 95 |
-| L2 Basic | mapped from EASY | 236 | 117 | 83 |
-| L3 Intermediate | mapped from MEDIUM | 249 | 115 | 85 |
-| L4 Advanced | mapped from HARD | 240 | 116 | 84 |
-| L5 Senior Engineer | not produced by the mapping | 327 | 113 | 87 |
-| L6 Lead Engineer | not produced by the mapping | 113 | 113 | 87 |
-| L7 Architect | not produced by the mapping | 226 | 113 | 87 |
-| L8 Engineering Manager | not produced by the mapping | 113 | 113 | 87 |
+| L1 Beginner | not produced by the mapping | 115 | 111 | 89 |
+| L2 Basic | mapped from EASY | 245 | 122 | 78 |
+| L3 Intermediate | mapped from MEDIUM | 260 | 120 | 80 |
+| L4 Advanced | mapped from HARD | 252 | 120 | 80 |
+| L5 Senior Engineer | not produced by the mapping | 345 | 119 | 81 |
+| L6 Lead Engineer | not produced by the mapping | 119 | 119 | 81 |
+| L7 Architect | not produced by the mapping | 238 | 119 | 81 |
+| L8 Engineering Manager | not produced by the mapping | 119 | 119 | 81 |
 
 ### Versions
 
 | Version | Applicable concepts | Covered | Value |
 |---|---|---|---|
-| 2.5 | 167 | 98 | 58.7% |
-| 2.7 | 169 | 99 | 58.6% |
-| 3.0 | 176 | 100 | 56.8% |
-| 3.2 | 196 | 120 | 61.2% |
-| 3.5 | 197 | 120 | 60.9% |
+| 2.5 | 167 | 100 | 59.9% |
+| 2.7 | 169 | 101 | 59.8% |
+| 3.0 | 176 | 102 | 58.0% |
+| 3.2 | 196 | 122 | 62.2% |
+| 3.5 | 197 | 122 | 61.9% |
 
-### Missing concepts (79 of 200)
+### Missing concepts (77 of 200)
 
 
 **Web and REST > Filters and interceptors > Request pipeline**
@@ -300,8 +300,6 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 
 **Observability and operations > Actuator > Endpoints**
 
-- `SPRING_BOOT.actuator-exposure` Actuator endpoint exposure and its security risk [2.5, 2.7, 3.0, 3.2, 3.5]
-- `SPRING_BOOT.health-indicators` Health indicators and health groups [2.5, 2.7, 3.0, 3.2, 3.5]
 - `SPRING_BOOT.probes` Liveness and readiness probes for Kubernetes [2.5, 2.7, 3.0, 3.2, 3.5]
 
 **Observability and operations > Metrics and tracing > Metrics**

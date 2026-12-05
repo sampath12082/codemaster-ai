@@ -1,0 +1,34 @@
+id: spring-14824-cart-reads-fail-after-deploy
+technology: SPRING_BOOT
+versions:
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Saved Carts Fail to Load After a Deploy
+skills:
+- spring-security
+- deserialization
+- object-input-filter
+- data-integrity
+objectives:
+- Saved Carts Fail to Load After a Deploy
+statement: |
+  After a deploy, the logs show many errors: InvalidClassException with a message about a local class being incompatible with the stream class. Carts saved before the deploy fail to load. New carts work. The team renamed a field in the cart class during the release, and the app still uses Java serialization for carts. The app runs on Spring Boot 3.5.
+
+  Find the likely cause, give a short-term fix and a long-term fix, and describe how you would check them.
+examples:
+- input: 'Scenario: Saved Carts Fail to Load After a Deploy'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://cheatsheetseries.owasp.org/cheatsheets/Deserialization_Cheat_Sheet.html
+- https://docs.oracle.com/en/java/javase/21/core/serialization-filtering1.html
+concepts:
+- SPRING_BOOT.owasp-a08-integrity-failures
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Likely cause: Java serialization writes the class layout into the bytes. A renamed field, or a class that changed without a fixed serialVersionUID, makes the old bytes incompatible with the new class. The error names the class, which points to the change. New carts work because they are written with the new layout.
+  Short-term fix: restore the old class name for the field, or keep a copy of the old class to read old carts, and add a fixed serialVersionUID. Long-term fix: move carts to JSON with a version field, and convert old carts once, or convert them on read. Check: copy a set of carts saved before the deploy into a test environment, load each one, and confirm that the totals match. Then roll out with a monitor on the error count for an hour.
+grader: manual-review
+status: PUBLISHED

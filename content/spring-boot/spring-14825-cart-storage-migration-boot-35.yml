@@ -1,0 +1,33 @@
+id: spring-14825-cart-storage-migration-boot-35
+technology: SPRING_BOOT
+versions:
+- '3.2'
+- '3.5'
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Moving Two Million Carts Off Java Serialization
+skills:
+- spring-security
+- deserialization
+- object-input-filter
+- data-integrity
+objectives:
+- Moving Two Million Carts Off Java Serialization
+statement: |
+  A shop on Spring Boot 3.5 stores about two million carts as Java serialized bytes in a database column. The team wants JSON instead, because the serialized form is hard to inspect and unsafe to read from clients. The shop must keep every cart and cannot take the site down during the move.
+
+  Describe the migration plan. Cover the steps, how you would read old and new carts during the change, how you would roll back, and how you would test. Explain any term in plain words.
+examples:
+- input: 'Scenario: Moving Two Million Carts Off Java Serialization'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://cheatsheetseries.owasp.org/cheatsheets/Deserialization_Cheat_Sheet.html
+- https://docs.oracle.com/en/java/javase/21/core/serialization-filtering1.html
+concepts:
+- SPRING_BOOT.owasp-a08-integrity-failures
+reference_solution: |
+  Model answer: Plan a phased move. First, add a JSON column next to the existing one. Second, change the write path so new and updated carts are saved as JSON, and also keep the old bytes in the old column for a short time. Third, read the JSON column first and fall back to the old column when it is empty. The read fallback is the only code that uses ObjectInputStream, and it uses an allowlist ObjectInputFilter that accepts only the cart class.
+  Fourth, run a batch job in small pages that converts old carts to JSON, with a log of each batch and a count of failures. Fifth, when the count of old-only rows is zero for a week, remove the fallback and the filter. Rollback: the old column stays until the end, so the read path can be switched back to it with a setting. Testing: keep a copy of a sample of real carts, convert them in a test database, and check the totals. Add a test that a crafted serialized object is rejected by the filter.
+grader: manual-review
+status: PUBLISHED

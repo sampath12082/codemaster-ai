@@ -1,0 +1,66 @@
+id: spring-14857-is-exposed-defects
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Fix the Exposure List Check
+skills:
+- spring-boot-actuator
+- endpoint-exposure
+- management-endpoints
+- security
+objectives:
+- Find and fix the defects in a helper that checks an endpoint against the exposure list.
+statement: |
+  The management.endpoints.web.exposure.include setting is a comma-separated list, such as health,info. A helper checks whether one endpoint name is in the list. These are the rules:
+  - A null or empty list exposes nothing.
+  - A star (*) anywhere in the list means every endpoint is exposed.
+  - Otherwise, split the list on commas, trim the spaces around each name, and match the name exactly.
+
+  The code below breaks these rules. Find the defects and fix the method. Keep the same signature.
+
+  ```
+  public boolean isExposed(String exposure, String endpoint) {
+      return exposure.contains(endpoint);
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public boolean isExposed(String exposure, String endpoint)
+signature: public boolean isExposed(String exposure, String endpoint)
+examples:
+- input: '"health,info", "health"'
+  output: 'true'
+- input: '"healthcheck,env", "health"'
+  output: 'false'
+reference_links:
+- https://docs.spring.io/spring-boot/reference/actuator/endpoints.html
+- https://docs.spring.io/spring-boot/reference/actuator/enabling.html
+concepts:
+- SPRING_BOOT.actuator-exposure
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public boolean isExposed(String exposure, String endpoint) {
+      // A missing or empty list exposes nothing.
+      if (exposure == null || exposure.isEmpty()) {
+          return false;
+      }
+      // Check each name in the comma-separated list, one at a time.
+      for (String part : exposure.split(",")) {
+          String name = part.trim();
+          // A star means every endpoint is exposed. Otherwise the names must match exactly.
+          if (name.equals("*") || name.equals(endpoint)) {
+              return true;
+          }
+      }
+      return false;
+  }
+grader: manual-review
+status: PUBLISHED
