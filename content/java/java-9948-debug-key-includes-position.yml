@@ -1,0 +1,77 @@
+id: java-9948-debug-key-includes-position
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Share One Flyweight per Name
+skills:
+- design-patterns
+- memory-management
+objectives:
+- Share One Flyweight per Name
+statement: |
+  A tile factory should create one shared flyweight per tile name. The name is the intrinsic state. The position after @ is extrinsic state and must not be part of the cache key. Each spec has the form name@x,y, and a name never contains @.
+
+  The method below uses the whole spec as the key, so no two tiles share, and the count is wrong. Fix it so the report is "created N of M", where N is the number of distinct names and M is the number of specs. An empty array gives "created 0 of 0".
+
+  ```
+  public static String tileReport(String[] specs) {
+      Map<String, String> cache = new HashMap<String, String>();
+      int created = 0;
+      for (String spec : specs) {
+          String name = spec.substring(0, spec.indexOf('@'));
+          String key = spec;
+          if (!cache.containsKey(key)) {
+              cache.put(key, name);
+              created++;
+          }
+      }
+      return "created " + created + " of " + specs.length;
+  }
+  ```
+signature: public static String tileReport(String[] specs)
+examples:
+- input: '{"grass@1,2", "grass@3,4", "stone@0,0"}'
+  output: '"created 2 of 3"'
+- input: '{}'
+  output: '"created 0 of 0"'
+reference_links:
+- https://en.wikipedia.org/wiki/Flyweight_pattern
+concepts:
+- JAVA.dp-flyweight-pattern
+tests:
+- args: new String[]{"grass@1,2", "grass@3,4", "stone@0,0"}
+  expected: '"created 2 of 3"'
+  hidden: true
+- args: new String[]{}
+  expected: '"created 0 of 0"'
+  hidden: true
+- args: new String[]{"wall@5,5"}
+  expected: '"created 1 of 1"'
+  hidden: true
+- args: new String[]{"wall@0,0", "wall@0,1", "wall@0,2", "door@9,9"}
+  expected: '"created 2 of 4"'
+  hidden: true
+- args: new String[]{"a@1,1", "b@1,1", "a@2,2"}
+  expected: '"created 2 of 3"'
+  hidden: true
+reference_solution: |
+  public static String tileReport(String[] specs) {
+      Map<String, String> cache = new HashMap<String, String>();
+      int created = 0;
+      for (String spec : specs) {
+          String name = spec.substring(0, spec.indexOf('@'));
+          if (!cache.containsKey(name)) {
+              cache.put(name, name);
+              created++;
+          }
+      }
+      return "created " + created + " of " + specs.length;
+  }
+grader: java-driver
+status: PUBLISHED
