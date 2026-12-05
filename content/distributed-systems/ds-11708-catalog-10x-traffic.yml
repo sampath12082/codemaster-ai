@@ -1,0 +1,30 @@
+id: ds-11708-catalog-10x-traffic
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Scaling a Product Catalog Service for a 10x Sale
+skills:
+- horizontal-scaling
+- stateless-services
+- load-balancing
+- session-state
+- capacity
+objectives:
+- Scaling a Product Catalog Service for a 10x Sale
+statement: A product catalog service runs as 40 stateless instances behind a load balancer. Reads are 95 percent of traffic, the catalog is updated a few times a day, and the database is a single primary with two read replicas. A sale is forecast to bring ten times the normal peak. Explain how you would scale the service and its data layer, what you would check before the sale, and when adding instances would not help. Include the trade-offs you would raise in an interview and what you would monitor during the event.
+examples:
+- input: 'Scenario: Scaling a Product Catalog Service for a 10x Sale'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://aws.amazon.com/builders-library/
+- https://kubernetes.io/docs/concepts/workloads/controllers/deployment/
+concepts:
+- DISTRIBUTED_SYSTEMS.horizontal-scaling
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Diagnosis first: measure peak requests per second per instance, CPU and connection pool saturation, and read latency on each replica before adding capacity. Scale the stateless tier horizontally with autoscaling on request rate and latency, not only CPU, and keep a warm minimum above the forecast so new instances do not start during the spike. Remove per-instance state from the read path: product reads come from a cache keyed by product id with a time-to-live matched to how often prices change, and cache misses are rate-limited so a cold cache does not send the whole load to the database. For the data layer, add read replicas or a read-optimised store for product pages; the primary keeps the writes, so more replicas do not raise write capacity. Check connection pool sizes, because 40 instances each holding a pool of 20 can ask for 800 connections, more than the database accepts. Adding instances does not help when the bottleneck is the database connection limit, a single hot row, or a downstream price service. Before the sale: load test at 12x the normal peak, run a game day that kills an instance and a replica, and rehearse the cache flush runbook. Monitor p99 latency, error rate, cache hit ratio, replica lag, pool wait time and scaling events, with a feature flag that switches the read path back to the previous one. Trade-off: a longer cache time-to-live lowers load but shows older prices; agree the acceptable staleness with the business before the sale.
+grader: manual-review
+status: PUBLISHED

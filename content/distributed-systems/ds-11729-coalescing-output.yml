@@ -1,0 +1,49 @@
+id: ds-11729-coalescing-output
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Coalesced Rebuild Output
+skills:
+- cache-stampede
+- thundering-herd
+- request-coalescing
+- jitter
+- locking
+objectives:
+- Coalesced Rebuild Output
+statement: Six requests arrive for one expired key. The first request starts a rebuild that is still running when the others arrive, so the others wait instead of calling the backend. The program below counts backend calls and waiting requests. What does it print?
+reference_links:
+- https://redis.io/docs/latest/
+- https://aws.amazon.com/builders-library/
+concepts:
+- DISTRIBUTED_SYSTEMS.cache-stampede
+quiz:
+  snippet: |
+    public class Main {
+        public static void main(String[] args) {
+            boolean rebuilding = false;
+            int backendCalls = 0;
+            int waiting = 0;
+            for (int request = 1; request <= 6; request++) {
+                if (request == 1) {
+                    rebuilding = true;
+                    backendCalls++;
+                } else if (rebuilding) {
+                    waiting++;
+                }
+            }
+            System.out.println(backendCalls + " " + waiting);
+        }
+    }
+  options:
+  - 1 5
+  - 6 0
+  - 5 1
+  - 2 4
+  answer: 0
+  explanation: The first request starts the single rebuild, so the backend is called once. The other five requests arrive while it is running and wait, which is the coalescing effect. Without coalescing, all six would call the backend.
+grader: quiz
+status: PUBLISHED

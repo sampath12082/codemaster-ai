@@ -1,0 +1,30 @@
+id: ds-11710-choose-scale-up-or-out
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Choosing Bigger Machines or More Instances for a Booking Service
+skills:
+- horizontal-scaling
+- stateless-services
+- load-balancing
+- session-state
+- capacity
+objectives:
+- Choosing Bigger Machines or More Instances for a Booking Service
+statement: A booking service must handle a peak of 6000 requests per second. The team can run four very large instances or twelve medium ones. The service is stateless, except for a warm in-memory cache of inventory that takes 90 seconds to fill after start. Choose an approach and explain the trade-offs for cost, availability, deployment, cache warm-up and failure impact. State the conditions under which you would choose the other option.
+examples:
+- input: 'Scenario: Choosing Bigger Machines or More Instances for a Booking Service'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://aws.amazon.com/builders-library/
+- https://kubernetes.io/docs/concepts/workloads/controllers/deployment/
+concepts:
+- DISTRIBUTED_SYSTEMS.horizontal-scaling
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Recommendation: twelve medium instances with autoscaling, because the service is stateless apart from a cache that can be filled from a shared source. Losing one of four large instances removes a quarter of capacity, while losing one of twelve removes about 8 percent, so the failure impact is smaller. Rolling deploys are faster and safer with smaller instances. Cost looks similar on paper, but large instances are bought at a fixed size and sit idle off-peak, so more instances with autoscaling usually cost less. The main risk is cache warm-up: many instances each warming their own copy can send a burst of reads to the database on every start. Mitigate with warming from a shared snapshot, staggered starts, and a rate limit on cache-miss loads. Choose the large option when the work does not split well, when each request needs a large shared in-memory structure that is costly to copy to every instance, or when licensing is priced per instance. Not a good fit: a design where each instance must hold the whole inventory in memory, because the memory use multiplies with the instance count. Measure before committing: per-instance throughput, the 90-second warm-up, and database connection use at the target count.
+grader: manual-review
+status: PUBLISHED

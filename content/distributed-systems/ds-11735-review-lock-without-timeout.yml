@@ -1,0 +1,30 @@
+id: ds-11735-review-lock-without-timeout
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Reviewing a Rebuild Lock With No Expiry
+skills:
+- cache-stampede
+- thundering-herd
+- request-coalescing
+- jitter
+- locking
+objectives:
+- Reviewing a Rebuild Lock With No Expiry
+statement: A change adds a lock so that only one request rebuilds an expired cache key. The lock is a row in the database that is deleted when the rebuild finishes. The code has no lock expiry and no timeout on waiting. Review the design, list the failure modes and request changes. Say when a simple lock like this is acceptable.
+examples:
+- input: 'Scenario: Reviewing a Rebuild Lock With No Expiry'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://redis.io/docs/latest/
+- https://aws.amazon.com/builders-library/
+concepts:
+- DISTRIBUTED_SYSTEMS.cache-stampede
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Failure modes: if the process holding the lock crashes or is deployed during the rebuild, the row remains, and every request waits or fails until someone deletes it, so the key is never rebuilt and the cache stays empty. Waiting without a timeout ties up threads or connections, so a slow database becomes an outage of the endpoint. A lock that is too coarse also blocks unrelated keys. Requests: give the lock a lease with an expiry a little longer than a normal rebuild, so a dead holder releases it. Use a unique token and a conditional release, so a slow holder cannot delete a lock that someone else now holds. Make waiters use a bounded wait, then serve a stale value or return an error the caller can handle. Make the lock per key, not per table. Add metrics for lock wait time and expired leases. Acceptable: an in-process single-flight in a small service where the rebuild is quick and a crash is rare, with a timeout on waiting. A database row is a poor lock for a hot key. A cache-level lock with a lease, such as a set-if-absent with an expiry, is usually better, but it still needs the same token and timeout rules.
+grader: manual-review
+status: PUBLISHED

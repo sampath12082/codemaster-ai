@@ -1,0 +1,30 @@
+id: ds-11722-review-cache-after-price-update
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Reviewing a Price Cache That Ignores Updates
+skills:
+- caching
+- cache-aside
+- invalidation
+- time-to-live
+- write-through
+objectives:
+- Reviewing a Price Cache That Ignores Updates
+statement: A pull request adds a cache in front of the pricing service with a 10-minute time-to-live. The change description says it will cut database load by 90 percent. Reviewers report that price changes made by merchants take up to 10 minutes to appear on product pages. Review the design, list the problems, the change you would request, and the cases where a long time-to-live is still acceptable.
+examples:
+- input: 'Scenario: Reviewing a Price Cache That Ignores Updates'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://redis.io/docs/latest/
+- https://aws.amazon.com/builders-library/
+concepts:
+- DISTRIBUTED_SYSTEMS.caching-strategies
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Problem: the time-to-live is the only invalidation, so every price change is invisible for up to ten minutes, and merchants see the wrong price while they try to correct it. The 90 percent load reduction is a claim without a measured hit ratio or traffic data, so ask for that evidence. Requests: publish a price-changed event from the pricing write path and delete or update the cache key in the same flow, or write through the cache. Reduce the time-to-live for price to a few seconds for display, and keep long lifetimes only for data that rarely changes, such as the product description. Check what happens when a cache delete fails, because a failed delete leaves a stale entry until expiry, so add retries and an alert. Check that the key includes currency and locale, so one market does not see another market's price. Acceptable long time-to-live: reference data such as country lists and category names, and images under versioned URLs. Add a test that changes a price and asserts the page shows the new price within the agreed bound, and a sampled dashboard that compares cached and source prices.
+grader: manual-review
+status: PUBLISHED

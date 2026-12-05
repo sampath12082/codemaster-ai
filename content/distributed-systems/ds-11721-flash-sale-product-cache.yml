@@ -1,0 +1,30 @@
+id: ds-11721-flash-sale-product-cache
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Caching Product Pages for a Flash Sale
+skills:
+- caching
+- cache-aside
+- invalidation
+- time-to-live
+- write-through
+objectives:
+- Caching Product Pages for a Flash Sale
+statement: 'A retailer runs a flash sale with 200 thousand product pages. Prices change during the sale, stock changes in real time, and the product description rarely changes. Explain the cache design: what goes in the cache, the key design, the time-to-live for each part, how prices stay correct, the invalidation path and the failure behaviour. Say when you would not cache a part of the page.'
+examples:
+- input: 'Scenario: Caching Product Pages for a Flash Sale'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://redis.io/docs/latest/
+- https://aws.amazon.com/builders-library/
+concepts:
+- DISTRIBUTED_SYSTEMS.caching-strategies
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Split the page into parts with different lifetimes, rather than caching the whole page with one time-to-live. The description and images can be cached for hours with versioned keys, so a change means a new key rather than a purge. Price and stock change during the sale, so cache them briefly, around 5 to 30 seconds, and invalidate on price update events when possible, so the cache is cleared at the source of the change. Stock shown on a page is display only: the purchase path must decrement stock atomically at the source of truth, and it must never trust a cached stock count. Key design: include the product id and locale, and never put user-specific data in a shared key. Use request coalescing so a missing key triggers one origin fetch. Failure: if the price service is down, show the last known price only if the policy allows it, and never accept an order at a stale price. Do not cache the cart, the checkout total or personalised recommendations in a shared cache. Monitor hit ratio, price mismatches at checkout, and origin load during the sale.
+grader: manual-review
+status: PUBLISHED

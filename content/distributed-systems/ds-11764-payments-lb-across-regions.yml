@@ -1,0 +1,30 @@
+id: ds-11764-payments-lb-across-regions
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Balancing a Payments API Across Two Regions
+skills:
+- load-balancing
+- least-connections
+- consistent-hashing
+- health-checks
+- layer-4-and-layer-7
+objectives:
+- Balancing a Payments API Across Two Regions
+statement: A payments provider runs its API in two regions. It wants to route each request to the nearest healthy region, keep card data handling in one compliance zone, and survive a region failure within two minutes. Requests are safe to retry only when the client sends an idempotency key. Design the global balancing layer, the failover rules, the health checks and how to avoid duplicate charges during a failover. Explain the trade-offs and what to test before going live.
+examples:
+- input: 'Scenario: Balancing a Payments API Across Two Regions'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://nginx.org/en/docs/http/load_balancing.html
+- https://aws.amazon.com/builders-library/
+concepts:
+- DISTRIBUTED_SYSTEMS.load-balancing-algorithms
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Design: a global layer, using DNS or anycast with geographic routing, picks the region, and a regional load balancer per region spreads requests across backends. Compliance: route by merchant or data residency, not only by distance, so a region outside the compliance zone never receives raw card data. Health: check the regional endpoint with a deep health check that verifies the database and payment connections, not only that the process is up, with short check intervals and a low DNS time-to-live. DNS caches can delay failover, so the two-minute target must cover the health check interval, the failure threshold and the DNS time-to-live together; measure it. Duplicate charges: a request that timed out in the failing region may already have been charged. Clients retry with the same idempotency key, the new region reads the idempotency record from a replicated store, and replication must make a committed charge visible before the region can accept a retry; otherwise accept an at-least-once window and reconcile. Trade-offs: synchronous cross-region replication adds latency to each charge, while asynchronous replication opens a duplicate window during failover. Test: kill a region during a load test with injected timeouts, count duplicate charges (target zero), measure failover time, and reconcile against the provider ledger. Monitor per-region health, failover events, retry counts and idempotency conflicts.
+grader: manual-review
+status: PUBLISHED

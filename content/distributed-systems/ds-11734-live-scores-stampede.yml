@@ -1,0 +1,30 @@
+id: ds-11734-live-scores-stampede
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Keeping a Live Score Page From Stampeding at Expiry
+skills:
+- cache-stampede
+- thundering-herd
+- request-coalescing
+- jitter
+- locking
+objectives:
+- Keeping a Live Score Page From Stampeding at Expiry
+statement: 'A live sports site serves the score of a match to two million viewers at once. The score is cached for five seconds, and every viewer''s page reads the same key. Expiry of that key currently causes a spike in database load every five seconds. Design the fix: how the cache rebuilds the score, what viewers see while a rebuild runs, the time-to-live choice, and how you would test it before a major match. Say where this approach is not appropriate.'
+examples:
+- input: 'Scenario: Keeping a Live Score Page From Stampeding at Expiry'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://redis.io/docs/latest/
+- https://aws.amazon.com/builders-library/
+concepts:
+- DISTRIBUTED_SYSTEMS.cache-stampede
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Diagnosis: one hot key with a short time-to-live, so every expiry gives the whole audience a miss at once. Design: use single-flight so that one request per region rebuilds the score while the others wait a few tens of milliseconds or receive the last value. Serve the last known score with a version number while the refresh runs (stale-while-revalidate), so no viewer waits on the database at expiry; the score can be a few seconds behind only if the product accepts it. Add jitter to any other keys for the match so they do not expire together. Push score changes to clients through a feed rather than polling, which removes most of the read load; use the cache for the initial page load. Test: replay a match with simulated readers at full audience size and an expiry every five seconds; measure database requests per expiry (target one per region), p99 latency around expiry and the age of the served score. Monitor rebuild count per key, waiting request count and origin requests per second around each expiry. Not appropriate: a value that must be exact, such as a bet settlement or a payment, where a stale copy is wrong and the request should go to the source of truth with a strong read.
+grader: manual-review
+status: PUBLISHED

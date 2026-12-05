@@ -1,0 +1,30 @@
+id: ds-11762-choose-l4-or-l7
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Choosing a Layer 4 or Layer 7 Balancer for Two Services
+skills:
+- load-balancing
+- least-connections
+- consistent-hashing
+- health-checks
+- layer-4-and-layer-7
+objectives:
+- Choosing a Layer 4 or Layer 7 Balancer for Two Services
+statement: A company runs two services in one cluster. One is an HTTP API that routes by path, terminates TLS, retries some errors and needs per-request metrics. The other is a gRPC streaming service with long-lived connections that must keep order within a stream and carries binary traffic at high volume. Choose a balancing layer for each service and explain the trade-offs for latency, CPU, observability, connection handling and failure behaviour. State when you would choose the other layer.
+examples:
+- input: 'Scenario: Choosing a Layer 4 or Layer 7 Balancer for Two Services'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://nginx.org/en/docs/http/load_balancing.html
+- https://aws.amazon.com/builders-library/
+concepts:
+- DISTRIBUTED_SYSTEMS.load-balancing-algorithms
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  HTTP API: layer 7, because path routing, TLS termination, retries and per-request metrics need the request to be parsed. The cost is CPU per request and a larger failure surface, which is acceptable for most APIs. gRPC streaming: gRPC runs over HTTP/2, and a layer 4 balancer balances per connection, so one long-lived connection pins all of its streams to one backend and load can become uneven. Use a layer 7 proxy that understands HTTP/2 for per-call balancing, or layer 4 with client-side balancing that opens several connections per client. Ordering is kept within a stream or connection, so choose a balancer that does not move a connection mid-stream, and make the client handle reconnects and resumption. Latency and CPU: layer 4 does less work per packet, which matters for very high-volume non-HTTP traffic such as a raw TCP feed. Observability: layer 7 gives request metrics and logs, while layer 4 needs other tools. Choose layer 4 for non-HTTP protocols, simple high-volume forwarding, or when TLS must pass through unread. Failure: layer 4 health checks usually test the connection, which can pass while the application is failing, so add application-level health checks as well.
+grader: manual-review
+status: PUBLISHED

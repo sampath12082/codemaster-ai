@@ -1,0 +1,30 @@
+id: ds-11738-pricing-rules-stampede-across-regions
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: A Pricing Rule Cache Across Regions During a Promotion
+skills:
+- cache-stampede
+- thundering-herd
+- request-coalescing
+- jitter
+- locking
+objectives:
+- A Pricing Rule Cache Across Regions During a Promotion
+statement: A pricing service computes a discount rule for each product category. The rule is cached in five regions with a 30-second time-to-live. During a promotion, a category rule is expensive to compute and is requested about 80 thousand times per second across all regions. Each region's cache expires at a different time, so the origin sees a rebuild from each region several times a minute. Design the stampede protection across regions, the behaviour when the origin is slow or down, the correctness guarantees for prices shown to customers, and the runbook for a promotion.
+examples:
+- input: 'Scenario: A Pricing Rule Cache Across Regions During a Promotion'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://redis.io/docs/latest/
+- https://aws.amazon.com/builders-library/
+concepts:
+- DISTRIBUTED_SYSTEMS.cache-stampede
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Design: coalesce rebuilds per region so each region sends at most one origin request per key at a time, then add a regional shield, where one region acts as the parent cache for the others, so the origin sees roughly one request per key per interval rather than one per region. Spread expiry with jitter per region so the five regions do not refresh in step. During a slow origin, serve stale rule values for a short grace window, and mark the response so the checkout path knows the rule is stale. Correctness: the checkout total must be verified at purchase time against the authoritative rule, because a discount cached 30 seconds ago can be wrong after a promotion ends. Never let a stale rule apply to an order after the promotion's end time. Origin down: serve the last rule within its grace window, then fail closed for new discounts and show the list price, rather than inventing a discount. Runbook: before the promotion, warm the category caches, set the origin concurrency limit, enable the grace window for the promotion, and agree the rollback that removes it. Monitor origin requests per key, coalesced waiter count, stale-serve rate and checkout price mismatches (target zero). Not appropriate: rules that change within seconds of the end time, where checkout should bypass the cache.
+grader: manual-review
+status: PUBLISHED

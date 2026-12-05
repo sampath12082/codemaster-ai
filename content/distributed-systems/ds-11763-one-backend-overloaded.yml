@@ -1,0 +1,30 @@
+id: ds-11763-one-backend-overloaded
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: One Backend Runs Hot While Others Are Idle
+skills:
+- load-balancing
+- least-connections
+- consistent-hashing
+- health-checks
+- layer-4-and-layer-7
+objectives:
+- One Backend Runs Hot While Others Are Idle
+statement: After a deploy, one of twelve backends shows 95 percent CPU and a growing queue, while the others sit at 30 percent. The balancer uses round robin, and all backends pass health checks. The backends were upgraded in a rolling order, and one customer started a bulk job that sends large requests. Diagnose the problem, list the immediate and root causes, the evidence to collect, the mitigation now and the fix that prevents a repeat.
+examples:
+- input: 'Scenario: One Backend Runs Hot While Others Are Idle'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://nginx.org/en/docs/http/load_balancing.html
+- https://aws.amazon.com/builders-library/
+concepts:
+- DISTRIBUTED_SYSTEMS.load-balancing-algorithms
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Immediate cause: round robin sends an equal number of requests to each backend, so the backend that receives the heavy requests from the bulk job, or one with a slow dependency, queues while the others have spare capacity. Root cause: the algorithm cannot see request cost or backend load, and all backends pass health checks, so nothing signals the problem. The bulk customer's requests may also be routed by a sticky or hash key to one backend. Evidence: per-backend request count, request size, outstanding requests and latency distribution; whether the bulk job uses a sticky key or a hash on customer id; and the version and configuration of each backend, since a backend missed in the upgrade may be slower. Mitigation now: drain the hot backend or lower its weight, rate-limit the bulk customer, and move bulk work to a separate pool. Fix: switch to least outstanding requests, set weights from measured capacity, include latency in the health signal, and alert on the spread of outstanding requests across backends. Verify that the rolling upgrade order does not leave backends with different configuration in one pool.
+grader: manual-review
+status: PUBLISHED

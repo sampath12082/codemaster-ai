@@ -1,0 +1,30 @@
+id: ds-11725-profile-cache-three-regions
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: A Profile Cache Shared Across Three Regions
+skills:
+- caching
+- cache-aside
+- invalidation
+- time-to-live
+- write-through
+objectives:
+- A Profile Cache Shared Across Three Regions
+statement: 'A social platform caches user profiles in three regions to reduce reads from a single primary database. Users change their profiles, privacy settings change in real time, and blocked users must not see each other''s content immediately. Design the caching strategy across regions: where each copy lives, how changes propagate, the invalidation, the consistency promised to users, and the behaviour when a region is cut off from the others. Explain the trade-offs and what you would monitor.'
+examples:
+- input: 'Scenario: A Profile Cache Shared Across Three Regions'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://redis.io/docs/latest/
+- https://aws.amazon.com/builders-library/
+concepts:
+- DISTRIBUTED_SYSTEMS.caching-strategies
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Design: keep the primary profile store in one region, or a replicated store with a clear write leader, and cache copies in each region with a short time-to-live. Privacy and block changes are high-impact, so they are written to the primary and published as events that invalidate caches in every region. The authorisation check that hides content reads the block list from a source that is updated quickly, not from a long-lived cache. Non-sensitive fields such as display name and avatar can use longer time-to-live values and versioned image URLs. Consistency: promise read-your-writes to the user who made a change, by routing that user's reads to the primary or invalidating locally first, and promise eventual consistency within a stated bound, for example ten seconds, for other viewers. Partition: a cut-off region can serve cached non-sensitive data for a limited time, but for block and privacy checks it must fail closed and return a safe error, not content that may be blocked. Trade-offs: lower latency and less load on the primary, against more invalidation traffic and more complex failure handling. Monitor invalidation lag per region, hit ratio per field type, read-your-writes failures in tests, and the count of privacy checks that failed closed. Do not cache secrets or anything that must be revoked immediately.
+grader: manual-review
+status: PUBLISHED
