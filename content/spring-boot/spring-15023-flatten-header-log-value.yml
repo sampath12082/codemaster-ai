@@ -1,0 +1,67 @@
+id: spring-15023-flatten-header-log-value
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Flatten the Choice of a Logged Header Value
+skills:
+- logging
+- secrets
+- personal-data
+- owasp
+- log-hygiene
+objectives:
+- Flatten the Choice of a Logged Header Value
+statement: |
+  The method below chooses the value to write to a log for one HTTP header. Headers named Authorization or Cookie carry secrets, so their value is replaced by ****. Every other header value is written as it is. Header names are compared without regard to case.
+
+  The nested ifs work, but they are hard to follow. Rewrite the method with early returns, so that each rule is clear. Keep the same signature and give the same results.
+
+  ```
+  public String logValueFor(String headerName, String value) {
+      String result;
+      if (headerName.equalsIgnoreCase("Authorization")) {
+          result = "****";
+      } else {
+          if (headerName.equalsIgnoreCase("Cookie")) {
+              result = "****";
+          } else {
+              result = value;
+          }
+      }
+      return result;
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public String logValueFor(String headerName, String value)
+signature: public String logValueFor(String headerName, String value)
+examples:
+- input: '"Authorization", "Bearer abc"'
+  output: '"****"'
+- input: '"Accept", "text/html"'
+  output: '"text/html"'
+reference_links:
+- https://docs.spring.io/spring-boot/reference/features/logging.html
+- https://owasp.org/Top10/A09_2021-Security_Logging_and_Monitoring_Failures/
+concepts:
+- SPRING_BOOT.log-sensitive-data
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public String logValueFor(String headerName, String value) {
+      // Both secret-carrying headers are hidden, whatever the letter case of the name.
+      if (headerName.equalsIgnoreCase("Authorization") || headerName.equalsIgnoreCase("Cookie")) {
+          return "****";
+      }
+      // Every other header is safe to write as it is.
+      return value;
+  }
+grader: manual-review
+status: PUBLISHED

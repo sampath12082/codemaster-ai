@@ -1,0 +1,32 @@
+id: spring-15039-requests-fail-during-deploy-after-graceful
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Some Requests Fail During Deploys Even With Graceful Shutdown on Spring Boot 3.5
+skills:
+- shutdown
+- embedded-server
+- deployments
+- in-flight-requests
+- lifecycle
+objectives:
+- Some Requests Fail During Deploys Even With Graceful Shutdown on Spring Boot 3.5
+statement: Graceful shutdown was turned on in a Spring Boot 3.5 service. During deploys, a small number of requests still fail with connection reset errors. The timeout is long enough for the slowest request. What do you check first, and what do you change?
+examples:
+- input: 'Scenario: Some Requests Fail During Deploys Even With Graceful Shutdown on Spring Boot 3.5'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-boot/reference/web/server.html#web.server.shutdown
+- https://docs.spring.io/spring-framework/reference/core/beans/context-introduction.html#context-functionality-lifecycle
+concepts:
+- SPRING_BOOT.graceful-shutdown
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Check the timing of the stop, not the wait. The connection resets often happen when the load balancer keeps sending new requests after the stop signal, because the instance is still in the pool. Check whether the readiness probe goes down as soon as the stop starts, and whether the platform removes the instance from the load balancer before it sends the signal. Check the logs for the moment the stop began and the first failed request. Fix it by failing the readiness check at the start of the stop, adding a short pre-stop delay so the load balancer catches up, and keeping keep-alive connections short. Verify with a deploy under load and count the failures.
+grader: manual-review
+status: PUBLISHED

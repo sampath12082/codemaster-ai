@@ -1,0 +1,32 @@
+id: spring-15080-async-or-queue-for-slow-calls
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Choosing @Async or a Message Queue for a Slow Call on Spring Boot 3.0
+skills:
+- async
+- task-executor
+- background-work
+- completable-future
+- threads
+objectives:
+- Choosing @Async or a Message Queue for a Slow Call on Spring Boot 3.0
+statement: A Spring Boot 3.0 service calls a slow partner system while handling an order. The call can take up to thirty seconds, and the order does not need the answer right away. The team considers @Async with the default executor, or a message queue that a separate worker reads. Decide, and explain what each choice gives up.
+examples:
+- input: 'Scenario: Choosing @Async or a Message Queue for a Slow Call on Spring Boot 3.0'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/integration/scheduling.html
+- https://docs.spring.io/spring-boot/reference/features/task-execution-and-scheduling.html
+concepts:
+- SPRING_BOOT.async-methods
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Decision: use a message queue when the work must not be lost, and @Async only when losing the work on a restart is acceptable. The queue stores the request until a worker handles it, so a deploy or crash does not lose it, and retries are built into most queue products. The cost is another system to run and monitor. @Async is simpler: it needs no new system, but its queue lives in memory, so a stop or crash drops pending tasks silently unless you add a handler. If the partner call is important, choose the queue, and store the order status so support can see pending calls. Check the choice with a test that stops the service during a call and checks that the call is still done.
+grader: manual-review
+status: PUBLISHED

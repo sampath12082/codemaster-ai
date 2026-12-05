@@ -1,0 +1,32 @@
+id: spring-15083-sign-up-flow-with-background-work-3-5
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: A Sign-Up Flow With Background Work on Spring Boot 3.5
+skills:
+- async
+- task-executor
+- background-work
+- completable-future
+- threads
+objectives:
+- A Sign-Up Flow With Background Work on Spring Boot 3.5
+statement: A sign-up flow on Spring Boot 3.5 creates an account, sends a welcome message, creates a default profile in another service, and writes an audit entry. The response must return quickly. Some steps may be slow, and the audit entry must never be lost. Propose which steps run in the request, which run in the background, and how the background steps are protected.
+examples:
+- input: 'Scenario: A Sign-Up Flow With Background Work on Spring Boot 3.5'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/integration/scheduling.html
+- https://docs.spring.io/spring-boot/reference/features/task-execution-and-scheduling.html
+concepts:
+- SPRING_BOOT.async-methods
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Plan: keep the account creation and the audit entry in the request, in one transaction, so the audit entry is never lost when the account exists. Make the welcome message and the profile call background steps, each with its own @Async method in a separate bean, and each call made after the transaction commits, so no background step runs for an account that failed to save. For durability, write a pending row for each background step in the same transaction as the account, and let a scheduled job send the pending rows and mark them done. Use a bounded executor, and set a timeout on the profile call. Add a TaskDecorator that copies the request id into the background thread, so the logs of each step can be joined. Test by stopping the service during the sign-up flow and checking that every pending row is either sent or still pending after the restart.
+grader: manual-review
+status: PUBLISHED

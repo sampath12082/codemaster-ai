@@ -1,0 +1,32 @@
+id: spring-15081-async-tasks-lost-on-restart
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Partner Updates Missing After Each Deploy on Spring Boot 3.2
+skills:
+- async
+- task-executor
+- background-work
+- completable-future
+- threads
+objectives:
+- Partner Updates Missing After Each Deploy on Spring Boot 3.2
+statement: After each deploy of a Spring Boot 3.2 service, a few partner updates never arrive. The updates are sent by @Async methods that run after an order is saved. The logs show nothing for the lost updates. What do you check first, and what do you change?
+examples:
+- input: 'Scenario: Partner Updates Missing After Each Deploy on Spring Boot 3.2'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/integration/scheduling.html
+- https://docs.spring.io/spring-boot/reference/features/task-execution-and-scheduling.html
+concepts:
+- SPRING_BOOT.async-methods
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  First, confirm the cause by comparing the orders saved just before each deploy with the partner's received list. The pattern points to the in-memory task queue: tasks that were waiting when the instance stopped are gone, and no error is logged because the stop is not an error. Check whether the stop waits for tasks: the executor's wait-for-tasks-to-complete-on-shutdown setting is off by default, so the stop does not wait. Fix it by turning on the wait with a time limit, and by moving the partner update into a durable store: save a row with the status pending in the same transaction as the order, then send it from a scheduled job that retries until it succeeds. Verify with a deploy under a steady load and a count of the partner's updates.
+grader: manual-review
+status: PUBLISHED

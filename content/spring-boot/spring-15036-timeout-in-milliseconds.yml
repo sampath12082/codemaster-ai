@@ -1,0 +1,52 @@
+id: spring-15036-timeout-in-milliseconds
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Fix a Timeout Check That Mixes Units
+skills:
+- shutdown
+- embedded-server
+- deployments
+- in-flight-requests
+- lifecycle
+objectives:
+- Fix a Timeout Check That Mixes Units
+statement: |
+  The method below should say whether the wait has run out. Its inputs are elapsedMillis, the time passed in milliseconds, and timeoutSeconds, the limit in seconds. The wait has run out when the time passed is at least the limit. The method has a defect: it compares milliseconds with seconds, so the wait ends far too early. Find the defect, fix the method and keep the same signature.
+
+  ```
+  public boolean waitRunOut(long elapsedMillis, long timeoutSeconds) {
+      return elapsedMillis > timeoutSeconds;
+  }
+  ```
+
+  Example: 31000 milliseconds passed with a 30 second limit gives true.
+
+  Write the solution in Java, as a method with this signature:
+
+      public boolean waitRunOut(long elapsedMillis, long timeoutSeconds)
+signature: public boolean waitRunOut(long elapsedMillis, long timeoutSeconds)
+examples:
+- input: 31000L, 30L
+  output: 'true'
+reference_links:
+- https://docs.spring.io/spring-boot/reference/web/server.html#web.server.shutdown
+- https://docs.spring.io/spring-framework/reference/core/beans/context-introduction.html#context-functionality-lifecycle
+concepts:
+- SPRING_BOOT.graceful-shutdown
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public boolean waitRunOut(long elapsedMillis, long timeoutSeconds) {
+      // Convert the limit to milliseconds, so both values use the same unit.
+      long limitMillis = timeoutSeconds * 1000L;
+      return elapsedMillis >= limitMillis;
+  }
+grader: manual-review
+status: PUBLISHED
