@@ -1,0 +1,30 @@
+id: spring-14002-order-lines-fetch-design-boot-27
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Loading Order Lines for Two Endpoints on Boot 2.5
+skills:
+- jpa
+- fetching
+- lazy-loading
+objectives:
+- Loading Order Lines for Two Endpoints on Boot 2.5
+statement: A Spring Boot 2.5 service returns an Order as JSON from a REST controller. The Order has a lazy list of OrderLine rows. One endpoint shows only totals and another shows every line. Decide how the service should load the lines for each endpoint, and say when lazy loading is the wrong default.
+examples:
+- input: 'Scenario: Loading Order Lines for Two Endpoints on Boot 2.5'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-data/jpa/reference/
+- https://docs.spring.io/spring-boot/reference/
+- https://hibernate.org/orm/documentation/
+concepts:
+- SPRING_BOOT.lazy-loading
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Decision: keep the @OneToMany lazy, which is the JPA default, and load the lines only where an endpoint needs them. The totals endpoint never touches the lines. The detail endpoint loads the order and its lines in one query inside the service, using a fetch join or an entity graph, and maps the result to a response object before the transaction ends. Do not rely on the controller reading the list later, because the session is closed by then. Lazy loading is the wrong default when every caller always needs the children. Then one join is cheaper than many small queries, which is the N+1 problem. Interview angle: explain why the same entity may need different loading in different use cases. Production angle: add a test that counts SQL statements for the detail endpoint and fails when the count grows.
+grader: manual-review
+status: PUBLISHED

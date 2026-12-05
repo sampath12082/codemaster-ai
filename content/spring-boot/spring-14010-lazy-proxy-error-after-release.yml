@@ -1,0 +1,33 @@
+id: spring-14010-lazy-proxy-error-after-release
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Errors Only for Cached Orders
+skills:
+- jpa
+- fetching
+- lazy-loading
+objectives:
+- Errors Only for Cached Orders
+statement: After a release, a customer order endpoint fails for some customers and not others. The logs show LazyInitializationException on the line where the controller reads the order's lines. The release did not change the order code. It added a cache that keeps the Order entity in memory between requests, and repeat calls return the cached entity.
+examples:
+- input: 'Scenario: Errors Only for Cached Orders'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-data/jpa/reference/
+- https://docs.spring.io/spring-boot/reference/
+- https://hibernate.org/orm/documentation/
+concepts:
+- SPRING_BOOT.lazy-loading
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Diagnose: compare working and failing requests. The failing ones are cache hits. A cached entity came from a session that has already closed, so its lazy lines were never loaded, and the controller fails when it reads them. Confirm by logging cache hits and checking the failing requests. Fix: cache the response object (DTO), not the managed entity, or load the lines before the value is stored in the cache. Test: call the endpoint once with a cold cache and once with a warm cache, and check that both return the same lines. Prevent: a review rule that bans caching entities with lazy fields.
+grader: manual-review
+status: PUBLISHED
