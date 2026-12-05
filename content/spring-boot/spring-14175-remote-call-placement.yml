@@ -1,0 +1,33 @@
+id: spring-14175-remote-call-placement
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Where a Remote Call Goes Relative to the Transaction
+skills:
+- transactions
+- remote-calls
+- connections
+- design
+objectives:
+- Where a Remote Call Goes Relative to the Transaction
+statement: 'An order service must call a shipping provider after an order is saved. Three options are on the table: (a) call the provider inside the transaction, before the commit; (b) call it after the commit, with an event or a second method; (c) write a row in an outbox table inside the transaction, and let a separate job call the provider. Choose one, and explain what each option does when the provider is down.'
+examples:
+- input: Three placements of a remote call
+  output: 'Choose (c), the outbox, for an order that must reach the provider: the order and the intent commit together, and a job retries the call. Option (a) holds connections and cannot be undone. Option (b) can lose the call if the app stops after the commit.'
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction.html
+concepts:
+- SPRING_BOOT.transaction-boundaries
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Choose (c) the outbox. The order row and an outbox row are saved in the same transaction, so they commit or roll back together. A separate job reads unsent rows and calls the provider with retries. When the provider is down, the order is still saved, and the job waits and retries. Option (a) holds a connection for the call, and if the provider accepts the order and the commit fails, the provider has an order the shop does not have. Option (b) is simpler, but if the app stops after the commit and before the call, the call is lost. Trade-off of the outbox: one more table and a job to run. Say that the provider must accept a unique order id, so retries do not send duplicates.
+grader: manual-review
+status: PUBLISHED

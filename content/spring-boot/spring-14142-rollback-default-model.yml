@@ -1,0 +1,64 @@
+id: spring-14142-rollback-default-model
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Which Calls Roll Back by Default
+skills:
+- transactions
+- exceptions
+- rollback
+objectives:
+- Which Calls Roll Back by Default
+statement: This program models Spring's default rule for one call. A RuntimeProblem is unchecked. A CheckedProblem is checked. The model rolls back for RuntimeException and commits for the checked one. The call(step) method returns the outcome for steps 0, 1 and 2. What does the program print?
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction.html
+concepts:
+- SPRING_BOOT.rollback-rules
+quiz:
+  snippet: |
+    public class Main {
+        static class CheckedProblem extends Exception {}
+        static class RuntimeProblem extends RuntimeException {}
+
+        static void work(int step) throws CheckedProblem {
+            if (step == 1) {
+                throw new CheckedProblem();
+            }
+            if (step == 2) {
+                throw new RuntimeProblem();
+            }
+        }
+
+        // Model of the default rule for one @Transactional call.
+        static String call(int step) {
+            try {
+                work(step);
+                return "commit";
+            } catch (RuntimeException e) {
+                return "rollback";
+            } catch (CheckedProblem e) {
+                return "commit";
+            }
+        }
+
+        public static void main(String[] args) {
+            System.out.println(call(0) + " " + call(1) + " " + call(2));
+        }
+    }
+  options:
+  - commit commit rollback
+  - rollback rollback commit
+  - commit rollback rollback
+  - commit commit commit
+  answer: 0
+  explanation: Step 0 has no problem, so the call commits. Step 1 throws the checked problem, which the model treats as commit, so it prints commit. Step 2 throws a RuntimeException, so the model prints rollback. The output is commit commit rollback. The model is simple, but the rule is the same one Spring uses by default.
+grader: quiz
+status: PUBLISHED

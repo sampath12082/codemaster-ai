@@ -1,0 +1,98 @@
+id: spring-14106-move-self-called-save-to-bean
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Move a Self-Called Transactional Method to Another Bean
+skills:
+- transactions
+- proxies
+- spring-transactional
+objectives:
+- Move a Self-Called Transactional Method to Another Bean
+statement: |
+  This service calls its own saveOrder() method. saveOrder() is marked @Transactional, but the annotation does nothing on that call. Refactor the code so the save runs through a proxy. Keep constructor injection and keep the behaviour the same.
+
+  Before:
+
+  ```
+  @Service
+  public class OrderService {
+      private final OrderRepository orders;
+
+      public OrderService(OrderRepository orders) {
+          this.orders = orders;
+      }
+
+      public void placeOrder(Order order) {
+          validate(order);
+          saveOrder(order);
+      }
+
+      @Transactional
+      public void saveOrder(Order order) {
+          orders.save(order);
+      }
+
+      private void validate(Order order) {
+          if (order.lines().isEmpty()) {
+              throw new IllegalArgumentException("no lines");
+          }
+      }
+  }
+  ```
+examples:
+- input: OrderService whose placeOrder calls its own saveOrder
+  output: A separate OrderWriter bean holds @Transactional saveOrder, and OrderService calls it through the injected bean
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction.html
+concepts:
+- SPRING_BOOT.transactional
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  After: move the transactional method into its own bean and inject that bean.
+
+  @Service
+  public class OrderWriter {
+      private final OrderRepository orders;
+
+      public OrderWriter(OrderRepository orders) {
+          this.orders = orders;
+      }
+
+      @Transactional
+      public void saveOrder(Order order) {
+          orders.save(order);
+      }
+  }
+
+  @Service
+  public class OrderService {
+      private final OrderWriter writer;
+
+      public OrderService(OrderWriter writer) {
+          this.writer = writer;
+      }
+
+      public void placeOrder(Order order) {
+          validate(order);
+          writer.saveOrder(order);   // this call goes through the proxy
+      }
+
+      private void validate(Order order) {
+          if (order.lines().isEmpty()) {
+              throw new IllegalArgumentException("no lines");
+          }
+      }
+  }
+
+  Behaviour is the same for callers. The transaction now starts in the proxy of OrderWriter. A test can build OrderWriter with a fake repository without a Spring context. Do not keep the old self-call, and do not add @Transactional to a private method, because the proxy cannot see it.
+grader: manual-review
+status: PUBLISHED

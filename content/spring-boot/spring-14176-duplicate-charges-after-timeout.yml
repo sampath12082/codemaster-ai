@@ -1,0 +1,33 @@
+id: spring-14176-duplicate-charges-after-timeout
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Customers Charged Twice After a Timeout
+skills:
+- transactions
+- remote-calls
+- connections
+- design
+objectives:
+- Customers Charged Twice After a Timeout
+statement: 'A customer reports two charges for one order. The logs show: the checkout call timed out at the client after 30 seconds. The server then rolled back the order transaction, because a timeout in the database step made it fail. The payment service shows two charges, both successful. Describe how you would confirm the cause and what you would change.'
+examples:
+- input: Two charges, one order, and a rolled-back order transaction
+  output: 'The charge was a remote call inside the same flow. The rollback did not undo it, and the client retried the checkout, which charged again. Fix: an idempotency key for the charge, a status recorded before and after the call, and the charge moved out of the transaction.'
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction.html
+concepts:
+- SPRING_BOOT.transaction-boundaries
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Confirm: match the two charge ids with the order id in the payment logs, and check the order rows (one rolled back, one saved from the retry). Cause: the charge happened inside the checkout flow. When the database step rolled back, the charge stayed. The client then retried because it saw a timeout, and the second attempt charged again. Fix: (1) send an idempotency key (the order id) with the charge, so the payment service returns the first result for a retry; (2) move the charge out of the database transaction and record the order as pending first; (3) make the client retry only with the same key. Test: call checkout twice with the same order and assert one charge.
+grader: manual-review
+status: PUBLISHED

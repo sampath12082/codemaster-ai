@@ -1,0 +1,58 @@
+id: spring-14144-swallowed-coupon-error
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Unexpected Rollback After a Caught Error
+skills:
+- transactions
+- exceptions
+- rollback
+objectives:
+- Unexpected Rollback After a Caught Error
+statement: |
+  The team wants an order saved even when a coupon fails. The coupon step is in another bean. Here is the code.
+
+  ```
+  @Service
+  public class OrderService {
+      private final OrderRepository orders;
+      private final CouponService coupons;
+
+      public OrderService(OrderRepository orders, CouponService coupons) {
+          this.orders = orders;
+          this.coupons = coupons;
+      }
+
+      @Transactional
+      public void place(Order order) {
+          orders.save(order);
+          try {
+              coupons.apply(order);     // @Transactional, throws RuntimeException for an unknown coupon
+          } catch (RuntimeException e) {
+              log.warn("coupon skipped", e);
+          }
+      }
+  }
+  ```
+
+  In a test, the call ends with UnexpectedRollbackException, and no order is saved. Explain why, and give two fixes.
+examples:
+- input: place() where the coupon is unknown
+  output: UnexpectedRollbackException, and no order row. The coupon step marked the shared transaction rollback-only, and the catch did not undo that.
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction.html
+concepts:
+- SPRING_BOOT.rollback-rules
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: coupons.apply() is REQUIRED, so it joins place()'s transaction. When it throws a RuntimeException, its proxy marks the shared transaction as rollback-only. The catch in place() handles the exception, but the mark stays. At the end, the commit of place() finds the mark and throws UnexpectedRollbackException, so the order is rolled back too. Fix 1: give apply() REQUIRES_NEW, so a failed coupon rolls back only its own transaction, and place() can commit. Fix 2: do not throw for an unknown coupon; return a result such as "not applied" and let place() decide. Test: an unknown coupon still saves the order and logs the skip.
+grader: manual-review
+status: PUBLISHED

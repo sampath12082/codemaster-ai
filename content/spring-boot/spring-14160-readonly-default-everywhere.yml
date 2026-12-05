@@ -1,0 +1,33 @@
+id: spring-14160-readonly-default-everywhere
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review a Rule That Makes Everything Read-Only
+skills:
+- transactions
+- read-only
+- flush
+- hibernate
+objectives:
+- Review a Rule That Makes Everything Read-Only
+statement: A team sets @Transactional(readOnly = true) on every service class "to be fast", and adds plain @Transactional only where they remember to. Review the rule. List the risks, the findings, and what you would change.
+examples:
+- input: Every service class is read-only by default
+  output: 'Findings: writes can be silently lost when someone forgets the write annotation; the rule is easy to break; no test catches it. Change: default to read-write for services, readOnly on read methods only, and a test per write.'
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction.html
+concepts:
+- SPRING_BOOT.transaction-readonly
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Findings. (1) A write method without its own annotation inherits readOnly, so its changes are not flushed. The code looks correct, so review misses it. (2) The rule depends on memory, not on the code. (3) A silent loss is hard to find in production. Recommendation: put @Transactional on the write methods explicitly, and readOnly = true on the read methods explicitly. Keep the class-level annotation off, or use it only for a class with reads alone. Add a test per write method that reads the row in a new transaction, and a code review rule that a new write method needs a test. Measure: the number of write methods without a test (target zero).
+grader: manual-review
+status: PUBLISHED

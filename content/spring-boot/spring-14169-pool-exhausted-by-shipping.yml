@@ -1,0 +1,55 @@
+id: spring-14169-pool-exhausted-by-shipping
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Requests Time Out Waiting for a Connection
+skills:
+- transactions
+- remote-calls
+- connections
+- design
+objectives:
+- Requests Time Out Waiting for a Connection
+statement: |
+  At peak time, checkout requests fail with "Connection is not available, request timed out after 30000ms". The database is not slow. The pool has 10 connections. Here is the code.
+
+  ```
+  @Service
+  public class CheckoutService {
+      private final OrderRepository orders;
+      private final ShippingClient shipping;
+
+      public CheckoutService(OrderRepository orders, ShippingClient shipping) {
+          this.orders = orders;
+          this.shipping = shipping;
+      }
+
+      @Transactional
+      public void checkout(Order order) {
+          orders.save(order);
+          shipping.quote(order);      // HTTP call, about 2 seconds at peak
+      }
+  }
+  ```
+
+  Explain the cause and the fix.
+examples:
+- input: 20 checkouts at once, shipping takes 2 seconds each
+  output: 'Connections are held during the HTTP wait, so the pool of 10 runs out and later requests time out. Fix: move the HTTP call out of the transaction.'
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction.html
+concepts:
+- SPRING_BOOT.transaction-boundaries
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: each checkout opens a transaction that holds a database connection for the whole method. The shipping call waits for about 2 seconds, so the connection is not free during that time. With 10 connections, only 10 checkouts can wait at once, and the others time out waiting for a connection. The database itself is fine. Fix: move the shipping call before the transaction, or after the commit, so the transaction only saves the order. Check the pool's leak and wait metrics after the change. Test: a checkout with a slow fake shipping client does not hold a connection while it waits.
+grader: manual-review
+status: PUBLISHED

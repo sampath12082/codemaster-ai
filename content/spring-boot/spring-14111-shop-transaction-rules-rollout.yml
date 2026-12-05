@@ -1,0 +1,32 @@
+id: spring-14111-shop-transaction-rules-rollout
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Setting Transaction Rules for an Online Shop
+skills:
+- transactions
+- proxies
+- spring-transactional
+objectives:
+- Setting Transaction Rules for an Online Shop
+statement: A six-person team runs an online shop on Spring Boot 3 with one PostgreSQL database. An order, its stock change, and a coupon use count change together. Recently, some orders were saved with no stock change, and one coupon was used twice by the same customer. Plan the transaction rules, tests, rollout, measures, and risks.
+examples:
+- input: Shop with orders, stock and coupon counts that must change together
+  output: 'Rules: one @Transactional service method per checkout, bean calls only, RuntimeException for business failures, a unique constraint on coupon use, integration tests against PostgreSQL, rollout by feature flag, and measures on partial orders.'
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction.html
+concepts:
+- SPRING_BOOT.transactional
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Rules. One public @Transactional service method runs checkout. It saves the order, reduces stock, and records the coupon use. Business failures (out of stock, coupon used) throw RuntimeException subclasses so the whole checkout rolls back. No remote calls inside the method: the payment step happens before or after the transaction, with the order marked pending. Add a unique constraint on (coupon, customer) so the database blocks a double use even if two requests race. Tests: a Testcontainers PostgreSQL test for each failure path that checks all three tables, and one concurrency test with two checkouts. Rollout: ship behind a feature flag, compare partial-order counts for two weeks, then remove the old path. Measures: partial orders per day (target zero), double coupon uses (target zero), checkout error rate. Risks: lock waits when many checkouts touch the same stock row (mitigate with short transactions and a fixed update order), and a team that adds a self-call later (mitigate with a code review rule and a test per failure path).
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,62 @@
+id: spring-14157-catalog-read-and-write
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: A Catalog Service With Reads and Writes
+skills:
+- transactions
+- read-only
+- flush
+- hibernate
+objectives:
+- A Catalog Service With Reads and Writes
+statement: |
+  Write a Spring service called CatalogService with two methods.
+
+  1. List<String> names(String prefix): returns the product names that start with the prefix. It only reads. Mark it read-only.
+  2. void rename(Long id, String newName): finds the product by id and changes its name, then saves it. It writes. It must not be read-only.
+
+  Use constructor injection with a ProductRepository field named products. Use findByNameStartingWith(prefix) and findById(id) from the repository.
+examples:
+- input: names("pa") with products Pascal and Pan
+  output: A list with Pascal and Pan. No row changes.
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction.html
+concepts:
+- SPRING_BOOT.transaction-readonly
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  @Service
+  public class CatalogService {
+      private final ProductRepository products;
+
+      public CatalogService(ProductRepository products) {
+          this.products = products;
+      }
+
+      @Transactional(readOnly = true)
+      public List<String> names(String prefix) {
+          return products.findByNameStartingWith(prefix).stream()
+                  .map(Product::getName)
+                  .toList();
+      }
+
+      @Transactional
+      public void rename(Long id, String newName) {
+          Product product = products.findById(id).orElseThrow();
+          product.setName(newName);
+          products.save(product);
+      }
+  }
+
+  The read-only method is a hint for reads. The write method has a plain @Transactional, so the change is flushed and committed. Keeping them apart in one class is a clear rule for the team: each method has its own annotation, and the tests check that rename() saves.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,56 @@
+id: spring-14115-audit-requires-new
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: CODE_COMPLETION
+difficulty: MEDIUM
+level: L3
+title: Make an Audit Write Survive the Caller
+skills:
+- transactions
+- propagation
+- proxies
+objectives:
+- Make an Audit Write Survive the Caller
+statement: |
+  Complete the service so that record() always commits in its own transaction. The audit line must stay in the table even when the caller's transaction rolls back. Keep constructor injection.
+
+  ```
+  @Service
+  public class AuditService {
+      private final AuditRepository repository;
+
+      public AuditService(AuditRepository repository) {
+          this.repository = repository;
+      }
+
+      // complete: this method must commit in its own transaction
+      public void record(String message) {
+          repository.save(new AuditEntry(message));
+      }
+  }
+  ```
+examples:
+- input: record("order 42 rejected") called from a method that then rolls back
+  output: The audit entry is still in the table because it was committed in its own transaction
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction.html
+concepts:
+- SPRING_BOOT.transaction-propagation
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Add the annotation above record() and import org.springframework.transaction.annotation.Transactional and Propagation.
+
+      @Transactional(propagation = Propagation.REQUIRES_NEW)
+      public void record(String message) {
+          repository.save(new AuditEntry(message));
+      }
+
+  The caller's transaction is paused while record() runs and resumes after it. Because record() commits on its own, a later rollback of the caller does not remove the audit line. The caller must call record() through the injected AuditService, not from inside its own class, or the annotation is skipped.
+grader: manual-review
+status: PUBLISHED

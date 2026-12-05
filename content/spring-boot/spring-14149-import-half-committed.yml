@@ -1,0 +1,32 @@
+id: spring-14149-import-half-committed
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: A Failed Import That Left Half the Rows
+skills:
+- transactions
+- exceptions
+- rollback
+objectives:
+- A Failed Import That Left Half the Rows
+statement: A nightly job imports a CSV file inside one @Transactional method. At row 300 the file read fails with an IOException. The table now has 299 rows, although the job's report says "failed" and the team expected none. Describe how you would confirm the cause and what you would change.
+examples:
+- input: Import fails with IOException at row 300 and 299 rows remain
+  output: 'IOException is checked, so the default rule commits. Fix: add rollbackFor = IOException.class, or run the import in chunks with a status per chunk.'
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction.html
+concepts:
+- SPRING_BOOT.rollback-rules
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Confirm: check the table count against the file row count, and check the job log for the exception type. Cause: IOException is a checked exception, so the default rule does not roll back, and the 299 rows commit when the method exits with the exception. Fix: add rollbackFor = IOException.class to the import method if one all-or-nothing import is wanted. For a large file, a better design is chunks: commit each chunk of 500 rows, store the last committed line, and resume from it after a failure. Test: a file that ends with a broken line must leave the table empty in the all-or-nothing version.
+grader: manual-review
+status: PUBLISHED

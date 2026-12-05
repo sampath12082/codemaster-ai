@@ -1,0 +1,62 @@
+id: spring-14117-requires-new-self-call
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: The Audit Row Disappears With the Order
+skills:
+- transactions
+- propagation
+- proxies
+objectives:
+- The Audit Row Disappears With the Order
+statement: |
+  The team expects an audit row to stay in the table even when an order is rejected. The audit method is marked REQUIRES_NEW. Here is the code.
+
+  ```
+  @Service
+  public class OrderService {
+      private final OrderRepository orders;
+      private final AuditRepository audits;
+
+      public OrderService(OrderRepository orders, AuditRepository audits) {
+          this.orders = orders;
+          this.audits = audits;
+      }
+
+      @Transactional
+      public void place(Order order) {
+          orders.save(order);
+          this.audit(order);                       // same object, no proxy
+          if (order.total() < 0) {
+              throw new IllegalArgumentException("negative total");
+          }
+      }
+
+      @Transactional(propagation = Propagation.REQUIRES_NEW)
+      public void audit(Order order) {
+          audits.save(new AuditRow(order.id()));
+      }
+  }
+  ```
+
+  Explain why the audit row is lost, and fix it.
+examples:
+- input: place() with a negative total
+  output: No order row and no audit row. The audit joined the outer transaction because the call was a self-call.
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction.html
+concepts:
+- SPRING_BOOT.transaction-propagation
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: this.audit(order) is a call on the same object, so it does not pass through the proxy. Spring never starts the REQUIRES_NEW transaction, the audit save joins place()'s transaction, and the IllegalArgumentException rolls back both rows. Fix: move audit() into its own bean, such as AuditService, inject it into OrderService, and call auditService.audit(order). Now the call goes through the proxy, the new transaction commits on its own, and the audit row survives the rollback. Test: place a negative-total order and assert that the audit table has one row and the order table has none.
+grader: manual-review
+status: PUBLISHED

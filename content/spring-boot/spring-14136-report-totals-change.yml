@@ -1,0 +1,32 @@
+id: spring-14136-report-totals-change
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Report Totals That Change Between Refreshes
+skills:
+- transactions
+- isolation
+- concurrency
+objectives:
+- Report Totals That Change Between Refreshes
+statement: A finance report is marked with isolation = READ_UNCOMMITTED, because someone wanted it fast. Users see a total that later changes, and sometimes an order in the report disappears. The logs show no errors. Describe how you would confirm the cause and what you would change.
+examples:
+- input: Report shows an order that later disappears
+  output: The report read rows that were not yet committed. Those rows were rolled back. Change the report to READ_COMMITTED or the default, and use a read-only transaction.
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction.html
+concepts:
+- SPRING_BOOT.transaction-isolation
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Confirm: compare the report output with the orders table after the refresh, and look for orders that were in one run and not in the next. Check the isolation on the report method. Cause: READ_UNCOMMITTED allows dirty reads, so the report can show rows from a transaction that later rolled back. Fix: remove READ_UNCOMMITTED. Use the default (or READ_COMMITTED), and mark the report readOnly = true so nothing can be written. If the report is slow, look at indexes and query shape before lowering the isolation level. Add a test where one transaction writes without committing and the report must not show its rows.
+grader: manual-review
+status: PUBLISHED

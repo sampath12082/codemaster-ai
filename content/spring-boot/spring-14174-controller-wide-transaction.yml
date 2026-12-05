@@ -1,0 +1,33 @@
+id: spring-14174-controller-wide-transaction
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review a Whole Request in One Transaction
+skills:
+- transactions
+- remote-calls
+- connections
+- design
+objectives:
+- Review a Whole Request in One Transaction
+statement: A team puts @Transactional(timeout = 60) on a controller method. The method reads the request, calls a payment service, saves three tables, calls an inventory service, and sends an email. The team says it is safe because "everything is in the transaction". Review the design. List the findings and what you would change.
+examples:
+- input: One controller method, one transaction, two remote calls, one email
+  output: 'Findings: the transaction holds a connection for remote waits; a rollback does not undo the payment or the inventory call; the timeout hides long waits; the controller mixes HTTP and data work. Change: put a short transaction in a service and move remote calls outside it.'
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction.html
+concepts:
+- SPRING_BOOT.transaction-boundaries
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Findings. (1) The transaction covers two remote calls, so connections are held for seconds, and a pool can run out under load. (2) A rollback does not undo the payment or inventory call, so the claim that "everything is in the transaction" is false. (3) A 60-second timeout hides slow waits and lets them pile up. (4) Controllers should not own transactions: they handle HTTP and should translate errors into responses. Recommendation: move the database work into one short @Transactional service method; call payment and inventory outside it, record their outcomes in a second short step; send the email after the commit. Add tests for a failed payment and a failed inventory call, and check the pool's wait metrics.
+grader: manual-review
+status: PUBLISHED

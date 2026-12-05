@@ -1,0 +1,55 @@
+id: spring-14172-split-long-transaction
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Split a Long Transaction Around a Remote Call
+skills:
+- transactions
+- remote-calls
+- connections
+- design
+objectives:
+- Split a Long Transaction Around a Remote Call
+statement: |
+  A method is marked @Transactional. It validates an order, calls a tax service over HTTP, saves the order, and sends a message to a queue. Refactor it into short steps so that the HTTP call and the queue send are outside any transaction, and the database writes stay together. Keep constructor injection and the same results.
+
+  Before:
+
+  ```
+  @Transactional
+  public void place(Order order) {
+      validate(order);
+      order.setTax(taxClient.taxFor(order));   // HTTP call
+      orders.save(order);
+      queue.send(order.id());                  // message send
+  }
+  ```
+examples:
+- input: place(order) with a valid order
+  output: The tax is set before the save. The order is saved in one short transaction. The message is sent after the commit.
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction.html
+concepts:
+- SPRING_BOOT.transaction-boundaries
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  After:
+
+  public void place(Order order) {
+      validate(order);
+      order.setTax(taxClient.taxFor(order));     // remote call, no transaction open
+      Long id = orders.saveInTransaction(order); // one short @Transactional method
+      queue.send(id);                            // after the commit
+  }
+
+  The database work is in one short method, so its transaction holds a connection only for the save. The tax call happens before the transaction, so a slow tax service no longer holds a connection. The message is sent after the commit, so consumers never see an id that is not saved. Note the trade-off: if the send fails, the order is saved but not announced. Handle that with a retry or an outbox, which another unit covers. Add tests for the order of steps.
+grader: manual-review
+status: PUBLISHED

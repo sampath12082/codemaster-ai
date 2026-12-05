@@ -1,0 +1,32 @@
+id: spring-14107-order-and-stock-one-unit
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Saving an Order and Its Stock Change Together
+skills:
+- transactions
+- proxies
+- spring-transactional
+objectives:
+- Saving an Order and Its Stock Change Together
+statement: 'A small shop saves an order, then lowers the stock count for each item. Both writes use the same database. If one item has too little stock, the order must not be saved either. The interviewer asks: where would you put the transaction, how would the stock check fail, what would you test, and what would you avoid?'
+examples:
+- input: An order is saved, then the stock check fails for the second item
+  output: Both writes are rolled back. One @Transactional method in an order service calls the stock bean. A RuntimeException from the stock check rolls back both tables. Tests check both tables after a failure.
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction.html
+concepts:
+- SPRING_BOOT.transactional
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A strong answer names one transaction boundary: a public @Transactional method in the order service that calls the injected stock bean and the order repository. The stock check throws a RuntimeException (for example an out-of-stock exception), so the proxy rolls back the order row and the stock change. Tests: a success case, a stock-short case that checks both tables are unchanged, and a case where the stock bean is a fake that throws. Avoid: putting @Transactional on a private helper, calling the transactional method from inside the same class, and doing the stock change in a separate remote service, because one database transaction cannot cover a remote call. Say that cross-service work needs a different design such as an outbox or a saga, which other units cover.
+grader: manual-review
+status: PUBLISHED

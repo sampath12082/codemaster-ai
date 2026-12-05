@@ -1,0 +1,68 @@
+id: spring-14119-requires-new-everywhere-to-required
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Stop Using REQUIRES_NEW for Every Method
+skills:
+- transactions
+- propagation
+- proxies
+objectives:
+- Stop Using REQUIRES_NEW for Every Method
+statement: |
+  A team marked every service method with REQUIRES_NEW "to be safe". Now a single checkout opens many transactions, the connection pool runs low, and a failure in the middle leaves half of the work committed. Refactor the code to use the default propagation everywhere, and keep REQUIRES_NEW only for the audit write. Keep constructor injection.
+
+  Before:
+
+  ```
+  @Service
+  public class CheckoutService {
+      @Transactional(propagation = Propagation.REQUIRES_NEW)
+      public void checkout(Cart cart) { ... }
+
+      @Transactional(propagation = Propagation.REQUIRES_NEW)
+      public void reserveStock(Cart cart) { ... }
+
+      @Transactional(propagation = Propagation.REQUIRES_NEW)
+      public void writeAudit(Cart cart) { ... }
+  }
+  ```
+examples:
+- input: Three methods, each with REQUIRES_NEW, called from checkout
+  output: checkout uses @Transactional (REQUIRED); reserveStock joins it; only writeAudit keeps REQUIRES_NEW, in its own bean
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction.html
+concepts:
+- SPRING_BOOT.transaction-propagation
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  After: one transaction for the business action, and a separate audit bean.
+
+  @Service
+  public class CheckoutService {
+      private final StockService stock;
+      private final AuditService audit;
+
+      public CheckoutService(StockService stock, AuditService audit) {
+          this.stock = stock;
+          this.audit = audit;
+      }
+
+      @Transactional
+      public void checkout(Cart cart) {
+          stock.reserve(cart);       // joins this transaction
+          audit.writeAudit(cart);    // REQUIRES_NEW, committed on its own
+      }
+  }
+
+  Stock.reserve() is declared with plain @Transactional, so it joins checkout's transaction and rolls back with it. The audit write is the only method that must survive a failure, so it is the only one with REQUIRES_NEW. Remove the self-calls and check that each method is called through an injected bean.
+grader: manual-review
+status: PUBLISHED

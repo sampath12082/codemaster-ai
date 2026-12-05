@@ -1,0 +1,32 @@
+id: spring-14146-payment-failure-rules
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Which Failures Should Roll Back the Order
+skills:
+- transactions
+- exceptions
+- rollback
+objectives:
+- Which Failures Should Roll Back the Order
+statement: 'An online shop saves an order, then calls a payment step inside the same method. The payment step can fail in two ways: the card is declined (a normal business result), or the payment service is down (a technical failure). The interviewer asks how you would choose the exception types and the rollback rules. Explain your choice and why.'
+examples:
+- input: A declined card and a down payment service inside one method
+  output: 'A declined card: a RuntimeException subclass that rolls back the order. A down service: also a RuntimeException, so the order rolls back and the caller can retry. Avoid a checked exception unless rollbackFor is set on purpose.'
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction.html
+concepts:
+- SPRING_BOOT.rollback-rules
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A good answer: make both failures unchecked, with a domain exception for the declined card (for example CardDeclinedException extends RuntimeException) and a technical one for the outage. Both roll back the order by default, so the rule is simple and tested. Show a test for each. Explain when a checked exception helps: when the caller must handle the case and the compiler should force it. Then say it needs rollbackFor on the method, and that makes the rule harder to read. Mention that a call to the payment provider is a remote step, so it should not run inside the transaction at all. Put the payment after the commit when the provider allows it.
+grader: manual-review
+status: PUBLISHED

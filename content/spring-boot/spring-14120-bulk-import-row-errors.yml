@@ -1,0 +1,32 @@
+id: spring-14120-bulk-import-row-errors
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Importing 10,000 Rows With Some Bad Rows
+skills:
+- transactions
+- propagation
+- proxies
+objectives:
+- Importing 10,000 Rows With Some Bad Rows
+statement: 'A shop imports 10,000 product rows from a file each night. Some rows have errors, such as a missing price. The business says every good row must be saved, and each bad row must be reported. Explain how you would use transactions for the import. Discuss propagation: one transaction for all rows, or one per row (REQUIRES_NEW), or one per batch of rows.'
+examples:
+- input: 10,000 rows with a few bad ones
+  output: A per-batch transaction with REQUIRES_NEW on the batch service. Bad rows are caught per row and listed in a report. Good rows in other batches are committed. The trade-off is partial imports, so the report and a rerun process matter.
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction.html
+concepts:
+- SPRING_BOOT.transaction-propagation
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  One transaction for all 10,000 rows is simple, but one bad row rolls everything back, so the good rows are lost. One transaction per row with REQUIRES_NEW keeps good rows, but opens 10,000 short transactions and makes the job slow. A middle choice: one transaction per batch of about 100 rows, started by a batch service with REQUIRES_NEW, and the batch catches the validation error for each row, saves the rest, and writes the bad rows to a report. Explain the costs: partial imports need a status per row and a rerun that skips rows already saved. Tests: one file with a bad row in the middle shows the good rows in the table and the bad row in the report. Do not call the REQUIRES_NEW method from inside the same class.
+grader: manual-review
+status: PUBLISHED

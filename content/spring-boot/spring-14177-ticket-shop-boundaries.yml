@@ -1,0 +1,33 @@
+id: spring-14177-ticket-shop-boundaries
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Transaction Boundaries for a Ticket Shop
+skills:
+- transactions
+- remote-calls
+- connections
+- design
+objectives:
+- Transaction Boundaries for a Ticket Shop
+statement: A ticket shop sells seats for shows. A purchase reserves seats in the database, calls a card payment provider, saves the purchase, and emails the buyer. The shop had double charges and seats held for long periods. The team asks for transaction boundaries, tests, rollout, measures, and risks.
+examples:
+- input: Seat reservation, card charge, purchase save and email, with holds and double charges
+  output: 'Boundaries: a short transaction for the seat hold with a timeout; the charge outside the transaction, with an idempotency key; the purchase save in a short transaction after the charge outcome; the email after commit. Tests: double-click, declined card, slow provider. Measures: double charges (zero), seat hold time, pool waits.'
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction.html
+concepts:
+- SPRING_BOOT.transaction-boundaries
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Boundaries. (1) Seat hold: a short @Transactional method with a timeout, which marks the seats held with an expiry time. (2) Card charge: outside any transaction, using an idempotency key equal to the purchase id. (3) Purchase save: a short transaction after the charge outcome, which confirms the seats and writes the purchase. (4) Email: after the commit, with retries. (5) A background job releases holds that expired without a purchase. Tests: a double click on Buy must charge once; a declined card releases the seats; a slow provider must not hold a connection; a failed email leaves the purchase in place. Rollout: release the hold change first, then the charge key, then the job. Measures: double charges (target zero), average hold time, connection pool waits, and failed purchases. Risks: an expiry job that releases seats that are being charged (mitigate with a status check) and a provider that ignores the key (confirm in a test account before rollout).
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,57 @@
+id: spring-14104-self-call-skips-line-transactions
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Lines Saved One by One Despite @Transactional
+skills:
+- transactions
+- proxies
+- spring-transactional
+objectives:
+- Lines Saved One by One Despite @Transactional
+statement: |
+  A teammate says: "The order code has @Transactional, but when the second line fails, the first line is still saved." Here is the code.
+
+  ```
+  @Service
+  public class OrderService {
+      private final LineRepository lines;
+
+      public OrderService(LineRepository lines) {
+          this.lines = lines;
+      }
+
+      public void placeOrder(List<Line> items) {
+          for (Line line : items) {
+              this.saveLine(line);   // calls the method on this same object
+          }
+      }
+
+      @Transactional
+      public void saveLine(Line line) {
+          lines.save(line);
+      }
+  }
+  ```
+
+  Explain the cause. Then say what to change so that a failure on any line rolls back every line of the order.
+examples:
+- input: placeOrder with two lines, the second one invalid
+  output: 'First line is kept: each line commits alone'
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction.html
+concepts:
+- SPRING_BOOT.transactional
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: this.saveLine(line) is a plain Java call on the same object. It does not go through the proxy, so the @Transactional on saveLine does nothing. Each lines.save call then runs in the short transaction of the repository method, and line one is committed before line two is tried. Placing @Transactional on placeOrder (the method other beans call) fixes it: the proxy opens one transaction for the whole method, and a RuntimeException from line two rolls back line one. Check with a test that calls placeOrder with a bad second line and asserts that the table is empty afterwards.
+grader: manual-review
+status: PUBLISHED

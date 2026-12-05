@@ -1,0 +1,32 @@
+id: spring-14121-every-method-requires-new
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review a Design Where Every Method Is REQUIRES_NEW
+skills:
+- transactions
+- propagation
+- proxies
+objectives:
+- Review a Design Where Every Method Is REQUIRES_NEW
+statement: A team designs its order service so that every method uses REQUIRES_NEW, so that each step is isolated and a failure in one step does not affect the others. Review the design. List the risks, the findings, and what you would change.
+examples:
+- input: Every service method uses REQUIRES_NEW, and each business action calls several of them
+  output: 'Findings: no atomic business action; partial orders; more connections in use; lock waits; reviewers cannot see the boundary. Change to REQUIRED for business actions and REQUIRES_NEW only for steps that must survive.'
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction.html
+concepts:
+- SPRING_BOOT.transaction-propagation
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Findings. (1) A business action is not atomic. If step three fails, steps one and two are committed, and nothing undoes them. (2) Each call opens a new connection while the caller's connection is held, so a busy checkout can use several connections at once and exhaust the pool. (3) Two steps can lock the same row in different transactions and wait for each other. (4) The design hides the business boundary, so reviewers cannot see what should succeed together. Recommendation: use REQUIRED for each business action in one service method, use REQUIRES_NEW only for audit or notification records that must survive, and write one test per business action that checks for partial results after a failure. Mention that REQUIRES_NEW is not a retry tool.
+grader: manual-review
+status: PUBLISHED

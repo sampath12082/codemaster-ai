@@ -1,0 +1,33 @@
+id: spring-14162-last-viewed-never-saved
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: A Last-Viewed Time That Never Changes
+skills:
+- transactions
+- read-only
+- flush
+- hibernate
+objectives:
+- A Last-Viewed Time That Never Changes
+statement: A reading service records the time a user last viewed an article. The method is marked readOnly = true, and it loads the user and sets lastViewed to the current time. After deploy, the column never changes and no error appears in the logs. In another service, a readOnly report sometimes gets a database error on a write. Describe how you would confirm the cause and what you would change.
+examples:
+- input: lastViewed never changes; a write in another readOnly method raises an error on one driver
+  output: 'The write is made in a read-only transaction. With JPA the change is not flushed. With some drivers, a write on a read-only connection raises an error. Fix: move the write into a read-write method.'
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction.html
+concepts:
+- SPRING_BOOT.transaction-readonly
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Confirm: check the database column after a view, and look at the annotation on the method that sets the time. Cause: the write is inside a readOnly transaction, so Hibernate does not flush the change. Drivers differ: some ignore the read-only flag, and others reject a write with an error, which explains the other service. Fix: make the update a separate method with @Transactional (read-write), or use a direct update statement in a repository method that is annotated @Modifying and called from a read-write method. Test: view an article and read the column in a new transaction; the value must move.
+grader: manual-review
+status: PUBLISHED
