@@ -1,0 +1,60 @@
+id: java-10205-uow-register-twice
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Re-Registering a New Object
+skills:
+- design-patterns
+- transactions
+- persistence
+objectives:
+- Re-Registering a New Object
+statement: The program registers four changes in a small unit of work and prints the pending map and its size. What does it print?
+reference_links:
+- https://martinfowler.com/eaaCatalog/unitOfWork.html
+concepts:
+- JAVA.dp-unit-of-work
+quiz:
+  snippet: |
+    import java.util.*;
+
+    public class Main {
+        static class UnitOfWork {
+            private final Map<String, String> pending = new LinkedHashMap<>();
+
+            void register(String id, String state) {
+                if (pending.containsKey(id) && pending.get(id).equals("NEW")) {
+                    return;
+                }
+                pending.put(id, state);
+            }
+
+            String summary() {
+                return pending.size() + " " + pending.toString();
+            }
+        }
+
+        public static void main(String[] args) {
+            UnitOfWork uow = new UnitOfWork();
+            uow.register("a", "NEW");
+            uow.register("b", "DIRTY");
+            uow.register("a", "DIRTY");
+            uow.register("c", "REMOVED");
+            System.out.println(uow.summary());
+        }
+    }
+  options:
+  - 3 {a=NEW, b=DIRTY, c=REMOVED}
+  - 3 {a=DIRTY, b=DIRTY, c=REMOVED}
+  - 2 {b=DIRTY, c=REMOVED}
+  - 4 {a=NEW, b=DIRTY, a=DIRTY, c=REMOVED}
+  answer: 0
+  explanation: The object with id a is first NEW and then registered as DIRTY. Its row does not exist yet, so the pending state stays NEW and an INSERT is still needed on commit. The pending map keeps the first insertion position, so a stays first.
+grader: quiz
+status: PUBLISHED

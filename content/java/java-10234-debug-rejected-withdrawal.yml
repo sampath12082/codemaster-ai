@@ -1,0 +1,91 @@
+id: java-10234-debug-rejected-withdrawal
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Keep Rejected Withdrawals Out of the Read Model
+skills:
+- architecture
+- read-models
+- design-patterns
+objectives:
+- Keep Rejected Withdrawals Out of the Read Model
+statement: |
+  The write side rejects a withdrawal that is larger than the current balance. A rejected command changes nothing, but its account still appears with its current balance, which is 0 for a new account. The read model must only reflect accepted commands. Each command is "DEPOSIT name amount" or "WITHDRAW name amount". Return "name=balance" lines sorted by name. The code below applies every withdrawal, so it is wrong. Find the bug and fix the method.
+
+  ```
+  public String[] acceptedBalances(String[] commands) {
+      Map<String, Integer> accounts = new TreeMap<>();
+      for (String command : commands) {
+          String[] parts = command.split(" ");
+          String name = parts[1];
+          int amount = Integer.parseInt(parts[2]);
+          int current = accounts.containsKey(name) ? accounts.get(name) : 0;
+          if (parts[0].equals("DEPOSIT")) {
+              accounts.put(name, current + amount);
+          } else {
+              accounts.put(name, current - amount);
+          }
+      }
+      List<String> lines = new ArrayList<>();
+      for (Map.Entry<String, Integer> e : accounts.entrySet()) {
+          lines.add(e.getKey() + "=" + e.getValue());
+      }
+      return lines.toArray(new String[0]);
+  }
+  ```
+signature: public String[] acceptedBalances(String[] commands)
+examples:
+- input: commands = {"DEPOSIT a 5", "WITHDRAW a 9"}
+  output: '["a=5"]'
+- input: commands = {"WITHDRAW b 3"}
+  output: '["b=0"]'
+reference_links:
+- https://martinfowler.com/bliki/CQRS.html
+concepts:
+- JAVA.dp-cqrs
+tests:
+- args: new String[]{"DEPOSIT a 5", "WITHDRAW a 9"}
+  expected: new String[]{"a=5"}
+  hidden: false
+- args: new String[]{"WITHDRAW b 3"}
+  expected: new String[]{"b=0"}
+  hidden: true
+- args: new String[]{"DEPOSIT c 10", "WITHDRAW c 4", "WITHDRAW c 6"}
+  expected: new String[]{"c=0"}
+  hidden: true
+- args: new String[]{}
+  expected: new String[0]
+  hidden: true
+- args: new String[]{"DEPOSIT d 1", "WITHDRAW d 2", "DEPOSIT d 4"}
+  expected: new String[]{"d=5"}
+  hidden: true
+reference_solution: |
+  public String[] acceptedBalances(String[] commands) {
+      Map<String, Integer> accounts = new TreeMap<>();
+      for (String command : commands) {
+          String[] parts = command.split(" ");
+          String name = parts[1];
+          int amount = Integer.parseInt(parts[2]);
+          int current = accounts.containsKey(name) ? accounts.get(name) : 0;
+          if (parts[0].equals("DEPOSIT")) {
+              accounts.put(name, current + amount);
+          } else if (current >= amount) {
+              accounts.put(name, current - amount);
+          } else {
+              accounts.put(name, current);
+          }
+      }
+      List<String> lines = new ArrayList<>();
+      for (Map.Entry<String, Integer> e : accounts.entrySet()) {
+          lines.add(e.getKey() + "=" + e.getValue());
+      }
+      return lines.toArray(new String[0]);
+  }
+grader: java-driver
+status: PUBLISHED
