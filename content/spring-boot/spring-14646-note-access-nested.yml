@@ -1,0 +1,74 @@
+id: spring-14646-note-access-nested
+technology: SPRING_BOOT
+versions:
+- '3.2'
+- '3.5'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Flatten the Note Access Check
+skills:
+- owasp
+- idor
+- owner-checks
+- authorization
+objectives:
+- Flatten the Note Access Check
+statement: |
+  The method below returns how a user may reach a note. It returns "owner" when the owner equals the user. Otherwise it returns "admin" when the user is an admin. Otherwise it returns "denied". A null owner is never an owner. The method is nested. Rewrite it with early returns, so that every input gives the same result as before. Keep the same signature.
+
+  ```
+  public String noteAccess(String owner, String user, boolean isAdmin) {
+      String result;
+      if (owner != null) {
+          if (owner.equals(user)) {
+              result = "owner";
+          } else {
+              if (isAdmin) {
+                  result = "admin";
+              } else {
+                  result = "denied";
+              }
+          }
+      } else {
+          if (isAdmin) {
+              result = "admin";
+          } else {
+              result = "denied";
+          }
+      }
+      return result;
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public String noteAccess(String owner, String user, boolean isAdmin)
+signature: public String noteAccess(String owner, String user, boolean isAdmin)
+examples:
+- input: '"alice", "alice", false'
+  output: owner
+- input: '"alice", "bob", true'
+  output: admin
+reference_links:
+- https://owasp.org/Top10/A01_2021-Broken_Access_Control/
+- https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html
+concepts:
+- SPRING_BOOT.owasp-idor-owner-checks
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public String noteAccess(String owner, String user, boolean isAdmin) {
+      // The owner may always reach the note.
+      if (owner != null && owner.equals(user)) {
+          return "owner";
+      }
+      // Anyone else gets in only as an admin.
+      if (isAdmin) {
+          return "admin";
+      }
+      return "denied";
+  }
+grader: manual-review
+status: PUBLISHED

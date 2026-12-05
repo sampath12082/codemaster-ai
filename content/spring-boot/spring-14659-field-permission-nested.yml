@@ -1,0 +1,71 @@
+id: spring-14659-field-permission-nested
+technology: SPRING_BOOT
+versions:
+- '3.2'
+- '3.5'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Flatten the Field Permission Check
+skills:
+- owasp
+- mass-assignment
+- request-binding
+- jackson
+objectives:
+- Flatten the Field Permission Check
+statement: |
+  The method below says whether a client may set a field. The fields name and email may always be set. The field role may be set only by an admin. Every other field may never be set. The method is nested and hard to read. Rewrite it with early returns, so that every input gives the same result as before. Keep the same signature.
+
+  ```
+  public boolean canSet(String field, boolean isAdmin) {
+      boolean ok;
+      if (field.equals("name") || field.equals("email")) {
+          ok = true;
+      } else {
+          if (field.equals("role")) {
+              if (isAdmin) {
+                  ok = true;
+              } else {
+                  ok = false;
+              }
+          } else {
+              ok = false;
+          }
+      }
+      return ok;
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public boolean canSet(String field, boolean isAdmin)
+signature: public boolean canSet(String field, boolean isAdmin)
+examples:
+- input: '"name", false'
+  output: 'true'
+- input: '"role", false'
+  output: 'false'
+reference_links:
+- https://owasp.org/Top10/A01_2021-Broken_Access_Control/
+- https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-methods/requestbody.html
+concepts:
+- SPRING_BOOT.owasp-mass-assignment
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public boolean canSet(String field, boolean isAdmin) {
+      // Anyone may set name and email.
+      if (field.equals("name") || field.equals("email")) {
+          return true;
+      }
+      // Only an admin may set role.
+      if (field.equals("role")) {
+          return isAdmin;
+      }
+      // Every other field is never settable from a request.
+      return false;
+  }
+grader: manual-review
+status: PUBLISHED

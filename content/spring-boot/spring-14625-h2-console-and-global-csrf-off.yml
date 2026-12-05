@@ -1,0 +1,31 @@
+id: spring-14625-h2-console-and-global-csrf-off
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Reviewing a Spring Boot 3.0 Service With Three Risky Settings
+skills:
+- security-review
+- spring-security
+- owasp
+- code-review
+objectives:
+- Reviewing a Spring Boot 3.0 Service With Three Risky Settings
+statement: A review of a Spring Boot 3.0 service finds three things. The H2 database console is enabled in production. The actuator exposes the env endpoint over HTTP. And CSRF protection is turned off for the whole application, although the app uses a browser sign-in form with a session cookie. Review the design. For each setting, state the risk, the fix, and whether any exception is needed.
+examples:
+- input: 'Scenario: Reviewing a Spring Boot 3.0 Service With Three Risky Settings'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-security/reference/
+- https://docs.spring.io/spring-boot/reference/actuator/endpoints.html
+concepts:
+- SPRING_BOOT.security-review
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Risk 1: the H2 console is a web tool that can run database commands. Spring Boot leaves it off by default, so turning it on in production is a clear error. Fix: set spring.h2.console.enabled to false in production, and use the console only in a local profile. Confirm: a request to the console path on production returns 404. Risk 2: the env endpoint shows configuration values. Spring Boot masks values whose names look like secrets, but other values are visible. Fix: expose only health and info over HTTP. Confirm: a request to the env endpoint from outside returns 404. Risk 3: a browser form that uses a session cookie needs CSRF protection, because another site can make the browser send a changing request. Turning it off for the whole app removes that protection everywhere. Fix: keep CSRF on for the form routes. An exception is needed only for a stateless API that uses tokens instead of cookies, and it should be limited to those paths and written down with the reason. Confirm: a form post without the token is refused. Trade-off: a per-path exception needs care, so review it each time the routes change.
+grader: manual-review
+status: PUBLISHED

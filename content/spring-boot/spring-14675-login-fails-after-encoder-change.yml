@@ -1,0 +1,30 @@
+id: spring-14675-login-fails-after-encoder-change
+technology: SPRING_BOOT
+versions:
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Users Cannot Sign In After an Encoder Change on Spring Boot 3.5
+skills:
+- owasp
+- cryptography
+- password-hashing
+- transport-security
+objectives:
+- Users Cannot Sign In After an Encoder Change on Spring Boot 3.5
+statement: 'After a release on Spring Boot 3.5, many users cannot sign in, and the log shows the error: There is no PasswordEncoder mapped for the id "null". The release changed the password encoder to the delegating form, and the old accounts were not migrated. Explain what you check, what you change, and how you keep users signed in.'
+examples:
+- input: 'Scenario: Users Cannot Sign In After an Encoder Change on Spring Boot 3.5'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-security/reference/features/authentication/password-storage.html
+- https://owasp.org/Top10/A02_2021-Cryptographic_Failures/
+concepts:
+- SPRING_BOOT.owasp-a02-cryptographic-failures
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Check first: the error means the stored value has no prefix, such as {bcrypt}, so the delegating encoder cannot choose an algorithm for it. Look at a few stored values, without copying them into a ticket, and confirm that the old ones have no prefix. Check second: which encoder the old values used, usually a plain or older hash. Fix: add a fallback for the old format in the delegating encoder setup, so the old values still match during the transition. After a successful sign-in, re-encode the password with the new default, using upgradeEncoding in the password encoder, so the stored value gets the {bcrypt} prefix. Keep users signed in: do not force a reset for everyone at once. Measure the number of accounts still on the old format each day. Production angle: a test with one account of each stored format prevents the same break next time. Do not turn off the error by allowing empty passwords or by logging the failing values.
+grader: manual-review
+status: PUBLISHED

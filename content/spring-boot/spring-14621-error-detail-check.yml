@@ -1,0 +1,71 @@
+id: spring-14621-error-detail-check
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Flatten the Error Detail Check
+skills:
+- security-review
+- spring-security
+- owasp
+- code-review
+objectives:
+- Flatten the Error Detail Check
+statement: |
+  The method below chooses how much error detail a response shows. Production shows the short form unless the setting server.error.include-stacktrace is set to always. Other environments show the full form. The method is nested and hard to follow. Rewrite it with early returns, so that every input gives the same result as before. Keep the same signature.
+
+  ```
+  public String errorDetailLevel(boolean isProduction, String stackTraceSetting) {
+      String level;
+      if (isProduction) {
+          if (stackTraceSetting != null) {
+              if (stackTraceSetting.equals("always")) {
+                  level = "full";
+              } else {
+                  level = "short";
+              }
+          } else {
+              level = "short";
+          }
+      } else {
+          level = "full";
+      }
+      return level;
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public String errorDetailLevel(boolean isProduction, String stackTraceSetting)
+signature: public String errorDetailLevel(boolean isProduction, String stackTraceSetting)
+examples:
+- input: false, null
+  output: full
+- input: true, null
+  output: short
+reference_links:
+- https://docs.spring.io/spring-security/reference/
+- https://docs.spring.io/spring-boot/reference/actuator/endpoints.html
+concepts:
+- SPRING_BOOT.security-review
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public String errorDetailLevel(boolean isProduction, String stackTraceSetting) {
+      // Outside production, always show the full detail.
+      if (!isProduction) {
+          return "full";
+      }
+      // In production, only the always setting shows the full detail.
+      if ("always".equals(stackTraceSetting)) {
+          return "full";
+      }
+      return "short";
+  }
+grader: manual-review
+status: PUBLISHED
