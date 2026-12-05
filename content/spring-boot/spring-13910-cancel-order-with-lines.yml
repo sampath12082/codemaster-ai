@@ -1,0 +1,32 @@
+id: spring-13910-cancel-order-with-lines
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Cancelling an Order and Its Lines on Spring Boot 3
+skills:
+- jpa
+- entity-mapping
+- cascade
+- orphan-removal
+objectives:
+- Cancelling an Order and Its Lines on Spring Boot 3
+statement: 'An interviewer asks: OrderService.cancel(orderId) must delete the order''s lines and keep the audit trail of the order. The team also runs a nightly job that deletes orders older than a year with a JPQL bulk delete. Walk through how you would implement cancellation on Spring Boot 3.x with Hibernate 6, what can go wrong, and how you would test it.'
+examples:
+- input: 'Scenario: Cancelling an Order and Its Lines on Spring Boot 3'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-data/jpa/reference/
+- https://docs.spring.io/spring-framework/reference/
+- https://hibernate.org/orm/documentation/
+concepts:
+- SPRING_BOOT.cascade-orphan-removal
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Implementation: load the order in a transactional service method, call cancel() on the aggregate, which marks the status and clears lines through removeLine so that orphanRemoval deletes them on flush. Keep the audit row in a separate table written in the same transaction. Hibernate 6 is the default in Boot 3.x, and the mapping uses jakarta.persistence annotations. What can go wrong: replacing the lines collection instead of clearing it can fail at flush; a bulk JPQL delete in the nightly job skips cascade and orphan removal, so lines of old orders would remain unless the job deletes them explicitly first; and an audit row that refers to lines must not be deleted with them. Tests: a @DataJpaTest or a Testcontainers integration test that cancels an order with three lines and asserts that the line count is zero and the audit row exists; a second test for the nightly job that asserts no orphan lines remain. When not to use orphanRemoval: lines that other aggregates reference. Interview angle: separate the one-aggregate rule from the bulk path, and say why a batch job needs its own tests.
+grader: manual-review
+status: PUBLISHED

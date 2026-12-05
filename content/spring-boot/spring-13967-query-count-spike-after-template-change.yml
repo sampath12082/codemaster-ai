@@ -1,0 +1,32 @@
+id: spring-13967-query-count-spike-after-template-change
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Query Count Spikes After a View Template Change
+skills:
+- jpa
+- lazy-loading
+- query-count
+- performance
+objectives:
+- Query Count Spikes After a View Template Change
+statement: After a template change on Spring Boot 3.5, the database CPU rises by 40 percent. The template now shows the name of each order's product, which the entity mapping loads lazily. The controller and the repository did not change. Diagnose the likely cause and describe the fix.
+examples:
+- input: 'Scenario: Query Count Spikes After a View Template Change'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-data/jpa/reference/
+- https://docs.spring.io/spring-framework/reference/
+- https://hibernate.org/orm/documentation/
+concepts:
+- SPRING_BOOT.n-plus-one
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Likely cause: the template reads a lazy association for each row, so the page now issues one product query per line, which is an N+1 pattern that the repository method did not expose before. Confirm it: compare the statement count per request before and after the template change in staging, and read the SQL log for repeated selects with different ids. Fix: fetch the product in the repository query with a join fetch or an entity graph, or move the name into a projection. Check the paging: a fetch of a collection with pagination is applied in memory. Prevent: a statement budget test on the endpoint, and a review rule that views read only fields that the query loads. Do not roll back the template only: fix the query so that the next template change does not repeat the problem.
+grader: manual-review
+status: PUBLISHED

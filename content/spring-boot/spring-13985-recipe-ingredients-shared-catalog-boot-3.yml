@@ -1,0 +1,32 @@
+id: spring-13985-recipe-ingredients-shared-catalog-boot-3
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Editing a Recipe's Ingredients Without Deleting the Shared Catalog on Spring Boot 3
+skills:
+- jpa
+- entity-mapping
+- cascade
+- orphan-removal
+objectives:
+- Editing a Recipe's Ingredients Without Deleting the Shared Catalog on Spring Boot 3
+statement: A recipe app on Spring Boot 3.0 lets users change the ingredient list of a recipe. Each recipe has its own ingredient lines, such as "200 g flour", but the ingredient names such as "flour" come from one shared catalog used by thousands of recipes. Users remove lines often, and the team wants removed lines deleted. The catalog must never lose a row when a recipe changes. Analyse the design and the tests.
+examples:
+- input: 'Scenario: Editing a Recipe''s Ingredients Without Deleting the Shared Catalog on Spring Boot 3'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-data/jpa/reference/
+- https://docs.spring.io/spring-framework/reference/
+- https://hibernate.org/orm/documentation/
+concepts:
+- SPRING_BOOT.cascade-orphan-removal
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Analysis: the ingredient lines belong to one recipe, so they are children of the Recipe aggregate, and they should be deleted with it. The catalog rows belong to nobody, so no recipe may delete them. Design: Recipe has a @OneToMany collection of RecipeIngredient with cascade = CascadeType.ALL and orphanRemoval = true. Each RecipeIngredient has a @ManyToOne reference to Ingredient with no cascade at all. Removing a line from the list then deletes only the line row on flush, and removing a recipe deletes its lines but not the catalog. Risks: a developer who adds cascade ALL to the @ManyToOne would delete catalog rows; an edit that replaces the whole list object can fail at flush, so the service should change the list in place; and a bulk delete of old recipes skips orphan removal, so it must delete the lines first. Tests: an integration test that removes one line and asserts the catalog row still exists; a test that deleting a recipe removes its lines and keeps the catalog; and a test that replacing the list in place saves without error. Success measures: no catalog rows lost after a week of edits in staging, and the DELETE statements for an edit that removes three lines match those three lines, with no DELETE on the catalog table. When not to use orphanRemoval: a line that other recipes or reports refer to by id. Interview angle: explain why cascade decides who may delete a row, and why an association without cascade is a reference, not ownership.
+grader: manual-review
+status: PUBLISHED

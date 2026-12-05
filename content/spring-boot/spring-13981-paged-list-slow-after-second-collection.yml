@@ -1,0 +1,32 @@
+id: spring-13981-paged-list-slow-after-second-collection
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: A Paged List Becomes Slow After Adding a Second Collection
+skills:
+- jpa
+- fetch-join
+- entity-graph
+- fetching
+objectives:
+- A Paged List Becomes Slow After Adding a Second Collection
+statement: After a change on Spring Boot 3.2, a paged list of customers with their orders and their addresses slows from 100 milliseconds to 9 seconds. The change added a join fetch for addresses to the query that already fetched orders. The logs show a warning about pagination being applied in memory. Diagnose the likely cause and describe the fix.
+examples:
+- input: 'Scenario: A Paged List Becomes Slow After Adding a Second Collection'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-data/jpa/reference/
+- https://docs.spring.io/spring-framework/reference/
+- https://hibernate.org/orm/documentation/
+concepts:
+- SPRING_BOOT.fetch-strategies
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Likely cause: two collections in one join multiply the rows, so a page of twenty customers returns thousands of rows, and Hibernate applies the page limit in memory after the fetch, which reads far more data than the page shows. Confirm it: check the row count of the join query against the page size, and read the warning in the log. Fix: keep the page query fetching only the parents, and load orders and addresses with batch fetching or separate queries for the page's ids. Verify: the statement count for the page is constant, the row count matches the page size, and the latency is back near 100 milliseconds at the 95th percentile. Prevent: a test that fails when a paged query returns more rows than its page size, and a review rule that no paged query joins two collections.
+grader: manual-review
+status: PUBLISHED
