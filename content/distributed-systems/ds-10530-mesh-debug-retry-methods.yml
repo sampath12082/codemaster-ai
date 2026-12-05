@@ -1,0 +1,48 @@
+id: ds-10530-mesh-debug-retry-methods
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Retry Only Safe Methods
+skills:
+- service-mesh
+- security
+objectives:
+- Retry Only Safe Methods
+statement: |
+  A sidecar retries a call only when two things hold: the HTTP method is idempotent, so a repeat cannot change the result twice, and the upstream failed in a transient way. The method below is meant to allow retries for idempotent methods and for the transient gateway errors 502, 503 and 504 only. It retries POST, and it retries a plain 500, which usually means a bug in the service. Find the bugs and fix the method.
+
+  ```
+  public boolean retryable(String method, int status) {
+      boolean safeMethod = method.equals("GET") || method.equals("POST") || method.equals("PUT");
+      return safeMethod && status >= 500;
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public boolean retryable(String method, int status)
+signature: public boolean retryable(String method, int status)
+examples:
+- input: '"GET", 503'
+  output: 'true'
+- input: '"POST", 503'
+  output: 'false'
+reference_links:
+- https://istio.io/latest/docs/concepts/what-is-istio/
+concepts:
+- DISTRIBUTED_SYSTEMS.service-mesh
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public boolean retryable(String method, int status) {
+      boolean idempotent = method.equals("GET") || method.equals("HEAD") || method.equals("OPTIONS")
+              || method.equals("PUT") || method.equals("DELETE");
+      boolean upstreamDown = status == 502 || status == 503 || status == 504;
+      return idempotent && upstreamDown;
+  }
+grader: manual-review
+status: PUBLISHED
