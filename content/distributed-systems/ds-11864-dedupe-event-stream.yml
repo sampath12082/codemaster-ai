@@ -1,0 +1,28 @@
+id: ds-11864-dedupe-event-stream
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Deduplicating an Event Stream at Scale
+skills:
+- probabilistic-structures
+- false-positives
+- storage
+objectives:
+- Deduplicating an Event Stream at Scale
+statement: A stream of events contains duplicates at about 2 percent, and consumers store events in a database that charges for each lookup. The team plans to deduplicate with a Bloom filter in each consumer. Describe the design, its failure modes, the rollout, the operational checks and the cost. Say what happens to duplicates that the filter lets through.
+examples:
+- input: 'Scenario: Deduplicating an Event Stream at Scale'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://en.wikipedia.org/wiki/Bloom_filter
+- https://rocksdb.org/
+concepts:
+- DISTRIBUTED_SYSTEMS.bloom-filters
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Design: each consumer keeps a Bloom filter of event ids for the current time window, sized for the expected events in that window at a target false-positive rate, and checks it before any database lookup. A 'no' is definitive, so the event is new. A 'maybe' triggers an exact check, and the database has a unique constraint on event id as the final guard. Failure modes: filters are per consumer, so a restart loses them unless they are persisted; rebalancing partitions can send a duplicate to a consumer that has not seen the original. An undersized filter causes more exact checks, not wrong results. Duplicates that the filter lets through are those whose original the filter never saw; the unique constraint catches them, so no duplicate is stored twice. Rollout: run in shadow mode for a week and compare database lookups saved and duplicates caught by the constraint. Operational checks: fill ratio per window, exact-check rate, a metric for unique-constraint violations, and periodic count reconciliation. Cost: filter memory per consumer against the saved per-lookup charges, computed before rollout.
+grader: manual-review
+status: PUBLISHED

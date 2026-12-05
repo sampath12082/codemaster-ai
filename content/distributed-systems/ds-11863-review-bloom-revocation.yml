@@ -1,0 +1,28 @@
+id: ds-11863-review-bloom-revocation
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Reviewing a Bloom Filter for Revoked Tokens
+skills:
+- probabilistic-structures
+- false-positives
+- storage
+objectives:
+- Reviewing a Bloom Filter for Revoked Tokens
+statement: Review this design. A gateway keeps a standard Bloom filter of revoked access token ids and rejects a token whose id is in the filter. Tokens are revoked on logout and when a password changes. The filter is cleared once a day. Identify the risks and propose changes.
+examples:
+- input: 'Scenario: Reviewing a Bloom Filter for Revoked Tokens'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://en.wikipedia.org/wiki/Bloom_filter
+- https://rocksdb.org/
+concepts:
+- DISTRIBUTED_SYSTEMS.bloom-filters
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Risks: a standard Bloom filter cannot remove entries, so the filter only grows until it is rebuilt. Clearing it daily is the worst option for a security control: a revocation made after the last rebuild and before the clear is missing from the filter, which is a false negative and lets a revoked token through. A false positive rejects a valid token, which users notice. Changes: keep the authoritative revocation list in a store where each entry expires with the token lifetime, and use the Bloom filter only as a fast pre-check. A 'maybe' answer triggers an exact lookup in the store, so a false positive costs one lookup, not a rejected login. If the filter is rebuilt, rebuild it from the store, never from memory. Measure revocation-to-rejection time across gateways, the count of valid tokens rejected, and the filter fill ratio.
+grader: manual-review
+status: PUBLISHED

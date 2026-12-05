@@ -1,0 +1,28 @@
+id: ds-11850-review-lsm-hot-keys
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Reviewing a Profile Store Built on LSM
+skills:
+- storage-engines
+- write-amplification
+- compaction
+objectives:
+- Reviewing a Profile Store Built on LSM
+statement: Review this design. A user profile service stores each profile in an LSM-based store. Every page view updates the profile's last-seen field, so each profile row is written about 50 times a day. Profile reads are latency sensitive. The team chose LSM because it is said to be good for writes.
+examples:
+- input: 'Scenario: Reviewing a Profile Store Built on LSM'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://en.wikipedia.org/wiki/Log-structured_merge-tree
+- https://en.wikipedia.org/wiki/B-tree
+concepts:
+- DISTRIBUTED_SYSTEMS.lsm-vs-btree
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Risks: the workload is many small updates to the same keys. In an LSM tree each update is a new version until compaction removes older ones, so space and read amplification grow for hot keys, and a profile read may check several files. 'Good for writes' is a reason to consider the engine, not a fit test for this access pattern. Changes: move last-seen out of the profile row, either into a separate store or into an event stream aggregated in batches, so the profile row changes rarely; or keep profiles in a B-tree store and batch last-seen writes every few minutes. Keep the LSM engine for the event log, where appends fit it. Measure versions per key, p99 profile read latency, compaction backlog and files read per profile fetch. Decision rule: frequent in-place updates to hot keys favour a B-tree or aggregated writes; append-only data favours LSM.
+grader: manual-review
+status: PUBLISHED
