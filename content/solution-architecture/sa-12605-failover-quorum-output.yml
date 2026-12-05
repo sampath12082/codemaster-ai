@@ -1,0 +1,51 @@
+id: sa-12605-failover-quorum-output
+technology: SOLUTION_ARCHITECTURE
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Counting Regions Left After Two Failures
+skills:
+- multi-region
+- failover
+- replication
+- data-residency
+- quorum
+objectives:
+- Counting Regions Left After Two Failures
+statement: Three regions hold a replicated store. Writes need a majority of the regions to be up. The program below marks two regions as failed, counts the regions that are still up, and prints the count, the majority needed and whether writes can continue. What does it print?
+reference_links:
+- https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/welcome.html
+- https://sre.google/sre-book/table-of-contents/
+concepts:
+- SOLUTION_ARCHITECTURE.sa-multi-region
+quiz:
+  snippet: |
+    import java.util.*;
+
+    public class Main {
+        public static void main(String[] args) {
+            String[] regions = {"eu", "us", "ap"};
+            Set<String> failed = Set.of("us", "ap");
+            int alive = 0;
+            for (String r : regions) {
+                if (failed.contains(r)) {
+                    continue;
+                }
+                alive++;
+            }
+            int quorum = regions.length / 2 + 1;
+            String status = alive >= quorum ? "writes ok" : "writes blocked";
+            System.out.println(alive + " " + quorum + " " + status);
+        }
+    }
+  options:
+  - 2 2 writes ok
+  - 1 2 writes blocked
+  - 1 3 writes blocked
+  - 2 3 writes blocked
+  answer: 1
+  explanation: 'Only eu is up, so the count is 1. A majority of three regions is 2, and 1 is below it, so writes are blocked. The program is a model of a quorum check: a store with three regions keeps writing through one failure but not through two. Two failures stop writes until a region returns, which is why a design must state how many failures it is meant to survive.'
+grader: quiz
+status: PUBLISHED

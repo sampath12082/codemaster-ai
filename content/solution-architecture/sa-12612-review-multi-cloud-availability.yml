@@ -1,0 +1,30 @@
+id: sa-12612-review-multi-cloud-availability
+technology: SOLUTION_ARCHITECTURE
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Reviewing a Multi-Cloud Claim of High Availability
+skills:
+- multi-region
+- failover
+- replication
+- data-residency
+- quorum
+objectives:
+- Reviewing a Multi-Cloud Claim of High Availability
+statement: Review this plan. The service runs on Cloud A in region 1 and on Cloud B in region 2, so the team says a cloud outage cannot take the service down. The identity provider is hosted in Cloud A, the DNS zone is managed in Cloud A, and one CI system in Cloud A deploys to both clouds. The database has a single primary in Cloud A and a read replica in Cloud B. Each cloud has its own monitoring that alerts only its own team. Identify the risks, propose the changes, and say what you would keep.
+examples:
+- input: 'Scenario: Reviewing a Multi-Cloud Claim of High Availability'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/welcome.html
+- https://sre.google/sre-book/table-of-contents/
+concepts:
+- SOLUTION_ARCHITECTURE.sa-multi-region
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Single points of failure: the identity provider in Cloud A means users cannot sign in during a Cloud A outage, even when Cloud B is serving traffic. The DNS zone in Cloud A means failover cannot change routing if Cloud A's control plane is down. The CI system in Cloud A means no fix can be deployed to Cloud B during a Cloud A outage. The database primary in Cloud A means writes fail there, and the replica in Cloud B cannot be promoted without a tested runbook. Separate monitoring means no one sees the whole service and an outage can be split between two teams. Finding: the design has two copies but one control plane for identity, routing, deployment and data writes, so the availability claim is not supported. Changes: move identity and DNS to a neutral or independently run setup with a tested fallback, give deployment a path to each cloud that does not depend on the other, define a database failover with a measured recovery time and a rule for where writes go, and add one monitoring view with one on-call rota. Keep: the two-region split and the replica for reads, which add value even without the claim. Measure: an outage test for each shared dependency, the time to ship a fix while Cloud A's control plane is unavailable, and the measured promotion time for the database.
+grader: manual-review
+status: PUBLISHED

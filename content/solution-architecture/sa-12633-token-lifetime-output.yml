@@ -1,0 +1,46 @@
+id: sa-12633-token-lifetime-output
+technology: SOLUTION_ARCHITECTURE
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Expiry and Refresh Window for a Session Token
+skills:
+- identity
+- oauth2
+- openid-connect
+- tokens
+- authorisation
+objectives:
+- Expiry and Refresh Window for a Session Token
+statement: A session token is issued at time 1000 with a lifetime of 900 seconds. A refresh is allowed in the last 120 seconds before expiry, and the token is accepted for refresh for up to an hour after expiry. The program below computes the expiry, checks whether the token is expired at time 1850, checks whether it can be refreshed, and prints the three values. What does it print?
+reference_links:
+- https://www.rfc-editor.org/rfc/rfc6749
+- https://openid.net/specs/openid-connect-core-1_0.html
+- https://www.rfc-editor.org/rfc/rfc7519
+concepts:
+- SOLUTION_ARCHITECTURE.sa-identity-architecture
+quiz:
+  snippet: |
+    public class Main {
+        public static void main(String[] args) {
+            long issued = 1000;
+            long lifetime = 900;
+            long refreshWindow = 120;
+            long now = 1850;
+            long expiry = issued + lifetime;
+            boolean expired = now > expiry;
+            boolean refreshable = now >= expiry - refreshWindow && now <= expiry + 3600;
+            System.out.println(expiry + " " + expired + " " + refreshable);
+        }
+    }
+  options:
+  - 1900 false true
+  - 1900 true true
+  - 1850 false false
+  - 1900 false false
+  answer: 0
+  explanation: The expiry is 1000 plus 900, which is 1900. At 1850 the token has not yet expired, so expired is false. The refresh window opens at 1780, so 1850 is inside it, and the one hour grace after expiry is not needed for this check. The point for architects is that refresh should be designed as its own policy, separate from the access token's lifetime, with its own revocation path.
+grader: quiz
+status: PUBLISHED

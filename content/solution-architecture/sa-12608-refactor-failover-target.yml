@@ -1,0 +1,70 @@
+id: sa-12608-refactor-failover-target
+technology: SOLUTION_ARCHITECTURE
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Flatten the Failover Target Choice Without Changing Results
+skills:
+- multi-region
+- failover
+- replication
+- data-residency
+- quorum
+objectives:
+- Flatten the Failover Target Choice Without Changing Results
+statement: |
+  The method below chooses where a request fails over to. It returns the same answer for every combination of inputs, but the nested branches are hard to follow. Refactor it so that every input returns the same string as before. The rules are: the primary wins when it is healthy; otherwise the secondary is used only when it is healthy and residency allows it; otherwise the tertiary is used when it is healthy; otherwise the answer is none.
+
+  ```
+  public String failoverTarget(boolean primaryHealthy, boolean secondaryHealthy,
+                               boolean tertiaryHealthy, boolean residentInSecondary) {
+      String target;
+      if (primaryHealthy) {
+          target = "primary";
+      } else {
+          if (secondaryHealthy) {
+              if (residentInSecondary) {
+                  target = "secondary";
+              } else {
+                  target = tertiaryHealthy ? "tertiary" : "none";
+              }
+          } else {
+              target = tertiaryHealthy ? "tertiary" : "none";
+          }
+      }
+      return target;
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public String failoverTarget(boolean primaryHealthy, boolean secondaryHealthy, boolean tertiaryHealthy, boolean residentInSecondary)
+signature: public String failoverTarget(boolean primaryHealthy, boolean secondaryHealthy, boolean tertiaryHealthy, boolean residentInSecondary)
+examples:
+- input: true, false, false, false
+  output: '"primary"'
+- input: false, true, false, true
+  output: '"secondary"'
+reference_links:
+- https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/welcome.html
+- https://sre.google/sre-book/table-of-contents/
+concepts:
+- SOLUTION_ARCHITECTURE.sa-multi-region
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public String failoverTarget(boolean primaryHealthy, boolean secondaryHealthy, boolean tertiaryHealthy, boolean residentInSecondary) {
+      if (primaryHealthy) {
+          return "primary";
+      }
+      boolean usableSecondary = secondaryHealthy && residentInSecondary;
+      if (usableSecondary) {
+          return "secondary";
+      }
+      return tertiaryHealthy ? "tertiary" : "none";
+  }
+grader: manual-review
+status: PUBLISHED

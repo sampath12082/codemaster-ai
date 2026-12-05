@@ -1,0 +1,30 @@
+id: sa-12610-choose-multi-region-pattern
+technology: SOLUTION_ARCHITECTURE
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Choosing a Multi-Region Pattern for a B2B SaaS
+skills:
+- multi-region
+- failover
+- replication
+- data-residency
+- quorum
+objectives:
+- Choosing a Multi-Region Pattern for a B2B SaaS
+statement: A B2B SaaS product with 3,000 business customers runs in one region on a relational database. Leadership wants a multi-region plan. The options are an active-passive warm standby for everything, an active-active global database that accepts writes in every region, or a cell-based design in which each cell holds a set of customers in one home region and has a standby in a paired region. Choose one or a combination, justify it, and state the assumptions, costs and stakeholders.
+examples:
+- input: 'Scenario: Choosing a Multi-Region Pattern for a B2B SaaS'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/welcome.html
+- https://sre.google/sre-book/table-of-contents/
+concepts:
+- SOLUTION_ARCHITECTURE.sa-multi-region
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Assumptions: transactions must be atomic within a customer's data, customers' records can be partitioned by tenant, the recovery time objective is one hour, the recovery point objective is five minutes, and the team has about 12 engineers. Recommendation: a cell-based design. Each cell serves a group of tenants from one home region, with an asynchronous warm standby in a paired region. Why: a cell failure affects only its tenants, writes have one home so conflict resolution is not needed, and the standby meets the one hour and five minute objectives if promotion is scripted and tested. The active-active global database gives the fastest failover, but it requires conflict rules in the domain model, raises database cost and makes every write path harder to test. Choose it only if customers must write the same records from several regions. A single warm standby for all customers is the simplest option, but one failover then moves the whole company and the recovery test covers everything at once. Costs: tenant routing, a cell catalogue, cell-level monitoring and runbooks, plus the standby compute, which can run scaled down. Stakeholders: product (where each customer's data lives), finance (standby cost), security (what is replicated and where), and support (finding a customer's cell). Do not adopt active-active for all tenants because it looks more resilient, and do not fail over without a tested runbook. Record the decision in an architecture decision record with review triggers, such as a customer asking for multi-region writes or a cell growing beyond its capacity.
+grader: manual-review
+status: PUBLISHED

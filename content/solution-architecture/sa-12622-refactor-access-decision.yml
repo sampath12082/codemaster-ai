@@ -1,0 +1,83 @@
+id: sa-12622-refactor-access-decision
+technology: SOLUTION_ARCHITECTURE
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Flatten the Access Decision Without Changing Results
+skills:
+- zero-trust
+- least-privilege
+- policy-decision
+- defence-in-depth
+- segmentation
+objectives:
+- Flatten the Access Decision Without Changing Results
+statement: |
+  The method below returns an access decision for one request. Its nested branches are hard to review. Refactor it so that every input returns the same string as before. The rules are: deny when the caller is not authenticated, then deny when the device is not compliant, then deny when the role does not match. After those checks, a high-risk request needs a second factor: allow it when the second factor is done, otherwise ask for a step-up. Any other request is allowed.
+
+  ```
+  public String decide(boolean authenticated, boolean deviceCompliant, boolean roleMatches,
+                       boolean riskHigh, boolean mfaDone) {
+      String decision;
+      if (!authenticated) {
+          decision = "deny: unauthenticated";
+      } else {
+          if (!deviceCompliant) {
+              decision = "deny: device";
+          } else {
+              if (!roleMatches) {
+                  decision = "deny: role";
+              } else {
+                  if (riskHigh) {
+                      if (mfaDone) {
+                          decision = "allow";
+                      } else {
+                          decision = "step-up";
+                      }
+                  } else {
+                      decision = "allow";
+                  }
+              }
+          }
+      }
+      return decision;
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public String decide(boolean authenticated, boolean deviceCompliant, boolean roleMatches, boolean riskHigh, boolean mfaDone)
+signature: public String decide(boolean authenticated, boolean deviceCompliant, boolean roleMatches, boolean riskHigh, boolean mfaDone)
+examples:
+- input: false, true, true, false, false
+  output: '"deny: unauthenticated"'
+- input: true, true, true, true, false
+  output: '"step-up"'
+reference_links:
+- https://csrc.nist.gov/pubs/sp/800/207/final
+- https://www.cisa.gov/zero-trust-maturity-model
+concepts:
+- SOLUTION_ARCHITECTURE.sa-zero-trust
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public String decide(boolean authenticated, boolean deviceCompliant, boolean roleMatches, boolean riskHigh, boolean mfaDone) {
+      if (!authenticated) {
+          return "deny: unauthenticated";
+      }
+      if (!deviceCompliant) {
+          return "deny: device";
+      }
+      if (!roleMatches) {
+          return "deny: role";
+      }
+      if (riskHigh && !mfaDone) {
+          return "step-up";
+      }
+      return "allow";
+  }
+grader: manual-review
+status: PUBLISHED

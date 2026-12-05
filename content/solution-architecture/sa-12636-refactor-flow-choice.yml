@@ -1,0 +1,70 @@
+id: sa-12636-refactor-flow-choice
+technology: SOLUTION_ARCHITECTURE
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Flatten the Sign-In Flow Choice Without Changing Results
+skills:
+- identity
+- oauth2
+- openid-connect
+- tokens
+- authorisation
+objectives:
+- Flatten the Sign-In Flow Choice Without Changing Results
+statement: |
+  The method below chooses the sign-in flow for a client. It returns the same answer for every input, but one branch repeats the same result for browsers and other clients. Refactor it so that every input returns the same string as before. The rules are: with no user present, a confidential backend uses client-credentials and anything else is rejected. With a user present, a confidential backend uses the authorisation code flow and any other client uses the authorisation code flow with PKCE.
+
+  ```
+  public String chooseFlow(boolean hasUser, boolean isConfidentialBackend, boolean isBrowser) {
+      String flow;
+      if (hasUser) {
+          if (isConfidentialBackend) {
+              flow = "authorization-code";
+          } else {
+              if (isBrowser) {
+                  flow = "authorization-code-pkce";
+              } else {
+                  flow = "authorization-code-pkce";
+              }
+          }
+      } else {
+          if (isConfidentialBackend) {
+              flow = "client-credentials";
+          } else {
+              flow = "reject";
+          }
+      }
+      return flow;
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public String chooseFlow(boolean hasUser, boolean isConfidentialBackend, boolean isBrowser)
+signature: public String chooseFlow(boolean hasUser, boolean isConfidentialBackend, boolean isBrowser)
+examples:
+- input: true, true, false
+  output: '"authorization-code"'
+- input: false, false, true
+  output: '"reject"'
+reference_links:
+- https://www.rfc-editor.org/rfc/rfc6749
+- https://openid.net/specs/openid-connect-core-1_0.html
+- https://www.rfc-editor.org/rfc/rfc7519
+concepts:
+- SOLUTION_ARCHITECTURE.sa-identity-architecture
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public String chooseFlow(boolean hasUser, boolean isConfidentialBackend, boolean isBrowser) {
+      if (!hasUser) {
+          return isConfidentialBackend ? "client-credentials" : "reject";
+      }
+      return isConfidentialBackend ? "authorization-code" : "authorization-code-pkce";
+  }
+grader: manual-review
+status: PUBLISHED
