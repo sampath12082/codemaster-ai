@@ -1,0 +1,60 @@
+id: spring-12832-pool-per-direct-call-model
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Direct Calls to a Factory Method
+skills:
+- configuration-classes
+- bean-methods
+- lite-mode
+objectives:
+- Direct Calls to a Factory Method
+statement: 'The program below is plain Java, not Spring. It models a configuration class with no proxy, which is how lite mode behaves: a direct call to a factory method runs its body again. Predict the printed line.'
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/beans.html
+- https://docs.spring.io/spring-framework/reference/core/beans/classpath-scanning.html
+- https://docs.spring.io/spring-framework/reference/core/beans/java/configuration-annotation.html
+- https://docs.spring.io/spring-framework/reference/core/beans/factory-scopes.html
+- https://docs.spring.io/spring-framework/reference/core/beans/dependencies/factory-collaborators.html
+concepts:
+- SPRING_BOOT.java-config
+quiz:
+  snippet: |
+    public class Main {
+        static int created = 0;
+
+        static class Pool {
+            Pool() {
+                created++;
+            }
+        }
+
+        static class Config {
+            Pool pool() {
+                return new Pool();
+            }
+        }
+
+        public static void main(String[] args) {
+            Config c = new Config();
+            Pool a = c.pool();
+            Pool b = c.pool();
+            System.out.println(created + " " + (a == b));
+        }
+    }
+  options:
+  - 2 false
+  - 1 true
+  - 2 true
+  - 1 false
+  answer: 0
+  explanation: 'Each direct call to pool() constructs a new Pool, so the counter reaches 2 and the two references differ. A @Configuration class with the default proxy would return the same bean for both calls, which is the difference that causes doubled connection pools in lite-mode code. Production angle: count the beans of each type in a context test to catch this.'
+grader: quiz
+status: PUBLISHED
