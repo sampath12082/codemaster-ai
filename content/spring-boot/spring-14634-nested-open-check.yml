@@ -1,0 +1,71 @@
+id: spring-14634-nested-open-check
+technology: SPRING_BOOT
+versions:
+- '3.2'
+- '3.5'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Flatten the Open-or-Refuse Check
+skills:
+- owasp
+- access-control
+- authorization
+- spring-security
+objectives:
+- Flatten the Open-or-Refuse Check
+statement: |
+  The method below decides whether a page may open. A signed-out user never gets in. A signed-in user may open any normal page. A signed-in user may open an admin page only with the role ADMIN. The method is nested. Rewrite it with early returns, so that every input gives the same result as before. Keep the same signature.
+
+  ```
+  public boolean mayOpen(boolean isSignedIn, String role, boolean isAdminPage) {
+      boolean allowed;
+      if (isSignedIn) {
+          if (isAdminPage) {
+              if ("ADMIN".equals(role)) {
+                  allowed = true;
+              } else {
+                  allowed = false;
+              }
+          } else {
+              allowed = true;
+          }
+      } else {
+          allowed = false;
+      }
+      return allowed;
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public boolean mayOpen(boolean isSignedIn, String role, boolean isAdminPage)
+signature: public boolean mayOpen(boolean isSignedIn, String role, boolean isAdminPage)
+examples:
+- input: true, "USER", false
+  output: 'true'
+- input: false, null, true
+  output: 'false'
+reference_links:
+- https://docs.spring.io/spring-security/reference/servlet/authorization/authorize-http-requests.html
+- https://owasp.org/Top10/A01_2021-Broken_Access_Control/
+concepts:
+- SPRING_BOOT.owasp-a01-access-control
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public boolean mayOpen(boolean isSignedIn, String role, boolean isAdminPage) {
+      // A signed-out user never gets in.
+      if (!isSignedIn) {
+          return false;
+      }
+      // Any signed-in user may open a normal page.
+      if (!isAdminPage) {
+          return true;
+      }
+      // An admin page needs the ADMIN role.
+      return "ADMIN".equals(role);
+  }
+grader: manual-review
+status: PUBLISHED

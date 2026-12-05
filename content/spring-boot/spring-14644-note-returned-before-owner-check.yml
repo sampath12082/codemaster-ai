@@ -1,0 +1,62 @@
+id: spring-14644-note-returned-before-owner-check
+technology: SPRING_BOOT
+versions:
+- '3.2'
+- '3.5'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Return a Note Only to Its Owner
+skills:
+- owasp
+- idor
+- owner-checks
+- authorization
+objectives:
+- Return a Note Only to Its Owner
+statement: |
+  Each note is stored as a text value in the form owner:text. For example, alice:milk is a note owned by alice. The method below should return the note text only when the owner matches the user. It should return null when the note is missing, or when the owner is someone else.
+
+  The method has a defect: it returns the note before any owner check, so any user can read any note by its number.
+
+  Find the defect and fix the method. Keep the same signature.
+
+  ```
+  public String noteFor(Map<Long, String> notes, long id, String user) {
+      String note = notes.get(id);
+      return note;
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public String noteFor(Map<Long, String> notes, long id, String user)
+signature: public String noteFor(Map<Long, String> notes, long id, String user)
+examples:
+- input: java.util.Map.of(1L, "alice:milk"), 1, "alice"
+  output: '"alice:milk"'
+reference_links:
+- https://owasp.org/Top10/A01_2021-Broken_Access_Control/
+- https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html
+concepts:
+- SPRING_BOOT.owasp-idor-owner-checks
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public String noteFor(Map<Long, String> notes, long id, String user) {
+      String note = notes.get(id);
+      // A missing note has no owner, so return null.
+      if (note == null) {
+          return null;
+      }
+      // The owner is the text before the colon.
+      String owner = note.substring(0, note.indexOf(':'));
+      // Only the owner may read the note.
+      if (!owner.equals(user)) {
+          return null;
+      }
+      return note;
+  }
+grader: manual-review
+status: PUBLISHED

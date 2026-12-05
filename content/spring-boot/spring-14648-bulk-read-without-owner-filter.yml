@@ -1,0 +1,30 @@
+id: spring-14648-bulk-read-without-owner-filter
+technology: SPRING_BOOT
+versions:
+- '3.2'
+- '3.5'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Reviewing a Bulk Read Endpoint on Spring Boot 3.5
+skills:
+- owasp
+- idor
+- owner-checks
+- authorization
+objectives:
+- Reviewing a Bulk Read Endpoint on Spring Boot 3.5
+statement: A reviewer looks at a Spring Boot 3.5 controller with the endpoint GET /api/notes?ids=1,2,3. The code loads each listed note by its number and returns the whole list. It never compares the owner of a note with the signed-in user. Review the design, and say what the fix is.
+examples:
+- input: 'Scenario: Reviewing a Bulk Read Endpoint on Spring Boot 3.5'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://owasp.org/Top10/A01_2021-Broken_Access_Control/
+- https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html
+concepts:
+- SPRING_BOOT.owasp-idor-owner-checks
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  The endpoint is an insecure direct object reference in bulk form. A caller can list any number of IDs, so one request can read many notes. The fix is to put the owner in the query, so the database returns only the notes that belong to the signed-in user, for example a repository method that finds notes by ids and owner. Notes that are not the user's are left out, and the response says so without revealing that they exist. A 404 for a note that is not the caller's is a fair choice, because a 403 tells the caller that the note exists. Limit the number of IDs per request, so one call cannot pull a whole table. Test: a request with the IDs of two users returns only the caller's notes, and a request with 500 IDs is refused. Trade-off: filtering in the query is the safest place, and it needs a clear repository method for each read.
+grader: manual-review
+status: PUBLISHED
