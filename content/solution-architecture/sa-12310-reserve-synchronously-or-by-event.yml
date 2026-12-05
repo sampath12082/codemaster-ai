@@ -1,0 +1,35 @@
+id: sa-12310-reserve-synchronously-or-by-event
+technology: SOLUTION_ARCHITECTURE
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Synchronous Reservation Versus Events for Scarce Stock
+skills:
+- integration-style
+- latency
+- failure-modes
+- timeouts
+objectives:
+- Synchronous Reservation Versus Events for Scarce Stock
+statement: 'An online store must not oversell limited-stock items during a flash sale. Two options are on the table. Option A: checkout calls the inventory service synchronously to reserve stock before confirming the order. Option B: checkout publishes an order event, and inventory reserves stock asynchronously and cancels late orders. Stakeholders are the commerce director (conversion), the operations lead (refunds and cancellations) and the platform team (on-call load). Decide, state the constraints and assumptions you rely on, and say what you would give up.'
+examples:
+- input: 'Scenario: Synchronous Reservation Versus Events for Scarce Stock'
+  output: A decision that reserves synchronously for scarce stock with a short hold, uses events for the rest, and names the cost of each option
+reference_links:
+- https://martinfowler.com/articles/microservices.html
+- https://www.enterpriseintegrationpatterns.com/
+- https://www.rfc-editor.org/rfc/rfc9110
+concepts:
+- SOLUTION_ARCHITECTURE.sa-sync-vs-async-integration
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Decision: reserve synchronously for limited-stock items, with a short hold (for example 10 minutes) and an atomic decrement in inventory's own store. Use events for everything after that, such as notifications, analytics and fulfilment, where a delay is harmless. The split is by item type, not by platform.
+  Why: overselling is a correctness problem with a direct cost in refunds and trust. A late cancellation after the customer sees 'order confirmed' costs more in support and goodwill than a few hundred milliseconds of checkout time.
+  Assumptions: inventory can answer within the checkout budget at peak traffic; holds are released by a timer when payment does not complete.
+  Costs: checkout depends on inventory's availability for scarce items, so inventory needs its own capacity plan and a fallback such as a waitlist. Holds can starve stock when customers abandon checkout, so tune the hold length with the operations lead.
+  Alternatives rejected: events with later cancellation (oversell is visible to the customer), and a distributed two-phase commit across services (heavy and fragile at this scale).
+  Revisit when: sale volume grows, or inventory becomes the bottleneck for the whole checkout.
+grader: manual-review
+status: PUBLISHED

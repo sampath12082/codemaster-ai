@@ -1,0 +1,50 @@
+id: sa-12346-idempotent-payment-consumer
+technology: SOLUTION_ARCHITECTURE
+versions:
+- CURRENT
+type: CODE_COMPLETION
+difficulty: MEDIUM
+level: L3
+title: Completing an Idempotent Payment Event Consumer
+skills:
+- messaging
+- delivery-guarantees
+- partitioning
+- event-streaming
+objectives:
+- Completing an Idempotent Payment Event Consumer
+statement: |
+  Complete the consumer so that a payment event is applied to the ledger once, even if the broker delivers it again. The processed table has a unique key on the event id, and markIfNew returns false when the id already exists. Acknowledge the broker message only after the database transaction commits.
+
+  ```
+  public class PaymentEventConsumer {
+      private final ProcessedEvents processed;
+      private final Ledger ledger;
+
+      public void onEvent(PaymentCaptured event) {
+          // complete: apply the event once, even if it is delivered again
+      }
+  }
+  ```
+examples:
+- input: 'Scenario: Completing an Idempotent Payment Event Consumer'
+  output: A consumer that records the event id and applies the posting in one transaction, skipping duplicates, and acknowledges after commit
+reference_links:
+- https://kafka.apache.org/documentation/
+- https://www.rabbitmq.com/docs
+- https://www.enterpriseintegrationpatterns.com/
+concepts:
+- SOLUTION_ARCHITECTURE.sa-broker-selection
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  public void onEvent(PaymentCaptured event) {
+      ledger.inTransaction(tx -> {
+          if (!processed.markIfNew(tx, event.eventId())) {
+              return;                                      // duplicate: nothing more to do
+          }
+          ledger.post(tx, event.orderId(), event.amount());
+      });
+  }
+  The event id is recorded in the same transaction as the ledger write, so a crash cannot leave one without the other. If the transaction rolls back, the id is not recorded and a redelivery is applied. If it commits, the redelivery is skipped. The broker acknowledgement comes after the commit, so a crash before it causes a redelivery that the check absorbs. Assumption: the ledger and the processed table are in the same database.
+grader: manual-review
+status: PUBLISHED

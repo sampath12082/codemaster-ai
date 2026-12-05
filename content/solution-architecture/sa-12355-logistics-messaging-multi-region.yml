@@ -1,0 +1,38 @@
+id: sa-12355-logistics-messaging-multi-region
+technology: SOLUTION_ARCHITECTURE
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Messaging for a Multi-Region Logistics Platform
+skills:
+- messaging
+- delivery-guarantees
+- partitioning
+- event-streaming
+objectives:
+- Messaging for a Multi-Region Logistics Platform
+statement: A logistics company tracks parcels across 14 countries. Scanners and partner systems send 3 million events a day, with holiday peaks about ten times the average. Customers must see status updates within 30 seconds. Some partners support only HTTP webhooks and a nightly file drop. Finance wants a three-year cost plan, and the regulator requires seven years of event history held in the EU. The company has two EU regions and one in North America, and a platform team of six. Propose the messaging architecture, the broker choice and its assumptions, the regional design, the partner integration, the operating model, the costs, the risks and the measures.
+examples:
+- input: 'Scenario: Messaging for a Multi-Region Logistics Platform'
+  output: A plan with regional streaming platforms, a partner gateway that turns webhooks and files into events, tiered retention, a cost model and a tested failover
+reference_links:
+- https://kafka.apache.org/documentation/
+- https://www.rabbitmq.com/docs
+- https://www.enterpriseintegrationpatterns.com/
+concepts:
+- SOLUTION_ARCHITECTURE.sa-broker-selection
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Assumptions: a managed streaming service is available in all three regions; the team runs it with managed operations; 3 million events a day is about 35 per second on average and about 350 per second at the holiday peak; data residency rules keep EU events in EU regions.
+  Architecture: a streaming platform in each EU region, with replication to a second EU region for failover. State the replication lag and what a failover can lose. The North American platform receives only the events it needs, and EU personal data stays in the EU.
+  Partner integration: an ingestion gateway accepts webhooks and file drops, validates them, deduplicates by partner event id, and publishes normalised events. For a file, the gateway stores the raw file in object storage and publishes one event for the file and one for each record.
+  Broker choice: a log service, because consumers rebuild status by replaying events and the regulator wants history. Keep the hot log for days, and tier older events to object storage in an open format for the seven-year retention, since long retention in a hot log is expensive.
+  Status within 30 seconds: consumers project status into a read model. Measure end-to-end latency at p99 and alert well before the 30-second line.
+  Operating model: six people split into ingestion (two), projections and APIs (two), platform (one) and reliability and cost (one). Runbooks for replay and failover, and a failover test each quarter.
+  Costs: a three-year range built from volume, retention tiers and replication, with the holiday peak treated as capacity commitment or on-demand premium. Assume the peak lasts about a week, and state it.
+  Risks: data loss on regional failover at the replication lag, partner retries causing duplicates, and retention cost if not managed.
+  Measures: end-to-end status latency at p99, consumer lag, duplicate rate, dead-letter age, cost per million events, and the share of events that meet the retention and residency rules.
+grader: manual-review
+status: PUBLISHED

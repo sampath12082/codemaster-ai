@@ -1,0 +1,32 @@
+id: sa-12320-bff-waits-for-slow-partner
+technology: SOLUTION_ARCHITECTURE
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: A BFF That Waits Forever for One Partner
+skills:
+- api-gateway
+- backend-for-frontend
+- aggregation
+- routing
+objectives:
+- A BFF That Waits Forever for One Partner
+statement: The web BFF builds the product page by calling catalogue, reviews and stock in parallel and waiting for all three, with no timeout. Last Thursday the reviews service stopped responding for six minutes. Product pages showed a spinner for everyone, the BFF's thread count hit its limit, and its health check failed, so the platform restarted it again and again. Explain what went wrong, the fix in the BFF, and the change to the health check.
+examples:
+- input: 'Scenario: A BFF That Waits Forever for One Partner'
+  output: A diagnosis of unbounded aggregation, a partial response on timeout, bounded concurrency, and a liveness check that does not call downstream services
+reference_links:
+- https://learn.microsoft.com/en-us/azure/architecture/patterns/gateway-routing
+- https://martinfowler.com/articles/microservices.html
+concepts:
+- SOLUTION_ARCHITECTURE.sa-api-gateway-bff
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  What went wrong: the aggregation waits for the slowest call with no bound, so one stuck dependency holds every request. Threads were consumed while waiting, not because of load. The health check called downstream services, so a partner outage looked like a dead BFF, and the restarts removed capacity and dropped in-flight requests.
+  Fix: give each call its own timeout inside the page budget, for example 800 ms for reviews. When reviews time out, return the page with the review block marked unavailable, and log the partial response. Bound concurrency per dependency so that a slow partner uses only its own pool.
+  Health: liveness checks only the process. Readiness may check local resources. No check should call reviews or any other downstream service.
+  Check: inject latency into reviews in a test environment and confirm that the page loads within budget with the block missing, and that the thread count stays flat.
+grader: manual-review
+status: PUBLISHED

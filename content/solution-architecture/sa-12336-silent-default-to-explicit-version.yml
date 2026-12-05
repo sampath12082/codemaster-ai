@@ -1,0 +1,49 @@
+id: sa-12336-silent-default-to-explicit-version
+technology: SOLUTION_ARCHITECTURE
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replacing a Silent Default With an Explicit Version Rule
+skills:
+- api-design
+- versioning
+- compatibility
+- schema-evolution
+objectives:
+- Replacing a Silent Default With an Explicit Version Rule
+statement: |
+  The pricing API's handler below defaults a missing deliveryMethod to NONE. Old callers that do not send the field now get zero delivery fees, and nothing in the contract explains it. Refactor the handler so that new callers must send the field, old callers keep their historic behaviour through a named rule, and no value is invented silently. Describe the tests that prove both paths.
+
+  ```
+  public Quote quote(QuoteRequest request) {
+      DeliveryMethod method = request.deliveryMethod() == null
+              ? DeliveryMethod.NONE
+              : request.deliveryMethod();
+      return new Quote(baseFee(request), feeFor(method, request));
+  }
+  ```
+examples:
+- input: 'Scenario: Replacing a Silent Default With an Explicit Version Rule'
+  output: A refactor with a named legacy default for the old version, a rejection for new callers without the field, and tests for each path
+reference_links:
+- https://semver.org/
+- https://spec.openapis.org/oas/latest.html
+concepts:
+- SOLUTION_ARCHITECTURE.sa-api-contracts-versioning
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  public Quote quote(QuoteRequest request, ApiVersion version) {
+      if (version.atLeast(ApiVersion.V2) && request.deliveryMethod() == null) {
+          throw new BadRequest("deliveryMethod is required from version 2");
+      }
+      DeliveryMethod method = request.deliveryMethod() != null
+              ? request.deliveryMethod()
+              : LegacyDefaults.deliveryMethodFor(version);   // version 1 keeps its historic delivery fee
+      return new Quote(baseFee(request), feeFor(method, request));
+  }
+  The named legacy rule documents the old behaviour in one place, so it can be removed with the old version. A version 2 request without the field is rejected with a clear error instead of getting a fee of zero.
+  Tests: a version 1 request without the field gets the historic fee; a version 2 request without it gets a 400 response; a version 2 request with NONE gets a zero fee; golden values for each version are kept in the contract tests.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,45 @@
+id: sa-12332-optional-request-field-default
+technology: SOLUTION_ARCHITECTURE
+versions:
+- CURRENT
+type: CODE_COMPLETION
+difficulty: MEDIUM
+level: L3
+title: Adding an Optional Request Field Safely
+skills:
+- api-design
+- versioning
+- compatibility
+- schema-evolution
+objectives:
+- Adding an Optional Request Field Safely
+statement: |
+  Complete the request record so that a new optional currency field defaults to the store currency when an older client omits it. Newer clients may send fields this version does not know, and those must be ignored. Use Jackson annotations. Assume a StoreDefaults.CURRENCY constant exists.
+
+  ```
+  @JsonIgnoreProperties(ignoreUnknown = true)
+  public record PlaceOrderRequest(
+          String customerId,
+          List<Line> lines
+          // complete: add an optional currency that defaults to the store currency
+  ) {}
+  ```
+examples:
+- input: 'Scenario: Adding an Optional Request Field Safely'
+  output: A record with the new optional component, a compact constructor that applies the default, and unknown fields ignored
+reference_links:
+- https://semver.org/
+- https://spec.openapis.org/oas/latest.html
+concepts:
+- SOLUTION_ARCHITECTURE.sa-api-contracts-versioning
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  @JsonIgnoreProperties(ignoreUnknown = true)
+  public record PlaceOrderRequest(String customerId, List<Line> lines, String currency) {
+      public PlaceOrderRequest {
+          currency = (currency == null || currency.isBlank()) ? StoreDefaults.CURRENCY : currency;
+      }
+  }
+  The ignoreUnknown setting tolerates newer clients that send fields this version does not know. The compact constructor applies the default when the field is missing, so an older client gets the existing behaviour. Adding a record component changes the canonical constructor, so a caller that used the three-argument form breaks at compile time. Keep an overload if the type is used internally. These annotations are an assumption about the framework configuration; the contract tests must confirm it.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,33 @@
+id: sa-12306-unbounded-synchronous-chain-latency
+technology: SOLUTION_ARCHITECTURE
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Order Latency From an Unbounded Synchronous Chain
+skills:
+- integration-style
+- latency
+- failure-modes
+- timeouts
+objectives:
+- Order Latency From an Unbounded Synchronous Chain
+statement: Order API p99 latency rose from 300 ms to over 9 seconds after a database migration in the promotions service. The order API calls the pricing service synchronously, and pricing calls promotions synchronously. Every HTTP client uses a 60-second read timeout, and the order API's thread pool is fully busy. Explain the fault in the design, what should have prevented the outage, and the fix you would make first.
+examples:
+- input: 'Scenario: Order Latency From an Unbounded Synchronous Chain'
+  output: A diagnosis of a long timeout chained across hops, with a budget per hop, bounded pools, a circuit breaker and a fallback
+reference_links:
+- https://martinfowler.com/articles/microservices.html
+- https://www.enterpriseintegrationpatterns.com/
+- https://www.rfc-editor.org/rfc/rfc9110
+concepts:
+- SOLUTION_ARCHITECTURE.sa-sync-vs-async-integration
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Fault: each hop waits up to 60 seconds, so a slow promotions call holds a pricing thread and then an order thread. The order API's pool exhausts, and healthy requests queue behind slow ones. The timeouts do not fit the caller's deadline, so no hop gives up in time.
+  Prevention: a deadline passed down the chain, a timeout per hop that fits a total budget (for example 800 ms for the whole read), bounded pools per dependency so that one slow dependency cannot take every thread, and a circuit breaker that stops calls to promotions when its error rate rises.
+  First fix: cut the read timeouts to the budget and add a fallback, such as cached promotions or no discount with a visible note. Then decide whether promotions belongs on the synchronous path at all. A price browse may tolerate a cached value, while a checkout charge may not.
+  Check: replay slow promotions responses in staging and confirm that p99 stays inside the budget and the thread pool never reaches its limit.
+grader: manual-review
+status: PUBLISHED

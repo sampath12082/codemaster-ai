@@ -1,0 +1,34 @@
+id: sa-12353-dead-letter-queue-growing-unseen
+technology: SOLUTION_ARCHITECTURE
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: A Dead Letter Queue Growing for Three Weeks
+skills:
+- messaging
+- delivery-guarantees
+- partitioning
+- event-streaming
+objectives:
+- A Dead Letter Queue Growing for Three Weeks
+statement: The warehouse consumer has a dead letter queue of 400,000 messages after three weeks. Nobody was alerted, because the alert watches only the main queue's depth and age. The messages failed because the producer team moved the warehouse code from the top level of the order event into a nested object. The consumer rejects events without the top-level field. Some orders were picked from stock, but the warehouse has no record of them. Diagnose the cause, the impact, the recovery and the monitoring you would add.
+examples:
+- input: 'Scenario: A Dead Letter Queue Growing for Three Weeks'
+  output: A diagnosis of a schema break behind an unwatched dead letter queue, with a replay after the fix, stock reconciliation and alerts on dead letters
+reference_links:
+- https://kafka.apache.org/documentation/
+- https://www.rabbitmq.com/docs
+- https://www.enterpriseintegrationpatterns.com/
+concepts:
+- SOLUTION_ARCHITECTURE.sa-broker-selection
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: a breaking schema change with no contract test between the producer and this consumer. Failures moved to the dead letter queue, where no alert looked.
+  Impact: 400,000 messages, orders picked but not recorded, stock counts wrong, and possible delays to customers. Reconcile the orders from the last three weeks against warehouse records by order id.
+  Recovery: deploy a consumer that reads the new location and accepts the old one during the transition (expand). Replay the dead letter queue in controlled batches, with the consumer's idempotency check in place, and watch the stock counts while it runs. Reconcile by order id. Decide what to do with messages that cannot be fixed, and keep them for audit rather than discard them.
+  Monitoring: alerts on dead letter depth and on its growth rate; a dashboard per consumer; a named owner for each dead letter queue with a daily check; and contract tests in the producer's pipeline for each consumer.
+  Process: a rule that a change to an event's shape needs the consumer contract tests to pass before release.
+grader: manual-review
+status: PUBLISHED

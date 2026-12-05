@@ -1,0 +1,35 @@
+id: sa-12311-confirmation-emails-late-and-duplicated
+technology: SOLUTION_ARCHITECTURE
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Confirmation Emails Late and Duplicated After Going Async
+skills:
+- integration-style
+- latency
+- failure-modes
+- timeouts
+objectives:
+- Confirmation Emails Late and Duplicated After Going Async
+statement: Three weeks after moving order confirmation emails from a synchronous call to an event consumer, support reports that some customers get the email 20 minutes late and some get two copies. The broker dashboard shows consumer lag rising in the afternoon. The consumer runs as one deployment with 3 replicas, scaled on CPU. The mail provider's dashboard shows a limit of 50 messages per second, with 429 responses at peak. Diagnose the causes, quantify the impact, and set out the fixes and the checks that would have caught this before release.
+examples:
+- input: 'Scenario: Confirmation Emails Late and Duplicated After Going Async'
+  output: A diagnosis of lag from a provider rate limit and CPU-based scaling, duplicates from redelivery without a key, and a plan for lag and idempotency
+reference_links:
+- https://martinfowler.com/articles/microservices.html
+- https://www.enterpriseintegrationpatterns.com/
+- https://www.rfc-editor.org/rfc/rfc9110
+concepts:
+- SOLUTION_ARCHITECTURE.sa-sync-vs-async-integration
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause of lateness: consumer lag. The afternoon peak produces more events than the provider accepts. Consumers that retry 429 responses with a fixed delay let the backlog grow, and CPU-based scaling does not react, because the consumers are waiting rather than working.
+  Cause of duplicates: the consumer sends the email, then fails to commit its offset (or times out waiting for the provider), so the event is redelivered and sent again. No idempotency key goes to the provider.
+  Evidence: lag per partition by hour, 429 counts against send times, redelivery counts for the same event id, and provider message ids for the customers who got two copies.
+  Impact: count the late emails by lag age and the duplicates, check that no order went unconfirmed, and tell support and the customer team. Check whether password reset or other transactional mail shares this consumer.
+  Fixes: rate-limit sends to the provider's limit with headroom; scale the consumers on lag rather than CPU; use the order id as the provider idempotency key or keep a sent record; move bulk campaign mail to its own consumer group so it cannot delay transactional mail.
+  Prevention: a load test at forecast peak against the provider's limit, alerts on lag age and duplicate sends, and a release checklist item that names each consumer's delivery guarantee.
+grader: manual-review
+status: PUBLISHED

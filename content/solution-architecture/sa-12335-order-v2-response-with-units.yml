@@ -1,0 +1,43 @@
+id: sa-12335-order-v2-response-with-units
+technology: SOLUTION_ARCHITECTURE
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Writing a Version 2 Order Response With Explicit Units
+skills:
+- api-design
+- versioning
+- compatibility
+- schema-evolution
+objectives:
+- Writing a Version 2 Order Response With Explicit Units
+statement: Write Java 17 records for a version 2 order response. The version 1 response returned total as a decimal in pounds. Version 2 must return amounts in minor units with an explicit currency, state the version of the schema in the payload, and carry an optional list of discounts that old clients will not read. Write the records only, with a short comment on how version 1 is still produced from the same data.
+examples:
+- input: 'Scenario: Writing a Version 2 Order Response With Explicit Units'
+  output: Java records for a version 2 order with minor-unit money, an explicit currency, a schema version and discounts, with version 1 derived from the same data
+reference_links:
+- https://semver.org/
+- https://spec.openapis.org/oas/latest.html
+concepts:
+- SOLUTION_ARCHITECTURE.sa-api-contracts-versioning
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  public record OrderV2(String orderId, String schemaVersion, Money total, List<Discount> discounts) {
+      public OrderV2 {
+          schemaVersion = "2";
+          discounts = List.copyOf(discounts);
+      }
+  }
+  public record Money(long amountMinor, String currency) {
+      public Money {
+          if (amountMinor < 0) throw new IllegalArgumentException("negative amount");
+          if (!currency.matches("[A-Z]{3}")) throw new IllegalArgumentException("currency must be ISO 4217");
+      }
+  }
+  public record Discount(String code, Money amount) {}
+
+  Version 1 is produced from the same order by converting the minor units to a decimal in pounds, using the currency's scale, and by leaving out the discounts. Both versions come from one source so they cannot drift apart. The Money record keeps the unit visible in the type, which is the safer design when the same name could mean two things. Keep the conversion in one tested place.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,35 @@
+id: sa-12348-hot-key-partition-lag
+technology: SOLUTION_ARCHITECTURE
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Consumer Lag on One Partition Only
+skills:
+- messaging
+- delivery-guarantees
+- partitioning
+- event-streaming
+objectives:
+- Consumer Lag on One Partition Only
+statement: A team uses a log-based broker with 12 partitions for order events. Lag is high on one partition, whose consumer is slow, while the other partitions are idle. The producer keys each event by customer id, and one large corporate customer places about 40 percent of all orders. The team added consumers, but the lag did not change. Explain the cause, what adding consumers can and cannot do, and the design options to fix it.
+examples:
+- input: 'Scenario: Consumer Lag on One Partition Only'
+  output: A diagnosis of a hot key on one partition, the limit of consumer scale-out, and options such as a finer key, a separate topic, more partitions or faster consumers
+reference_links:
+- https://kafka.apache.org/documentation/
+- https://www.rabbitmq.com/docs
+- https://www.enterpriseintegrationpatterns.com/
+concepts:
+- SOLUTION_ARCHITECTURE.sa-broker-selection
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: events with the same key go to the same partition, so one customer's traffic lands on one partition. A consumer group assigns each partition to at most one consumer at a time, so that partition can be processed by only one consumer, however many are added.
+  What adding consumers can do: it helps only up to the partition count, and only for partitions that are not the bottleneck. Beyond 12 consumers, the extra ones sit idle, and the hot partition still has one consumer.
+  Evidence: lag and throughput per partition, the key distribution of events, and event counts per customer id.
+  Options: use a key that spreads the load, such as the order id, if per-customer ordering is not needed; keep per-customer order where it matters, and move the large customer to its own topic with its own partitions; increase the partition count, noting that existing key-to-partition mappings change when the count changes; or make the consumer faster, with batching and by moving slow work out of it.
+  Trade-off: losing key-based ordering can break downstream logic, so find which consumers depend on it before changing the key.
+  Check: replay the partition's events in staging with the new key and measure lag per partition.
+grader: manual-review
+status: PUBLISHED
