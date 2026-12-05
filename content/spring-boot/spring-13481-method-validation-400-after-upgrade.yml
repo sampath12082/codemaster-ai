@@ -1,0 +1,32 @@
+id: spring-13481-method-validation-400-after-upgrade
+technology: SPRING_BOOT
+versions:
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Method Validation Now Returns 400
+skills:
+- bean-validation
+- validation
+- request-body
+objectives:
+- Method Validation Now Returns 400
+statement: After an upgrade from Boot 3.1 to Boot 3.2, a controller that has @Min on a @RequestParam returns 400 Bad Request. Before the upgrade, a violation of the same rule produced 500 Internal Server Error, and an on-call dashboard counted those as server errors. Diagnose the change, the fix and the prevention.
+examples:
+- input: 'Scenario: Method Validation Now Returns 400'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/validation/beanvalidation.html
+concepts:
+- SPRING_BOOT.bean-validation
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Diagnosis: from Spring Framework 6.1, which Boot 3.2 uses, method validation on controller parameters is handled by the framework and reported as HandlerMethodValidationException, which maps to 400. On 3.1, the violation was a ConstraintViolationException that nothing handled, so it became 500. Check the exception name in the log first. If the controller class is annotated with @Validated, the older proxy-based check can still throw ConstraintViolationException, and that still gives 500 unless a handler maps it.
+  Evidence: the log shows HandlerMethodValidationException for the path, and the client's request is one that the rule should reject.
+  Impact: the error rate moves from the 5xx count to the 4xx count, so the dashboard shows fewer server errors. The change is correct, but the dashboards and alerts must be updated.
+  Fix: keep the 400, and update the alerts and the runbook. Remove any ConstraintViolationException handler that is now dead code, and check that the error body matches the contract.
+  Prevent: a test per constrained parameter that asserts the status, and a release note that lists status changes for each Boot upgrade.
+grader: manual-review
+status: PUBLISHED

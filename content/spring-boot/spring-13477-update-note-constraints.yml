@@ -1,0 +1,43 @@
+id: spring-13477-update-note-constraints
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Constraints on an Update Request
+skills:
+- bean-validation
+- validation
+- request-body
+objectives:
+- Constraints on an Update Request
+statement: Write the UpdateNoteRequest record and the controller method for PUT /notes/{id}. The title is optional, but when it is given it must not be blank and must have at most 120 characters. The priority is required, and must be from 0 to 5 inclusive. Use jakarta.validation constraints. The method must validate the body before the handler runs, and return 200 with the updated NoteView. The service method is NoteView update(long id, String title, int priority).
+examples:
+- input: title null, priority 3
+  output: 200 with the updated NoteView
+- input: title "   ", priority 3
+  output: 400, the title is blank
+- input: title "a", priority 9
+  output: 400, the priority is out of range
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/validation/beanvalidation.html
+concepts:
+- SPRING_BOOT.bean-validation
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  public record UpdateNoteRequest(
+          @Size(max = 120) @Pattern(regexp = ".*\\S.*", message = "must not be blank") String title,
+          @NotNull @Min(0) @Max(5) Integer priority) {
+  }
+
+  @PutMapping("/{id}")
+  public ResponseEntity<NoteView> update(@PathVariable long id, @Valid @RequestBody UpdateNoteRequest request) {
+      return ResponseEntity.ok(noteService.update(id, request.title(), request.priority()));
+  }
+
+  Notes: @NotBlank cannot be used on an optional field, because it rejects null. The pattern accepts null and rejects text with no non-space character, so the optional rule holds. Size on a null value passes, which is the intended case. priority is an Integer, not an int, so @NotNull can catch a missing value.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,50 @@
+id: spring-13448-missing-note-returns-200
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Missing Note Returns 200
+skills:
+- http-status
+- rest-design
+- idempotency
+objectives:
+- Missing Note Returns 200
+statement: |
+  A client that fetches a note by id retries forever when the note is deleted, because the API answers with 200 and an error field. The handler is:
+
+  ```java
+  @GetMapping("/{id}")
+  public ResponseEntity<?> get(@PathVariable long id) {
+      Optional<NoteView> found = noteService.findById(id);
+      if (found.isPresent()) {
+          return ResponseEntity.ok(found.get());
+      }
+      return ResponseEntity.ok(Map.of("error", "not found"));
+  }
+  ```
+
+  Find the cause, fix the handler, and show how you verify it.
+examples:
+- input: GET /notes/9 where note 9 is deleted, current code
+  output: 200 with an error field
+- input: GET /notes/9 after the fix
+  output: 404 Not Found
+reference_links:
+- https://www.rfc-editor.org/rfc/rfc9110.html#name-status-codes
+concepts:
+- SPRING_BOOT.http-status-codes
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the success status is used for a failure. Clients and caches treat 200 as a valid note, and the retry logic never sees a failure.
+  Fix: return 404 for a missing note. The simplest form is return ResponseEntity.notFound().build(). If the team wants a body, use a problem response with the 404 status, not a 200.
+  Verify: a MockMvc test that asserts 404 for a missing id and 200 for an existing one.
+  Prevent: a rule that lookups never return 200 with an error field, and a check in code review for ok() on the error path.
+grader: manual-review
+status: PUBLISHED

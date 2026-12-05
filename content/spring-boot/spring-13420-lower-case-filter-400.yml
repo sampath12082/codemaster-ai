@@ -1,0 +1,37 @@
+id: spring-13420-lower-case-filter-400
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Lower-Case Filter Returns 400
+skills:
+- enum-conversion
+- request-params
+- path-variables
+objectives:
+- Lower-Case Filter Returns 400
+statement: A web UI sends GET /orders?status=shipped and gets 400 Bad Request. The same endpoint works in Postman with status=SHIPPED. The controller takes @RequestParam OrderStatus status. The logs show a conversion failure for the value shipped. The team wants the UI to keep sending lower case. Find the cause, pick a fix, and show how you verify it.
+examples:
+- input: GET /orders?status=shipped
+  output: 400 with a conversion failure
+- input: GET /orders?status=SHIPPED
+  output: 200 with the orders
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/validation/convert.html
+concepts:
+- SPRING_BOOT.enum-conversion
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the standard enum converter matches constant names exactly. SHIPPED matches, and shipped does not.
+  Options: the UI could send SHIPPED, which needs no server change. Or the API could accept any case, which needs a Converter<String, OrderStatus> that compares with equalsIgnoreCase, registered through addFormatters or as a bean.
+  Decision rule: if the public contract is upper-case names, fix the client. If many clients send lower case, the server converter is the better fix, and it must be documented.
+  Verify: a MockMvc test that sends both cases and asserts 200 for each allowed value and 400 for an unknown value.
+  Prevent: a contract note for each enum parameter, and a test for the case rule.
+grader: manual-review
+status: PUBLISHED

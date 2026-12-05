@@ -1,0 +1,54 @@
+id: spring-13406-no-creator-for-request-dto
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: No Creator for a Request DTO
+skills:
+- request-body
+- json
+- http-message-converters
+objectives:
+- No Creator for a Request DTO
+statement: |
+  A client sends a valid JSON body to POST /notes and gets 400 with the message: Cannot construct instance of CreateNote (no Creators, like default constructor, exist). The class is a plain Java class with no annotations and no default constructor:
+
+  ```java
+  public class CreateNote {
+      private final String title;
+      private final int priority;
+
+      public CreateNote(String title, int priority) {
+          this.title = title;
+          this.priority = priority;
+      }
+
+      public String getTitle() { return title; }
+      public int getPriority() { return priority; }
+  }
+  ```
+
+  The team recently removed the Spring Boot parent POM from the build, and the class compiles without the -parameters flag. Find the cause, fix it, and show how you confirm the fix.
+examples:
+- input: POST /notes with {"title":"a","priority":1}, current code
+  output: 400, no Creators
+- input: After the fix
+  output: 201 Created, and the test asserts the values were bound
+reference_links:
+- https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-methods/requestbody.html
+concepts:
+- SPRING_BOOT.request-body
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: Jackson needs a creator to build the object. CreateNote has no default constructor and no @JsonCreator. The two-argument constructor could only be used with parameter names, and without -parameters the names are not in the class file.
+  Fix: the simplest fix is a record, which Jackson binds through its canonical constructor. Records need Java 16 or later, so on Boot 2.5 check the JDK first. An explicit alternative is @JsonCreator on the constructor with @JsonProperty on each parameter, which works without -parameters. Also restore the Boot parent POM, or set the compiler -parameters flag, so the rest of the project behaves as expected.
+  Confirm: a MockMvc test that posts the JSON body and asserts 201 and the bound values. Run it once before the fix to see the 400.
+  Prevent: a rule that request DTOs are records or carry explicit creator annotations, and a build check that the -parameters flag is present.
+grader: manual-review
+status: PUBLISHED

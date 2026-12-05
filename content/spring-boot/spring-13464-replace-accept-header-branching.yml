@@ -1,0 +1,55 @@
+id: spring-13464-replace-accept-header-branching
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace Accept Header Branching
+skills:
+- content-negotiation
+- media-types
+- rest-api
+objectives:
+- Replace Accept Header Branching
+statement: |
+  A handler reads the Accept header by hand and branches to return JSON or XML. Refactor it to use produces on two mappings, so the framework does the negotiation.
+
+  ```java
+  @GetMapping("/{id}")
+  public Object get(@PathVariable long id, @RequestHeader("Accept") String accept) {
+      NoteView view = noteService.get(id);
+      if (accept.contains("xml")) {
+          return xmlWriter.render(view);
+      }
+      return view;
+  }
+  ```
+examples:
+- input: 'GET /notes/1 with Accept: application/json'
+  output: JSON body
+- input: 'GET /notes/1 with Accept: application/xml, when an XML converter is configured'
+  output: XML body
+reference_links:
+- https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-requestmapping.html
+concepts:
+- SPRING_BOOT.content-negotiation
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  @GetMapping(value = "/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
+  public NoteView getJson(@PathVariable long id) {
+      return noteService.get(id);
+  }
+
+  @GetMapping(value = "/{id}", produces = MediaType.APPLICATION_XML_VALUE)
+  public NoteView getXml(@PathVariable long id) {
+      return noteService.get(id);
+  }
+
+  Notes: the two methods share a URL and differ only by produces, so the framework chooses. The XML path needs an XML converter on the classpath, which is a separate decision. Without one, the XML mapping is still chosen, but the framework cannot write XML, so the request gets 406. The manual check with contains also matched any header containing xml, which the framework does not do.
+grader: manual-review
+status: PUBLISHED

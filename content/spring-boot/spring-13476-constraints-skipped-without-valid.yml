@@ -1,0 +1,52 @@
+id: spring-13476-constraints-skipped-without-valid
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Constraints Skipped Without Valid
+skills:
+- bean-validation
+- validation
+- request-body
+objectives:
+- Constraints Skipped Without Valid
+statement: |
+  A PUT endpoint accepts a body with an empty title, even though the record has @NotBlank on title. The handler is:
+
+  ```java
+  @PutMapping("/{id}")
+  public ResponseEntity<NoteView> update(@PathVariable long id, @RequestBody UpdateNoteRequest request) {
+      return ResponseEntity.ok(noteService.update(id, request.title()));
+  }
+  ```
+
+  The request record is:
+
+  ```java
+  public record UpdateNoteRequest(@NotBlank String title) {}
+  ```
+
+  The team ran the starter check and it is on the classpath. Find the cause, fix it, and show how you verify the fix. Imports are omitted, so use the namespace for your Boot line.
+examples:
+- input: PUT /notes/2 with title "", current code
+  output: 200, the blank title is saved
+- input: PUT /notes/2 with title "", after the fix
+  output: 400 from the framework, and the service is not called
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/validation/beanvalidation.html
+concepts:
+- SPRING_BOOT.bean-validation
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the handler takes the body without @Valid, so the framework never runs the constraints. The annotation on the record is only a declaration until validation is requested.
+  Fix: add @Valid to the parameter, so the body is validated before the handler runs: update(@PathVariable long id, @Valid @RequestBody UpdateNoteRequest request).
+  Verify: a MockMvc test that sends the blank title and asserts 400 and that the service is never called, using a Mockito verify with never.
+  Prevent: a review rule that every @RequestBody parameter whose type has constraints also has @Valid, and an architecture test that scans the controllers for that pair.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,57 @@
+id: spring-13422-replace-if-chain-with-converter
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace an If Chain With a Converter
+skills:
+- enum-conversion
+- request-params
+- path-variables
+objectives:
+- Replace an If Chain With a Converter
+statement: |
+  A controller maps query strings to statuses with a long if chain, and the same chain is copied in another controller. Refactor it so both controllers share one conversion rule, and keep the behaviour: case-insensitive names, and a 400 for unknown values.
+
+  ```java
+  if ("open".equalsIgnoreCase(status)) { s = Status.OPEN; }
+  else if ("closed".equalsIgnoreCase(status)) { s = Status.CLOSED; }
+  else { throw new IllegalArgumentException(status); }
+  ```
+examples:
+- input: status=OPEN in both controllers
+  output: Status.OPEN in both, with one rule
+- input: status=pending in both controllers
+  output: 400 from the same converter
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/validation/convert.html
+concepts:
+- SPRING_BOOT.enum-conversion
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  After:
+
+  ```java
+  public class StatusConverter implements Converter<String, Status> {
+
+      @Override
+      public Status convert(String source) {
+          for (Status s : Status.values()) {
+              if (s.name().equalsIgnoreCase(source.trim())) {
+                  return s;
+              }
+          }
+          throw new IllegalArgumentException(source);
+      }
+  }
+  ```
+
+  Register it once with addFormatters, or declare it as a bean. Both controllers then take @RequestParam Status status with no chain. The rule lives in one place, and a new constant is added to the enum only. Test the converter directly with its own unit test, and test one controller with MockMvc for the 400 path.
+grader: manual-review
+status: PUBLISHED

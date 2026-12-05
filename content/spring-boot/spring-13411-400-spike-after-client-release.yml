@@ -1,0 +1,35 @@
+id: spring-13411-400-spike-after-client-release
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: A 400 Spike After a Client Release
+skills:
+- request-body
+- json
+- http-message-converters
+objectives:
+- A 400 Spike After a Client Release
+statement: Monitoring shows a jump in 400 responses on POST /orders, starting with a mobile app release. The logs show HttpMessageNotReadableException for the field "status". The backend has not been deployed. Diagnose the cause, the fix, and the prevention.
+examples:
+- input: 'Scenario: A 400 Spike After a Client Release'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-methods/requestbody.html
+concepts:
+- SPRING_BOOT.request-body
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Diagnosis: the exception names the field and the bad token. Compare the new client payload with the contract. Typical causes: the client now sends a new enum value the server does not know, or a number where a string is expected, or a null for a required primitive.
+  Evidence: count the 400s by client version from the user-agent or an app header, and the rate of the bad token. Replay one failing payload with curl against staging.
+  Impact: the users of that release cannot place orders. Estimate the lost requests from the 400 count and the release percentage.
+  Fix: a server change to accept the new value is safe only if the contract allows it. Otherwise, roll back the client, or ship a hotfix that maps the unknown value to a clear 400 with a message the client can show.
+  Prevent: a contract test per enum and field, a shared schema, and a canary release that watches the 400 rate by client version.
+grader: manual-review
+status: PUBLISHED
