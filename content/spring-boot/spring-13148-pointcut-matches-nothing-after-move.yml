@@ -1,0 +1,47 @@
+id: spring-13148-pointcut-matches-nothing-after-move
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Aspect Logs Nothing After a Package Move
+skills:
+- aop
+- aspectj
+- pointcuts
+- advice
+objectives:
+- Diagnose an aspect that silently matches nothing after a package move and fix it.
+statement: |
+  After the invoicing service moved from com.example.billing to com.example.invoicing, the audit aspect stopped writing any entries. The aspect has no error and the application starts. The pointcut is:
+
+  ```java
+  @Before("execution(* com.example.billing.InvoiceService.*(..))")
+  public void audit(JoinPoint jp) {
+      auditLog.record(jp.getSignature().toShortString());
+  }
+  ```
+
+  Find the cause, prove the fix, and prevent a repeat.
+examples:
+- input: 'Scenario: Aspect Logs Nothing After a Package Move'
+  output: The pointcut names the old package. Fix it with a stable annotation and a test that asserts an audit entry.
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/aop.html
+- https://docs.spring.io/spring-framework/reference/core/aop/proxying.html
+concepts:
+- SPRING_BOOT.aspects
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the pointcut names the old package. Pointcuts match by name, so a moved class is not matched, and no error is raised.
+  Fix: change the pointcut to the new package, or better, match by a stable annotation such as @Audited, so a move does not change the pattern.
+  Proof: a context test that calls an invoicing method and asserts that auditLog received one entry. Turn on debug logging for org.springframework.aop to check which beans are advised.
+  Prevention: keep one test per aspect that fails when the pattern matches nothing, and review pointcuts in package-move reviews.
+  Production angle: a silently empty audit trail is an audit failure, so report it as one.
+grader: manual-review
+status: PUBLISHED

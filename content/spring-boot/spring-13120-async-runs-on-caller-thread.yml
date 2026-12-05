@@ -1,0 +1,55 @@
+id: spring-13120-async-runs-on-caller-thread
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Async Import Runs on the Request Thread
+skills:
+- aop
+- transactions
+- proxies
+- self-invocation
+objectives:
+- Diagnose a self-call that makes an @Async method run synchronously and fix it.
+statement: |
+  A CSV import endpoint calls importRows() through this, and importRows() is annotated with @Async. The request thread still waits for the whole import. The code is:
+
+  ```java
+  @Service
+  public class ImportService {
+
+      public void startImport(Path file) {
+          importRows(file);
+      }
+
+      @Async
+      public void importRows(Path file) {
+          // reads and saves every row
+      }
+  }
+  ```
+
+  Find the defect, fix it, and state how you prove the fix.
+examples:
+- input: 'Scenario: Async Import Runs on the Request Thread'
+  output: The self-call bypasses the async proxy. Fix by moving the method to a bean, and prove it with a thread name test.
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/aop/proxying.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+concepts:
+- SPRING_BOOT.self-invocation
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Root cause: startImport() calls importRows() on this, so the call bypasses the proxy that applies @Async. The method runs synchronously on the request thread.
+  Fix: move importRows() into an ImportWorker bean and inject it into ImportService. Then the call crosses the proxy and runs on the executor.
+  Proof: a test that records Thread.currentThread().getName() inside importRows() and asserts that it differs from the caller's thread, plus an assertion that the endpoint returns before the import ends.
+  Prerequisite check: @EnableAsync must be present in the configuration; without it, the annotation has no effect at all.
+  Production angle: an import that ties up request threads causes timeouts under load, which is often the first sign of this defect.
+grader: manual-review
+status: PUBLISHED

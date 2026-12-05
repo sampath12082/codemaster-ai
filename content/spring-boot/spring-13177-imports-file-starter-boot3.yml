@@ -1,0 +1,89 @@
+id: spring-13177-imports-file-starter-boot3
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Write a Boot 3 Starter Auto-Configuration
+skills:
+- auto-configuration
+- imports-file
+- starters
+- autoconfigure-module
+objectives:
+- Write and test a Boot 3.5 auto-configuration registered through the imports file.
+statement: Write an auto-configuration for package com.example.billing on Boot 3.5. It creates a BillingClient bean only when no BillingClient bean exists, and it is ordered after DataSourceAutoConfiguration. Register it through META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports. Then write an ApplicationContextRunner test that asserts the default bean and the back-off when a user bean exists. Include the imports file in your answer.
+examples:
+- input: 'Scenario: Write a Boot 3 Starter Auto-Configuration'
+  output: A complete Spring Boot answer in the package named in the statement, meeting each check it describes.
+reference_links:
+- https://docs.spring.io/spring-boot/reference/features/developing-auto-configuration.html
+- https://docs.spring.io/spring-boot/reference/features/external-config.html
+concepts:
+- SPRING_BOOT.auto-config-imports-file
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  // src/main/java/com/example/billing/BillingAutoConfiguration.java
+  package com.example.billing;
+
+  import org.springframework.boot.autoconfigure.AutoConfiguration;
+  import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+  import org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration;
+  import org.springframework.context.annotation.Bean;
+
+  @AutoConfiguration(after = DataSourceAutoConfiguration.class)
+  public class BillingAutoConfiguration {
+
+      @Bean
+      @ConditionalOnMissingBean
+      public BillingClient billingClient() {
+          return new BillingClient();
+      }
+  }
+
+  // src/main/resources/META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports
+  // com.example.billing.BillingAutoConfiguration
+
+  // src/test/java/com/example/billing/BillingAutoConfigurationTest.java
+  package com.example.billing;
+
+  import static org.assertj.core.api.Assertions.assertThat;
+
+  import org.junit.jupiter.api.Test;
+  import org.springframework.boot.autoconfigure.AutoConfigurations;
+  import org.springframework.boot.test.context.runner.ApplicationContextRunner;
+  import org.springframework.context.annotation.Bean;
+  import org.springframework.context.annotation.Configuration;
+
+  class BillingAutoConfigurationTest {
+
+      private final ApplicationContextRunner runner = new ApplicationContextRunner()
+              .withConfiguration(AutoConfigurations.of(BillingAutoConfiguration.class));
+
+      @Test
+      void createsClientByDefault() {
+          runner.run(ctx -> assertThat(ctx).hasSingleBean(BillingClient.class));
+      }
+
+      @Test
+      void backsOffWhenUserDefinesClient() {
+          runner.withUserConfiguration(UserConfig.class)
+                .run(ctx -> assertThat(ctx).hasSingleBean(BillingClient.class)
+                        .getBean(BillingClient.class).isSameAs(UserConfig.USER));
+      }
+
+      @Configuration(proxyBeanMethods = false)
+      static class UserConfig {
+          static final BillingClient USER = new BillingClient();
+
+          @Bean
+          BillingClient billingClient() {
+              return USER;
+          }
+      }
+  }
+grader: manual-review
+status: PUBLISHED

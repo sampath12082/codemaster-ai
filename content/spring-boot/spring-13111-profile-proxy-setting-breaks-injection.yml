@@ -1,0 +1,37 @@
+id: spring-13111-profile-proxy-setting-breaks-injection
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: A Job Fails in One Environment Only
+skills:
+- aop
+- cglib
+- proxies
+- spring-boot-configuration
+objectives:
+- Diagnose a production-like failure caused by a proxy setting that differs by profile.
+statement: After a deployment to staging, the reporting job fails with a bean type error that says the bean is a JDK proxy. Production runs the same build with default settings and works. Staging logs show that the staging profile sets spring.aop.proxy-target-class to false for a load test. Diagnose the cause, the impact, the fix, and how you prevent a repeat.
+examples:
+- input: 'Scenario: A Job Fails in One Environment Only'
+  output: A diagnosis that links the profile setting to the failed injection, with a fix and a prevention plan.
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/aop/proxying.html
+- https://docs.spring.io/spring-boot/reference/features/external-config.html
+concepts:
+- SPRING_BOOT.cglib-default
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Diagnosis: the staging-only property changed the proxy type of advised beans. The job injects a concrete class, which no longer matches the JDK proxy, so the bean fails when the job starts.
+  Impact: the job did not run in staging; if the load test had been the only gate, the defect would have reached production on the next profile change. Count the failed runs and the affected jobs.
+  Fix: inject the interface in the job, and remove the property from the staging profile unless the load test truly needs it.
+  Prevention: make profile differences visible in review, add a startup test under the staging profile, and document which settings change injection behaviour.
+  Interview angle: explain why a configuration change can break injection without any code change.
+grader: manual-review
+status: PUBLISHED

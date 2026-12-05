@@ -1,0 +1,60 @@
+id: spring-13135-archunit-advised-final-rule
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Write an ArchUnit Rule for Advised Classes
+skills:
+- aop
+- cglib
+- final-classes
+- proxies
+objectives:
+- Write an architecture test that enforces proxy-friendly modifiers on advised code.
+statement: Write an ArchUnit test for the package com.codemaster.billing. It must fail if a class annotated with @Transactional or @Service is final, or if a method annotated with @Transactional is final. Write the test class as Spring-free ArchUnit code, and add a comment that explains why each rule matters for CGLIB.
+examples:
+- input: 'Scenario: Write an ArchUnit Rule for Advised Classes'
+  output: A complete Spring Boot answer in the package named in the statement, meeting each check it describes.
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/aop/proxying.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+concepts:
+- SPRING_BOOT.proxy-limits
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  package com.codemaster.billing;
+
+  import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
+  import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.methods;
+
+  import com.tngtech.archunit.core.domain.JavaModifier;
+  import com.tngtech.archunit.junit.AnalyzeClasses;
+  import com.tngtech.archunit.junit.ArchTest;
+  import com.tngtech.archunit.lang.ArchRule;
+  import org.springframework.stereotype.Service;
+  import org.springframework.transaction.annotation.Transactional;
+
+  @AnalyzeClasses(packages = "com.codemaster.billing")
+  class AdvisedClassRulesTest {
+
+      // CGLIB subclasses the advised class, so a final class cannot be proxied.
+      @ArchTest
+      static final ArchRule advisedClassesAreNotFinal = classes()
+              .that().areAnnotatedWith(Service.class)
+              .or().areAnnotatedWith(Transactional.class)
+              .should().notHaveModifier(JavaModifier.FINAL);
+
+      // CGLIB overrides advised methods, so a final method never receives the advice.
+      @ArchTest
+      static final ArchRule advisedMethodsAreNotFinal = methods()
+              .that().areAnnotatedWith(Transactional.class)
+              .should().notHaveModifier(JavaModifier.FINAL);
+  }
+grader: manual-review
+status: PUBLISHED

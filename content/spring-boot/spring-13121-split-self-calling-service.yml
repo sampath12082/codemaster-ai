@@ -1,0 +1,61 @@
+id: spring-13121-split-self-calling-service
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Split a Self-Calling Service
+skills:
+- aop
+- transactions
+- proxies
+- self-invocation
+objectives:
+- Refactor a self-calling service so that each advised method is called through a proxy.
+statement: A billing service calls priceWithTax() on itself from checkout(). priceWithTax() is annotated @Transactional(readOnly = true) and checkout() is annotated @Transactional. Refactor the code so that the read-only transaction starts on the call from checkout(). Keep the package com.codemaster.billing, and write both classes. Write the solution as Spring code and add a short comment on what the change fixes.
+examples:
+- input: 'Scenario: Split a Self-Calling Service'
+  output: A complete Spring Boot answer in the package named in the statement, meeting each check it describes.
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/aop/proxying.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+concepts:
+- SPRING_BOOT.self-invocation
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  package com.codemaster.billing;
+
+  import org.springframework.stereotype.Service;
+  import org.springframework.transaction.annotation.Transactional;
+
+  @Service
+  public class TaxPricing {
+
+      @Transactional(readOnly = true)
+      public long priceWithTax(long orderId) {
+          return 0L; // real pricing reads the order lines
+      }
+  }
+
+  @Service
+  public class CheckoutService {
+
+      private final TaxPricing pricing;
+
+      public CheckoutService(TaxPricing pricing) {
+          this.pricing = pricing;
+      }
+
+      @Transactional
+      public long checkout(long orderId) {
+          // The call goes through the TaxPricing proxy, so its transaction applies.
+          return pricing.priceWithTax(orderId);
+      }
+  }
+grader: manual-review
+status: PUBLISHED

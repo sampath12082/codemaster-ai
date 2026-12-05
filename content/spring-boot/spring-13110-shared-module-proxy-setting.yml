@@ -1,0 +1,37 @@
+id: spring-13110-shared-module-proxy-setting
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Keep CGLIB or Force Interface Proxies in a Shared Module
+skills:
+- aop
+- cglib
+- proxies
+- spring-boot-configuration
+objectives:
+- Decide whether a shared module should change Boot's proxy default, and justify it.
+statement: A platform team ships a shared module of about forty services. Some services are final, some expose interfaces, and consumers inject both kinds by class and by interface. The module's auto-configuration could set spring.aop.proxy-target-class=false to standardise on interface proxies. Decide whether it should. State the options, the trade-offs, the decision, and when you would choose the other option.
+examples:
+- input: 'Scenario: Keep CGLIB or Force Interface Proxies in a Shared Module'
+  output: A decision to keep the default, with rules that make CGLIB safe and a note on when false is right.
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/aop/proxying.html
+- https://docs.spring.io/spring-boot/reference/features/external-config.html
+concepts:
+- SPRING_BOOT.cglib-default
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Options: keep Boot's CGLIB default, or force false inside the module's auto-configuration.
+  Decision: keep the default, and enforce the rules that CGLIB needs. Advised classes must not be final, advised methods must not be final or private, and the module offers interfaces where consumers need them.
+  Trade-offs: forcing false changes injection for every consumer, including consumers that inject classes today, so it is a breaking change disguised as a standard. A module must not change a global behaviour that its consumers did not ask for.
+  When to choose false: a new module with a strict interface-only contract, released as a major version with a migration guide.
+  Guardrail: an ArchUnit rule that flags final on advised classes and methods, and a context test that checks the expected proxy type.
+grader: manual-review
+status: PUBLISHED

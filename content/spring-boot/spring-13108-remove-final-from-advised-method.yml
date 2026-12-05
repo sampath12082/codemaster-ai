@@ -1,0 +1,57 @@
+id: spring-13108-remove-final-from-advised-method
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Make an Advised Method Overridable
+skills:
+- aop
+- cglib
+- proxies
+- spring-boot-configuration
+objectives:
+- Refactor an advised method so that CGLIB can override it and the transaction applies.
+statement: |
+  A team marked a transactional method final to stop subclassing. Since then a failed invoice does not roll back and no error is logged. The code is:
+
+  ```java
+  @Service
+  public class InvoiceService {
+
+      private final InvoiceRepository repository;
+
+      public InvoiceService(InvoiceRepository repository) {
+          this.repository = repository;
+      }
+
+      @Transactional
+      public final void issue(Invoice invoice) {
+          repository.save(invoice);
+          repository.flush();
+      }
+  }
+  ```
+
+  Refactor so that the transaction applies to issue(). Keep the public method name and signature. Explain the change in one paragraph.
+examples:
+- input: 'Scenario: Make an Advised Method Overridable'
+  output: Remove final from the advised method, keep the class non-final, and add a rollback test.
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/aop/proxying.html
+- https://docs.spring.io/spring-boot/reference/features/external-config.html
+concepts:
+- SPRING_BOOT.cglib-default
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Refactored shape: remove final from issue(). The class stays non-final, the constructor and method names stay the same, and the rest of the code is unchanged.
+  Why: CGLIB overrides methods to add advice. A final method cannot be overridden, so the subclass runs the original body and the transaction never starts. Spring does not fail at startup in this case, which is why the bug is silent.
+  Test: add an integration test where the repository throws after save, and assert that the row is absent afterwards.
+  When not to change it: if the team needs a strict guarantee that a method is never overridden, express that with a design boundary such as a separate class, not with final on an advised method.
+grader: manual-review
+status: PUBLISHED

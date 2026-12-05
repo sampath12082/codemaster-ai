@@ -1,0 +1,54 @@
+id: spring-13122-method-reference-self-call
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace a Self-Call Through a Method Reference
+skills:
+- aop
+- transactions
+- proxies
+- self-invocation
+objectives:
+- Refactor a stream that calls an advised method on this so the advice applies.
+statement: |
+  A catalogue service annotates price(sku) with @Cacheable. Its method priceAll(skus) maps the list through this::price, so the cache is never used when the batch runs. The code is:
+
+  ```java
+  @Service
+  public class CatalogueService {
+
+      @Cacheable("prices")
+      public long price(String sku) {
+          return lookupPrice(sku);
+      }
+
+      public List<Long> priceAll(List<String> skus) {
+          return skus.stream().map(this::price).toList();
+      }
+  }
+  ```
+
+  Refactor so that the batch uses the cache. Keep the output of priceAll unchanged.
+examples:
+- input: 'Scenario: Replace a Self-Call Through a Method Reference'
+  output: Move the cached method into its own bean, call it through the injected reference, and keep the output unchanged.
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/aop/proxying.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+concepts:
+- SPRING_BOOT.self-invocation
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Refactored shape: move price() into a PriceCache bean, and let CatalogueService inject it. priceAll() then calls pricing.price(sku) inside the stream, so each call crosses the proxy and the cache applies.
+  Why this is safe: the stream still returns the same list, and the cached lookup returns the same value.
+  Check: a test that calls priceAll() twice with the same input and asserts that the underlying lookup ran once per SKU.
+  When not to do this: a one-off method that never benefits from caching does not need the move. Do not add a self-injected reference just to avoid a small refactor.
+grader: manual-review
+status: PUBLISHED

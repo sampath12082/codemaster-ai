@@ -1,0 +1,41 @@
+id: spring-13162-nested-class-name-missing
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Auto-Configuration Missing on Boot 2.7
+skills:
+- auto-configuration
+- spring-factories
+- starters
+- conditions
+objectives:
+- Diagnose a silently missing auto-configuration caused by a wrong nested class name.
+statement: |
+  A library's metrics auto-configuration never creates its bean in a Boot 2.7 application. The spring.factories entry is:
+
+  ```properties
+  org.springframework.boot.autoconfigure.EnableAutoConfiguration=\
+    com.example.metrics.MetricsSupport.MetricsAutoConfiguration
+  ```
+
+  The class MetricsAutoConfiguration is a static nested class inside MetricsSupport. The build and tests pass, and no error is logged. Find the cause and fix it.
+examples:
+- input: 'Scenario: Auto-Configuration Missing on Boot 2.7'
+  output: Use the binary name with a dollar sign, or a top-level class, and prove it with a context test.
+reference_links:
+- https://docs.spring.io/spring-boot/reference/features/developing-auto-configuration.html
+- https://docs.spring.io/spring-boot/reference/features/external-config.html
+concepts:
+- SPRING_BOOT.auto-config-spring-factories
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the entry uses a dot for the nested class. Spring loads the name as a class name, so it cannot find MetricsSupport.MetricsAutoConfiguration. The loader skips a name it cannot load, so no error is logged in a normal run.
+  Fix: use the binary name with a dollar sign: com.example.metrics.MetricsSupport$MetricsAutoConfiguration. Better: move the class to its own top-level file, which avoids the binary name entirely.
+  Proof: run the application with --debug and check the condition evaluation report, which lists the auto-configuration classes that were considered. Also add a test with ApplicationContextRunner that asserts the bean exists.
+  Prevention: avoid nested auto-configuration classes, and test every entry in spring.factories in CI.
+grader: manual-review
+status: PUBLISHED

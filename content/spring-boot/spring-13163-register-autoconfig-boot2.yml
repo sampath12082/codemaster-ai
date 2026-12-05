@@ -1,0 +1,88 @@
+id: spring-13163-register-autoconfig-boot2
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Register an Auto-Configuration in Boot 2.7
+skills:
+- auto-configuration
+- spring-factories
+- starters
+- conditions
+objectives:
+- Write and test a Boot 2.7 auto-configuration that backs off when the user defines the bean.
+statement: Write a metrics auto-configuration for package com.example.metrics that creates a MetricsRecorder bean only when no other MetricsRecorder bean exists. Register it in META-INF/spring.factories for Boot 2.7. Then write an ApplicationContextRunner test that asserts the bean exists by default and is not replaced when the user defines one. Include the spring.factories content in your answer.
+examples:
+- input: 'Scenario: Register an Auto-Configuration in Boot 2.7'
+  output: A complete Spring Boot answer in the package named in the statement, meeting each check it describes.
+reference_links:
+- https://docs.spring.io/spring-boot/reference/features/developing-auto-configuration.html
+- https://docs.spring.io/spring-boot/reference/features/external-config.html
+concepts:
+- SPRING_BOOT.auto-config-spring-factories
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  // src/main/java/com/example/metrics/MetricsAutoConfiguration.java
+  package com.example.metrics;
+
+  import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+  import org.springframework.boot.autoconfigure.AutoConfigureOrder;
+  import org.springframework.context.annotation.Bean;
+  import org.springframework.context.annotation.Configuration;
+  import org.springframework.core.Ordered;
+
+  @Configuration(proxyBeanMethods = false)
+  @AutoConfigureOrder(Ordered.LOWEST_PRECEDENCE)
+  public class MetricsAutoConfiguration {
+
+      @Bean
+      @ConditionalOnMissingBean
+      public MetricsRecorder metricsRecorder() {
+          return new MetricsRecorder();
+      }
+  }
+
+  // src/main/resources/META-INF/spring.factories
+  // org.springframework.boot.autoconfigure.EnableAutoConfiguration=\
+  //   com.example.metrics.MetricsAutoConfiguration
+
+  // src/test/java/com/example/metrics/MetricsAutoConfigurationTest.java
+  package com.example.metrics;
+
+  import static org.assertj.core.api.Assertions.assertThat;
+
+  import org.junit.jupiter.api.Test;
+  import org.springframework.boot.autoconfigure.AutoConfigurations;
+  import org.springframework.boot.test.context.runner.ApplicationContextRunner;
+
+  class MetricsAutoConfigurationTest {
+
+      private final ApplicationContextRunner runner = new ApplicationContextRunner()
+              .withConfiguration(AutoConfigurations.of(MetricsAutoConfiguration.class));
+
+      @Test
+      void createsRecorderByDefault() {
+          runner.run(ctx -> assertThat(ctx).hasSingleBean(MetricsRecorder.class));
+      }
+
+      @Test
+      void keepsUserRecorder() {
+          runner.withUserConfiguration(UserConfig.class)
+                .run(ctx -> assertThat(ctx).hasSingleBean(MetricsRecorder.class)
+                        .getBean(MetricsRecorder.class).isSameAs(UserConfig.USER));
+      }
+
+      static class UserConfig {
+          static final MetricsRecorder USER = new MetricsRecorder();
+
+          @org.springframework.context.annotation.Bean
+          MetricsRecorder metricsRecorder() {
+              return USER;
+          }
+      }
+  }
+grader: manual-review
+status: PUBLISHED
