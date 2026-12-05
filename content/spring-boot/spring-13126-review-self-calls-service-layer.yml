@@ -1,0 +1,38 @@
+id: spring-13126-review-self-calls-service-layer
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review a Service Layer for Self-Calls
+skills:
+- aop
+- transactions
+- proxies
+- self-invocation
+objectives:
+- Review a service layer for self-calls that break transaction boundaries and rank the risks.
+statement: Review a service layer of a retail platform. In OrderService, four public methods call each other through this, and three of them carry @Transactional. The team has a rule that all payments go through PaymentService, which is a separate bean. The layer has no tests for transaction boundaries. Give the findings, a severity for each, and the remediation plan.
+examples:
+- input: 'Scenario: Review a Service Layer for Self-Calls'
+  output: Findings for inconsistent boundaries and missing tests, with severities and a remediation plan.
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/aop/proxying.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+concepts:
+- SPRING_BOOT.self-invocation
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Findings:
+  1. High: the three transactional methods are reached through this from the same class, so their transaction boundaries are inconsistent with the entry point. Callers cannot rely on the stated boundaries.
+  2. High: the rule for PaymentService is good, but the payment calls made from the self-called methods are not covered by the outer transaction, so a failure can leave an order and a payment out of step.
+  3. Medium: no tests cover transaction boundaries, so the defects above can ship unnoticed.
+  Remediation: move the transactional units into separate beans or make each entry point a single transactional method. Add tests that count commits and rollbacks. Document the transaction boundary for each public method.
+  When this is acceptable: a private helper that needs no advice and is never an entry point.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,37 @@
+id: spring-13125-partial-batch-commits-after-failure
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Partial Batch Commits After a Failure
+skills:
+- aop
+- transactions
+- proxies
+- self-invocation
+objectives:
+- Diagnose partial commits caused by a self-call that bypasses a transaction, and fix them.
+statement: A nightly batch in a Boot 3.2 service saves order lines through saveLine(), which is annotated @Transactional. The batch method is @Transactional too, and it calls saveLine() for each row through this. When row 500 of 1,000 fails, the first 499 rows are committed and the batch reports success for them. Diagnose the cause, quantify the impact, fix it, and prevent a repeat.
+examples:
+- input: 'Scenario: Partial Batch Commits After a Failure'
+  output: A diagnosis showing the self-call skipped the transaction, with a quantified impact, a fix and a rollback test.
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/aop/proxying.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+concepts:
+- SPRING_BOOT.self-invocation
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: saveLine() is a self-call, so its transaction advice never runs. Each save runs on its own connection in autocommit mode, so rows commit one by one, and the outer batch transaction never covers them.
+  Impact: rows 1 to 499 are committed while the batch reports a partial failure. Count those rows, find the affected orders, and decide on compensation or a re-run plan.
+  Fix: move saveLine() into a LineWriter bean and call it through the injected reference, so the transaction applies and the batch rolls back on failure. Decide whether one transaction per batch or per chunk is the right unit.
+  Prevention: a test that injects a failing row and asserts that no rows are committed, plus a log line that records the transaction name for each save.
+  Interview angle: explain the difference between a transaction that is absent and one that is applied but ends too early.
+grader: manual-review
+status: PUBLISHED

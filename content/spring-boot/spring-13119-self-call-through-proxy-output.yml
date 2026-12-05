@@ -1,0 +1,89 @@
+id: spring-13119-self-call-through-proxy-output
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Predicting the Output of a Self-Call Through a Proxy
+skills:
+- aop
+- transactions
+- proxies
+- self-invocation
+objectives:
+- Trace which calls pass through the proxy when a method calls its own method.
+statement: A JDK proxy wraps an interface and prints a message before and after each call it intercepts. The target's outer method calls its own inner method. Predict the output of the program.
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/aop/proxying.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+concepts:
+- SPRING_BOOT.self-invocation
+quiz:
+  snippet: |
+    import java.lang.reflect.Proxy;
+
+    public class Main {
+        interface Pricing {
+            int outer();
+            int inner();
+        }
+
+        static class PricingImpl implements Pricing {
+            public int outer() {
+                System.out.println("outer body");
+                return inner() + 1;
+            }
+
+            public int inner() {
+                System.out.println("inner body");
+                return 10;
+            }
+        }
+
+        public static void main(String[] args) {
+            Pricing target = new PricingImpl();
+            Pricing proxy = (Pricing) Proxy.newProxyInstance(
+                    Main.class.getClassLoader(),
+                    new Class<?>[] { Pricing.class },
+                    (p, method, margs) -> {
+                        System.out.println("advice before " + method.getName());
+                        Object result = method.invoke(target, margs);
+                        System.out.println("advice after " + method.getName());
+                        return result;
+                    });
+            System.out.println("result=" + proxy.outer());
+        }
+    }
+  options:
+  - |
+    advice before outer
+    advice before inner
+    outer body
+    inner body
+    advice after inner
+    advice after outer
+    result=11
+  - |
+    advice before outer
+    outer body
+    inner body
+    advice after outer
+    result=11
+  - |
+    outer body
+    inner body
+    result=11
+  - |
+    advice before outer
+    outer body
+    advice after outer
+    result=11
+  answer: 1
+  explanation: The caller invokes outer() through the proxy, so the advice prints before and after it. Inside outer(), the call to inner() goes to the target object directly, because this is the target, so no advice runs for inner(). The result is 11, which is inner's 10 plus 1. The option with advice for inner would only be correct if the call went through the proxy.
+grader: quiz
+status: PUBLISHED

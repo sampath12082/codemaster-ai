@@ -1,0 +1,33 @@
+id: spring-13167-duplicate-bean-after-library-add
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Two Recorders Appear After Adding a Library
+skills:
+- auto-configuration
+- spring-factories
+- starters
+- conditions
+objectives:
+- Diagnose duplicate beans caused by a library's auto-configuration and fix the back-off.
+statement: After a Boot 2.7 service adds a metrics library, the application fails at startup because two MetricsRecorder beans exist. The library's auto-configuration is in spring.factories. The application defines its own MetricsRecorder with a @Bean method. Diagnose the cause, the impact, the fix, and the prevention.
+examples:
+- input: 'Scenario: Two Recorders Appear After Adding a Library'
+  output: Missing back-off in the library's auto-configuration. Fix the condition, verify with --debug, and add a user-bean test.
+reference_links:
+- https://docs.spring.io/spring-boot/reference/features/developing-auto-configuration.html
+- https://docs.spring.io/spring-boot/reference/features/external-config.html
+concepts:
+- SPRING_BOOT.auto-config-spring-factories
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the library's bean has no working back-off. Its @ConditionalOnMissingBean is missing, or it is placed on a method that runs after the application's bean is registered, so both exist, or the library's class is scanned as user configuration.
+  Impact: the service does not start, and a deployment is blocked. In an environment that somehow started, the wrong recorder could receive metrics.
+  Fix: put @ConditionalOnMissingBean on the library's bean method, check the class is not component-scanned, and run the application with --debug to confirm the decision.
+  Prevention: a library test that defines a user bean and asserts there is one recorder, and a CI check of the condition report.
+grader: manual-review
+status: PUBLISHED

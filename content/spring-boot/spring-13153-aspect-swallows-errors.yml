@@ -1,0 +1,37 @@
+id: spring-13153-aspect-swallows-errors
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: An Aspect Hides Errors as Null Results
+skills:
+- aop
+- aspectj
+- pointcuts
+- advice
+objectives:
+- Diagnose an advice that hides errors and fix it so failures stay visible.
+statement: After a release, a pricing endpoint returns empty responses for some products and nothing is logged as an error. The cause is traced to an @Around advice that catches Throwable and returns null so the endpoint does not fail. Diagnose the cause, the impact on users and downstream systems, the fix, and the prevention.
+examples:
+- input: 'Scenario: An Aspect Hides Errors as Null Results'
+  output: A diagnosis of an advice that hides errors as null, with impact, rethrow fix, cache purge and a rule.
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/aop.html
+- https://docs.spring.io/spring-framework/reference/core/aop/proxying.html
+concepts:
+- SPRING_BOOT.aspects
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the advice catches every exception and returns null. The caller then builds a response from null, and the error never reaches the logs or the error handling.
+  Impact: customers see empty prices, downstream systems may cache empty results, and the error rate looks healthy. Count the affected requests, and find the cached entries that carry empty values.
+  Fix: rethrow the exception after logging it, or convert it to the application's error type at the boundary. Remove the null return. Purge the cached empty values.
+  Prevention: rules for aspects that forbid catching Throwable without rethrowing, and a test that a failing advised method still fails the request.
+  Interview angle: explain that an aspect that changes results is part of the business logic and needs the same review.
+grader: manual-review
+status: PUBLISHED

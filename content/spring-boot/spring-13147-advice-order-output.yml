@@ -1,0 +1,81 @@
+id: spring-13147-advice-order-output
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Predicting the Order of Advice Steps
+skills:
+- aop
+- aspectj
+- pointcuts
+- advice
+objectives:
+- Trace the order of before, returning and finally steps around a target call.
+statement: A plain Java model wraps a target call with before, returning, and finally steps in the same order as advice. Predict the output. This model is ordinary Java, not Spring code.
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/aop.html
+- https://docs.spring.io/spring-framework/reference/core/aop/proxying.html
+concepts:
+- SPRING_BOOT.aspects
+quiz:
+  snippet: |
+    import java.util.function.Supplier;
+
+    public class Main {
+        static Object wrap(String name, Supplier<Object> target) {
+            System.out.println("before " + name);
+            try {
+                Object result = target.get();
+                System.out.println("afterReturning " + name);
+                return result;
+            } catch (RuntimeException e) {
+                System.out.println("afterThrowing " + name);
+                throw e;
+            } finally {
+                System.out.println("after " + name);
+            }
+        }
+
+        public static void main(String[] args) {
+            Object r = wrap("save", () -> {
+                System.out.println("target save");
+                return 7;
+            });
+            System.out.println("result " + r);
+        }
+    }
+  options:
+  - |
+    before save
+    target save
+    afterReturning save
+    after save
+    result 7
+  - |
+    before save
+    target save
+    after save
+    afterReturning save
+    result 7
+  - |
+    target save
+    before save
+    afterReturning save
+    after save
+    result 7
+  - |
+    before save
+    afterReturning save
+    target save
+    after save
+    result 7
+  answer: 0
+  explanation: The before step prints first, then the target runs. On normal return the returning step prints, and the finally step prints as the method exits. The caller then prints the result. The exception branch is skipped because no exception is thrown. Advice ordering in Spring follows the same pattern for before, after-returning and after advice.
+grader: quiz
+status: PUBLISHED

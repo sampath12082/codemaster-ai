@@ -1,0 +1,37 @@
+id: spring-13113-legacy-xml-proxies-migration
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Migrating Proxy Settings From Legacy XML to Boot
+skills:
+- aop
+- cglib
+- proxies
+- spring-boot-configuration
+objectives:
+- Plan a migration of proxy settings from XML to Boot defaults with a rollback path.
+statement: A team with about two hundred beans moved from a legacy XML configuration, which used interface-based proxies everywhere, to Spring Boot 3.5 defaults. After the move, two integrations fail to inject their beans by interface, and transaction boundaries change in one service. Walk through the investigation, the decisions, a migration plan with rollback, and the measures you track.
+examples:
+- input: 'Scenario: Migrating Proxy Settings From Legacy XML to Boot'
+  output: A migration plan that inventories proxy types, scopes the setting, rolls back by slice, and tracks measures.
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/aop/proxying.html
+- https://docs.spring.io/spring-boot/reference/features/external-config.html
+concepts:
+- SPRING_BOOT.cglib-default
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Investigation: list every advised bean and its proxy type before and after, using AopUtils.isJdkDynamicProxy and isCglibProxy in a diagnostic test. Compare transaction boundaries in the changed service with a traced request.
+  Decisions: keep Boot's CGLIB default for the application, since the injection rules are simpler. Where a library needs interface proxies, scope the setting to that library's context, not to the whole application.
+  Plan: migrate in slices by module, with one release per slice. Keep the XML-based context in place behind a flag until the slice passes its tests. Roll back by reverting the slice's configuration.
+  Measures: count advised beans by proxy type, failed injections at startup, transaction rollbacks per endpoint, and error rates for the migrated services.
+  When not to migrate all at once: when the team has no proxy-type tests yet.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,39 @@
+id: spring-13140-review-shared-library-final-services
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review a Library That Ships Final Services
+skills:
+- aop
+- cglib
+- final-classes
+- proxies
+objectives:
+- Review a shared library for final modifiers that break proxies, and rank the fixes.
+statement: Review a shared library that ships thirty @Service classes. Most are declared final, and several have @Transactional or @Cacheable methods. Consumers complain that they cannot add advice, and that two services fail at startup in their applications. Give the findings, a severity for each, and the remediation.
+examples:
+- input: 'Scenario: Review a Library That Ships Final Services'
+  output: Findings for final advised classes and methods, with severities, fixes and a build rule.
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/aop/proxying.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+concepts:
+- SPRING_BOOT.proxy-limits
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Findings:
+  1. Critical: final service classes cannot be proxied, so consumers that enable transactions or caching get startup failures. Fix by removing final from every advised class.
+  2. High: final on advised methods means the advice is silently skipped in consumers. Fix by removing final from those methods, and add tests in the library that assert the proxy type.
+  3. Medium: the library exposes no interfaces for these services, so consumers must inject classes, which makes later proxy changes harder. Offer interfaces where it helps, without removing the class.
+  4. Low: the style rule for final is not written down.
+  Remediation order: fix the two failing services first, then the advised methods, then add the ArchUnit rule to the library build.
+  When final is acceptable: value classes and utilities that are not beans.
+grader: manual-review
+status: PUBLISHED

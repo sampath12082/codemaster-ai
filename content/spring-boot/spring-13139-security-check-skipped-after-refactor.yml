@@ -1,0 +1,37 @@
+id: spring-13139-security-check-skipped-after-refactor
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: A Security Check Stopped Running After a Refactor
+skills:
+- aop
+- cglib
+- final-classes
+- proxies
+objectives:
+- Diagnose lost authorisation after a refactor and fix the access check with a defensive response.
+statement: 'After a refactor, a reporting endpoint started returning data to users who should be denied. The method that serves it was changed from public to private, and a @PreAuthorize check on it no longer runs. Diagnose the cause, the impact, the fix, and the prevention you would put in place. Keep the response defensive: fix the access check, do not expose more data while you investigate.'
+examples:
+- input: 'Scenario: A Security Check Stopped Running After a Refactor'
+  output: A diagnosis of the private method that skipped method security, with an impact review, a fix and a denial test.
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/aop/proxying.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+concepts:
+- SPRING_BOOT.proxy-limits
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: a private method is not proxied, so method security does not apply. The annotation is present but has no effect.
+  Impact: users without the required role could read the report while the change was live. Find the requests in the access logs for the window, list the users and the data returned, and follow the incident process for a possible exposure.
+  Fix: make the entry method public and call it through the bean that Spring proxies, and keep the authorisation annotation on that method. Deny by default in the endpoint if the check is missing.
+  Prevention: an integration test that asserts denial for a user without the role, and an ArchUnit rule that forbids security annotations on private or final methods.
+  Interview angle: explain that security annotations depend on the proxy, so a refactor can remove access control without any compile error.
+grader: manual-review
+status: PUBLISHED

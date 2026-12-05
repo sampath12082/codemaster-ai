@@ -9,7 +9,7 @@ Target for every metric: 95%. Metrics below target are flagged INCOMPLETE.
 | Technology | Concepts | Question types | Difficulty | Versions | Coding challenges | Tagged items | Status |
 |---|---|---|---|---|---|---|---|
 | Java | 100.0% | 100.0% | 99.8% | 100.0% | 100.0% | 5736 / 5766 | COMPLETE |
-| Spring Boot | 38.0% | 13.4% | 15.6% | 23.8% | 26.5% | 362 / 372 | INCOMPLETE |
+| Spring Boot | 41.0% | 16.4% | 18.6% | 26.5% | 29.5% | 446 / 456 | INCOMPLETE |
 | AWS | 69.0% | 5.5% | 10.0% | 69.0% | 0.0% | 147 / 181 | INCOMPLETE |
 | Distributed systems | 100.0% | 100.0% | 98.9% | 100.0% | 100.0% | 1992 / 1992 | COMPLETE |
 | Solution architecture | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 448 / 448 | COMPLETE |
@@ -201,7 +201,7 @@ None.
 
 **Status: INCOMPLETE.** 5 of 5 metrics are below the 95% target.
 
-Published items: 372. Tagged: 362. Untagged: 10. Countable concepts: 200. Versions: 2.5, 2.7, 3.0, 3.2, 3.5.
+Published items: 456. Tagged: 446. Untagged: 10. Countable concepts: 200. Versions: 2.5, 2.7, 3.0, 3.2, 3.5.
 
 Untagged items are not counted, so every number below is a lower bound until they are tagged.
 
@@ -209,11 +209,11 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 | Metric | Achieved / possible | Value | Target | Status |
 |---|---|---|---|---|
-| Concept coverage | 76 / 200 | 38.0% | 95% | INCOMPLETE |
-| Question type coverage | 375 / 2800 | 13.4% | 95% | INCOMPLETE |
-| Difficulty coverage | 250 / 1600 | 15.6% | 95% | INCOMPLETE |
-| Version coverage | 215 / 905 | 23.8% | 95% | INCOMPLETE |
-| Coding challenge coverage | 53 / 200 | 26.5% | 95% | INCOMPLETE |
+| Concept coverage | 82 / 200 | 41.0% | 95% | INCOMPLETE |
+| Question type coverage | 459 / 2800 | 16.4% | 95% | INCOMPLETE |
+| Difficulty coverage | 298 / 1600 | 18.6% | 95% | INCOMPLETE |
+| Version coverage | 240 / 905 | 26.5% | 95% | INCOMPLETE |
+| Coding challenge coverage | 59 / 200 | 29.5% | 95% | INCOMPLETE |
 
 ### Coverage by domain
 
@@ -221,7 +221,7 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 
 | Domain | Concepts | Concept coverage | Question types | Difficulty | Status |
 |---|---|---|---|---|---|
-| Core container and dependency injection | 33 | 57.6% | 54.8% | 54.9% | INCOMPLETE |
+| Core container and dependency injection | 33 | 75.8% | 72.9% | 73.1% | INCOMPLETE |
 | Web and REST | 30 | 43.3% | 3.8% | 7.5% | INCOMPLETE |
 | Data access | 31 | 41.9% | 4.6% | 7.3% | INCOMPLETE |
 | Security | 30 | 86.7% | 10.0% | 17.9% | INCOMPLETE |
@@ -237,61 +237,49 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 
 | Format | Items | Concepts with the format | Concepts without |
 |---|---|---|---|
-| MCQ | 40 | 45 | 155 |
-| MULTI_SELECT | 26 | 28 | 172 |
-| FILL_BLANK | 24 | 26 | 174 |
-| TRUE_FALSE | 30 | 32 | 168 |
-| OUTPUT_PREDICTION | 23 | 23 | 177 |
-| DEBUGGING | 21 | 21 | 179 |
-| CODE_COMPLETION | 21 | 21 | 179 |
-| CODING_CHALLENGE | 51 | 53 | 147 |
-| REFACTORING | 21 | 21 | 179 |
-| SCENARIO_INTERVIEW | 21 | 21 | 179 |
-| ARCHITECTURE_REVIEW | 21 | 21 | 179 |
-| DESIGN_DECISION | 21 | 21 | 179 |
-| PRODUCTION_DIAGNOSIS | 21 | 21 | 179 |
-| CASE_STUDY | 21 | 21 | 179 |
+| MCQ | 46 | 51 | 149 |
+| MULTI_SELECT | 32 | 34 | 166 |
+| FILL_BLANK | 30 | 32 | 168 |
+| TRUE_FALSE | 36 | 38 | 162 |
+| OUTPUT_PREDICTION | 29 | 29 | 171 |
+| DEBUGGING | 27 | 27 | 173 |
+| CODE_COMPLETION | 27 | 27 | 173 |
+| CODING_CHALLENGE | 57 | 59 | 141 |
+| REFACTORING | 27 | 27 | 173 |
+| SCENARIO_INTERVIEW | 27 | 27 | 173 |
+| ARCHITECTURE_REVIEW | 27 | 27 | 173 |
+| DESIGN_DECISION | 27 | 27 | 173 |
+| PRODUCTION_DIAGNOSIS | 27 | 27 | 173 |
+| CASE_STUDY | 27 | 27 | 173 |
 
 ### Difficulty levels (Level 3)
 
 | Level | Source | Items | Concepts with the level | Concepts without |
 |---|---|---|---|---|
-| L1 Beginner | not produced by the mapping | 22 | 21 | 179 |
-| L2 Basic | mapped from EASY | 64 | 45 | 155 |
-| L3 Intermediate | mapped from MEDIUM | 70 | 53 | 147 |
-| L4 Advanced | mapped from HARD | 57 | 47 | 153 |
-| L5 Senior Engineer | not produced by the mapping | 65 | 21 | 179 |
-| L6 Lead Engineer | not produced by the mapping | 21 | 21 | 179 |
-| L7 Architect | not produced by the mapping | 42 | 21 | 179 |
-| L8 Engineering Manager | not produced by the mapping | 21 | 21 | 179 |
+| L1 Beginner | not produced by the mapping | 28 | 27 | 173 |
+| L2 Basic | mapped from EASY | 76 | 51 | 149 |
+| L3 Intermediate | mapped from MEDIUM | 82 | 59 | 141 |
+| L4 Advanced | mapped from HARD | 69 | 53 | 147 |
+| L5 Senior Engineer | not produced by the mapping | 83 | 27 | 173 |
+| L6 Lead Engineer | not produced by the mapping | 27 | 27 | 173 |
+| L7 Architect | not produced by the mapping | 54 | 27 | 173 |
+| L8 Engineering Manager | not produced by the mapping | 27 | 27 | 173 |
 
 ### Versions
 
 | Version | Applicable concepts | Covered | Value |
 |---|---|---|---|
-| 2.5 | 167 | 21 | 12.6% |
-| 2.7 | 169 | 21 | 12.4% |
-| 3.0 | 176 | 21 | 11.9% |
-| 3.2 | 196 | 76 | 38.8% |
-| 3.5 | 197 | 76 | 38.6% |
+| 2.5 | 167 | 26 | 15.6% |
+| 2.7 | 169 | 26 | 15.4% |
+| 3.0 | 176 | 26 | 14.8% |
+| 3.2 | 196 | 81 | 41.3% |
+| 3.5 | 197 | 81 | 41.1% |
 
-### Missing concepts (124 of 200)
+### Missing concepts (118 of 200)
 
-
-**Core container and dependency injection > Spring AOP > Proxies**
-
-- `SPRING_BOOT.cglib-default` CGLIB proxies as the Boot default (proxyTargetClass) [2.5, 2.7, 3.0, 3.2, 3.5]
-- `SPRING_BOOT.self-invocation` Self-invocation bypasses proxies (@Transactional, @Async, @Cacheable) [2.5, 2.7, 3.0, 3.2, 3.5]
-- `SPRING_BOOT.proxy-limits` Final classes and methods cannot be proxied by CGLIB [2.5, 2.7, 3.0, 3.2, 3.5]
-
-**Core container and dependency injection > Spring AOP > Aspects**
-
-- `SPRING_BOOT.aspects` @Aspect advice types and pointcut expressions [2.5, 2.7, 3.0, 3.2, 3.5]
 
 **Core container and dependency injection > Configuration model > Auto-configuration**
 
-- `SPRING_BOOT.auto-config-spring-factories` Registration through META-INF/spring.factories (Boot 2.x) [2.5, 2.7] (micro-concept of SPRING_BOOT.auto-configuration)
-- `SPRING_BOOT.auto-config-imports-file` Registration through META-INF/spring/...AutoConfiguration.imports (Boot 3.x) [3.0, 3.2, 3.5] (micro-concept of SPRING_BOOT.auto-configuration)
 - `SPRING_BOOT.conditional-beans` @ConditionalOnProperty, @ConditionalOnMissingBean and @ConditionalOnClass [2.5, 2.7, 3.0, 3.2, 3.5]
 - `SPRING_BOOT.custom-starter` Writing a custom starter with an autoconfigure module [2.5, 2.7, 3.0, 3.2, 3.5]
 

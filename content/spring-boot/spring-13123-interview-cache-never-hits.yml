@@ -1,0 +1,36 @@
+id: spring-13123-interview-cache-never-hits
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: 'Interview: The Cache Never Hits'
+skills:
+- aop
+- transactions
+- proxies
+- self-invocation
+objectives:
+- Explain a cache miss caused by a self-call and describe how to verify and fix it.
+statement: 'An interviewer says: our @Cacheable findProduct works when the controller calls it, but not when the batch method in the same class calls it. Walk through why, how you verify it, and how you fix it. Say what you would check first in a production system.'
+examples:
+- input: 'Scenario: Interview: The Cache Never Hits'
+  output: 'A structured answer: the self-call bypasses the cache proxy, verify with counts, fix by moving the method.'
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/aop/proxying.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+concepts:
+- SPRING_BOOT.self-invocation
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Why: the controller calls findProduct() through the proxy, so the cache interceptor runs. The batch method calls this.findProduct(), which bypasses the proxy, so the cache is never consulted.
+  Verify: enable debug logging for the cache or count repository calls in a test; call the batch path and the controller path with the same key and compare the counts.
+  Fix: move findProduct() into a ProductCatalogue bean, or let the batch use an injected reference. Avoid a fix that only changes the batch to skip the cache, because that hides the defect.
+  Production check: look for hit rates per entry point, and for sudden jumps in database load after a batch is scheduled.
+grader: manual-review
+status: PUBLISHED

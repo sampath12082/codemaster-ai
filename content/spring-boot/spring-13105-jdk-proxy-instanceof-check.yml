@@ -1,0 +1,66 @@
+id: spring-13105-jdk-proxy-instanceof-check
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Predicting instanceof on a JDK Proxy
+skills:
+- aop
+- cglib
+- proxies
+- spring-boot-configuration
+objectives:
+- Predict how a JDK proxy differs from a subclass proxy when type checks are made.
+statement: The program creates a JDK dynamic proxy for an interface and checks two instanceof results. Predict the two lines it prints.
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/aop/proxying.html
+- https://docs.spring.io/spring-boot/reference/features/external-config.html
+concepts:
+- SPRING_BOOT.cglib-default
+quiz:
+  snippet: |
+    import java.lang.reflect.Proxy;
+
+    public class Main {
+        interface Pricing {
+            int price();
+        }
+
+        static class PricingImpl implements Pricing {
+            public int price() {
+                return 42;
+            }
+        }
+
+        public static void main(String[] args) {
+            Pricing proxy = (Pricing) Proxy.newProxyInstance(
+                    Main.class.getClassLoader(),
+                    new Class<?>[] { Pricing.class },
+                    (p, m, a) -> m.invoke(new PricingImpl(), a));
+            System.out.println(proxy instanceof Pricing);
+            System.out.println(proxy instanceof PricingImpl);
+        }
+    }
+  options:
+  - |
+    true
+    false
+  - |
+    true
+    true
+  - |
+    false
+    true
+  - |
+    false
+    false
+  answer: 0
+  explanation: The JDK proxy implements the Pricing interface, so the first check is true. It does not extend PricingImpl, so the second check is false. A CGLIB subclass proxy would extend the concrete class and print true for both lines. That difference is why injecting by concrete class works with Boot's default and fails with JDK proxies.
+grader: quiz
+status: PUBLISHED

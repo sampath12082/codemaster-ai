@@ -1,0 +1,37 @@
+id: spring-13134-final-class-startup-failure
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Startup Fails After Making a Service Final
+skills:
+- aop
+- cglib
+- final-classes
+- proxies
+objectives:
+- Diagnose a startup failure caused by a final class that CGLIB must subclass and fix it.
+statement: After a refactor, the application fails at startup with an error that says Spring could not generate a CGLIB subclass of com.example.billing.PaymentService and suggests that the class may be final. The class is annotated @Service and @Transactional, and its declaration now reads public final class PaymentService. Find the cause, fix it, and prevent a repeat.
+examples:
+- input: 'Scenario: Startup Fails After Making a Service Final'
+  output: Remove final from the advised class, add a startup test and an ArchUnit rule.
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/aop/proxying.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+concepts:
+- SPRING_BOOT.proxy-limits
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the class is final, so CGLIB cannot create the subclass that the transactional advice needs.
+  Fix: remove final from the class. If the team wants to prevent subclassing, express that another way, for example by keeping the advised class small and moving behaviour to a separate non-advised helper.
+  Check: start the context in a test, and assert that the bean's proxy type is CGLIB and that the transactional method rolls back on error.
+  Prevention: an ArchUnit rule that forbids final on classes annotated with @Service, @Component or @Transactional. Review the rule when a team wants to add final to a bean.
+  Interview angle: explain that a final class fails loudly, while a final method fails silently.
+grader: manual-review
+status: PUBLISHED

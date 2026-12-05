@@ -1,0 +1,54 @@
+id: spring-13136-static-helper-in-cached-bean
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace a Static Helper in a Cached Bean
+skills:
+- aop
+- cglib
+- final-classes
+- proxies
+objectives:
+- Refactor a static helper so that advice can apply to it, without changing results.
+statement: |
+  A rates service caches its results with @Cacheable on quote(). The quote method calls a static helper, applyRounding(), which is part of the cached path. A reviewer notes that a future change might add logging around applyRounding() and expects it to run through the proxy. The code is:
+
+  ```java
+  @Service
+  public class RatesService {
+
+      @Cacheable("quotes")
+      public BigDecimal quote(String pair) {
+          return applyRounding(lookup(pair));
+      }
+
+      static BigDecimal applyRounding(BigDecimal value) {
+          return value.setScale(4, RoundingMode.HALF_EVEN);
+      }
+  }
+  ```
+
+  Refactor so that the rounding can be advised, and keep the output unchanged.
+examples:
+- input: 'Scenario: Replace a Static Helper in a Cached Bean'
+  output: Turn the static helper into an injected bean method that can be advised, and keep the output the same.
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/aop/proxying.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+concepts:
+- SPRING_BOOT.proxy-limits
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Refactored shape: make applyRounding() a public instance method of a small RoundingPolicy bean, and inject it into RatesService. quote() calls rounding.apply(lookup(pair)).
+  Why: static methods are not dispatched through a proxy, so no advice can ever wrap them. An instance method on a bean can be advised.
+  Check: a test that the rounded value equals the old output for several sample values, and a test that an aspect counting calls sees the rounding calls.
+  When not to change it: a pure utility with no need for advice should stay static. Refactor only when the team needs the extension point.
+grader: manual-review
+status: PUBLISHED

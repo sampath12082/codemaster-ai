@@ -1,0 +1,58 @@
+id: spring-13106-injection-fails-after-jdk-proxy
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Injection Fails After Turning Off Class Proxies
+skills:
+- aop
+- cglib
+- proxies
+- spring-boot-configuration
+objectives:
+- Diagnose an injection failure caused by a JDK proxy and fix the injection point.
+statement: |
+  After a profile was changed to set spring.aop.proxy-target-class to false, the application fails at startup. The error says the bean named reportService is a JDK proxy and cannot be used as ReportService. The code is:
+
+  ```java
+  @Service
+  @Transactional
+  public class ReportService implements ReportPort {
+      public Report build(String month) { ... }
+  }
+
+  @RestController
+  class ReportController {
+      private final ReportService reports;
+
+      ReportController(ReportService reports) {
+          this.reports = reports;
+      }
+  }
+  ```
+
+  Find the cause and fix it without reverting the profile.
+examples:
+- input: 'Scenario: Injection Fails After Turning Off Class Proxies'
+  output: A diagnosis of class injection against a JDK proxy, with the interface-based fix and a profile test.
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/aop/proxying.html
+- https://docs.spring.io/spring-boot/reference/features/external-config.html
+concepts:
+- SPRING_BOOT.cglib-default
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Root cause: the controller injects the concrete class ReportService. With proxy-target-class=false, the advised bean is a JDK proxy that implements only ReportPort, so no bean of the concrete type exists.
+  Fix: inject ReportPort in ReportController. Then the code works with either proxy type. Keep the profile setting only where it is needed.
+  Evidence: the startup error names a JDK proxy; AopUtils.isJdkDynamicProxy(bean) returns true for the bean.
+  Prevention: review injection points when proxy settings change, and run a context test under each profile that changes AOP settings.
+  When not to fix it this way: if a third-party type forces class injection, keep CGLIB for that context rather than rewriting the library.
+  Interview angle: the proxy type limits which types can be injected; name the rule, then the fix.
+grader: manual-review
+status: PUBLISHED

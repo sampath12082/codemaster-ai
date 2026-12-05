@@ -1,0 +1,68 @@
+id: spring-13133-final-method-subclass-output
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Predicting an Override Blocked by final
+skills:
+- aop
+- cglib
+- final-classes
+- proxies
+objectives:
+- Predict which method calls a subclass can intercept when a method is final.
+statement: A subclass overrides a non-final method to add a message, and calls a final method that it cannot override. Predict the output of the program.
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/aop/proxying.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+concepts:
+- SPRING_BOOT.proxy-limits
+quiz:
+  snippet: |
+    public class Main {
+        static class Base {
+            final String tag() {
+                return "base-tag";
+            }
+
+            String describe() {
+                return "describe:" + tag();
+            }
+        }
+
+        static class Subclass extends Base {
+            @Override
+            String describe() {
+                return "intercepted " + super.describe();
+            }
+        }
+
+        public static void main(String[] args) {
+            Base b = new Subclass();
+            System.out.println(b.describe());
+            System.out.println(b.tag());
+        }
+    }
+  options:
+  - |
+    intercepted describe:base-tag
+    base-tag
+  - |
+    describe:base-tag
+    base-tag
+  - |
+    intercepted describe:base-tag
+    intercepted
+  - |
+    intercepted describe:intercepted
+    base-tag
+  answer: 0
+  explanation: Calling describe() through the reference reaches the subclass override, which adds the prefix and calls the base method. The base method calls tag(), which is final, so the call runs the base implementation. Calling tag() directly gives base-tag. The subclass cannot intercept tag(), which is the same limit that CGLIB has for final methods.
+grader: quiz
+status: PUBLISHED

@@ -1,0 +1,38 @@
+id: spring-13112-review-proxy-assumptions-payments
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review a Module That Mixes Proxy Assumptions
+skills:
+- aop
+- cglib
+- proxies
+- spring-boot-configuration
+objectives:
+- Review a module for proxy-related design defects and rank them.
+statement: Review this design. A payments module exposes PaymentGateway as an interface, but three consumers inject PaymentGatewayImpl directly. The module sets spring.aop.proxy-target-class=false in its own properties file. Its SettlementService is final and carries @Async on a method. Give the findings, a severity for each, and the remediation.
+examples:
+- input: 'Scenario: Review a Module That Mixes Proxy Assumptions'
+  output: Findings for injection against JDK proxies, a final advised class, and a global property, with severities and fixes.
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/aop/proxying.html
+- https://docs.spring.io/spring-boot/reference/features/external-config.html
+concepts:
+- SPRING_BOOT.cglib-default
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Findings:
+  1. Critical: consumers inject PaymentGatewayImpl while the module disables class proxies. The three consumers depend on a proxy type that the module removes. Fix by injecting PaymentGateway and keeping one proxy policy.
+  2. High: a final SettlementService cannot be proxied by CGLIB, so its @Async advice is not applied, or the context fails. Remove final from the class and make the advised method non-final.
+  3. Medium: the property sits in a library file and changes behaviour for every consumer. Move the choice to the application that owns the context, and document it.
+  Remediation order: fix the injection points, fix the final class, then move the property. Add ArchUnit rules and context tests for the proxy type.
+  When this is acceptable: an intentional interface-only module that its owners document and test.
+grader: manual-review
+status: PUBLISHED
