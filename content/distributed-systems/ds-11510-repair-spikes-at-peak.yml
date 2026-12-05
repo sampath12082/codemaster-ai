@@ -1,0 +1,28 @@
+id: ds-11510-repair-spikes-at-peak
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Latency Spikes During Peak Repair
+skills:
+- anti-entropy
+- replication
+- merkle-trees
+objectives:
+- Latency Spikes During Peak Repair
+statement: Every day at peak hours, p99 latency on a three-node cluster triples while anti-entropy repair runs. Some users still see old values for records that were updated a week ago. Diagnose the situation and propose a fix that does not stop repair.
+examples:
+- input: 'Scenario: Latency Spikes During Peak Repair'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://cassandra.apache.org/doc/latest/cassandra/managing/operating/repair.html
+- https://www.allthingsdistributed.com/2007/10/amazons_dynamo.html
+concepts:
+- DISTRIBUTED_SYSTEMS.anti-entropy
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Diagnosis: repair competes with foreground traffic for disk and network, and it runs at the worst hour. The stale values suggest the repair does not reach some ranges, perhaps because it times out on large ranges, is cancelled when it hits the peak-hour limit, or only runs for part of the key space. Checks: compare disk and network utilisation during repair against normal peaks, read repair counts, the list of ranges repaired per run, and the age of the oldest unrepaired range. Fix: move repair to off-peak windows, throttle streaming by bytes per second, split large ranges into smaller ones so that a cancelled run still makes progress, and persist repair progress so each run resumes instead of starting over. Add an alert on the age of the oldest unrepaired range, so stale data is caught by a metric and not by a customer.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,50 @@
+id: ds-11504-diff-count-output
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Counting Divergent Keys
+skills:
+- anti-entropy
+- replication
+- merkle-trees
+objectives:
+- Counting Divergent Keys
+statement: What does this program print?
+reference_links:
+- https://cassandra.apache.org/doc/latest/cassandra/managing/operating/repair.html
+- https://www.allthingsdistributed.com/2007/10/amazons_dynamo.html
+concepts:
+- DISTRIBUTED_SYSTEMS.anti-entropy
+quiz:
+  snippet: |
+    import java.util.*;
+    public class Main {
+        public static void main(String[] args) {
+            Map<String, String> a = new TreeMap<>(Map.of("k1", "v1", "k2", "v2"));
+            Map<String, String> b = new TreeMap<>(Map.of("k1", "v1", "k2", "v3", "k3", "v4"));
+            Set<String> diff = new TreeSet<>();
+            for (String k : a.keySet()) {
+                if (!b.containsKey(k) || !b.get(k).equals(a.get(k))) {
+                    diff.add(k);
+                }
+            }
+            for (String k : b.keySet()) {
+                if (!a.containsKey(k)) {
+                    diff.add(k);
+                }
+            }
+            System.out.println(diff.size() + " " + diff);
+        }
+    }
+  options:
+  - 1 [k2]
+  - 3 [k1, k2, k3]
+  - 2 [k2, k3]
+  - 2 [k1, k3]
+  answer: 2
+  explanation: k1 matches on both sides, so it is not added. k2 has different values, so it is added. k3 exists only on the second replica, so the second loop adds it. The set holds two keys, [k2, k3], and the size is 2. A key present on one side only is divergent, which is the case the second loop handles.
+grader: quiz
+status: PUBLISHED

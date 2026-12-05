@@ -1,0 +1,28 @@
+id: ds-11524-review-directory-sharding-router
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: A Directory Service on the Request Path
+skills:
+- sharding
+- partitioning
+- shard-key
+objectives:
+- A Directory Service on the Request Path
+statement: A design review proposes a directory service that every request calls to find the shard for a key. The directory is a single database, and the router caches nothing. Review the design and recommend changes before approval.
+examples:
+- input: 'Scenario: A Directory Service on the Request Path'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://en.wikipedia.org/wiki/Shard_(database_architecture)
+- https://www.mongodb.com/docs/manual/sharding/
+concepts:
+- DISTRIBUTED_SYSTEMS.sharding-strategies
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Findings. The directory is a single point of failure and a bottleneck, because every request depends on it. Without caching, its latency is added to every call. A shard move that updates the directory and then the data can leave requests going to the wrong place during the change, and nothing in the design detects that. Required changes: replicate the directory and cache mappings in the router with a short time to live, make moves a two-step process with a fenced or versioned mapping so that a stale router is rejected, and record each move so that it can be replayed or rolled back. Keep the directory for large tenants only if most traffic follows a hash rule, since the directory is the costliest part to operate. Ask for the failure test: take the directory down and show that cached routing still serves reads, and that writes fail clearly rather than going to the wrong shard.
+grader: manual-review
+status: PUBLISHED
