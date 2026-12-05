@@ -1,0 +1,46 @@
+id: ds-10405-dm-op-shared-writers
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Count Tables With Several Writers
+skills:
+- distributed-systems
+- service-boundaries
+- coupling
+objectives:
+- Count Tables With Several Writers
+statement: A small program records which services write to each table, then counts the tables with more than one writer. It prints the count and the writers of orders. What does it print?
+reference_links:
+- https://martinfowler.com/articles/microservices.html
+concepts:
+- DISTRIBUTED_SYSTEMS.distributed-monolith
+quiz:
+  snippet: |
+    import java.util.*;
+
+    public class Main {
+        public static void main(String[] args) {
+            Map<String, Set<String>> tableWriters = new TreeMap<>();
+            String[][] writes = {{"orders", "billing"}, {"orders", "shipping"}, {"invoices", "billing"}, {"invoices", "billing"}};
+            for (String[] w : writes) {
+                tableWriters.computeIfAbsent(w[0], k -> new TreeSet<>()).add(w[1]);
+            }
+            int shared = 0;
+            for (Set<String> s : tableWriters.values()) {
+                if (s.size() > 1) shared++;
+            }
+            System.out.println(shared + " " + tableWriters.get("orders"));
+        }
+    }
+  options:
+  - 1 [billing, shipping]
+  - 2 [billing, shipping]
+  - 1 [shipping, billing]
+  - 0 [billing, shipping]
+  answer: 0
+  explanation: The orders table has two writers, billing and shipping, so the count is 1. The invoices table has one distinct writer even though billing wrote it twice, because a set ignores duplicates. The TreeSet prints its members in sorted order.
+grader: quiz
+status: PUBLISHED

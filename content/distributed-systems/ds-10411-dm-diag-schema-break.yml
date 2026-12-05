@@ -1,0 +1,29 @@
+id: ds-10411-dm-diag-schema-break
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Release Breaks Checkout Every Month
+skills:
+- distributed-systems
+- service-boundaries
+- coupling
+objectives:
+- Release Breaks Checkout Every Month
+statement: After the catalog service was split out, a release of catalog breaks checkout about once a month. The catalog team did not change any API. Checkout reads the product_price column from the catalog database directly, and the catalog team renamed that column during a cleanup. Errors appear only in production, and only for orders with bundles. Diagnose the failure and propose the fix.
+examples:
+- input: 'Scenario: Release Breaks Checkout Every Month'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://martinfowler.com/articles/microservices.html
+concepts:
+- DISTRIBUTED_SYSTEMS.distributed-monolith
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Diagnosis: the failure is not a catalog bug. Checkout depends on a database column that is not part of any published contract, so the catalog team could not see the dependency. The bundle-only errors fit a code path that reads the renamed column only for bundled products. Confirm with database access logs or grants showing checkout's role querying catalog tables, and with a search for the column name across services.
+  Immediate fix: restore the column or a view with the old name, and keep the rollback documented. Structural fix: checkout reads prices through the catalog API or a price-changed event, the catalog publishes a versioned contract, and consumer contract tests fail the catalog build when checkout's expectations break. Give catalog sole ownership of its tables and revoke cross-service database grants.
+  Use this diagnosis whenever an unrelated release breaks another team. Avoid adding retries, which hide the data dependency. Production angle: alert on errors by consumer, not only by service. Interview angle: show how you link a symptom to hidden coupling.
+grader: manual-review
+status: PUBLISHED

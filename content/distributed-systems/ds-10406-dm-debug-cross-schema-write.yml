@@ -1,0 +1,41 @@
+id: ds-10406-dm-debug-cross-schema-write
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Stock Check Writes Another Service's Table
+skills:
+- distributed-systems
+- service-boundaries
+- coupling
+objectives:
+- Stock Check Writes Another Service's Table
+statement: |
+  The checkout service reserves stock by reading and writing the inventory service's table directly. Find the bugs and say what design change fixes them.
+
+  ```
+  public boolean reserve(String sku, int qty) {
+      int available = inventoryDb.queryInt("SELECT qty FROM inventory WHERE sku = ?", sku);
+      if (available >= qty) {
+          inventoryDb.execute("UPDATE inventory SET qty = qty - ? WHERE sku = ?", qty, sku);
+          return true;
+      }
+      return false;
+  }
+  ```
+examples:
+- input: 'Scenario: Stock Check Writes Another Service''s Table'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://martinfowler.com/articles/microservices.html
+concepts:
+- DISTRIBUTED_SYSTEMS.distributed-monolith
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Two bugs. First, the check and the update are separate statements, so two concurrent orders can both read 5 units and both reserve 5, leaving stock at minus 5. Second, checkout owns none of the inventory data, so an inventory schema change or a new rule for holds or minimum levels silently breaks checkout, and inventory cannot enforce its own rules.
+  Fix: call the inventory service's API, and make the stock update conditional in one statement, UPDATE inventory SET qty = qty - ? WHERE sku = ? AND qty >= ?, then check the affected row count. Use this when one service owns the data. Avoid it only when the write belongs inside one service's own transaction.
+  Production angle: alert on negative stock and on failed schema migrations that reach checkout. Interview angle: name the race (check then act), then the ownership boundary.
+grader: manual-review
+status: PUBLISHED
