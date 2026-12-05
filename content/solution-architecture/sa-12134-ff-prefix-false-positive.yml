@@ -1,0 +1,43 @@
+id: sa-12134-ff-prefix-false-positive
+technology: SOLUTION_ARCHITECTURE
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: A Dependency Rule That Flags Too Much
+skills:
+- fitness-functions
+- governance
+- automated-checks
+objectives:
+- A Dependency Rule That Flags Too Much
+statement: |
+  A fitness function must flag any import of the legacy package com.example.legacy and anything below it. The check below is used in the pipeline. Engineers report that it flags com.example.legacyreports, which is a different package, and com.example.core.legacy, which is not under the legacy package at all. Explain the defect, fix the function, and list the cases your test must cover.
+
+  ```python
+  FORBIDDEN_PREFIX = "com.example.legacy"
+
+  def violates(import_name: str) -> bool:
+      return FORBIDDEN_PREFIX in import_name
+  ```
+examples:
+- input: 'Scenario: A Dependency Rule That Flags Too Much'
+  output: The defect explained, a corrected version of the code, and a check that would have caught it
+reference_links:
+- https://www.archunit.org/
+- https://sre.google/sre-book/service-level-objectives/
+concepts:
+- SOLUTION_ARCHITECTURE.sa-fitness-functions
+reference_solution: |
+  Model answer:
+  The check uses substring matching, so any name that contains the text is flagged, including a different package that begins with the same letters and a package where the text appears in the middle. The rule is about package boundaries. Fix:
+
+  FORBIDDEN = "com.example.legacy"
+
+  def violates(import_name: str) -> bool:
+      return import_name == FORBIDDEN or import_name.startswith(FORBIDDEN + ".")
+
+  Test cases: the exact package is flagged; a sub-package is flagged; com.example.legacyreports is not; com.example.core.legacy is not; an empty string is not. Note for the team that a rule with the wrong boundary produces noise, and noise makes engineers ignore the check.
+grader: manual-review
+status: PUBLISHED

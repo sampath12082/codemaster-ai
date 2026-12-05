@@ -1,0 +1,56 @@
+id: sa-12108-adr-file-name-refactor
+technology: SOLUTION_ARCHITECTURE
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Simplifying an ADR File Name Builder
+skills:
+- architecture-decision-records
+- decision-making
+- trade-offs
+objectives:
+- Simplifying an ADR File Name Builder
+statement: |
+  The function below builds the file name for a new ADR from its number and title. It works, but it repeats padding logic and builds the slug one character at a time. Refactor it so that every positive integer number and every title made of letters, digits, spaces and hyphens gives the same file name as before. Keep the signature.
+
+  ```python
+  def adr_filename(number, title):
+      if number < 10:
+          prefix = "000" + str(number)
+      elif number < 100:
+          prefix = "00" + str(number)
+      elif number < 1000:
+          prefix = "0" + str(number)
+      else:
+          prefix = str(number)
+      slug = ""
+      for ch in title.lower():
+          if ch.isalnum():
+              slug = slug + ch
+          elif ch == " " or ch == "-":
+              slug = slug + "-"
+      while "--" in slug:
+          slug = slug.replace("--", "-")
+      return prefix + "-" + slug.strip("-") + ".md"
+  ```
+examples:
+- input: 'Scenario: Simplifying an ADR File Name Builder'
+  output: Python that returns the same results as the original on every input, with clearer structure and a short note on what changed
+reference_links:
+- https://adr.github.io/
+- https://github.com/joelparkerhenderson/architecture-decision-record
+concepts:
+- SOLUTION_ARCHITECTURE.sa-adr
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  import re
+
+  def adr_filename(number, title):
+      slug = re.sub(r"[^a-z0-9 -]", "", title.lower())
+      slug = re.sub(r"[ -]+", "-", slug).strip("-")
+      return str(number).zfill(4) + "-" + slug + ".md"
+  Notes: zfill(4) matches the three padding branches for positive numbers, including 1000 and above. The regular expression removes characters that the loop dropped, collapses runs of spaces and hyphens, and trims the ends. Behaviour differs for non-ASCII letters, which the loop kept through isalnum, so the refactor should either keep that or state the change in the ADR tooling notes.
+grader: manual-review
+status: PUBLISHED

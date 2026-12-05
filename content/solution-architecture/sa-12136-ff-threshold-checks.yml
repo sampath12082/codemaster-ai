@@ -1,0 +1,55 @@
+id: sa-12136-ff-threshold-checks
+technology: SOLUTION_ARCHITECTURE
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Consolidating Threshold Checks
+skills:
+- fitness-functions
+- governance
+- automated-checks
+objectives:
+- Consolidating Threshold Checks
+statement: |
+  Two fitness checks have the same shape. Each returns a pair of status and value, returns unknown when the value is missing, fails when the value is above its limit, and passes otherwise. Refactor the code below into one shared helper with the same results for every input, and keep the two public functions.
+
+  ```python
+  def latency_check(p95_ms):
+      if p95_ms is None:
+          return ("unknown", None)
+      if p95_ms > 300:
+          return ("fail", p95_ms)
+      return ("pass", p95_ms)
+
+  def error_rate_check(rate):
+      if rate is None:
+          return ("unknown", None)
+      if rate > 0.01:
+          return ("fail", rate)
+      return ("pass", rate)
+  ```
+examples:
+- input: 'Scenario: Consolidating Threshold Checks'
+  output: Python that returns the same results as the original on every input, with clearer structure and a short note on what changed
+reference_links:
+- https://www.archunit.org/
+- https://sre.google/sre-book/service-level-objectives/
+concepts:
+- SOLUTION_ARCHITECTURE.sa-fitness-functions
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  def threshold_check(value, limit):
+      if value is None:
+          return ("unknown", None)
+      return ("fail" if value > limit else "pass", value)
+
+  def latency_check(p95_ms):
+      return threshold_check(p95_ms, 300)
+
+  def error_rate_check(rate):
+      return threshold_check(rate, 0.01)
+  Notes: the shared helper keeps the rule in one place, so a change to how unknown values are reported affects every check at once. Confirm that a value equal to the limit passes, as it did before. A new check should name its limit in one place, with an owner and a source for the number.
+grader: manual-review
+status: PUBLISHED
