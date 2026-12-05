@@ -1,0 +1,38 @@
+id: spring-13081-proxies-vs-aspectj
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Spring AOP Proxies or AspectJ Weaving
+skills:
+- aop
+- proxies
+- self-invocation
+- cglib
+- jdk-proxies
+objectives:
+- Spring AOP Proxies or AspectJ Weaving
+statement: 'Decide how to implement an audit aspect that records changes in domain objects and must also capture calls that are not made through a bean interface. Options: Spring AOP proxies with the default CGLIB mode, Spring AOP with JDK proxies, or AspectJ compile-time or load-time weaving. Compare them on coverage, self-invocation limits, build complexity and runtime cost, and recommend one.'
+examples:
+- input: 'Scenario: Spring AOP Proxies or AspectJ Weaving'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/aop/proxying.html
+concepts:
+- SPRING_BOOT.aop-proxies
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Recommendation: Spring AOP proxies for the service layer, and an explicit audit call in the domain code for the field-level changes.
+  CGLIB proxies cover the service beans that the audit cares about, with no build change, and they are the Boot default.
+  JDK proxies require callers to depend on interfaces, which adds ceremony and does not help with self-invocation.
+  AspectJ weaving captures field access and calls within the same object, but it changes the build and the debugging experience, and the team must own it.
+  Limits of the proxy choice: calls inside the same bean and private methods are not audited. Document these, and cover them with tests that fail when a new path is added.
+  Measure: audit coverage by test, missing-entry count in staging, and the added latency per audited call.
+grader: manual-review
+status: PUBLISHED

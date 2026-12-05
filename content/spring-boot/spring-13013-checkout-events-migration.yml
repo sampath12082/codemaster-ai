@@ -1,0 +1,41 @@
+id: spring-13013-checkout-events-migration
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: 'Case Study: Checkout Side Effects Across a Monolith'
+skills:
+- application-events
+- event-listeners
+- synchronous-delivery
+- transactions
+objectives:
+- 'Case Study: Checkout Side Effects Across a Monolith'
+statement: A checkout flow in a twelve-module monolith publishes events for inventory, loyalty points, receipts and fraud scoring. Failures are hard to trace, and two releases caused lost loyalty points. Design a plan that keeps the monolith working, uses transactional events and an outbox where loss matters, and leaves a path to extract one module. Include rollout, testing, and the measures you would track.
+examples:
+- input: 'Scenario: Case Study: Checkout Side Effects Across a Monolith'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/beans/context-functionality-events.html
+- https://docs.spring.io/spring-boot/reference/features/spring-application.html
+concepts:
+- SPRING_BOOT.application-events
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Current state: side effects run as synchronous listeners in the checkout transaction. Loyalty loss happens when a listener fails after its own work is committed elsewhere.
+  Plan in three steps:
+  1. Classify each side effect. Fraud scoring must run before commit, so it stays synchronous and fails the checkout. Receipts and loyalty points run after commit, so they use AFTER_COMMIT listeners.
+  2. Add an outbox table written in the checkout transaction for loyalty and inventory events. A relay in the same deployable publishes to an in-process queue with retries and dead-letter rows.
+  3. Make every consumer idempotent with the order id and the event type as the key.
+  Rollout: shadow-write the outbox for one release, compare counts with the old path, then switch consumers one at a time behind a flag.
+  Testing: integration tests that roll back after publish, a replay test that delivers each event twice, and contract tests for the event schema.
+  Measures: loyalty discrepancy count per day, outbox lag, dead-letter size, checkout error rate, and p95 checkout latency before and after.
+  Extraction path: loyalty can move out first, because its only input is the outbox stream.
+grader: manual-review
+status: PUBLISHED

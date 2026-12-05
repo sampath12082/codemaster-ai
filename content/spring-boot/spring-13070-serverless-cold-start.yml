@@ -1,0 +1,39 @@
+id: spring-13070-serverless-cold-start
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: 'Case Study: Cold Starts in a Serverless Spring Function'
+skills:
+- lazy-initialization
+- startup-time
+- first-use-latency
+- configuration-errors
+objectives:
+- 'Case Study: Cold Starts in a Serverless Spring Function'
+statement: 'A team runs a Spring Boot function on a serverless platform. Cold starts take eight seconds, and the first call after an idle period times out. The team considers global lazy initialisation, a smaller set of beans, and keeping instances warm. Plan the work: how you would measure, which option you would try first, how you would protect correctness, and how you would decide when it is done.'
+examples:
+- input: 'Scenario: Case Study: Cold Starts in a Serverless Spring Function'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/beans/dependencies/factory-lazy-init.html
+- https://docs.spring.io/spring-boot/reference/features/spring-application.html
+concepts:
+- SPRING_BOOT.lazy-initialization
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Measure: split the cold start into JVM start, context refresh, and first request. Record bean creation time by type with a startup timer.
+  First option: keep only the beans the function needs in its own configuration, and use @Lazy for the optional integrations. This reduces both the refresh and the memory footprint without changing behaviour for the common path.
+  Second option: global laziness, only after the test suite proves every function bean can be created, and only with @Lazy(false) on the beans that must be ready for the first call.
+  Third option: keep a small number of warm instances if the platform supports it, and accept the cost.
+  Correctness: a test that creates every bean in the function's context, a contract test for each function entry point, and a check on the first-call latency in a canary.
+  Done when: the first-call p95 is under the timeout with margin, the functional test suite is green in eager mode, and the monthly cost is within the agreed budget.
+  Measures: cold start p50 and p95, first-call timeout rate, memory per instance, and cost per invocation.
+grader: manual-review
+status: PUBLISHED

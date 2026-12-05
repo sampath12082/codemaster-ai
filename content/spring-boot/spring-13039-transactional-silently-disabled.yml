@@ -1,0 +1,37 @@
+id: spring-13039-transactional-silently-disabled
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Transactions Stop Working After an Upgrade
+skills:
+- bean-post-processor
+- bean-factory-post-processor
+- extension-points
+- proxies
+objectives:
+- Transactions Stop Working After an Upgrade
+statement: 'Symptoms: after upgrading a service, a write path that used to roll back on error now commits partial data. The service starts without errors. Logs contain the warning that a bean is not eligible for processing by all BeanPostProcessors. The bean is an OrderService with @Transactional methods. Diagnose the cause and fix it, and say what you would add to stop this in future releases.'
+examples:
+- input: 'Scenario: Transactions Stop Working After an Upgrade'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/beans/factory-extension.html
+- https://docs.spring.io/spring-framework/reference/core/beans/dependencies/factory-collaborators.html
+concepts:
+- SPRING_BOOT.bean-post-processors
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Diagnosis: a new post-processor injects OrderService through @Autowired. That creates OrderService before the transaction auto-proxy processor is registered. OrderService is therefore created without its proxy, and @Transactional has no effect.
+  Evidence: the warning names OrderService, the bean is injected as the raw class in a stack trace, and the transaction interceptor never appears in the bean's class hierarchy when inspected at startup.
+  Immediate fix: break the dependency. Have the post-processor look up the service lazily through ObjectProvider, or move its logic out of the processor.
+  Lasting protection: a startup test that asserts the OrderService bean is a proxy, a check that no post-processor injects application beans, and a log alert on the not-eligible warning in staging.
+  Mitigation for the data: find the partial writes from the window after the upgrade and reconcile them.
+grader: manual-review
+status: PUBLISHED

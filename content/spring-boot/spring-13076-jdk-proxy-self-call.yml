@@ -1,0 +1,69 @@
+id: spring-13076-jdk-proxy-self-call
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Calls From Inside a JDK Proxy Target
+skills:
+- aop
+- proxies
+- self-invocation
+- cglib
+- jdk-proxies
+objectives:
+- Calls From Inside a JDK Proxy Target
+statement: The program below creates a JDK dynamic proxy for an interface. The proxy records each call and forwards it to the target. The target's price method calls its own twice method directly, as code inside the same object does. Predict the printed line.
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/aop/proxying.html
+concepts:
+- SPRING_BOOT.aop-proxies
+quiz:
+  snippet: |
+    import java.lang.reflect.Proxy;
+    import java.util.ArrayList;
+    import java.util.List;
+
+    public class Main {
+        interface Pricing {
+            int price(int base);
+        }
+
+        static class Real implements Pricing {
+            public int price(int base) {
+                return twice(base) + 1;
+            }
+
+            public int twice(int x) {
+                return x * 2;
+            }
+        }
+
+        static final List<String> calls = new ArrayList<>();
+
+        public static void main(String[] args) {
+            Real target = new Real();
+            Pricing proxy = (Pricing) Proxy.newProxyInstance(
+                Main.class.getClassLoader(),
+                new Class<?>[] {Pricing.class},
+                (p, m, a) -> {
+                    calls.add(m.getName());
+                    return m.invoke(target, a);
+                });
+            System.out.println(proxy.price(5) + " " + calls);
+        }
+    }
+  options:
+  - 11 [price]
+  - 11 [price, twice]
+  - 11 [twice, price]
+  - 12 [price]
+  answer: 0
+  explanation: 'The proxy sees only the call to price, because the internal call to twice goes straight to the target. The result is twice(5) + 1, which is 11. The log shows [price] alone. This is the self-invocation effect: advice on twice would not run through the proxy.'
+grader: quiz
+status: PUBLISHED

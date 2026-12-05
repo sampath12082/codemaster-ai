@@ -1,0 +1,37 @@
+id: spring-13080-self-invocation-transaction
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: A Transaction That Never Rolls Back
+skills:
+- aop
+- proxies
+- self-invocation
+- cglib
+- jdk-proxies
+objectives:
+- A Transaction That Never Rolls Back
+statement: 'Interviewer: a service method calls a second method in the same class. The second method is annotated @Transactional and writes two rows. The first row is saved, the second fails, and the first row stays in the database. Explain why the transaction does not apply, and give two fixes with their trade-offs.'
+examples:
+- input: 'Scenario: A Transaction That Never Rolls Back'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/aop/proxying.html
+concepts:
+- SPRING_BOOT.aop-proxies
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Why: the call from the first method to the second goes through this, which points at the target object, not the proxy. The transaction interceptor is never invoked, so the annotation has no effect. The caller's transaction, if any, is not used for the second method's work either.
+  Fix 1: move the second method to a separate bean that the first bean injects. Calls then pass through the proxy, and the annotation applies. This is the clearest option and is usually preferred.
+  Fix 2: place the transactional boundary on the outer method, so both writes share one transaction. This keeps the design but makes the outer method's scope larger.
+  Fix 3, last resort: expose the proxy and call through it, or enable AspectJ weaving. Both add complexity and are harder to review.
+  Test: an integration test that makes the second write fail and asserts that neither row remains.
+grader: manual-review
+status: PUBLISHED

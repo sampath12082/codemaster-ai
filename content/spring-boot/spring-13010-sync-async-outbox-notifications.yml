@@ -1,0 +1,38 @@
+id: spring-13010-sync-async-outbox-notifications
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Choosing How to Deliver Invoice Notifications
+skills:
+- application-events
+- event-listeners
+- synchronous-delivery
+- transactions
+objectives:
+- Choosing How to Deliver Invoice Notifications
+statement: 'Decide how the billing module should notify other parts of the monolith when an invoice is created. Options: a synchronous application event handled inside the request, an @Async listener on an executor, or an outbox row published to a message broker by a relay. Compare them on consistency, latency, failure handling, and the path to splitting out a service later, then recommend one.'
+examples:
+- input: 'Scenario: Choosing How to Deliver Invoice Notifications'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/beans/context-functionality-events.html
+- https://docs.spring.io/spring-boot/reference/features/spring-application.html
+concepts:
+- SPRING_BOOT.application-events
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Recommendation: use a transactional event (AFTER_COMMIT) that writes an outbox row, and let a relay publish to a broker.
+  Synchronous in-request listeners couple the request latency and its failures to every consumer. A listener that throws after commit does not undo the invoice, so work can be lost silently.
+  An @Async listener removes the latency but keeps the work in memory. A restart between commit and execution loses the notification.
+  The outbox row is written in the same transaction, so the notification is never lost. The relay retries and marks rows as sent. Consumers must be idempotent.
+  Trade-offs: more moving parts, a broker to run, and a delay of seconds. For a single module that only updates a cache, the in-process AFTER_COMMIT listener is enough.
+  The split path is clean because the outbox message already is the integration contract.
+grader: manual-review
+status: PUBLISHED

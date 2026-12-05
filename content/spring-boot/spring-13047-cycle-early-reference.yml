@@ -1,0 +1,65 @@
+id: spring-13047-cycle-early-reference
+technology: SPRING_BOOT
+versions:
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Early References Inside a Cycle
+skills:
+- circular-dependencies
+- constructor-injection
+- setter-injection
+- dependency-graph
+objectives:
+- Early References Inside a Cycle
+statement: The program below models bean creation with setter injection when cycles are allowed. Creating A needs B, and B needs A. When a bean is requested while it is still being created, the container returns an early reference instead of failing. Predict the printed line.
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/beans/dependencies/factory-collaborators.html
+- https://docs.spring.io/spring-boot/reference/features/spring-application.html
+concepts:
+- SPRING_BOOT.circular-dependencies
+quiz:
+  snippet: |
+    import java.util.ArrayList;
+    import java.util.HashMap;
+    import java.util.List;
+    import java.util.Map;
+
+    public class Main {
+        static final Map<String, String> deps = new HashMap<>();
+        static final Map<String, Boolean> started = new HashMap<>();
+        static final List<String> trace = new ArrayList<>();
+
+        static void create(String name) {
+            if (started.containsKey(name)) {
+                trace.add("early " + name);
+                return;
+            }
+            started.put(name, true);
+            trace.add("create " + name);
+            if (deps.containsKey(name)) {
+                create(deps.get(name));
+            }
+            trace.add("ready " + name);
+        }
+
+        public static void main(String[] args) {
+            deps.put("A", "B");
+            deps.put("B", "A");
+            create("A");
+            System.out.println(String.join(",", trace));
+        }
+    }
+  options:
+  - create A,create B,early A,ready B,ready A
+  - create A,create B,create A,ready B,ready A
+  - create A,create B,ready B,ready A
+  - create A,create B,early A,ready A,ready B
+  answer: 0
+  explanation: A starts, marks itself as started, and asks for B. B asks for A, which is already started, so it gets an early reference and logs early A. B then becomes ready, and A finishes last. The output is create A, create B, early A, ready B, ready A. The other lines show a second creation, a missing early reference, or the wrong finishing order.
+grader: quiz
+status: PUBLISHED

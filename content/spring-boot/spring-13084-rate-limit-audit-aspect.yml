@@ -1,0 +1,40 @@
+id: spring-13084-rate-limit-audit-aspect
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: 'Case Study: Rate Limiting and Audit on a Payments API'
+skills:
+- aop
+- proxies
+- self-invocation
+- cglib
+- jdk-proxies
+objectives:
+- 'Case Study: Rate Limiting and Audit on a Payments API'
+statement: 'A payments team needs a rate limit and an audit trail on its public API, without changing each service method. Design the solution with Spring AOP: where the advice applies, how to avoid the proxy pitfalls, how the audit records are written reliably, and how you would test the behaviour. Include the rollout, the failure modes of the aspect itself, and the measures you would track.'
+examples:
+- input: 'Scenario: Case Study: Rate Limiting and Audit on a Payments API'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/aop/proxying.html
+concepts:
+- SPRING_BOOT.aop-proxies
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Where: put a custom annotation on the API service methods, and write one @Around advice bound to that annotation, so the pointcut is narrow and explicit.
+  Proxy pitfalls: keep the annotated methods public, on non-final classes, and call them from controllers or other beans, not from within the same class. Add a test that fails when an annotated method is called through this.
+  Rate limit: the advice checks a token bucket keyed by client id and throws a dedicated exception that maps to HTTP 429. The limit state lives in a shared store, so instances agree.
+  Audit: write the audit entry in the same transaction as the business change, or through an outbox, so the record is not lost. Do not log request bodies or secrets.
+  Failure modes: if the store is down, choose fail-open or fail-closed per endpoint and document it. A bug in the aspect should not block all traffic; keep a kill switch.
+  Tests: slice tests for the advice, an integration test for 429 and the audit record, and a self-invocation test.
+  Rollout: enable on one endpoint in shadow mode, compare counts, then enforce.
+  Measures: 429 rate per client, audit gap count, advice overhead per call, and store latency.
+grader: manual-review
+status: PUBLISHED

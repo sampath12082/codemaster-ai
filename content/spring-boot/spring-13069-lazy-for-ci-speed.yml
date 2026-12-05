@@ -1,0 +1,38 @@
+id: spring-13069-lazy-for-ci-speed
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: 'Review: Lazy Initialisation to Speed Up Tests'
+skills:
+- lazy-initialization
+- startup-time
+- first-use-latency
+- configuration-errors
+objectives:
+- 'Review: Lazy Initialisation to Speed Up Tests'
+statement: 'Review the proposal: a payments service enables spring.main.lazy-initialization for its integration test suite to cut the run time from twenty minutes to six. The change is global and in the base test configuration. Identify the risks, the test gaps it creates, and the changes you would ask for before approval.'
+examples:
+- input: 'Scenario: Review: Lazy Initialisation to Speed Up Tests'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/beans/dependencies/factory-lazy-init.html
+- https://docs.spring.io/spring-boot/reference/features/spring-application.html
+concepts:
+- SPRING_BOOT.lazy-initialization
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Findings:
+  1. The suite will no longer create every bean, so configuration errors in rarely used beans will pass CI and fail in production.
+  2. Payments code paths that run on a schedule or a listener may never execute in tests, which hides regressions.
+  3. The speed gain is real, but it comes from skipping work, not from removing it. The risk is that the suite stops testing what it claims to test.
+  Conditions: keep a separate eager context test that creates every bean; keep lazy mode only for the fast unit-style integration tests; add a contract test for the scheduled and listener paths; report the bean creation count in CI.
+  Approve the speed-up only with the eager context test in the pipeline.
+grader: manual-review
+status: PUBLISHED

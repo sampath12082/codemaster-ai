@@ -1,0 +1,36 @@
+id: spring-13009-order-email-on-rollback
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Confirmation Emails for Rolled-Back Orders
+skills:
+- application-events
+- event-listeners
+- synchronous-delivery
+- transactions
+objectives:
+- Confirmation Emails for Rolled-Back Orders
+statement: 'Interviewer: an OrderService saves an order and calls publishEvent(new OrderPlaced(id)) inside a @Transactional method. An @EventListener sends the confirmation email straight away. Customers sometimes receive an email for an order that was later rolled back. Explain the cause, fix it, and describe how you would test that the fix holds.'
+examples:
+- input: 'Scenario: Confirmation Emails for Rolled-Back Orders'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/beans/context-functionality-events.html
+- https://docs.spring.io/spring-boot/reference/features/spring-application.html
+concepts:
+- SPRING_BOOT.application-events
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: a plain @EventListener runs inside the publisher's transaction, before commit. When the transaction rolls back after the event, the email has already left.
+  Fix: bind the listener to the commit with @TransactionalEventListener(phase = AFTER_COMMIT) so that the email is sent only for committed orders. Keep the listener itself short, and make it idempotent so a retry does not send a second email.
+  Caveat: an exception in an AFTER_COMMIT listener does not roll back the order. If the email must not be lost, write an outbox row in the same transaction and send from a relay.
+  Test: an integration test that forces a rollback after publishing and asserts that no mail was sent, plus a test that a committed order sends exactly one mail. Check the transaction phase in the test with a mock mail sender.
+grader: manual-review
+status: PUBLISHED

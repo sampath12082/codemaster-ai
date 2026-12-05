@@ -1,0 +1,72 @@
+id: spring-13062-lazy-holder-order
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: First Use Creates the Bean
+skills:
+- lazy-initialization
+- startup-time
+- first-use-latency
+- configuration-errors
+objectives:
+- First Use Creates the Bean
+statement: The program below models a lazy holder. The factory runs only on the first call to get. The main method adds log lines in the order the statements run, including the value of a call that is used inside a string. Predict the printed line.
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/beans/dependencies/factory-lazy-init.html
+- https://docs.spring.io/spring-boot/reference/features/spring-application.html
+concepts:
+- SPRING_BOOT.lazy-initialization
+quiz:
+  snippet: |
+    import java.util.ArrayList;
+    import java.util.List;
+    import java.util.function.Supplier;
+
+    public class Main {
+        static final List<String> log = new ArrayList<>();
+
+        static class Lazy<T> {
+            private final Supplier<T> factory;
+            private T value;
+            private boolean created;
+
+            Lazy(Supplier<T> factory) {
+                this.factory = factory;
+            }
+
+            T get() {
+                if (!created) {
+                    value = factory.get();
+                    created = true;
+                }
+                return value;
+            }
+        }
+
+        public static void main(String[] args) {
+            Lazy<String> report = new Lazy<>(() -> {
+                log.add("create report");
+                return "R";
+            });
+            log.add("startup done");
+            log.add("first " + report.get());
+            log.add("second " + report.get());
+            System.out.println(String.join(" | ", log));
+        }
+    }
+  options:
+  - startup done | create report | first R | second R
+  - create report | startup done | first R | second R
+  - startup done | first R | create report | second R
+  - startup done | create report | second R | first R
+  answer: 0
+  explanation: The lazy holder adds nothing at startup. The first call inside the string concatenation runs the factory, which adds create report before the first line is added. The second call returns the stored value. A reader who expects the factory to run at construction, or who forgets that the argument is evaluated before log.add, chooses another line.
+grader: quiz
+status: PUBLISHED

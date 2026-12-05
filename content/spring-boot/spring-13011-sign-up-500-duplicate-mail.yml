@@ -1,0 +1,37 @@
+id: spring-13011-sign-up-500-duplicate-mail
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Sign-Ups Fail After the Row Is Saved
+skills:
+- application-events
+- event-listeners
+- synchronous-delivery
+- transactions
+objectives:
+- Sign-Ups Fail After the Row Is Saved
+statement: 'Symptoms: since a release, some sign-up requests return HTTP 500, yet the user row exists. Support reports that some users receive two welcome emails. Logs show MailSendException after the insert. The welcome email is sent by a synchronous @EventListener on UserRegistered. Diagnose the cause, the immediate mitigation and the lasting fix.'
+examples:
+- input: 'Scenario: Sign-Ups Fail After the Row Is Saved'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/beans/context-functionality-events.html
+- https://docs.spring.io/spring-boot/reference/features/spring-application.html
+concepts:
+- SPRING_BOOT.application-events
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Diagnosis: the listener runs in the request thread after the insert. An SMTP timeout throws inside the listener. Depending on where the transaction boundary sits, the row may already be committed, so the client sees a 500 for a user that exists.
+  Evidence to collect: the trace for a failing request shows the insert and then the mail call; the user table has the row; the mail provider shows timeouts at the same timestamps; the second email matches the client retry.
+  Mitigation: move the mail to AFTER_COMMIT with asynchronous execution so the response no longer depends on SMTP, and disable the retry path that resends sign-ups.
+  Lasting fix: write the welcome intent to an outbox table in the sign-up transaction and send from a relay. Make the send idempotent with a key per user and a unique constraint on that key, so retries cannot send twice.
+  Verify with a dashboard of 500 rate and duplicate-send count, and an alert on mail failures that does not fail the request.
+grader: manual-review
+status: PUBLISHED

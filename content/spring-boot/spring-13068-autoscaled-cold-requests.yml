@@ -1,0 +1,37 @@
+id: spring-13068-autoscaled-cold-requests
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Slow First Requests on Autoscaled Instances
+skills:
+- lazy-initialization
+- startup-time
+- first-use-latency
+- configuration-errors
+objectives:
+- Slow First Requests on Autoscaled Instances
+statement: 'Symptoms: new instances added by autoscaling take forty seconds before the first request succeeds. The p99 latency spikes right after each scale-out, and logs show bean creation during request handling. Lazy initialisation was enabled last sprint. Diagnose the cause and give a fix that keeps the startup benefit without the spike.'
+examples:
+- input: 'Scenario: Slow First Requests on Autoscaled Instances'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/beans/dependencies/factory-lazy-init.html
+- https://docs.spring.io/spring-boot/reference/features/spring-application.html
+concepts:
+- SPRING_BOOT.lazy-initialization
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Diagnosis: lazy initialisation moved bean creation into the first requests on each instance. Several heavy beans are created on demand, and they open connections and read configuration at that moment, which stacks up.
+  Evidence: timing logs show bean creation inside request threads, the spike lines up with first calls to each endpoint, and instances that already served traffic have no spike.
+  Fix: keep the lazy default for rarely used beans, mark the heavy beans that the first request needs as eager with @Lazy(false), and add a warm-up phase before readiness that calls the critical endpoints or their beans.
+  Guard: gate readiness on the warm-up so the load balancer routes traffic only after it is done. Keep the readiness timeout within the scale-out budget.
+  Verify: a load test with scale-out events, comparing p99 before and after the change, and a metric for bean creations during requests, which should stay at zero for the critical beans.
+grader: manual-review
+status: PUBLISHED
