@@ -1,0 +1,36 @@
+id: spring-13053-partially-built-bean-npe
+technology: SPRING_BOOT
+versions:
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: A Rare Null Pointer on a Cycle Path
+skills:
+- circular-dependencies
+- constructor-injection
+- setter-injection
+- dependency-graph
+objectives:
+- A Rare Null Pointer on a Cycle Path
+statement: 'Symptoms: production has run without startup errors for months after the team enabled allow-circular-references to fix a cycle. A rare request path throws a NullPointerException inside a method of PaymentService, only for refunds issued during the first minute after a deployment. Diagnose the cause and explain the fix and the monitoring you would add.'
+examples:
+- input: 'Scenario: A Rare Null Pointer on a Cycle Path'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/beans/dependencies/factory-collaborators.html
+- https://docs.spring.io/spring-boot/reference/features/spring-application.html
+concepts:
+- SPRING_BOOT.circular-dependencies
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Diagnosis: with cycles allowed, a bean can be injected while it is still being created, so its own dependencies may still be null. The refund path uses a field that is set only after the cycle finishes. Under normal traffic that window is short, and the deployment with its many new instances widens it.
+  Evidence: the stack trace shows a null field on a bean that is in the middle of initialisation, the failing requests are within the first minute, and the cycle is listed in the startup debug log.
+  Fix: remove the cycle as planned, or make the field set in the constructor or in an init method that runs before any request. Do not rely on injection order.
+  Mitigation: restrict refunds until readiness passes, which the readiness probe can enforce.
+  Monitoring: an alert on NullPointerException counts per deployment and a check that readiness is refused until the context is complete.
+grader: manual-review
+status: PUBLISHED

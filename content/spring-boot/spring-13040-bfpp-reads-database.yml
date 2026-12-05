@@ -1,0 +1,39 @@
+id: spring-13040-bfpp-reads-database
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: 'Review: A Factory Post-Processor That Reads the Database'
+skills:
+- bean-post-processor
+- bean-factory-post-processor
+- extension-points
+- proxies
+objectives:
+- 'Review: A Factory Post-Processor That Reads the Database'
+statement: 'Review the design: a BeanFactoryPostProcessor reads tenant configuration from the database at startup and registers a DataSource and a set of repositories for each tenant as bean definitions. Identify the risks, the decisions that are hard to reverse, and the changes you would require before approval.'
+examples:
+- input: 'Scenario: Review: A Factory Post-Processor That Reads the Database'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/beans/factory-extension.html
+- https://docs.spring.io/spring-framework/reference/core/beans/dependencies/factory-collaborators.html
+concepts:
+- SPRING_BOOT.bean-post-processors
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Findings:
+  1. A database call during the definition phase couples startup to the database, and the processor runs before the normal infrastructure is ready.
+  2. Dynamic bean definitions per tenant make the set of beans depend on data. A bad row can change the whole graph, and tests cannot easily reproduce it.
+  3. Tenant onboarding needs a restart, which is a release-level action.
+  4. Connection pools created per tenant at startup multiply the database connection count.
+  Requirements: read configuration from a file or a config service with a schema check; create one routing DataSource that selects tenants at runtime; keep definition-time work to a fixed set of beans; add a limit and a metric on the number of tenants.
+  Approve with conditions: the routing approach replaces per-tenant definitions, and the design is reviewed again for connection limits.
+grader: manual-review
+status: PUBLISHED

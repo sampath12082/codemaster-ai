@@ -1,0 +1,67 @@
+id: spring-13033-bpp-phase-order
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Order of Before and After Callbacks
+skills:
+- bean-post-processor
+- bean-factory-post-processor
+- extension-points
+- proxies
+objectives:
+- Order of Before and After Callbacks
+statement: The program below models two post-processors applied to one bean. Spring first calls the before-initialisation method of every processor in order, then the after-initialisation method of every processor in order, passing each result to the next processor. The first processor's after method returns a wrapper. Predict the printed line.
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/beans/factory-extension.html
+- https://docs.spring.io/spring-framework/reference/core/beans/dependencies/factory-collaborators.html
+concepts:
+- SPRING_BOOT.bean-post-processors
+quiz:
+  snippet: |
+    import java.util.ArrayList;
+    import java.util.List;
+
+    public class Main {
+        interface Processor {
+            Object before(Object bean, String name);
+            Object after(Object bean, String name);
+        }
+
+        static final List<String> trace = new ArrayList<>();
+
+        public static void main(String[] args) {
+            List<Processor> processors = new ArrayList<>();
+            processors.add(new Processor() {
+                public Object before(Object b, String n) { trace.add("A.before:" + n); return b; }
+                public Object after(Object b, String n) { trace.add("A.after:" + n); return "proxy(" + b + ")"; }
+            });
+            processors.add(new Processor() {
+                public Object before(Object b, String n) { trace.add("B.before:" + n); return b; }
+                public Object after(Object b, String n) { trace.add("B.after:" + n); return b; }
+            });
+            Object bean = "bean";
+            for (Processor p : processors) {
+                bean = p.before(bean, "svc");
+            }
+            for (Processor p : processors) {
+                bean = p.after(bean, "svc");
+            }
+            System.out.println(trace + " -> " + bean);
+        }
+    }
+  options:
+  - '[A.before:svc, B.before:svc, A.after:svc, B.after:svc] -> proxy(bean)'
+  - '[A.before:svc, A.after:svc, B.before:svc, B.after:svc] -> proxy(bean)'
+  - '[A.before:svc, B.before:svc, A.after:svc, B.after:svc] -> bean'
+  - '[B.before:svc, A.before:svc, B.after:svc, A.after:svc] -> proxy(bean)'
+  answer: 0
+  explanation: All before methods run first, in processor order, and then all after methods run in processor order. The first processor's after method wraps the bean, and the second processor's after method returns its input unchanged, so the wrapper is the final bean. Reading the phases as one processor at a time gives the wrong trace.
+grader: quiz
+status: PUBLISHED

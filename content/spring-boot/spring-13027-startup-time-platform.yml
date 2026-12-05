@@ -1,0 +1,41 @@
+id: spring-13027-startup-time-platform
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: 'Case Study: Four-Minute Startup'
+skills:
+- startup-hooks
+- application-arguments
+- runner-order
+- startup-failure
+objectives:
+- 'Case Study: Four-Minute Startup'
+statement: A platform team's Spring Boot service takes four minutes to become ready. Most of the time is spent in runners that warm caches, precompute tax tables and call a feature service. Autoscaling is too slow to absorb traffic spikes. Plan how you would cut the startup time, keep correctness, and roll out the change. Include the measures and the rollback.
+examples:
+- input: 'Scenario: Case Study: Four-Minute Startup'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-boot/reference/features/spring-application.html
+concepts:
+- SPRING_BOOT.startup-runners
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Baseline: measure time per runner and per refresh phase with logs or a startup timer. Record the time to ready and the time to first successful request.
+  Changes in order of impact:
+  1. Remove remote calls from startup. Tax tables move to a scheduled job that writes to a store the service reads on demand.
+  2. Make caches lazy with a bounded first-use cost, and warm only the top keys in a small runner with a timeout.
+  3. Move the feature service call to a cached value with a fallback, and gate readiness on local state only.
+  4. Keep the runner order explicit with @Order so the dependencies stay visible.
+  Correctness: tests for empty-cache behaviour, a test that readiness is refused until warm-up finishes, and a comparison of computed tax tables before and after.
+  Rollout: canary one percent of instances behind a flag, watch time to ready, error rate and first-request latency, then widen.
+  Rollback: switch the flag off and redeploy the previous image. The job and the store stay in place.
+  Measures: time to ready p50 and p95, first-request error rate, autoscaling lag, and cost per instance hour.
+grader: manual-review
+status: PUBLISHED

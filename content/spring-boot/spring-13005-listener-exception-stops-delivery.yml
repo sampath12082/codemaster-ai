@@ -1,0 +1,63 @@
+id: spring-13005-listener-exception-stops-delivery
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: An Exception Stops the Remaining Listeners
+skills:
+- application-events
+- event-listeners
+- synchronous-delivery
+- transactions
+objectives:
+- An Exception Stops the Remaining Listeners
+statement: The program below models a synchronous event multicaster. Listeners run in registration order on the publishing thread. The second listener throws. Predict the single line printed.
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/beans/context-functionality-events.html
+- https://docs.spring.io/spring-boot/reference/features/spring-application.html
+concepts:
+- SPRING_BOOT.application-events
+quiz:
+  snippet: |
+    import java.util.ArrayList;
+    import java.util.List;
+    import java.util.function.Consumer;
+
+    public class Main {
+        static final List<String> log = new ArrayList<>();
+        static final List<Consumer<String>> listeners = new ArrayList<>();
+
+        static void publish(String event) {
+            for (Consumer<String> l : listeners) {
+                l.accept(event);
+            }
+            log.add("published " + event);
+        }
+
+        public static void main(String[] args) {
+            listeners.add(e -> log.add("first got " + e));
+            listeners.add(e -> { throw new IllegalStateException("boom"); });
+            listeners.add(e -> log.add("third got " + e));
+            try {
+                publish("OrderPlaced");
+            } catch (IllegalStateException ex) {
+                log.add("caught " + ex.getMessage());
+            }
+            System.out.println(String.join("; ", log));
+        }
+    }
+  options:
+  - first got OrderPlaced; caught boom
+  - first got OrderPlaced; third got OrderPlaced; published OrderPlaced; caught boom
+  - published OrderPlaced; caught boom
+  - first got OrderPlaced; caught boom; third got OrderPlaced
+  answer: 0
+  explanation: 'The exception from the second listener leaves the loop, so the third listener never runs and the publish line is never added. The catch block records the message, which is why the output ends with caught boom. Spring behaves the same way with a synchronous listener: the exception reaches the publisher and skips the listeners that have not run yet.'
+grader: quiz
+status: PUBLISHED

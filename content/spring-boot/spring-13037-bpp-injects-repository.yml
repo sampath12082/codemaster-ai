@@ -1,0 +1,36 @@
+id: spring-13037-bpp-injects-repository
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: A Post-Processor That Needs a Repository
+skills:
+- bean-post-processor
+- bean-factory-post-processor
+- extension-points
+- proxies
+objectives:
+- A Post-Processor That Needs a Repository
+statement: 'Interviewer: a team writes a BeanPostProcessor that replaces every DataSource with a wrapper that records query timings. The processor injects a metrics repository with @Autowired. After the change, the log says some beans are not eligible for processing by all BeanPostProcessors, and a service''s @Transactional stops working. Explain what happened and how you would fix it.'
+examples:
+- input: 'Scenario: A Post-Processor That Needs a Repository'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/beans/factory-extension.html
+- https://docs.spring.io/spring-framework/reference/core/beans/dependencies/factory-collaborators.html
+concepts:
+- SPRING_BOOT.bean-post-processors
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  What happened: the processor's own dependency, the metrics repository, is created as soon as the processor is created, which is before the ordinary beans. Beans created in that window are not passed through every processor, including the transaction auto-proxy. The warning is the container saying so.
+  Fix: give the processor a lazy or ObjectProvider dependency so the repository is resolved when it is needed, or move the recording into a plain bean the wrapper calls at runtime. Make the processor static-friendly by declaring it as a static @Bean method if it is registered from a configuration class.
+  Check the wrapper keeps the original type: a DataSource wrapper that is not a DataSource breaks injection points that expect the type.
+  Test: a context test that asserts the transaction proxy exists for the service, and that the warning is absent. Also assert the DataSource bean is the wrapper exactly once.
+grader: manual-review
+status: PUBLISHED

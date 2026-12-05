@@ -1,0 +1,38 @@
+id: spring-13066-global-lazy-speedup
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Turning On Lazy Initialisation for a Large Service
+skills:
+- lazy-initialization
+- startup-time
+- first-use-latency
+- configuration-errors
+objectives:
+- Turning On Lazy Initialisation for a Large Service
+statement: 'Interviewer: a Boot service with two hundred beans takes forty seconds to start, and the team wants to enable spring.main.lazy-initialization to speed up deployments. Walk through the benefits, the risks, and how you would roll this out safely, including how you would test that no configuration error is hidden.'
+examples:
+- input: 'Scenario: Turning On Lazy Initialisation for a Large Service'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/beans/dependencies/factory-lazy-init.html
+- https://docs.spring.io/spring-boot/reference/features/spring-application.html
+concepts:
+- SPRING_BOOT.lazy-initialization
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Benefits: fewer beans created at startup, so readiness comes sooner and autoscaling reacts faster. Less memory at idle.
+  Risks: configuration errors move to the first request. The first request on each path is slower. Beans with startup side effects, such as schedulers or listeners, may not run until used. Lifecycle callbacks and some health checks depend on eager beans.
+  Rollout: first measure the startup phases. Enable laziness in staging for one service, opt critical beans out with @Lazy(false), and run an eager-everything test that creates every bean explicitly.
+  Test: a context test that calls getBeansOfType for key types and fails on any creation error, a smoke test that exercises each endpoint once after deployment, and a readiness gate that waits for the critical beans.
+  Measure: time to ready, first-request latency per endpoint, and error rate in the first minute after deployment.
+  Decision: adopt laziness for the bulk of beans and keep critical ones eager.
+grader: manual-review
+status: PUBLISHED

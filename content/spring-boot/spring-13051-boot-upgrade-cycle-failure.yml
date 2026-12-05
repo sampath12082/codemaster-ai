@@ -1,0 +1,37 @@
+id: spring-13051-boot-upgrade-cycle-failure
+technology: SPRING_BOOT
+versions:
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Cycle Errors After Upgrading to Boot 3.2
+skills:
+- circular-dependencies
+- constructor-injection
+- setter-injection
+- dependency-graph
+objectives:
+- Cycle Errors After Upgrading to Boot 3.2
+statement: 'Interviewer: after upgrading from Boot 2.5 to 3.2, the service fails at startup with a cycle error between OrderService and PaymentService. Both use field injection. The application worked on 2.5 for two years. Walk me through your diagnosis and the fix you would ship, and how you would confirm the cycle is gone.'
+examples:
+- input: 'Scenario: Cycle Errors After Upgrading to Boot 3.2'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/beans/dependencies/factory-collaborators.html
+- https://docs.spring.io/spring-boot/reference/features/spring-application.html
+concepts:
+- SPRING_BOOT.circular-dependencies
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Diagnosis: on 2.5, setter and field cycles were allowed by default, so the cycle was resolved silently with early references. From 2.6 the default is fail-fast, so the same graph now stops startup.
+  Find the cycle: read the full startup error, which names the beans in the cycle, and draw the two injection edges. Check whether either side is a constructor.
+  Fix: decide which direction the dependency should go. If PaymentService needs an order status, pass the id and fetch what it needs through a port, or publish an OrderPaid event that OrderService handles. Move any shared rules into a third bean that both use.
+  Short-term option: allow cycles with the property while the refactor is in progress, and record it as debt with a removal date.
+  Confirm: the startup test passes with the default setting, not the property. Add an architecture test that fails on new cycles between packages.
+  Measure: the number of cycles in the graph at each release, and the startup failures after the upgrade.
+grader: manual-review
+status: PUBLISHED

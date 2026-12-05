@@ -1,0 +1,36 @@
+id: spring-13023-warm-cache-before-traffic
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Requests Fail Before the Cache Is Warm
+skills:
+- startup-hooks
+- application-arguments
+- runner-order
+- startup-failure
+objectives:
+- Requests Fail Before the Cache Is Warm
+statement: 'Interviewer: a CommandLineRunner loads the product catalogue into a cache. Right after deployment, the first few HTTP requests return errors because the cache is empty. The team moved the load into a @PostConstruct method and that made startup hang. Diagnose the timing, and propose a fix that keeps the service out of the load balancer until the cache is ready.'
+examples:
+- input: 'Scenario: Requests Fail Before the Cache Is Warm'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-boot/reference/features/spring-application.html
+concepts:
+- SPRING_BOOT.startup-runners
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Diagnosis: the embedded web server starts accepting connections during the context refresh, before runners are called. Runners therefore race with the first requests. The load balancer sees a healthy process and routes traffic early.
+  Why @PostConstruct hung: it runs during bean creation, so a slow catalogue query delays the whole refresh and can exceed the probe timeout.
+  Fix: keep the load in a runner or a dedicated loader bean, and gate readiness on it. Publish an AvailabilityChangeEvent with ReadinessState.ACCEPTING_TRAFFIC only after the load completes, and expose readiness through the probe. Until then the readiness probe reports not ready, so traffic is not routed.
+  Add a timeout and a fallback: if the load fails, the process should fail startup rather than serve empty data.
+  Test: a startup test that checks readiness is refused until the loader finishes, and a deployment check that no request returns an empty catalogue.
+grader: manual-review
+status: PUBLISHED

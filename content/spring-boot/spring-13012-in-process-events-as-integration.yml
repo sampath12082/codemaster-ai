@@ -1,0 +1,39 @@
+id: spring-13012-in-process-events-as-integration
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: 'Review: In-Process Events as the Module Contract'
+skills:
+- application-events
+- event-listeners
+- synchronous-delivery
+- transactions
+objectives:
+- 'Review: In-Process Events as the Module Contract'
+statement: 'Review the proposal: the billing and shipping modules of one deployable communicate only through Spring application events. The plan is to move shipping into its own service next year, reusing the same event classes. Identify the risks, the decisions that are hard to reverse, and the changes you would ask for before approval.'
+examples:
+- input: 'Scenario: Review: In-Process Events as the Module Contract'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/beans/context-functionality-events.html
+- https://docs.spring.io/spring-boot/reference/features/spring-application.html
+concepts:
+- SPRING_BOOT.application-events
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Findings:
+  1. Events are an in-process contract with synchronous delivery. A listener failure in shipping can break billing's request. Ask for AFTER_COMMIT binding and a failure policy for each listener.
+  2. The event classes carry JPA entities or internal ids. Moving to a service will leak internals. Ask for versioned, serialisable event DTOs with an explicit schema.
+  3. Delivery is at most once in memory. A restart loses events. Ask for an outbox for any event that another service must receive.
+  4. Ordering is not guaranteed across listeners beyond @Order. Ask which consumers depend on order and how that is tested.
+  Hard to reverse: the event schema and the topic naming. Ask for a schema registry or a documented versioning rule.
+  Approve with conditions: the in-process bus stays for side effects inside the module, and the cross-module contract is defined now as versioned events written through an outbox.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,37 @@
+id: spring-13082-final-class-after-kotlin-upgrade
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Startup Failure After Making a Class Final
+skills:
+- aop
+- proxies
+- self-invocation
+- cglib
+- jdk-proxies
+objectives:
+- Startup Failure After Making a Class Final
+statement: 'Symptoms: after a dependency upgrade, the payments service fails at startup with a message that Spring could not generate a CGLIB subclass of a class. Nothing else changed except that a teammate''s migration made the service classes final by default. The class has @Transactional and @Cacheable methods. Diagnose the cause and fix it, and add a guard against the same failure.'
+examples:
+- input: 'Scenario: Startup Failure After Making a Class Final'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/aop/proxying.html
+concepts:
+- SPRING_BOOT.aop-proxies
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Diagnosis: Spring needs a subclass of the bean's class to create a CGLIB proxy for transactional and cache advice. A final class cannot be subclassed, so proxy creation fails and startup stops.
+  Evidence: the error message names the final class, the class declaration shows final, and the failure starts with the migration commit.
+  Fix: remove the final modifier from the class, or keep the class final and move the advised methods into a separate non-final bean. Boot's default proxy-target-class=true still selects CGLIB even when an interface exists, so adding an interface alone does not help. Choose the smallest change that the team can review.
+  Guard: a startup test that loads the full context, a static check that flags final classes annotated with transactional or cache annotations, and a note in the migration checklist.
+  Verify: the test suite starts with the context and the transactional test rolls back a failed write.
+grader: manual-review
+status: PUBLISHED

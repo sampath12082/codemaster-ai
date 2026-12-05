@@ -1,0 +1,38 @@
+id: spring-13026-startup-work-across-services
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: 'Review: Heavy Startup Work in Runners'
+skills:
+- startup-hooks
+- application-arguments
+- runner-order
+- startup-failure
+objectives:
+- 'Review: Heavy Startup Work in Runners'
+statement: 'Review the design: twenty microservices each run several CommandLineRunners that warm caches, call three other services to fetch configuration and build search indexes. Readiness is reported only after the runners finish. Identify the risks, the dependencies that break deployments, and the changes you would require.'
+examples:
+- input: 'Scenario: Review: Heavy Startup Work in Runners'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-boot/reference/features/spring-application.html
+concepts:
+- SPRING_BOOT.startup-runners
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Findings:
+  1. Startup depends on other services. If one is down, every service that calls it fails to start, which couples release and recovery.
+  2. Warm-up work multiplies load on shared dependencies when many instances start together. Ask for rate limits and jitter.
+  3. Readiness after all runners makes startup time a release risk. Ask for a budget per service and a metric per runner.
+  4. Search index builds belong to a job, not to every instance. Ask for a single writer.
+  Requirements: runners may read local or cached configuration only; remote fetches must have timeouts and a fallback; heavy work moves to a job; readiness depends on local state only, with a separate health check for dependencies.
+  Approve with conditions after the list above is addressed, and track time to ready per service.
+grader: manual-review
+status: PUBLISHED

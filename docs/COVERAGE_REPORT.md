@@ -9,7 +9,7 @@ Target for every metric: 95%. Metrics below target are flagged INCOMPLETE.
 | Technology | Concepts | Question types | Difficulty | Versions | Coding challenges | Tagged items | Status |
 |---|---|---|---|---|---|---|---|
 | Java | 100.0% | 100.0% | 99.8% | 100.0% | 100.0% | 5736 / 5766 | COMPLETE |
-| Spring Boot | 35.0% | 10.4% | 12.6% | 20.4% | 23.5% | 277 / 287 | INCOMPLETE |
+| Spring Boot | 38.0% | 13.4% | 15.6% | 23.8% | 26.5% | 362 / 372 | INCOMPLETE |
 | AWS | 69.0% | 5.5% | 10.0% | 69.0% | 0.0% | 147 / 181 | INCOMPLETE |
 | Distributed systems | 100.0% | 100.0% | 98.9% | 100.0% | 100.0% | 1992 / 1992 | COMPLETE |
 | Solution architecture | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 448 / 448 | COMPLETE |
@@ -201,7 +201,7 @@ None.
 
 **Status: INCOMPLETE.** 5 of 5 metrics are below the 95% target.
 
-Published items: 287. Tagged: 277. Untagged: 10. Countable concepts: 200. Versions: 2.5, 2.7, 3.0, 3.2, 3.5.
+Published items: 372. Tagged: 362. Untagged: 10. Countable concepts: 200. Versions: 2.5, 2.7, 3.0, 3.2, 3.5.
 
 Untagged items are not counted, so every number below is a lower bound until they are tagged.
 
@@ -209,11 +209,11 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 | Metric | Achieved / possible | Value | Target | Status |
 |---|---|---|---|---|
-| Concept coverage | 70 / 200 | 35.0% | 95% | INCOMPLETE |
-| Question type coverage | 291 / 2800 | 10.4% | 95% | INCOMPLETE |
-| Difficulty coverage | 202 / 1600 | 12.6% | 95% | INCOMPLETE |
-| Version coverage | 185 / 905 | 20.4% | 95% | INCOMPLETE |
-| Coding challenge coverage | 47 / 200 | 23.5% | 95% | INCOMPLETE |
+| Concept coverage | 76 / 200 | 38.0% | 95% | INCOMPLETE |
+| Question type coverage | 375 / 2800 | 13.4% | 95% | INCOMPLETE |
+| Difficulty coverage | 250 / 1600 | 15.6% | 95% | INCOMPLETE |
+| Version coverage | 215 / 905 | 23.8% | 95% | INCOMPLETE |
+| Coding challenge coverage | 53 / 200 | 26.5% | 95% | INCOMPLETE |
 
 ### Coverage by domain
 
@@ -221,7 +221,7 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 
 | Domain | Concepts | Concept coverage | Question types | Difficulty | Status |
 |---|---|---|---|---|---|
-| Core container and dependency injection | 33 | 39.4% | 36.6% | 36.7% | INCOMPLETE |
+| Core container and dependency injection | 33 | 57.6% | 54.8% | 54.9% | INCOMPLETE |
 | Web and REST | 30 | 43.3% | 3.8% | 7.5% | INCOMPLETE |
 | Data access | 31 | 41.9% | 4.6% | 7.3% | INCOMPLETE |
 | Security | 30 | 86.7% | 10.0% | 17.9% | INCOMPLETE |
@@ -237,61 +237,49 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 
 | Format | Items | Concepts with the format | Concepts without |
 |---|---|---|---|
-| MCQ | 34 | 39 | 161 |
-| MULTI_SELECT | 20 | 22 | 178 |
-| FILL_BLANK | 18 | 20 | 180 |
-| TRUE_FALSE | 23 | 26 | 174 |
-| OUTPUT_PREDICTION | 17 | 17 | 183 |
-| DEBUGGING | 15 | 15 | 185 |
-| CODE_COMPLETION | 15 | 15 | 185 |
-| CODING_CHALLENGE | 45 | 47 | 153 |
-| REFACTORING | 15 | 15 | 185 |
-| SCENARIO_INTERVIEW | 15 | 15 | 185 |
-| ARCHITECTURE_REVIEW | 15 | 15 | 185 |
-| DESIGN_DECISION | 15 | 15 | 185 |
-| PRODUCTION_DIAGNOSIS | 15 | 15 | 185 |
-| CASE_STUDY | 15 | 15 | 185 |
+| MCQ | 40 | 45 | 155 |
+| MULTI_SELECT | 26 | 28 | 172 |
+| FILL_BLANK | 24 | 26 | 174 |
+| TRUE_FALSE | 30 | 32 | 168 |
+| OUTPUT_PREDICTION | 23 | 23 | 177 |
+| DEBUGGING | 21 | 21 | 179 |
+| CODE_COMPLETION | 21 | 21 | 179 |
+| CODING_CHALLENGE | 51 | 53 | 147 |
+| REFACTORING | 21 | 21 | 179 |
+| SCENARIO_INTERVIEW | 21 | 21 | 179 |
+| ARCHITECTURE_REVIEW | 21 | 21 | 179 |
+| DESIGN_DECISION | 21 | 21 | 179 |
+| PRODUCTION_DIAGNOSIS | 21 | 21 | 179 |
+| CASE_STUDY | 21 | 21 | 179 |
 
 ### Difficulty levels (Level 3)
 
 | Level | Source | Items | Concepts with the level | Concepts without |
 |---|---|---|---|---|
-| L1 Beginner | not produced by the mapping | 15 | 15 | 185 |
-| L2 Basic | mapped from EASY | 52 | 39 | 161 |
-| L3 Intermediate | mapped from MEDIUM | 58 | 47 | 153 |
-| L4 Advanced | mapped from HARD | 45 | 41 | 159 |
-| L5 Senior Engineer | not produced by the mapping | 47 | 15 | 185 |
-| L6 Lead Engineer | not produced by the mapping | 15 | 15 | 185 |
-| L7 Architect | not produced by the mapping | 30 | 15 | 185 |
-| L8 Engineering Manager | not produced by the mapping | 15 | 15 | 185 |
+| L1 Beginner | not produced by the mapping | 22 | 21 | 179 |
+| L2 Basic | mapped from EASY | 64 | 45 | 155 |
+| L3 Intermediate | mapped from MEDIUM | 70 | 53 | 147 |
+| L4 Advanced | mapped from HARD | 57 | 47 | 153 |
+| L5 Senior Engineer | not produced by the mapping | 65 | 21 | 179 |
+| L6 Lead Engineer | not produced by the mapping | 21 | 21 | 179 |
+| L7 Architect | not produced by the mapping | 42 | 21 | 179 |
+| L8 Engineering Manager | not produced by the mapping | 21 | 21 | 179 |
 
 ### Versions
 
 | Version | Applicable concepts | Covered | Value |
 |---|---|---|---|
-| 2.5 | 167 | 15 | 9.0% |
-| 2.7 | 169 | 15 | 8.9% |
-| 3.0 | 176 | 15 | 8.5% |
-| 3.2 | 196 | 70 | 35.7% |
-| 3.5 | 197 | 70 | 35.5% |
+| 2.5 | 167 | 21 | 12.6% |
+| 2.7 | 169 | 21 | 12.4% |
+| 3.0 | 176 | 21 | 11.9% |
+| 3.2 | 196 | 76 | 38.8% |
+| 3.5 | 197 | 76 | 38.6% |
 
-### Missing concepts (130 of 200)
+### Missing concepts (124 of 200)
 
-
-**Core container and dependency injection > Bean lifecycle and extension points > Lifecycle**
-
-- `SPRING_BOOT.application-events` Application events and @EventListener [2.5, 2.7, 3.0, 3.2, 3.5]
-- `SPRING_BOOT.startup-runners` ApplicationRunner and CommandLineRunner startup hooks [2.5, 2.7, 3.0, 3.2, 3.5]
-- `SPRING_BOOT.bean-post-processors` BeanPostProcessor and BeanFactoryPostProcessor [2.5, 2.7, 3.0, 3.2, 3.5]
-
-**Core container and dependency injection > Bean lifecycle and extension points > Dependency graph**
-
-- `SPRING_BOOT.circular-dependencies` Circular dependencies (allowed before Boot 2.6, failing by default from 2.6) [2.5, 2.7, 3.0, 3.2, 3.5]
-- `SPRING_BOOT.lazy-initialization` Lazy bean initialisation and its trade-offs [2.5, 2.7, 3.0, 3.2, 3.5]
 
 **Core container and dependency injection > Spring AOP > Proxies**
 
-- `SPRING_BOOT.aop-proxies` Proxy-based AOP: JDK dynamic proxies versus CGLIB [2.5, 2.7, 3.0, 3.2, 3.5]
 - `SPRING_BOOT.cglib-default` CGLIB proxies as the Boot default (proxyTargetClass) [2.5, 2.7, 3.0, 3.2, 3.5]
 - `SPRING_BOOT.self-invocation` Self-invocation bypasses proxies (@Transactional, @Async, @Cacheable) [2.5, 2.7, 3.0, 3.2, 3.5]
 - `SPRING_BOOT.proxy-limits` Final classes and methods cannot be proxied by CGLIB [2.5, 2.7, 3.0, 3.2, 3.5]
