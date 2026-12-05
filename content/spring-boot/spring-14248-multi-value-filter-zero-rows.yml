@@ -1,0 +1,39 @@
+id: spring-14248-multi-value-filter-zero-rows
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Filter Returns Nothing in Production
+skills:
+- sql-injection
+- jdbc
+- spring-boot
+objectives:
+- Filter Returns Nothing in Production
+statement: |
+  A product search lets users pick several categories at once. In production, a search for three categories returns no rows. The same code finds the rows in testing, where the test passes a list of three categories. The production form sends the choices as one text field, "books,music,films", and the controller passes that text to the query unchanged.
+
+  Diagnose the cause, say how you would confirm it, and give the fix.
+examples:
+- input: 'Scenario: Filter Returns Nothing in Production'
+  output: Comma-joined text bound as a single value, confirmed by logs, fixed by splitting into a list
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/jdbc/core.html
+- https://docs.spring.io/spring-boot/reference/data/sql.html
+- https://owasp.org/www-community/attacks/SQL_Injection
+concepts:
+- SPRING_BOOT.named-parameters
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Likely cause: the query has an IN clause with one named placeholder. The controller passes one text value, so the database compares category with the whole string "books,music,films", which matches nothing.
+  Confirm: log the bound value and the SQL; compare the test call with the production call; check that the parameter is a string, not a list.
+  Fix: split the text in the controller into a list of trimmed values, then bind the list to the placeholder. Reject an empty list early.
+  Prevent: add a test that sends the same text the form sends, and a test with a list of one and of three categories.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,38 @@
+id: spring-14223-queryforobject-after-deletion
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Profile Page Fails After Account Deletion
+skills:
+- jdbc
+- sql
+- spring-boot
+objectives:
+- Profile Page Fails After Account Deletion
+statement: |
+  After a user deletes an account, the profile page for a related user fails with a 500 error. The logs show EmptyResultDataAccessException at the queryForObject call in the profile lookup. The page worked for every user before the deletion feature shipped.
+
+  Diagnose the cause, say how you would confirm it, and give the fix.
+examples:
+- input: 'Scenario: Profile Page Fails After Account Deletion'
+  output: Cause (single-row query on a missing row), a reproduction, and a fix with a business decision
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/jdbc/core.html
+- https://docs.spring.io/spring-boot/reference/data/sql.html
+concepts:
+- SPRING_BOOT.jdbc-template
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Likely cause: the lookup uses queryForObject for a row that can now be missing. A deleted account leaves a reference that finds no row, so the template throws and the page fails.
+  Confirm: reproduce by deleting a test account and loading the page; check the stack trace points to the lookup; check the database for orphan references.
+  Fix: decide the business rule first. If the profile should show a placeholder, use query() with a list and return an empty result. If the reference should not exist, fix the delete flow so that it also removes or updates the reference.
+  Prevent: add a test for the deleted-account case and a foreign key where the model allows it.
+grader: manual-review
+status: PUBLISHED

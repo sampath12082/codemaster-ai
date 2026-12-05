@@ -1,0 +1,39 @@
+id: spring-14212-async-after-commit-review
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Reviewing an Async After-Commit Listener
+skills:
+- transactions
+- domain-events
+- spring-boot
+objectives:
+- Reviewing an Async After-Commit Listener
+statement: |
+  A team's listener is marked with @Async and @TransactionalEventListener. After an order is committed, it calls a payment provider (an outside company that charges cards) to take the money. The provider sometimes takes 20 seconds and sometimes times out.
+
+  Review this design. List the risks in order of importance, and propose changes that a team can make in a sprint.
+examples:
+- input: 'Scenario: Reviewing an Async After-Commit Listener'
+  output: A ranked risk list covering a committed order without payment, async thread context, timeouts and idempotency, with a sprint-sized fix
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/event.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction.html
+concepts:
+- SPRING_BOOT.transactional-event-listener
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Main risk: the order is already committed, so a failed charge cannot roll the order back. The system can show a confirmed order that was never paid for. The design needs a clear state, such as PAYMENT_PENDING, and a way to fix it.
+  Second risk: @Async runs the listener on another thread, outside the original transaction. Errors there are easy to miss unless they are logged and monitored.
+  Third risk: a timeout does not tell the team whether the charge happened. Calls need an idempotency key so that a retry does not charge twice.
+  Changes: store the payment request as an outbox row in the order transaction; a job sends it with retries and an idempotency key; keep the order in a pending state until the provider confirms; alert on requests stuck too long; add tests for timeout and duplicate delivery.
+  Note that a listener is not the right place to own money movement without these guards.
+grader: manual-review
+status: PUBLISHED

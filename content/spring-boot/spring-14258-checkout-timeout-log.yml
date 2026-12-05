@@ -1,0 +1,38 @@
+id: spring-14258-checkout-timeout-log
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Checkout Times Out Under Load
+skills:
+- connection-pool
+- hikari
+- spring-boot
+objectives:
+- Checkout Times Out Under Load
+statement: |
+  During a sale, the checkout page slows down. The logs show the message "Connection is not available, request timed out after 30000ms" many times in a row. The database itself looks healthy.
+
+  Interview question: what does the message mean, and what would you check first? What would you not change right away?
+examples:
+- input: 'Scenario: Checkout Times Out Under Load'
+  output: The message means the pool was full; check holders and slow work before raising the pool size
+reference_links:
+- https://github.com/brettwooldridge/HikariCP/wiki/About-Pool-Sizing
+- https://docs.spring.io/spring-boot/reference/data/sql.html
+concepts:
+- SPRING_BOOT.connection-pool
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Meaning: requests waited 30 seconds for a free connection from the pool and gave up. The pool was full. The database is not necessarily the problem.
+  Check first: how many connections were active and how many requests were waiting; which queries or transactions held connections the longest; whether any code path forgets to close connections; whether a long operation, such as a call to a payment provider, runs while a connection is held.
+  Do not change right away: the maximum pool size. A bigger pool may move the queue to the database and make it worse.
+  Likely fixes: shorten the time that connections are held, remove slow queries, and move remote calls out of the transaction. Then decide the pool size from load tests.
+grader: manual-review
+status: PUBLISHED

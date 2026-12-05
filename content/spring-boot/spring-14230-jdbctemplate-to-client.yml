@@ -1,0 +1,47 @@
+id: spring-14230-jdbctemplate-to-client
+technology: SPRING_BOOT
+versions:
+- '3.2'
+- '3.5'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Move a Positional Query to JdbcClient
+skills:
+- jdbc
+- sql
+- spring-boot
+objectives:
+- Move a Positional Query to JdbcClient
+statement: |
+  The method below uses JdbcTemplate with a positional placeholder and a lambda row mapper. The project runs on Spring Boot 3.5. Refactor the method to use JdbcClient with a named parameter. Keep the same result: the customers in the city, ordered by name.
+
+  ```java
+  public List<Customer> findInCity(String city) {
+      return jdbcTemplate.query(
+              "select id, name, city from customers where city = ? order by name",
+              (rs, rowNum) -> new Customer(rs.getLong("id"), rs.getString("name")),
+              city);
+  }
+  ```
+signature: public List<Customer> findInCity(String city)
+examples:
+- input: findInCity("Leeds") and Ana and Ben live there
+  output: '[Ana, Ben] in name order'
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/jdbc/core.html
+- https://docs.spring.io/spring-boot/reference/data/sql.html
+concepts:
+- SPRING_BOOT.jdbc-client
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  public List<Customer> findInCity(String city) {
+      return jdbcClient.sql("select id, name, city from customers where city = :city order by name")
+              .param("city", city)
+              .query((rs, rowNum) -> new Customer(rs.getLong("id"), rs.getString("name")))
+              .list();
+  }
+
+  Explanation for the reviewer: the SQL keeps the same meaning, and the value is still bound, never joined. The named parameter makes the call easier to read when more values are added. Refactor only in code that is already being changed, since JdbcTemplate still works well.
+grader: manual-review
+status: PUBLISHED

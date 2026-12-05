@@ -1,0 +1,51 @@
+id: spring-14244-concatenated-sales-filter
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace Joined Text With Named Values
+skills:
+- sql-injection
+- jdbc
+- spring-boot
+objectives:
+- Replace Joined Text With Named Values
+statement: |
+  The method below builds its SQL by joining the city and the year into the string. It works, but a city with an apostrophe breaks it, and it is open to SQL injection.
+
+  ```java
+  public List<Sale> salesFor(String city, int year) {
+      String sql = "select id, city, amount from sales where city = '" + city
+              + "' and year = " + year;
+      return jdbcTemplate.query(sql, saleMapper);
+  }
+  ```
+
+  Refactor the method to use NamedParameterJdbcTemplate with named values. Keep the same result: the sales in that city and year. Keep the saleMapper.
+signature: public List<Sale> salesFor(String city, int year)
+examples:
+- input: salesFor("Leeds", 2025) with two sales that match
+  output: the two sales
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/jdbc/core.html
+- https://docs.spring.io/spring-boot/reference/data/sql.html
+- https://owasp.org/www-community/attacks/SQL_Injection
+concepts:
+- SPRING_BOOT.named-parameters
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  public List<Sale> salesFor(String city, int year) {
+      String sql = "select id, city, amount from sales where city = :city and year = :year";
+      Map<String, Object> params = Map.of("city", city, "year", year);
+      return namedJdbc.query(sql, params, saleMapper);
+  }
+
+  Explanation for the reviewer: the apostrophe now travels as data, so it cannot break the query. Map.of takes the int as an Integer, which is fine for the year column. The mapper is reused unchanged.
+grader: manual-review
+status: PUBLISHED

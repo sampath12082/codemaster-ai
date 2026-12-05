@@ -1,0 +1,90 @@
+id: spring-14208-signup-email-after-commit
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Move a Direct Email Call Behind an Event
+skills:
+- transactions
+- domain-events
+- spring-boot
+objectives:
+- Move a Direct Email Call Behind an Event
+statement: |
+  The method below sends a welcome email inside the transaction, before the commit. If the commit later fails, the email still went out for a user who was never saved.
+
+  ```java
+  @Service
+  public class SignupService {
+      private final UserRepository users;
+      private final MailSender mail;
+
+      public SignupService(UserRepository users, MailSender mail) {
+          this.users = users;
+          this.mail = mail;
+      }
+
+      @Transactional
+      public User signUp(String email) {
+          User user = users.save(new User(email));
+          mail.sendWelcome(email);
+          return user;
+      }
+  }
+  ```
+
+  Refactor it so the welcome email is sent only after the new user is committed. Use a domain event named UserRegistered and a @TransactionalEventListener. Keep the method name, the parameter and the return value the same.
+signature: public User signUp(String email)
+examples:
+- input: signUp("ana@example.com") and the commit succeeds
+  output: User returned; the welcome email is sent after the commit
+- input: signUp("ana@example.com") and the commit fails
+  output: No welcome email is sent
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/event.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction.html
+concepts:
+- SPRING_BOOT.transactional-event-listener
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  @Service
+  public class SignupService {
+      private final UserRepository users;
+      private final ApplicationEventPublisher publisher;
+
+      public SignupService(UserRepository users, ApplicationEventPublisher publisher) {
+          this.users = users;
+          this.publisher = publisher;
+      }
+
+      @Transactional
+      public User signUp(String email) {
+          User user = users.save(new User(email));
+          publisher.publishEvent(new UserRegistered(user.getId(), email));
+          return user;
+      }
+  }
+
+  @Component
+  class WelcomeMailListener {
+      private final MailSender mail;
+
+      WelcomeMailListener(MailSender mail) {
+          this.mail = mail;
+      }
+
+      @TransactionalEventListener
+      public void onRegistered(UserRegistered event) {
+          mail.sendWelcome(event.email());
+      }
+  }
+
+  Explanation for the reviewer: the save and the event stay in one place, and the email moves to a listener that runs after commit. Behaviour for a successful sign-up is unchanged. Behaviour for a failed commit is now correct, because no email is sent.
+grader: manual-review
+status: PUBLISHED

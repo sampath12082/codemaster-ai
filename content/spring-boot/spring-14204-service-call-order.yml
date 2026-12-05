@@ -1,0 +1,58 @@
+id: spring-14204-service-call-order
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Output Order With a Transactional Listener
+skills:
+- transactions
+- domain-events
+- spring-boot
+objectives:
+- Output Order With a Transactional Listener
+statement: A service method runs inside a transaction. It prints a line, publishes an event, and then prints a second line. A listener marked with @TransactionalEventListener (default phase) prints a line when it runs. Assume the commit succeeds. Which output is printed, in order? OrderPlaced is a record with one field, id.
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/event.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction.html
+concepts:
+- SPRING_BOOT.transactional-event-listener
+quiz:
+  snippet: |
+    @Service
+    public class OrderService {
+        private final ApplicationEventPublisher publisher;
+
+        public OrderService(ApplicationEventPublisher publisher) {
+            this.publisher = publisher;
+        }
+
+        @Transactional
+        public void placeOrder(String id) {
+            System.out.println("saving " + id);
+            publisher.publishEvent(new OrderPlaced(id));
+            System.out.println("saved " + id);
+        }
+    }
+
+    @Component
+    class MailListener {
+        @TransactionalEventListener
+        public void onOrderPlaced(OrderPlaced event) {
+            System.out.println("mail " + event.id());
+        }
+    }
+  options:
+  - saving A1 | saved A1 | mail A1
+  - saving A1 | mail A1 | saved A1
+  - mail A1 | saving A1 | saved A1
+  - saving A1 | saved A1
+  answer: 0
+  explanation: The method prints saving, publishes the event, and prints saved. The listener is not run at the publish call. It waits until the transactional proxy commits, which happens after placeOrder returns. So mail prints last. Learners often expect the listener to run at the publish line. That is the mistake this question is testing. The fourth option leaves out the listener entirely, which would happen if the transaction never committed.
+grader: quiz
+status: PUBLISHED

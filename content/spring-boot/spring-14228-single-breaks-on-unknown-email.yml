@@ -1,0 +1,50 @@
+id: spring-14228-single-breaks-on-unknown-email
+technology: SPRING_BOOT
+versions:
+- '3.2'
+- '3.5'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: A Missing Customer Returns a Server Error
+skills:
+- jdbc
+- sql
+- spring-boot
+objectives:
+- A Missing Customer Returns a Server Error
+statement: |
+  The endpoint /customers?email=... returns HTTP 500 when no customer has the email. The team expected a 404 Not Found. The method is below.
+
+  ```java
+  public Customer findByEmail(String email) {
+      return jdbcClient.sql("select id, name, email from customers where email = :email")
+              .param("email", email)
+              .query(Customer.class)
+              .single();
+  }
+  ```
+
+  Find the defect, explain it in plain words, and fix the method. Describe the controller change that turns the not-found case into a 404.
+signature: public Optional<Customer> findByEmail(String email)
+examples:
+- input: findByEmail("ana@example.com") and Ana exists
+  output: Optional holding Ana
+- input: findByEmail("nobody@example.com")
+  output: empty Optional; the controller returns 404
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/jdbc/core.html
+- https://docs.spring.io/spring-boot/reference/data/sql.html
+concepts:
+- SPRING_BOOT.jdbc-client
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Defect: single() expects exactly one row. When no row matches, it throws, and the error turns into a 500 response. Fix: change the return type to Optional<Customer> and call optional() instead of single(). The controller then maps the empty case to a 404:
+
+      return customerService.findByEmail(email)
+              .map(ResponseEntity::ok)
+              .orElseGet(() -> ResponseEntity.notFound().build());
+
+  Explanation for the reviewer: the not-found answer is now normal data, not an error. Keep single() for lookups where a missing row really is a bug.
+grader: manual-review
+status: PUBLISHED
