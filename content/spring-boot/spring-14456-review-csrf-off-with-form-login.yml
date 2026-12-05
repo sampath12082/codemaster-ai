@@ -1,0 +1,46 @@
+id: spring-14456-review-csrf-off-with-form-login
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Reviewing a Chain That Turns Off CSRF and Uses Stateless Sessions on Boot 3.2
+skills:
+- spring-security
+- csrf
+- web-security
+- tokens
+objectives:
+- Reviewing a Chain That Turns Off CSRF and Uses Stateless Sessions on Boot 3.2
+statement: |
+  Review this Spring Boot 3.2 configuration. List the risks, and say how you would change it.
+
+  ```
+  @Bean
+  SecurityFilterChain chain(HttpSecurity http) throws Exception {
+      http.csrf(csrf -> csrf.disable())
+          .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+          .authorizeHttpRequests(a -> a
+              .requestMatchers("/login", "/css/**").permitAll()
+              .anyRequest().authenticated())
+          .formLogin(Customizer.withDefaults());
+      return http.build();
+  }
+  ```
+examples:
+- input: 'Scenario: Reviewing a Chain That Turns Off CSRF and Uses Stateless Sessions on Boot 3.2'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-security/reference/servlet/exploits/csrf.html
+- https://docs.spring.io/spring-security/reference/
+concepts:
+- SPRING_BOOT.csrf
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Problems: 1) CSRF is off for every path, including the form login and the pages that change data with cookies. Any malicious site can send a request that the browser completes with the user's cookies. 2) STATELESS tells Spring not to keep the login between requests. Form login relies on a session, so the user is logged out on the next request, or the login never sticks. The two settings contradict each other. 3) The chain mixes a JSON API and browser pages, so one choice is wrong for one of them.
+  Fix: split into two chains. An API chain for /api/** can turn CSRF off and use STATELESS with Bearer tokens. A web chain for the pages keeps CSRF on and uses the normal session policy with form login. Test each chain: a POST without a token must fail on the web chain, and a Bearer call must succeed on the API chain.
+grader: manual-review
+status: PUBLISHED

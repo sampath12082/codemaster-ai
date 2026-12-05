@@ -1,0 +1,59 @@
+id: spring-14432-review-claim-service-method-security
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Reviewing Method Security in a Claims Service on Spring Boot 3.2
+skills:
+- spring-security
+- method-security
+- preauthorize
+- authorization
+objectives:
+- Reviewing Method Security in a Claims Service on Spring Boot 3.2
+statement: |
+  Review this service class from a Spring Boot 3.2 app. The configuration class enables @EnableMethodSecurity(securedEnabled = true). List the risks and the changes you would make.
+
+  ```
+  @Service
+  public class ClaimService {
+
+      @Secured("ROLE_ADMIN")
+      public void purgeAll() {
+          // deletes every claim
+      }
+
+      @PreAuthorize("hasRole('ADMIN')")
+      public void approve(Long id) {
+          // marks the claim as approved
+      }
+
+      @PreAuthorize("hasRole('ADMIN')")
+      private void audit(Long id) {
+          // writes an audit line
+      }
+
+      public void approveAndAudit(Long id) {
+          approve(id);
+          audit(id);
+      }
+  }
+  ```
+examples:
+- input: 'Scenario: Reviewing Method Security in a Claims Service on Spring Boot 3.2'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-security/reference/servlet/authorization/method-security.html
+- https://docs.spring.io/spring-security/reference/
+concepts:
+- SPRING_BOOT.method-security
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Problems: 1) Two annotation styles are mixed. @Secured needs the full name ROLE_ADMIN, while hasRole takes the name without the prefix. Mixing them invites mistakes. Pick @PreAuthorize for the whole class. 2) The check on audit is ignored, because Spring does not check private methods. 3) approveAndAudit calls approve from inside the same class, so the proxy is skipped and the check on approve never runs for that call. 4) approveAndAudit has no check of its own, so any caller can reach the approval path through it. 5) purgeAll deletes everything, and it is protected only by a string that is easy to change.
+  Fix: use @PreAuthorize throughout, make audit public or move it to another bean, put a check on approveAndAudit, and add a test that calls each method as a user without the ADMIN role and expects 403.
+grader: manual-review
+status: PUBLISHED

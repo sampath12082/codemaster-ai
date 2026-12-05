@@ -1,0 +1,45 @@
+id: spring-14421-review-mixed-role-rules-boot-32
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Reviewing Mixed Role Rules on Spring Boot 3.2
+skills:
+- spring-security
+- authorities
+- roles
+- authorization
+objectives:
+- Reviewing Mixed Role Rules on Spring Boot 3.2
+statement: |
+  Review this Spring Boot 3.2 security configuration. List what is wrong or risky, and say how you would change it.
+
+  ```
+  @Bean
+  SecurityFilterChain chain(HttpSecurity http) throws Exception {
+      http.authorizeHttpRequests(auth -> auth
+          .requestMatchers("/admin/**").hasRole("admin")
+          .requestMatchers("/reports/**").hasAuthority("ROLE_REPORTER")
+          .requestMatchers("/reports/export/**").hasRole("REPORTER")
+          .anyRequest().authenticated());
+      return http.build();
+  }
+  ```
+examples:
+- input: 'Scenario: Reviewing Mixed Role Rules on Spring Boot 3.2'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-security/reference/servlet/authorization/authorize-http-requests.html
+- https://docs.spring.io/spring-security/reference/
+concepts:
+- SPRING_BOOT.role-authorization
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Problems: 1) hasRole("admin") checks for ROLE_admin. Authorities in this app are written in upper case, so the rule does not match the admins who really exist. Use upper case everywhere. 2) Two styles give the same result: hasAuthority("ROLE_REPORTER") and hasRole("REPORTER") check the same name. Pick one style. 3) The first matching rule wins. The rule for /reports/** already matches /reports/export/..., so the later export rule never runs. Put the more specific rule first. 4) The rule set has no tests in the code, so the mistakes above are easy to miss.
+  Fix: use upper-case role names and one style, order the rules from specific to general, keep anyRequest().authenticated() last, and add a test for each path with a user who lacks the right role.
+grader: manual-review
+status: PUBLISHED

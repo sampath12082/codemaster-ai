@@ -1,0 +1,45 @@
+id: spring-14445-review-entry-point-codes-swapped
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Reviewing Entry Point and Denied Handler Codes on Boot 3.2
+skills:
+- spring-security
+- http-status
+- authentication
+- authorization
+objectives:
+- Reviewing Entry Point and Denied Handler Codes on Boot 3.2
+statement: |
+  Review this Spring Boot 3.2 security configuration. List the problems and say how you would fix them.
+
+  ```
+  @Bean
+  SecurityFilterChain chain(HttpSecurity http) throws Exception {
+      http.exceptionHandling(ex -> ex
+              .authenticationEntryPoint((request, response, e) -> response.sendError(403))
+              .accessDeniedHandler((request, response, e) -> response.sendError(401)))
+          .authorizeHttpRequests(a -> a.anyRequest().authenticated())
+          .httpBasic(Customizer.withDefaults());
+      return http.build();
+  }
+  ```
+examples:
+- input: 'Scenario: Reviewing Entry Point and Denied Handler Codes on Boot 3.2'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-security/reference/servlet/authentication/index.html
+- https://docs.spring.io/spring-security/reference/servlet/authorization/index.html
+concepts:
+- SPRING_BOOT.http-status-401-403
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Problems: the two codes are swapped. A request with no login gets 403, but it should get 401, so the client never learns that it must log in. A logged-in user who lacks a permission gets 401, which tells the client to log in again, so the user is sent in a loop. Both handlers are doing the opposite of their names.
+  Fix: send 401 from the authentication entry point, and 403 from the access-denied handler. Use response.sendError with the matching constant, or set the status and write a short body. Test both paths: no credentials gives 401 with a WWW-Authenticate header, and a logged-in user without the role gives 403.
+grader: manual-review
+status: PUBLISHED

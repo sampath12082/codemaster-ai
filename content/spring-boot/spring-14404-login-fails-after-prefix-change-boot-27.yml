@@ -1,0 +1,32 @@
+id: spring-14404-login-fails-after-prefix-change-boot-27
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Login Fails for Old Accounts After a Boot 2.7 Release
+skills:
+- spring-security
+- password-encoder
+- bcrypt
+- password-storage
+objectives:
+- Login Fails for Old Accounts After a Boot 2.7 Release
+statement: 'Users who created accounts before March cannot log in after a release. Accounts created later work. The log shows: There is no PasswordEncoder mapped for the id "null". The release changed the PasswordEncoder bean from a plain BCryptPasswordEncoder to PasswordEncoderFactories.createDelegatingPasswordEncoder(). The application runs on Spring Boot 2.7. Find the cause, give the fix, and describe how to check the fix before a full rollout.'
+examples:
+- input: 'Scenario: Login Fails for Old Accounts After a Boot 2.7 Release'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-security/reference/features/authentication/password-storage.html
+- https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html
+concepts:
+- SPRING_BOOT.password-encoding
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the new encoder needs every stored value to start with an id in braces, such as {bcrypt}. The old accounts store a bare bcrypt string such as $2a$10$..., which has no braces. The encoder reads the missing id as null, finds no encoder registered for null, and fails. The later accounts work because they were created after the change and already carry the prefix.
+  Fix: run a one-time update that adds {bcrypt} to each bare value. The hash text stays the same, so the password still matches. For a safer rollout, you can keep a transition encoder that treats values without a prefix as bcrypt, and remove it later.
+  Check: copy the database, pick a few old accounts, and confirm that each one logs in. Then run the update in production, and watch the count of failed logins in the logs for an hour.
+grader: manual-review
+status: PUBLISHED

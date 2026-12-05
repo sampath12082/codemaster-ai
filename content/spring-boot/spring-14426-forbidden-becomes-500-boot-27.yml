@@ -1,0 +1,31 @@
+id: spring-14426-forbidden-becomes-500-boot-27
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: A 403 That Turns Into a 500 on Boot 2.7
+skills:
+- spring-security
+- method-security
+- preauthorize
+- authorization
+objectives:
+- A 403 That Turns Into a 500 on Boot 2.7
+statement: A Boot 2.7 API has a service method guarded by @PreAuthorize("hasRole('ADMIN')") for deleting a project. When a normal user calls the endpoint, the response is 500 Internal Server Error, not 403 Forbidden. The logs show an AccessDeniedException whose stack trace passes through a class annotated with @ControllerAdvice. Explain why this happens and how you fix it, without giving anyone more access.
+examples:
+- input: 'Scenario: A 403 That Turns Into a 500 on Boot 2.7'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-security/reference/servlet/authorization/method-security.html
+- https://docs.spring.io/spring-security/reference/
+concepts:
+- SPRING_BOOT.method-security
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Why: the @ControllerAdvice class has a handler for Exception that catches everything and returns 500. The AccessDeniedException is thrown inside the controller call, so Spring MVC gives it to that catch-all handler first, and the handler turns it into a 500. Spring Security's own step that turns this exception into 403 never runs, because the exception does not reach it.
+  Fix: add a handler for AccessDeniedException that returns 403, or let that exception pass through. Keep the catch-all for other errors. Check: a user without the ADMIN role gets 403, and an admin still gets 200. Do not widen the rule to hide the bug.
+grader: manual-review
+status: PUBLISHED
