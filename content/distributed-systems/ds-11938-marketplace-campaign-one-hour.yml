@@ -1,0 +1,30 @@
+id: ds-11938-marketplace-campaign-one-hour
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: A Marketplace Campaign to 20 Million Users in One Hour
+skills:
+- notifications
+- retries
+- idempotency
+- channels
+- rate-limiting
+objectives:
+- A Marketplace Campaign to 20 Million Users in One Hour
+statement: A marketplace plans a promotion that must reach about 20 million users across push, email and in-app messages within one hour. Some users have opted out of marketing, some are in quiet hours in their own time zones, and the email provider has a strict sending limit. Order and security messages must keep working during the campaign. Plan the design, the scheduling and rate control, the handling of preferences, the rollout, and the operational checks. Include what customers see if the campaign runs late.
+examples:
+- input: 'Scenario: A Marketplace Campaign to 20 Million Users in One Hour'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://aws.amazon.com/builders-library/
+- https://sre.google/sre-book/table-of-contents/
+concepts:
+- DISTRIBUTED_SYSTEMS.design-notifications
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Diagnosis: the campaign is bulk traffic that competes with transactional messages, so it needs its own queues and rate limits and must never block order or security messages. Design: the campaign is a job that expands the audience in batches, one batch per time zone band, and writes each batch to the campaign queue. Workers check opt-ins, quiet hours and frequency caps at send time, then send at a rate that each provider accepts, with the email rate set below its published limit. Transactional and security messages use separate queues and workers with reserved capacity. Idempotency: each campaign message has a campaign id plus user id key, stored before sending, so a restarted job does not send twice. Rollout: start with an internal audience, then one percent of users, then the full audience in steps, with a stop switch. Operational checks: queue age for campaign and transactional traffic, provider error rate, opt-out rate during the send, duplicate count (must be zero), and the share of the audience reached per hour. Late campaign: if the job falls behind, customers receive the message later, the send still ends on time for the users it reached, and the campaign owner sees a progress dashboard. Trade-off: rate limits make the send take the full hour even when capacity exists, which is deliberate to protect providers and the other queues. Customer view: a clear message in the app about the offer, no repeat messages, and order updates unaffected.
+grader: manual-review
+status: PUBLISHED

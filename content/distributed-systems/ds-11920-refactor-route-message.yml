@@ -1,0 +1,68 @@
+id: ds-11920-refactor-route-message
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Refactor the Message Route Without Changing Behaviour
+skills:
+- chat
+- presence
+- websockets
+- message-ordering
+- delivery-guarantees
+objectives:
+- Refactor the Message Route Without Changing Behaviour
+statement: |
+  The method below chooses how to route a message to its recipient. It works, but the offline branch nests two decisions. Refactor it so that every input returns the same string as before. The rules are: a recipient who is online gets SOCKET. An offline recipient with no push token gets STORE_ONLY. An offline recipient with a push token gets PUSH_LOCAL when sameRegion is true, and PUSH_REMOTE otherwise.
+
+  ```
+  public String route(boolean recipientOnline, boolean hasPushToken, boolean sameRegion) {
+      String path;
+      if (recipientOnline) {
+          path = "SOCKET";
+      } else {
+          if (hasPushToken) {
+              if (sameRegion) {
+                  path = "PUSH_LOCAL";
+              } else {
+                  path = "PUSH_REMOTE";
+              }
+          } else {
+              path = "STORE_ONLY";
+          }
+      }
+      return path;
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public String route(boolean recipientOnline, boolean hasPushToken, boolean sameRegion)
+signature: public String route(boolean recipientOnline, boolean hasPushToken, boolean sameRegion)
+examples:
+- input: recipientOnline = true, hasPushToken = false, sameRegion = false
+  output: '"SOCKET"'
+- input: recipientOnline = false, hasPushToken = true, sameRegion = false
+  output: '"PUSH_REMOTE"'
+reference_links:
+- https://www.rfc-editor.org/rfc/rfc6455
+- https://aws.amazon.com/builders-library/
+concepts:
+- DISTRIBUTED_SYSTEMS.design-chat
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public String route(boolean recipientOnline, boolean hasPushToken, boolean sameRegion) {
+      if (recipientOnline) {
+          return "SOCKET";
+      }
+      if (!hasPushToken) {
+          return "STORE_ONLY";
+      }
+      return sameRegion ? "PUSH_LOCAL" : "PUSH_REMOTE";
+  }
+grader: manual-review
+status: PUBLISHED

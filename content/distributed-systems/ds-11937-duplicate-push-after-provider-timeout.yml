@@ -1,0 +1,30 @@
+id: ds-11937-duplicate-push-after-provider-timeout
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Duplicate Push Notifications After Provider Timeouts
+skills:
+- notifications
+- retries
+- idempotency
+- channels
+- rate-limiting
+objectives:
+- Duplicate Push Notifications After Provider Timeouts
+statement: Users report two identical push notifications for the same order update. The push provider logs show timeouts for about 2 percent of requests, and the service retried each timed-out request immediately. The app does not check a notification id before it shows a message. Diagnose the immediate cause, the design gap, and the fix you would ship first and then later.
+examples:
+- input: 'Scenario: Duplicate Push Notifications After Provider Timeouts'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://aws.amazon.com/builders-library/
+- https://sre.google/sre-book/table-of-contents/
+concepts:
+- DISTRIBUTED_SYSTEMS.design-notifications
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Immediate cause: the provider accepted the first request after the client timed out, and the immediate retry sent a second copy. The retries had no backoff, so the burst also added load to the provider, which raised the timeout rate. Evidence: provider request ids that appear twice with the same notification id, timeout counts per minute, the gap between the two sends, and the retry count per notification. Mitigation now: reduce concurrency to the provider, enable backoff with jitter, and suppress a second send when the same notification id was sent in the last hour. Design gap: no deduplication key in the send path, no backoff, and no receiver check in the app. Fix first: store the notification id per user and channel before sending, and skip sends that already exist; add exponential backoff with jitter and a retry limit. Later: send the notification id in the payload and have the app ignore a repeat, add an alert on the duplicate rate, and load test provider timeouts in staging before the next change to the retry policy. Postmortem: confirm with the provider whether the timed-out requests were accepted, and record that answer in the runbook.
+grader: manual-review
+status: PUBLISHED

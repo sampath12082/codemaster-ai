@@ -1,0 +1,30 @@
+id: ds-11910-choose-timeline-store
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Choosing Where Precomputed Timelines Live
+skills:
+- news-feed
+- fan-out
+- timelines
+- pagination
+- caching
+objectives:
+- Choosing Where Precomputed Timelines Live
+statement: A social product needs a per-user timeline of up to 500 post ids, read on every app open, with new ids pushed in on each write. Options are a sorted set in an in-memory store such as Redis, a wide-column table keyed by user and ordered by post time, and a relational table with an index on user and time. Choose one, justify it, and say what you would not do.
+examples:
+- input: 'Scenario: Choosing Where Precomputed Timelines Live'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://aws.amazon.com/builders-library/
+- https://redis.io/docs/latest/develop/data-types/sorted-sets/
+concepts:
+- DISTRIBUTED_SYSTEMS.design-feed
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Recommended for the hot path: an in-memory sorted set per user, because pushing an id, trimming to a fixed length and reading a page are each a single fast operation, and the timeline is derived data that can be rebuilt. Keep a durable copy in a wide-column store or a relational table as the rebuild source only if rebuilds are costly. A relational table with an index on user and time is simpler and fine for a smaller product, but each open becomes an indexed range read and the write load grows with every follower. A wide-column store handles large write volume well, with range reads ordered by a clustering key, and suits durable timelines at scale. What not to do: do not keep the only copy of a timeline in memory without a rebuild path, do not let timelines grow without a cap, and do not write to every timeline synchronously in the request that publishes the post. Decision triggers: move the durable copy to a wide-column store once the write volume from fan-out exceeds what the relational table sustains; revisit the memory budget when the active user count grows. Measure: timeline length distribution, memory per user, fan-out lag, and rebuild time.
+grader: manual-review
+status: PUBLISHED

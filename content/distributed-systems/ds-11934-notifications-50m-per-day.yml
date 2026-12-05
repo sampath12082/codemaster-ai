@@ -1,0 +1,30 @@
+id: ds-11934-notifications-50m-per-day
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: A Notification Service for 50 Million Messages a Day
+skills:
+- notifications
+- retries
+- idempotency
+- channels
+- rate-limiting
+objectives:
+- A Notification Service for 50 Million Messages a Day
+statement: In an interview you are asked to design a notification service that sends 50 million messages a day across email, push and SMS. Users set preferences by category and channel, some messages are urgent, providers sometimes time out, and a marketing campaign can send 10 million messages in an hour. Describe the intake, preference checks, queueing, provider integration, retries, deduplication and how you would show that the design works. Say when you would not build a separate notification service.
+examples:
+- input: 'Scenario: A Notification Service for 50 Million Messages a Day'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://aws.amazon.com/builders-library/
+- https://sre.google/sre-book/table-of-contents/
+concepts:
+- DISTRIBUTED_SYSTEMS.design-notifications
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Clarify first: the split across channels, the latency target for urgent messages, the provider limits, and whether messages can be lost on provider outage. Intake: services publish a notification request with a unique notification id and a category, and the intake validates it and writes it to a durable log before acknowledging the caller, so the caller never waits for a provider. Decision: a worker reads the request, checks the user's current preferences and quiet hours at send time, applies per-user frequency caps, and chooses the channel. Queues: separate queues per channel and per priority, so a campaign cannot delay urgent messages, with the campaign rate-limited to what each provider accepts. Providers: send through a per-provider client with timeouts, and retry with exponential backoff and jitter only on errors that are safe to retry. Deduplication: store the notification id per user and channel for a window, so a retry or a replay does not send twice when the provider is unclear. Failure: if a provider stays down, hold messages in the queue with a bounded age and move the expired ones to a dead-letter store that support can replay. Measure: end-to-end latency per priority, provider error rate, duplicate rate, queue age, and the share of messages dropped by preferences. When not to build it: when the product sends a few emails a week, a library call inside the owning service is simpler and safer to operate.
+grader: manual-review
+status: PUBLISHED
