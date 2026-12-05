@@ -1,0 +1,28 @@
+id: ds-11538-geo-distributed-session-cache
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Session Cache Across Three Regions
+skills:
+- consistent-hashing
+- virtual-nodes
+- rebalancing
+objectives:
+- Session Cache Across Three Regions
+statement: A session cache runs in three regions, and users are routed to their nearest region. Explain how consistent hashing would be applied inside each region, how failover and cross-region reads work, and which measurements you would track to show that the design is working for customers.
+examples:
+- input: 'Scenario: Session Cache Across Three Regions'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://en.wikipedia.org/wiki/Consistent_hashing
+- https://www.allthingsdistributed.com/2007/10/amazons_dynamo.html
+concepts:
+- DISTRIBUTED_SYSTEMS.consistent-hashing
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Diagnosis: sessions are keyed by session id, so each region can own its keys on a local ring and avoid cross-region hops for normal requests. Design: a local ring per region with virtual nodes sized to the hardware; each session is written to its home region and replicated asynchronously to one other region for failover. Failover: when a region fails, its users are routed to the replica region, which can read the replicated session through its own ring after a lookup that tells it the home region. The replica takes writes only while the home region is down, and a fence on the session version stops the old home from overwriting newer writes when it returns. Cross-region reads are rare, so keep them off the hot path. Measurements: local hit rate, cross-region read share, replication lag, sessions lost at failover, ring skew per region, and login latency by region. Customer trade-offs: after failover, a session may need to be refreshed if replication lagged, so the product must define the behaviour for a lost session.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,28 @@
+id: ds-11512-multi-region-cart-convergence
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Shopping Carts Across Regions
+skills:
+- anti-entropy
+- replication
+- merkle-trees
+objectives:
+- Shopping Carts Across Regions
+statement: An e-commerce platform keeps shopping carts in a store replicated asynchronously across three regions. Carts must not lose items after a region outage, and a full repair job is expensive at this scale. Propose the convergence design, the failure behaviour during a region outage, the rollout plan, the operational checks, and the customer trade-offs.
+examples:
+- input: 'Scenario: Shopping Carts Across Regions'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://cassandra.apache.org/doc/latest/cassandra/managing/operating/repair.html
+- https://www.allthingsdistributed.com/2007/10/amazons_dynamo.html
+concepts:
+- DISTRIBUTED_SYSTEMS.anti-entropy
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Diagnosis: carts are small and change often, so most cart keys are hot for a short time and cold afterwards. Convergence design: keep read repair for active carts, use a per-cart version so that merges are deterministic, and run anti-entropy in each region for carts changed in the last period using a change log instead of scanning all carts. Merge rule: the union of items with the latest quantity per item, so no added item disappears. Failure: during a region outage, traffic moves to the nearest surviving region; carts written there may diverge from the failed region until it returns, and repair merges them on return. Rollout: shadow the repair on a sample of carts, compare results, then enable it per region with a rate limit. Checks: divergence age per region, items removed by merge, and repair cost per day. Customer trade-offs: a cart may briefly show a missing item after failover, and the team must say what a customer sees during reconciliation. Do not use a full scan for every cycle, because its cost grows with the size of the store and not with the number of changes.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,58 @@
+id: ds-11570-next-safe-offset
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Fix the Commit Offset That Skips Gaps
+skills:
+- delivery-semantics
+- idempotency
+- acknowledgements
+objectives:
+- Fix the Commit Offset That Skips Gaps
+statement: |
+  A consumer processes messages out of order, and it may commit an offset only when every offset below it has completed. Given the offsets that have completed, the method should return the next offset that is safe to commit: the smallest offset not yet completed, counting from 0. The method below uses the highest completed offset plus one, so it can commit past an offset that is still unprocessed, and a crash would then lose that message. Find the defect and fix the method. Keep the same signature.
+
+  ```
+  public int nextSafeOffset(int[] completed) {
+      int max = -1;
+      for (int c : completed) {
+          if (c > max) {
+              max = c;
+          }
+      }
+      return max + 1;
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public int nextSafeOffset(int[] completed)
+signature: public int nextSafeOffset(int[] completed)
+examples:
+- input: completed = [0, 1, 3]
+  output: '2'
+reference_links:
+- https://kafka.apache.org/documentation/#semantics
+- https://martin.kleppmann.com/2017/01/26/designing-data-intensive-applications.html
+concepts:
+- DISTRIBUTED_SYSTEMS.delivery-semantics
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public int nextSafeOffset(int[] completed) {
+      Set<Integer> done = new HashSet<>();
+      for (int c : completed) {
+          done.add(c);
+      }
+      int next = 0;
+      while (done.contains(next)) {
+          next++;
+      }
+      return next;
+  }
+grader: manual-review
+status: PUBLISHED

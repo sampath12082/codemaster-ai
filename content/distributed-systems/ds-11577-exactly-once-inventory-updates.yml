@@ -1,0 +1,28 @@
+id: ds-11577-exactly-once-inventory-updates
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Inventory Updates Across a Database and a Search Index
+skills:
+- delivery-semantics
+- idempotency
+- acknowledgements
+objectives:
+- Inventory Updates Across a Database and a Search Index
+statement: An inventory service consumes order events and updates stock counts in a database and in a search index. The search index must match the database after failures, and stock must never be decremented twice. Design the delivery and effect guarantees, the failure handling, the rollout, and the operational checks.
+examples:
+- input: 'Scenario: Inventory Updates Across a Database and a Search Index'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://kafka.apache.org/documentation/#semantics
+- https://martin.kleppmann.com/2017/01/26/designing-data-intensive-applications.html
+concepts:
+- DISTRIBUTED_SYSTEMS.delivery-semantics
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Diagnosis: the database update can be made idempotent with a processed-event table keyed by the event id, written in the same transaction as the stock change. The search index is a derived view and cannot join that transaction, so it must be rebuilt or updated from the database's change log. Design: consume events at least once; in one transaction, insert the event id and apply the stock change conditional on the event not being recorded; publish the resulting change from the database log to the search index, which applies changes idempotently by version. Failure: a crash before the commit leaves no record, so the event is redelivered and applied once; a crash after the commit is caught by the event id check; a failed index update is retried from the log until it succeeds. Rollout: run the new path in shadow mode and compare counts, then switch the decrement path per warehouse. Operational checks: stock differences between database and index, duplicate event ids (must be zero), index lag, and negative stock attempts. Trade-off: the search index can lag the database by seconds, which customers may see as a stale availability count, so the product should show it as approximate.
+grader: manual-review
+status: PUBLISHED
