@@ -1,0 +1,30 @@
+id: sa-12026-encryption-latency-revert
+technology: SOLUTION_ARCHITECTURE
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Reverting a Control to Restore Latency
+skills:
+- trade-offs
+- atam
+- utility-tree
+- decision-matrix
+- pareto
+objectives:
+- Reverting a Control to Restore Latency
+statement: After a release that added field-level encryption and an extra validation service, checkout latency rose from 400 to 1,800 milliseconds at the 95th percentile. The team removed the validation service to recover, and the security review is now asking why the control was removed. Diagnose what went wrong in the trade-off, and propose a design that keeps the control and meets the latency target.
+examples:
+- input: 'Scenario: Reverting a Control to Restore Latency'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://en.wikipedia.org/wiki/Architecture_tradeoff_analysis_method
+- https://en.wikipedia.org/wiki/Pareto_efficiency
+concepts:
+- SOLUTION_ARCHITECTURE.sa-tradeoff-analysis
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Diagnosis: the team added two controls on the synchronous checkout path without measuring the latency each one added or agreeing on a budget. The validation service was a remote call per item, so the time grew with cart size. Removing it fixed latency but removed a control the security review had asked for, which created an unrecorded risk acceptance. Evidence to gather: latency split by component, the number of calls per checkout, and the cart size distribution. Fix: move the validation into the checkout process as a local library, which removes the network hop, and run the field encryption only on the fields that need it, with the encryption keys cached in the process for their lifetime. Where the check can run after the response, make it asynchronous, but keep any check that blocks a payment on the synchronous path. Record the decision: a documented latency budget for each control, and an agreement with security on the controls that must stay synchronous. Measures: checkout p95 under 500 milliseconds, the security control coverage, and the count of checks that run asynchronously and flag issues after the fact.
+grader: manual-review
+status: PUBLISHED

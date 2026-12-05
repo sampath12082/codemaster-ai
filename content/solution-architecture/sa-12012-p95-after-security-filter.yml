@@ -1,0 +1,30 @@
+id: sa-12012-p95-after-security-filter
+technology: SOLUTION_ARCHITECTURE
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Search Latency Rises After a Security Release
+skills:
+- quality-attributes
+- nfr
+- scenarios
+- response-measures
+- requirements
+objectives:
+- Search Latency Rises After a Security Release
+statement: A release added a request filter that checks each search query against a policy service. Search p95 latency rose from 180 milliseconds to 900 milliseconds the day after the release. The requirement says p95 under 250 milliseconds. The security team says the filter is mandatory. The policy service has no cache, and the filter calls it once per term in the query. Diagnose the cause, state the immediate action, and propose a fix that keeps both the security control and the latency requirement.
+examples:
+- input: 'Scenario: Search Latency Rises After a Security Release'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://en.wikipedia.org/wiki/ISO/IEC_25010
+- https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html
+concepts:
+- SOLUTION_ARCHITECTURE.sa-quality-attributes
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the filter calls the policy service once per query term, so a query with eight terms adds eight network calls in sequence, and the tail grows with term count. Evidence: p95 split by query length, the policy service latency per call, the count of calls per search, and the timing of the release. Immediate action: agree with security on a temporary change, such as batching the terms into one policy call or applying the filter to a sample while the fix is built, and record the decision and its risk. Fix: send all terms in one batch request, cache policy decisions for a short time with a key that includes the policy version, and run the checks in parallel with the search itself where the policy allows, so the filter joins the critical path only when needed. Keep the control: the policy decision still applies to every query, and the cache is invalidated when the policy changes. Measures: p95 under 250 milliseconds on the peak query mix, the cache hit rate, and zero queries served without a policy decision. Trade-off: the cache slightly delays a policy change, which security must accept in writing.
+grader: manual-review
+status: PUBLISHED

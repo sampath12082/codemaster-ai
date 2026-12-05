@@ -1,0 +1,30 @@
+id: sa-12040-vendor-rate-limit-assumption
+technology: SOLUTION_ARCHITECTURE
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: A Nightly Batch Misses Its Window
+skills:
+- constraints
+- assumptions
+- risk
+- register
+- decision-records
+objectives:
+- A Nightly Batch Misses Its Window
+statement: The nightly export job, which sends 2 million records to a partner API, has missed its 05:00 deadline for three nights. The design document says the partner allows 500 requests per second. The partner recently reduced its limit to 100 requests per second for all accounts, announced in a newsletter. The job was never re-tested after the design was approved. Diagnose the cause, recover the service, and fix the assumption process.
+examples:
+- input: 'Scenario: A Nightly Batch Misses Its Window'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://adr.github.io/
+- https://en.wikipedia.org/wiki/Risk_management
+concepts:
+- SOLUTION_ARCHITECTURE.sa-constraints-assumptions
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the design rested on a rate limit that was recorded as an assumption and never checked again. The partner's change lowered throughput to a fifth, so the job runs five times longer and overruns the window. Evidence: the job duration per night, the throttling responses from the partner API, and the newsletter date matched to the first missed run. Recovery: for the next run, lower the request rate to the new limit with a retry that honours the partner's retry hints, split the export so that the most important records go first, and agree with the partner on a temporary higher limit if the contract allows it. Fix the process: record the rate limit as an assumption with the source, an owner, the impact if it changes and a quarterly check, and add a load test that runs the export at the documented limit before each release. Add an alert when the job runs longer than 60 percent of its window. Measures: the job finishes within the window for 30 consecutive nights, and the assumption register shows a current check date for every external limit.
+grader: manual-review
+status: PUBLISHED
