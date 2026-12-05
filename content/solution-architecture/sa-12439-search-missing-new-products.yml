@@ -1,0 +1,39 @@
+id: sa-12439-search-missing-new-products
+technology: SOLUTION_ARCHITECTURE
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: New Products Missing From Search
+skills:
+- data-store-selection
+- access-patterns
+- operations-cost
+- derived-data
+objectives:
+- New Products Missing From Search
+statement: Product managers report that products published this morning do not appear in search, although they show on the product pages. The catalogue writes to the relational database and publishes a ProductPublished event. The search indexer consumes that event and writes to the search cluster. The indexer's consumer lag is zero and its logs show no errors. Yesterday the team added a field to the product document, and the index mapping was changed at the same time. Diagnose the problem and say how you would confirm the cause.
+examples:
+- input: 'Scenario: New Products Missing From Search'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://martinfowler.com/bliki/PolyglotPersistence.html
+- https://microservices.io/patterns/data/database-per-service.html
+concepts:
+- SOLUTION_ARCHITECTURE.sa-polyglot-persistence
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A consumer lag of zero with no errors means the indexer is consuming the events, so the failure is probably in the writes it makes. A bulk write can be accepted by the indexer while the cluster rejects individual documents.
+
+  The likely cause is the mapping change: the new field's type conflicts with the existing mapping, so the cluster rejects every document that carries it, and the indexer treats rejected bulk items as warnings and drops them.
+
+  Check the cluster's rejected-document count and the bulk response logs for mapping errors. Compare the failing product ids with the ProductPublished events the indexer consumed. Confirm by indexing one new product with the same payload into a test index that has the old mapping, and again with the new one.
+
+  Also check whether the indexer commits its offset before the bulk call returns. If it does, a failed bulk becomes silent data loss, because the event is never retried.
+
+  Fix: correct or roll back the mapping, make the indexer fail the batch on any rejected item, and retry it or send it to a dead-letter queue. Reindex the products published since the change from the catalogue itself, not from the event stream alone.
+
+  Prevention: put index schema changes into a new versioned index and switch an alias once it is verified. Test a sample document against the new mapping before release. Alert on rejected documents and on the gap between the catalogue's product count and the index's count.
+grader: manual-review
+status: PUBLISHED

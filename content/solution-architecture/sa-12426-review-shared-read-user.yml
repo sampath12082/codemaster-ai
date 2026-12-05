@@ -1,0 +1,35 @@
+id: sa-12426-review-shared-read-user
+technology: SOLUTION_ARCHITECTURE
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Reviewing a Shared Read-Only Database User
+skills:
+- data-ownership
+- service-boundaries
+- read-models
+- schema-evolution
+objectives:
+- Reviewing a Shared Read-Only Database User
+statement: Review this design. The orders service owns the orders database. To support the reporting team, the orders team created a read-only database user and gave it to the reporting service, which runs SQL directly against the orders tables, including the internal status codes. The orders team says ownership is intact because reporting cannot write. Identify the risks and the changes you would require.
+examples:
+- input: 'Scenario: Reviewing a Shared Read-Only Database User'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://microservices.io/patterns/data/database-per-service.html
+- https://martinfowler.com/articles/microservices.html
+concepts:
+- SOLUTION_ARCHITECTURE.sa-data-ownership
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  The claim is partly right. A read-only user prevents reporting from changing data, so write-side integrity is not at risk from reporting. But ownership is about who controls the meaning and the shape of the data, and this design gives that away.
+
+  Risks: the schema is now a public interface with no contract. A column rename, a new status code or a table split by the orders team breaks reporting with no warning, and the orders team cannot see its consumer. Reporting reads internal status codes that the orders team may change freely, so the report's meaning can change without anyone noticing. The user also sees every column, which matters for personal data and for audit. Heavy report queries run against the production primary and can slow the order path during month-end close.
+
+  Required changes: publish a read contract, such as a view or an API with documented fields and status meanings, and grant access to that view only. Move reporting to a replica, or to a read model fed by events, if query volume is high. Give the report a versioned contract with a deprecation period. Record reporting as a dependent of the orders schema so that schema changes are reviewed with it. Replace the internal status codes in the reporting path with the published values.
+
+  Decision: approve the read-only access only as a stop-gap with an expiry date, and track the migration to the contract.
+grader: manual-review
+status: PUBLISHED

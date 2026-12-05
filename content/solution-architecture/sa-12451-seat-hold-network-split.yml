@@ -1,0 +1,40 @@
+id: sa-12451-seat-hold-network-split
+technology: SOLUTION_ARCHITECTURE
+versions:
+- CURRENT
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Seat Holds During a Network Split
+skills:
+- consistency-models
+- partition-tolerance
+- quorums
+- idempotency
+- conflict-resolution
+objectives:
+- Seat Holds During a Network Split
+statement: An interviewer asks you to design seat holds for a concert ticketing system. A customer holds a seat for ten minutes while paying. The system runs in two data centres, and during a network split between them both sides still receive requests. The business says no seat may be sold twice, but customers should not be turned away during the split if that can be avoided. Explain how you would design the holds, what happens during the split, how you would test that no seat is sold twice, and what you would tell the business.
+examples:
+- input: 'Scenario: Seat Holds During a Network Split'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://en.wikipedia.org/wiki/CAP_theorem
+- https://jepsen.io/consistency
+concepts:
+- SOLUTION_ARCHITECTURE.sa-consistency-choices
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Clarify first: the number of seats per event, the cost of a double sale compared with a refused hold, how long a split usually lasts, and whether one data centre is the primary for each event.
+
+  Design: each seat is a record with a version. A hold is a conditional write, a compare-and-set on the seat's version and status, which moves the seat from AVAILABLE to HELD only if it is still AVAILABLE. Two requests cannot both succeed. A hold expires after ten minutes. Completing the payment moves the seat to SOLD with the same version check, and the payment provider's idempotency key prevents a double charge.
+
+  During the split: the data centre that owns the event's seat records keeps selling. The other side refuses holds for that event with a clear message, rather than create holds that might conflict. Turning away some customers is the price of the rule that no seat is sold twice.
+
+  If the business insists on accepting holds on both sides, use time-limited leases per seat, resolve collisions by refusing the later payment and refunding it, and disclose that the customer experience is worse.
+
+  Tests: a concurrency test that sends many simultaneous holds for the same seat and checks that at most one succeeds. A fault-injection test that splits the two sites during a sale, heals the split, and checks that no seat has two sold records. A reconciliation of sold seats against payments after each drill.
+
+  What to tell the business: no seat is sold twice in any design we propose. The split costs some sales for as long as it lasts, which is the price of that guarantee. Holds expire on their own, so a split cannot lock seats indefinitely.
+grader: manual-review
+status: PUBLISHED

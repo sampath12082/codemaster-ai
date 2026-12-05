@@ -1,0 +1,35 @@
+id: sa-12409-refund-flow-interview
+technology: SOLUTION_ARCHITECTURE
+versions:
+- CURRENT
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Orchestrate or Choreograph a Refund
+skills:
+- saga
+- event-flow
+- coordination
+- failure-handling
+objectives:
+- Orchestrate or Choreograph a Refund
+statement: In an interview you are asked to design a refund for an online purchase. The refund must reverse a payment at the card provider, release the reserved item back to stock, notify the customer and post an entry to the ledger. A provider call can time out, and then the outcome is unknown. Decide whether to orchestrate or choreograph the refund, explain how you would handle the unknown outcome, and say which signals would tell you the choice was wrong.
+examples:
+- input: 'Scenario: Orchestrate or Choreograph a Refund'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://microservices.io/patterns/data/saga.html
+- https://martinfowler.com/articles/microservices.html
+concepts:
+- SOLUTION_ARCHITECTURE.sa-orchestration-vs-choreography
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Clarify first: is the refund customer-initiated and synchronous, how long can the customer wait, must the ledger be exact at month end, and can the card provider be asked for the status of a refund it may already have processed?
+
+  Recommendation: orchestrate the money movement. The provider refund must succeed before the refund is final, and a stock release may have to be reversed if the provider later rejects the refund, so the steps have a known order and compensations. Keep a refund record in the orchestrator's state with statuses such as REQUESTED, PROVIDER_PENDING, COMPLETED and FAILED, so the unknown outcome is visible rather than hidden in logs.
+
+  On a timeout, do not retry the refund blindly. Send an idempotency key with the provider call, then ask the provider for the status of that key before any retry. Notifications and the ledger posting can be choreographed from a RefundCompleted event, because they do not change whether the money moved. A daily reconciliation between the ledger and the provider's records catches a subscriber that failed silently.
+
+  Signals that the choice was wrong: the orchestrator collects every new rule for every channel; several teams must change the refund workflow for each product change; the notification path waits on the refund's long-running provider steps; or the ledger drifts from the refund record because subscribers fail without anyone noticing. Any of those would mean splitting the workflow again, keeping the money movement orchestrated and moving the rest to events with replay.
+grader: manual-review
+status: PUBLISHED

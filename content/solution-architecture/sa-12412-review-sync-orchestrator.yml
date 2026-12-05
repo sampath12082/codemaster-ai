@@ -1,0 +1,37 @@
+id: sa-12412-review-sync-orchestrator
+technology: SOLUTION_ARCHITECTURE
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Reviewing a Synchronous Orchestrator
+skills:
+- saga
+- event-flow
+- coordination
+- failure-handling
+objectives:
+- Reviewing a Synchronous Orchestrator
+statement: Review this design. A checkout service calls the inventory, payment, tax, loyalty and shipping services one after another with synchronous HTTP calls, and returns the result to the customer only after all five respond. Each call uses the HTTP client's default timeout of 30 seconds. The payment call is retried three times on any error. There is no idempotency key, no saga state is stored, and failures in loyalty are logged and ignored. The team says the design is simple and easy to test. Identify the risks, the gaps and the changes you would require before release.
+examples:
+- input: 'Scenario: Reviewing a Synchronous Orchestrator'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://microservices.io/patterns/data/saga.html
+- https://martinfowler.com/articles/microservices.html
+concepts:
+- SOLUTION_ARCHITECTURE.sa-orchestration-vs-choreography
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  What works: one readable flow is easy to test, and synchronous calls give the customer an answer at once.
+
+  Risks: latency adds up, and the slowest dependency sets the checkout time. A 30 second default timeout means a checkout can hang for minutes under partial failure. Retrying payment on any error without an idempotency key can charge the customer twice, when the first attempt succeeded but its response was lost. With no stored state, a crash mid-flow leaves an unknown outcome with no record to recover from. Silently ignoring loyalty failures is a business decision that should be explicit, and the review should ask whether points can be awarded later from an event.
+
+  Coupling: checkout availability is roughly the product of the five services' availabilities. Five services at 99.9 percent each give about 99.5 percent before any other failure.
+
+  Changes required before release: set explicit timeouts whose budgets add up to the wait the customer will accept. Send an idempotency key on payment and retry only on errors known to be safe. Persist checkout state with a status per step. Move loyalty and any other non-blocking step to an event published after the order is placed. Add compensation for inventory and payment. Load test the flow at peak with the real timeouts.
+
+  Decision: not ready for release until the payment retry and the missing state are fixed. The synchronous design can stay for the steps that the customer must wait for.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,37 @@
+id: sa-12437-search-cart-reports
+technology: SOLUTION_ARCHITECTURE
+versions:
+- CURRENT
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Stores for a Shop With Search, Carts and Reports
+skills:
+- data-store-selection
+- access-patterns
+- operations-cost
+- derived-data
+objectives:
+- Stores for a Shop With Search, Carts and Reports
+statement: 'In an interview you are asked to choose data stores for an online shop with four needs: catalogue search with facets and typo tolerance, shopping carts that expire, orders that must be exact and auditable, and sales reports over the last three years. Explain which store you would use for each, what you would keep as the source of truth, how the stores stay in step, and what the operational cost of the set is.'
+examples:
+- input: 'Scenario: Stores for a Shop With Search, Carts and Reports'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://martinfowler.com/bliki/PolyglotPersistence.html
+- https://microservices.io/patterns/data/database-per-service.html
+concepts:
+- SOLUTION_ARCHITECTURE.sa-polyglot-persistence
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Clarify first: the catalogue size and update rate, how stale search results may be, the order volume, the report latency target, and whether one team owns each area.
+
+  Choices: catalogue search uses a search engine, fed from the catalogue's master record through a change stream. Results may lag by seconds, which is acceptable on product pages. Carts use a key-value store with a time-to-live, because carts are read by session and expire, and losing one is an inconvenience. Orders use a relational database with transactions, because payment, stock and the order must agree and be auditable. Reports use a warehouse loaded from order events or change data capture, so analytical scans do not slow the order path.
+
+  Source of truth: the orders and the catalogue master are the truth. Search, the cart store and the warehouse are derived and can be rebuilt.
+
+  Staying in step: publish events from the owning services, make each consumer idempotent by event id, and reconcile the warehouse with the orders store every day.
+
+  Operational cost: four kinds of store means four backup and restore procedures, four alert sets and a team that can run each one. A realistic plan starts with the relational database, adds the search engine when search quality limits sales, and adds the warehouse when reports begin to slow the order database. The set can be smaller at first: a relational database with full-text indexes and a cache can meet the first release if traffic is modest.
+grader: manual-review
+status: PUBLISHED

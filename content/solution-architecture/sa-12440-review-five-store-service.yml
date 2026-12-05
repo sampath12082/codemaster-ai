@@ -1,0 +1,43 @@
+id: sa-12440-review-five-store-service
+technology: SOLUTION_ARCHITECTURE
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Reviewing a Service That Uses Five Stores
+skills:
+- data-store-selection
+- access-patterns
+- operations-cost
+- derived-data
+objectives:
+- Reviewing a Service That Uses Five Stores
+statement: Review this design. A recommendations service keeps user profiles in a document store, sessions in a key-value store, purchase history in a relational database, product embeddings in a vector store and a copy of the catalogue in a search index. Each store is chosen for its best feature, and the team says polyglot persistence makes each part as good as it can be. The service is owned by a team of four engineers. Identify the risks and the changes you would ask for.
+examples:
+- input: 'Scenario: Reviewing a Service That Uses Five Stores'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://martinfowler.com/bliki/PolyglotPersistence.html
+- https://microservices.io/patterns/data/database-per-service.html
+concepts:
+- SOLUTION_ARCHITECTURE.sa-polyglot-persistence
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Each choice may be sound on its own, but the design has risks beyond the individual choices.
+
+  Operational load: five stores mean five backup policies, five restore procedures, five monitoring sets and five upgrade paths for a team of four. Incidents will be slow, because whoever is on call must understand every store's failure modes.
+
+  Consistency: profiles, purchase history and embeddings derive from one another, so a recommendation can use a purchase that the profile does not yet show. The design needs one authoritative store for each fact and a rule for how the others catch up.
+
+  Duplication: the catalogue copy in search and the embeddings both derive from product data. Each needs a rebuild path and a freshness target.
+
+  Sessions: a separate key-value store for sessions is reasonable only if the company already runs one. Otherwise sessions can live in the cache store that the platform already operates.
+
+  Questions to ask: which of these stores the company already runs, the read and write volumes, whether recommendations can come from a precomputed set refreshed daily, and whether all five stores are needed for the first release.
+
+  Changes requested: reduce the stores to those the platform already runs. Keep purchase history as the source and treat the rest as derived data with documented rebuilds. Name the source of truth for each fact. Write a failure policy for each store, such as what recommendations show when the vector store is down. Set a review date after which any store that has not earned its operating cost is removed.
+
+  Decision: request a simplified design before approval. A precomputed recommendation table in the relational store may meet the requirement if its freshness is acceptable.
+grader: manual-review
+status: PUBLISHED

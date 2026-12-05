@@ -1,0 +1,71 @@
+id: sa-12436-refactor-backup-policy
+technology: SOLUTION_ARCHITECTURE
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Refactor the Backup Policy Lookup
+skills:
+- data-store-selection
+- access-patterns
+- operations-cost
+- derived-data
+objectives:
+- Refactor the Backup Policy Lookup
+statement: |
+  The method below returns the backup policy for a store type. Refactor it so that every non-null input returns the same result as before, with no nested branches. The policies are: relational gets continuous log backup plus a weekly full backup; document and key-value each get a daily snapshot; search gets a rebuild from source plus a daily snapshot of the index. Any other type returns no policy defined.
+
+  ```
+  public String backupPolicy(String storeType) {
+      String policy;
+      if (storeType.equals("relational")) {
+          policy = "continuous log backup plus a weekly full backup";
+      } else {
+          if (storeType.equals("document")) {
+              policy = "daily snapshot";
+          } else {
+              if (storeType.equals("key-value")) {
+                  policy = "daily snapshot";
+              } else {
+                  if (storeType.equals("search")) {
+                      policy = "rebuild from source, daily snapshot of the index";
+                  } else {
+                      policy = "no policy defined";
+                  }
+              }
+          }
+      }
+      return policy;
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public String backupPolicy(String storeType)
+signature: public String backupPolicy(String storeType)
+examples:
+- input: storeType = relational
+  output: continuous log backup plus a weekly full backup
+- input: storeType = graph
+  output: no policy defined
+reference_links:
+- https://martinfowler.com/bliki/PolyglotPersistence.html
+- https://microservices.io/patterns/data/database-per-service.html
+concepts:
+- SOLUTION_ARCHITECTURE.sa-polyglot-persistence
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  private static final Map<String, String> POLICIES = Map.of(
+          "relational", "continuous log backup plus a weekly full backup",
+          "document", "daily snapshot",
+          "key-value", "daily snapshot",
+          "search", "rebuild from source, daily snapshot of the index");
+
+  public String backupPolicy(String storeType) {
+      return POLICIES.getOrDefault(storeType, "no policy defined");
+  }
+grader: manual-review
+status: PUBLISHED

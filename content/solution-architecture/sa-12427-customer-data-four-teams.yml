@@ -1,0 +1,41 @@
+id: sa-12427-customer-data-four-teams
+technology: SOLUTION_ARCHITECTURE
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Splitting Customer Data Across Four Teams
+skills:
+- data-ownership
+- service-boundaries
+- read-models
+- schema-evolution
+objectives:
+- Splitting Customer Data Across Four Teams
+statement: A retailer keeps all customer data in one table used by sales, support, marketing and billing. Sales needs the account owner and credit terms, support needs contact history and open tickets, marketing needs consent flags and segments, and billing needs the legal name and tax identifier. Privacy rules require that a deletion request reaches every copy within 30 days, and a breach in marketing must not expose billing data. Design the ownership model and the data flow, and describe how you would migrate without a write freeze.
+examples:
+- input: 'Scenario: Splitting Customer Data Across Four Teams'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://microservices.io/patterns/data/database-per-service.html
+- https://martinfowler.com/articles/microservices.html
+concepts:
+- SOLUTION_ARCHITECTURE.sa-data-ownership
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Clarify first: which fields billing must legally keep, what consent means for marketing, the number of customers, and whether a customer has one identity across channels.
+
+  Ownership: a customer identity service owns the identity and its legal core: account id, name and tax identifier. Billing owns the tax and invoice records it creates and keeps its own copy of the legal name it needs, and tax data never leaves billing. Sales owns credit terms and the account owner. Support owns tickets and contact history, referring to the customer by id only. Marketing owns consent and segments. It holds the consent state and pseudonymous attributes, never the legal name or tax identifier.
+
+  Data flow: changes to the identity core are published as CustomerUpdated and CustomerDeleted events, and each consumer applies them to its own store. A deletion becomes a CustomerDeleted event with a deadline. Every consumer confirms its deletion, and a job reports any consumer that has not confirmed by day 25.
+
+  Breach boundary: marketing never receives tax identifiers or full legal names, so a breach there exposes pseudonymous data only.
+
+  Migration without a freeze: create the identity service and backfill it from the existing table. During the transition, dual-write changes with the old table as the source. Move one consumer at a time from the old table to its own copy. Run a shadow read comparison for two weeks before each switch. Then stop writes to the old table and archive it.
+
+  Trade-offs: more copies of the customer id, more deletion work, and eventual consistency between teams. Support staff must understand that they may see an address that is a few seconds old.
+
+  Compliance: keep an audit log of deletions per consumer with timestamps, so the 30-day claim can be shown to a regulator. This design assumes one legal entity. Data residency rules in each market may require the identity service to run per region.
+grader: manual-review
+status: PUBLISHED

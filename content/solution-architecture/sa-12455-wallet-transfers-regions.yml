@@ -1,0 +1,46 @@
+id: sa-12455-wallet-transfers-regions
+technology: SOLUTION_ARCHITECTURE
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Wallet Transfers Across Regions
+skills:
+- consistency-models
+- partition-tolerance
+- quorums
+- idempotency
+- conflict-resolution
+objectives:
+- Wallet Transfers Across Regions
+statement: A digital wallet lets customers in three regions transfer money to each other. A transfer debits one account and credits another, possibly in a different region. The product needs no money created or lost, an instant confirmation for transfers within a region, and confirmation within 5 seconds for cross-region transfers. A region can be cut off from the others for up to 10 minutes. Regulators require a full audit trail. Describe the consistency choice for each operation, the data placement, how you handle a cut-off region, and how you would prove that no money is created or lost.
+examples:
+- input: 'Scenario: Wallet Transfers Across Regions'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://en.wikipedia.org/wiki/CAP_theorem
+- https://jepsen.io/consistency
+concepts:
+- SOLUTION_ARCHITECTURE.sa-consistency-choices
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Clarify first: the share of cross-region transfers, how long a pending transfer may last during a cut-off, the currency rules, and whether each account has one home region.
+
+  Placement: each account has a home region, which is the only writer for its balance. A same-region transfer is one local transaction, so it is strongly consistent and instant.
+
+  A cross-region transfer uses a saga with a double-entry ledger. The source region debits the account and records a pending transfer entry. The destination region applies the transfer event idempotently, keyed by transfer id, and credits the account. The source then marks the transfer complete.
+
+  Consistency per operation: balances are strongly consistent inside a home region. Cross-region transfers are eventually consistent and carry an explicit pending state that the customer can see.
+
+  Cut-off: a transfer that needs the cut-off region waits in a pending state with a deadline. The source debit is held, not final, until the credit is confirmed. If the deadline passes, a compensating entry in the source region returns the funds. The 10 minute cut-off is longer than the 5 second target, so the design must show the pending state and deliver the confirmation when the region returns.
+
+  Money conservation: each transfer creates a debit and a credit that sum to zero. An invariant job checks that the total of all ledger entries is zero for each currency, and that each transfer id has exactly one debit and at most one credit or compensation.
+
+  Proof: a property test with random transfers, duplicate events and cut-offs in a simulator, checking the invariant after every step. A daily reconciliation of ledger totals against external settlement records. A rule that a transfer id can credit once.
+
+  Audit: the ledger is append-only, and each entry carries the transfer id, the actor, the region and the time.
+
+  Trade-offs: pending states are visible to customers and to support. Home-region placement means an account's writes stop when its home region is out. Cross-region transfers cost more to run and to explain. This design assumes one legal entity. Each region's regulator may require a local ledger, which would change the placement.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,40 @@
+id: sa-12453-profile-stale-after-save
+technology: SOLUTION_ARCHITECTURE
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Users See Their Old Profile After Saving
+skills:
+- consistency-models
+- partition-tolerance
+- quorums
+- idempotency
+- conflict-resolution
+objectives:
+- Users See Their Old Profile After Saving
+statement: Users report that after they save a new address, the next page still shows the old one for a few seconds, and sometimes for a minute. The profile is stored in a relational primary with two read replicas, and reads go to a replica by default. Replica lag was about 200 milliseconds at the time. A cache sits in front of the profile service with a 60 second time-to-live. Support found that affected users usually saved the profile and loaded the next page within a second. Diagnose the cause and propose a fix that keeps reads fast.
+examples:
+- input: 'Scenario: Users See Their Old Profile After Saving'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://en.wikipedia.org/wiki/CAP_theorem
+- https://jepsen.io/consistency
+concepts:
+- SOLUTION_ARCHITECTURE.sa-consistency-choices
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Two effects stack. The save goes to the primary, and the next read goes to a replica that has not yet applied the write, so the old value comes back while replication catches up. At 200 milliseconds that explains the few-seconds case but not the minute.
+
+  The minute points to the cache. If the profile service fills the cache from a replica read, or does not update or invalidate the entry on save, the old value stays until the 60 second time-to-live expires.
+
+  Confirm: trace one affected request through the logs, with the replica it used and the lag at read time. Check what the save does to the cache entry, and whether the cache is written from a replica read.
+
+  Fix: give the user who just saved read-your-writes, by sending that user's reads to the primary for about 10 seconds after a write, or by carrying the write's log position in the session and reading from a replica that has reached it. Also update or invalidate the cache entry on save, writing the new value through, instead of waiting for the time-to-live. Keep replica reads for everyone else, so read load stays off the primary.
+
+  Measure: the rate of profile reads that return a version older than the last saved version, using a version number in the response, before and after the change.
+
+  Trade-off: the primary takes more reads for a short window per writer. The cost is small when writes are rare, and the design needs a way to pass the write position between requests.
+grader: manual-review
+status: PUBLISHED
