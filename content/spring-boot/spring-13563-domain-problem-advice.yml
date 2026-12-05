@@ -1,0 +1,43 @@
+id: spring-13563-domain-problem-advice
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Map a Domain Exception to a Problem
+skills:
+- problem-details
+- rfc-9457
+- error-contract
+- api-errors
+objectives:
+- Map a Domain Exception to a Problem
+statement: Write a @RestControllerAdvice that handles a domain exception OrderNotFound and returns a ProblemDetail with status 404, a type URI of https://errors.example.com/order-not-found, the detail from the exception message, and a property orderId that holds the id from the exception. Then write a short note on what changes on Boot 2.7 for the same advice, where the ProblemDetail type is not available, and what you would keep unchanged.
+examples:
+- input: GET /orders/42 where order 42 is missing
+  output: 404 with application/problem+json, type order-not-found and orderId 42
+reference_links:
+- https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-ann-rest-exceptions.html
+- https://www.rfc-editor.org/rfc/rfc9457
+concepts:
+- SPRING_BOOT.problem-details
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  @RestControllerAdvice
+  public class OrderProblemAdvice {
+
+      @ExceptionHandler(OrderNotFound.class)
+      ProblemDetail notFound(OrderNotFound ex) {
+          ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
+          problem.setType(URI.create("https://errors.example.com/order-not-found"));
+          problem.setProperty("orderId", ex.orderId());
+          return problem;
+      }
+  }
+
+  Note for Boot 2.7: ProblemDetail is not in Framework 5.3, so this class does not compile there. Keep the same status, detail, type and orderId in a record that the 2.x controllers return with application/json, so that the body keeps the same members for partners while the 3.x line moves to the problem media type. Not for this advice: a catch-all handler, which would return a problem for errors that the client cannot act on.
+grader: manual-review
+status: PUBLISHED

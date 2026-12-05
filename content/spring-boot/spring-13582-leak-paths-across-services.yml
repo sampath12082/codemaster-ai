@@ -1,0 +1,34 @@
+id: spring-13582-leak-paths-across-services
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Reviewing Leak Paths Across Services
+skills:
+- error-leakage
+- stack-traces
+- information-disclosure
+- secure-errors
+objectives:
+- Reviewing Leak Paths Across Services
+statement: Eight services expose error responses. Four are on Boot 2.5 and four on Boot 3.5. A review found that some return Jackson parse messages that name internal fields, some return database messages, and some expose actuator endpoints. Describe the review, the rules you would propose and how you would hold them in place.
+examples:
+- input: 'Scenario: Reviewing Leak Paths Across Services'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-boot/reference/web/error-handling.html
+- https://cheatsheetseries.owasp.org/cheatsheets/Error_Handling_Cheat_Sheet.html
+concepts:
+- SPRING_BOOT.error-leakage
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Review: for each service, list the error paths that reach a client: the generic handler, the parsing errors from Jackson, the database exceptions, the validation messages, and the management endpoints. Check the effective settings on each line and each profile, since the defaults for the error properties match on 2.x and 3.x but profiles can change them. Check the actuator exposure, because management endpoints can show environment values and stack traces if exposed.
+  Rules: no traces or messages from internals in any public response, a single generic body for unexpected errors, parsing messages reduced to a fixed text, database errors mapped to a fixed text, management endpoints not exposed publicly, and reference ids on every error. Holding them: a shared test that sends malformed input to each endpoint and checks the body, a startup check for the unsafe property values, and a build check that the management port is not public. Measures: services passing the leak test, endpoints with a raw parser or database message, and exposed management endpoints.
+grader: manual-review
+status: PUBLISHED

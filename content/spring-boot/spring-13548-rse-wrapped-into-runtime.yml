@@ -1,0 +1,37 @@
+id: spring-13548-rse-wrapped-into-runtime
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: The 404 Becomes a 500
+skills:
+- response-status-exception
+- http-status
+- error-mapping
+- controller-error-handling
+objectives:
+- The 404 Becomes a 500
+statement: A service throws ResponseStatusException(HttpStatus.NOT_FOUND) when an order is missing. A new wrapper method catches RuntimeException, logs it, and throws new IllegalStateException("lookup failed", e) so that the caller gets one exception type. After the change every missing order returns 500 instead of 404. Find the cause, fix the wrapper and describe a test that proves the status is kept.
+examples:
+- input: GET /orders/99 for a missing order, before the wrapper
+  output: '404'
+- input: GET /orders/99 after the wrapper was added
+  output: '500'
+reference_links:
+- https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-ann-rest-exceptions.html
+- https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/web/server/ResponseStatusException.html
+concepts:
+- SPRING_BOOT.response-status-exception
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the wrapper catches the ResponseStatusException, which is a RuntimeException, and replaces it with an IllegalStateException. The resolver sees a plain exception with no status, so the default 500 applies.
+  Fix: let the wrapper rethrow exceptions that already carry a status, or do not wrap at all. For example, catch only the exceptions that the wrapper knows how to explain, and rethrow the rest with throw. The simplest fix is to remove the wrapper, since its only purpose was a single type.
+  Test: a MockMvc test that requests a missing order and asserts 404, with the wrapper present in the code path. A second test forces an unexpected exception from the repository and asserts 500, so that the fix does not hide real faults. Not for this fix: a broad catch that returns 404 for every exception, which hides server faults.
+grader: manual-review
+status: PUBLISHED

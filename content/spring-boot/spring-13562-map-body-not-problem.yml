@@ -1,0 +1,35 @@
+id: spring-13562-map-body-not-problem
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Error Body Is Not application/problem+json
+skills:
+- problem-details
+- rfc-9457
+- error-contract
+- api-errors
+objectives:
+- Error Body Is Not application/problem+json
+statement: A handler returns ResponseEntity<Map<String, Object>> with the keys type, title, status and detail, and it sets the status to 404. Partners that parse problem bodies report that the response is application/json and that their client does not recognise it as an error. Find the cause, change the handler so the body is a ProblemDetail and the status is still 404, and describe the test that proves the media type. A ProblemDetail has a status member, but that member does not set the HTTP status by itself in a normal handler.
+examples:
+- input: GET /orders/99 with the map handler
+  output: 404 with application/json and a map body
+- input: After the change, same request
+  output: 404 with application/problem+json and the same members
+reference_links:
+- https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-ann-rest-exceptions.html
+- https://www.rfc-editor.org/rfc/rfc9457
+concepts:
+- SPRING_BOOT.problem-details
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the handler returns a map, so Spring serialises it with the JSON converter and sets application/json. The members have the names of a problem, but the media type that tells a client it is a problem is missing.
+  Fix: build ProblemDetail.forStatusAndDetail with the same status and detail, set the type URI, and return it wrapped in ResponseEntity.status(HttpStatus.NOT_FOUND).body(problem). The wrapper sets the HTTP status, and the converter sends application/problem+json. The member names stay the same, so existing parsers that read the fields keep working, and clients that check the media type start to recognise the error.
+  Test: a MockMvc test that requests the missing order, asserts status 404, and asserts the Content-Type header is application/problem+json, plus a check that the type and detail members match the previous body. Not for this change: a 200 response with an error inside, which is the wrong status for a missing resource. Note that partners that check for application/json only need a notice before the change.
+grader: manual-review
+status: PUBLISHED

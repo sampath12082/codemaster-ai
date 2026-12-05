@@ -1,0 +1,56 @@
+id: spring-13535-domain-errors-advice
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Map Three Domain Exceptions in One Advice
+skills:
+- controller-advice
+- exception-handler
+- exception-resolution
+- global-error-handling
+objectives:
+- Map Three Domain Exceptions in One Advice
+statement: 'Write one @RestControllerAdvice that maps three exceptions: OrderNotFound to 404, DuplicateOrder to 409, and PaymentDeclined to 402. Each response has a JSON body with code and message. The codes are ORDER_NOT_FOUND, DUPLICATE_ORDER and PAYMENT_DECLINED. Do not add a handler for Exception in this class. Then say in one sentence where a handler for an exception raised in only one controller should go, and why.'
+examples:
+- input: POST /orders with an order id that already exists
+  output: 409 with code DUPLICATE_ORDER
+- input: POST /payments with a declined card
+  output: 402 with code PAYMENT_DECLINED
+reference_links:
+- https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-exceptionhandler.html
+- https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-advice.html
+concepts:
+- SPRING_BOOT.controller-advice
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  @RestControllerAdvice
+  public class DomainErrorAdvice {
+
+      @ExceptionHandler(OrderNotFound.class)
+      ResponseEntity<ErrorBody> notFound(OrderNotFound ex) {
+          return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ErrorBody("ORDER_NOT_FOUND", ex.getMessage()));
+      }
+
+      @ExceptionHandler(DuplicateOrder.class)
+      ResponseEntity<ErrorBody> duplicate(DuplicateOrder ex) {
+          return ResponseEntity.status(HttpStatus.CONFLICT).body(new ErrorBody("DUPLICATE_ORDER", ex.getMessage()));
+      }
+
+      @ExceptionHandler(PaymentDeclined.class)
+      ResponseEntity<ErrorBody> declined(PaymentDeclined ex) {
+          return ResponseEntity.status(HttpStatus.PAYMENT_REQUIRED).body(new ErrorBody("PAYMENT_DECLINED", ex.getMessage()));
+      }
+
+      record ErrorBody(String code, String message) {}
+  }
+
+  A handler for an exception raised in one controller belongs in that controller, because a local handler is consulted before any advice and keeps the mapping next to the code that throws it. Not for this design: a catch-all, which would also catch unrelated failures.
+grader: manual-review
+status: PUBLISHED

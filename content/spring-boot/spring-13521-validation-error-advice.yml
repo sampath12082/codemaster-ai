@@ -1,0 +1,51 @@
+id: spring-13521-validation-error-advice
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Write the Validation Error Advice
+skills:
+- validation-errors
+- error-body
+- binding-result
+- api-contract
+objectives:
+- Write the Validation Error Advice
+statement: 'Write a @RestControllerAdvice that handles MethodArgumentNotValidException and returns HTTP 400 with a JSON body. The body has the fields: code with the value VALIDATION_FAILED, a message with the value Request validation failed, and an errors array with one object per field, each with the field name and its first message. Do not return the rejected value. Use Java 17 syntax, which both Boot 2.5 and Boot 3.5 run on. Say in one sentence what changes for a controller that takes query parameters.'
+examples:
+- input: POST /orders with an empty email
+  output: 400 with code VALIDATION_FAILED and one errors entry for email
+- input: GET /orders?size=500 with a parameter constraint
+  output: not covered by this advice on any line; see the note
+reference_links:
+- https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-ann-rest-exceptions.html
+- https://www.rfc-editor.org/rfc/rfc9457
+concepts:
+- SPRING_BOOT.validation-error-response
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  @RestControllerAdvice
+  public class ValidationErrorAdvice {
+
+      @ExceptionHandler(MethodArgumentNotValidException.class)
+      public ResponseEntity<ErrorBody> handle(MethodArgumentNotValidException ex) {
+          List<FieldIssue> issues = ex.getBindingResult().getFieldErrors().stream()
+              .map(e -> new FieldIssue(e.getField(), e.getDefaultMessage()))
+              .toList();
+          return ResponseEntity.badRequest()
+              .body(new ErrorBody("VALIDATION_FAILED", "Request validation failed", issues));
+      }
+
+      record ErrorBody(String code, String message, List<FieldIssue> errors) {}
+      record FieldIssue(String field, String message) {}
+  }
+
+  Notes: the same record shape works on 2.5 and 3.5, because the Spring type used here is the same on both lines. Query parameter constraints are a different path: on Boot 3.2 and later they usually raise HandlerMethodValidationException, and on 2.x and 3.0 they surface as ConstraintViolationException when the controller is @Validated, so they need their own handler. Not for this advice: a body that exposes the rejected value.
+grader: manual-review
+status: PUBLISHED

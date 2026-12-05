@@ -1,0 +1,37 @@
+id: spring-13520-advice-not-scanned-generic-body
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: The Advice Is Never Applied
+skills:
+- validation-errors
+- error-body
+- binding-result
+- api-contract
+objectives:
+- The Advice Is Never Applied
+statement: A team added a @RestControllerAdvice class that turns validation failures into a body with a list of fields. In the running service the 400 bodies still show Boot's default shape with no field list. The advice class is in the package com.acme.web.errors, and the application class is in com.acme.orders. Find the cause, fix it, and describe a test that proves the fix.
+examples:
+- input: A request with an invalid body is sent to the running service
+  output: 400 with Boot's default body, no field list
+- input: After the fix, the same request is sent
+  output: 400 with the field list from the advice
+reference_links:
+- https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-ann-rest-exceptions.html
+- https://www.rfc-editor.org/rfc/rfc9457
+concepts:
+- SPRING_BOOT.validation-error-response
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the advice is a Spring bean only if component scanning finds it. The application class sits in com.acme.orders, so the default scan covers that package and its children, not com.acme.web.errors. The advice is never created, so MethodArgumentNotValidException falls through to Boot's default handling.
+  Fix: move the advice into a package under com.acme.orders, or add scanBasePackages with both packages to the application class. Prefer moving the class, because a second base package widens the scan for the whole application.
+  Test: a @SpringBootTest that starts the full context, posts an invalid body, and asserts the field list in the JSON. Do not use a @WebMvcTest that imports the advice by name for this check, because the import skips the package scan and the test passes even with the bug. Not for this fix: adding a catch-all handler, which hides the real cause.
+grader: manual-review
+status: PUBLISHED
