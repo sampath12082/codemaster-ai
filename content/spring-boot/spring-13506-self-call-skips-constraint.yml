@@ -1,0 +1,38 @@
+id: spring-13506-self-call-skips-constraint
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Self-Call Skips the Constraint
+skills:
+- method-validation
+- validated-annotation
+- constraint-violation
+- aop-proxies
+objectives:
+- Self-Call Skips the Constraint
+statement: A bulk import class is annotated @Validated. It has a method importAll that loops over rows and calls this.createAccount(name, age) for each row. createAccount is declared in the same class with @NotBlank on its name parameter. A row with an empty name is stored without any error. Explain why the constraint is not checked, fix the code without removing the validation, and describe a test that proves the fix.
+examples:
+- input: importAll with a row whose name is empty
+  output: the row is stored and no violation is raised
+- input: importAll after the fix, same row
+  output: ConstraintViolationException is thrown and nothing is stored
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/validation/beanvalidation.html
+- https://beanvalidation.org/
+concepts:
+- SPRING_BOOT.method-validation
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the constraint is enforced by a proxy around the bean. The loop calls this.createAccount, which is a plain call inside the object, so it never passes through the proxy and the @NotBlank check never runs.
+  Fix: move createAccount into its own @Validated bean, such as AccountCreator, and inject it into the import class. The loop then calls a proxied method from outside, so the constraint runs. Avoid injecting the bean into itself to force the proxy, because that hides the design problem.
+  Test: a @SpringBootTest that calls importAll with a row whose name is empty and asserts ConstraintViolationException, and that asserts the repository is still empty. It fails before the change and passes after it.
+  Not for this fix: the import loop should validate rows before the call if the import must report every bad row, not stop at the first.
+grader: manual-review
+status: PUBLISHED

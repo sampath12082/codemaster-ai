@@ -1,0 +1,35 @@
+id: spring-13525-field-list-vanished-after-upgrade
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: The Field List Vanished After the Upgrade
+skills:
+- validation-errors
+- error-body
+- binding-result
+- api-contract
+objectives:
+- The Field List Vanished After the Upgrade
+statement: After an upgrade from Boot 3.0 to Boot 3.2, a partner reports that a 400 response for one endpoint lost its errors array and now returns Boot's default body. Other endpoints still work. The service has a handler for MethodArgumentNotValidException in an advice. Diagnose the cause, the fix and the tests that would have caught it.
+examples:
+- input: 'Scenario: The Field List Vanished After the Upgrade'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-ann-rest-exceptions.html
+- https://www.rfc-editor.org/rfc/rfc9457
+concepts:
+- SPRING_BOOT.validation-error-response
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Diagnosis: the failing endpoint validates a request parameter, not a request body. On Boot 3.2, Spring MVC reports that case as HandlerMethodValidationException, so the advice that handles MethodArgumentNotValidException never sees it, and Boot's default body is returned. Confirm with the exception class in the logs and by sending the same request with a bad parameter and a bad body. The other endpoints still use the body path, so they still match the advice.
+  Fix: add a handler for HandlerMethodValidationException that builds the same body. The exception exposes the violated parameters, so map each one to a field entry with the parameter name, and keep the code and message as before.
+  Tests that would have caught it: a contract test that sends an invalid query parameter and an invalid body to every endpoint on the target line, and checks the same shape for both. Run that test in the upgrade branch before merging. Measures: the count of 400 responses without an errors array, by endpoint and by version.
+grader: manual-review
+status: PUBLISHED

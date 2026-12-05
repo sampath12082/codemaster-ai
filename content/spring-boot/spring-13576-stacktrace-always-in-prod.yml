@@ -1,0 +1,37 @@
+id: spring-13576-stacktrace-always-in-prod
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Stack Traces Appear in Production
+skills:
+- error-leakage
+- stack-traces
+- information-disclosure
+- secure-errors
+objectives:
+- Stack Traces Appear in Production
+statement: After a deployment to production, a penetration test reports that error responses include full stack traces with package names. The application has a base application.yml with no error setting, a dev profile file with server.error.include-stacktrace set to always, and a prod profile file that does not mention the error setting. The deployment sets the environment variable SPRING_PROFILES_ACTIVE to dev,prod. Find the cause, the fix and the test that proves the production response has no trace.
+examples:
+- input: GET /orders/99 with the prod profile active
+  output: a response with a trace field
+- input: After the fix
+  output: a response with no trace field, status 404 and the generic error body
+reference_links:
+- https://docs.spring.io/spring-boot/reference/web/error-handling.html
+- https://cheatsheetseries.owasp.org/cheatsheets/Error_Handling_Cheat_Sheet.html
+concepts:
+- SPRING_BOOT.error-leakage
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the deployment activates two profiles, dev and prod. Spring loads the dev file as well, and the dev file sets always. The prod file does not change the setting, so the always value stays. Check the active profiles at startup in the logs, which Boot prints, and find the file that holds the setting.
+  Fix: deploy with SPRING_PROFILES_ACTIVE set to prod only, and set include-stacktrace to never in the base application.yml, so that a missing or wrong profile falls back to the safe value. Add a startup check that fails if include-stacktrace is always while the prod profile is active.
+  Test: a @SpringBootTest with the prod profile that requests a missing order and asserts the body has no trace field and no package names. A second test with the dev profile asserts the expected difference, so the test cannot pass by accident. Not for this fix: removing the stack trace from the log, which is the place it belongs.
+grader: manual-review
+status: PUBLISHED

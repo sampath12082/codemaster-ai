@@ -1,0 +1,60 @@
+id: spring-13574-complete-generic-error-handler
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: CODE_COMPLETION
+difficulty: MEDIUM
+level: L3
+title: Complete a Generic Error Handler
+skills:
+- error-leakage
+- stack-traces
+- information-disclosure
+- secure-errors
+objectives:
+- Complete a Generic Error Handler
+statement: |
+  Complete the handler below so that any unexpected exception returns HTTP 500 with a body that has the fields code, message and referenceId. The code is INTERNAL_ERROR, the message is a fixed sentence that does not include the exception text, and the referenceId is a new random UUID. Log the full exception at error level with the same referenceId. Do not return the exception's class name or stack trace.
+
+  ```java
+  @RestControllerAdvice
+  public class GenericErrorAdvice {
+
+      private static final Logger log = LoggerFactory.getLogger(GenericErrorAdvice.class);
+
+      // complete the handler method
+  }
+  ```
+examples:
+- input: A NullPointerException from a service
+  output: 500 with code INTERNAL_ERROR, a fixed message and a referenceId that also appears in the log
+reference_links:
+- https://docs.spring.io/spring-boot/reference/web/error-handling.html
+- https://cheatsheetseries.owasp.org/cheatsheets/Error_Handling_Cheat_Sheet.html
+concepts:
+- SPRING_BOOT.error-leakage
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  @RestControllerAdvice
+  public class GenericErrorAdvice {
+
+      private static final Logger log = LoggerFactory.getLogger(GenericErrorAdvice.class);
+
+      @ExceptionHandler(Exception.class)
+      public ResponseEntity<ErrorBody> unexpected(Exception ex) {
+          String referenceId = UUID.randomUUID().toString();
+          log.error("Unhandled error, reference {}", referenceId, ex);
+          return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+              .body(new ErrorBody("INTERNAL_ERROR", "An unexpected error occurred. Quote the reference when you contact support.", referenceId));
+      }
+
+      record ErrorBody(String code, String message, String referenceId) {}
+  }
+
+  Notes: the exception goes to the log, not to the body, and the same id links the two. Not for this handler: specific mappings for known errors, which must stay in their own handlers, so that this catch-all is the last resort.
+grader: manual-review
+status: PUBLISHED

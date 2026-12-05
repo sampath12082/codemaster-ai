@@ -1,0 +1,37 @@
+id: spring-13534-catch-all-hides-not-found
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: A Catch-All Hides Every Not-Found
+skills:
+- controller-advice
+- exception-handler
+- exception-resolution
+- global-error-handling
+objectives:
+- A Catch-All Hides Every Not-Found
+statement: A global advice has a handler for Exception that returns HTTP 500 with the message Something went wrong. A second advice, ordered after the first, has a handler for ResourceNotFoundException that returns 404. Clients report that missing orders return 500. Find the cause, fix the code, and say how you would test it. Keep the catch-all for truly unexpected errors.
+examples:
+- input: GET /orders/99 for an order that does not exist
+  output: 500 Something went wrong
+- input: After the fix, same request
+  output: 404 with the not-found body
+reference_links:
+- https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-exceptionhandler.html
+- https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-advice.html
+concepts:
+- SPRING_BOOT.controller-advice
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: Spring consults advice beans in order. The first advice has a catch-all for Exception that matches every exception, so it wins before the second advice is reached. The more specific not-found handler never runs.
+  Fix: give the not-found advice the lower @Order value so that it is consulted first. Or move the not-found handler into the same class as the catch-all: inside one class, Spring picks the closest exception type, so the 404 handler wins over Exception. Keep the catch-all in the last-ordered advice, with @Order(Ordered.LOWEST_PRECEDENCE).
+  Test: a @WebMvcTest with both advices imported, a request for a missing order, and an assertion on 404. A second assertion uses an exception the code has not mapped, such as an IllegalStateException thrown by a test controller, and expects 500. Not for this fix: returning 404 for every exception in the catch-all, which would hide server faults.
+grader: manual-review
+status: PUBLISHED

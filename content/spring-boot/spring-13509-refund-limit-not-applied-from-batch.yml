@@ -1,0 +1,34 @@
+id: spring-13509-refund-limit-not-applied-from-batch
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Refund Limit Not Applied From a Batch Job
+skills:
+- method-validation
+- validated-annotation
+- constraint-violation
+- aop-proxies
+objectives:
+- Refund Limit Not Applied From a Batch Job
+statement: A refund service has @Validated and @Max(500) on its amount parameter. Finance reports that a nightly batch job refunded 900 in some rows, while the web path rejects those amounts. In an interview you are asked how you would find out why, which causes you would check first, and what you would change. Name the causes you would rule out.
+examples:
+- input: 'Scenario: Refund Limit Not Applied From a Batch Job'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/validation/beanvalidation.html
+- https://beanvalidation.org/
+concepts:
+- SPRING_BOOT.method-validation
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Start with the path. Check whether the batch calls the method from the same class, through this, which skips the proxy. Check whether the batch builds the service with new instead of getting the bean from the container, which also skips the proxy. Check whether the batch calls a different class with the same method name that lacks @Validated, or a final class or final method, which cannot be proxied with CGLIB. Check the batch logs and the stack trace of a rejected row for the proxy frame. Then check the constraint itself: the @Max value must be declared once, on the class the proxy wraps, and not repeated with a different value on another class that the batch uses.
+  Fix: call the bean from outside its class through its injected reference, and add a test that runs the batch with 900 and expects a violation. Measures: the number of rows that the batch refunds above the limit after the change, and a check in the release pipeline that no service with money limits is built with new. Do not fix this by copying the check into the batch loop alone, because the next caller will skip it again.
+grader: manual-review
+status: PUBLISHED

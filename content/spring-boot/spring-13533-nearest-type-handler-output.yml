@@ -1,0 +1,77 @@
+id: spring-13533-nearest-type-handler-output
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Predict the Chosen Handler
+skills:
+- controller-advice
+- exception-handler
+- exception-resolution
+- global-error-handling
+objectives:
+- Predict the Chosen Handler
+statement: A model picks an exception handler by walking up the superclass chain of the exception. A superclass is the class that another class extends. The walk starts at the exception's own class and stops at the first class that has a handler in the given table. The first table belongs to the controller, the second to a global advice, and the third is empty. The program asks for the handler for OrderNotFound with each table and prints the answers. What does it print?
+reference_links:
+- https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-exceptionhandler.html
+- https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-advice.html
+concepts:
+- SPRING_BOOT.controller-advice
+quiz:
+  snippet: |
+    import java.util.*;
+
+    public class Main {
+        static class BaseException extends RuntimeException {}
+        static class OrderException extends BaseException {}
+        static class OrderNotFound extends OrderException {}
+
+        static String resolve(Class<?> ex, Map<Class<?>, String> handlers) {
+            Class<?> c = ex;
+            while (c != null) {
+                if (handlers.containsKey(c)) {
+                    return handlers.get(c);
+                }
+                c = c.getSuperclass();
+            }
+            return "default";
+        }
+
+        public static void main(String[] args) {
+            Map<Class<?>, String> controller = new LinkedHashMap<>();
+            controller.put(OrderException.class, "controller-order");
+            Map<Class<?>, String> global = new LinkedHashMap<>();
+            global.put(BaseException.class, "global-base");
+            global.put(OrderNotFound.class, "global-not-found");
+            System.out.println(resolve(OrderNotFound.class, controller));
+            System.out.println(resolve(OrderNotFound.class, global));
+            System.out.println(resolve(OrderNotFound.class, new HashMap<>()));
+        }
+    }
+  options:
+  - |
+    controller-order
+    global-not-found
+    default
+  - |
+    global-not-found
+    controller-order
+    default
+  - |
+    controller-order
+    global-base
+    default
+  - |
+    controller-order
+    global-not-found
+    global-base
+  answer: 0
+  explanation: The walk starts at OrderNotFound. The controller table has no entry for it, but it has one for OrderException, so the answer is controller-order. The global table has an exact match, so the answer is global-not-found. The empty table falls through to default. The model shows nearest-type matching inside one table. Spring also prefers the closest type inside one class, but it checks the advice beans one after another in order, so one advice's table is not merged with another's.
+grader: quiz
+status: PUBLISHED

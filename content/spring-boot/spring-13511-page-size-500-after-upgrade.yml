@@ -1,0 +1,35 @@
+id: spring-13511-page-size-500-after-upgrade
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Page Size Errors Changed From 500 to 400
+skills:
+- method-validation
+- validated-annotation
+- constraint-violation
+- aop-proxies
+objectives:
+- Page Size Errors Changed From 500 to 400
+statement: After an upgrade from Boot 3.0 to Boot 3.2, a list endpoint with @RequestParam @Max(100) int size on a @Validated controller returns 400, and the body names the parameter. Before the upgrade the logs showed 500 with ConstraintViolationException for the same input. Monitoring shows a jump in 4xx responses and a drop in 5xx responses on this endpoint. Diagnose what changed, decide whether the new behaviour is correct, and say what you would change in alerts and tests.
+examples:
+- input: 'Scenario: Page Size Errors Changed From 500 to 400'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/validation/beanvalidation.html
+- https://beanvalidation.org/
+concepts:
+- SPRING_BOOT.method-validation
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Diagnosis: Spring Framework 6.1, which ships with Boot 3.2, can check controller method parameters itself. A violation found that way is reported as HandlerMethodValidationException, and the default handling is 400. On Boot 3.0 the same check came from the AOP proxy as ConstraintViolationException, which no handler mapped, so the response was 500. Confirm which check ran by reading the exception class in the logs, and check the Boot and Spring versions in the build. If the log says ConstraintViolationException, the proxy check still ran, and the 400 mapping has a different cause.
+  Decision: the 400 is the correct response for a bad client input, so the new behaviour is right. Check whether any custom handler for ConstraintViolationException is still needed for service calls, which still raise it.
+  Changes: update the dashboards that count this endpoint's 500s as errors, change integration tests that expected 500, and, if the team's error contract needs its own body, add an advice for HandlerMethodValidationException. Keep one test per constraint with the expected status.
+grader: manual-review
+status: PUBLISHED

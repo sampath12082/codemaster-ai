@@ -1,0 +1,56 @@
+id: spring-13549-order-lookup-with-status
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: An Order Endpoint With Status Mapping
+skills:
+- response-status-exception
+- http-status
+- error-mapping
+- controller-error-handling
+objectives:
+- An Order Endpoint With Status Mapping
+statement: 'Write a service method that looks up an order and a controller endpoint GET /orders/{id}. The rules are: a missing order returns 404 with the reason order not found: and the id; an order in the state CANCELLED for a GET returns 410 Gone with the reason order cancelled; an id that is not a positive number returns 400. Use ResponseStatusException in the service for the 404 and 410 cases, and say in one sentence why the 400 case is better handled by a check on the path variable than by a check inside the method body.'
+examples:
+- input: GET /orders/42, where 42 exists and is open
+  output: 200 with the order
+- input: GET /orders/-1
+  output: 400 from path validation
+reference_links:
+- https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-ann-rest-exceptions.html
+- https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/web/server/ResponseStatusException.html
+concepts:
+- SPRING_BOOT.response-status-exception
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  @Service
+  public class OrderLookup {
+      public Order open(long id) {
+          Order order = orders.findById(id)
+              .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "order not found: " + id));
+          if (order.state() == State.CANCELLED) {
+              throw new ResponseStatusException(HttpStatus.GONE, "order cancelled");
+          }
+          return order;
+      }
+  }
+
+  @RestController
+  @RequestMapping("/orders")
+  class OrderController {
+      @GetMapping("/{id}")
+      Order get(@PathVariable @Positive long id) {
+          return lookup.open(id);
+      }
+  }
+
+  Notes: the @Positive check on the path needs method validation on the controller. Without an advice, a violation on the path becomes a 500 on the older lines, so map it to 400 in an advice, as the controller-advice leaf shows. The 404 and 410 cases stay in the service only because this service has one caller. Not for this design: a second caller such as a batch job, which should receive a domain exception.
+grader: manual-review
+status: PUBLISHED

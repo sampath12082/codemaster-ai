@@ -1,0 +1,68 @@
+id: spring-13547-rse-optional-flow-output
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Predict the Lookup Output
+skills:
+- response-status-exception
+- http-status
+- error-mapping
+- controller-error-handling
+objectives:
+- Predict the Lookup Output
+statement: 'A small model looks up an order by id in a map and throws a status exception with code 404 and the message order not found: followed by the id when the lookup is empty. The program looks up A1, which exists, and then B2, which does not, and prints the value or the status and message. What does it print?'
+reference_links:
+- https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-ann-rest-exceptions.html
+- https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/web/server/ResponseStatusException.html
+concepts:
+- SPRING_BOOT.response-status-exception
+quiz:
+  snippet: |
+    import java.util.*;
+
+    public class Main {
+        static class StatusException extends RuntimeException {
+            final int status;
+            StatusException(int status, String reason) {
+                super(reason);
+                this.status = status;
+            }
+        }
+
+        static String find(Map<String, String> store, String id) {
+            return Optional.ofNullable(store.get(id))
+                .orElseThrow(() -> new StatusException(404, "order not found: " + id));
+        }
+
+        public static void main(String[] args) {
+            Map<String, String> store = Map.of("A1", "paid");
+            System.out.println(find(store, "A1"));
+            try {
+                find(store, "B2");
+            } catch (StatusException e) {
+                System.out.println(e.status + " " + e.getMessage());
+            }
+        }
+    }
+  options:
+  - |
+    paid
+    404 order not found: B2
+  - |
+    paid
+    404 order not found: A1
+  - |
+    paid
+    B2 order not found: 404
+  - paid
+  answer: 0
+  explanation: A1 exists, so the first print is paid. B2 is missing, so orElseThrow builds the exception with the reason that ends in B2, and the catch prints the status and the message. The second option uses the wrong id, the third swaps the status and the id, and the fourth omits the failure. The supplier means the exception is built only on the failure path, which is the reason to use it.
+grader: quiz
+status: PUBLISHED

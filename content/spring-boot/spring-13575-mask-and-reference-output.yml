@@ -1,0 +1,58 @@
+id: spring-13575-mask-and-reference-output
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Predict the Sanitised Output
+skills:
+- error-leakage
+- stack-traces
+- information-disclosure
+- secure-errors
+objectives:
+- Predict the Sanitised Output
+statement: A helper returns a generic message that contains only a reference id. A second helper hides the value of a password setting in a text. Its pattern finds the word password, then an equals sign, then a run of characters with no spaces. The replacement keeps the word and the equals sign and writes *** in place of the value. The program prints the generic message for the reference ab12, and then the masked text for the input login password=hunter2 user=sam. What does it print?
+reference_links:
+- https://docs.spring.io/spring-boot/reference/web/error-handling.html
+- https://cheatsheetseries.owasp.org/cheatsheets/Error_Handling_Cheat_Sheet.html
+concepts:
+- SPRING_BOOT.error-leakage
+quiz:
+  snippet: |
+    public class Main {
+        static String publicMessage(String correlationId) {
+            return "Unexpected error. Reference " + correlationId;
+        }
+
+        static String mask(String text) {
+            return text.replaceAll("\\b(password)=\\S+", "$1=***");
+        }
+
+        public static void main(String[] args) {
+            System.out.println(publicMessage("ab12"));
+            System.out.println(mask("login password=hunter2 user=sam"));
+        }
+    }
+  options:
+  - |
+    Unexpected error. Reference ab12
+    login password=*** user=sam
+  - |
+    Unexpected error. Reference ab12
+    login password=hunter2 user=sam
+  - |
+    Unexpected error. Reference ab12
+    login ***=*** user=sam
+  - |
+    Unexpected error. Reference ab12
+    login password=*** user=***
+  answer: 0
+  explanation: The first line is the generic message with the id. The regular expression matches password= followed by the non-space characters, and the replacement keeps the key and replaces the value, so the second line is login password=*** user=sam. The second option shows no masking, the third masks the key too, and the fourth masks the user. Masking by pattern is a last defence, and the better fix is not to log or return the secret in the first place.
+grader: quiz
+status: PUBLISHED

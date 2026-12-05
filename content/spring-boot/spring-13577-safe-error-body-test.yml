@@ -1,0 +1,59 @@
+id: spring-13577-safe-error-body-test
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: A Test That Guards Error Bodies
+skills:
+- error-leakage
+- stack-traces
+- information-disclosure
+- secure-errors
+objectives:
+- A Test That Guards Error Bodies
+statement: Write a @SpringBootTest class that calls two endpoints. GET /boom throws an unexpected exception. GET /orders/99 asks for an order that does not exist. For each response, check that the body has no trace word, no class name such as java.lang or org.springframework, and no package name such as com. Then write one sentence on why the test checks that some text is absent, rather than checking the exact body.
+examples:
+- input: GET /boom throws IllegalStateException
+  output: 500 with no class name and no trace
+- input: GET /orders/99 for a missing order
+  output: 404 with no package name
+reference_links:
+- https://docs.spring.io/spring-boot/reference/web/error-handling.html
+- https://cheatsheetseries.owasp.org/cheatsheets/Error_Handling_Cheat_Sheet.html
+concepts:
+- SPRING_BOOT.error-leakage
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+  class ErrorBodyLeakTest {
+
+      @Autowired
+      TestRestTemplate rest;
+
+      @Test
+      void unexpectedErrorHidesInternals() {
+          ResponseEntity<String> response = rest.getForEntity("/boom", String.class);
+          assertEquals(500, response.getStatusCode().value());
+          String body = response.getBody();
+          assertFalse(body.contains("java.lang"));
+          assertFalse(body.contains("org.springframework"));
+          assertFalse(body.contains("trace"));
+      }
+
+      @Test
+      void missingResourceHidesPackageNames() {
+          ResponseEntity<String> response = rest.getForEntity("/orders/99", String.class);
+          assertEquals(404, response.getStatusCode().value());
+          assertFalse(response.getBody().contains("com."));
+      }
+  }
+
+  Notes: the test checks for absence of specific text, which catches the leaks that matter, and it stays valid when the exact body changes. Use the same test on the 2.x and 3.x lines, since the properties and the default body are the same. Not for this test: checking the exact text of a message, which is a contract test and belongs elsewhere.
+grader: manual-review
+status: PUBLISHED
