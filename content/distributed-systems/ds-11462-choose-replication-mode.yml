@@ -1,0 +1,28 @@
+id: ds-11462-choose-replication-mode
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Replication Mode for a Disaster Recovery Replica
+skills:
+- replication
+- failover
+- consistency
+objectives:
+- Replication Mode for a Disaster Recovery Replica
+statement: 'A SaaS product runs one primary database in one region with a replica in a second region for disaster recovery. Options: asynchronous replication, synchronous replication to the replica, semi-synchronous replication, or multi-leader replication across both regions. Choose one, justify it against recovery point and latency, and say what you would not do.'
+examples:
+- input: 'Scenario: Replication Mode for a Disaster Recovery Replica'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://www.postgresql.org/docs/current/warm-standby.html
+- https://dev.mysql.com/doc/refman/8.0/en/replication.html
+concepts:
+- DISTRIBUTED_SYSTEMS.leader-follower
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Recommended: asynchronous replication for the cross-region replica, with monitored lag and a stated recovery point objective, because synchronous cross-region commits add a round trip of tens of milliseconds to every write. If the business cannot accept losing the last few seconds of writes, use semi-synchronous replication with a replica in a nearby zone for durability inside the region, and keep the cross-region copy asynchronous. Multi-leader across regions is not justified for disaster recovery: it adds conflict handling that the product does not need. What not to do: do not promise a zero recovery point with asynchronous replication; do not let the replica go unmonitored, since a muted lag alert turns into silent data loss; do not fail over without fencing the old primary. Decision triggers: if the product needs writes from both regions, revisit multi-leader; if the recovery point must be zero, pay for synchronous commits or accept a higher latency. Measure lag against the recovery point objective, the time of the last replayed transaction, and the failover drill results.
+grader: manual-review
+status: PUBLISHED

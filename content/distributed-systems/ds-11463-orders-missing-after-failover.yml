@@ -1,0 +1,28 @@
+id: ds-11463-orders-missing-after-failover
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Orders Lost in an Automatic Failover
+skills:
+- replication
+- failover
+- consistency
+objectives:
+- Orders Lost in an Automatic Failover
+statement: After an automatic failover, about 300 orders placed in the last two minutes were missing from the new primary. Replication lag on the replica had been around 40 seconds for an hour before the failure, and the lag alert had been muted during a migration. Diagnose the problem and give immediate and lasting actions.
+examples:
+- input: 'Scenario: Orders Lost in an Automatic Failover'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://www.postgresql.org/docs/current/warm-standby.html
+- https://dev.mysql.com/doc/refman/8.0/en/replication.html
+concepts:
+- DISTRIBUTED_SYSTEMS.leader-follower
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Diagnosis: asynchronous replication with 40 seconds of lag means the replica was missing the last 40 seconds of committed writes when it was promoted. Two minutes of orders is more than the lag alone, so check whether the automation promoted a replica behind by more than that, or whether the old primary accepted writes after promotion. Evidence: the replica's applied position at promotion, the failover logs, the old primary's last transaction time and its write log if it is recoverable, and the order identifiers on the customer side. Immediate actions: fence the old primary so it cannot take writes, recover the old primary's log if available, replay the missing transactions onto the new primary, and reconcile with the payment provider and the customers' confirmation emails. Notify the customers affected and support. Lasting fixes: unmute and page on lag beyond the recovery point objective, make promotion refuse replicas beyond a lag limit, make the fence part of the automation, add a runbook step to check lag before any planned failover, and run a failover drill each quarter. Decision: during a migration, a muted alert needs an owner and an expiry time.
+grader: manual-review
+status: PUBLISHED

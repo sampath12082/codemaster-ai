@@ -1,0 +1,63 @@
+id: ds-11433-refactor-coordinator-message
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Refactor the Coordinator Message Choice
+skills:
+- two-phase-commit
+- transactions
+- atomicity
+objectives:
+- Refactor the Coordinator Message Choice
+statement: |
+  The method below chooses the message the coordinator sends. It is correct, but each branch repeats the same test on whether the decision is logged. Refactor it so every input returns the same string as before. Rule: the coordinator sends nothing decisive until its decision is logged, so while the decision is not logged the message is WAIT. Once logged, a COMMIT decision sends SEND_COMMIT and any other decision sends SEND_ABORT.
+
+  ```
+  public String coordinatorMessage(String decision, boolean logged) {
+      String message;
+      if (decision.equals("COMMIT")) {
+          if (logged) {
+              message = "SEND_COMMIT";
+          } else {
+              message = "WAIT";
+          }
+      } else {
+          if (logged) {
+              message = "SEND_ABORT";
+          } else {
+              message = "WAIT";
+          }
+      }
+      return message;
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public String coordinatorMessage(String decision, boolean logged)
+signature: public String coordinatorMessage(String decision, boolean logged)
+examples:
+- input: '"COMMIT", true'
+  output: SEND_COMMIT
+- input: '"ABORT", false'
+  output: WAIT
+reference_links:
+- https://en.wikipedia.org/wiki/Two-phase_commit_protocol
+- https://microservices.io/patterns/data/saga.html
+concepts:
+- DISTRIBUTED_SYSTEMS.two-phase-commit
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public String coordinatorMessage(String decision, boolean logged) {
+      if (!logged) {
+          return "WAIT";
+      }
+      return decision.equals("COMMIT") ? "SEND_COMMIT" : "SEND_ABORT";
+  }
+grader: manual-review
+status: PUBLISHED

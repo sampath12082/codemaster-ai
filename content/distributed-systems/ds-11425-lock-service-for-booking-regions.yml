@@ -1,0 +1,27 @@
+id: ds-11425-lock-service-for-booking-regions
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Locking Room Blocks Across Two Regions
+skills:
+- distributed-locks
+- fencing
+- leases
+objectives:
+- Locking Room Blocks Across Two Regions
+statement: A travel booking platform runs in two regions. Some operations need mutual exclusion on a hotel room block that both regions can change. Propose the locking strategy, the failure behaviour during a regional partition, the cost, and the customer-facing trade-offs.
+examples:
+- input: 'Scenario: Locking Room Blocks Across Two Regions'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html
+concepts:
+- DISTRIBUTED_SYSTEMS.distributed-locks
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Diagnosis: a room block is a shared resource, and cross-region locks are slow and fail under partition. Strategy: assign each room block a home region, so that only the home region's lock service grants the lock and the other region forwards requests to it. Inside the home region, use a lease with a token from a consensus-backed store, and make the room inventory write conditional on the token and a version. Failure: during a partition, the home region keeps working for its blocks, and the other region either queues requests with a clear message or refuses changes; it never grants a second lock. If the home region is down, operations on its blocks pause until failover, and the failover uses the same token rule. Cost: a consensus store per region, cross-region forwarding latency, and the operational work of home assignment. Customer trade-offs: some bookings wait a few seconds during contention, and some requests fail with a retryable message during a partition. Measure: lock wait time, forwarded request share, rejected stale writes, and overbooked rooms, which should be zero. Present the home-region rule as a product decision, because it determines which region's customers see waits.
+grader: manual-review
+status: PUBLISHED

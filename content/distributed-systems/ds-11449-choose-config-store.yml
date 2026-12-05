@@ -1,0 +1,28 @@
+id: ds-11449-choose-config-store
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Choosing a Configuration and Lock Store for a Small Team
+skills:
+- coordination
+- zookeeper
+- etcd
+objectives:
+- Choosing a Configuration and Lock Store for a Small Team
+statement: 'A team of eight engineers needs feature flags, a leader lock for two nightly jobs, and service discovery for six services. Options: a managed key-value service with a TTL, an etcd or ZooKeeper cluster the team operates, a relational database with lease rows, or a hosted configuration service. Choose one, justify it, and say when the decision would change.'
+examples:
+- input: 'Scenario: Choosing a Configuration and Lock Store for a Small Team'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://zookeeper.apache.org/doc/current/zookeeperOver.html
+- https://etcd.io/docs/
+concepts:
+- DISTRIBUTED_SYSTEMS.coordination-services
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Recommended: a managed service that offers leases or TTL keys and watches, if the platform already provides one. Eight engineers cannot run a consensus cluster well alongside their product work, and the needs here are small. A relational database with lease rows is a good second choice when the team already runs one: the lock is a row with an expiry and a version, flags are rows, and discovery is a small query with caching. Operating your own etcd or ZooKeeper is justified when the platform team already runs it, when watch scale is high, or when many services need strong leases. Do not add a coordination service only for two jobs, and do not put product data in it. Decision triggers: if the number of watchers grows into the thousands, move to a dedicated coordination cluster; if the nightly jobs need strict fencing, make sure the chosen store can issue a revision or version to pass with the write. Measure: lock changes, flag read latency, discovery staleness, and time spent on operations work each month.
+grader: manual-review
+status: PUBLISHED

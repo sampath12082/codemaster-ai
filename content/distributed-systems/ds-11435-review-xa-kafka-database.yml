@@ -1,0 +1,28 @@
+id: ds-11435-review-xa-kafka-database
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Reviewing XA Across a Broker and a Database
+skills:
+- two-phase-commit
+- transactions
+- atomicity
+objectives:
+- Reviewing XA Across a Broker and a Database
+statement: Review this design. An order service uses a JTA transaction manager to write to PostgreSQL and publish an order event to Kafka inside one XA-style two-phase commit. The coordinator log lives on the application servers. Identify the risks, propose a design, and state what you would keep.
+examples:
+- input: 'Scenario: Reviewing XA Across a Broker and a Database'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://en.wikipedia.org/wiki/Two-phase_commit_protocol
+- https://microservices.io/patterns/data/saga.html
+concepts:
+- DISTRIBUTED_SYSTEMS.two-phase-commit
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Risks: the transaction manager is a single point of failure, and its log on application servers is lost when a server is replaced, which leaves in-doubt transactions. Many broker clients do not offer the same prepare semantics as a database, so the atomicity claim may not hold in practice. Holding database locks while waiting for the broker adds latency and blocking. Changes: write the order and an outbox row in the same database transaction, and let a relay publish the outbox row to Kafka with at-least-once delivery. Consumers must be idempotent, keyed by the order identifier. Keep the coordinator out of the request path. Move the transaction log to durable, replicated storage if XA must remain for other resources. Keep: the database transaction, the event schema, and the consumer idempotency keys. Trade-offs: the outbox adds a relay and a small delay between commit and publish, and consumers must handle duplicates. Measure: outbox backlog, relay lag, duplicate events seen by consumers, and in-doubt transactions, which should be zero.
+grader: manual-review
+status: PUBLISHED

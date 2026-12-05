@@ -1,0 +1,28 @@
+id: ds-11409-review-redis-lease-renewal
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Reviewing a Redis Lease With No Fencing
+skills:
+- leader-election
+- consensus
+- fencing
+objectives:
+- Reviewing a Redis Lease With No Fencing
+statement: Review this design. Three instances use a Redis key with SET NX and a 30 second TTL as a leader lease. The leader renews the key every 10 seconds. The job it runs can take up to 60 seconds and writes to a relational database. There is no token check on the writes. Identify the risks, propose the changes, and say what you would keep.
+examples:
+- input: 'Scenario: Reviewing a Redis Lease With No Fencing'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://raft.github.io/
+- https://etcd.io/docs/
+concepts:
+- DISTRIBUTED_SYSTEMS.leader-election
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Risks: the lease lasts 30 seconds but the job can run for 60, so the leader can keep acting after it has lost the lease. A long garbage collection or a network stall causes the same problem. The database accepts writes from the stale leader because nothing checks who owns the work. Redis replication failover can also grant the same key to two holders for a short period. Changes: write a monotonically increasing token from the coordination store with each lease grant, pass it with every database write, and have the database reject writes with an older token, for example with a conditional update on a version column. Shorten the work per run, split the job into batches with a lease check between batches, and treat the lease expiry as a hard stop. Use a store with consensus for the lock if two holders are unacceptable. Keep: the single-runner idea, the periodic renewal, and the alerts on lease changes. Trade-offs: the token check adds a column and a small write cost; a consensus store adds an operational dependency. Measure: number of lease changes per day, overlap time, and rejected stale writes.
+grader: manual-review
+status: PUBLISHED

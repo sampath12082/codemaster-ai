@@ -1,0 +1,28 @@
+id: ds-11451-global-service-config
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: One Configuration Source for Three Regions
+skills:
+- coordination
+- zookeeper
+- etcd
+objectives:
+- One Configuration Source for Three Regions
+statement: A company wants one source of truth for service configuration across three regions, with reads served locally, updates visible in under one second, and no region able to corrupt another's data. Propose the design, the failure behaviour during a partition, the rollout plan and the trade-offs.
+examples:
+- input: 'Scenario: One Configuration Source for Three Regions'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://zookeeper.apache.org/doc/current/zookeeperOver.html
+- https://etcd.io/docs/
+concepts:
+- DISTRIBUTED_SYSTEMS.coordination-services
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Diagnosis: strong global consistency with sub-second updates everywhere is not achievable under partitions, so decide what must be strong. Design: a single writer region per configuration namespace, with consensus inside that region; the other regions hold read replicas that receive changes through a streaming feed and serve reads locally from a cache. Each change carries a version, and a replica applies only newer versions, which prevents a region from overwriting another. Updates are visible globally within one second when the link is healthy and within the replication lag otherwise, which is measured and alerted on. Failure behaviour: during a partition, the writer region keeps accepting changes for its namespaces, the other regions keep serving their last good configuration, and they refuse writes that would need the partitioned region. A region can be promoted for a namespace through a documented procedure with a new epoch. Rollout: start with low-risk namespaces, then move critical ones after a game day. Trade-offs: the writer region can be a latency hot spot for its own namespaces, failover is a manual or semi-automatic step, and replica staleness must be visible to operators and to services. Measure lag per region, stale reads, rejected cross-region writes, and failover time.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,27 @@
+id: ds-11423-choose-lock-mechanism
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Serialising Updates to a Shared Seat Map
+skills:
+- distributed-locks
+- fencing
+- leases
+objectives:
+- Serialising Updates to a Shared Seat Map
+statement: 'A ticketing system must serialise updates to a shared seat map. Options: a lock service with lease-based tokens such as etcd or ZooKeeper, a conditional update in the primary database with a version column, or a Redis lock with a TTL. Choose one, justify it, and say what you would not do.'
+examples:
+- input: 'Scenario: Serialising Updates to a Shared Seat Map'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html
+concepts:
+- DISTRIBUTED_SYSTEMS.distributed-locks
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Recommended: a conditional update in the primary database with a version column, because the seat map already lives there and the storage can enforce the rule directly. A seat is booked only when its version matches the one the user saw, so two buyers cannot both succeed. A lock service adds a dependency and still needs the storage to check tokens, so it is worth it only when the protected action is outside the database, such as calling an external provider that must not run twice. A Redis TTL lock is the weakest choice for seats, because a pause can grant the same seat twice. What not to do: do not hold a lock while the user is choosing seats, since that blocks others for minutes; do not use the lock as the only guard; do not skip the unique constraint on the booking. Failure behaviour: the second buyer gets a clear conflict and sees the map refresh. Measure: conflict rate, retry count, time between seat selection and payment, and double-booking reports, which should be zero.
+grader: manual-review
+status: PUBLISHED

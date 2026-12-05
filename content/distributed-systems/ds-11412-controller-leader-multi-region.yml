@@ -1,0 +1,28 @@
+id: ds-11412-controller-leader-multi-region
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: One Active Controller Across Three Regions
+skills:
+- leader-election
+- consensus
+- fencing
+objectives:
+- One Active Controller Across Three Regions
+statement: A platform team runs a reconciliation controller that manages customer resources. Exactly one active controller must run per cluster, with a standby in each of two other regions. Plan the leader design, the failover behaviour when a region is partitioned away, the rollout, the operational checks, and the cost. Include what customers see during failover.
+examples:
+- input: 'Scenario: One Active Controller Across Three Regions'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://raft.github.io/
+- https://etcd.io/docs/
+concepts:
+- DISTRIBUTED_SYSTEMS.leader-election
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Diagnosis of the requirement: the controller must be single-active per cluster, but cross-region consensus is slow and a region can be cut off. Design: keep the lease in a consensus store inside each cluster's home region, so a region outage only moves the lease to a standby with a quorum, and use a token that the controller passes to every resource update. Standbys in other regions watch the lease and take over only after it expires plus a safety margin. A partitioned old leader may still act for a short time; the resource API rejects its older tokens, so the damage is limited to rejected writes. Failover behaviour: reconciliation pauses for the lease duration plus the margin, typically tens of seconds, and resources keep their last known state. Rollout: start with a shadow controller that computes changes without applying them, compare results, then switch one cluster at a time behind a flag, with a rollback path. Operational checks: lease holder per cluster, time since last renewal, rejected stale tokens, and reconciliation backlog after failover. Cost: standbys and cross-region traffic cost money, and the consensus store needs a quorum per region. Customer view: a status message during failover and a guarantee that changes are applied at most once, with the reconciliation delay documented.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,28 @@
+id: ds-11450-etcd-database-space-exceeded
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Control Store Stops Accepting Writes
+skills:
+- coordination
+- zookeeper
+- etcd
+objectives:
+- Control Store Stops Accepting Writes
+statement: At 2 AM, writes to a cluster's control store began failing with a database space exceeded error. Leases and watch clients had been churning, and the key history had grown for months without compaction. Diagnose the problem and give the immediate actions and the lasting fixes.
+examples:
+- input: 'Scenario: Control Store Stops Accepting Writes'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://zookeeper.apache.org/doc/current/zookeeperOver.html
+- https://etcd.io/docs/
+concepts:
+- DISTRIBUTED_SYSTEMS.coordination-services
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Diagnosis: the store's history grew because old revisions were never compacted, and the database reached its quota. Writes fail when the quota is exceeded, and the cluster can become read-only, which blocks leases and leader changes. Immediate actions: confirm the alarm with the endpoint status and the database size, compact the history up to the latest revision, then defragment each member one at a time so the disk space is returned, and clear the space alarm once the size is back under the quota. Check that the leader is healthy and that clients can renew leases. Also find the churn source, such as a controller that creates and deletes leases in a loop, and pause it. Lasting fixes: enable automatic compaction with a retention window, set a quota with headroom and an alert well below it, add a defragmentation schedule outside peak hours, and limit how often clients write leases and events. Verification: a staging test that replays the churn and watches the size stay flat. Production angle: record the revision retention and the alert thresholds in the runbook, and review the cluster's disk and fsync latency after the change.
+grader: manual-review
+status: PUBLISHED

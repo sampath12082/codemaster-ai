@@ -1,0 +1,27 @@
+id: ds-11424-duplicate-settlement-after-pause
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Duplicate Settlement After a Pause
+skills:
+- distributed-locks
+- fencing
+- leases
+objectives:
+- Duplicate Settlement After a Pause
+statement: A settlement job ran twice for the same batch. Logs show that worker A acquired the lock at 10:00:00, paused for about 40 seconds, and wrote its totals at 10:00:44, after worker B had taken the lock at 10:00:30. Both writes reached the ledger. Diagnose what happened, the immediate mitigation, and the design fix you would ship next.
+examples:
+- input: 'Scenario: Duplicate Settlement After a Pause'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html
+concepts:
+- DISTRIBUTED_SYSTEMS.distributed-locks
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  What happened: worker A's lock expired while it was paused, worker B took the lock, and A resumed and wrote without checking that it still owned the batch. The ledger accepted both writes, so the totals were doubled for the batch. Evidence: the lock change times in the lock store, A's pause in its runtime or GC log, the two writes with the same batch identifier, and the ledger's entry timestamps. Immediate mitigation: freeze the batch, identify the duplicate entries by batch identifier, reverse them through the settlement adjustment process, and reconcile the totals with the bank file. Design gap: the ledger did not check a fencing token or a batch version, and the job had no check between the start and the write. Next fix: pass the lock's token with every ledger write, make the ledger reject writes whose token is older than the one stored for the batch, and make batch writes idempotent with a unique key on batch and stage. Also check ownership before each external call and treat a lost lease as a hard stop. Verification: a test that pauses the holder longer than the lease and proves that the second write is rejected, run in staging before the next release. Customer and finance impact: report the corrected totals with the adjustment reference.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,28 @@
+id: ds-11410-choose-leader-coordination-store
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Choosing Where the Leader Lease Lives
+skills:
+- leader-election
+- consensus
+- fencing
+objectives:
+- Choosing Where the Leader Lease Lives
+statement: A team needs one active scheduler across four service instances. Options are a lease in a consensus-backed store such as etcd or ZooKeeper, a conditional update on a row in the primary database with a version column, or a Redis lock with a TTL. Choose one, justify it, and say what you would not do.
+examples:
+- input: 'Scenario: Choosing Where the Leader Lease Lives'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://raft.github.io/
+- https://etcd.io/docs/
+concepts:
+- DISTRIBUTED_SYSTEMS.leader-election
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Recommended for a shared fleet: a lease in a consensus-backed store, because it has a clear owner, a revision number that can serve as a token, and well-tested expiry. If the scheduler already writes to the primary database and the work is database-bound, a row lease with a version column is simpler: the owner and expiry live in the row, and every write checks the version, so there is no extra system. A Redis lock with a TTL is the weakest choice when correctness matters, because failover and pauses can grant the lock twice; use it only when a duplicate run is harmless and cheap. What not to do: do not rely on the TTL alone, do not run the lease renewal in the same thread as the job, and do not add a coordination service just for one job when a database row does the same work. Decision triggers: if the scheduler grows to many independent jobs, move to a store that offers watches and many leases; if the database is the bottleneck, use the coordination store to keep the database out of the lease path. Measure lease changes, renewal latency, and overlapping runs.
+grader: manual-review
+status: PUBLISHED

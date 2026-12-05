@@ -1,0 +1,61 @@
+id: ds-11459-refactor-ack-mode
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Refactor the Acknowledgement Mode
+skills:
+- replication
+- failover
+- consistency
+objectives:
+- Refactor the Acknowledgement Mode
+statement: |
+  The method below decides whether a write may be acknowledged to the client. It is correct, but the asynchronous branch is written out in full and the synchronous branch repeats the same return. Refactor it so every input returns the same string as before.
+
+  Rules to preserve: an asynchronous write is always acknowledged as COMMIT_ACKED. A synchronous write is acknowledged when at least required followers have acknowledged it, and otherwise the result is WAIT.
+
+  ```
+  public String ackMode(boolean sync, int followersAcked, int required) {
+      String mode;
+      if (sync) {
+          if (followersAcked >= required) {
+              mode = "COMMIT_ACKED";
+          } else {
+              mode = "WAIT";
+          }
+      } else {
+          mode = "COMMIT_ACKED";
+      }
+      return mode;
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public String ackMode(boolean sync, int followersAcked, int required)
+signature: public String ackMode(boolean sync, int followersAcked, int required)
+examples:
+- input: false, 0, 2
+  output: COMMIT_ACKED
+- input: true, 1, 2
+  output: WAIT
+reference_links:
+- https://www.postgresql.org/docs/current/warm-standby.html
+- https://dev.mysql.com/doc/refman/8.0/en/replication.html
+concepts:
+- DISTRIBUTED_SYSTEMS.leader-follower
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public String ackMode(boolean sync, int followersAcked, int required) {
+      if (!sync || followersAcked >= required) {
+          return "COMMIT_ACKED";
+      }
+      return "WAIT";
+  }
+grader: manual-review
+status: PUBLISHED

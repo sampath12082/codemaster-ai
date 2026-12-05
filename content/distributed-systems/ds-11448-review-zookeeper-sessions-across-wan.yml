@@ -1,0 +1,28 @@
+id: ds-11448-review-zookeeper-sessions-across-wan
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Sessions and Locks Over a Slow Link
+skills:
+- coordination
+- zookeeper
+- etcd
+objectives:
+- Sessions and Locks Over a Slow Link
+statement: Review this design. A service stores feature flags, user sessions and job locks in one ZooKeeper ensemble. Five nodes are in one data centre and two in a second data centre across a 60 millisecond link, and the session timeout is 2 seconds. Clients write user sessions on every request. Identify the risks, propose changes, and say what you would keep.
+examples:
+- input: 'Scenario: Sessions and Locks Over a Slow Link'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://zookeeper.apache.org/doc/current/zookeeperOver.html
+- https://etcd.io/docs/
+concepts:
+- DISTRIBUTED_SYSTEMS.coordination-services
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Risks: writes need a quorum, and with two nodes remote the quorum stays local, but every write that reaches the remote nodes pays the link latency, and a link problem can cut sessions out. User sessions are high-churn data, so every request writes to a service built for small metadata, which adds replication load and watch traffic to all clients. Feature flags and job locks share one failure domain with sessions, so a session storm can delay the job lock. A 2 second timeout across a slow link makes clients drop sessions during brief congestion. Changes: move user sessions to a cache or database built for that rate, keep only identity-bound leases and short-lived locks in the ensemble, and write session data rarely. Keep the ensemble to an odd number of voters in the primary data centre, with the remote nodes as observers if the design allows it. Raise the timeout to match the link's behaviour under load, and alert on session expirations. Keep: feature flags and lock leases in ZooKeeper, with the watches they need. Measure: write latency, quorum loss events, session expirations, and watch counts per client.
+grader: manual-review
+status: PUBLISHED

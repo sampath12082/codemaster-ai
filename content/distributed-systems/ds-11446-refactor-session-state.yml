@@ -1,0 +1,65 @@
+id: ds-11446-refactor-session-state
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Refactor the Session State Rule
+skills:
+- coordination
+- zookeeper
+- etcd
+objectives:
+- Refactor the Session State Rule
+statement: |
+  The method below reports the state of a coordination session. It is correct, but both connection branches repeat the same expiry test. Refactor it so every input returns the same string as before.
+
+  Rules to preserve: when now minus lastHeartbeat is greater than timeout, the state is EXPIRED whatever the connection. Otherwise the state is ALIVE when connected and DISCONNECTED when not.
+
+  ```
+  public String sessionState(boolean connected, long lastHeartbeat, long now, long timeout) {
+      String state;
+      if (connected) {
+          if (now - lastHeartbeat > timeout) {
+              state = "EXPIRED";
+          } else {
+              state = "ALIVE";
+          }
+      } else {
+          if (now - lastHeartbeat > timeout) {
+              state = "EXPIRED";
+          } else {
+              state = "DISCONNECTED";
+          }
+      }
+      return state;
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public String sessionState(boolean connected, long lastHeartbeat, long now, long timeout)
+signature: public String sessionState(boolean connected, long lastHeartbeat, long now, long timeout)
+examples:
+- input: connected = true, lastHeartbeat = 0, now = 5, timeout = 10
+  output: ALIVE
+- input: connected = false, lastHeartbeat = 0, now = 11, timeout = 10
+  output: EXPIRED
+reference_links:
+- https://zookeeper.apache.org/doc/current/zookeeperOver.html
+- https://etcd.io/docs/
+concepts:
+- DISTRIBUTED_SYSTEMS.coordination-services
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public String sessionState(boolean connected, long lastHeartbeat, long now, long timeout) {
+      if (now - lastHeartbeat > timeout) {
+          return "EXPIRED";
+      }
+      return connected ? "ALIVE" : "DISCONNECTED";
+  }
+grader: manual-review
+status: PUBLISHED

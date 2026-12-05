@@ -1,0 +1,28 @@
+id: ds-11411-overlapping-billing-runs
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Two Billing Runs After a Pause
+skills:
+- leader-election
+- consensus
+- fencing
+objectives:
+- Two Billing Runs After a Pause
+statement: Logs show two instances that each became leader of the billing job 40 seconds apart. The first instance resumed after a 50 second stall and wrote invoices with the lease it had already lost. Customers were billed twice for part of the batch. Diagnose the immediate cause, the design gap, and the fix you would ship first and then later.
+examples:
+- input: 'Scenario: Two Billing Runs After a Pause'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://raft.github.io/
+- https://etcd.io/docs/
+concepts:
+- DISTRIBUTED_SYSTEMS.leader-election
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Immediate cause: the first leader paused longer than its lease and never checked its ownership before writing, so the second leader's work and the first leader's stale writes both reached the ledger. Evidence: the two leadership log lines, the 50 second gap in the first instance's log or GC log, the lease change timestamps in the coordination store, and duplicate invoice identifiers. Mitigation now: stop the job, find the duplicate invoices by batch identifier, reverse the duplicates through the refund process, and notify finance. Design gap: no fencing. The write path did not compare the lease token with the current one. Fix first: add a conditional write on the batch row that requires the current token, and make invoice creation idempotent per customer and billing period so a duplicate insert fails. Later: check the lease before each batch and treat expiry as a hard stop, shorten batch size, and add an alert when two instances report leadership within one lease period. Postmortem: a test with a forced pause longer than the lease in staging, run before every change to the scheduler.
+grader: manual-review
+status: PUBLISHED

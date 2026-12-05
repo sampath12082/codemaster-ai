@@ -1,0 +1,28 @@
+id: ds-11460-order-read-path-after-checkout
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Reading an Order Right After Checkout
+skills:
+- replication
+- failover
+- consistency
+objectives:
+- Reading an Order Right After Checkout
+statement: In an interview, design the read path for an order-status page that must show a customer's new order immediately after checkout. Reads can go to followers. Explain how you would route reads, what you would do when a follower is behind, when you would not use followers at all, and how you would test the behaviour.
+examples:
+- input: 'Scenario: Reading an Order Right After Checkout'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://www.postgresql.org/docs/current/warm-standby.html
+- https://dev.mysql.com/doc/refman/8.0/en/replication.html
+concepts:
+- DISTRIBUTED_SYSTEMS.leader-follower
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Clarify first: how far behind followers normally run, how many reads there are, and what a stale page costs the customer. Design: send the order-status read to the leader for a short window after the customer's own write, or until a follower reports an applied offset at least as high as the customer's last write offset. Everything else goes to followers, with a lag limit: if a follower is beyond the limit, route the read to the leader or to another follower. Keep the write offset in the session or in a cookie so the read can check it. When not to use followers: payments, inventory reservations, and any check that decides whether money moves, because a stale read can authorise a duplicate action. Testing: inject lag into a test follower and verify the customer's read after checkout always shows the order; run a load test with a lagging replica; add an alert for requests rejected by the lag rule. Production angle: monitor lag per replica, the share of reads sent to the leader, and complaints about missing orders. Interview angle: state that read-your-writes is a property you engineer per user, not one the database gives for free.
+grader: manual-review
+status: PUBLISHED

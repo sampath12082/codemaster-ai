@@ -1,0 +1,69 @@
+id: ds-11407-refactor-role-decision
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Refactor the Role Decision Without Changing Behaviour
+skills:
+- leader-election
+- consensus
+- fencing
+objectives:
+- Refactor the Role Decision Without Changing Behaviour
+statement: |
+  The method below returns the role a node reports. It works, but it repeats the same branches and is hard to read. Refactor it so that every input returns the same string as before.
+
+  Rules to preserve: a lease is valid when now is before leaseExpiry. A valid lease held by this node gives LEADER. A valid lease held by another node gives FOLLOWER. An expired lease held by this node gives FOLLOWER, because the node must not act as leader. An expired lease held by another node gives UNKNOWN.
+
+  ```
+  public String role(long now, long leaseExpiry, boolean isMe) {
+      String r;
+      if (isMe) {
+          if (now < leaseExpiry) {
+              r = "LEADER";
+          } else {
+              r = "FOLLOWER";
+          }
+      } else {
+          if (now < leaseExpiry) {
+              r = "FOLLOWER";
+          } else {
+              r = "UNKNOWN";
+          }
+      }
+      return r;
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public String role(long now, long leaseExpiry, boolean isMe)
+signature: public String role(long now, long leaseExpiry, boolean isMe)
+examples:
+- input: now = 100, leaseExpiry = 200, isMe = true
+  output: LEADER
+- input: now = 300, leaseExpiry = 200, isMe = false
+  output: UNKNOWN
+reference_links:
+- https://raft.github.io/
+- https://etcd.io/docs/
+concepts:
+- DISTRIBUTED_SYSTEMS.leader-election
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public String role(long now, long leaseExpiry, boolean isMe) {
+      boolean valid = now < leaseExpiry;
+      if (valid && isMe) {
+          return "LEADER";
+      }
+      if (valid) {
+          return "FOLLOWER";
+      }
+      return isMe ? "FOLLOWER" : "UNKNOWN";
+  }
+grader: manual-review
+status: PUBLISHED
