@@ -8,7 +8,7 @@ Target for every metric: 95%. Metrics below target are flagged INCOMPLETE.
 
 | Technology | Concepts | Question types | Difficulty | Versions | Coding challenges | Tagged items | Status |
 |---|---|---|---|---|---|---|---|
-| Java | 97.0% | 97.0% | 96.8% | 96.9% | 97.0% | 5568 / 5598 | COMPLETE |
+| Java | 98.0% | 98.0% | 97.8% | 97.9% | 98.0% | 5624 / 5654 | COMPLETE |
 | Spring Boot | 30.0% | 4.5% | 6.9% | 14.3% | 18.5% | 107 / 117 | INCOMPLETE |
 | AWS | 69.0% | 5.5% | 10.0% | 69.0% | 0.0% | 147 / 181 | INCOMPLETE |
 | Distributed systems | 100.0% | 36.2% | 40.5% | 100.0% | 30.8% | 709 / 709 | INCOMPLETE |
@@ -72,7 +72,7 @@ Existing item types map to Level 2 formats as follows. Other types count in no f
 
 **Status: COMPLETE.** 0 of 5 metrics are below the 95% target.
 
-Published items: 5598. Tagged: 5568. Untagged: 30. Countable concepts: 401. Versions: 8, 11, 17, 21.
+Published items: 5654. Tagged: 5624. Untagged: 30. Countable concepts: 401. Versions: 8, 11, 17, 21.
 
 Untagged items are not counted, so every number below is a lower bound until they are tagged.
 
@@ -80,11 +80,11 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 | Metric | Achieved / possible | Value | Target | Status |
 |---|---|---|---|---|
-| Concept coverage | 389 / 401 | 97.0% | 95% | OK |
-| Question type coverage | 5446 / 5614 | 97.0% | 95% | OK |
-| Difficulty coverage | 3104 / 3208 | 96.8% | 95% | OK |
-| Version coverage | 1488 / 1536 | 96.9% | 95% | OK |
-| Coding challenge coverage | 389 / 401 | 97.0% | 95% | OK |
+| Concept coverage | 393 / 401 | 98.0% | 95% | OK |
+| Question type coverage | 5502 / 5614 | 98.0% | 95% | OK |
+| Difficulty coverage | 3136 / 3208 | 97.8% | 95% | OK |
+| Version coverage | 1504 / 1536 | 97.9% | 95% | OK |
+| Coding challenge coverage | 393 / 401 | 98.0% | 95% | OK |
 
 ### Coverage by domain
 
@@ -99,58 +99,54 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 | Multithreading | 67 | 100.0% | 100.0% | 99.8% | OK |
 | Architecture and distributed systems | 9 | 100.0% | 100.0% | 100.0% | OK |
 | Distributed systems in Java | 24 | 100.0% | 100.0% | 100.0% | OK |
-| Design principles and patterns | 55 | 78.2% | 78.2% | 78.2% | INCOMPLETE |
+| Design principles and patterns | 55 | 85.5% | 85.5% | 85.5% | INCOMPLETE |
 
 ### Question formats (Level 2)
 
 | Format | Items | Concepts with the format | Concepts without |
 |---|---|---|---|
-| MCQ | 416 | 389 | 12 |
-| MULTI_SELECT | 394 | 389 | 12 |
-| FILL_BLANK | 393 | 389 | 12 |
-| TRUE_FALSE | 400 | 389 | 12 |
-| OUTPUT_PREDICTION | 395 | 389 | 12 |
-| DEBUGGING | 389 | 389 | 12 |
-| CODE_COMPLETION | 389 | 389 | 12 |
-| CODING_CHALLENGE | 458 | 389 | 12 |
-| REFACTORING | 389 | 389 | 12 |
-| SCENARIO_INTERVIEW | 389 | 389 | 12 |
-| ARCHITECTURE_REVIEW | 389 | 389 | 12 |
-| DESIGN_DECISION | 389 | 389 | 12 |
-| PRODUCTION_DIAGNOSIS | 389 | 389 | 12 |
-| CASE_STUDY | 389 | 389 | 12 |
+| MCQ | 420 | 393 | 8 |
+| MULTI_SELECT | 398 | 393 | 8 |
+| FILL_BLANK | 397 | 393 | 8 |
+| TRUE_FALSE | 404 | 393 | 8 |
+| OUTPUT_PREDICTION | 399 | 393 | 8 |
+| DEBUGGING | 393 | 393 | 8 |
+| CODE_COMPLETION | 393 | 393 | 8 |
+| CODING_CHALLENGE | 462 | 393 | 8 |
+| REFACTORING | 393 | 393 | 8 |
+| SCENARIO_INTERVIEW | 393 | 393 | 8 |
+| ARCHITECTURE_REVIEW | 393 | 393 | 8 |
+| DESIGN_DECISION | 393 | 393 | 8 |
+| PRODUCTION_DIAGNOSIS | 393 | 393 | 8 |
+| CASE_STUDY | 393 | 393 | 8 |
 
 ### Difficulty levels (Level 3)
 
 | Level | Source | Items | Concepts with the level | Concepts without |
 |---|---|---|---|---|
-| L1 Beginner | not produced by the mapping | 391 | 381 | 20 |
-| L2 Basic | mapped from EASY | 857 | 389 | 12 |
-| L3 Intermediate | mapped from MEDIUM | 863 | 389 | 12 |
-| L4 Advanced | mapped from HARD | 811 | 389 | 12 |
-| L5 Senior Engineer | not produced by the mapping | 1090 | 389 | 12 |
-| L6 Lead Engineer | not produced by the mapping | 389 | 389 | 12 |
-| L7 Architect | not produced by the mapping | 778 | 389 | 12 |
-| L8 Engineering Manager | not produced by the mapping | 389 | 389 | 12 |
+| L1 Beginner | not produced by the mapping | 395 | 385 | 16 |
+| L2 Basic | mapped from EASY | 865 | 393 | 8 |
+| L3 Intermediate | mapped from MEDIUM | 871 | 393 | 8 |
+| L4 Advanced | mapped from HARD | 819 | 393 | 8 |
+| L5 Senior Engineer | not produced by the mapping | 1102 | 393 | 8 |
+| L6 Lead Engineer | not produced by the mapping | 393 | 393 | 8 |
+| L7 Architect | not produced by the mapping | 786 | 393 | 8 |
+| L8 Engineering Manager | not produced by the mapping | 393 | 393 | 8 |
 
 ### Versions
 
 | Version | Applicable concepts | Covered | Value |
 |---|---|---|---|
-| 8 | 364 | 352 | 96.7% |
-| 11 | 381 | 369 | 96.9% |
-| 17 | 391 | 379 | 96.9% |
-| 21 | 400 | 388 | 97.0% |
+| 8 | 364 | 356 | 97.8% |
+| 11 | 381 | 373 | 97.9% |
+| 17 | 391 | 383 | 98.0% |
+| 21 | 400 | 392 | 98.0% |
 
-### Missing concepts (12 of 401)
+### Missing concepts (8 of 401)
 
 
 **Design principles and patterns > More structural and behavioural patterns > Behavioural**
 
-- `JAVA.dp-mediator-pattern` Mediator and centralised collaboration [8, 11, 17, 21]
-- `JAVA.dp-visitor-pattern` Visitor and double dispatch [8, 11, 17, 21]
-- `JAVA.dp-interpreter-pattern` Interpreter for small grammars [8, 11, 17, 21]
-- `JAVA.dp-iterator-pattern` Iterator and custom traversal [8, 11, 17, 21]
 - `JAVA.dp-memento-pattern` Memento and snapshot or restore [8, 11, 17, 21]
 - `JAVA.dp-null-object-pattern` Null object instead of null checks [8, 11, 17, 21]
 - `JAVA.dp-pattern-selection` Choosing a pattern from a scenario, and when not to use one [8, 11, 17, 21]

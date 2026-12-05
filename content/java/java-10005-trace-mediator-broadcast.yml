@@ -1,0 +1,84 @@
+id: java-10005-trace-mediator-broadcast
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Trace a Mediator Broadcast
+skills:
+- design-patterns
+- mediator
+- coupling
+objectives:
+- Trace a Mediator Broadcast
+statement: What does this program print?
+reference_links:
+- https://en.wikipedia.org/wiki/Mediator_pattern
+concepts:
+- JAVA.dp-mediator-pattern
+quiz:
+  snippet: |
+    import java.util.*;
+
+    public class Main {
+        interface Colleague {
+            void receive(String text);
+        }
+
+        static class Hub {
+            private final List<Colleague> members = new ArrayList<>();
+            private final StringBuilder log = new StringBuilder();
+
+            void join(Colleague c) {
+                members.add(c);
+            }
+
+            void send(Colleague from, String text) {
+                for (Colleague c : members) {
+                    if (c != from) c.receive(text);
+                }
+                log.append('#').append(members.size());
+            }
+
+            String log() {
+                return log.toString();
+            }
+        }
+
+        static class Printer implements Colleague {
+            final String name;
+            final StringBuilder seen = new StringBuilder();
+
+            Printer(String name) {
+                this.name = name;
+            }
+
+            public void receive(String text) {
+                seen.append(name).append(':').append(text).append(' ');
+            }
+        }
+
+        public static void main(String[] args) {
+            Hub hub = new Hub();
+            Printer a = new Printer("A"), b = new Printer("B"), c = new Printer("C");
+            hub.join(a);
+            hub.join(b);
+            hub.join(c);
+            hub.send(a, "hi");
+            hub.send(c, "yo");
+            System.out.println(b.seen.toString().trim() + " | " + hub.log());
+        }
+    }
+  options:
+  - 'B:hi B:yo | #3#3'
+  - 'B:hi | #3#3'
+  - 'B:hi B:yo | #3'
+  - 'B:yo | #3#3'
+  answer: 0
+  explanation: Hub.send delivers to every member except the sender, then records the member count. The first send reaches B and C, and the second send reaches A and B. B therefore sees hi and then yo, and the log holds two entries of 3.
+grader: quiz
+status: PUBLISHED
