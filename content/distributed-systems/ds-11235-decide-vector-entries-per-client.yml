@@ -1,0 +1,28 @@
+id: ds-11235-decide-vector-entries-per-client
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: One Vector Entry per Client or per Replica
+skills:
+- vector-clocks
+- concurrency
+- version-vectors
+objectives:
+- One Vector Entry per Client or per Replica
+statement: A sync service stores a vector clock for each item. Items are written directly by millions of client sessions, and the team can run only a handful of server replicas. Decide whether the vector should have one entry per client session, one per server replica, or use a bounded alternative. Justify the choice and state when it fails.
+examples:
+- input: 'Scenario: One Vector Entry per Client or per Replica'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://en.wikipedia.org/wiki/Vector_clock
+- https://martinfowler.com/articles/patterns-of-distributed-systems/
+concepts:
+- DISTRIBUTED_SYSTEMS.vector-clocks
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Recommended: keep the vector indexed by server replica, because a handful of entries stays small and bounded. Clients send their edit to a replica, and the replica assigns the entry and increments its own counter. This gives causality among writes that go through the same replica and concurrency detection across replicas. Per-client vectors are rejected because millions of entries make every item heavy and the vector never shrinks. A bounded alternative is a dotted version vector, which records one dot per write alongside a vector indexed by replica. Failure: if clients write to several replicas without a session guarantee, two edits from the same client can look concurrent, which causes false conflicts; then the client should stick to one replica or send its last known vector with each write. Measure: vector size per item, false conflict rate, and replica count against load.
+grader: manual-review
+status: PUBLISHED

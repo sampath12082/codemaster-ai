@@ -1,0 +1,28 @@
+id: ds-11209-decide-timestamp-authority
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Choosing Who Assigns the Order of Ledger Entries
+skills:
+- clock-skew
+- ntp
+- timestamps
+objectives:
+- Choosing Who Assigns the Order of Ledger Entries
+statement: 'A payments ledger receives entries from many client apps and from three regional backends. Auditors need a trustworthy order of entries that affect the same account. Choose one of these authorities for ordering: the client''s clock, the regional server''s clock, a sequence issued by a single writer per account, or a hybrid logical clock on the server. Decide, justify the choice, and say when your choice would fail.'
+examples:
+- input: 'Scenario: Choosing Who Assigns the Order of Ledger Entries'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://en.wikipedia.org/wiki/Network_Time_Protocol
+- https://jepsen.io/consistency
+concepts:
+- DISTRIBUTED_SYSTEMS.clock-skew
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Recommended: a single writer per account issues a monotonic sequence number, and the ledger orders entries for that account by that number. This gives a total order for each account without relying on any clock, and auditors can verify gaps. If the account is written from several regions, route writes for an account to its home region so the sequence stays single-writer. Client clocks are rejected: they are controlled by the user and can be arbitrarily wrong. Regional server clocks are better but still skewed across regions, so their order across regions is not meaningful. A hybrid logical clock is a good fallback when no single writer is practical, because it respects causality and stays close to real time, but it still needs a bounded skew assumption and it does not replace an account sequence for audit. The choice fails if an account must be written from several regions at once with no home region, because a single sequence then needs coordination on every write, which adds latency. In that case accept the cost, or split the ledger into per-region entries and reconcile them with an explicit rule.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,49 @@
+id: ds-11242-hlc-local-after-receives
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Hybrid Clock State After Local Events
+skills:
+- hybrid-logical-clocks
+- clock-skew
+- causality
+objectives:
+- Hybrid Clock State After Local Events
+statement: A process keeps a hybrid logical clock with first component `l` and counter `c`, both starting at 0. For a local event at physical time pt, it sets the new l to the larger of l and pt. If the new l equals the old l, the counter increases by one. Otherwise the counter restarts at 0. The program performs local events at physical times 10, 10, 9 and 12, then prints `l:c`. What does it print?
+reference_links:
+- https://cse.buffalo.edu/tech-reports/2014-04.pdf
+- https://jepsen.io/consistency
+concepts:
+- DISTRIBUTED_SYSTEMS.hybrid-logical-clocks
+quiz:
+  snippet: |
+    public class Main {
+        static long l = 0;
+        static long c = 0;
+
+        static void localEvent(long physical) {
+            long newL = Math.max(l, physical);
+            c = (newL == l) ? c + 1 : 0;
+            l = newL;
+        }
+
+        public static void main(String[] args) {
+            localEvent(10);
+            localEvent(10);
+            localEvent(9);
+            localEvent(12);
+            System.out.println(l + ":" + c);
+        }
+    }
+  options:
+  - '12:0'
+  - '10:2'
+  - '12:2'
+  - '10:3'
+  answer: 0
+  explanation: The first event moves l from 0 to 10 and the counter restarts at 0. The second event keeps l at 10, so the counter becomes 1. The third event sees physical time 9, which is below l, so l stays 10 and the counter becomes 2. The fourth event moves l to 12, so the counter restarts at 0. The program prints 12:0.
+grader: quiz
+status: PUBLISHED

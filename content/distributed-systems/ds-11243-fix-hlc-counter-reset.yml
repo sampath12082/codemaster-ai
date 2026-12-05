@@ -1,0 +1,52 @@
+id: ds-11243-fix-hlc-counter-reset
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Fix the Counter That Never Resets
+skills:
+- hybrid-logical-clocks
+- clock-skew
+- causality
+objectives:
+- Fix the Counter That Never Resets
+statement: |
+  A hybrid logical clock advances its state for a local or send event. The state is `{l, c}`, and `physicalNow` is the local physical clock reading. The new first component is the larger of `l` and `physicalNow`. The counter should be `c + 1` when the first component did not move, and `0` when it moved forward, because the new physical time already orders the event. The method below always adds one to the counter, so the counter keeps growing after the physical clock moves ahead. Find the defect and fix the method. Keep the same signature and output format.
+
+  ```
+  public long[] hlcLocal(long[] state, long physicalNow) {
+      long l = state[0];
+      long c = state[1];
+      long newL = Math.max(l, physicalNow);
+      long newC = c + 1;
+      return new long[]{newL, newC};
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public long[] hlcLocal(long[] state, long physicalNow)
+signature: public long[] hlcLocal(long[] state, long physicalNow)
+examples:
+- input: state = {10, 3}, physical = 12
+  output: '[12, 0]'
+reference_links:
+- https://cse.buffalo.edu/tech-reports/2014-04.pdf
+- https://jepsen.io/consistency
+concepts:
+- DISTRIBUTED_SYSTEMS.hybrid-logical-clocks
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public long[] hlcLocal(long[] state, long physicalNow) {
+      long l = state[0];
+      long c = state[1];
+      long newL = Math.max(l, physicalNow);
+      long newC = (newL == l) ? c + 1 : 0;
+      return new long[]{newL, newC};
+  }
+grader: manual-review
+status: PUBLISHED

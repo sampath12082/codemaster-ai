@@ -1,0 +1,28 @@
+id: ds-11250-review-cache-expiry-on-hlc
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Expiry Decisions Taken From an HLC Value
+skills:
+- hybrid-logical-clocks
+- clock-skew
+- causality
+objectives:
+- Expiry Decisions Taken From an HLC Value
+statement: Review this design. A cache stores entries with an expiry, and each entry's expiry is compared against the first component of the node's hybrid logical clock instead of the local wall clock. Some nodes expire entries early and others keep them much longer than configured. Identify the risks, propose a correct design, name the metrics you would add, and state the trade-offs.
+examples:
+- input: 'Scenario: Expiry Decisions Taken From an HLC Value'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://cse.buffalo.edu/tech-reports/2014-04.pdf
+- https://jepsen.io/consistency
+concepts:
+- DISTRIBUTED_SYSTEMS.hybrid-logical-clocks
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Risks: the first component of a hybrid logical clock is not wall time. It moves forward whenever any peer's clock is ahead, so the expiry check moves at different speeds on different nodes, and entries live for inconsistent periods. The cache also loses the bound between stamp and real time. Proposal: keep expiry on the local monotonic clock for in-node TTLs, and use the wall clock only with an explicit skew allowance. If expiry must agree across nodes, store an absolute expiry in a clock both sides trust, or let the origin of the entry decide and send the decision with it. Metrics: entries served after their configured expiry, entries evicted before expiry, and the gap between each node's first component and its wall clock. Trade-offs: monotonic clocks cannot be compared across nodes; wall-clock expiry needs a skew allowance; a shared expiry needs an authority, which adds coupling.
+grader: manual-review
+status: PUBLISHED

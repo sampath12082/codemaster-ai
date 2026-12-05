@@ -1,0 +1,63 @@
+id: ds-11246-refactor-hlc-receive
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Refactor the Hybrid Clock Receive Rule
+skills:
+- hybrid-logical-clocks
+- clock-skew
+- causality
+objectives:
+- Refactor the Hybrid Clock Receive Rule
+statement: |
+  The method below applies the receive rule of a hybrid logical clock. It is correct, but it repeats the same comparisons in four branches, which makes the rule hard to check. Refactor it so that the new first component is computed once, and the counter comes from one expression: the larger of the local counter and the message counter, counting only the sides that carry the new first component, plus one. Keep the same signature and the same results.
+
+  ```
+  public long[] hlcReceive(long[] state, long[] message, long physicalNow) {
+      long l = state[0];
+      long c = state[1];
+      long ml = message[0];
+      long mc = message[1];
+      long newL = Math.max(l, Math.max(ml, physicalNow));
+      long newC;
+      if (newL == l && newL == ml) {
+          newC = Math.max(c, mc) + 1;
+      } else if (newL == l) {
+          newC = c + 1;
+      } else if (newL == ml) {
+          newC = mc + 1;
+      } else {
+          newC = 0;
+      }
+      return new long[]{newL, newC};
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public long[] hlcReceive(long[] state, long[] message, long physicalNow)
+signature: public long[] hlcReceive(long[] state, long[] message, long physicalNow)
+examples:
+- input: state = {10, 3}, message = {7, 5}, physical = 9
+  output: '[10, 4]'
+reference_links:
+- https://cse.buffalo.edu/tech-reports/2014-04.pdf
+- https://jepsen.io/consistency
+concepts:
+- DISTRIBUTED_SYSTEMS.hybrid-logical-clocks
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public long[] hlcReceive(long[] state, long[] message, long physicalNow) {
+      long newL = Math.max(state[0], Math.max(message[0], physicalNow));
+      long fromLocal = state[0] == newL ? state[1] : -1;
+      long fromMessage = message[0] == newL ? message[1] : -1;
+      long base = Math.max(fromLocal, fromMessage);
+      return new long[]{newL, base + 1};
+  }
+grader: manual-review
+status: PUBLISHED

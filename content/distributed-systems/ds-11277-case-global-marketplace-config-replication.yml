@@ -1,0 +1,29 @@
+id: ds-11277-case-global-marketplace-config-replication
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Replicating Marketplace Configuration Worldwide
+skills:
+- pacelc
+- latency
+- consistency
+- partitions
+objectives:
+- Replicating Marketplace Configuration Worldwide
+statement: A global marketplace replicates its configuration, such as tax rules, fee tables and feature flags, to services in eight regions. A bad fee change reached some regions an hour before others and caused disputed charges. Propose a replication design covering the PACELC choice for configuration reads and writes, the rollout, operational checks, cost, and the trade-offs for the business.
+examples:
+- input: 'Scenario: Replicating Marketplace Configuration Worldwide'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://en.wikipedia.org/wiki/PACELC_theorem
+- https://en.wikipedia.org/wiki/CAP_theorem
+concepts:
+- DISTRIBUTED_SYSTEMS.pacelc
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Diagnosis: configuration reads are local and fast, but the propagation delay between regions was not controlled, so regions ran different fee tables for an hour. Strategy: separate the two paths. Reads of configuration are PA/EL: each region serves its last applied version with a version number and an age on every response, so a region cannot silently drift. Writes are PC/EC: a change is written to a single control plane with a version, and it is applied only after a majority of regions acknowledge the new version, so partial rollouts are visible and can be rolled back. Money-affecting values such as fees are validated at charge time against the version the charge used. Rollout: apply changes in waves, with the first wave in one low-volume region, and stop the wave on any error. Operations: track version lag per region, the number of regions on each version, the rate of charges with a stale version, and rollback time. Cost: extra write latency for changes, and a control plane to run. Business trade-off: configuration changes take a few minutes longer to reach every region, and a bad change is caught earlier and reverted without disputed charges.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,28 @@
+id: ds-11225-case-multiplayer-event-ordering
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Ordering Moves in a Multiplayer Game Server
+skills:
+- lamport-clocks
+- happens-before
+- logical-time
+objectives:
+- Ordering Moves in a Multiplayer Game Server
+statement: A multiplayer game has players in different regions. Each client sends moves to a server, and the server relays them to others. Players complain that their move is sometimes applied before a move they had already seen, which makes the game look as if it teleports. Propose how the server should order moves, what ordering guarantees you can offer, the rollout, the operational checks, the cost, and the player-facing trade-offs.
+examples:
+- input: 'Scenario: Ordering Moves in a Multiplayer Game Server'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://en.wikipedia.org/wiki/Lamport_timestamp
+- https://martinfowler.com/articles/patterns-of-distributed-systems/
+concepts:
+- DISTRIBUTED_SYSTEMS.lamport-clocks
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Diagnosis: moves are applied in arrival order, and arrival order depends on network paths, so a move that a player saw first can be applied after one they had not seen. Strategy: the server keeps a Lamport counter per match, stamps each accepted move, and relays moves with stamps so that clients apply them in stamp order. A move that a client sent after receiving another carries a larger stamp, so causally related moves are applied in the right order on every client. Concurrent moves get a deterministic tie-break by player id so every client converges. Limits: Lamport stamps do not give real-time order, so two nearly simultaneous shots may be ordered differently from what each player saw; for that the server needs a short buffering window and a fairness rule. Rollout: first log stamps without changing behaviour and compare with observed complaints, then apply in stamp order behind a feature flag per match. Operations: track out-of-order arrivals, buffer delay, and corrections per match. Cost: a small buffer adds latency, typically a few tens of milliseconds. Player trade-off: a slightly delayed but consistent game state, which players usually prefer to teleporting.
+grader: manual-review
+status: PUBLISHED

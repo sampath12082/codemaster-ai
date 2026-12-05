@@ -1,0 +1,29 @@
+id: ds-11264-case-regional-payment-failover
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Failing Over Payments When a Region Is Cut Off
+skills:
+- cap-theorem
+- partitions
+- consistency
+- availability
+objectives:
+- Failing Over Payments When a Region Is Cut Off
+statement: A payments platform runs active-active in two regions. A fibre cut isolates one region for about fifteen minutes during a peak. Customers in that region see failed payments, and some payments may have been captured by the provider but not recorded. Propose the failover behaviour for each operation, the rollout, the operational checks, the cost, and the customer-facing trade-offs.
+examples:
+- input: 'Scenario: Failing Over Payments When a Region Is Cut Off'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://en.wikipedia.org/wiki/CAP_theorem
+- https://jepsen.io/consistency
+concepts:
+- DISTRIBUTED_SYSTEMS.cap-theorem
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Diagnosis: the isolated region could not reach the ledger, so it either failed the payment or accepted it locally, and a payment captured by the provider might be unrecorded. Strategy: classify operations. Payment authorisation for a new order is routed to the reachable region, which holds a current copy of the customer's payment profile, and accepts only when it can confirm the order's idempotency key in the ledger. Captures and refunds are idempotent and are recorded with the provider reference, so a retry after the partition heals cannot double-charge. The isolated region queues ledger writes with their idempotency keys and does not finalise anything. Reconciliation runs against the provider's records when the partition heals, and any capture without a ledger entry is flagged. Rollout: test failover with a game day in staging, then enable the routing change behind a flag for one region at a time. Operations: monitor failed authorisations per region, queued ledger writes, reconciliation mismatches, and time to recovery. Cost: a standby capacity reserve in each region and extra reconciliation work. Customer trade-off: a small set of payments may show as pending for minutes, which is preferable to double charges or silent loss.
+grader: manual-review
+status: PUBLISHED

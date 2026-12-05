@@ -1,0 +1,54 @@
+id: ds-11217-lamport-receive-stamp
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Stamps Across Local Events and Receives
+skills:
+- lamport-clocks
+- happens-before
+- logical-time
+objectives:
+- Stamps Across Local Events and Receives
+statement: A process starts with a Lamport counter of 0. A local event increments the counter. A receive sets the counter to the larger of its own counter and the incoming stamp, then adds one. The program performs two local events, receives a message stamped 7, receives a message stamped 3, and performs one more local event. It prints the stamps in order. What does it print?
+reference_links:
+- https://en.wikipedia.org/wiki/Lamport_timestamp
+- https://martinfowler.com/articles/patterns-of-distributed-systems/
+concepts:
+- DISTRIBUTED_SYSTEMS.lamport-clocks
+quiz:
+  snippet: |
+    public class Main {
+        static long counter = 0;
+
+        static long localEvent() {
+            counter++;
+            return counter;
+        }
+
+        static long receive(long incoming) {
+            counter = Math.max(counter, incoming) + 1;
+            return counter;
+        }
+
+        public static void main(String[] args) {
+            StringBuilder out = new StringBuilder();
+            out.append(localEvent()).append(' ');
+            out.append(localEvent()).append(' ');
+            out.append(receive(7)).append(' ');
+            out.append(receive(3)).append(' ');
+            out.append(localEvent());
+            System.out.println(out.toString().trim());
+        }
+    }
+  options:
+  - 1 2 8 9 10
+  - 1 2 8 4 5
+  - 1 2 7 8 9
+  - 1 2 3 4 5
+  answer: 0
+  explanation: Local events give 1 and 2. The first receive gives max(2, 7) + 1 = 8. The second gives max(8, 3) + 1 = 9, because the counter never goes backwards. The last local event gives 10. The stamps always increase even when an incoming stamp is smaller than the local counter.
+grader: quiz
+status: PUBLISHED

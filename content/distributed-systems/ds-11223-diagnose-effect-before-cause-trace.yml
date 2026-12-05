@@ -1,0 +1,28 @@
+id: ds-11223-diagnose-effect-before-cause-trace
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Trace Shows a Reply Before Its Request
+skills:
+- lamport-clocks
+- happens-before
+- logical-time
+objectives:
+- Trace Shows a Reply Before Its Request
+statement: A tracing dashboard shows that a service handled a reply event before the request event that caused it, in about one trace in two hundred. The services use Lamport-style counters that were added last month, and the affected traces cross a message queue. Diagnose the cause, the evidence you need, and the fix.
+examples:
+- input: 'Scenario: Trace Shows a Reply Before Its Request'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://en.wikipedia.org/wiki/Lamport_timestamp
+- https://martinfowler.com/articles/patterns-of-distributed-systems/
+concepts:
+- DISTRIBUTED_SYSTEMS.lamport-clocks
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Likely causes: the receive path does not update the counter from the message, or the producer attaches the counter after it has already advanced, or the queue consumer uses a separate counter per partition. Evidence: for the bad traces, list the stamps of request, enqueue, dequeue and reply, and check where the rule is broken. Check whether the consumer increments the counter on dequeue using the stamp in the message, whether a retry path re-sends with an old stamp, and whether the library that reads the queue discards headers. Also check for counter resets on restart, since a restarted process with a counter of zero can stamp a reply below its request. Fix: update the local counter from every inbound message including the queue headers, persist the counter across restarts or start it above the largest stamp seen, and add an invariant check that a reply's stamp is greater than its request's stamp. Test with a replay of the bad traces and a restart during load.
+grader: manual-review
+status: PUBLISHED

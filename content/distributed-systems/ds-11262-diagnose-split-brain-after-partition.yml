@@ -1,0 +1,29 @@
+id: ds-11262-diagnose-split-brain-after-partition
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Two Leaders Accept Writes During a Partition
+skills:
+- cap-theorem
+- partitions
+- consistency
+- availability
+objectives:
+- Two Leaders Accept Writes During a Partition
+statement: During a twelve-minute network partition, two nodes each believed they were the leader for the same shard and both accepted writes. After the partition healed, about 300 orders had conflicting status values. The shard uses a leader election with a timeout and no fencing token. Diagnose the cause, the immediate cleanup, and the long-term fix.
+examples:
+- input: 'Scenario: Two Leaders Accept Writes During a Partition'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://en.wikipedia.org/wiki/CAP_theorem
+- https://jepsen.io/consistency
+concepts:
+- DISTRIBUTED_SYSTEMS.cap-theorem
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: leader election relied on a timeout without a quorum check or fencing token, so a node on the minority side kept its leadership and kept accepting writes. Evidence: logs of leadership grants and renewals on both sides, the membership view each node had, and the list of conflicting orders with their writer ids and times. Immediate cleanup: identify the winning status for each conflicting order using the documented rule, notify support for manual review of the disputed ones, and re-run downstream effects such as notifications only after reconciliation. Long-term fix: require a majority to elect and renew a leader, issue a monotonic fencing token with each leadership grant, reject writes that carry an old token at the storage layer, and make a leader step down when it cannot reach a quorum. Test: a partition test in staging that isolates the leader and checks that the minority side refuses writes.
+grader: manual-review
+status: PUBLISHED

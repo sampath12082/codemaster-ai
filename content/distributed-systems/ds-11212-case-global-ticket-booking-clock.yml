@@ -1,0 +1,28 @@
+id: ds-11212-case-global-ticket-booking-clock
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Preventing Double-Booked Seats Across Regions
+skills:
+- clock-skew
+- ntp
+- timestamps
+objectives:
+- Preventing Double-Booked Seats Across Regions
+statement: A ticketing platform runs in three regions. Customers place seat holds that expire after ten minutes. During a major sale, two customers hold the same seat in different regions, and both receive confirmation. Ordering of holds is decided by each region's clock. Propose a fix covering ordering, expiry, rollout, operations, cost, and the customer-facing trade-offs.
+examples:
+- input: 'Scenario: Preventing Double-Booked Seats Across Regions'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://en.wikipedia.org/wiki/Network_Time_Protocol
+- https://jepsen.io/consistency
+concepts:
+- DISTRIBUTED_SYSTEMS.clock-skew
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Diagnosis: each region decides who holds a seat using its local clock to order holds and to expire them, so two regions can both believe their hold came first, and expiry drifts between regions. Strategy: give each seat a single home region, or a single coordinator for a seat, so that all holds for that seat are serialised by one writer and carry one sequence number. Expiry is computed from the coordinator's clock only, and the hold stores the expiry as a deadline on that clock rather than on each region's clock. Other regions forward holds to the home region. Rollout: start with the highest-demand events, move seats for one event at a time behind a feature flag, and keep the old path for rollback. Operations: monitor double-confirmation attempts, cross-region hold latency, and hold expiries per region; alert on any confirmed duplicate. Cost: cross-region forwarding adds latency for customers far from the home region, and a coordinator per event adds infrastructure. Customer trade-offs: a slower confirmation for distant customers in exchange for never selling the same seat twice, and a clear message when a hold expires during checkout.
+grader: manual-review
+status: PUBLISHED

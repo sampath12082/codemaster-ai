@@ -1,0 +1,65 @@
+id: ds-11207-refactor-offset-arithmetic
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Refactor the Offset Arithmetic
+skills:
+- clock-skew
+- ntp
+- timestamps
+objectives:
+- Refactor the Offset Arithmetic
+statement: |
+  The method below returns the offset estimate for each exchange. The result is correct, but the arithmetic is hard to read and mixes indexing with calculation. Refactor it so that the offset formula and the delay formula each live in one named helper, and the loop only reads the exchange and stores the result. Keep the same signature and the same output for every input: one offset per exchange, using the formula `((t1 - t0) + (t2 - t3)) / 2` with Java integer division.
+
+  ```
+  public long[] offsets(long[][] exchanges) {
+      long[] result = new long[exchanges.length];
+      for (int i = 0; i < exchanges.length; i++) {
+          long t0 = exchanges[i][0];
+          long t1 = exchanges[i][1];
+          long t2 = exchanges[i][2];
+          long t3 = exchanges[i][3];
+          long forward = t1 - t0;
+          long backward = t2 - t3;
+          long total = forward + backward;
+          result[i] = total / 2;
+      }
+      return result;
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public long[] offsets(long[][] exchanges)
+signature: public long[] offsets(long[][] exchanges)
+examples:
+- input: '{0, 50, 52, 40}'
+  output: '[31]'
+reference_links:
+- https://en.wikipedia.org/wiki/Network_Time_Protocol
+- https://jepsen.io/consistency
+concepts:
+- DISTRIBUTED_SYSTEMS.clock-skew
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public long[] offsets(long[][] exchanges) {
+      long[] result = new long[exchanges.length];
+      for (int i = 0; i < exchanges.length; i++) {
+          result[i] = offsetOf(exchanges[i]);
+      }
+      return result;
+  }
+
+  private static long offsetOf(long[] e) {
+      long forward = e[1] - e[0];
+      long backward = e[2] - e[3];
+      return (forward + backward) / 2;
+  }
+grader: manual-review
+status: PUBLISHED
