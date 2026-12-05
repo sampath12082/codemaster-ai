@@ -1,0 +1,35 @@
+id: spring-13453-500-for-bad-input
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Bad Input Returns 500 After a Release
+skills:
+- http-status
+- rest-design
+- idempotency
+objectives:
+- Bad Input Returns 500 After a Release
+statement: After a release, a date field with an invalid value returns 500 Internal Server Error on POST /reports. The 5xx alert fires, and the logs show IllegalArgumentException thrown by a parse helper, which is called from the handler. Diagnose the cause, the fix, and the prevention.
+examples:
+- input: 'Scenario: Bad Input Returns 500 After a Release'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://www.rfc-editor.org/rfc/rfc9110.html#name-status-codes
+concepts:
+- SPRING_BOOT.http-status-codes
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Diagnosis: the parse helper throws IllegalArgumentException for a client input problem. No handler maps it, so the default handling returns 500.
+  Evidence: the logs show the exception with the input value in the message, and the request count for the endpoint is flat, so this is one client input pattern.
+  Impact: the alert is noise for the on-call team, and clients see a server error for a bad request, so they may retry or report an outage.
+  Fix: map the input failure to 400. Either throw ResponseStatusException with BAD_REQUEST from the parse path, or add an @ExceptionHandler for the exception in the controller advice with a clear message.
+  Prevent: a test that posts an invalid date and asserts 400, an alert rule that counts 5xx by path, and a review rule that client-input exceptions do not reach the default handler.
+grader: manual-review
+status: PUBLISHED

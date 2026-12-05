@@ -1,0 +1,46 @@
+id: spring-13462-csv-export-406
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: CSV Export Returns 406
+skills:
+- content-negotiation
+- media-types
+- rest-api
+objectives:
+- CSV Export Returns 406
+statement: |
+  A reporting client sends Accept: text/csv to GET /reports/export and gets 406 Not Acceptable. A refactor changed the mapping to:
+
+  ```java
+  @GetMapping(value = "/export", produces = "application/json")
+  public String export() {
+      return csvWriter.render(reportService.all());
+  }
+  ```
+
+  Before the refactor the method had no produces attribute and returned the CSV text. Find the cause and fix it, and say how you verify the result.
+examples:
+- input: 'GET /reports/export with Accept: text/csv, current code'
+  output: '406'
+- input: 'GET /reports/export with Accept: text/csv after the fix'
+  output: 200 with the CSV text and Content-Type text/csv
+reference_links:
+- https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-requestmapping.html
+concepts:
+- SPRING_BOOT.content-negotiation
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the new produces attribute narrowed the mapping to JSON, so the text/csv request matches nothing and the framework responds with 406.
+  Fix: change produces to text/csv. Spring has no built-in CSV converter, but a String return value is written by StringHttpMessageConverter, which accepts any media type, so the CSV text is sent unchanged.
+  Verify: a MockMvc test that sends Accept: text/csv and asserts the status 200, the content type and the first line of the body.
+  Prevent: a test for each export endpoint with its declared media type, and a review check that produces changes are paired with a test.
+grader: manual-review
+status: PUBLISHED

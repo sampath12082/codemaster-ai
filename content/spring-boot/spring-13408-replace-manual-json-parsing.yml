@@ -1,0 +1,47 @@
+id: spring-13408-replace-manual-json-parsing
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace Manual JSON Parsing
+skills:
+- request-body
+- json
+- http-message-converters
+objectives:
+- Replace Manual JSON Parsing
+statement: |
+  The handler below reads the body by hand, with HttpServletRequest and an ObjectMapper, and returns a raw Map. Refactor it to use @RequestBody with a typed record, and keep the same endpoint and response.
+
+  ```java
+  @PostMapping("/notes")
+  public NoteView create(HttpServletRequest request) throws IOException {
+      Map<String, Object> body = objectMapper.readValue(request.getInputStream(), Map.class);
+      return noteService.create((String) body.get("title"), (String) body.get("body"));
+  }
+  ```
+examples:
+- input: Current handler with body {"title":"a","body":"b"}
+  output: NoteView for title a
+- input: Refactored handler with the same body
+  output: Same NoteView, and a typed NoteRequest
+reference_links:
+- https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-methods/requestbody.html
+concepts:
+- SPRING_BOOT.request-body
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  @PostMapping("/notes")
+  public NoteView create(@RequestBody NoteRequest request) {
+      return noteService.create(request.title(), request.body());
+  }
+
+  public record NoteRequest(String title, String body) {}
+
+  Why this is better: the casts and the unchecked Map are gone, a missing or wrong field is caught by binding, and the framework produces the 400 for a bad body. Keep the ObjectMapper configuration in one place. Boot's auto-configured mapper is the one @RequestBody uses. Do not build a second mapper in the controller, because then the two could disagree.
+grader: manual-review
+status: PUBLISHED

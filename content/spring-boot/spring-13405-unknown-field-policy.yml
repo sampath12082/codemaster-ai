@@ -1,0 +1,60 @@
+id: spring-13405-unknown-field-policy
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Unknown Fields in a Body
+skills:
+- request-body
+- json
+- http-message-converters
+objectives:
+- Unknown Fields in a Body
+statement: 'A small sketch models how a request body is bound with the default Spring Boot policy for unknown JSON properties: only the known keys are copied, and the others are dropped. The sketch sorts the keys with a TreeMap. What does it print?'
+reference_links:
+- https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-methods/requestbody.html
+concepts:
+- SPRING_BOOT.request-body
+quiz:
+  snippet: |
+    import java.util.LinkedHashMap;
+    import java.util.Map;
+    import java.util.Set;
+    import java.util.TreeMap;
+
+    public class Main {
+        static final Set<String> KNOWN = Set.of("title", "priority");
+
+        static Map<String, Object> bind(Map<String, Object> json) {
+            Map<String, Object> out = new TreeMap<>();
+            for (Map.Entry<String, Object> e : json.entrySet()) {
+                if (KNOWN.contains(e.getKey())) {
+                    out.put(e.getKey(), e.getValue());
+                }
+            }
+            return out;
+        }
+
+        public static void main(String[] args) {
+            Map<String, Object> body = new LinkedHashMap<>();
+            body.put("title", "Ship it");
+            body.put("colour", "red");
+            body.put("priority", 2);
+            System.out.println(bind(body));
+        }
+    }
+  options:
+  - '{title=Ship it, colour=red, priority=2}'
+  - '{priority=2, title=Ship it}'
+  - 'Exception: unknown property colour'
+  - '{title=Ship it, priority=2}'
+  answer: 1
+  explanation: 'The output is {priority=2, title=Ship it}. The TreeMap sorts the keys, and colour is dropped because it is not in KNOWN. Real Jackson binds into an object, not a map, but the policy is the same: Boot''s ObjectMapper does not fail on unknown fields. Strict rejection needs an explicit setting, and it is a choice to make per API.'
+grader: quiz
+status: PUBLISHED

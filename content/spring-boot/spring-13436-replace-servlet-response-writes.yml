@@ -1,0 +1,53 @@
+id: spring-13436-replace-servlet-response-writes
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace Manual Response Writes
+skills:
+- response-entity
+- http-status
+- rest-api
+objectives:
+- Replace Manual Response Writes
+statement: |
+  A handler sets the status and writes JSON by hand with HttpServletResponse. Refactor it to return a ResponseEntity with the same status, content type and body.
+
+  ```java
+  @GetMapping("/{id}")
+  public void get(@PathVariable long id, HttpServletResponse response) throws IOException {
+      NoteView view = noteService.findById(id).orElse(null);
+      if (view == null) {
+          response.setStatus(404);
+          return;
+      }
+      response.setStatus(200);
+      response.setContentType("application/json");
+      objectMapper.writeValue(response.getOutputStream(), view);
+  }
+  ```
+examples:
+- input: GET /notes/3 where note 3 exists
+  output: 200 with JSON
+- input: GET /notes/404 where the note is missing
+  output: 404 with no body
+reference_links:
+- https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-methods/responseentity.html
+concepts:
+- SPRING_BOOT.response-entity
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  @GetMapping("/{id}")
+  public ResponseEntity<NoteView> get(@PathVariable long id) {
+      return ResponseEntity.of(noteService.findById(id));
+  }
+
+  Notes: the content type comes from the message converter, so there is no setContentType call. Serialisation uses the configured mapper, which the manual version bypassed. Keep the ObjectMapper out of the controller.
+grader: manual-review
+status: PUBLISHED

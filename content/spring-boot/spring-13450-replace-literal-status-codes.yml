@@ -1,0 +1,54 @@
+id: spring-13450-replace-literal-status-codes
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace Literal Status Numbers
+skills:
+- http-status
+- rest-design
+- idempotency
+objectives:
+- Replace Literal Status Numbers
+statement: |
+  A controller sets numeric statuses directly on the response, and the numbers are repeated in several handlers:
+
+  ```java
+  if (note == null) {
+      response.setStatus(404);
+      return;
+  }
+  if (!note.owner().equals(user)) {
+      response.setStatus(403);
+      return;
+  }
+  ```
+
+  Refactor both checks to use HttpStatus constants and ResponseStatusException, so the framework produces the response. The policy stays the same: a missing note is 404 and a note the user does not own is 403.
+examples:
+- input: Note 2 is missing
+  output: 404 from the framework
+- input: Note 2 belongs to another user
+  output: 403 from the framework
+reference_links:
+- https://www.rfc-editor.org/rfc/rfc9110.html#name-status-codes
+concepts:
+- SPRING_BOOT.http-status-codes
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  if (note == null) {
+      throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+  }
+  if (!note.owner().equals(user)) {
+      throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+  }
+
+  Notes: ResponseStatusException is in org.springframework.web.server, and exists on every Boot line in this leaf. Use HttpStatus constants rather than numbers, so a typo cannot pass the compiler. If the policy is to hide that the note exists, the second check should return 404 instead, as the design question on 403 and 404 discusses.
+grader: manual-review
+status: PUBLISHED

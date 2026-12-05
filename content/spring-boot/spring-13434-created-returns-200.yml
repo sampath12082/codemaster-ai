@@ -1,0 +1,47 @@
+id: spring-13434-created-returns-200
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Create Endpoint Returns 200
+skills:
+- response-entity
+- http-status
+- rest-api
+objectives:
+- Create Endpoint Returns 200
+statement: |
+  A client expects 201 Created with a Location header for POST /notes. Instead it gets 200 OK and no Location. The handler is:
+
+  ```java
+  @PostMapping
+  public ResponseEntity<NoteView> create(@RequestBody NoteRequest request) {
+      NoteView view = noteService.create(request.title(), request.body());
+      return ResponseEntity.ok(view);
+  }
+  ```
+
+  Find the cause, fix the handler, and show how you verify the fix.
+examples:
+- input: POST /notes with a valid body, current code
+  output: 200 OK, no Location
+- input: POST /notes after the fix
+  output: 201 Created, with Location pointing at /notes/{id}
+reference_links:
+- https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-methods/responseentity.html
+concepts:
+- SPRING_BOOT.response-entity
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the handler returns ResponseEntity.ok, which sets 200 and does not add a Location header. The status describes the wrong event.
+  Fix: build the URI of the new resource and return created(uri). In a Servlet application, ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}").buildAndExpand(view.id()).toUri() gives the absolute URI, which works behind the same host name the client used.
+  Verify: a MockMvc test that asserts status 201 and the Location header ends with the new id.
+  Prevent: a test for each create endpoint that checks the status and the header, and a review rule that a create endpoint returns created, not ok.
+grader: manual-review
+status: PUBLISHED

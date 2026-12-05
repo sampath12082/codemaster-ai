@@ -1,0 +1,35 @@
+id: spring-13439-null-body-after-refactor
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: A Null Body on Missing Notes
+skills:
+- response-entity
+- http-status
+- rest-api
+objectives:
+- A Null Body on Missing Notes
+statement: After a refactor, GET /notes/{id} for a missing note returns 200 with an empty body. Before the refactor, the endpoint returned 404. Clients now treat the empty reply as a note with no data. Diagnose the cause, fix, and prevention.
+examples:
+- input: 'Scenario: A Null Body on Missing Notes'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-methods/responseentity.html
+concepts:
+- SPRING_BOOT.response-entity
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Diagnosis: the refactor replaced ResponseEntity.of(optional) with ResponseEntity.ok(optional.orElse(null)). The body is null and the status is 200. With no body, Spring writes nothing, so the client receives an empty reply instead of a 404.
+  Evidence: compare the handler with the last release, and call the endpoint for a missing id with curl.
+  Impact: clients show a wrong result for every missing id, and any cache keyed on 200 stores the empty result.
+  Fix: return ResponseEntity.of(optional), which gives 404 for a missing note, and add a test for the missing case.
+  Prevent: a MockMvc test for each lookup endpoint with a found and a not-found case, and a review check that a 200 with a null body is not returned from a lookup.
+grader: manual-review
+status: PUBLISHED

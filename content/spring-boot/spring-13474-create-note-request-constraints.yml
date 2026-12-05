@@ -1,0 +1,57 @@
+id: spring-13474-create-note-request-constraints
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: CODE_COMPLETION
+difficulty: MEDIUM
+level: L3
+title: Constraints on a Create Request
+skills:
+- bean-validation
+- validation
+- request-body
+objectives:
+- Constraints on a Create Request
+statement: |
+  Complete the record so that title is required, with no blank text and at most 120 characters, and body is optional with at most 5000 characters. Use the jakarta.validation constraints. Then add the annotation that makes Spring validate the body before the handler runs.
+
+  ```java
+  public record CreateNoteRequest(
+          // add the constraints to the title and body components
+          String title,
+          String body) {
+  }
+
+  @PostMapping
+  public ResponseEntity<NoteView> create(/* add the validation annotation here */ @RequestBody CreateNoteRequest request) {
+      return ResponseEntity.status(HttpStatus.CREATED).body(noteService.create(request.title(), request.body()));
+  }
+  ```
+examples:
+- input: title "" and body "x"
+  output: 400, the title is blank
+- input: title with 121 characters
+  output: 400, the title is too long
+- input: title "a" and no body
+  output: 201 Created
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/validation/beanvalidation.html
+concepts:
+- SPRING_BOOT.bean-validation
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  public record CreateNoteRequest(
+          @NotBlank @Size(max = 120) String title,
+          @Size(max = 5000) String body) {
+  }
+
+  @PostMapping
+  public ResponseEntity<NoteView> create(@Valid @RequestBody CreateNoteRequest request) {
+      return ResponseEntity.status(HttpStatus.CREATED).body(noteService.create(request.title(), request.body()));
+  }
+
+  Notes: @NotBlank rejects null, empty and whitespace-only text. @Size with no minimum allows a null body, which is the optional case. @Valid is what makes the check run; without it the annotations are ignored. The imports are jakarta.validation.constraints.NotBlank, NotBlank, Size and jakarta.validation.Valid.
+grader: manual-review
+status: PUBLISHED

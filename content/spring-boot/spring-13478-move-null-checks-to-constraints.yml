@@ -1,0 +1,57 @@
+id: spring-13478-move-null-checks-to-constraints
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Move Null and Blank Checks Into Constraints
+skills:
+- bean-validation
+- validation
+- request-body
+objectives:
+- Move Null and Blank Checks Into Constraints
+statement: |
+  The controller checks the request by hand before it calls the service:
+
+  ```java
+  @PostMapping
+  public ResponseEntity<NoteView> create(@RequestBody CreateNoteRequest request) {
+      if (request.title() == null || request.title().isBlank()) {
+          return ResponseEntity.badRequest().build();
+      }
+      if (request.title().length() > 120) {
+          return ResponseEntity.badRequest().build();
+      }
+      return ResponseEntity.status(HttpStatus.CREATED).body(noteService.create(request.title(), request.body()));
+  }
+  ```
+
+  Refactor so that the rules live on the record and the framework enforces them. Keep the same statuses. A blank or too long title must give 400, and the service must not be called.
+examples:
+- input: title is empty in the request
+  output: 400, and the service is not called
+- input: title with 121 characters
+  output: 400, and the service is not called
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/validation/beanvalidation.html
+concepts:
+- SPRING_BOOT.bean-validation
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  public record CreateNoteRequest(
+          @NotBlank @Size(max = 120) String title,
+          String body) {
+  }
+
+  @PostMapping
+  public ResponseEntity<NoteView> create(@Valid @RequestBody CreateNoteRequest request) {
+      return ResponseEntity.status(HttpStatus.CREATED).body(noteService.create(request.title(), request.body()));
+  }
+
+  Notes: the manual checks duplicated the rules and drifted from the DTO. With the annotations, the rules are declared once and the controller is short. The response for a violation is produced by the framework, so make sure its shape matches the contract, using a controller advice if needed.
+grader: manual-review
+status: PUBLISHED
