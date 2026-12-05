@@ -1,0 +1,34 @@
+id: spring-13835-mvc-virtual-threads-or-webflux
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Stack for a Service With Slow Outbound Calls
+skills:
+- servlet
+- webflux
+- reactive
+- blocking-io
+- concurrency
+objectives:
+- Stack for a Service With Slow Outbound Calls
+statement: A new service calls six slow downstream APIs for each request and returns the combined result. It has a few streaming endpoints and a JPA database. The team can use Java 21 and Boot 3.5. Choose between Spring MVC with virtual threads and WebFlux, justify the choice, and say when you would choose the other.
+examples:
+- input: 'Scenario: Stack for a Service With Slow Outbound Calls'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/web/webflux.html
+- https://docs.spring.io/spring-boot/reference/web/reactive.html
+concepts:
+- SPRING_BOOT.servlet-vs-webflux
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Choose Spring MVC with virtual threads: spring.threads.virtual.enabled=true on Java 21. The downstream calls are blocking clients (RestClient or the blocking WebClient calls), each request waits most of its time, and the database is JPA, which is blocking. Virtual threads let many waiting requests share a few carrier threads without a reactive rewrite, and the team keeps the programming model it knows. Costs: a bounded connection pool and client timeouts still decide the throughput, and synchronized blocks can pin carrier threads on Java 21. Choose WebFlux when the whole path is non-blocking, when streaming needs back pressure end to end, or when the service must handle very many open connections with few threads. Measures: p99 latency, active requests, pool wait time and error rate under the expected load, before and after the change.
+grader: manual-review
+status: PUBLISHED

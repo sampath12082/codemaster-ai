@@ -1,0 +1,31 @@
+id: spring-13841-pinned-carrier-threads-latency
+technology: SPRING_BOOT
+versions:
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Latency Rises After Enabling Virtual Threads
+skills:
+- servlet
+- webflux
+- reactive
+- blocking-io
+- concurrency
+objectives:
+- Latency Rises After Enabling Virtual Threads
+statement: After enabling spring.threads.virtual.enabled on a Spring Boot 3.5 service running on Java 21, the 99th percentile latency rises and the database connection pool reports long waits. CPU is low. Diagnose the cause, list the evidence to collect, give the immediate fix and the guard against recurrence.
+examples:
+- input: 'Scenario: Latency Rises After Enabling Virtual Threads'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/web/webflux.html
+- https://docs.spring.io/spring-boot/reference/web/reactive.html
+concepts:
+- SPRING_BOOT.servlet-vs-webflux
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: virtual threads let far more requests run at once, so they all queue for the fixed connection pool, and the waits show as pool timeouts. Pinning can add to it: on Java 21, a blocking call inside a synchronized block pins the carrier thread, so fewer carriers are free. Evidence: pool metrics (active, pending and wait time), a thread dump taken under load that shows many threads waiting on the pool and any pinned threads, the request concurrency compared with the pool size, and the code paths that hold a monitor while they call out. Immediate fix: cap the concurrency at the entry point with a semaphore or the server's connection limit, size the pool to the database, and set client timeouts so waiting ends. Guard: a load test in staging before enabling the flag, an alert on pool wait time, a lint or review rule against blocking inside synchronized on the request path, and a rollback switch for the property.
+grader: manual-review
+status: PUBLISHED

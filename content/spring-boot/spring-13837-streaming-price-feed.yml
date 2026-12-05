@@ -1,0 +1,34 @@
+id: spring-13837-streaming-price-feed
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Streaming Prices to Fifty Thousand Clients
+skills:
+- servlet
+- webflux
+- reactive
+- blocking-io
+- concurrency
+objectives:
+- Streaming Prices to Fifty Thousand Clients
+statement: A trading platform must push price updates to fifty thousand browser clients over server-sent events. Each client receives about ten events a second, and a slow client must not slow the others. The team runs Spring Boot 3.5 with Java 21. Plan the stack choice, the design of the fan-out, the failure handling and the measures.
+examples:
+- input: 'Scenario: Streaming Prices to Fifty Thousand Clients'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/web/webflux.html
+- https://docs.spring.io/spring-boot/reference/web/reactive.html
+concepts:
+- SPRING_BOOT.servlet-vs-webflux
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Stack: WebFlux with Flux, because the path is a stream with back pressure and each client's subscription can be cancelled on its own. Servlet with virtual threads is possible for moderate numbers, but thousands of long-lived response streams hold a thread or a buffer each and make a slow client harder to isolate. Fan-out: one producer publishes prices into a hot Flux or a sink, and each client subscribes through a bounded buffer with an overflow policy, so a slow client drops or disconnects rather than blocking the producer. Failure handling: heartbeats to detect dead connections, cancellation when the client disconnects, reconnection with the last event ID, and a limit on subscriptions per user. Operations: horizontal scaling behind a load balancer that keeps connections open, and sticky sessions only if the stream state requires them. Measures: events delivered per client, lag per client at the 99th percentile, dropped events, connection count per node, and memory per connection.
+grader: manual-review
+status: PUBLISHED

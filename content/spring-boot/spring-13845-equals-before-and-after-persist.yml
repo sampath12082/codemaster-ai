@@ -1,0 +1,62 @@
+id: spring-13845-equals-before-and-after-persist
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Predict the Set Lookup After an Id Is Assigned
+skills:
+- jpa
+- entity-mapping
+- identifiers
+- id-generation
+- hibernate
+objectives:
+- Predict the Set Lookup After an Id Is Assigned
+statement: A simplified entity has equals and hashCode based on its id. The entity is added to a HashSet while its id is still null, then the id is set to 5, and then the program checks whether the set contains the entity and whether the entity equals a second entity with a null id. What does main print?
+reference_links:
+- https://docs.spring.io/spring-data/jpa/reference/
+- https://jakarta.ee/specifications/persistence/
+concepts:
+- SPRING_BOOT.jpa-entities
+quiz:
+  snippet: |
+    import java.util.*;
+
+    public class Main {
+        static class Order {
+            Long id;
+            Order(Long id) { this.id = id; }
+
+            @Override
+            public boolean equals(Object o) {
+                return o instanceof Order && id != null && Objects.equals(id, ((Order) o).id);
+            }
+
+            @Override
+            public int hashCode() { return Objects.hashCode(id); }
+        }
+
+        public static void main(String[] args) {
+            Order a = new Order(null);
+            Order b = new Order(null);
+            Set<Order> set = new HashSet<>();
+            set.add(a);
+            a.id = 5L;
+            System.out.println(set.contains(a) + " " + a.equals(b));
+        }
+    }
+  options:
+  - true false
+  - false false
+  - true true
+  - false true
+  answer: 1
+  explanation: The entity was stored in the bucket for hash 0, when its id was null. After the id is set to 5, its hash is 5, so contains looks in a different bucket and does not find it. The second check is false because b has no id, and an entity without an id never equals another. This is the reason to base equals on a stable business key or a generated id that is set before the entity enters a hash-based collection.
+grader: quiz
+status: PUBLISHED

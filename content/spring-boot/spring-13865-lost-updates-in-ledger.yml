@@ -1,0 +1,35 @@
+id: spring-13865-lost-updates-in-ledger
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Lost Updates in a Ledger Service
+skills:
+- entity-states
+- persist
+- merge
+- detach
+- callbacks
+- dirty-checking
+objectives:
+- Lost Updates in a Ledger Service
+statement: A payments ledger keeps the balance of each account, and money moves in and out of it. A service reads an account's balance, adds or subtracts an amount in Java, and saves the result. Two clients update the same account at the same time, and the balance is sometimes wrong by the amount of one update. The service runs Spring Boot 3.5 with JPA. Plan the fix, the choice between optimistic and pessimistic locking, the tests and the measures.
+examples:
+- input: 'Scenario: Lost Updates in a Ledger Service'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-data/jpa/reference/
+- https://jakarta.ee/specifications/persistence/
+concepts:
+- SPRING_BOOT.entity-lifecycle
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: both clients read the same balance, change it in memory and save it, so the second save overwrites the first change. Options: optimistic locking with a @Version column, so the second update fails with an OptimisticLockException that the service retries after a fresh read; or pessimistic locking with SELECT ... FOR UPDATE on the account row, which serialises the updates. Recommendation: for a ledger with many accounts and low contention on each one, optimistic locking with a bounded retry; for an account that receives many concurrent updates, pessimistic locking with a short transaction. Better still, record each change as a ledger entry and derive the balance, so no update is lost. Tests: two threads that update the same account in a loop, asserting the final balance equals the sum of the entries. Measures: retries per thousand updates, lock wait time, and balance mismatches found by the nightly reconciliation.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,73 @@
+id: spring-13846-public-setters-to-domain-methods
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace Public Setters With Domain Methods
+skills:
+- jpa
+- entity-mapping
+- identifiers
+- id-generation
+- hibernate
+objectives:
+- Replace Public Setters With Domain Methods
+statement: |
+  The entity below exposes setters for its id and its status, so any caller can change them without a rule. Refactor it so that the id is set only by the provider, the status changes only through a method that checks the current state, and the no-argument constructor is protected.
+
+  ```java
+  @Entity
+  public class Order {
+
+      @Id
+      @GeneratedValue
+      private Long id;
+
+      private String status;
+
+      public void setId(Long id) { this.id = id; }
+
+      public void setStatus(String status) { this.status = status; }
+  }
+  ```
+examples:
+- input: Callers set id and status freely
+  output: No id setter; status changes only through named methods that check the state
+reference_links:
+- https://docs.spring.io/spring-data/jpa/reference/
+- https://jakarta.ee/specifications/persistence/
+concepts:
+- SPRING_BOOT.jpa-entities
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  @Entity
+  public class Order {
+
+      @Id
+      @GeneratedValue
+      private Long id;
+
+      @Enumerated(EnumType.STRING)
+      private OrderStatus status = OrderStatus.NEW;
+
+      protected Order() {
+      }
+
+      public void cancel() {
+          if (status != OrderStatus.NEW) {
+              throw new IllegalStateException("only a new order can be cancelled");
+          }
+          status = OrderStatus.CANCELLED;
+      }
+  }
+
+  // The id has no setter, so application code cannot change it. The status moves only through
+  // named methods with rules, and the stored enum name is readable in the database.
+grader: manual-review
+status: PUBLISHED

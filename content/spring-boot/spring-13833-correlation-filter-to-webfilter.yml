@@ -1,0 +1,69 @@
+id: spring-13833-correlation-filter-to-webfilter
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Port a Servlet Filter to a WebFlux Filter
+skills:
+- servlet
+- webflux
+- reactive
+- blocking-io
+- concurrency
+objectives:
+- Port a Servlet Filter to a WebFlux Filter
+statement: |
+  The servlet filter below puts a correlation ID into the logging context for each request. Port it to a WebFlux application. Note that MDC is bound to the thread, so the value must follow the reactive chain, not sit in a thread-local that another thread will not see.
+
+  ```java
+  @Component
+  public class CorrelationIdFilter implements Filter {
+
+      @Override
+      public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
+              throws IOException, ServletException {
+          String id = ((HttpServletRequest) request).getHeader("X-Correlation-Id");
+          MDC.put("correlationId", id == null ? UUID.randomUUID().toString() : id);
+          try {
+              chain.doFilter(request, response);
+          } finally {
+              MDC.remove("correlationId");
+          }
+      }
+  }
+  ```
+examples:
+- input: 'A request with X-Correlation-Id: abc'
+  output: Response carries abc and log lines carry abc
+- input: A request without the header
+  output: A new ID is generated and returned
+reference_links:
+- https://docs.spring.io/spring-framework/reference/web/webflux.html
+- https://docs.spring.io/spring-boot/reference/web/reactive.html
+concepts:
+- SPRING_BOOT.servlet-vs-webflux
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  @Component
+  public class CorrelationIdWebFilter implements WebFilter {
+
+      @Override
+      public Mono<Void> filter(ServerWebExchange exchange, WebFilterChain chain) {
+          String incoming = exchange.getRequest().getHeaders().getFirst("X-Correlation-Id");
+          String id = incoming != null ? incoming : UUID.randomUUID().toString();
+          exchange.getResponse().getHeaders().set("X-Correlation-Id", id);
+          return chain.filter(exchange).contextWrite(ctx -> ctx.put("correlationId", id));
+      }
+  }
+
+  // The value travels in the Reactor Context, which follows the chain across threads. Logging must
+  // read it from that context, through context propagation or an explicit log call, because MDC is
+  // thread-bound and does not follow the chain by itself.
+grader: manual-review
+status: PUBLISHED

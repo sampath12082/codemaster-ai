@@ -1,0 +1,35 @@
+id: spring-13864-merge-overwrites-fields-review
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Full Entity Merge From a Request Body
+skills:
+- entity-states
+- persist
+- merge
+- detach
+- callbacks
+- dirty-checking
+objectives:
+- Full Entity Merge From a Request Body
+statement: Review this code. A PUT endpoint maps the request body to an Order entity with a new object, and calls repository.save on it. Fields that the client does not send become null, and the status field can be set by any client. Identify the risks and what the review should require.
+examples:
+- input: 'Scenario: Full Entity Merge From a Request Body'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-data/jpa/reference/
+- https://jakarta.ee/specifications/persistence/
+concepts:
+- SPRING_BOOT.entity-lifecycle
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Risks: save with an entity that has an id is a merge, which copies every field of the new object onto the stored row, so omitted fields become null and data is lost; the status field can be set directly by the client, which skips the business rules; and with a version column, a stale client can overwrite changes made since it read the order if the version is not checked. Require: load the stored entity inside the transaction and apply only the fields the request may change, through named methods; use a PATCH or PUT contract that states which fields are required; check the version from the request against the stored version, or use ETags with If-Match; and reject status changes that do not pass the rules. Keep: the repository for persistence and the mapper for DTOs. Measures: fields nulled by updates, rejected stale writes, and status changes made outside the rules.
+grader: manual-review
+status: PUBLISHED

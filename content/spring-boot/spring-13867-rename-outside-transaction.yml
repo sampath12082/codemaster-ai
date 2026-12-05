@@ -1,0 +1,52 @@
+id: spring-13867-rename-outside-transaction
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: The Rename Is Never Saved
+skills:
+- entity-states
+- persist
+- merge
+- detach
+- callbacks
+- dirty-checking
+objectives:
+- The Rename Is Never Saved
+statement: |
+  A nightly scheduler calls rename with no surrounding transaction. On Spring Boot 2.7 the log shows the SELECT for the customer, but no UPDATE, and the name in the database is unchanged. The code is below. Find the cause and the fix.
+
+  ```java
+  @Service
+  public class CustomerService {
+
+      private final CustomerRepository repository;
+
+      public CustomerService(CustomerRepository repository) {
+          this.repository = repository;
+      }
+
+      public void rename(long id, String name) {
+          Customer customer = repository.findById(id).orElseThrow();
+          customer.setName(name);
+      }
+  }
+  ```
+examples:
+- input: rename(7, "Ada") from the scheduler, before the fix
+  output: SELECT only, name unchanged
+- input: rename(7, "Ada") after the fix
+  output: SELECT and UPDATE, name changed
+reference_links:
+- https://docs.spring.io/spring-data/jpa/reference/
+- https://jakarta.ee/specifications/persistence/
+concepts:
+- SPRING_BOOT.entity-lifecycle
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the repository's findById runs in its own short read transaction. When it returns, the customer is detached, so the change to its name is not tracked and is never flushed. Nothing in the method asks for a write. Fix: annotate rename with @Transactional, so the entity stays managed until the method returns and the UPDATE is sent at commit. Alternatively, call repository.save(customer), which merges the change explicitly. Prefer the annotation: it puts the unit of work on the service method, where the business rule lives.
+grader: manual-review
+status: PUBLISHED

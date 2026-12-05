@@ -1,0 +1,47 @@
+id: spring-13825-docs-page-blocked-by-security
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: The Swagger Page Cannot Load the Definition
+skills:
+- openapi
+- springdoc
+- api-documentation
+- swagger-ui
+- contracts
+objectives:
+- The Swagger Page Cannot Load the Definition
+statement: |
+  On Spring Boot 2.7 the Swagger page opens, but it reports that it cannot load the API definition. The browser shows that GET /v3/api-docs returns 401 Unauthorized for an anonymous user. The security configuration is below. Find the cause and the fix.
+
+  ```java
+  @Configuration
+  public class SecurityConfig extends WebSecurityConfigurerAdapter {
+
+      @Override
+      protected void configure(HttpSecurity http) throws Exception {
+          http.authorizeRequests()
+              .antMatchers("/swagger-ui/**", "/swagger-ui.html").permitAll()
+              .anyRequest().authenticated();
+      }
+  }
+  ```
+examples:
+- input: GET /swagger-ui/index.html, anonymous
+  output: 200, the page loads
+- input: GET /v3/api-docs, anonymous
+  output: 401, the page cannot load the definition
+reference_links:
+- https://springdoc.org/
+- https://github.com/springdoc/springdoc-openapi
+concepts:
+- SPRING_BOOT.openapi-docs
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the page itself is public, but the document it fetches is at /v3/api-docs, which is not in the permitAll list, so the anyRequest rule requires a login. Fix: add the document path to the permitted paths, for example .antMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll(). Decide whether the document should be public at all; in production it may need the restriction described in the exposure review. On Spring Boot 3.x the same rule is written as a SecurityFilterChain bean with requestMatchers, because WebSecurityConfigurerAdapter was removed in Spring Security 6.
+grader: manual-review
+status: PUBLISHED

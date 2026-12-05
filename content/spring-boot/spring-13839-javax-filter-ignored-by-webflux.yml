@@ -1,0 +1,47 @@
+id: spring-13839-javax-filter-ignored-by-webflux
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: A Filter That Never Adds the Header
+skills:
+- servlet
+- webflux
+- reactive
+- blocking-io
+- concurrency
+objectives:
+- A Filter That Never Adds the Header
+statement: |
+  A team runs a WebFlux API on Spring Boot 2.7. The application does not use a servlet container for this API. The filter below is registered as a component, but the X-Request-Id response header never appears. Find the cause and the fix.
+
+  ```java
+  @Component
+  public class RequestIdFilter implements javax.servlet.Filter {
+
+      @Override
+      public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
+              throws IOException, ServletException {
+          ((HttpServletResponse) response).setHeader("X-Request-Id", UUID.randomUUID().toString());
+          chain.doFilter(request, response);
+      }
+  }
+  ```
+examples:
+- input: GET /orders on the WebFlux API, before the fix
+  output: Response without X-Request-Id
+- input: Same request after the fix
+  output: Response with X-Request-Id
+reference_links:
+- https://docs.spring.io/spring-framework/reference/web/webflux.html
+- https://docs.spring.io/spring-boot/reference/web/reactive.html
+concepts:
+- SPRING_BOOT.servlet-vs-webflux
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: WebFlux does not run servlet filters. The servlet filter belongs to the servlet chain, which this application never enters, so the component is ignored. Fix: implement org.springframework.web.server.WebFilter, set the header on the ServerHttpResponse, and call chain.filter(exchange). The same WebFilter type is used on 2.x and 3.x, so the fix does not depend on the Boot line. Check the stack first: if the application also has the web MVC starter, it runs on the servlet stack and the filter would run there.
+grader: manual-review
+status: PUBLISHED

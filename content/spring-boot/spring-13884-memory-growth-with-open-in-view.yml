@@ -1,0 +1,32 @@
+id: spring-13884-memory-growth-with-open-in-view
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Memory Grows During a Long Report Request
+skills:
+- persistence-context
+- first-level-cache
+- flush
+- dirty-checking
+- transactions
+objectives:
+- Memory Grows During a Long Report Request
+statement: On Spring Boot 3.5, a report endpoint that loops over tens of thousands of orders in the controller causes the heap to grow with each request, and the pod restarts under load. Open-in-view is enabled. Diagnose the cause, list the evidence, give the immediate fix and the guard against recurrence.
+examples:
+- input: 'Scenario: Memory Grows During a Long Report Request'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://hibernate.org/orm/documentation/
+- https://docs.spring.io/spring-boot/reference/data/sql.html
+concepts:
+- SPRING_BOOT.persistence-context
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: with open-in-view, one persistence context lives for the whole request. The controller loads every order as an entity, so the context keeps all of them and dirty checking walks them, and the memory is held until the response completes. Evidence: a heap histogram or dump showing many Order instances; the query log showing one select per page or per row; the request duration; and the open-in-view setting in the running configuration. Immediate fix: move the loop into a service method that returns a projection of the needed columns, streams the result with a keyset query, or pages it, and turn open-in-view off for this API. Guard: a memory limit test with a large fixture in CI, an alert on heap after full GC, a rule that report endpoints use projections, and the open-in-view setting checked in the configuration review.
+grader: manual-review
+status: PUBLISHED

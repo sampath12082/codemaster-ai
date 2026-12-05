@@ -1,0 +1,58 @@
+id: spring-13874-identity-map-output
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Predict the Shared Instance
+skills:
+- persistence-context
+- first-level-cache
+- flush
+- dirty-checking
+- transactions
+objectives:
+- Predict the Shared Instance
+statement: A simplified persistence context returns the same object for the same id, and loads each row once. The program finds row 1 twice, changes the name through the first reference, and then reads the name through the second reference. What does main print?
+reference_links:
+- https://hibernate.org/orm/documentation/
+- https://docs.spring.io/spring-boot/reference/data/sql.html
+concepts:
+- SPRING_BOOT.persistence-context
+quiz:
+  snippet: |
+    import java.util.*;
+
+    public class Main {
+        static class Row {
+            String name;
+            Row(String name) { this.name = name; }
+        }
+
+        static Map<Long, Row> context = new HashMap<>();
+
+        static Row find(long id) {
+            return context.computeIfAbsent(id, k -> new Row("db-" + k));
+        }
+
+        public static void main(String[] args) {
+            Row a = find(1L);
+            Row b = find(1L);
+            a.name = "changed";
+            System.out.println((a == b) + " " + b.name);
+        }
+    }
+  options:
+  - true changed
+  - false changed
+  - true db-1
+  - false db-1
+  answer: 0
+  explanation: The two finds return the same object, so the reference comparison is true, and the change made through a is visible through b. The output is true followed by changed. This is the identity guarantee of a persistence context. A second persistence context, such as a second transaction, would have its own object and would read db-1 until it reloads.
+grader: quiz
+status: PUBLISHED

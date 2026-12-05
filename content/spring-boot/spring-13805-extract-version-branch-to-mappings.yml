@@ -1,0 +1,58 @@
+id: spring-13805-extract-version-branch-to-mappings
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace a Version Branch With Mapping Conditions
+skills:
+- api-versioning
+- request-mapping
+- media-types
+- backward-compatibility
+- deprecation
+objectives:
+- Replace a Version Branch With Mapping Conditions
+statement: |
+  The handler below chooses the representation with an if statement on a header. Refactor it so that each version has its own handler, selected by a mapping condition, with typed return values. Keep the same responses for the same requests.
+
+  ```java
+  @GetMapping("/{id}")
+  public Object get(@PathVariable long id,
+                    @RequestHeader(value = "X-API-Version", defaultValue = "1") String version) {
+      Order order = service.find(id);
+      if (version.equals("2")) {
+          return OrderMapper.toV2(order);
+      }
+      return OrderMapper.toV1(order);
+  }
+  ```
+examples:
+- input: One handler with an if on the version header
+  output: Two typed handlers, one per version, sharing the same lookup
+reference_links:
+- https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-requestmapping.html
+- https://www.rfc-editor.org/rfc/rfc8594
+concepts:
+- SPRING_BOOT.api-versioning
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  @GetMapping(value = "/{id}", headers = "X-API-Version=2")
+  public OrderV2 getV2(@PathVariable long id) {
+      return OrderMapper.toV2(service.find(id));
+  }
+
+  @GetMapping(value = "/{id}")
+  public OrderV1 getV1(@PathVariable long id) {
+      return OrderMapper.toV1(service.find(id));
+  }
+
+  // Return types are now checked by the compiler, the version rule lives in the mapping, and each
+  // version can be tested on its own. The lookup stays in the service.
+grader: manual-review
+status: PUBLISHED
