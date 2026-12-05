@@ -1,0 +1,35 @@
+id: spring-14745-profile-files-review
+technology: SPRING_BOOT
+versions:
+- '3.2'
+- '3.5'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: 'Review: Settings Spread Across Profile Files'
+skills:
+- misconfiguration
+- error-handling
+- actuator
+- profiles
+- owasp
+objectives:
+- Review layered profile files for risky values that leak into production.
+statement: |
+  A Spring Boot 3.5 service has application.yml, application-dev.yml, application-staging.yml and application-prod.yml. The base file sets debug logging to true, actuator endpoints to include all, and an H2 console to enabled. The production file overrides only the database address. Some values, such as the admin password, are typed in the base file. The team asks you to review the configuration before a release.
+
+  Describe what you would change, in what order, and how you would check the change.
+examples:
+- input: 'Scenario: Review: Settings Spread Across Profile Files'
+  output: Move risky settings out of the base file, take passwords from a secret store, align staging with production, and add a startup check and a test on the effective values.
+reference_links:
+- https://owasp.org/Top10/A05_2021-Security_Misconfiguration/
+- https://docs.spring.io/spring-boot/reference/actuator/
+- https://docs.spring.io/spring-boot/reference/features/external-config.html
+concepts:
+- SPRING_BOOT.owasp-a05-misconfiguration
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A good review notes that the base file applies to every profile, so the risky settings are active in production unless overridden. The first change is to move debug logging, the H2 console and the wide actuator exposure out of the base file and into the dev profile only, so production starts from the safe value. The admin password must not be in any file in plain text, so it should come from an environment variable or a secret store. The staging profile should match production for security settings, so that staging tests the real behaviour. Then add a check that fails the production startup if any risky setting is on, and a test that loads the production profile and reads the effective values. Order the work by risk: passwords first, then the open console and exposure, then the logging level.
+grader: manual-review
+status: PUBLISHED

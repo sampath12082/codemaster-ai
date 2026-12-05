@@ -1,0 +1,70 @@
+id: spring-14706-sort-column-lookup-table
+technology: SPRING_BOOT
+versions:
+- '3.2'
+- '3.5'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace the If Chain With a Lookup Table
+skills:
+- sql-injection
+- named-parameters
+- allow-list
+- owasp
+- spring-data
+objectives:
+- Refactor an allow-list without changing what it allows.
+statement: |
+  The method below returns the sort column for a search page. It returns id, name, created or email when the caller asks for one of them, and id for anything else, including null. The chain of if statements works, but it is long and hard to change.
+
+  Refactor the method so that it uses one lookup table of the allowed names. It must give the same result for every input. Keep the same signature. Handle null before the lookup, because an immutable Map.of table throws an error when asked for a null key.
+
+  ```
+  public String sortColumn(String requested) {
+      if (requested == null) {
+          return "id";
+      } else if (requested.equals("name")) {
+          return "name";
+      } else if (requested.equals("created")) {
+          return "created";
+      } else if (requested.equals("email")) {
+          return "email";
+      } else if (requested.equals("id")) {
+          return "id";
+      } else {
+          return "id";
+      }
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public String sortColumn(String requested)
+signature: public String sortColumn(String requested)
+examples:
+- input: '"name"'
+  output: '"name"'
+- input: 'null'
+  output: '"id"'
+reference_links:
+- https://owasp.org/Top10/A03_2021-Injection/
+- https://cheatsheetseries.owasp.org/cheatsheets/Query_Parameterization_Cheat_Sheet.html
+- https://docs.spring.io/spring-data/jpa/reference/jpa/query-methods.html
+concepts:
+- SPRING_BOOT.owasp-a03-injection
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public String sortColumn(String requested) {
+      // One table of allowed names. Each allowed name maps to itself.
+      Map<String, String> allowed = Map.of("id", "id", "name", "name", "created", "created", "email", "email");
+      if (requested == null) {
+          return "id";
+      }
+      // Anything that is not in the table falls back to id.
+      return allowed.getOrDefault(requested, "id");
+  }
+grader: manual-review
+status: PUBLISHED

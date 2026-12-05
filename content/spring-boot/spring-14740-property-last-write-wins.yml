@@ -1,0 +1,47 @@
+id: spring-14740-property-last-write-wins
+technology: SPRING_BOOT
+versions:
+- '3.2'
+- '3.5'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Which Value Is Kept When a Setting Is Written Twice
+skills:
+- misconfiguration
+- error-handling
+- actuator
+- profiles
+- owasp
+objectives:
+- Which Value Is Kept When a Setting Is Written Twice
+statement: The program below stores settings in a sorted map, the way a simple config reader might. It writes the include setting twice, first with health and then with *. Then it prints the map. Predict the printed line. Keys are printed in alphabetical order.
+reference_links:
+- https://owasp.org/Top10/A05_2021-Security_Misconfiguration/
+- https://docs.spring.io/spring-boot/reference/actuator/
+- https://docs.spring.io/spring-boot/reference/features/external-config.html
+concepts:
+- SPRING_BOOT.owasp-a05-misconfiguration
+quiz:
+  snippet: |
+    import java.util.Map;
+    import java.util.TreeMap;
+
+    public class Main {
+        public static void main(String[] args) {
+            Map<String, String> props = new TreeMap<>();
+            props.put("include", "health");
+            props.put("debug", "false");
+            props.put("include", "*");
+            System.out.println(props);
+        }
+    }
+  options:
+  - '{include=health, debug=false}'
+  - '{debug=false, include=health}'
+  - '{debug=true, include=*}'
+  - '{debug=false, include=*}'
+  answer: 3
+  explanation: 'A map keeps one value per key, so the second put for include replaces the first. The keys print in alphabetical order, so debug comes before include. The result is {debug=false, include=*}, which is the exposure risk: the last value written wins. In Spring Boot the same idea applies between sources. A value from a higher-priority source, such as a command line argument or an environment variable, overrides a value in application.properties. Review the final effective value, not only the file that was edited.'
+grader: quiz
+status: PUBLISHED

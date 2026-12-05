@@ -1,0 +1,35 @@
+id: spring-14760-start-up-class-missing-after-upgrade
+technology: SPRING_BOOT
+versions:
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Diagnosing a Missing Class After an Upgrade
+skills:
+- dependencies
+- vulnerable-components
+- version-management
+- sbom
+- owasp
+objectives:
+- Trace a start-up failure to a stale dependency override.
+statement: |
+  A Spring Boot 3.5 service starts without errors in staging. After a release to production, it fails at start-up with a message that a class cannot be found. The class is in a JSON-related library. The team upgraded Spring Boot in the same release. A developer last year added a version override for that library in the build file, and the override was never removed.
+
+  Explain how you would diagnose the problem, what you would do to restore service, and how you would prevent a repeat.
+examples:
+- input: 'Scenario: Diagnosing a Missing Class After an Upgrade'
+  output: Read the packaged dependency tree, find the stale override, roll back or remove it, check that staging used the same artifact, and record and prune overrides.
+reference_links:
+- https://owasp.org/Top10/A06_2021-Vulnerable_and_Outdated_Components/
+- https://docs.spring.io/spring-boot/reference/using/build-systems.html
+- https://owasp.org/www-project-dependency-check/
+concepts:
+- SPRING_BOOT.owasp-a06-vulnerable-components
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Start with the dependency tree of the packaged application, not the source file. The tree shows which version of the library is on the classpath and which parent or override chose it. The likely cause is that the old override pins a library version that the new Boot line does not support, so the class the new code expects is missing. To restore service quickly, roll back to the previous release, or remove the override in a branch and test it, then deploy. Check that staging used a different build, such as a cached artifact, which is why the error did not appear there. To prevent a repeat, remove overrides that are no longer needed, add a check that the packaged application starts in the production-like environment with the same artifact, and record each override with the reason and the date.
+grader: manual-review
+status: PUBLISHED

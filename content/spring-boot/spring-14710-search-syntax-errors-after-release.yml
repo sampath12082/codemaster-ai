@@ -1,0 +1,35 @@
+id: spring-14710-search-syntax-errors-after-release
+technology: SPRING_BOOT
+versions:
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Diagnosing SQL Syntax Errors After a Release
+skills:
+- sql-injection
+- named-parameters
+- allow-list
+- owasp
+- spring-data
+objectives:
+- Trace a database error back to a request value that was joined into a query.
+statement: |
+  Two hours after a Spring Boot 3.5 release, the support team reports many errors on the product search endpoint. The application log shows database syntax errors. Some of the failing queries contain single quote characters and words such as OR that the users did not type. The team has rolled back the release, but the errors are still appearing in the logs at a low level.
+
+  Explain what you would check first, what the likely cause is, and what you would do before you close the incident.
+examples:
+- input: 'Scenario: Diagnosing SQL Syntax Errors After a Release'
+  output: 'Steps: read the failing query text, find the code change, check for joined user text, confirm the fix with a test, and audit what the bad queries could read.'
+reference_links:
+- https://owasp.org/Top10/A03_2021-Injection/
+- https://cheatsheetseries.owasp.org/cheatsheets/Query_Parameterization_Cheat_Sheet.html
+- https://docs.spring.io/spring-data/jpa/reference/jpa/query-methods.html
+concepts:
+- SPRING_BOOT.owasp-a03-injection
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  The first step is to read the log lines for the failing query text, and to find the request that produced each one. Quote characters and words such as OR in a query that a user did not write point to user text being joined into the query. Check the search repository code that changed in the release, and the request parameters that reach it. Keep the rollback, because the old version may also have the flaw. Before closing, confirm that the errors have stopped, that the code uses bound parameters for the values, and that an allow-list covers any column or sort field. Also check whether any request reached the database successfully with an injected condition. Audit the rows returned for those requests, and rotate any credentials that the query could read. Write a regression test that sends the same input and asserts a normal, safe result.
+grader: manual-review
+status: PUBLISHED
