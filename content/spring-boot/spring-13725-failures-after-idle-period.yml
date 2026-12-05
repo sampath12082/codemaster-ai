@@ -1,0 +1,32 @@
+id: spring-13725-failures-after-idle-period
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Calls Fail After Quiet Periods With a Connection Reset
+skills:
+- timeouts
+- connection-pool
+- resilience
+- http-client
+objectives:
+- Calls Fail After Quiet Periods With a Connection Reset
+statement: A service calls a partner API. Each request that follows a quiet period of several minutes fails after about thirty seconds with a connection reset. Busy periods are fine. The partner's load balancer closes idle connections after a set time. Diagnose the cause, list the evidence you would gather, give the fix for now and the longer-term change, and state the measures you would watch.
+examples:
+- input: 'Scenario: Calls Fail After Quiet Periods With a Connection Reset'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/integration/rest-clients.html
+concepts:
+- SPRING_BOOT.client-timeouts
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the client reuses a pooled connection that the partner's load balancer has already closed. The request goes out on that dead connection, and the failure appears only when the client's wait ends, which fits the thirty-second delay. Compare that delay with the configured timeouts first. Evidence: the pool statistics showing reused connections with long idle times, packet captures or logs with the reset, the load balancer's documented idle timeout, and the timing of failures against the quiet periods. Fix now: lower the idle time after which the client evicts connections, below the partner's idle timeout, and validate or evict stale connections before reuse. Longer term: configure the pool's idle eviction and a maximum connection lifetime in the client settings, and retry once on a reset for requests that are safe to repeat. Measures: failures per hour after a quiet period, the count of evicted connections, and the reset count reported by the partner. Interview angle: the timeout is not the bug; the stale connection is.
+grader: manual-review
+status: PUBLISHED

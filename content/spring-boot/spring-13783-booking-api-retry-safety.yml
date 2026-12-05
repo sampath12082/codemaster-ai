@@ -1,0 +1,32 @@
+id: spring-13783-booking-api-retry-safety
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Making a Booking API Safe to Retry Across Two Boot Lines
+skills:
+- idempotence
+- http-methods
+- retries
+- api-design
+objectives:
+- Making a Booking API Safe to Retry Across Two Boot Lines
+statement: A travel company's booking API is called by a web app and by four partner systems. Some clients run Boot 2.7 services and some run Boot 3.5. Clients retry on timeouts, and the company has seen duplicate bookings. The platform team must make booking creation safe to retry without breaking the partners, and show that duplicates stopped. Plan the stakeholders, the design, the rollout, the risks and the measures.
+examples:
+- input: 'Scenario: Making a Booking API Safe to Retry Across Two Boot Lines'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://www.rfc-editor.org/rfc/rfc9110#section-9.2.2
+concepts:
+- SPRING_BOOT.idempotent-methods
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Stakeholders: the platform team, the web and mobile teams, the four partner integration teams, the finance team for refunds of duplicates, and the release managers. Design: add an Idempotency-Key header to booking creation, accepted in the first release and required in a later one. The server stores the key, a hash of the request body, the status and the response for at least the length of the retry window, with a unique constraint on the key and the client identifier. A repeat with the same key and body returns the stored response; the same key with a different body returns 422. The partners' Boot 2.7 clients add the header through a shared ClientHttpRequestInterceptor on RestTemplate, and the Boot 3.5 clients add it through the same kind of interceptor on RestClient. Rollout: deploy the store and the header as optional, measure the share of requests that send a key, then make it required per partner after each partner confirms. Risks: keys that a client reuses across unrelated bookings, a retention period shorter than the partner's retry window, and a store that becomes a hot spot. Measures: duplicate bookings per week, share of requests with a key, replays served from the store, and partner incidents after the change.
+grader: manual-review
+status: PUBLISHED

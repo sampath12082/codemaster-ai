@@ -1,0 +1,32 @@
+id: spring-13739-plain-mapper-rejects-extra-fields
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: New 400 Errors After Adding an ObjectMapper Bean
+skills:
+- jackson
+- object-mapper
+- configuration-properties
+- json
+objectives:
+- New 400 Errors After Adding an ObjectMapper Bean
+statement: After a team adds a bean that creates an ObjectMapper with new ObjectMapper(), clients start to receive 400 errors for requests that used to succeed. The requests carry extra fields. Date output has also changed. Diagnose the cause, list the evidence you would collect, give the fix, and say how you would prevent the same problem in the next change.
+examples:
+- input: 'Scenario: New 400 Errors After Adding an ObjectMapper Bean'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-boot/reference/features/json.html
+concepts:
+- SPRING_BOOT.jackson-config
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: a plain new ObjectMapper() from Jackson has FAIL_ON_UNKNOWN_PROPERTIES enabled, and Boot's auto-configured mapper, which is the one that turned that feature off, has backed off because the team's bean now exists. The date change is the same root: Boot's mapper registered the JSR-310 module and disabled timestamp output, and the new bean has neither. Evidence: the effective Jackson settings compared between the old and new builds, the bean list in the actuator, and the failing request bodies that show the extra fields. Fix: build the mapper from the Jackson2ObjectMapperBuilder that Boot provides, or remove the bean and use a customizer that changes only the settings you need. Prevention: a test that asserts the defaults the team depends on, such as posting an extra field and asserting the response, and a review rule that the team does not declare an ObjectMapper bean without a reason written next to it. Measures: 400 responses per endpoint after each deploy, and the number of ObjectMapper beans in the codebase.
+grader: manual-review
+status: PUBLISHED

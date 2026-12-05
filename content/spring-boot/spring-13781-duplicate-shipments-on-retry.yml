@@ -1,0 +1,32 @@
+id: spring-13781-duplicate-shipments-on-retry
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Duplicate Shipments After Load Balancer Timeouts
+skills:
+- idempotence
+- http-methods
+- retries
+- api-design
+objectives:
+- Duplicate Shipments After Load Balancer Timeouts
+statement: A warehouse service receives POST /shipments from an order system. After a burst of traffic, the warehouse has duplicate shipment records for about one order in two hundred. The order system uses a retry library that retries on any timeout, and the load balancer's idle timeout is shorter than the service's processing time for large orders. Diagnose the cause, list the evidence, give the fix and the guard, and state the measures.
+examples:
+- input: 'Scenario: Duplicate Shipments After Load Balancer Timeouts'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://www.rfc-editor.org/rfc/rfc9110#section-9.2.2
+concepts:
+- SPRING_BOOT.idempotent-methods
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the load balancer closes the client connection before the service responds, the order system sees a timeout and retries the POST, and the service has already created the first shipment. The retry library repeats the POST, but a POST is not safe to repeat without an idempotency key. Evidence: the shipment records that share an order id and a creation time within the timeout window, the load balancer logs with the closed connections, and the retry counts from the order system for those orders. Fix now: the order system sends an idempotency key per order, and the warehouse service stores it with a unique constraint and returns the existing shipment for a repeat. Guard: raise the load balancer idle timeout above the slowest processing time, make the processing for large orders asynchronous with a 202 and a status resource, and stop the retry library from retrying non-idempotent calls without a key. Measures: duplicate shipments per day, retries per order, and the number of POST calls sent without a key.
+grader: manual-review
+status: PUBLISHED

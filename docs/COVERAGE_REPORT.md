@@ -9,7 +9,7 @@ Target for every metric: 95%. Metrics below target are flagged INCOMPLETE.
 | Technology | Concepts | Question types | Difficulty | Versions | Coding challenges | Tagged items | Status |
 |---|---|---|---|---|---|---|---|
 | Java | 100.0% | 100.0% | 99.8% | 100.0% | 100.0% | 5736 / 5766 | COMPLETE |
-| Spring Boot | 46.5% | 27.9% | 29.6% | 36.7% | 35.0% | 784 / 794 | INCOMPLETE |
+| Spring Boot | 49.0% | 30.8% | 32.4% | 39.4% | 37.5% | 870 / 880 | INCOMPLETE |
 | AWS | 69.0% | 5.5% | 10.0% | 69.0% | 0.0% | 147 / 181 | INCOMPLETE |
 | Distributed systems | 100.0% | 100.0% | 98.9% | 100.0% | 100.0% | 1992 / 1992 | COMPLETE |
 | Solution architecture | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 448 / 448 | COMPLETE |
@@ -201,7 +201,7 @@ None.
 
 **Status: INCOMPLETE.** 5 of 5 metrics are below the 95% target.
 
-Published items: 794. Tagged: 784. Untagged: 10. Countable concepts: 200. Versions: 2.5, 2.7, 3.0, 3.2, 3.5.
+Published items: 880. Tagged: 870. Untagged: 10. Countable concepts: 200. Versions: 2.5, 2.7, 3.0, 3.2, 3.5.
 
 Untagged items are not counted, so every number below is a lower bound until they are tagged.
 
@@ -209,11 +209,11 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 | Metric | Achieved / possible | Value | Target | Status |
 |---|---|---|---|---|
-| Concept coverage | 93 / 200 | 46.5% | 95% | INCOMPLETE |
-| Question type coverage | 781 / 2800 | 27.9% | 95% | INCOMPLETE |
-| Difficulty coverage | 473 / 1600 | 29.6% | 95% | INCOMPLETE |
-| Version coverage | 332 / 905 | 36.7% | 95% | INCOMPLETE |
-| Coding challenge coverage | 70 / 200 | 35.0% | 95% | INCOMPLETE |
+| Concept coverage | 98 / 200 | 49.0% | 95% | INCOMPLETE |
+| Question type coverage | 862 / 2800 | 30.8% | 95% | INCOMPLETE |
+| Difficulty coverage | 519 / 1600 | 32.4% | 95% | INCOMPLETE |
+| Version coverage | 357 / 905 | 39.4% | 95% | INCOMPLETE |
+| Coding challenge coverage | 75 / 200 | 37.5% | 95% | INCOMPLETE |
 
 ### Coverage by domain
 
@@ -222,7 +222,7 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 | Domain | Concepts | Concept coverage | Question types | Difficulty | Status |
 |---|---|---|---|---|---|
 | Core container and dependency injection | 33 | 100.0% | 100.0% | 100.0% | OK |
-| Web and REST | 30 | 53.3% | 50.7% | 50.8% | INCOMPLETE |
+| Web and REST | 30 | 70.0% | 70.0% | 70.0% | INCOMPLETE |
 | Data access | 31 | 41.9% | 4.6% | 7.3% | INCOMPLETE |
 | Security | 30 | 86.7% | 10.0% | 17.9% | INCOMPLETE |
 | Observability and operations | 24 | 4.2% | 0.3% | 0.5% | INCOMPLETE |
@@ -237,45 +237,45 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 
 | Format | Items | Concepts with the format | Concepts without |
 |---|---|---|---|
-| MCQ | 70 | 75 | 125 |
-| MULTI_SELECT | 56 | 58 | 142 |
-| FILL_BLANK | 54 | 56 | 144 |
-| TRUE_FALSE | 62 | 61 | 139 |
-| OUTPUT_PREDICTION | 53 | 53 | 147 |
-| DEBUGGING | 51 | 51 | 149 |
-| CODE_COMPLETION | 51 | 51 | 149 |
-| CODING_CHALLENGE | 81 | 70 | 130 |
-| REFACTORING | 51 | 51 | 149 |
-| SCENARIO_INTERVIEW | 51 | 51 | 149 |
-| ARCHITECTURE_REVIEW | 51 | 51 | 149 |
-| DESIGN_DECISION | 51 | 51 | 149 |
-| PRODUCTION_DIAGNOSIS | 51 | 51 | 149 |
-| CASE_STUDY | 51 | 51 | 149 |
+| MCQ | 77 | 80 | 120 |
+| MULTI_SELECT | 62 | 64 | 136 |
+| FILL_BLANK | 60 | 62 | 138 |
+| TRUE_FALSE | 69 | 67 | 133 |
+| OUTPUT_PREDICTION | 59 | 58 | 142 |
+| DEBUGGING | 57 | 57 | 143 |
+| CODE_COMPLETION | 57 | 57 | 143 |
+| CODING_CHALLENGE | 87 | 75 | 125 |
+| REFACTORING | 57 | 57 | 143 |
+| SCENARIO_INTERVIEW | 57 | 57 | 143 |
+| ARCHITECTURE_REVIEW | 57 | 57 | 143 |
+| DESIGN_DECISION | 57 | 57 | 143 |
+| PRODUCTION_DIAGNOSIS | 57 | 57 | 143 |
+| CASE_STUDY | 57 | 57 | 143 |
 
 ### Difficulty levels (Level 3)
 
 | Level | Source | Items | Concepts with the level | Concepts without |
 |---|---|---|---|---|
-| L1 Beginner | not produced by the mapping | 54 | 51 | 149 |
-| L2 Basic | mapped from EASY | 124 | 67 | 133 |
-| L3 Intermediate | mapped from MEDIUM | 130 | 76 | 124 |
-| L4 Advanced | mapped from HARD | 117 | 75 | 125 |
-| L5 Senior Engineer | not produced by the mapping | 155 | 51 | 149 |
-| L6 Lead Engineer | not produced by the mapping | 51 | 51 | 149 |
-| L7 Architect | not produced by the mapping | 102 | 51 | 149 |
-| L8 Engineering Manager | not produced by the mapping | 51 | 51 | 149 |
+| L1 Beginner | not produced by the mapping | 61 | 57 | 143 |
+| L2 Basic | mapped from EASY | 137 | 72 | 128 |
+| L3 Intermediate | mapped from MEDIUM | 142 | 81 | 119 |
+| L4 Advanced | mapped from HARD | 129 | 81 | 119 |
+| L5 Senior Engineer | not produced by the mapping | 173 | 57 | 143 |
+| L6 Lead Engineer | not produced by the mapping | 57 | 57 | 143 |
+| L7 Architect | not produced by the mapping | 114 | 57 | 143 |
+| L8 Engineering Manager | not produced by the mapping | 57 | 57 | 143 |
 
 ### Versions
 
 | Version | Applicable concepts | Covered | Value |
 |---|---|---|---|
-| 2.5 | 167 | 49 | 29.3% |
-| 2.7 | 169 | 49 | 29.0% |
-| 3.0 | 176 | 50 | 28.4% |
-| 3.2 | 196 | 92 | 46.9% |
-| 3.5 | 197 | 92 | 46.7% |
+| 2.5 | 167 | 54 | 32.3% |
+| 2.7 | 169 | 54 | 32.0% |
+| 3.0 | 176 | 55 | 31.2% |
+| 3.2 | 196 | 97 | 49.5% |
+| 3.5 | 197 | 97 | 49.2% |
 
-### Missing concepts (107 of 200)
+### Missing concepts (102 of 200)
 
 
 **Web and REST > Filters and interceptors > Request pipeline**
@@ -289,17 +289,9 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 - `SPRING_BOOT.rest-template` RestTemplate and its maintenance-mode status [2.5, 2.7, 3.0, 3.2, 3.5]
 - `SPRING_BOOT.web-client` WebClient for reactive and non-blocking calls [2.5, 2.7, 3.0, 3.2, 3.5]
 - `SPRING_BOOT.rest-client` RestClient fluent synchronous client [3.2, 3.5]
-- `SPRING_BOOT.http-interfaces` Declarative HTTP interfaces with @HttpExchange [3.2, 3.5]
-- `SPRING_BOOT.client-timeouts` Connect and read timeouts and client connection pools [2.5, 2.7, 3.0, 3.2, 3.5]
-
-**Web and REST > Serialisation and API design > JSON**
-
-- `SPRING_BOOT.jackson-config` Jackson ObjectMapper configuration and unknown properties [2.5, 2.7, 3.0, 3.2, 3.5]
-- `SPRING_BOOT.json-dates` Date and time JSON formatting with java.time [2.5, 2.7, 3.0, 3.2, 3.5]
 
 **Web and REST > Serialisation and API design > API contracts**
 
-- `SPRING_BOOT.idempotent-methods` Idempotent methods (PUT, DELETE) versus POST [2.5, 2.7, 3.0, 3.2, 3.5]
 - `SPRING_BOOT.api-versioning` API versioning strategies (path, header, media type) [2.5, 2.7, 3.0, 3.2, 3.5]
 - `SPRING_BOOT.openapi-docs` OpenAPI documentation for Spring controllers [2.5, 2.7, 3.0, 3.2, 3.5]
 

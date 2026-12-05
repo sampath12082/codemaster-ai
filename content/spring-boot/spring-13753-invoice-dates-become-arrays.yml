@@ -1,0 +1,32 @@
+id: spring-13753-invoice-dates-become-arrays
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Invoice Dates Arrive as Number Arrays After a Mapper Change
+skills:
+- java-time
+- json
+- date-formatting
+- time-zones
+objectives:
+- Invoice Dates Arrive as Number Arrays After a Mapper Change
+statement: After a release, a partner reports that invoice dates arrive as arrays such as [2026,12,5] instead of text. The release added a custom ObjectMapper bean to support a new field type. The service otherwise works. Diagnose the cause, list the evidence you would collect, give the fix, and say how you would stop it recurring.
+examples:
+- input: 'Scenario: Invoice Dates Arrive as Number Arrays After a Mapper Change'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-boot/reference/features/json.html
+concepts:
+- SPRING_BOOT.json-dates
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the new ObjectMapper bean was created without the JSR-310 module, so Jackson falls back to its bean serialisation for LocalDate, which writes the year, month and day as an array. Boot's auto-configured mapper, which would have registered the module and disabled timestamp output, backed off once the bean existed. Evidence: the mapper's registered modules compared with the previous build, the bean list, and a sample response before and after the release. Fix: build the mapper from Boot's Jackson2ObjectMapperBuilder, which registers the JSR-310 module, or register JavaTimeModule explicitly on the new bean and disable timestamp output. Prevention: a contract test that serialises one LocalDate and one Instant and checks their text, and a review rule that any mapper change runs those tests. Measures: partner errors per release, and the number of contract tests on date fields.
+grader: manual-review
+status: PUBLISHED

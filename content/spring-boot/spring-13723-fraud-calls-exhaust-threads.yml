@@ -1,0 +1,32 @@
+id: spring-13723-fraud-calls-exhaust-threads
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: A Slow Fraud Service Exhausts the Thread Pool
+skills:
+- timeouts
+- connection-pool
+- resilience
+- http-client
+objectives:
+- A Slow Fraud Service Exhausts the Thread Pool
+statement: In an interview you are told that a checkout service calls a fraud API on every order. Under load, all request threads wait on the fraud client, and checkout stops answering. The client has a connect timeout of 60 seconds and no read timeout. Walk through what you would check first, the change to the timeouts, what you would do about the thread pool, and the test you would write to prove the fix.
+examples:
+- input: 'Scenario: A Slow Fraud Service Exhausts the Thread Pool'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/integration/rest-clients.html
+concepts:
+- SPRING_BOOT.client-timeouts
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Check first: the connection pool and thread dump, to see whether threads are blocked in reads or waiting for a connection from the pool. The 60-second connect timeout is far too long for a call that a user waits on, and the missing read timeout means a stalled response holds a thread forever. Change: set a connect timeout of a second or two and a read timeout matched to the fraud service's agreed latency, for example 800 milliseconds, and add a pool acquire timeout so waiting for a connection fails fast. Thread pool: separate the fraud call from the request threads, either with a bulkhead that limits concurrent calls to the fraud service, or with a fallback decision such as manual review when the call fails. Test: a test server that accepts connections and never responds, asserting that the call fails within the budget and that the checkout still returns a fallback. Interview angle: say that the timeout is the first fix, and the bulkhead is the second, because a fast failure without a limit still lets retries pile up. When not to fall back silently: if fraud checks are a legal requirement, failing closed is correct.
+grader: manual-review
+status: PUBLISHED

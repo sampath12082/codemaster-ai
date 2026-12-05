@@ -1,0 +1,73 @@
+id: spring-13774-complete-put-and-delete-handlers
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: CODE_COMPLETION
+difficulty: MEDIUM
+level: L3
+title: Complete Idempotent PUT and DELETE Handlers
+skills:
+- idempotence
+- http-methods
+- retries
+- api-design
+objectives:
+- Complete Idempotent PUT and DELETE Handlers
+statement: |
+  Complete the two handlers. PUT /orders/{id} replaces the whole order with the body. It returns 201 when the order was created by this call and 200 when it replaced an existing one. DELETE /orders/{id} returns 204 whether or not the order existed, so a repeated call gets the same response. The service has upsert(String id, OrderBody body), which returns true when it created the order, and delete(String id), which does nothing when the order is absent.
+
+  ```java
+  @RestController
+  @RequestMapping("/orders")
+  public class OrderController {
+
+      private final OrderService orders;
+
+      public OrderController(OrderService orders) {
+          this.orders = orders;
+      }
+
+      // complete the PUT handler for /{id}
+
+      // complete the DELETE handler for /{id}
+  }
+  ```
+examples:
+- input: PUT /orders/7 for a new order, then the same call again
+  output: first 201, then 200; DELETE /orders/7 returns 204 on each call
+reference_links:
+- https://www.rfc-editor.org/rfc/rfc9110#section-9.2.2
+concepts:
+- SPRING_BOOT.idempotent-methods
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  @RestController
+  @RequestMapping("/orders")
+  public class OrderController {
+
+      private final OrderService orders;
+
+      public OrderController(OrderService orders) {
+          this.orders = orders;
+      }
+
+      @PutMapping("/{id}")
+      public ResponseEntity<Void> replace(@PathVariable String id, @RequestBody OrderBody body) {
+          boolean created = orders.upsert(id, body);
+          return ResponseEntity.status(created ? HttpStatus.CREATED : HttpStatus.OK).build();
+      }
+
+      @DeleteMapping("/{id}")
+      public ResponseEntity<Void> delete(@PathVariable String id) {
+          orders.delete(id);
+          return ResponseEntity.noContent().build();
+      }
+  }
+
+  Notes: the PUT handler is idempotent because the body is the full state, so a repeat writes the same state. The DELETE handler returns the same status on a repeat, which suits clients that retry on timeouts. When not to hide absence: a client that needs to know that nothing was deleted should get 404, and then the client must accept that its retry sees 404.
+grader: manual-review
+status: PUBLISHED
