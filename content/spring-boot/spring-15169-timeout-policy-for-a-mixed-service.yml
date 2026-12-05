@@ -1,0 +1,35 @@
+id: spring-15169-timeout-policy-for-a-mixed-service
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Writing a Timeout Policy for a Mixed Service on Spring Boot 3.5
+skills:
+- spring-boot
+- spring-mvc
+- timeouts
+- slow-endpoints
+- async-requests
+objectives:
+- Writing a Timeout Policy for a Mixed Service on Spring Boot 3.5
+statement: |
+  A team runs one Spring Boot 3.5 service with two kinds of endpoints. Product lookups take under 200 milliseconds and are called many times per second. Monthly summaries take up to 40 seconds and are called a few times per day. Users complained that a few slow summaries make product lookups fail during busy times. The team wants one timeout policy for both kinds.
+
+  Terms: a summary is a total of the month's activity, built from many database rows.
+examples:
+- input: 'Scenario: Writing a Timeout Policy for a Mixed Service on Spring Boot 3.5'
+  output: A reasoned answer that sets timeouts per endpoint class, moves slow summaries to background work, and isolates their threads
+reference_links:
+- https://docs.spring.io/spring-boot/reference/
+- https://docs.spring.io/spring-framework/reference/
+concepts:
+- SPRING_BOOT.request-timeouts
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Analysis: the two kinds of work should not share the same limits. A single global timeout is either too short for the summaries or too long for the lookups, and the slow summaries also take threads from the lookups. Plan: write the policy by endpoint class. Lookups get a short client timeout, a short database query timeout and a server limit near the measured 99th percentile plus a margin. Summaries move to a background job with a status endpoint, so no request is open for 40 seconds. Give the summary work its own executor with a finite queue, so it cannot take every request thread. Put the limits in one configuration class, and review them when the code changes. Measures: lookup 99th percentile latency and the timeout rate for each class, and the time a summary takes from request to ready. Trade-offs: the team now runs a job store and a status page. When this policy is too much: a service with one kind of endpoint and no load problems.
+grader: manual-review
+status: PUBLISHED

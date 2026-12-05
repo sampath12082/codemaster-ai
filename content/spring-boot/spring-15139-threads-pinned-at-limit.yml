@@ -1,0 +1,32 @@
+id: spring-15139-threads-pinned-at-limit
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Errors at Peak Time With Busy Threads Pinned at the Limit on Spring Boot 3.5
+skills:
+- spring-boot
+- embedded-tomcat
+- thread-pool
+- server-tuning
+- http-requests
+objectives:
+- Errors at Peak Time With Busy Threads Pinned at the Limit on Spring Boot 3.5
+statement: A Spring Boot 3.5 service returns errors at peak time. The metric tomcat.threads.busy stays at 200 for twenty minutes, and then drops. The CPU is at 25 percent. The access log shows some requests taking over 30 seconds. The team asks what to check first.
+examples:
+- input: 'Scenario: Errors at Peak Time With Busy Threads Pinned at the Limit on Spring Boot 3.5'
+  output: A reasoned answer that uses a thread dump to find the waiting call, adds timeouts, and avoids raising the limit first
+reference_links:
+- https://docs.spring.io/spring-boot/reference/
+- https://docs.spring.io/spring-framework/reference/
+concepts:
+- SPRING_BOOT.tomcat-thread-pool
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Diagnosis: the threads are full but the CPU is idle, so the threads are waiting on something. The likely cause is a slow external call or a slow database query that holds each thread. Steps: take a thread dump with jcmd or the actuator threaddump endpoint during the peak, and look at the http-nio threads. Count how many are in a waiting state and which call they wait in. Check the timeouts on the external client and the database driver. Look at the database for long-running queries. Fix: add a timeout to each outbound call, fail fast with a fallback, and fix the slow query. Do not raise the thread limit first, because more threads would wait longer on the same call. Measures: busy threads drop below 80 percent at peak, and no request waits past the timeout.
+grader: manual-review
+status: PUBLISHED

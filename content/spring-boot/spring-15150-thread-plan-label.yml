@@ -1,0 +1,75 @@
+id: spring-15150-thread-plan-label
+technology: SPRING_BOOT
+versions:
+- '3.2'
+- '3.5'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Simplify the Thread Plan Label
+skills:
+- spring-boot
+- virtual-threads
+- java-21
+- embedded-tomcat
+- concurrency
+objectives:
+- 'Before: nested if blocks that set one variable. After: the off case returns first, then the supported case, then the fallback. Each return is one plan, which is easy to check against the rules.'
+statement: |
+  The method below says what thread plan a service has. The rules are:
+  - If the property is on and Java is 21 or later, return "virtual per request".
+  - If the property is on but Java is older, return "pool of N, property ignored", where N is the thread limit.
+  - If the property is off, return "pool of N", where N is the thread limit.
+
+  Rewrite the method with early returns and no nested if blocks. Keep the same signature and the same results.
+
+  ```
+  public String threadPlan(boolean virtualOn, boolean java21, int threadsMax) {
+      String plan;
+      if (virtualOn) {
+          if (java21) {
+              plan = "virtual per request";
+          } else {
+              plan = "pool of " + threadsMax + ", property ignored";
+          }
+      } else {
+          plan = "pool of " + threadsMax;
+      }
+      return plan;
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public String threadPlan(boolean virtualOn, boolean java21, int threadsMax)
+signature: public String threadPlan(boolean virtualOn, boolean java21, int threadsMax)
+examples:
+- input: true, true, 200
+  output: '"virtual per request"'
+- input: true, false, 200
+  output: '"pool of 200, property ignored"'
+- input: false, true, 200
+  output: '"pool of 200"'
+reference_links:
+- https://docs.spring.io/spring-boot/reference/
+- https://docs.spring.io/spring-framework/reference/
+concepts:
+- SPRING_BOOT.virtual-threads-boot
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public String threadPlan(boolean virtualOn, boolean java21, int threadsMax) {
+      // The property is off: the normal pool is used.
+      if (!virtualOn) {
+          return "pool of " + threadsMax;
+      }
+      // The property is on and the runtime supports it.
+      if (java21) {
+          return "virtual per request";
+      }
+      // The property is on but the runtime is too old, so the pool is kept.
+      return "pool of " + threadsMax + ", property ignored";
+  }
+grader: manual-review
+status: PUBLISHED

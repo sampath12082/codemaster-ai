@@ -1,0 +1,47 @@
+id: spring-15119-lock-insert-wins-once
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Only One Insert Wins the Lock
+skills:
+- spring-boot
+- scheduling
+- multi-instance
+- distributed-lock
+- scheduled-jobs
+objectives:
+- Only One Insert Wins the Lock
+statement: The program below simulates two instances that try to take the same lock. A ConcurrentHashMap stands in for the shared table. putIfAbsent stores a value only when the key is not present yet, and it returns the value that was there before, or null when it stored the new one. What does the program print?
+reference_links:
+- https://docs.spring.io/spring-boot/reference/
+- https://docs.spring.io/spring-framework/reference/
+concepts:
+- SPRING_BOOT.scheduled-multi-instance
+quiz:
+  snippet: |
+    import java.util.concurrent.*;
+
+    public class Main {
+        public static void main(String[] args) {
+            ConcurrentHashMap<String, String> locks = new ConcurrentHashMap<>();
+            String first = locks.putIfAbsent("nightly-report", "instance-A");
+            String second = locks.putIfAbsent("nightly-report", "instance-B");
+            System.out.println("A got lock: " + (first == null)
+                    + ", B got lock: " + (second == null)
+                    + ", holder: " + locks.get("nightly-report"));
+        }
+    }
+  options:
+  - 'A got lock: true, B got lock: true, holder: instance-B'
+  - 'A got lock: true, B got lock: false, holder: instance-A'
+  - 'A got lock: false, B got lock: true, holder: instance-B'
+  - 'A got lock: true, B got lock: false, holder: instance-B'
+  answer: 1
+  explanation: 'The first call finds no key, so it stores instance-A and returns null. The program then prints true for A. The second call finds instance-A already stored, so it returns that value without changing it. B does not get the lock, and the holder is still instance-A. A database lock works the same way: a unique key or a conditional update lets only one write win. When to use this idea: a small number of jobs that must run once. When not to rely on a single insert alone: a lock that is never released after a crash, which needs an expiry time.'
+grader: quiz
+status: PUBLISHED

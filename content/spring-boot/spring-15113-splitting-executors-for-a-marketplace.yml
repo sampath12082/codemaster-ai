@@ -1,0 +1,39 @@
+id: spring-15113-splitting-executors-for-a-marketplace
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Splitting Background Work Into Separate Executors on Spring Boot 3.2
+skills:
+- spring-boot
+- task-executor
+- thread-pool
+- async
+- concurrency
+objectives:
+- Splitting Background Work Into Separate Executors on Spring Boot 3.2
+statement: |
+  A marketplace web site runs on Spring Boot 3.2. Its background work includes sending order emails, resizing product photos and syncing stock levels with a warehouse system. Users complained after a sale that stock levels were late and that emails were delayed by up to an hour. The sale also caused a spike of photo work. The team has one shared executor with default settings.
+
+  Terms: a warehouse sync is a job that copies stock counts from another system. A photo resize is a CPU-heavy image job.
+examples:
+- input: 'Scenario: Splitting Background Work Into Separate Executors on Spring Boot 3.2'
+  output: A reasoned answer that separates workloads, sizes each executor, bounds queues, and measures lag per workload
+reference_links:
+- https://docs.spring.io/spring-boot/reference/
+- https://docs.spring.io/spring-framework/reference/
+concepts:
+- SPRING_BOOT.task-executor-sizing
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Analysis: three workloads with different costs share one unbounded queue. The photo jobs are CPU heavy and slow, so they fill the queue and the emails and stock syncs wait behind them. The warehouse sync depends on a remote system, so its pace is set by that system.
+
+  Plan: create three named executors. The email executor is small and fast with a finite queue. The stock executor is sized to the warehouse API limit and sends its calls with a timeout. The photo executor is sized to the number of CPU cores with a bounded queue, and it returns a status so the user sees "processing" until the work is done. Each executor gets a metric for active threads and queued tasks, and an alert when the queue passes a set limit.
+
+  Trade-offs: more executors mean more settings to tune, and bounded queues need a clear rule for refused work. Rollout: change one executor at a time, and compare the queue metrics before and after. Success measures: stock lag stays under five minutes during a sale, email delay stays under two minutes, and photo work never blocks the other two. When this is not needed: a small site with a single low-volume job type.
+grader: manual-review
+status: PUBLISHED

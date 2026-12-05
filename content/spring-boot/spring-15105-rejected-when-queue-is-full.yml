@@ -1,0 +1,61 @@
+id: spring-15105-rejected-when-queue-is-full
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Counting Rejected Tasks
+skills:
+- spring-boot
+- task-executor
+- thread-pool
+- async
+- concurrency
+objectives:
+- Counting Rejected Tasks
+statement: The program below builds a pool with one thread and a queue that holds one task. It submits three tasks. The first task waits on a latch, so it keeps its thread busy. Spring's ThreadPoolTaskExecutor wraps this same kind of pool. What does the program print?
+reference_links:
+- https://docs.spring.io/spring-boot/reference/
+- https://docs.spring.io/spring-framework/reference/
+concepts:
+- SPRING_BOOT.task-executor-sizing
+quiz:
+  snippet: |
+    import java.util.concurrent.*;
+
+    public class Main {
+        public static void main(String[] args) throws Exception {
+            CountDownLatch release = new CountDownLatch(1);
+            ThreadPoolExecutor pool = new ThreadPoolExecutor(
+                    1, 1, 60, TimeUnit.SECONDS, new ArrayBlockingQueue<>(1));
+            int rejected = 0;
+            for (int i = 1; i <= 3; i++) {
+                try {
+                    pool.execute(() -> {
+                        try {
+                            release.await();
+                        } catch (InterruptedException e) {
+                            Thread.currentThread().interrupt();
+                        }
+                    });
+                } catch (RejectedExecutionException e) {
+                    rejected++;
+                }
+            }
+            System.out.println("rejected " + rejected);
+            release.countDown();
+            pool.shutdown();
+        }
+    }
+  options:
+  - rejected 0
+  - rejected 1
+  - rejected 2
+  - rejected 3
+  answer: 1
+  explanation: 'Task 1 starts the only thread and blocks on the latch. Task 2 fits in the queue. Task 3 finds the queue full, and the pool cannot grow past one thread, so execute throws RejectedExecutionException. The program prints rejected 1. Spring''s ThreadPoolTaskExecutor does the same job and reports the refusal as TaskRejectedException. When to use a small bounded queue: when you want to fail fast and show the overload to the caller. When not to: when a dropped task would lose data and you have no retry plan. Interview angle: ask what should happen to the task that is refused, not only how big the pool is.'
+grader: quiz
+status: PUBLISHED

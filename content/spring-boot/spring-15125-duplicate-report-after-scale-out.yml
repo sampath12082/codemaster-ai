@@ -1,0 +1,35 @@
+id: spring-15125-duplicate-report-after-scale-out
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Duplicate Reports Appear After Scaling Out on Spring Boot 3.0
+skills:
+- spring-boot
+- scheduling
+- multi-instance
+- distributed-lock
+- scheduled-jobs
+objectives:
+- Duplicate Reports Appear After Scaling Out on Spring Boot 3.0
+statement: |
+  A Spring Boot 3.0 service scaled from one instance to three to handle a busy period. The next Monday, the finance team received three copies of the weekly report. The logs show three lines that say "weekly report started", one from each instance, at 07:00:00.
+
+  Terms: a weekly report is a @Scheduled job that builds a file and sends it to a list of readers.
+examples:
+- input: 'Scenario: Duplicate Reports Appear After Scaling Out on Spring Boot 3.0'
+  output: A reasoned answer that matches the three log lines to per-instance scheduling, then fixes ownership and tests two instances
+reference_links:
+- https://docs.spring.io/spring-boot/reference/
+- https://docs.spring.io/spring-framework/reference/
+concepts:
+- SPRING_BOOT.scheduled-multi-instance
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Diagnosis: every instance runs the @Scheduled method at the same cron time, because nothing coordinates them. The three log lines confirm this, since each instance logs its own start. Check that no lock is in place by looking at the code and at the lock table, if one exists. Steps: find the job's annotation and check for @SchedulerLock or a similar guard. Confirm the instance count with the platform. Immediate fix: scale the reporting job down to one instance, or add a lock with a lifetime longer than the report build. Longer fix: put the lock in place, make the send step safe to repeat, and add a test that starts two copies of the context and checks that the job runs once. Measures: one "started" line per week across all instances, and the finance team receives one copy.
+grader: manual-review
+status: PUBLISHED

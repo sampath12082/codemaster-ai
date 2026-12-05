@@ -1,0 +1,35 @@
+id: spring-15180-bulkhead-or-bigger-pool
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Isolating a Slow Dependency or Adding Threads on Spring Boot 3.5
+skills:
+- spring-boot
+- thread-dump
+- troubleshooting
+- actuator
+- production-support
+objectives:
+- Isolating a Slow Dependency or Adding Threads on Spring Boot 3.5
+statement: |
+  A Spring Boot 3.5 service calls a fast internal catalogue and a slow external pricing API from the same request handlers. When the pricing API slows down, the whole service runs out of request threads. The team must decide whether to add more threads or to isolate the pricing calls.
+
+  Terms: a bulkhead is a limit on how many calls can use a shared resource at once, so one slow part cannot use everything.
+examples:
+- input: 'Scenario: Isolating a Slow Dependency or Adding Threads on Spring Boot 3.5'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-boot/reference/
+- https://docs.spring.io/spring-framework/reference/
+concepts:
+- SPRING_BOOT.diagnose-thread-exhaustion
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Recommendation: isolate the pricing calls. Give them a separate pool or a concurrency limit, for example a semaphore that allows only 20 calls at a time, with a timeout. When the limit is reached, the request gets a fallback at once. This keeps the request threads free for the catalogue. Adding threads alone makes the slow pricing calls hold more threads, so the pool fills again at a higher load. Adding threads is right when the work is CPU heavy and the cores are not busy. When not to isolate: a single dependency with no alternative path, where the team must wait anyway. Trade-offs: the isolation adds configuration and a fallback path to test. Measures: busy threads during a pricing slowdown, the rate of fallbacks, and the catalogue's latency during the slowdown.
+grader: manual-review
+status: PUBLISHED

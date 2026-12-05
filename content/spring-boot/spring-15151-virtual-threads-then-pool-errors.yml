@@ -1,0 +1,34 @@
+id: spring-15151-virtual-threads-then-pool-errors
+technology: SPRING_BOOT
+versions:
+- '3.2'
+- '3.5'
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Connection Errors Appear After Turning On Virtual Threads on Spring Boot 3.2
+skills:
+- spring-boot
+- virtual-threads
+- java-21
+- embedded-tomcat
+- concurrency
+objectives:
+- Connection Errors Appear After Turning On Virtual Threads on Spring Boot 3.2
+statement: |
+  A Spring Boot 3.2 service runs on Java 21. The team turned on spring.threads.virtual.enabled to handle more users. The next day, the service logs many errors that say a database connection could not be obtained within 30 seconds. The database itself is healthy and its CPU is low.
+
+  Terms: a connection pool keeps a fixed number of open database connections. A request waits for a free one.
+examples:
+- input: 'Scenario: Connection Errors Appear After Turning On Virtual Threads on Spring Boot 3.2'
+  output: A reasoned answer that names the fixed connection pool as the limit, shortens waits, and measures pool wait time
+reference_links:
+- https://docs.spring.io/spring-boot/reference/
+- https://docs.spring.io/spring-framework/reference/
+concepts:
+- SPRING_BOOT.virtual-threads-boot
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Analysis: the virtual threads let many more requests wait at once. Each of them now asks the connection pool for a connection. The pool still has its fixed size, so most requests wait for a long time and then fail. The database is not the bottleneck, the pool is. Plan: check the pool size and its wait-time metric. Do not raise the pool size above what the database can serve. Add a timeout and a clear error for requests that cannot get a connection, so the wait stays short. Limit the number of concurrent calls to the database with a semaphore if needed. Measure the wait for a connection, the error rate and the throughput before and after. Trade-off: the service accepts more requests, but it must reject some quickly when the pool is full.
+grader: manual-review
+status: PUBLISHED

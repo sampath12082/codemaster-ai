@@ -1,0 +1,38 @@
+id: spring-15155-pilot-virtual-threads-in-a-booking-service
+technology: SPRING_BOOT
+versions:
+- '3.2'
+- '3.5'
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Piloting Virtual Threads in a Booking Service on Spring Boot 3.2
+skills:
+- spring-boot
+- virtual-threads
+- java-21
+- embedded-tomcat
+- concurrency
+objectives:
+- Piloting Virtual Threads in a Booking Service on Spring Boot 3.2
+statement: |
+  A team runs a booking service on Spring Boot 3.2 and Java 21. Each booking request checks seat availability in the database and calls a payment provider. At peak times, requests wait in the server queue, and users see slow pages. The team wants to pilot virtual threads before a wider rollout.
+
+  Terms: a booking is a reserved seat for an event. A payment provider is an outside service that takes card payments.
+examples:
+- input: 'Scenario: Piloting Virtual Threads in a Booking Service on Spring Boot 3.2'
+  output: A reasoned answer that pilots on one instance with baselines, keeps fixed pool and rate limits, and sets a rollback path
+reference_links:
+- https://docs.spring.io/spring-boot/reference/
+- https://docs.spring.io/spring-framework/reference/
+concepts:
+- SPRING_BOOT.virtual-threads-boot
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Analysis: the work is mostly waiting, on the database and on the payment provider. Virtual threads can help the waiting, but the database connection pool and the payment provider's rate limit are fixed limits that virtual threads do not change.
+
+  Plan: run a pilot on one instance behind a small share of traffic. Before the pilot, record baseline measures: latency at the 95th percentile, the database pool wait time, the payment call timeout rate and memory. Turn on the property for the pilot instance only. Check for pinning in a test run. Keep the database pool size at the level the database can serve, and add a timeout and a fast error when the pool is full. Limit the calls to the payment provider with a semaphore. Compare the measures after one week. Rollback: turn the property off and redeploy the previous image.
+
+  Trade-offs: virtual threads add complexity to debugging, and the team must check each library for pinning. Success measures: the 95th percentile latency drops during peak, no increase in errors, and the pool wait stays under its limit. When not to pilot: if the peak latency comes from heavy CPU work.
+grader: manual-review
+status: PUBLISHED

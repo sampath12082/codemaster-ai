@@ -1,0 +1,32 @@
+id: spring-15168-deferred-result-without-timeout
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Reviewing DeferredResult Endpoints Without a Timeout on Spring Boot 3.2
+skills:
+- spring-boot
+- spring-mvc
+- timeouts
+- slow-endpoints
+- async-requests
+objectives:
+- Reviewing DeferredResult Endpoints Without a Timeout on Spring Boot 3.2
+statement: A Spring Boot 3.2 service returns DeferredResult objects from a few endpoints. The code completes each result when a background job ends. There is no timeout and no timeout callback. Under a partner outage, the team sees thousands of requests waiting, and the memory grows.
+examples:
+- input: 'Scenario: Reviewing DeferredResult Endpoints Without a Timeout on Spring Boot 3.2'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-boot/reference/
+- https://docs.spring.io/spring-framework/reference/
+concepts:
+- SPRING_BOOT.request-timeouts
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Review: when the background job never ends, the DeferredResult is never completed, so the request stays open forever. The pending results also stay in memory. Findings: no timeout on the async request, no timeout callback to send a fallback, and no limit on the number of waiting requests. Recommendation: set spring.mvc.async.request-timeout, and create each DeferredResult with its own timeout value. Add onTimeout and onError handlers that send a clear status and remove the stored result. Add a metric for the number of pending results. Limit the number of pending requests per user or per instance. Trade-offs: some callers get a timeout response that they must handle, and the limit may refuse work at peak. When this design is fine: a short job that always completes, with a tested timeout path.
+grader: manual-review
+status: PUBLISHED
