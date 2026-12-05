@@ -66,7 +66,7 @@ class MapParsingTests(unittest.TestCase):
     def test_repository_maps_load_without_errors(self):
         maps, errors = cm.load_maps()
         self.assertEqual(errors, [])
-        self.assertEqual(set(maps), {"JAVA", "SPRING_BOOT", "AWS", "DISTRIBUTED_SYSTEMS"})
+        self.assertEqual(set(maps), {"JAVA", "SPRING_BOOT", "AWS", "DISTRIBUTED_SYSTEMS", "SOLUTION_ARCHITECTURE"})
         for tech_map in maps.values():
             self.assertTrue(tech_map.leaves)
 
@@ -259,7 +259,7 @@ class ConsistencyTests(unittest.TestCase):
         types = set()
         for path in (cm.CONTENT_DIR).rglob("*.yml"):
             data = yaml.safe_load(path.read_text(encoding="utf-8"))
-            if data.get("technology") in {"JAVA", "SPRING_BOOT", "AWS", "DISTRIBUTED_SYSTEMS"} and data.get("status") == "PUBLISHED":
+            if data.get("technology") in {"JAVA", "SPRING_BOOT", "AWS", "DISTRIBUTED_SYSTEMS", "SOLUTION_ARCHITECTURE"} and data.get("status") == "PUBLISHED":
                 types.add(data["type"])
         self.assertTrue(types <= set(cm.ITEM_TYPE_FORMAT), types - set(cm.ITEM_TYPE_FORMAT))
 
