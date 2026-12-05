@@ -1,0 +1,32 @@
+id: spring-13911-lines-remain-after-cancel
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Cancelled Orders Still Show Lines After a Release
+skills:
+- jpa
+- entity-mapping
+- cascade
+- orphan-removal
+objectives:
+- Cancelled Orders Still Show Lines After a Release
+statement: After a release on Spring Boot 3.5, support reports that cancelled orders still show their lines. The service calls order.getLines().clear() and then saves the order through a repository. The lines table still has rows whose order_id points at cancelled orders. Diagnose the likely cause, explain how to confirm it, and describe the fix.
+examples:
+- input: 'Scenario: Cancelled Orders Still Show Lines After a Release'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-data/jpa/reference/
+- https://docs.spring.io/spring-framework/reference/
+- https://hibernate.org/orm/documentation/
+concepts:
+- SPRING_BOOT.cascade-orphan-removal
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Likely cause: the @OneToMany mapping has no orphanRemoval, so clearing the collection changes only the in-memory object. On flush Hibernate issues no DELETE for the lines, and the foreign keys remain. Confirm it: turn on SQL logging for org.hibernate.SQL in a staging environment, cancel one order, and check that no DELETE statement appears; compare the mapping annotations with the code path. Fix: add orphanRemoval = true to the mapping and keep cascade for the aggregate, or delete the lines explicitly through a repository in the same transaction. Repair the data: a one-off script selects lines whose order is cancelled and deletes them in batches, after a backup and a count check. Prevent: an integration test that cancels an order and asserts zero lines, and a review rule that flags collection clears on mappings without orphanRemoval.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,32 @@
+id: spring-13939-native-query-slow-after-function-change
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: A Native Query Slows Down After a Change to the Filter
+skills:
+- spring-data
+- jpql
+- native-queries
+- query-annotation
+objectives:
+- A Native Query Slows Down After a Change to the Filter
+statement: After a change on Spring Boot 3.5, a native search query that filters on lower(email) takes twenty seconds on a table with twelve million rows. The query had been fast before the change, and the change only added the lower() function to the where clause. Diagnose the likely cause and describe the fix.
+examples:
+- input: 'Scenario: A Native Query Slows Down After a Change to the Filter'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-data/jpa/reference/
+- https://docs.spring.io/spring-framework/reference/
+- https://hibernate.org/orm/documentation/
+concepts:
+- SPRING_BOOT.custom-queries
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Likely cause: wrapping the indexed column in lower() prevents the database from using a plain index on email, so the plan falls back to a full scan. Confirm it: run the execution plan for the query with and without the function, and check whether an index exists on lower(email) or on email alone. Fix: add a functional index on lower(email) on the production engine, or store a normalised lower-case column and filter on it, or use a case-insensitive collation where the engine supports it. Migration: create the index online where the engine allows it, and measure the plan again after it is built. Prevent: a query review rule that checks the plan for any function on an indexed column, and a test with production-sized data in a staging environment. Do not blame the framework: the change is in the query text.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,32 @@
+id: spring-13983-shipping-tracker-read-model
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: A Read Model for a Shipping Tracker on Spring Boot 3
+skills:
+- jpa
+- fetch-join
+- entity-graph
+- fetching
+objectives:
+- A Read Model for a Shipping Tracker on Spring Boot 3
+statement: A shipping company tracks parcels with events, and a read model on Spring Boot 3.0 with Hibernate 6 shows each parcel with its latest event and its legs (one stretch of a parcel's trip between two hubs). The read model is slow because the legs are loaded with a join fetch on a paged query. Analyse the problem and propose a fetch plan with the trade-offs.
+examples:
+- input: 'Scenario: A Read Model for a Shipping Tracker on Spring Boot 3'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-data/jpa/reference/
+- https://docs.spring.io/spring-framework/reference/
+- https://hibernate.org/orm/documentation/
+concepts:
+- SPRING_BOOT.fetch-strategies
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Analysis: the join fetch on the legs collection multiplies rows and interacts badly with pagination, so the database returns far more rows than the page, and Hibernate applies the page in memory. Proposal: page the parcels with a query that fetches only the parcel and its latest event, using a subquery for the latest event; load the legs with batch fetching for the ids of the page; and expose the result as a read model projection. Trade-offs: batch fetching adds one query per group, and a subquery for the latest event needs an index on parcel and time. Alternative: a read table updated by events, which trades write complexity for simple reads. Success measures: rows returned equal the page size, statements per page constant, and latency at the 95th percentile. When not to change: if the legs are few and the page is small, the current query may be acceptable after measurement.
+grader: manual-review
+status: PUBLISHED

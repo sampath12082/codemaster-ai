@@ -1,0 +1,31 @@
+id: spring-13904-order-lines-cascade-choice-boot-27
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Choosing Cascade and Orphan Settings for Order Lines in Boot 2.7
+skills:
+- jpa
+- entity-mapping
+- cascade
+- orphan-removal
+objectives:
+- Choosing Cascade and Orphan Settings for Order Lines in Boot 2.7
+statement: An Order owns OrderLine rows in a Spring Boot 2.7 service with Hibernate 5.6. Lines have no meaning without their order, and an order is cancelled only through a bulk admin job. Decide which cascade types and whether orphanRemoval to set on the @OneToMany mapping, and what to do about the admin job.
+examples:
+- input: 'Scenario: Choosing Cascade and Orphan Settings for Order Lines in Boot 2.7'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-data/jpa/reference/
+- https://docs.spring.io/spring-framework/reference/
+- https://hibernate.org/orm/documentation/
+concepts:
+- SPRING_BOOT.cascade-orphan-removal
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Decision: map lines with @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true) from javax.persistence, with addLine and removeLine helpers that keep the back reference in sync. Lines have no life outside the order, so cascading persist, merge and remove, together with orphan removal, fits. When not to use it: if lines are shared across orders or audited on their own, do not cascade remove; refer to them by id instead. For the admin job, a bulk JPQL delete bypasses cascade and orphan removal, so either load and remove orders through the EntityManager in batches, or delete the lines explicitly inside the same transaction first. Interview angle: explain why cascade and orphanRemoval are separate settings, and why bulk operations skip both. Production angle: count the rows a remove triggers on a large order before enabling the setting, and add an integration test that cancels an order and asserts that no lines remain.
+grader: manual-review
+status: PUBLISHED

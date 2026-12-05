@@ -9,7 +9,7 @@ Target for every metric: 95%. Metrics below target are flagged INCOMPLETE.
 | Technology | Concepts | Question types | Difficulty | Versions | Coding challenges | Tagged items | Status |
 |---|---|---|---|---|---|---|---|
 | Java | 100.0% | 100.0% | 99.8% | 100.0% | 100.0% | 5736 / 5766 | COMPLETE |
-| Spring Boot | 51.5% | 33.8% | 35.4% | 42.5% | 40.0% | 954 / 964 | INCOMPLETE |
+| Spring Boot | 53.5% | 36.6% | 38.2% | 45.4% | 42.5% | 1038 / 1048 | INCOMPLETE |
 | AWS | 69.0% | 5.5% | 10.0% | 69.0% | 0.0% | 147 / 181 | INCOMPLETE |
 | Distributed systems | 100.0% | 100.0% | 98.9% | 100.0% | 100.0% | 1992 / 1992 | COMPLETE |
 | Solution architecture | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 448 / 448 | COMPLETE |
@@ -201,7 +201,7 @@ None.
 
 **Status: INCOMPLETE.** 5 of 5 metrics are below the 95% target.
 
-Published items: 964. Tagged: 954. Untagged: 10. Countable concepts: 200. Versions: 2.5, 2.7, 3.0, 3.2, 3.5.
+Published items: 1048. Tagged: 1038. Untagged: 10. Countable concepts: 200. Versions: 2.5, 2.7, 3.0, 3.2, 3.5.
 
 Untagged items are not counted, so every number below is a lower bound until they are tagged.
 
@@ -209,11 +209,11 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 | Metric | Achieved / possible | Value | Target | Status |
 |---|---|---|---|---|
-| Concept coverage | 103 / 200 | 51.5% | 95% | INCOMPLETE |
-| Question type coverage | 945 / 2800 | 33.8% | 95% | INCOMPLETE |
-| Difficulty coverage | 566 / 1600 | 35.4% | 95% | INCOMPLETE |
-| Version coverage | 385 / 905 | 42.5% | 95% | INCOMPLETE |
-| Coding challenge coverage | 80 / 200 | 40.0% | 95% | INCOMPLETE |
+| Concept coverage | 107 / 200 | 53.5% | 95% | INCOMPLETE |
+| Question type coverage | 1026 / 2800 | 36.6% | 95% | INCOMPLETE |
+| Difficulty coverage | 611 / 1600 | 38.2% | 95% | INCOMPLETE |
+| Version coverage | 411 / 905 | 45.4% | 95% | INCOMPLETE |
+| Coding challenge coverage | 85 / 200 | 42.5% | 95% | INCOMPLETE |
 
 ### Coverage by domain
 
@@ -223,7 +223,7 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 |---|---|---|---|---|---|
 | Core container and dependency injection | 33 | 100.0% | 100.0% | 100.0% | OK |
 | Web and REST | 30 | 80.0% | 80.0% | 80.0% | INCOMPLETE |
-| Data access | 31 | 48.4% | 14.1% | 16.5% | INCOMPLETE |
+| Data access | 31 | 61.3% | 32.7% | 34.7% | INCOMPLETE |
 | Security | 30 | 86.7% | 10.0% | 17.9% | INCOMPLETE |
 | Observability and operations | 24 | 4.2% | 0.3% | 0.5% | INCOMPLETE |
 | Messaging and integration | 5 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
@@ -237,45 +237,45 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 
 | Format | Items | Concepts with the format | Concepts without |
 |---|---|---|---|
-| MCQ | 83 | 86 | 114 |
-| MULTI_SELECT | 68 | 70 | 130 |
-| FILL_BLANK | 67 | 68 | 132 |
-| TRUE_FALSE | 75 | 73 | 127 |
-| OUTPUT_PREDICTION | 65 | 64 | 136 |
-| DEBUGGING | 63 | 63 | 137 |
-| CODE_COMPLETION | 63 | 63 | 137 |
-| CODING_CHALLENGE | 92 | 80 | 120 |
-| REFACTORING | 63 | 63 | 137 |
-| SCENARIO_INTERVIEW | 63 | 63 | 137 |
-| ARCHITECTURE_REVIEW | 63 | 63 | 137 |
-| DESIGN_DECISION | 63 | 63 | 137 |
-| PRODUCTION_DIAGNOSIS | 63 | 63 | 137 |
-| CASE_STUDY | 63 | 63 | 137 |
+| MCQ | 89 | 91 | 109 |
+| MULTI_SELECT | 74 | 75 | 125 |
+| FILL_BLANK | 73 | 74 | 126 |
+| TRUE_FALSE | 81 | 79 | 121 |
+| OUTPUT_PREDICTION | 71 | 70 | 130 |
+| DEBUGGING | 69 | 69 | 131 |
+| CODE_COMPLETION | 69 | 69 | 131 |
+| CODING_CHALLENGE | 98 | 85 | 115 |
+| REFACTORING | 69 | 69 | 131 |
+| SCENARIO_INTERVIEW | 69 | 69 | 131 |
+| ARCHITECTURE_REVIEW | 69 | 69 | 131 |
+| DESIGN_DECISION | 69 | 69 | 131 |
+| PRODUCTION_DIAGNOSIS | 69 | 69 | 131 |
+| CASE_STUDY | 69 | 69 | 131 |
 
 ### Difficulty levels (Level 3)
 
 | Level | Source | Items | Concepts with the level | Concepts without |
 |---|---|---|---|---|
-| L1 Beginner | not produced by the mapping | 67 | 63 | 137 |
-| L2 Basic | mapped from EASY | 150 | 78 | 122 |
-| L3 Intermediate | mapped from MEDIUM | 154 | 87 | 113 |
-| L4 Advanced | mapped from HARD | 141 | 86 | 114 |
-| L5 Senior Engineer | not produced by the mapping | 190 | 63 | 137 |
-| L6 Lead Engineer | not produced by the mapping | 63 | 63 | 137 |
-| L7 Architect | not produced by the mapping | 126 | 63 | 137 |
-| L8 Engineering Manager | not produced by the mapping | 63 | 63 | 137 |
+| L1 Beginner | not produced by the mapping | 73 | 69 | 131 |
+| L2 Basic | mapped from EASY | 162 | 84 | 116 |
+| L3 Intermediate | mapped from MEDIUM | 166 | 91 | 109 |
+| L4 Advanced | mapped from HARD | 153 | 91 | 109 |
+| L5 Senior Engineer | not produced by the mapping | 208 | 69 | 131 |
+| L6 Lead Engineer | not produced by the mapping | 69 | 69 | 131 |
+| L7 Architect | not produced by the mapping | 138 | 69 | 131 |
+| L8 Engineering Manager | not produced by the mapping | 69 | 69 | 131 |
 
 ### Versions
 
 | Version | Applicable concepts | Covered | Value |
 |---|---|---|---|
-| 2.5 | 167 | 60 | 35.9% |
-| 2.7 | 169 | 60 | 35.5% |
-| 3.0 | 176 | 61 | 34.7% |
-| 3.2 | 196 | 102 | 52.0% |
-| 3.5 | 197 | 102 | 51.8% |
+| 2.5 | 167 | 66 | 39.5% |
+| 2.7 | 169 | 66 | 39.1% |
+| 3.0 | 176 | 67 | 38.1% |
+| 3.2 | 196 | 106 | 54.1% |
+| 3.5 | 197 | 106 | 53.8% |
 
-### Missing concepts (97 of 200)
+### Missing concepts (93 of 200)
 
 
 **Web and REST > Filters and interceptors > Request pipeline**
@@ -290,18 +290,8 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 - `SPRING_BOOT.web-client` WebClient for reactive and non-blocking calls [2.5, 2.7, 3.0, 3.2, 3.5]
 - `SPRING_BOOT.rest-client` RestClient fluent synchronous client [3.2, 3.5]
 
-**Data access > JPA and Hibernate > Entities**
-
-- `SPRING_BOOT.cascade-orphan-removal` Cascade types and orphanRemoval [2.5, 2.7, 3.0, 3.2, 3.5]
-
-**Data access > JPA and Hibernate > Queries**
-
-- `SPRING_BOOT.dto-projections` DTO and interface projections [2.5, 2.7, 3.0, 3.2, 3.5]
-
 **Data access > JPA and Hibernate > Fetching and performance**
 
-- `SPRING_BOOT.n-plus-one` N+1 select problem and how to detect it [2.5, 2.7, 3.0, 3.2, 3.5]
-- `SPRING_BOOT.fetch-strategies` Fetch joins and entity graphs [2.5, 2.7, 3.0, 3.2, 3.5]
 - `SPRING_BOOT.open-session-in-view` Open Session in View and its trade-offs [2.5, 2.7, 3.0, 3.2, 3.5]
 - `SPRING_BOOT.jdbc-batching` JDBC batching for inserts and updates [2.5, 2.7, 3.0, 3.2, 3.5]
 

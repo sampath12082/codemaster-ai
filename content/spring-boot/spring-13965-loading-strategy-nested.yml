@@ -1,0 +1,70 @@
+id: spring-13965-loading-strategy-nested
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Flatten the Loading Strategy Choice
+skills:
+- jpa
+- lazy-loading
+- query-count
+- performance
+objectives:
+- Flatten the Loading Strategy Choice
+statement: |
+  The method below picks a loading strategy for a read endpoint. Rewrite it with early returns so that every input gives the same result as before. Keep the same signature and parameter order.
+
+  ```
+  public String loadingStrategy(boolean needsChildren, boolean paginated, int collections) {
+      String strategy;
+      if (needsChildren) {
+          if (paginated) {
+              strategy = "BATCH";
+          } else {
+              if (collections == 1) {
+                  strategy = "FETCH_JOIN";
+              } else {
+                  strategy = "BATCH";
+              }
+          }
+      } else {
+          strategy = "PARENTS_ONLY";
+      }
+      return strategy;
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public String loadingStrategy(boolean needsChildren, boolean paginated, int collections)
+signature: public String loadingStrategy(boolean needsChildren, boolean paginated, int collections)
+examples:
+- input: needsChildren = true, paginated = false, collections = 1
+  output: '"FETCH_JOIN"'
+- input: needsChildren = false, paginated = true, collections = 2
+  output: '"PARENTS_ONLY"'
+reference_links:
+- https://docs.spring.io/spring-data/jpa/reference/
+- https://docs.spring.io/spring-framework/reference/
+- https://hibernate.org/orm/documentation/
+concepts:
+- SPRING_BOOT.n-plus-one
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public String loadingStrategy(boolean needsChildren, boolean paginated, int collections) {
+      if (!needsChildren) {
+          return "PARENTS_ONLY";
+      }
+      if (paginated) {
+          return "BATCH";
+      }
+      return collections == 1 ? "FETCH_JOIN" : "BATCH";
+  }
+grader: manual-review
+status: PUBLISHED
