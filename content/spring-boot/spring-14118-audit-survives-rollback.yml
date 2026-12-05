@@ -1,0 +1,72 @@
+id: spring-14118-audit-survives-rollback
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Keep an Audit Line When an Order Fails
+skills:
+- transactions
+- propagation
+- proxies
+objectives:
+- Keep an Audit Line When an Order Fails
+statement: |
+  Write two Spring beans.
+
+  1. AuditService with a method log(String message). It saves an AuditRow with that message in its own transaction, so the row stays even if the caller fails later.
+  2. OrderService with a method place(Order order). It saves the order, then calls auditService.log("placed " + order.id()), then throws IllegalStateException when order.isValid() is false. Put the order save and the failure check in the same transaction.
+
+  Use constructor injection. Put the annotations in the code. Do not use a self-call.
+examples:
+- input: place(order) where order.isValid() is false
+  output: The order row is rolled back, and the audit line is kept, and the IllegalStateException reaches the caller
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction.html
+concepts:
+- SPRING_BOOT.transaction-propagation
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  @Service
+  public class AuditService {
+      private final AuditRepository audits;
+
+      public AuditService(AuditRepository audits) {
+          this.audits = audits;
+      }
+
+      @Transactional(propagation = Propagation.REQUIRES_NEW)
+      public void log(String message) {
+          audits.save(new AuditRow(message));
+      }
+  }
+
+  @Service
+  public class OrderService {
+      private final OrderRepository orders;
+      private final AuditService auditService;
+
+      public OrderService(OrderRepository orders, AuditService auditService) {
+          this.orders = orders;
+          this.auditService = auditService;
+      }
+
+      @Transactional
+      public void place(Order order) {
+          orders.save(order);
+          auditService.log("placed " + order.id());   // through the proxy: own transaction
+          if (!order.isValid()) {
+              throw new IllegalStateException("invalid order");
+          }
+      }
+  }
+
+  The exception is a RuntimeException, so the outer transaction rolls back the order row. The audit transaction already committed, so its row remains. Check both tables in a test. Note: log() is called before the check, so the audit line is written even for an invalid order, which is the point of the rule.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,32 @@
+id: spring-14150-appointment-failure-rules
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Rollback Rules for a Clinic Booking App
+skills:
+- transactions
+- exceptions
+- rollback
+objectives:
+- Rollback Rules for a Clinic Booking App
+statement: A clinic app books an appointment, saves a reminder row, and creates an invoice draft. Failures include a doctor who is already booked (a business rule), a database outage (technical), and an email reminder that cannot be sent (external). The team asks for rules for each failure and for tests and rollout. Explain the rules in plain words.
+examples:
+- input: Booking, reminder row, invoice draft, and three kinds of failure
+  output: 'Booked slot: RuntimeException, rolls back everything. Database outage: rolls back and the caller retries. Email failure: outside the transaction, after commit, so it does not roll back the booking.'
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction.html
+concepts:
+- SPRING_BOOT.rollback-rules
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Rules. (1) A booked slot throws a RuntimeException subclass, so the appointment, reminder row and invoice draft all roll back. (2) A database outage is a RuntimeException too, so the same rollback happens and the controller returns a retryable error. (3) The email is an external step. It runs after the commit, with a separate retry job, so a failed email never removes a booking. Tests: one per failure path that checks all three tables; one test that the email failure leaves the booking in place. Rollout: ship the email move first with a feature flag, then the rules. Measures: bookings with no reminder row (target zero), emails sent late, and failed bookings per day. Risks: a developer adds a checked exception without rollbackFor, which the test suite should catch.
+grader: manual-review
+status: PUBLISHED

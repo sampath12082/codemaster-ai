@@ -1,0 +1,33 @@
+id: spring-14163-school-attendance-readonly-rules
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Read-Only Rules for a School App
+skills:
+- transactions
+- read-only
+- flush
+- hibernate
+objectives:
+- Read-Only Rules for a School App
+statement: 'A school app has three areas: teachers mark attendance (writes), principals view monthly attendance reports (reads), and parents check a child''s record (reads). Some reports are slow and the team wants them faster. The team asks for transaction rules by area, tests, rollout, measures and risks.'
+examples:
+- input: Attendance writes and three kinds of reads
+  output: 'Writes: plain @Transactional per action. Reports and parent views: readOnly = true with DTOs. Tests: every write saved, every read writes nothing. Rollout: reports first. Measures: report time, write failures, and silent-write tests. Risks: a write added to a read method later.'
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction.html
+concepts:
+- SPRING_BOOT.transaction-readonly
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Rules. (1) Attendance marking is a write: a plain @Transactional method per action, with one row per student per day, and a unique constraint on (student, day). (2) Monthly reports are reads: readOnly = true, returning summary values, so Hibernate skips dirty checking and the report cannot change data. (3) Parent views are reads: readOnly = true and a narrow query for the child's own rows only. Tests: a test that each write changes the stored row, a test that each read leaves row counts unchanged, and one slow-query test for the report. Rollout: move the reports to readOnly first, compare timings for two weeks, then apply the same pattern to the parent views. Measures: report response time (p95), attendance write errors, and duplicates blocked by the unique key. Risks: a developer adds a write to a read method (the test catches it), and a report that reads a large table in one transaction (use paging).
+grader: manual-review
+status: PUBLISHED

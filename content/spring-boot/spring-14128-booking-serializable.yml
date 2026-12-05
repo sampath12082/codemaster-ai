@@ -1,0 +1,55 @@
+id: spring-14128-booking-serializable
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: CODE_COMPLETION
+difficulty: MEDIUM
+level: L3
+title: Make a Seat Booking Run Serializable
+skills:
+- transactions
+- isolation
+- concurrency
+objectives:
+- Make a Seat Booking Run Serializable
+statement: |
+  Complete the booking method so that two bookings cannot overlap on the same seat. Use the strictest isolation level for this method. Keep constructor injection.
+
+  ```
+  @Service
+  public class BookingService {
+      private final SeatRepository seats;
+
+      public BookingService(SeatRepository seats) {
+          this.seats = seats;
+      }
+
+      // complete: add the annotation that sets the isolation level
+      public void book(Long seatId, String name) {
+          Seat seat = seats.findById(seatId).orElseThrow();
+          if (seat.isBooked()) {
+              throw new IllegalStateException("seat already booked");
+          }
+          seat.bookFor(name);
+      }
+  }
+  ```
+examples:
+- input: book(7, "Asha") when seat 7 is free
+  output: The seat is booked. Two overlapping calls for the same seat cannot both succeed.
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction.html
+concepts:
+- SPRING_BOOT.transaction-isolation
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Add @Transactional(isolation = Isolation.SERIALIZABLE) above book(), and import org.springframework.transaction.annotation.Transactional and Isolation.
+
+  Serializable makes the database act as if the transactions ran one after another, so the check for a free seat and the booking cannot interleave. The cost: the database may block other work, and it may fail one of the transactions with a serialization error. The caller must then retry. Mention this in the answer. Isolation only applies when this method starts a new transaction, so the caller must not already hold one that is less strict.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,32 @@
+id: spring-14135-double-booking-guard
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Choosing a Guard Against Double Booking
+skills:
+- transactions
+- isolation
+- concurrency
+objectives:
+- Choosing a Guard Against Double Booking
+statement: 'A booking system must never give the same seat to two people. The team lists four ideas: a higher isolation level on every method, a version field on the seat, a unique constraint on the booking row for the seat, and a pessimistic lock on the seat row. Pick one main guard, add a second if needed, and explain the trade-offs.'
+examples:
+- input: Four candidate guards for one rule
+  output: Pick a unique constraint on the booking for each seat as the main guard, plus @Version on the seat for updates. Explain why the constraint is the last safety net and why a higher isolation level alone is not enough.
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction.html
+concepts:
+- SPRING_BOOT.transaction-isolation
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Main guard: a unique constraint on (seat id) in the bookings table. The database refuses a second booking even if the code has a bug or two requests race. Add @Version on the seat so a stale update fails clearly. Why not only a higher isolation level: it depends on the database and the driver, costs throughput, and does not protect against code paths that skip the level. Why not only a lock: a lock works within one database, and it holds a connection while waiting. Trade-offs: the constraint gives a database error that the code must translate into a friendly message. When to choose a lock: when the rule is more complex than one unique row and the work is short.
+grader: manual-review
+status: PUBLISHED

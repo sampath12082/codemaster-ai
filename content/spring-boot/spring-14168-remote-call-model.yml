@@ -1,0 +1,56 @@
+id: spring-14168-remote-call-model
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: What Survives a Rollback
+skills:
+- transactions
+- remote-calls
+- connections
+- design
+objectives:
+- What Survives a Rollback
+statement: This program is a model. chargeCard() is a remote call, and the program tracks it separately from the database. placeOrder(true) charges the card, then marks the database changes as rolled back. What does the program print? Read it carefully.
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction.html
+concepts:
+- SPRING_BOOT.transaction-boundaries
+quiz:
+  snippet: |
+    public class Main {
+        static StringBuilder sideEffects = new StringBuilder();
+        static boolean rolledBack = false;
+
+        static void chargeCard() {
+            sideEffects.append("charged ");   // the remote call succeeds at once
+        }
+
+        static void placeOrder(boolean failLater) {
+            chargeCard();                      // remote step inside the transaction
+            if (failLater) {
+                rolledBack = true;             // database changes are undone
+            }
+        }
+
+        public static void main(String[] args) {
+            placeOrder(true);
+            System.out.println(sideEffects.toString().trim() + " rolled back: " + rolledBack);
+        }
+    }
+  options:
+  - 'rolled back: true'
+  - 'charged rolled back: true'
+  - 'charged rolled back: false'
+  - 'nothing rolled back: false'
+  answer: 1
+  explanation: 'The card is charged at once, and sideEffects records it. The rollback flag becomes true, which models the database being undone. The program prints charged, then rolled back: true. The charge is not undone, which is the risk of a remote call inside a transaction.'
+grader: quiz
+status: PUBLISHED

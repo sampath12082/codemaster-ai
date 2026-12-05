@@ -1,0 +1,53 @@
+id: spring-14155-readonly-rename-lost
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: A Rename That Does Nothing
+skills:
+- transactions
+- read-only
+- flush
+- hibernate
+objectives:
+- A Rename That Does Nothing
+statement: |
+  A user says that renaming a profile does nothing, and no error appears. Here is the code.
+
+  ```
+  @Service
+  public class ProfileService {
+      private final ProfileRepository profiles;
+
+      public ProfileService(ProfileRepository profiles) {
+          this.profiles = profiles;
+      }
+
+      @Transactional(readOnly = true)
+      public void rename(Long id, String name) {
+          Profile profile = profiles.findById(id).orElseThrow();
+          profile.setName(name);      // no save call
+      }
+  }
+  ```
+
+  Explain the cause and the fix.
+examples:
+- input: rename(7, "Maya") and then reading the profile again
+  output: The old name is still stored. The change was made in a read-only transaction, so it was not flushed at commit, and no error was raised.
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction.html
+concepts:
+- SPRING_BOOT.transaction-readonly
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: rename() is readOnly = true. Spring sets Hibernate's flush mode to manual, so the change to the managed profile is not written when the method ends. No error is raised, which is why the bug looks silent. Fix: remove readOnly from rename(), so it is a normal read-write transaction. Keep the readOnly annotation only on methods that only read. Test: call rename and read the row again in a new transaction; the name must match. Do not fix it by calling save() on the entity inside the read-only method, because the flush is still off.
+grader: manual-review
+status: PUBLISHED

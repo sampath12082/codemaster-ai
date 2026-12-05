@@ -1,0 +1,52 @@
+id: spring-14130-lost-update-stock
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Two Stock Takes and One Missing Update
+skills:
+- transactions
+- isolation
+- concurrency
+objectives:
+- Two Stock Takes and One Missing Update
+statement: |
+  Two customers buy the same item at the same moment. The stock starts at 10. Each customer buys 3. The final stock is 7, but it should be 4. Here is the code.
+
+  ```
+  @Service
+  public class StockService {
+      private final StockRepository stock;
+
+      public StockService(StockRepository stock) {
+          this.stock = stock;
+      }
+
+      @Transactional
+      public void take(String sku, int quantity) {
+          Stock row = stock.findBySku(sku);       // both requests read 10
+          row.setCount(row.getCount() - quantity); // both write 7
+      }
+  }
+  ```
+
+  Explain why the update is lost. Say whether changing the isolation level alone fixes it.
+examples:
+- input: Two take("A-1", 3) calls at the same time, stock 10
+  output: Stock 7 instead of 4. Both transactions read 10 before either wrote, so one update overwrote the other.
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction.html
+concepts:
+- SPRING_BOOT.transaction-isolation
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: each transaction reads the value, subtracts, and writes the result. READ_COMMITTED lets both reads see 10 before either commit, so the second write overwrites the first. Changing the isolation level alone is not a complete fix: at some levels one transaction fails instead, and the code must still handle that. Better fixes: an atomic update in SQL (set count = count - ? where count >= ?), so the database does the arithmetic in one statement; or @Version on the entity, so the second save fails and the caller retries; or a locking read such as PESSIMISTIC_WRITE on findBySku. Test with two threads calling take at once and assert the final count.
+grader: manual-review
+status: PUBLISHED

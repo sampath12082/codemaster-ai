@@ -1,0 +1,32 @@
+id: spring-14124-library-loans-propagation
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Propagation Rules for a Library App
+skills:
+- transactions
+- propagation
+- proxies
+objectives:
+- Propagation Rules for a Library App
+statement: A city library runs a Spring Boot app. A loan saves a loan row and may create a fine row when a book is late. Every lookup of a member's record must be logged, even when the loan fails. The team asks you to set the propagation rules for each step, and to say how they test the rules and roll them out. Explain the choices in plain words.
+examples:
+- input: Loan, fine, and lookup log, with different needs for failure
+  output: 'Loan and fine: REQUIRED in one business method, so they succeed or fail together. Lookup log: REQUIRES_NEW, so it survives a failed loan. Tests check each rule, and rollout starts with the log only.'
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction.html
+concepts:
+- SPRING_BOOT.transaction-propagation
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Rules. (1) The loan method is @Transactional (REQUIRED). It saves the loan and creates the fine, so they commit or roll back together. (2) The lookup log is written by a LookupLogService method with REQUIRES_NEW, called through its injected bean, so it commits even when the loan fails. (3) No remote calls, such as sending an SMS to a member, inside the loan method. Tests: a test for each path (loan ok, fine created, loan fails) that checks the loan, fine and log tables; a test that a self-call to the log method does not get its own transaction. Rollout: deploy the log bean first, watch for log rows without loans for a week, then enable the loan rule. Measures: loans without fines when late (should be zero), lookup logs per day, and errors from connection pool waits. Risks: the team may add REQUIRES_NEW to more methods over time; add a review rule that REQUIRES_NEW needs a written reason.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,32 @@
+id: spring-14109-transactional-everywhere
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review a Module That Marks Everything Transactional
+skills:
+- transactions
+- proxies
+- spring-transactional
+objectives:
+- Review a Module That Marks Everything Transactional
+statement: A team's order module puts @Transactional on every controller method, on every service method, and on the repository interfaces. Some methods only read data. One method calls an external payment service over HTTP while the transaction is open, and that call can take several seconds. Review the design and list what you would change.
+examples:
+- input: Controller, service and repository methods all carry @Transactional, and a payment HTTP call sits inside one
+  output: 'Findings: annotations on controllers do not belong there; read methods should be readOnly; the HTTP call holds a database connection for seconds; the team should keep one clear boundary in the service layer.'
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction.html
+concepts:
+- SPRING_BOOT.transactional
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Findings. (1) Controllers should not be transactional: they handle HTTP, and the transaction would wrap serialisation and error handling. (2) Repository annotations are noise because Spring Data repositories already have transactional methods. (3) Read-only queries should use readOnly = true so Hibernate skips dirty checking and flushing. (4) The HTTP call to the payment service runs while the database transaction holds a connection. A slow or failing call makes the pool run out and keeps locks open. Move the call outside the transaction, record intent in one short transaction, and handle the result in a second one. Recommendation: put @Transactional on a few service methods that represent one business action, keep them short, and add a review rule that no remote call happens inside them.
+grader: manual-review
+status: PUBLISHED

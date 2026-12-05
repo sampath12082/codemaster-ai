@@ -1,0 +1,67 @@
+id: spring-14103-proxy-call-order
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: What Order the Proxy Runs Its Steps
+skills:
+- transactions
+- proxies
+- spring-transactional
+objectives:
+- What Order the Proxy Runs Its Steps
+statement: This program is a small model of what Spring does with a @Transactional bean. The TransactionProxy is the stand-in object. It prints a line before and after the real method. What does the program print? Read the code carefully.
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction.html
+concepts:
+- SPRING_BOOT.transactional
+quiz:
+  snippet: |
+    public class Main {
+        interface OrderService {
+            void save(String order);
+        }
+
+        static class OrderServiceImpl implements OrderService {
+            public void save(String order) {
+                System.out.print("saving " + order + ", ");
+            }
+        }
+
+        // The stand-in: it runs extra steps around the real method.
+        static class TransactionProxy implements OrderService {
+            private final OrderService target;
+
+            TransactionProxy(OrderService target) {
+                this.target = target;
+            }
+
+            public void save(String order) {
+                System.out.print("begin, ");
+                target.save(order);
+                System.out.print("commit");
+            }
+        }
+
+        public static void main(String[] args) {
+            OrderService service = new TransactionProxy(new OrderServiceImpl());
+            service.save("A1");
+            System.out.println();
+        }
+    }
+  options:
+  - saving A1, begin, commit
+  - begin, saving A1, commit
+  - saving A1, commit
+  - begin, commit, saving A1
+  answer: 1
+  explanation: 'The caller holds the proxy, so save() on the proxy runs first. It prints begin, then calls the real method, which prints saving A1, and then the proxy prints commit. Spring does the same kind of wrapping with a real transaction: it opens the transaction before the method and commits after a normal return. The other options put the steps in the wrong order or drop one of them.'
+grader: quiz
+status: PUBLISHED

@@ -1,0 +1,61 @@
+id: spring-14116-required-and-requires-new-model
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Reading the Propagation Model
+skills:
+- transactions
+- propagation
+- proxies
+objectives:
+- Reading the Propagation Model
+statement: This program is a small model of how Spring picks a transaction. REQUIRED uses the open one, or starts one if none is open. REQUIRES_NEW always starts its own, and the outer one comes back when it ends. Read the code. What does the program print?
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction.html
+concepts:
+- SPRING_BOOT.transaction-propagation
+quiz:
+  snippet: |
+    public class Main {
+        static String current = "none";
+
+        // Model of REQUIRED: join the open transaction, or start one if none is open.
+        static void required(String label) {
+            if (current.equals("none")) {
+                current = label;
+            }
+            System.out.print("required sees " + current + "; ");
+        }
+
+        // Model of REQUIRES_NEW: start a new transaction, then bring the old one back.
+        static void requiresNew(String label) {
+            String outer = current;
+            current = label;
+            System.out.print("requiresNew sees " + current + "; ");
+            current = outer;
+        }
+
+        public static void main(String[] args) {
+            current = "outer";
+            required("inner");
+            requiresNew("audit");
+            System.out.println("after: " + current);
+        }
+    }
+  options:
+  - 'required sees inner; requiresNew sees audit; after: audit'
+  - 'required sees outer; requiresNew sees outer; after: outer'
+  - 'required sees outer; requiresNew sees audit; after: outer'
+  - 'required sees none; requiresNew sees audit; after: none'
+  answer: 2
+  explanation: 'required() sees that a transaction named outer is open, so it joins it and prints outer. requiresNew() starts a new one named audit, prints it, and then restores outer. The final line prints outer. This is a simplified model: real Spring also commits or rolls back the new transaction when the method ends, which this model does not show.'
+grader: quiz
+status: PUBLISHED

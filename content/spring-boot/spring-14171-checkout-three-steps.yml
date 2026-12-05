@@ -1,0 +1,72 @@
+id: spring-14171-checkout-three-steps
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Checkout in Three Steps
+skills:
+- transactions
+- remote-calls
+- connections
+- design
+objectives:
+- Checkout in Three Steps
+statement: |
+  Write a Spring service method checkout(Order order) that avoids holding a database transaction during a remote call. Use two beans:
+
+  1. OrderWriter has saveNew(Order order) returns the new order id. It is @Transactional and saves the order only.
+  2. PaymentClient is a plain Java interface with charge(Long orderId). It makes a remote call. It is not transactional.
+  3. CheckoutService has checkout(Order order). It calls writer.saveNew, then payments.charge with the returned id. It is not annotated.
+
+  Use constructor injection. Explain in a comment what happens if charge throws, and what the order row looks like afterwards.
+examples:
+- input: checkout(order) with a payment that fails
+  output: The order row is saved and remains with its own status; no transaction is open during the payment call; the caller receives the exception and can mark the order failed in a second short transaction.
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction.html
+concepts:
+- SPRING_BOOT.transaction-boundaries
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  @Service
+  public class OrderWriter {
+      private final OrderRepository orders;
+
+      public OrderWriter(OrderRepository orders) {
+          this.orders = orders;
+      }
+
+      @Transactional
+      public Long saveNew(Order order) {
+          return orders.save(order).getId();
+      }
+  }
+
+  @Service
+  public class CheckoutService {
+      private final OrderWriter writer;
+      private final PaymentClient payments;
+
+      public CheckoutService(OrderWriter writer, PaymentClient payments) {
+          this.writer = writer;
+          this.payments = payments;
+      }
+
+      public void checkout(Order order) {
+          Long id = writer.saveNew(order);   // short transaction, committed here
+          payments.charge(id);               // remote call, no transaction is open
+          // If charge throws, the order row stays with its status NEW. A second
+          // short transaction (for example, writer.markFailed(id)) records the failure.
+      }
+  }
+
+  The rule: no transaction spans the remote call, so a failed payment does not roll back the saved order. The order stays, and the code must record the outcome in a second step. Test: a fake PaymentClient that throws, then assert the order row exists with its NEW status.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,50 @@
+id: spring-14143-rollback-for-io
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: CODE_COMPLETION
+difficulty: MEDIUM
+level: L3
+title: Roll Back on a Checked Exception
+skills:
+- transactions
+- exceptions
+- rollback
+objectives:
+- Roll Back on a Checked Exception
+statement: |
+  Complete the method so that an IOException also rolls back the transaction. The method saves a row, then writes a file. If the file write fails, the saved row must be undone. Keep constructor injection.
+
+  ```
+  @Service
+  public class ExportService {
+      private final ExportRepository repository;
+
+      public ExportService(ExportRepository repository) {
+          this.repository = repository;
+      }
+
+      // complete: the annotation must also roll back on IOException
+      public void export(String name) throws IOException {
+          repository.save(new Export(name));
+          Files.writeString(Path.of("exports", name + ".csv"), "data");
+      }
+  }
+  ```
+examples:
+- input: export("march") where the file write throws IOException
+  output: The Export row is not saved, because the transaction is rolled back
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction.html
+concepts:
+- SPRING_BOOT.rollback-rules
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Add @Transactional(rollbackFor = IOException.class) above export(). Import org.springframework.transaction.annotation.Transactional, java.io.IOException, and java.nio.file classes as the code needs. Without rollbackFor, the IOException is checked, so the transaction commits and the row stays while the file is missing. Keep the method public and call it through the injected bean.
+grader: manual-review
+status: PUBLISHED

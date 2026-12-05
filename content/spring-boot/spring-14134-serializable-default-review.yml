@@ -1,0 +1,32 @@
+id: spring-14134-serializable-default-review
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: 'Review a Team Rule: Serializable by Default'
+skills:
+- transactions
+- isolation
+- concurrency
+objectives:
+- 'Review a Team Rule: Serializable by Default'
+statement: 'A team''s standard says: every @Transactional method in every service uses SERIALIZABLE. The reason given is "we never want to think about concurrency". Review the rule. List the risks, the findings, and what you would change.'
+examples:
+- input: Every service method uses SERIALIZABLE by policy
+  output: 'Findings: slow reads, more lock waits, serialization failures that callers do not handle, and a false sense of safety. Change to the default level with targeted guards on the few paths that need them.'
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction.html
+concepts:
+- SPRING_BOOT.transaction-isolation
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Findings. (1) Reads and simple writes pay for a level they do not need, so throughput drops under load. (2) Serializable transactions can fail with serialization errors. Callers that do not retry will show errors to users. (3) The rule gives a false sense of safety: a bug that uses a stale value from outside the transaction is still a bug. (4) Nobody sees which paths really need strict rules. Recommendation: keep the default level for most methods; use SERIALIZABLE or a lock only for the few check-then-write paths; add @Version to the entities that can be updated by two users; add a retry policy with a limit for the paths that use strict levels; and add a load test for each strict path.
+grader: manual-review
+status: PUBLISHED

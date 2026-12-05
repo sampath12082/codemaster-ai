@@ -1,0 +1,74 @@
+id: spring-14131-seat-version-lock
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Protect a Seat With a Version Field
+skills:
+- transactions
+- isolation
+- concurrency
+objectives:
+- Protect a Seat With a Version Field
+statement: |
+  Write a JPA entity and a Spring service for a seat.
+
+  1. The entity Seat has an id, a String bookedBy field (null when free), and a long version field that the JPA provider uses for optimistic locking. Use the Boot 3 package jakarta.persistence.
+  2. SeatService has a method book(Long id, String name). It loads the seat, throws IllegalStateException when the seat is already booked, and otherwise sets bookedBy and saves. The method is @Transactional.
+  3. Use constructor injection and a repository field named seats.
+
+  Put the annotations in the code. Do not write a loop or a retry.
+examples:
+- input: book(7, "Asha") twice in a row, from two requests that read the seat at the same version
+  output: The first save works. The second save fails with an optimistic locking error when its version is stale, and the caller can retry.
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction.html
+concepts:
+- SPRING_BOOT.transaction-isolation
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  @Entity
+  public class Seat {
+      @Id
+      private Long id;
+      private String bookedBy;
+
+      @Version
+      private long version;
+
+      public boolean isBooked() {
+          return bookedBy != null;
+      }
+
+      public void bookFor(String name) {
+          this.bookedBy = name;
+      }
+  }
+
+  @Service
+  public class SeatService {
+      private final SeatRepository seats;
+
+      public SeatService(SeatRepository seats) {
+          this.seats = seats;
+      }
+
+      @Transactional
+      public void book(Long id, String name) {
+          Seat seat = seats.findById(id).orElseThrow();
+          if (seat.isBooked()) {
+              throw new IllegalStateException("seat already booked");
+          }
+          seat.bookFor(name);
+          seats.save(seat);
+      }
+  }
+
+  The @Version field makes Hibernate check the version on the update. If another transaction saved first, the update fails with an optimistic locking exception, which Spring translates to an unchecked exception. The fields and imports must use jakarta.persistence for Boot 3. The check and the save stay in one transaction, so the caller sees a clear failure.
+grader: manual-review
+status: PUBLISHED

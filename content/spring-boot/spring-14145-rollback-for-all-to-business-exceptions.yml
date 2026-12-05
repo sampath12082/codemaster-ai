@@ -1,0 +1,55 @@
+id: spring-14145-rollback-for-all-to-business-exceptions
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace Rollback-for-All With Clear Business Rules
+skills:
+- transactions
+- exceptions
+- rollback
+objectives:
+- Replace Rollback-for-All With Clear Business Rules
+statement: |
+  A team put @Transactional(rollbackFor = Exception.class) on every service method "to be safe". Now an expected business failure, such as an out-of-stock item, rolls back, but so does a failed email sent after the commit point in the same method. Refactor the code so that: business failures are RuntimeException subclasses with plain @Transactional, and only the file write uses rollbackFor. Keep constructor injection.
+
+  Before:
+
+  ```
+  @Transactional(rollbackFor = Exception.class)
+  public void placeOrder(Order order) throws IOException {
+      stock.reserve(order);
+      orders.save(order);
+      receiptWriter.write(order);   // throws IOException
+  }
+  ```
+examples:
+- input: placeOrder with a stock shortage, then with a receipt write failure
+  output: A stock shortage is a RuntimeException and rolls back. The receipt IOException also rolls back, because the method declares rollbackFor for it.
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction.html
+concepts:
+- SPRING_BOOT.rollback-rules
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  After:
+
+  public class OutOfStockException extends RuntimeException { ... }
+
+  @Transactional
+  public void placeOrder(Order order) throws IOException {
+      stock.reserve(order);          // throws OutOfStockException (unchecked)
+      orders.save(order);
+      receiptWriter.write(order);    // IOException
+  }
+
+  Rules: an OutOfStockException rolls back by default, so the annotation can stay plain. For the IOException, the choice is explicit: either rollbackFor = IOException.class on this method, or move the receipt write out of the transaction after commit (preferred for an external file). Writing rollbackFor = Exception.class hides which failures are meant to roll back. Add one test per exception type that checks the table after the call.
+grader: manual-review
+status: PUBLISHED

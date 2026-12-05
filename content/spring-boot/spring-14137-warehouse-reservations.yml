@@ -1,0 +1,32 @@
+id: spring-14137-warehouse-reservations
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Stock Reservations in a Warehouse App
+skills:
+- transactions
+- isolation
+- concurrency
+objectives:
+- Stock Reservations in a Warehouse App
+statement: A warehouse app lets pickers reserve stock for customer orders. Two pickers sometimes reserve the same last box. Reservations are written in a service that also updates an order status. The team wants fewer conflicts, no lost updates, and no long waits. Plan the isolation levels, guards, tests, rollout, measures and risks.
+examples:
+- input: Reservations and order status that must not conflict
+  output: 'Plan: default isolation for reads, a version field on stock rows, a conditional update in SQL for the reserve step, a unique constraint on each reservation, tests with two threads, a feature flag rollout, and measures on failed reserves and wait times.'
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction.html
+concepts:
+- SPRING_BOOT.transaction-isolation
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Plan. (1) Reads of stock use the default isolation with readOnly = true. (2) The reserve step uses one conditional update: subtract the quantity only if enough is left, and check the number of rows changed. This avoids a lost update without a strict isolation level. (3) Each stock row has a version field as a second guard, and each reservation has a unique key for the order line. (4) SERIALIZABLE is not used except for a rare admin fix, with retries. Tests: two threads reserve the last box; one must fail cleanly; a failure in the order status step rolls back the reservation. Rollout: start with one warehouse behind a flag, compare failed reserves and time to reserve, then expand. Measures: failed reserves due to conflict, lock wait time, and any negative stock (target zero). Risks: a retry storm when many pickers hit one item (limit retries and show a message), and a future developer who drops the conditional update (add a test that fails on a lost update).
+grader: manual-review
+status: PUBLISHED

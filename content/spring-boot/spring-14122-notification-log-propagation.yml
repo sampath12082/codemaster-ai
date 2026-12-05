@@ -1,0 +1,32 @@
+id: spring-14122-notification-log-propagation
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Should the Notification Log Join the Order
+skills:
+- transactions
+- propagation
+- proxies
+objectives:
+- Should the Notification Log Join the Order
+statement: A shop sends a confirmation email when an order is placed. The team wants a log row for each email attempt. Some orders fail after the email step, because a later check rejects them. Decide whether the log row should join the order's transaction (REQUIRED) or use its own (REQUIRES_NEW). Explain what each choice would record.
+examples:
+- input: An email log row and an order that may fail after the email step
+  output: Use REQUIRES_NEW if the log must show attempts even for failed orders. Use REQUIRED if the log must only show orders that were saved. Decide by the question the log answers, and write it down.
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction.html
+concepts:
+- SPRING_BOOT.transaction-propagation
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  The answer depends on what the log is for. If it must record that the team tried to send an email, even for orders that were rolled back, use REQUIRES_NEW: the log row commits on its own. If it must match saved orders only, use REQUIRED: the log row rolls back with the order, so there is never a log row for an order that does not exist. Trade-offs: REQUIRES_NEW can leave log rows for orders that do not exist, and REQUIRED can lose the record of an attempt. Put the email send itself after the commit (for example with a transactional event listener, covered in another unit), so the email is not sent for a rolled-back order.
+grader: manual-review
+status: PUBLISHED

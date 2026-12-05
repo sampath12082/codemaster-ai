@@ -1,0 +1,55 @@
+id: spring-14154-readonly-flush-model
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Which Value Gets Saved
+skills:
+- transactions
+- read-only
+- flush
+- hibernate
+objectives:
+- Which Value Gets Saved
+statement: This program models what happens to a change in a read-only transaction. In a read-only call, flushing is turned off, so the new value is not saved. The program calls the read-only method first, then a normal one, and prints the two values. What does the program print?
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction.html
+concepts:
+- SPRING_BOOT.transaction-readonly
+quiz:
+  snippet: |
+    public class Main {
+        static String savedStatus = "NEW";
+
+        // Model: a read-only transaction turns off flushing, so the new value is not saved.
+        static void runInTransaction(boolean readOnly, String newStatus) {
+            String inMemory = newStatus;
+            boolean flush = !readOnly;
+            if (flush) {
+                savedStatus = inMemory;
+            }
+        }
+
+        public static void main(String[] args) {
+            runInTransaction(true, "PAID");
+            String first = savedStatus;
+            runInTransaction(false, "SHIPPED");
+            System.out.println(first + " " + savedStatus);
+        }
+    }
+  options:
+  - PAID SHIPPED
+  - NEW SHIPPED
+  - NEW NEW
+  - PAID PAID
+  answer: 1
+  explanation: The read-only call sets flush to false, so savedStatus stays NEW, and first holds NEW. The normal call sets flush to true, so savedStatus becomes SHIPPED. The printed line is NEW SHIPPED. The PAID value was changed in memory but never saved, which is what happens with a write inside a read-only transaction.
+grader: quiz
+status: PUBLISHED

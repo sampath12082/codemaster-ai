@@ -1,0 +1,32 @@
+id: spring-14108-orders-without-lines
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Orders Saved Without Their Lines
+skills:
+- transactions
+- proxies
+- spring-transactional
+objectives:
+- Orders Saved Without Their Lines
+statement: After a deploy, the support team reports orders with the status "created" but no lines. The method that saves an order is marked @Transactional. The logs show no exception for these orders. A helper called saveLines() catches every database exception, logs it at debug level, and returns normally. Describe how you would find the cause and what you would check first.
+examples:
+- input: Orders exist with no lines and no error in the logs
+  output: The caught exception never reaches the proxy, so the proxy sees a normal return and commits the header row. Check for catch blocks in the transactional path, the log level, and how the helper is called.
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction.html
+concepts:
+- SPRING_BOOT.transactional
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Start with the symptom: the header row is committed and the line rows are missing. A @Transactional method rolls back only when an exception leaves the method. Here saveLines() catches the database error, so the proxy sees a normal return and commits. Checks: find every catch block inside the transactional method and its helpers; raise the log level so the error is visible; check that saveLines() is called through the proxy, not by a self-call; and write a test that makes the line insert fail and asserts that no header row is left. Fix: let the RuntimeException leave the method, or call setRollbackOnly() on the transaction status inside the catch, and add an alert on orders with zero lines.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,32 @@
+id: spring-14147-catch-all-in-services
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review a Service That Catches Everything
+skills:
+- transactions
+- exceptions
+- rollback
+objectives:
+- Review a Service That Catches Everything
+statement: 'A team''s service methods all look like this: they wrap the body in try and catch Exception, log it, and return normally. The methods are annotated @Transactional. Several bugs show partial data after a failure. Review this design and say what you would change.'
+examples:
+- input: Every service method catches Exception and returns normally
+  output: 'Findings: no rollbacks for failures, partial data, errors hidden from callers. Change: let RuntimeException leave the method; translate at the edge (controller or handler); catch only where a fallback is intended.'
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction.html
+concepts:
+- SPRING_BOOT.rollback-rules
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Findings. (1) The catch turns every failure into a normal return, so the proxy commits. A failed step leaves earlier writes in place. (2) Callers cannot tell success from failure, so they show false success. (3) Logging is the only record, and it is easy to miss. Recommendation: let RuntimeException leave the service method so the proxy rolls back. Translate it once, in a controller advice or a handler, into an HTTP response. Catch only where a real fallback exists, and after catching, either rethrow or mark rollback-only on purpose. Add a test for one failing step per method that checks the table after the call.
+grader: manual-review
+status: PUBLISHED

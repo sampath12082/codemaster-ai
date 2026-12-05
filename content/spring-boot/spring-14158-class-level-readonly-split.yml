@@ -1,0 +1,74 @@
+id: spring-14158-class-level-readonly-split
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Split a Class-Level readOnly Annotation
+skills:
+- transactions
+- read-only
+- flush
+- hibernate
+objectives:
+- Split a Class-Level readOnly Annotation
+statement: |
+  A class carries @Transactional(readOnly = true) at the top, so every method is read-only. Two methods write data, and they silently lose their changes. Refactor the class so that reads stay read-only and each write method has its own read-write annotation. Keep constructor injection.
+
+  Before:
+
+  ```
+  @Service
+  @Transactional(readOnly = true)
+  public class ReturnService {
+      private final ReturnRepository returns;
+
+      public ReturnService(ReturnRepository returns) {
+          this.returns = returns;
+      }
+
+      public List<Return> openReturns() { return returns.findByStatus("OPEN"); }
+
+      public void approve(Long id) { returns.findById(id).orElseThrow().approve(); }
+
+      public void reject(Long id, String reason) { returns.findById(id).orElseThrow().reject(reason); }
+  }
+  ```
+examples:
+- input: approve(4) and reject(5, "late")
+  output: Both changes are saved after the split. Before the split, neither was written.
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction.html
+concepts:
+- SPRING_BOOT.transaction-readonly
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  After:
+
+  @Service
+  @Transactional(readOnly = true)
+  public class ReturnService {
+      private final ReturnRepository returns;
+
+      public ReturnService(ReturnRepository returns) {
+          this.returns = returns;
+      }
+
+      public List<Return> openReturns() { return returns.findByStatus("OPEN"); }
+
+      @Transactional
+      public void approve(Long id) { returns.findById(id).orElseThrow().approve(); }
+
+      @Transactional
+      public void reject(Long id, String reason) { returns.findById(id).orElseThrow().reject(reason); }
+  }
+
+  A method-level @Transactional replaces the class-level settings for that method, so readOnly is false there. The reads keep the class default. Add a test that approve and reject change the stored status, because a missed annotation fails silently.
+grader: manual-review
+status: PUBLISHED
