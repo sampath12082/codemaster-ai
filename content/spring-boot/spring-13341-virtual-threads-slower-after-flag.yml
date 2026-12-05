@@ -1,0 +1,30 @@
+id: spring-13341-virtual-threads-slower-after-flag
+technology: SPRING_BOOT
+versions:
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Throughput Drops After Enabling Virtual Threads
+skills:
+- upgrades
+- property-renames
+- migration
+- spring-boot-versions
+objectives:
+- Throughput Drops After Enabling Virtual Threads
+statement: After turning on spring.threads.virtual.enabled=true in a Boot 3.2 service on Java 21, throughput falls and latency rises under load. Connection pool waits increase. Thread dumps show many virtual threads waiting, while carrier threads sit inside synchronized blocks in a legacy client library. Diagnose the cause, the evidence and the fix.
+examples:
+- input: 'Scenario: Throughput Drops After Enabling Virtual Threads'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-3.0-Migration-Guide
+- https://docs.spring.io/spring-boot/reference/features/external-config.html
+concepts:
+- SPRING_BOOT.configuration-changes-by-version
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: on Java 21, a virtual thread that blocks while holding a monitor, which is a synchronized block, is pinned to its carrier thread. A small number of carriers then waits on the legacy client, which limits concurrency and lets requests queue behind the connection pool. Evidence: Java Flight Recorder events for pinned virtual threads, the jdk.tracePinnedThreads system property in a test environment to print the stacks, and the pool wait time. Fix now: turn the flag off for this service and confirm throughput returns. Fix later: upgrade the legacy library to a version that uses locks instead of synchronized, or replace it, then turn the flag on again behind a canary. Guard: a load test with the flag on in CI, and a pinning check in the performance test report. When not to enable it: a service whose work is mostly CPU-bound gains little, and a service that depends on a pinned library may lose throughput. Measures: pinned events per minute, pool wait time and p99 latency.
+grader: manual-review
+status: PUBLISHED

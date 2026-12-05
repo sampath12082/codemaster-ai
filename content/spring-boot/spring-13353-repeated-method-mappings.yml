@@ -1,0 +1,65 @@
+id: spring-13353-repeated-method-mappings
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace Verbose Mappings With Shortcuts
+skills:
+- request-mapping
+- http-methods
+- trailing-slash
+- routing
+objectives:
+- Replace Verbose Mappings With Shortcuts
+statement: |
+  The controller below uses the general annotation with a fixed method on each handler. Refactor it to the shortcut annotations without changing which requests reach which method, and keep the class-level prefix.
+
+  ```java
+  @RestController
+  @RequestMapping("/api/v1/orders")
+  class OrderController {
+
+      @RequestMapping(value = "/{id}", method = RequestMethod.GET)
+      Order get(@PathVariable long id) {
+          return orders.find(id);
+      }
+
+      @RequestMapping(method = RequestMethod.POST)
+      ResponseEntity<Order> create(@RequestBody Order order) {
+          return ResponseEntity.status(HttpStatus.CREATED).body(orders.save(order));
+      }
+  }
+  ```
+examples:
+- input: Two handlers with the general annotation and a fixed method each
+  output: The same two handlers with @GetMapping and @PostMapping, the same paths and the same responses
+reference_links:
+- https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-requestmapping.html
+concepts:
+- SPRING_BOOT.request-mapping
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  @RestController
+  @RequestMapping("/api/v1/orders")
+  class OrderController {
+
+      @GetMapping("/{id}")
+      Order get(@PathVariable long id) {
+          return orders.find(id);
+      }
+
+      @PostMapping
+      ResponseEntity<Order> create(@RequestBody Order order) {
+          return ResponseEntity.status(HttpStatus.CREATED).body(orders.save(order));
+      }
+  }
+
+  Checks: the MockMvc tests for GET and POST still pass unchanged, and a PUT to /api/v1/orders/1 still gets 405 with Allow: GET. The refactor changes no behaviour, so it can go in a separate commit from any functional change.
+grader: manual-review
+status: PUBLISHED

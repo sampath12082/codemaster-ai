@@ -1,0 +1,54 @@
+id: spring-13367-query-to-path-variable
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Move an Identifier From a Query Parameter to the Path
+skills:
+- path-variables
+- type-conversion
+- uri-templates
+- routing
+objectives:
+- Move an Identifier From a Query Parameter to the Path
+statement: |
+  The endpoint below takes its identifier as a query parameter. Refactor it so the identifier is a path variable with a numeric regular expression, keep the old query form working for one release, and mark it deprecated.
+
+  ```java
+  @GetMapping("/api/orders")
+  Order get(@RequestParam long id) {
+      return orders.find(id);
+  }
+  ```
+examples:
+- input: GET /api/orders?id=17
+  output: Returns the order with the old form, and the response carries a deprecation header
+- input: GET /api/orders/17
+  output: Returns the same order through the new path
+reference_links:
+- https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-methods/pathvariable.html
+concepts:
+- SPRING_BOOT.path-variables
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  @GetMapping("/api/orders/{id:[0-9]+}")
+  Order getById(@PathVariable long id) {
+      return orders.find(id);
+  }
+
+  @Deprecated
+  @GetMapping(value = "/api/orders", params = "id")
+  ResponseEntity<Order> getByQuery(@RequestParam long id) {
+      Order order = orders.find(id);
+      return ResponseEntity.ok().header("Deprecation", "true").body(order);
+  }
+
+  Notes: the params attribute keeps the old form on its own mapping. Remove the deprecated mapping after the release that announced it, and check the gateway logs first. The path form is the one to document.
+grader: manual-review
+status: PUBLISHED

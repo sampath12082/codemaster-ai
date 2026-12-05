@@ -1,0 +1,67 @@
+id: spring-13308-scattered-value-to-properties-class
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Move Scattered @Value Settings Into One Class
+skills:
+- relaxed-binding
+- configuration-properties
+- environment-variables
+objectives:
+- Move Scattered @Value Settings Into One Class
+statement: |
+  The service below reads three settings with @Value. Refactor it so the settings live in one @ConfigurationProperties class with the prefix reports, injected through the constructor. Keep the same keys and the same defaults, so existing configuration files still work.
+
+  ```java
+  @Service
+  public class ReportService {
+
+      @Value("${reports.output-dir:/var/reports}")
+      private String outputDir;
+
+      @Value("${reports.max-rows:5000}")
+      private int maxRows;
+
+      @Value("${reports.retention-days:30}")
+      private int retentionDays;
+  }
+  ```
+examples:
+- input: Three @Value fields with defaults
+  output: One properties class with the same keys and defaults; the service takes the class in its constructor
+reference_links:
+- https://docs.spring.io/spring-boot/reference/features/external-config.html
+concepts:
+- SPRING_BOOT.relaxed-binding
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  @ConfigurationProperties(prefix = "reports")
+  public class ReportProperties {
+
+      private String outputDir = "/var/reports";
+      private int maxRows = 5000;
+      private int retentionDays = 30;
+
+      // getters and setters for all three fields
+  }
+
+  @Service
+  public class ReportService {
+
+      private final ReportProperties properties;
+
+      public ReportService(ReportProperties properties) {
+          this.properties = properties;
+      }
+  }
+
+  Checks: the keys and defaults are identical, a binding test asserts the defaults and one overridden value, and the service no longer holds raw strings. Constructor injection makes the service testable without a container.
+grader: manual-review
+status: PUBLISHED
