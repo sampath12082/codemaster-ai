@@ -1,0 +1,28 @@
+id: ds-11675-watermark-stuck-idle-partition
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Windows Stop Closing After One Partition Goes Idle
+skills:
+- windows
+- watermarks
+- event-time
+objectives:
+- Windows Stop Closing After One Partition Goes Idle
+statement: A stream job that counts events in five-minute windows stopped writing results two hours ago. Consumer lag is zero, CPU is normal, and the source has twelve partitions. One partition has had no new events for 90 minutes. Diagnose the cause and the fix.
+examples:
+- input: 'Scenario: Windows Stop Closing After One Partition Goes Idle'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://beam.apache.org/documentation/programming-guide/
+- https://nightlies.apache.org/flink/flink-docs-stable/docs/concepts/time/
+concepts:
+- DISTRIBUTED_SYSTEMS.stream-processing
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Diagnosis: in many engines the watermark is the minimum across input partitions, so an idle partition that never advances holds the watermark back and no window closes. Zero lag only means the consumer read everything, not that the watermark advanced. Evidence: the watermark per partition or per task, the timestamp of the last event on each partition, window state size growing over time, and the source's idle status. Immediate step: confirm which partition is idle, then mark it idle so it stops holding back the watermark, or send a heartbeat with the current time, depending on the engine. Fix: configure idle source handling with a timeout, and set a maximum wait for missing partitions. Check that the sink is not blocked and that the stall lost no results. Verify: a test in which one partition sends no events and the windows still close within the expected time. Measure: watermark lag per partition, the count of idle partitions, and the time from window end to emit, with an alert above a threshold. Restarting the job does not fix the root cause.
+grader: manual-review
+status: PUBLISHED

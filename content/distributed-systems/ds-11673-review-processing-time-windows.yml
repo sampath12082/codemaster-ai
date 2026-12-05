@@ -1,0 +1,28 @@
+id: ds-11673-review-processing-time-windows
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Fraud Windows Keyed on Processing Time
+skills:
+- windows
+- watermarks
+- event-time
+objectives:
+- Fraud Windows Keyed on Processing Time
+statement: Review this design. A fraud stream counts card transactions per ten-minute window using the time the consumer received each message. The team says this is simpler and accurate because the consumer runs in real time. They plan to run the same job over a replay of last month's data to test rules.
+examples:
+- input: 'Scenario: Fraud Windows Keyed on Processing Time'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://beam.apache.org/documentation/programming-guide/
+- https://nightlies.apache.org/flink/flink-docs-stable/docs/concepts/time/
+concepts:
+- DISTRIBUTED_SYSTEMS.stream-processing
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Risks: processing time depends on consumer speed, lag and rebalances, so the window a transaction lands in changes with system load. A transaction delayed by a network issue is counted in a later window, which can trigger a false rule or miss a real one. The replay problem is the most serious: during replay the processing time is now, so a whole month lands in a few windows and the results mean nothing. Changes: use the transaction timestamp from the event as event time; set a watermark with an out-of-order bound based on measured delays; allow lateness for corrections, with a side output for very late transactions; and key state by card id. Keep: the ten-minute tumbling shape and the rules themselves. Verify: replay last month with event time and compare with the live results for the same period, where differences should come only from late events; and a test that shuffles the arrival order of a known sequence and must still produce the same counts. Measure: late event count, state size, and the difference between live and replayed counts.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,28 @@
+id: ds-11663-service-config-history
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Configuration for Three Thousand Services
+skills:
+- compaction
+- retention
+- tombstones
+objectives:
+- Configuration for Three Thousand Services
+statement: A company runs a configuration service for 3,000 microservices. Changes arrive at about 200 per minute. Services need their current settings on startup in under 30 seconds, and the security team must answer who changed a setting and what the value was before, for 400 days. Plan the topic design, compaction and retention, key design, deletion of retired settings, consumers, rollout and monitoring. Say what you would not promise.
+examples:
+- input: 'Scenario: Configuration for Three Thousand Services'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://kafka.apache.org/documentation/
+- https://aws.amazon.com/builders-library/
+concepts:
+- DISTRIBUTED_SYSTEMS.log-compaction
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Two stores: a compacted topic keyed by service id plus setting name, holding the current value, so a service rebuilds its state from a small compacted log quickly; and an append-only audit topic or table, retained for at least 400 days and keyed by setting, holding each change with actor, time, previous value and request id, which answers the security questions. Retired settings: publish a tombstone with a null value, and set the delete retention so that a service down for a normal maintenance window still sees the deletion. Keys: a composite key that is stable and never reused, with a schema version in the value. Consumers: on startup each service reads to the end of the compacted topic and then serves; the team measures this against the 30-second budget with a topic of realistic size. Rollout: run the new topic in shadow for two weeks, compare values with the existing system, then switch one service at a time. Operational checks: lag and startup time per service, cleaner health, and daily reconciliation between audit records and producer logs, plus a monthly restore test. Do not promise: that the compacted topic answers audit questions, since compaction removes old values; that a change reaches a service that is offline within a fixed time; or that deleted settings vanish from the audit store. Customer view: internal users see the current value and the last change with its actor, and a service that cannot read its settings keeps running on its last known values and raises an alert.
+grader: manual-review
+status: PUBLISHED

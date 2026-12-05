@@ -1,0 +1,28 @@
+id: ds-11672-five-minute-click-windows
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Five-Minute Click Counts With Late Clicks
+skills:
+- windows
+- watermarks
+- event-time
+objectives:
+- Five-Minute Click Counts With Late Clicks
+statement: An interviewer asks how you would compute a five-minute count of clicks per user, where clicks can arrive up to two minutes late, and the count must be correct when late clicks arrive. Describe the windowing, the clock, the lateness rule and the output behaviour.
+examples:
+- input: 'Scenario: Five-Minute Click Counts With Late Clicks'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://beam.apache.org/documentation/programming-guide/
+- https://nightlies.apache.org/flink/flink-docs-stable/docs/concepts/time/
+concepts:
+- DISTRIBUTED_SYSTEMS.stream-processing
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Clarify: whether the count is shown before the window closes, how late is late, whether the client's event time is reliable, and whether duplicates exist. Windowing: five-minute tumbling windows keyed by user id, using event time from the click rather than arrival time. Clock: a watermark equal to the largest event time minus two minutes, so a window closes only when the watermark passes its end. Lateness: allowed lateness keeps the window state open for clicks that arrive inside the grace period, and each one updates the count and emits a correction. Clicks beyond that are sent to a side output for review. Output: emit when the window closes, which is simple and final, or emit early results with corrections, which is fresher but means consumers must accept updates. Duplicates: deduplicate by click id inside the window, because at-least-once input repeats events. State: keyed state per user per window, cleared when the window and its lateness period pass. Production angle: track dropped late clicks, watermark lag per partition and state size. Interview angle: correctness here depends on event time and the watermark, not on how fast the job runs.
+grader: manual-review
+status: PUBLISHED

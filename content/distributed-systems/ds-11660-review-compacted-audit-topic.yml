@@ -1,0 +1,28 @@
+id: ds-11660-review-compacted-audit-topic
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: A Compacted Topic as the Audit Trail
+skills:
+- compaction
+- retention
+- tombstones
+objectives:
+- A Compacted Topic as the Audit Trail
+statement: Review this design. An audit team asks that every change to a customer's record be kept for seven years. The engineer proposes a compacted topic keyed by customer id, so the topic stays small, and says history is preserved because older values remain in the log until cleaning. Identify the risks and propose changes.
+examples:
+- input: 'Scenario: A Compacted Topic as the Audit Trail'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://kafka.apache.org/documentation/
+- https://aws.amazon.com/builders-library/
+concepts:
+- DISTRIBUTED_SYSTEMS.log-compaction
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Risk: compaction removes older values for each key during cleaning, so the seven-year history the audit needs is not kept. The claim that values remain until cleaning is true, but cleaning is routine, so the history is not reliable. Compaction also keeps only the latest value per key, so it cannot answer what a record said on a past date. Changes: use a retention policy that matches the audit period, such as an append-only topic with one record per change and enough retention, or compact-and-delete with a time limit that covers the audit window; or archive every change to durable storage that auditors can query. Each change should carry the timestamp, actor, version and request id, and the records should be immutable. Keep: a compacted topic for the current state that services consume, which is the right use. Verify: a test that writes several changes to one key, forces cleaning, and checks that the audit query still returns every change; plus a retention alarm on the audit storage. Measure: audit entries missing in a daily reconciliation, which must be zero.
+grader: manual-review
+status: PUBLISHED

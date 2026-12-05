@@ -1,0 +1,28 @@
+id: ds-11661-compacted-or-retained-prices
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Compacted, Retained or Both for Price Changes
+skills:
+- compaction
+- retention
+- tombstones
+objectives:
+- Compacted, Retained or Both for Price Changes
+statement: 'A team stores product price changes. Downstream services need the current price per product, and finance needs the price history for disputes. Choose the topic design: compacted, time-retained, or both. Justify the choice and say what you would not do.'
+examples:
+- input: 'Scenario: Compacted, Retained or Both for Price Changes'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://kafka.apache.org/documentation/
+- https://aws.amazon.com/builders-library/
+concepts:
+- DISTRIBUTED_SYSTEMS.log-compaction
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Recommendation: two topics. A compacted topic keyed by product id carries the current price for services, and a separate append-only topic, or a durable store, keeps every change with its timestamp and version for finance. Reason: current-state consumers need fast rebuilds and small storage, which compaction gives; history needs every record, which compaction removes. Do not use one compacted topic for both, because the history would be lost. Do not use a time-retained topic as the only source of current price, because a new service would have to replay the whole retention window to find the current value, and deletions would need their own path. Trade-offs: two topics mean either two producers or a derived copy, and they can diverge. Make the history topic the source of truth and derive the compacted topic from it. Revisit when the history retention changes, or when a service needs point-in-time queries, which argue for a database. Production angle: monitor compaction lag and run a consistency check between the two. Interview angle: match the retention policy to the question each reader asks.
+grader: manual-review
+status: PUBLISHED

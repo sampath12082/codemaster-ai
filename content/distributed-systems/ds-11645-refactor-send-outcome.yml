@@ -1,0 +1,69 @@
+id: ds-11645-refactor-send-outcome
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Refactor the Send Outcome
+skills:
+- delivery-semantics
+- idempotence
+- transactions
+objectives:
+- Refactor the Send Outcome
+statement: |
+  The method below reports what happened to a send. Refactor it so every input returns the same label as before, with flat guard clauses and no nested branches. The checks run in this order: a send that never left is NOT_SENT; an acknowledged send is DELIVERED; a send that timed out without an acknowledgment is UNKNOWN, meaning it may or may not have landed; anything else is PENDING. Keep the same signature.
+
+  ```
+  public String outcome(boolean sent, boolean acked, boolean timedOut) {
+      String result;
+      if (sent) {
+          if (acked) {
+              result = "DELIVERED";
+          } else {
+              if (timedOut) {
+                  result = "UNKNOWN";
+              } else {
+                  result = "PENDING";
+              }
+          }
+      } else {
+          result = "NOT_SENT";
+      }
+      return result;
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public String outcome(boolean sent, boolean acked, boolean timedOut)
+signature: public String outcome(boolean sent, boolean acked, boolean timedOut)
+examples:
+- input: true, false, true
+  output: '"UNKNOWN"'
+- input: false, true, true
+  output: '"NOT_SENT"'
+reference_links:
+- https://kafka.apache.org/documentation/
+- https://aws.amazon.com/builders-library/
+concepts:
+- DISTRIBUTED_SYSTEMS.kafka-delivery
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public String outcome(boolean sent, boolean acked, boolean timedOut) {
+      if (!sent) {
+          return "NOT_SENT";
+      }
+      if (acked) {
+          return "DELIVERED";
+      }
+      if (timedOut) {
+          return "UNKNOWN";
+      }
+      return "PENDING";
+  }
+grader: manual-review
+status: PUBLISHED

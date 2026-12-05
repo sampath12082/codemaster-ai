@@ -1,0 +1,28 @@
+id: ds-11674-window-type-choice
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Window Types for Orders, Averages and Revenue
+skills:
+- windows
+- watermarks
+- event-time
+objectives:
+- Window Types for Orders, Averages and Revenue
+statement: 'A product team wants three things: the number of orders per minute, a 15-minute rolling average of order value updated every minute, and a daily revenue total for finance. Choose the window type for each, and say what you would not use.'
+examples:
+- input: 'Scenario: Window Types for Orders, Averages and Revenue'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://beam.apache.org/documentation/programming-guide/
+- https://nightlies.apache.org/flink/flink-docs-stable/docs/concepts/time/
+concepts:
+- DISTRIBUTED_SYSTEMS.stream-processing
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Orders per minute: one-minute tumbling windows by event time, so each event falls into exactly one window. Rolling average over 15 minutes updated every minute: hopping windows with a size of 15 minutes and an advance of one minute, so each event belongs to 15 overlapping windows. This gives the smoothed view, and state grows with the overlap, so keep the aggregate small, such as a sum and a count, not a list of values. Daily revenue for finance: one-day tumbling windows in the finance time zone, with allowed lateness long enough for late payments, and a reconciliation job after the window closes. Do not use session windows for these metrics, since sessions depend on gaps in activity, not on the clock. Do not use processing time, because a replay would give different totals. Trade-offs: hopping windows multiply work and state by the overlap factor, and daily totals need a clear cut-off rule for late payments. Production angle: publish corrections as late events arrive, and mark the finance figure final only after the lateness period. Interview angle: match each window type to the question it answers.
+grader: manual-review
+status: PUBLISHED

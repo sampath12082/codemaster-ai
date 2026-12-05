@@ -1,0 +1,28 @@
+id: ds-11650-payment-events-delivery
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Delivering Payment Events to Finance, Search, Email and a Partner
+skills:
+- delivery-semantics
+- idempotence
+- transactions
+objectives:
+- Delivering Payment Events to Finance, Search, Email and a Partner
+statement: A marketplace sends 50,000 payment and refund events per minute to finance, search and email, through Kafka. Finance must never double-count money, email may send at most one message per event, and search can be rebuilt from the log. A partner outside the company also consumes the finance feed. Plan the delivery design, the producer and consumer settings, consumer idempotence, the failure modes, the rollout and the measures. Say what you would not promise.
+examples:
+- input: 'Scenario: Delivering Payment Events to Finance, Search, Email and a Partner'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://kafka.apache.org/documentation/
+- https://aws.amazon.com/builders-library/
+concepts:
+- DISTRIBUTED_SYSTEMS.kafka-delivery
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Producers: idempotent, acks=all, bounded in-flight requests, and a stable event id in every record; the ledger write and its event go through an outbox so an event exists only when the ledger change does. Finance: the strictest consumer. Store processed event ids in the same database transaction as the ledger entry, commit offsets after it, and never add an amount without an id check. Email: at-least-once is acceptable only if the sender records each send keyed by event id in the same step, and uses the provider's idempotency key where one exists; a crash between send and record can still duplicate, so state that limit. Search: at-least-once with upserts by id and version, rebuilt from the retained log or from a compacted topic of latest state. Partner: an external consumer, so publish an event contract with event ids and documented guarantees, and treat its duplicate handling as its responsibility. Failure modes: producer retries, a consumer crash between effect and commit, poison events parked in a dead-letter queue, and rebalances. Rollout: run shadow finance consumers that compare totals with the ledger for a week before switching. Measures: duplicate detections, reconciliation mismatches which must be zero, lag per group, and time to resolve dead-lettered events. Do not promise: exactly-once across the partner boundary, zero delay for email, or search that is never stale during a rebuild. Customer view: a payment shows as pending until finance confirms it, and a refund email may arrive minutes later but never twice.
+grader: manual-review
+status: PUBLISHED

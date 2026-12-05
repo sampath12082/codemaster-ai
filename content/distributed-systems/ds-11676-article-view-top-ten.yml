@@ -1,0 +1,28 @@
+id: ds-11676-article-view-top-ten
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: A Live Top-Ten List With Offline Clients
+skills:
+- windows
+- watermarks
+- event-time
+objectives:
+- A Live Top-Ten List With Offline Clients
+statement: A news site counts page views per article in one-minute windows and shows a live top-ten list. Mobile clients buffer events for up to 15 minutes when offline. Editors want the top ten accurate to within one percent for the last hour, but the live view may lag a little. Plan the pipeline, windowing and lateness, output and corrections, state size, replay for corrections, rollout and measures. Say what you would not promise.
+examples:
+- input: 'Scenario: A Live Top-Ten List With Offline Clients'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://beam.apache.org/documentation/programming-guide/
+- https://nightlies.apache.org/flink/flink-docs-stable/docs/concepts/time/
+concepts:
+- DISTRIBUTED_SYSTEMS.stream-processing
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Pipeline: events carry the client's event time and a unique view id. Deduplicate by view id inside each window, which handles client retries. Windowing: one-minute tumbling windows keyed by article id, with allowed lateness of 15 minutes to match offline buffering. The watermark uses a bound from measured client delays, with an idle timeout for quiet partitions. Top ten: a ranking over window counts for the last hour, updated as windows emit; because windows update when late events arrive, the list changes as corrections come in. Output: emit a provisional top ten at a short interval for the live view, and publish a final hourly figure once the lateness period has passed. Corrections: the final figure is written to a store that editors read, and a replay job can recompute an hour from the retained raw log if a bug is found. State: keyed by article id and minute, pruned when the lateness period passes; cap the number of hot articles tracked per minute so state stays bounded. Rollout: run beside the current counter, compare the top ten lists for a week, then switch the live view. Measures: lag from event to window emit, dropped late events, dedupe rate, and the difference between provisional and final lists. Do not promise: that the live list is final, exact real-time counts for offline clients, or that bots are excluded by the pipeline. Customer view: the page shows the top ten with an updated time and a note that counts can change for a few minutes.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,28 @@
+id: ds-11612-payments-ledger-ordering
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: A Payments Ledger Needs Per-Account Order
+skills:
+- ordering
+- partition-keys
+- idempotence
+objectives:
+- A Payments Ledger Needs Per-Account Order
+statement: A payments company processes about 40,000 transfers per second across 2,000 accounts. Each account must see its transfers applied in the order they were accepted, and the company must be able to rebuild the ledger after an incident. Product also wants an analytics feed that reads all transfers. Plan the topic and key design, the ordering guarantees, the producer and consumer settings, the replay, the rollout and the measures. Say what you would not promise.
+examples:
+- input: 'Scenario: A Payments Ledger Needs Per-Account Order'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://kafka.apache.org/documentation/
+- https://aws.amazon.com/builders-library/
+concepts:
+- DISTRIBUTED_SYSTEMS.ordering-guarantees
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Key: the account id for the ledger topic, so one account's transfers share a partition and keep acceptance order; an account sequence number lets consumers detect gaps and duplicates. Partitions: size from the total rate divided by the per-partition rate measured in a load test, with headroom, and keep the count stable because changing it remaps keys. Hot accounts: measure the busiest accounts; if one exceeds a partition's limit, either accept the limit or design a split with a merge step, and do not promise order across split pieces. Producers: idempotent, acks=all, and in-flight requests capped so retries keep order. Consumers: one applier per partition, a conditional apply on the account sequence number, offsets committed after the state write, and idempotent writes so replays are safe. Analytics: a separate consumer group reading the same topic, with no ordering promise across accounts, aggregating by time window. Replay: rebuild from the earliest retained offset into a new state store, which needs retention long enough for a rebuild; a compacted topic keeps only the latest balance, so keep the full log for the ledger. Rollout: a shadow consumer compares its state with the live ledger for a week before reads switch. Measures: lag per partition, rejected out-of-order events, sequence gaps, and reconciliation mismatches, which must be zero. Do not promise: order across accounts, end-to-end exactly-once effects outside the store, or a fixed completion time for analytics.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,28 @@
+id: ds-11609-review-round-robin-partitioner
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Reviewing Round-Robin Partitioning for Account Events
+skills:
+- ordering
+- partition-keys
+- idempotence
+objectives:
+- Reviewing Round-Robin Partitioning for Account Events
+statement: Review this design. A ledger publishes account events to a topic with 12 partitions and uses a round-robin partitioner so load is even. Consumers update balances and must apply a debit and a credit for one account in order. The team says ordering is preserved because each consumer reads its partitions sequentially. Identify the risks and propose changes.
+examples:
+- input: 'Scenario: Reviewing Round-Robin Partitioning for Account Events'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://kafka.apache.org/documentation/
+- https://aws.amazon.com/builders-library/
+concepts:
+- DISTRIBUTED_SYSTEMS.ordering-guarantees
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  What holds: a consumer reads each partition in offset order. What does not: round-robin spreads one account's events across partitions, so a debit and a credit for the same account can be processed in either order. Balances can be wrong for a while, and a credit can be applied before a debit that would have failed. Changes: key events by account id so one account's events share a partition; keep one consumer per partition in a group so each account has a single applier; make each balance update conditional on an account sequence number so stale or out-of-order events are detected and parked; and define the business rule for a debit that arrives after a credit. Load: keying by account can make very active accounts hot partitions, so measure per-partition lag and byte rate, and decide whether the hottest accounts need a split with a merge step, which must be designed so that order is not promised across the split pieces. Verify: a test that publishes interleaved debits and credits for one account with retries, checking the final balance, plus a property test on the balance invariant. Keep: sequential reads per partition and the ability to replay the topic to rebuild balances.
+grader: manual-review
+status: PUBLISHED

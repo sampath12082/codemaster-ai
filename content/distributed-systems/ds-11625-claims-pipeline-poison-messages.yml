@@ -1,0 +1,28 @@
+id: ds-11625-claims-pipeline-poison-messages
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: A Claims Pipeline With Unreadable Files
+skills:
+- dead-letter
+- poison-messages
+- retries
+objectives:
+- A Claims Pipeline With Unreadable Files
+statement: An insurance company processes claim documents through five consumers in sequence, with about 80,000 messages a day. The service target is that 95 percent of claims are processed within an hour. Some claims carry files the parser cannot read. Plan how you would handle failures across the pipeline, including dead-letter design, operations, replay and the reporting the claims team needs. Say what the customer sees during a delay.
+examples:
+- input: 'Scenario: A Claims Pipeline With Unreadable Files'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://www.enterpriseintegrationpatterns.com/DeadLetterChannel.html
+- https://aws.amazon.com/builders-library/
+concepts:
+- DISTRIBUTED_SYSTEMS.dead-letter-queues
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Classify failures: unreadable files are permanent and go to a dead-letter queue at the stage that failed, with the claim id, stage, error and a file reference. Timeouts and dependency outages are transient: retry with exponential backoff and jitter, under a retry budget so a long outage does not flood the queues. Stage design: each consumer is idempotent by claim id and stage, so a replay never duplicates a payment or a letter. Ordering: messages for one claim are consumed in order because the key is the claim id; a parked claim blocks only its own later stages, and other claims continue. Operations: a dashboard of dead-letter counts and ages per stage, a named owner per stage, a repair and replay runbook, and a weekly review of the top causes. Replay: rate-limited, claim by claim after the parser fix, with a check that downstream outputs are unchanged. Reporting: a per-claim status showing stage, age and reason that the claims team can filter. Measures: the share processed within an hour, the 95th percentile dead-letter age, replay success rate, and duplicates detected, which must be zero. Customer view: a claim with an unreadable file shows as in review with a document request, never as a silent stall, and the deadline is shown as an estimate. Cost: storage for retained dead-letter messages and staff time for review, weighed against the cost of missed claims.
+grader: manual-review
+status: PUBLISHED
