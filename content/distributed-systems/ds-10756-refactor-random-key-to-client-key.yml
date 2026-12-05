@@ -1,0 +1,29 @@
+id: ds-10756-refactor-random-key-to-client-key
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Use a Client-Supplied Key Instead of a Random One
+skills:
+- idempotency
+- apis
+- payments
+objectives:
+- Use a Client-Supplied Key Instead of a Random One
+statement: A handler generates a random key on the server for each request and uses it to deduplicate inside the handler. Clients retry through a load balancer, so each retry gets a new key and the deduplication never matches. Refactor the handler so it uses a client-supplied key with a body hash, and explain the compatibility steps for existing clients.
+examples:
+- input: 'Scenario: Use a Client-Supplied Key Instead of a Random One'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.stripe.com/api/idempotent_requests
+- https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/
+concepts:
+- DISTRIBUTED_SYSTEMS.idempotency-keys
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Refactor: read the Idempotency-Key header, reject requests without it on endpoints that need it, compare the body hash for the key, and store the result keyed by the client value instead of a random one. The server-generated key cannot match a retry because the retry is a new request from the server's point of view, so the random key was never the source of truth.
+  Compatibility: make the header optional for a transition period and log requests without it, announce the change, document the required behaviour, and then make it mandatory on the endpoints where duplicates cause harm. Validate that keys are unique per client account, so one client cannot collide with another.
+grader: manual-review
+status: PUBLISHED

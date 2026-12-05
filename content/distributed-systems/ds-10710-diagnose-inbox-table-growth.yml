@@ -1,0 +1,29 @@
+id: ds-10710-diagnose-inbox-table-growth
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Inbox Table Grows Without Bound
+skills:
+- messaging
+- idempotency
+- event-driven
+objectives:
+- Inbox Table Grows Without Bound
+statement: After a consumer release, the inbox table grew by 40 GB in one week and the consumer's p99 latency doubled. Inserts into the inbox slow down and the autovacuum runs for hours. The team has a retention job, but it deletes rows older than 30 days, and the table has no index on the processed timestamp. Diagnose the problem and propose a fix.
+examples:
+- input: 'Scenario: Inbox Table Grows Without Bound'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://www.enterpriseintegrationpatterns.com/patterns/messaging/IdempotentReceiver.html
+- https://microservices.io/patterns/data/transactional-outbox.html
+concepts:
+- DISTRIBUTED_SYSTEMS.inbox-idempotent-consumer
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Likely causes: the retention job was disabled or failing for the new table or its schema changed, so rows are not removed; the job deletes by a column with no index, which makes each run a full scan that holds locks and bloats the table; and the release added a second inbox write per message, doubling the growth. Check the job's last successful run, the row count by day, the query plan for the delete, and the dead tuple count.
+  Fix: add an index on the processed timestamp, delete in batches of a few thousand rows with a short pause, and run pruning from a separate job. Set the retention to at least the longest redelivery window, not the 30 days by default. Add an alert on table size and on the age of the oldest row. Consider a partitioned table by day so that retention drops whole partitions.
+grader: manual-review
+status: PUBLISHED

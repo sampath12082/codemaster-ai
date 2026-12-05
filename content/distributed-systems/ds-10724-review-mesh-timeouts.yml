@@ -1,0 +1,30 @@
+id: ds-10724-review-mesh-timeouts
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review a Mesh With Mismatched Timeouts
+skills:
+- timeouts
+- resilience
+- grpc
+objectives:
+- Review a Mesh With Mismatched Timeouts
+statement: Review this configuration. The mesh route timeout is 30 seconds. The application client timeout is 5 seconds. Retries are set to 3 attempts on any 5xx response and on connection reset. The edge gives users 10 seconds. Give the findings and the corrected settings.
+examples:
+- input: 'Scenario: Review a Mesh With Mismatched Timeouts'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://grpc.io/docs/guides/deadlines/
+- https://sre.google/sre-book/addressing-cascading-failures/
+- https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/
+concepts:
+- DISTRIBUTED_SYSTEMS.timeouts
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Findings: the route timeout of 30 seconds is longer than any caller will wait, so the mesh holds work that the caller has abandoned. The client timeout of 5 seconds ignores the edge's 10-second budget and does not know about the remaining time. With 3 attempts, one call can take 15 seconds, so the user has already left. Retries on every 5xx may repeat non-idempotent writes.
+  Corrected settings: a route timeout just above the expected server time, for example 3 seconds, derived from the edge budget; a client timeout set from the propagated deadline; retries only for idempotent calls, with a retry budget and backoff, and a per-try timeout that fits inside the total. Confirm that the server honours the deadline. Add dashboards for timeouts per route and for retries per request.
+grader: manual-review
+status: PUBLISHED

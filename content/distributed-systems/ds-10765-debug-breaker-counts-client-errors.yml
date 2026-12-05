@@ -1,0 +1,29 @@
+id: ds-10765-debug-breaker-counts-client-errors
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Breaker Trips on Client Mistakes
+skills:
+- circuit-breaker
+- resilience
+- fault-tolerance
+objectives:
+- Breaker Trips on Client Mistakes
+statement: A product service wraps every call to the catalogue API with a breaker. The breaker opened during a sale, although the catalogue was healthy. Logs show that many failures were 404 for unknown product IDs and 400 for invalid filters. The breaker is also reset by any failure while half-open, so it rarely closes. Find the defects and fix the logic.
+examples:
+- input: 'Scenario: Breaker Trips on Client Mistakes'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://martinfowler.com/bliki/CircuitBreaker.html
+- https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker
+concepts:
+- DISTRIBUTED_SYSTEMS.circuit-breaker
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Defects: the breaker counts all exceptions, including client errors such as 404 and 400, which say nothing about the dependency's health. Traffic with bad input, or a scraper that requests unknown IDs, can open the breaker. Second, a failure in half-open returns the breaker to open with a fresh timer, which is correct for a real failure, but if the timer is reset by every failure seen while open, the breaker never reaches half-open. Check how the open timer is started.
+  Fix: record only server errors, timeouts and connection failures as failures, and treat 4xx responses as successes for breaker purposes. Start the open timer once, when the breaker opens, and move to half-open when it expires. Test by sending invalid requests and asserting that the state stays closed.
+grader: manual-review
+status: PUBLISHED

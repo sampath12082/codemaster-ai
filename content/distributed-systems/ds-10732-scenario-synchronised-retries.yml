@@ -1,0 +1,29 @@
+id: ds-10732-scenario-synchronised-retries
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Recovery Triggers a Second Outage
+skills:
+- retries
+- backoff
+- resilience
+objectives:
+- Recovery Triggers a Second Outage
+statement: 'Interviewer: A regional network blip lasted 20 seconds. Within three seconds of recovery, the inventory database fell over again, and the same thing happened on the next two recoveries. Every client uses exponential backoff, but without jitter. How do you explain the pattern and fix it, and what do you check before you deploy?'
+examples:
+- input: 'Scenario: Recovery Triggers a Second Outage'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/
+- https://learn.microsoft.com/en-us/azure/architecture/patterns/retry
+concepts:
+- DISTRIBUTED_SYSTEMS.retries-backoff-jitter
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Explanation: clients that failed at the same moment computed the same delays, so they retried together when the network returned. That synchronised burst is a thundering herd and exceeds what the database can handle when it has just recovered. Backoff alone spaces retries out, but it does not spread clients that started at the same time.
+  Fix: add full jitter with a cap, add a retry budget or circuit breaker so clients stop when the dependency is not recovering, and warm the connection pool gradually. Before deploying, test with a load generator that replays the blip, check the peak request rate after recovery, and confirm the change is gradual. Measure the retry rate and the database connection count during the next recovery, and keep a rollback path.
+grader: manual-review
+status: PUBLISHED

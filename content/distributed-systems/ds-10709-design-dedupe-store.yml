@@ -1,0 +1,30 @@
+id: ds-10709-design-dedupe-store
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Where to Keep Processed Message IDs
+skills:
+- messaging
+- idempotency
+- event-driven
+objectives:
+- Where to Keep Processed Message IDs
+statement: 'Decide where a payments ledger should keep processed message IDs. The options are: (1) an inbox table in the ledger''s own database, written in the same transaction as the ledger entry; (2) a Redis set of processed IDs with a 24-hour expiry; (3) no inbox, relying on an upsert keyed by the business reference (for example the payment reference) so that a repeat is a no-op. Choose one, or a combination, and state when you would not choose it.'
+examples:
+- input: 'Scenario: Where to Keep Processed Message IDs'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://www.enterpriseintegrationpatterns.com/patterns/messaging/IdempotentReceiver.html
+- https://microservices.io/patterns/data/transactional-outbox.html
+concepts:
+- DISTRIBUTED_SYSTEMS.inbox-idempotent-consumer
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Recommended: a combination led by option 3 for the ledger itself. A unique constraint on the payment reference makes a repeated insert a no-op, which is the strongest guarantee because the business key is what matters. Add the inbox table (option 1) when the handler has side effects that are not naturally keyed, such as sending a notice, and keep it in the same transaction as the ledger write.
+  Reject option 2 for a ledger: a Redis expiry can end before a late redelivery, and the set is not part of the ledger commit, so a crash can lose the record or the write. Use it only as a fast pre-check to shed duplicates, never as the source of truth.
+  Interview angle: ask how long a duplicate can arrive after the first (the redelivery window), since that sets the inbox retention. Production angle: measure duplicate rate, inbox size and the time to prune.
+grader: manual-review
+status: PUBLISHED

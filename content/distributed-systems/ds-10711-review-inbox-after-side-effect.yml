@@ -1,0 +1,29 @@
+id: ds-10711-review-inbox-after-side-effect
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review an Inbox Written After the Side Effect
+skills:
+- messaging
+- idempotency
+- event-driven
+objectives:
+- Review an Inbox Written After the Side Effect
+statement: Review this design. The consumer sends the confirmation email, then writes the message ID to its inbox in a separate transaction. It also keeps a local in-memory cache of IDs for speed, with no size limit and no expiry. The service runs eight instances behind a consumer group. Give your findings and the required changes.
+examples:
+- input: 'Scenario: Review an Inbox Written After the Side Effect'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://www.enterpriseintegrationpatterns.com/patterns/messaging/IdempotentReceiver.html
+- https://microservices.io/patterns/data/transactional-outbox.html
+concepts:
+- DISTRIBUTED_SYSTEMS.inbox-idempotent-consumer
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Findings: the order is wrong, so a crash after the email and before the inbox write sends the email again on redelivery; the in-memory cache is per instance, so duplicates are caught only on the same instance and only while it is alive, and it grows without limit, which is a memory leak; the cache is also a second source of truth that can disagree with the database.
+  Changes: move the inbox write into the same transaction as the business state, and send the email from the outbox after commit, keyed by the message ID so the email provider can deduplicate too. Remove the unbounded cache or give it a size and a TTL, and use it only as a read-through hint that is always verified against the inbox table. Add metrics for duplicate hits and cache size.
+grader: manual-review
+status: PUBLISHED

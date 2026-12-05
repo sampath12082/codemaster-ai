@@ -1,0 +1,52 @@
+id: ds-10754-complete-reserve-key
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: CODE_COMPLETION
+difficulty: MEDIUM
+level: L3
+title: Complete the Key Reservation
+skills:
+- idempotency
+- apis
+- payments
+objectives:
+- Complete the Key Reservation
+statement: |
+  Complete the method. It reserves an idempotency key before any side effect. If the key is new, it inserts a row with status IN_PROGRESS and returns true. If the key exists and is COMPLETED, it returns the stored response. If the key exists and is IN_PROGRESS, it throws a conflict error. The insert must rely on a unique constraint, not on a separate read.
+
+      public Reservation reserve(String key, String bodyHash) {
+          // complete: try to insert the key with status IN_PROGRESS and the body hash
+          // complete: on a duplicate key, load the existing row and decide
+          return null;
+      }
+
+  Write the two marked parts and say what the caller does with each result.
+examples:
+- input: 'Scenario: Complete the Key Reservation'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.stripe.com/api/idempotent_requests
+- https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/
+concepts:
+- DISTRIBUTED_SYSTEMS.idempotency-keys
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+      public Reservation reserve(String key, String bodyHash) {
+          try {
+              keyRepo.insert(key, bodyHash, Status.IN_PROGRESS);
+              return Reservation.proceed();
+          } catch (DuplicateKeyException dup) {
+              StoredKey existing = keyRepo.find(key);
+              if (!existing.bodyHash().equals(bodyHash)) {
+                  throw new IdempotencyMismatchException(key);
+              }
+              if (existing.status() == Status.COMPLETED) {
+                  return Reservation.replay(existing.response());
+              }
+              throw new ConflictException("request with this key is in progress");
+          }
+      }
+  The caller proceeds with the side effect only for proceed(), returns the stored response for replay(), and returns a conflict for the in-progress case. Storing the body hash catches a key reused for a different request.
+grader: manual-review
+status: PUBLISHED

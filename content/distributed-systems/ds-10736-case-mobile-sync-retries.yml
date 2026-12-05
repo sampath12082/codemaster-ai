@@ -1,0 +1,31 @@
+id: ds-10736-case-mobile-sync-retries
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Mobile Sync With Offline Retries
+skills:
+- retries
+- backoff
+- resilience
+objectives:
+- Mobile Sync With Offline Retries
+statement: 'A notes app syncs local changes to the server. Phones go offline for hours, and some users have thousands of pending changes. When the network returns, all phones retry at once and the sync API receives a spike. Some changes are retried and applied twice. Design the retry and sync strategy: the backoff, the jitter, the batch size, the idempotency, and what the user sees.'
+examples:
+- input: 'Scenario: Mobile Sync With Offline Retries'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/
+- https://learn.microsoft.com/en-us/azure/architecture/patterns/retry
+concepts:
+- DISTRIBUTED_SYSTEMS.retries-backoff-jitter
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Backoff: exponential with a cap of a few minutes and full jitter, so that devices that came online together spread out. Retries are scheduled by the device, and the device stops retrying when the operating system reports no network, then restarts the schedule when it returns.
+  Batching: send changes in batches with a limit on count and bytes, and let the server reply with a partial success. Retry only the unacknowledged part.
+  Idempotency: each change has a client-generated ID that is stable across retries; the server stores the ID with the result, so a duplicate returns the stored result. This covers the double-apply case.
+  User experience: show pending and failed states, let the user see when the next attempt is, and avoid silently dropping changes after a fixed number of attempts. Metrics: pending queue age, retry rate per device, and the peak request rate after recovery.
+grader: manual-review
+status: PUBLISHED

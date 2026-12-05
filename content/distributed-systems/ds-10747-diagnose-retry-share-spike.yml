@@ -1,0 +1,31 @@
+id: ds-10747-diagnose-retry-share-spike
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Retries Are Most of the Traffic
+skills:
+- retries
+- overload
+- resilience
+objectives:
+- Retries Are Most of the Traffic
+statement: During an incident the API served 5 times its normal request rate, and 60 percent of it carried the attempt header set to 2 or higher. The error rate is 40 percent. Before the incident, retries were about 2 percent of traffic. A bad deploy of a mobile client set the retry limit to 10 and removed the backoff. Diagnose the situation and say how you would confirm the cause and reduce the load.
+examples:
+- input: 'Scenario: Retries Are Most of the Traffic'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://sre.google/sre-book/handling-overload/
+- https://sre.google/sre-book/addressing-cascading-failures/
+- https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/
+concepts:
+- DISTRIBUTED_SYSTEMS.retry-storm
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Diagnosis: the retry share rose from 2 to 60 percent, and the timing points at a client change, not at a server change. The client release removed the backoff and raised the limit, so each failure now produces up to ten immediate attempts. The 40 percent error rate is the server shedding or failing under load, which the retries make worse.
+  Confirm: break the traffic down by client version and by the attempt header, check the release timeline, and compare the retry share by endpoint.
+  Reduce load: stop the bad release through a server-side kill switch or a minimum-version check, shed at the edge for the affected client version, and roll the client back with a staged rollout. Afterwards add a test that fails when a client has no backoff, and an alert on the retry share.
+grader: manual-review
+status: PUBLISHED

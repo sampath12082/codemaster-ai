@@ -1,0 +1,29 @@
+id: ds-10706-bounded-inbox-processor
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Bounded Inbox With Concurrent Duplicates
+skills:
+- messaging
+- idempotency
+- event-driven
+objectives:
+- Bounded Inbox With Concurrent Duplicates
+statement: Implement a class IdempotentProcessor with the method boolean process(String messageId, Runnable effect). It must run effect at most once per messageId, even when two threads deliver the same ID at the same time. Keep the processed IDs for a retention window of one hour and forget older entries so that memory stays bounded. Explain what your design guarantees and what it does not guarantee after a process restart.
+examples:
+- input: 'Scenario: Bounded Inbox With Concurrent Duplicates'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://www.enterpriseintegrationpatterns.com/patterns/messaging/IdempotentReceiver.html
+- https://microservices.io/patterns/data/transactional-outbox.html
+concepts:
+- DISTRIBUTED_SYSTEMS.inbox-idempotent-consumer
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer uses a ConcurrentHashMap<String, Long> from ID to first-seen time. process calls putIfAbsent with the current time; if the previous value exists, it returns false. The first winner runs the effect. A scheduled or lazy sweep removes entries older than one hour. The effect should be guarded so that a failure removes the entry, or the message is lost; the candidate should say which trade-off they chose.
+  Guarantees: at most once within one process and window. Not guaranteed: exactly once after a restart, because the map is in memory, and not guaranteed across instances, because each has its own map. A durable inbox table with a unique key is needed for those cases. Edge cases: an effect that throws, a clock jump, and a redelivery after the window closes.
+grader: manual-review
+status: PUBLISHED

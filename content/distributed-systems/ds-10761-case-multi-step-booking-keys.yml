@@ -1,0 +1,30 @@
+id: ds-10761-case-multi-step-booking-keys
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Keys Across a Multi-Step Booking
+skills:
+- idempotency
+- apis
+- payments
+objectives:
+- Keys Across a Multi-Step Booking
+statement: 'A travel platform books a trip in three steps: hold seats with the airline, charge the card, then issue the ticket. Each step is a separate API call that can fail or time out. Design the idempotency strategy across the steps so that a retry never books twice or charges twice, and explain how you handle a crash between a successful charge and the ticket issue.'
+examples:
+- input: 'Scenario: Keys Across a Multi-Step Booking'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.stripe.com/api/idempotent_requests
+- https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/
+concepts:
+- DISTRIBUTED_SYSTEMS.idempotency-keys
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Keys: the booking has one operation ID, and each step derives its key from it, for example booking ID plus step name, so the keys are stable across retries and distinct across steps. Each step stores its own state: requested, completed with response, or failed.
+  Steps: hold seats first, because it can be released; charge the card with its own key; issue the ticket last, with a key so that a retry returns the existing ticket.
+  Crash between charge and issue: on recovery, a saga coordinator reads the booking state, sees the charge completed without a ticket, and retries the ticket issue with the same key rather than charging again. If the ticket cannot be issued, the coordinator refunds the charge with a key derived from the booking. Measure orphaned charges, step retries and the time spent in each state.
+grader: manual-review
+status: PUBLISHED

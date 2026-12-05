@@ -1,0 +1,61 @@
+id: ds-10716-timeouts-budget-trace
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Trace a Child Timeout Budget
+skills:
+- timeouts
+- resilience
+- grpc
+objectives:
+- Trace a Child Timeout Budget
+statement: The program computes the timeout for a child call from a deadline, the current time and a reserve for the work after the call. It prints three values. What does it print?
+reference_links:
+- https://grpc.io/docs/guides/deadlines/
+- https://sre.google/sre-book/addressing-cascading-failures/
+- https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/
+concepts:
+- DISTRIBUTED_SYSTEMS.timeouts
+quiz:
+  snippet: |
+    public class Main {
+        static long remaining(long deadlineMs, long nowMs) {
+            return Math.max(0, deadlineMs - nowMs);
+        }
+
+        static long childTimeout(long deadlineMs, long nowMs, long reserveMs) {
+            long left = remaining(deadlineMs, nowMs) - reserveMs;
+            return Math.max(0, Math.min(left, 500));
+        }
+
+        public static void main(String[] args) {
+            long deadline = 1000;
+            System.out.println(childTimeout(deadline, 200, 100));
+            System.out.println(childTimeout(deadline, 850, 100));
+            System.out.println(childTimeout(deadline, 1200, 100));
+        }
+    }
+  options:
+  - |
+    500
+    50
+    0
+  - |
+    700
+    0
+    0
+  - |
+    500
+    0
+    -100
+  - |
+    500
+    50
+    -100
+  answer: 0
+  explanation: At time 200 the remaining budget is 800, minus the 100 reserve gives 700, capped at 500. At 850 it is 150 minus 100, which is 50. At 1200 the deadline has passed, so the remaining budget is 0 and the timeout is clamped at 0, not negative.
+grader: quiz
+status: PUBLISHED

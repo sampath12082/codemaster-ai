@@ -1,0 +1,42 @@
+id: ds-10704-debug-check-then-act-charge
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Find the Double-Charge Window
+skills:
+- messaging
+- idempotency
+- event-driven
+objectives:
+- Find the Double-Charge Window
+statement: |
+  A payments consumer charges customers twice after a broker failover. The handler is below. Find the defect and explain the fix.
+
+      void onPaymentRequested(Message m) {
+          if (inboxRepo.exists(m.id())) {
+              return;
+          }
+          paymentGateway.charge(m.customerId(), m.amount());
+          inboxRepo.save(m.id());
+          tx.commit();
+      }
+
+  The logs show that the gateway accepted the charge, then the process was killed before the inbox row was committed. Explain the root cause and describe the corrected handler.
+examples:
+- input: 'Scenario: Find the Double-Charge Window'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://www.enterpriseintegrationpatterns.com/patterns/messaging/IdempotentReceiver.html
+- https://microservices.io/patterns/data/transactional-outbox.html
+concepts:
+- DISTRIBUTED_SYSTEMS.inbox-idempotent-consumer
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Root cause: the check, the external charge and the inbox save are not atomic. The gateway call is outside the database transaction, and the save happens after it, so a crash after the charge leaves no record. The redelivered message passes the exists check and charges again. The exists check is also a check-then-act race: two consumers can both see no row.
+  Fix: insert the inbox row first, in the same transaction as the business state, so a duplicate fails on the unique key. Pass the message ID to the gateway as its idempotency key so that a retried charge returns the original result. Commit the state change and the pending payment intent together, then call the gateway from an outbox-style relay or after commit with the same key.
+  Verify: kill the process between the gateway call and the commit in a test, redeliver, and assert one charge at the gateway.
+grader: manual-review
+status: PUBLISHED
