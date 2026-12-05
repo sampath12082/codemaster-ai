@@ -1,0 +1,33 @@
+id: spring-14007-order-lines-null-after-return
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: A Lazy Read After the Service Returns
+skills:
+- jpa
+- fetching
+- lazy-loading
+objectives:
+- A Lazy Read After the Service Returns
+statement: A service method loads an Order with orderRepository.findById and returns it. The controller then reads order.getLines() and gets a LazyInitializationException with the text 'could not initialize proxy - no Session'. The entity maps the lines as a lazy @OneToMany. Find the cause and show the fix.
+examples:
+- input: 'Scenario: A Lazy Read After the Service Returns'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-data/jpa/reference/
+- https://docs.spring.io/spring-boot/reference/
+- https://hibernate.org/orm/documentation/
+concepts:
+- SPRING_BOOT.lazy-loading
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the lines are lazy. They load when first read, but the session closed when the repository call ended, because that call ran in its own short transaction. The controller then read a list that was never loaded. Debug steps: check that the stack trace points at the controller's read, confirm the mapping is lazy, and confirm that no transaction covers the read. Fix: load the lines inside the service with a query that joins them, for example an @EntityGraph on a repository method, or map the order to a response object inside the service. Do not switch the lines to EAGER to hide the error, because every caller then loads them.
+grader: manual-review
+status: PUBLISHED

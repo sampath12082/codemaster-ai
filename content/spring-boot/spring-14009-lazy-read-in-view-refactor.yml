@@ -1,0 +1,57 @@
+id: spring-14009-lazy-read-in-view-refactor
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Moving Lazy Reads Out of the Controller
+skills:
+- jpa
+- fetching
+- lazy-loading
+objectives:
+- Moving Lazy Reads Out of the Controller
+statement: |
+  Refactor this controller so it does not depend on an open session.
+
+  Before:
+  @GetMapping("/orders/{id}")
+  public OrderDto detail(@PathVariable long id) {
+      Order order = orderService.find(id);   // returns an entity with lazy lines
+      return OrderDto.from(order);           // reads order.getLines() here
+  }
+
+  Move the reading of the lines into the service, so the controller receives a finished result.
+examples:
+- input: 'Scenario: Moving Lazy Reads Out of the Controller'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-data/jpa/reference/
+- https://docs.spring.io/spring-boot/reference/
+- https://hibernate.org/orm/documentation/
+concepts:
+- SPRING_BOOT.lazy-loading
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  After:
+  // Service: load the lines in one query, inside the transaction.
+  @Transactional(readOnly = true)
+  public OrderDto findDetail(long id) {
+      Order order = orderRepository.findWithLinesById(id);  // @EntityGraph(attributePaths = "lines")
+      return OrderDto.from(order);                          // the lines are loaded here
+  }
+
+  // Controller: no lazy reads, and no entity leaves the service.
+  @GetMapping("/orders/{id}")
+  public OrderDto detail(@PathVariable long id) {
+      return orderService.findDetail(id);
+  }
+
+  Why: the controller no longer depends on a session it does not own. The service decides what is loaded, and a test can check the result without a web layer.
+grader: manual-review
+status: PUBLISHED

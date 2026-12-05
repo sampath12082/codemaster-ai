@@ -1,0 +1,73 @@
+id: spring-14008-lazy-field-read-events
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Loading a Lazy Field Once
+skills:
+- jpa
+- fetching
+- lazy-loading
+objectives:
+- Loading a Lazy Field Once
+statement: |
+  A lazy field is loaded from the database the first time it is read. A load needs an open session. After a load, the value stays in memory, so later reads do not load again.
+
+  Write a method readEvents that runs a list of events in order. Each event is either "read" or "close". The session starts open.
+  - "close" closes the session.
+  - "read" reads the field. If the field is not loaded yet, load it (this counts one load) but only while the session is open. If the field is not loaded yet and the session is closed, stop at once and return "LazyInitializationException after loads=N", where N is the number of loads so far.
+  - A read of a field that is already loaded never loads again, even after the session closes.
+
+  If all events run without error, return "ok loads=N", where N is the number of loads.
+
+  Write the solution in Java, as a method with this signature:
+
+      static String readEvents(String[] events)
+signature: static String readEvents(String[] events)
+examples:
+- input: '{"read", "read", "close", "read"}'
+  output: '"ok loads=1"'
+- input: '{"close", "read"}'
+  output: '"LazyInitializationException after loads=0"'
+- input: '{"read", "close"}'
+  output: '"ok loads=1"'
+reference_links:
+- https://docs.spring.io/spring-data/jpa/reference/
+- https://docs.spring.io/spring-boot/reference/
+- https://hibernate.org/orm/documentation/
+concepts:
+- SPRING_BOOT.lazy-loading
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  static String readEvents(String[] events) {
+      boolean sessionOpen = true;   // a session starts open
+      boolean loaded = false;       // has the field been loaded yet?
+      int loads = 0;                // how many database loads happened
+
+      for (String event : events) {
+          if (event.equals("close")) {
+              sessionOpen = false;
+          } else if (event.equals("read")) {
+              if (!loaded) {
+                  if (!sessionOpen) {
+                      // The value is missing and no session is open: fail.
+                      return "LazyInitializationException after loads=" + loads;
+                  }
+                  loaded = true;   // load the value once
+                  loads++;
+              }
+              // A loaded value is read from memory and never loads again.
+          }
+      }
+      return "ok loads=" + loads;
+  }
+grader: manual-review
+status: PUBLISHED

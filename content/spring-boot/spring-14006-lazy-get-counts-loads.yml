@@ -1,0 +1,69 @@
+id: spring-14006-lazy-get-counts-loads
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Counting Loads in a Lazy Value
+skills:
+- jpa
+- fetching
+- lazy-loading
+objectives:
+- Counting Loads in a Lazy Value
+statement: The program models a lazy value. The loader runs only on the first get call, and later calls reuse the value. What does the program print? Predict the exact line.
+reference_links:
+- https://docs.spring.io/spring-data/jpa/reference/
+- https://docs.spring.io/spring-boot/reference/
+- https://hibernate.org/orm/documentation/
+concepts:
+- SPRING_BOOT.lazy-loading
+quiz:
+  snippet: |
+    import java.util.function.Supplier;
+
+    public class Main {
+        static class Lazy<T> {
+            private final Supplier<T> loader;
+            private T value;
+            private int loads = 0;
+
+            Lazy(Supplier<T> loader) {
+                this.loader = loader;
+            }
+
+            T get() {
+                if (value == null) {
+                    loads++;
+                    value = loader.get();
+                }
+                return value;
+            }
+
+            int loadCount() {
+                return loads;
+            }
+        }
+
+        public static void main(String[] args) {
+            Lazy<String> lines = new Lazy<>(() -> "3 lines");
+            int before = lines.loadCount();
+            lines.get();
+            lines.get();
+            System.out.println("before=" + before + " after=" + lines.loadCount());
+        }
+    }
+  options:
+  - before=0 after=1
+  - before=0 after=2
+  - before=1 after=1
+  - before=0 after=0
+  answer: 0
+  explanation: 'The count is read before any get, so before is 0. The first get sees no value, adds one to loads and runs the loader. The second get finds a value and skips the loader, so after is 1. Hibernate proxies follow the same idea: the database is hit on first access only. Calling get more often does not add loads.'
+grader: quiz
+status: PUBLISHED

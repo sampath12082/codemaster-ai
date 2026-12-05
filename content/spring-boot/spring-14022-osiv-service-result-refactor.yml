@@ -1,0 +1,48 @@
+id: spring-14022-osiv-service-result-refactor
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Returning a Result Instead of an Entity
+skills:
+- jpa
+- web
+- open-session-in-view
+objectives:
+- Returning a Result Instead of an Entity
+statement: |
+  Refactor this service so the web layer does not need an open session.
+
+  Before:
+  public Order findOrder(long id) {
+      return orderRepository.findById(id).orElseThrow();   // the caller reads lines later
+  }
+
+  After the change, the service should return what the endpoint needs, and the controller should not read lazy fields.
+examples:
+- input: 'Scenario: Returning a Result Instead of an Entity'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-data/jpa/reference/
+- https://docs.spring.io/spring-boot/reference/
+- https://hibernate.org/orm/documentation/
+concepts:
+- SPRING_BOOT.open-session-in-view
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  After:
+  public OrderView findOrder(long id) {
+      Order order = orderRepository.findWithLinesById(id);  // lines loaded in one query
+      return new OrderView(order.getId(), order.getTotal(),
+              order.getLines().stream().map(LineView::from).toList());
+  }
+
+  Why: the mapping happens inside the transaction, so the controller never needs a session. The change also makes the query count visible in one place, and it lets the team turn open-in-view off without a failure in the view. Test the service method with a count of SQL statements.
+grader: manual-review
+status: PUBLISHED

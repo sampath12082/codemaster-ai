@@ -1,0 +1,67 @@
+id: spring-14019-request-session-lines-model
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Lines Read During a Request
+skills:
+- jpa
+- web
+- open-session-in-view
+objectives:
+- Lines Read During a Request
+statement: The program models one web request. The session is opened at the start and closed at the end. A lazy read in the view can run a query. A list fetched in the service is in memory. What does the program print? Predict the exact line.
+reference_links:
+- https://docs.spring.io/spring-data/jpa/reference/
+- https://docs.spring.io/spring-boot/reference/
+- https://hibernate.org/orm/documentation/
+concepts:
+- SPRING_BOOT.open-session-in-view
+quiz:
+  snippet: |
+    public class Main {
+        static boolean sessionOpen = false;
+        static int queries = 0;
+
+        static void openSession() {
+            sessionOpen = true;
+        }
+
+        static void closeSession() {
+            sessionOpen = false;
+        }
+
+        static String readLines(boolean fetchedInService) {
+            if (fetchedInService) {
+                return "lines from memory";
+            }
+            if (!sessionOpen) {
+                return "error: no session";
+            }
+            queries++;
+            return "lines from query " + queries;
+        }
+
+        public static void main(String[] args) {
+            openSession();                      // the request starts
+            String a = readLines(false);        // the view reads a lazy list
+            closeSession();                     // the request ends
+            String b = readLines(true);         // a list fetched in the service
+            System.out.println(a + " | " + b + " | queries=" + queries);
+        }
+    }
+  options:
+  - lines from query 1 | lines from memory | queries=1
+  - 'lines from query 1 | error: no session | queries=1'
+  - 'error: no session | lines from memory | queries=0'
+  - lines from query 2 | lines from memory | queries=2
+  answer: 0
+  explanation: The session is open when the view reads, so the first read runs one query and the count becomes 1. After the request closes the session, the fetched list is still in memory, so that read returns without a query. The output shows why a list loaded in the service is safe after the session closes, and why a lazy read in the view needs an open session.
+grader: quiz
+status: PUBLISHED
