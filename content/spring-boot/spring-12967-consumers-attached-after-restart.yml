@@ -1,0 +1,33 @@
+id: spring-12967-consumers-attached-after-restart
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Consumers Still Attached After Each Restart
+skills:
+- spring-beans
+- bean-lifecycle
+- shutdown
+objectives:
+- Consumers Still Attached After Each Restart
+statement: During rolling restarts, the broker shows consumers still attached for about sixty seconds after each pod stops, and a few messages are redelivered. The consumer's close logic is in a @PreDestroy method that calls a method which throws an exception. The exception is logged at debug level, and the platform sends a kill signal when the grace period ends. Diagnose the cause and the fix.
+examples:
+- input: 'Scenario: Consumers Still Attached After Each Restart'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/beans/dependencies/factory-collaborators.html
+- https://docs.spring.io/spring-framework/reference/core/beans/annotation-config/autowired.html
+- https://docs.spring.io/spring-framework/reference/core/beans/factory-nature.html
+concepts:
+- SPRING_BOOT.bean-lifecycle
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the close method throws, so the consumer does not disconnect cleanly, and the exception is hidden at debug level. The redelivery comes from messages that were in flight when the process ended without an acknowledgement. The sixty seconds points to the broker's session timeout, which waits for the client that the process no longer keeps alive. Evidence: the debug log around the stop signal, the time between the stop signal and the kill, and the broker's connection list. Fix now: log the exception at error level with the bean name, catch it in the close method so the disconnect still runs, and enable the server's graceful shutdown so requests finish before the context closes. Set the platform's grace period above the time the consumer needs to stop. Prevention: a test that stops the context and asserts the consumer disconnected, and a metric for in-flight messages at stop. Pitfall: a destroy method that throws stops the rest of that bean's cleanup, so keep the cleanup steps independent of each other.
+grader: manual-review
+status: PUBLISHED

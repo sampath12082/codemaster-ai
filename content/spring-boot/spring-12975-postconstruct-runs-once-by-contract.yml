@@ -1,0 +1,60 @@
+id: spring-12975-postconstruct-runs-once-by-contract
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: An Init Method Called Twice
+skills:
+- spring-beans
+- jsr-250
+- bean-lifecycle
+objectives:
+- An Init Method Called Twice
+statement: A cache's init method adds ten entries to the size, and the program below calls the init method twice to show the arithmetic. The container calls the real init method once for each bean instance. Predict the printed number.
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/beans/dependencies/factory-collaborators.html
+- https://docs.spring.io/spring-framework/reference/core/beans/annotation-config/autowired.html
+- https://docs.spring.io/spring-framework/reference/core/beans/factory-nature.html
+concepts:
+- SPRING_BOOT.postconstruct
+quiz:
+  snippet: |
+    public class Main {
+        static class Cache {
+            private int size;
+
+            Cache() {
+                size = 0;
+            }
+
+            void postConstruct() {
+                size = size + 10;
+            }
+
+            void preDestroy() {
+                size = -1;
+            }
+        }
+
+        public static void main(String[] args) {
+            Cache cache = new Cache();
+            cache.postConstruct();
+            cache.postConstruct();
+            System.out.println(cache.size);
+        }
+    }
+  options:
+  - '20'
+  - '10'
+  - '0'
+  - '-1'
+  answer: 0
+  explanation: Two calls add twenty. The container would call the init method once, which gives ten, so the example shows why an init method must not be written to assume a single call on a shared object. Make the init method safe for one call, and do not call it by hand from other code.
+grader: quiz
+status: PUBLISHED

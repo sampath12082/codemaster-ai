@@ -1,0 +1,32 @@
+id: spring-12925-qualifier-bypassed-by-type-injection
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Emails Sent Through the Wrong Provider
+skills:
+- dependency-injection
+- spring-beans
+- bean-resolution
+objectives:
+- Emails Sent Through the Wrong Provider
+statement: After a release, production starts normally, but a few emails go through the old SMTP provider instead of the new SES bean. The notification service injects a MailSender with @Qualifier("sesMailer"), and the unit tests pass. A second component injects MailSender by type with no qualifier, and it was changed last week. Diagnose the cause, the evidence you would collect and the fix.
+examples:
+- input: 'Scenario: Emails Sent Through the Wrong Provider'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/beans/dependencies/factory-collaborators.html
+- https://docs.spring.io/spring-framework/reference/core/beans/annotation-config/autowired.html
+concepts:
+- SPRING_BOOT.qualifiers
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the notification service's qualifier is correct. The second component injects MailSender by type with no qualifier, so the container chooses by its rules, which for that point is the @Primary bean that a library added last week. Evidence: the actuator beans endpoint, if enabled, shows each bean's dependencies, so you can see which bean is injected at each point, and the startup log lists candidate beans. Check whether the new bean is marked primary. The unit tests missed it because they construct the component with fakes and never resolve the real injection point. Fix now: add an explicit qualifier at the second injection point, or remove the primary marker if it was never intended. Prevention: a context test for each injection point of a port that has more than one implementation, and a rule that every injection of a multi-implementation port states its choice. Measures: number of injection points without a qualifier on ports with several implementations, and the number of emails per provider after the fix. Do not blame the qualifier, which was right; the gap was an injection point that depended on a default nobody chose.
+grader: manual-review
+status: PUBLISHED

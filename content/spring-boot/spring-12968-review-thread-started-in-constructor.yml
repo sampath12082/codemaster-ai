@@ -1,0 +1,33 @@
+id: spring-12968-review-thread-started-in-constructor
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review a Bean That Starts a Thread in Its Constructor
+skills:
+- spring-beans
+- bean-lifecycle
+- shutdown
+objectives:
+- Review a Bean That Starts a Thread in Its Constructor
+statement: A pull request starts a background polling thread in the constructor of a bean, stores it in a field, and stops it in a @PreDestroy method. The bean uses constructor injection for its dependencies. Review the change and say what you would ask the author to change.
+examples:
+- input: 'Scenario: Review a Bean That Starts a Thread in Its Constructor'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/beans/dependencies/factory-collaborators.html
+- https://docs.spring.io/spring-framework/reference/core/beans/annotation-config/autowired.html
+- https://docs.spring.io/spring-framework/reference/core/beans/factory-nature.html
+concepts:
+- SPRING_BOOT.bean-lifecycle
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Concern: starting a thread in the constructor lets the thread see the object before construction finishes, which is a publication risk, and it starts work before the container has finished the bean. Ask for the thread to start in a method that runs after construction, either a @PostConstruct method or a SmartLifecycle start method. Ask for the stop to be idempotent, so it is safe to call twice, and to wait for the thread with a bounded timeout. Ask for a test that starts and stops the context and checks that the thread is gone, and for the polling interval to be configurable. Accept as it stands: constructor injection of the collaborators, and the stop method that interrupts the thread. Also check that the thread does not call a bean that might already be destroyed, which the stop order should prevent. Measures: thread count after a context restart in tests, and the time to stop the polling thread in production.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,33 @@
+id: spring-12980-choose-where-to-load-cache
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Choose Where to Load a Cache at Start-Up
+skills:
+- spring-beans
+- jsr-250
+- bean-lifecycle
+objectives:
+- Choose Where to Load a Cache at Start-Up
+statement: A service keeps a lookup of one million reference rows in memory. Ten instances start during a deploy and must serve traffic within a minute. Choose where the load runs, among @PostConstruct, an ApplicationRunner, a SmartLifecycle start, and a lazy load on first use. Justify your choice and state the failure behaviour.
+examples:
+- input: 'Scenario: Choose Where to Load a Cache at Start-Up'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/beans/dependencies/factory-collaborators.html
+- https://docs.spring.io/spring-framework/reference/core/beans/annotation-config/autowired.html
+- https://docs.spring.io/spring-framework/reference/core/beans/factory-nature.html
+concepts:
+- SPRING_BOOT.postconstruct
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Recommended: a SmartLifecycle start phase, or an ApplicationRunner with readiness tied to the load, so the instance reports not ready until the cache is loaded. Load in a bounded batch, not all at once in a blocking constructor. @PostConstruct is the wrong place for a load this big, because it delays start-up without a clear readiness signal, and a failure stops the whole context. Lazy load on first use spreads the cost onto users and can cause a stampede across ten instances at the same moment. Trade-offs: a readiness gate adds a little configuration and needs the platform to honour it, and a SmartLifecycle start adds ordering rules to reason about. Failure behaviour: if the load fails, the instance stays not ready and the deploy stops, which is safer than serving partial reference data. A stale fallback is a product decision that must be written down. When to choose differently: a small table of a few hundred rows can load in @PostConstruct without harm. Measures: time from start to ready, failed loads per deploy, and the number of requests served with a partial cache, which should be zero.
+grader: manual-review
+status: PUBLISHED

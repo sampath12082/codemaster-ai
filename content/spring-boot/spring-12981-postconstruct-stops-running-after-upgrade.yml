@@ -1,0 +1,31 @@
+id: spring-12981-postconstruct-stops-running-after-upgrade
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: The Init Method Stops Running After the Upgrade to Boot 3
+skills:
+- spring-beans
+- jsr-250
+- bean-lifecycle
+objectives:
+- The Init Method Stops Running After the Upgrade to Boot 3
+statement: After an upgrade to Spring Boot 3.2, a bean's @PostConstruct method stopped running, and the cache it warms is empty when the service starts. The class imports javax.annotation.PostConstruct, copied from an old file. The code still compiles because an old annotation jar stays on the classpath through a transitive dependency. Diagnose the cause, the evidence to collect, and the fix and prevention.
+examples:
+- input: 'Scenario: The Init Method Stops Running After the Upgrade to Boot 3'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/beans/dependencies/factory-collaborators.html
+- https://docs.spring.io/spring-framework/reference/core/beans/annotation-config/autowired.html
+- https://docs.spring.io/spring-framework/reference/core/beans/factory-nature.html
+concepts:
+- SPRING_BOOT.postconstruct
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: Spring Boot 3 uses the jakarta namespace, so Spring looks for jakarta.annotation.PostConstruct. The javax import is an ordinary annotation that nothing reads, so the method is just a method and nobody calls it. The code compiles because the old jar still exists, which hides the error. Evidence: the import line, a grep for javax.annotation in the module, the dependency tree showing the old jar as transitive, and a start-up log that lacks the warm-up message. Fix now: change the import to jakarta.annotation.PostConstruct, confirm that the jakarta annotation API is on the classpath, which the starter provides, and remove the old dependency if nothing else needs it. Prevention: a context test that asserts the warm-up ran, a build rule that forbids javax.annotation in 3.x modules, and a migration step that rewrites the namespace across the code base. Measures: the count of javax annotation imports, and the warm-up success count per start. Lesson: a missing callback is silent, so a test that checks the effect is the only reliable guard.
+grader: manual-review
+status: PUBLISHED

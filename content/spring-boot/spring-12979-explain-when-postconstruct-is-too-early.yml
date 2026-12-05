@@ -1,0 +1,33 @@
+id: spring-12979-explain-when-postconstruct-is-too-early
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Explain When @PostConstruct Is the Wrong Place for Work
+skills:
+- spring-beans
+- jsr-250
+- bean-lifecycle
+objectives:
+- Explain When @PostConstruct Is the Wrong Place for Work
+statement: An interviewer asks when @PostConstruct is a poor place to load data or call remote services, and what you would use instead. Explain the trade-offs and give a concrete alternative for each case.
+examples:
+- input: 'Scenario: Explain When @PostConstruct Is the Wrong Place for Work'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/beans/dependencies/factory-collaborators.html
+- https://docs.spring.io/spring-framework/reference/core/beans/annotation-config/autowired.html
+- https://docs.spring.io/spring-framework/reference/core/beans/factory-nature.html
+concepts:
+- SPRING_BOOT.postconstruct
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  @PostConstruct runs during start-up of the bean, so work there happens before the application is ready and can stop the context if it throws. Slow or remote work in that method delays start-up, makes health checks fail, and can run again on every instance of a scaled service. Use it for work that is quick, local and needed before the bean is used: validating configuration, building an in-memory structure from a small file, or normalising a value. For data loads and remote calls, use an ApplicationRunner or CommandLineRunner, which runs after the context has started, or listen for ApplicationReadyEvent, so that the application can decide what to do when the work fails. For a periodic refresh, use a scheduled task that starts after the context is ready. Failure: decide whether a failed warm-up should stop the service or let it start degraded, and make that explicit. Measures: start-up time, the time to ready, and the number of failed warm-ups per deploy. Interview point: the method is for the bean's own setup, not for the application's startup work.
+grader: manual-review
+status: PUBLISHED

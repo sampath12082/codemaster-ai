@@ -1,0 +1,33 @@
+id: spring-12966-choose-predestroy-disposable-or-smartlifecycle
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Choose Between PreDestroy, DisposableBean and SmartLifecycle
+skills:
+- spring-beans
+- bean-lifecycle
+- shutdown
+objectives:
+- Choose Between PreDestroy, DisposableBean and SmartLifecycle
+statement: A service holds a consumer connection to a message broker and must stop consuming before the web server stops accepting requests, so that no message is half processed when the process exits. Choose between a @PreDestroy method, implementing DisposableBean, and SmartLifecycle with a phase, and justify your choice.
+examples:
+- input: 'Scenario: Choose Between PreDestroy, DisposableBean and SmartLifecycle'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/beans/dependencies/factory-collaborators.html
+- https://docs.spring.io/spring-framework/reference/core/beans/annotation-config/autowired.html
+- https://docs.spring.io/spring-framework/reference/core/beans/factory-nature.html
+concepts:
+- SPRING_BOOT.bean-lifecycle
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Recommended: SmartLifecycle with a phase, because the ordering problem is about start and stop across beans that are not in a dependency chain. Start the consumer in the start phase and stop it in the stop phase, with a phase number that stops it before the web server. Trade-offs: @PreDestroy is simple and runs in dependency order, but it does not express an order against the web server, which is not a bean the consumer depends on. DisposableBean couples the bean to a Spring interface and offers no phase, so it is the least useful of the three here. SmartLifecycle needs the start and stop logic to be idempotent and to report whether it is running. When to choose differently: for simple cleanup of a resource only this bean uses, such as a file handle, @PreDestroy is enough. Measures: messages redelivered at shutdown, time to stop consuming, and the number of requests cut off by the grace period. Versions: SmartLifecycle and @PreDestroy behave the same across the Spring Boot lines in scope; use the same design on each.
+grader: manual-review
+status: PUBLISHED
