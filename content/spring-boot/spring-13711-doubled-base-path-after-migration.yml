@@ -1,0 +1,28 @@
+id: spring-13711-doubled-base-path-after-migration
+technology: SPRING_BOOT
+versions:
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Every Call Goes to a Doubled Path After Migration
+skills:
+- http-service-interfaces
+- exchange-annotations
+- http-client
+objectives:
+- Every Call Goes to a Doubled Path After Migration
+statement: After a team moves a client to an HTTP interface, calls to the catalog service return 404 in production. The interface has type-level url /api/catalog, and the RestClient bean is built with the base URL https://catalog.internal/api. The same code worked against a staging stub that had no /api prefix. Diagnose the fault, list the evidence you would collect, give the fix, and say how you would stop it recurring.
+examples:
+- input: 'Scenario: Every Call Goes to a Doubled Path After Migration'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/integration/rest-clients.html
+concepts:
+- SPRING_BOOT.http-interfaces
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the base path is applied twice. The RestClient base URL already ends with /api, and the type-level url adds /api/catalog again, so the request goes to /api/api/catalog. The staging stub had no prefix, which hid the problem. Evidence: log the full request URI from the client, or capture the outgoing request in a test, and compare it with the URL the catalog team documents. Check the configuration for both the base URL and the url attribute. Fix: keep the prefix in one place, for example the base URL only, and make the type-level url start at the resource, so the interface reads /catalog. Guard: a contract test that builds the client against a mock server and asserts the exact path for one call per operation, run in the same environment shape as production. Measures: the number of 404 responses from downstream calls per deploy, and the number of clients with a base URL and a type-level url that both carry a path.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,32 @@
+id: spring-13779-payment-post-timeout-retry
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: A Payment POST Times Out and the Client Retries
+skills:
+- idempotence
+- http-methods
+- retries
+- api-design
+objectives:
+- A Payment POST Times Out and the Client Retries
+statement: In an interview you are told that a mobile client sends POST /payments and receives a timeout. It retries, and the customer is charged twice in some cases. The payment API runs on Boot 3.5 and calls an outside card processor, the company that moves the money. Walk through what you would check, the design you would require for retries, how you would test it, and what you would say to the product owner about customers already charged twice.
+examples:
+- input: 'Scenario: A Payment POST Times Out and the Client Retries'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://www.rfc-editor.org/rfc/rfc9110#section-9.2.2
+concepts:
+- SPRING_BOOT.idempotent-methods
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Check first: whether the server processed the first request, using logs keyed by a request identifier, and whether the client sent any identifier on retry. Explain: a POST is not idempotent, so a timeout leaves the outcome unknown, and a retry can create a second charge. Design: the client generates an idempotency key per payment intent and sends it on every attempt; the server stores the key with the request hash and the response, uses a unique constraint so that concurrent duplicates fail cleanly, and returns the stored response for repeats; the card processor call uses its own idempotency key derived from the same value. Test: a test that sends the same request twice concurrently and asserts one charge and one stored response, and a test that changes the body with the same key and expects a conflict. Product: refund the duplicate charges through reconciliation (matching our payment records with the processor's records), and tell customers only after finance confirms the amounts. Interview angle: separate the retry policy from the duplicate guard, because the guard is what makes the retry safe.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,48 @@
+id: spring-13775-post-versus-put-state
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Predict the Effect of Repeating Each Request
+skills:
+- idempotence
+- http-methods
+- retries
+- api-design
+objectives:
+- Predict the Effect of Repeating Each Request
+statement: A reviewer runs a small simulation of two requests, each sent twice with the same identifier. One is modelled as an append, the other as a keyed write. Predict the printed line.
+reference_links:
+- https://www.rfc-editor.org/rfc/rfc9110#section-9.2.2
+concepts:
+- SPRING_BOOT.idempotent-methods
+quiz:
+  snippet: |
+    import java.util.*;
+
+    public class Main {
+        public static void main(String[] args) {
+            List<String> posted = new ArrayList<>();
+            Map<String, String> put = new TreeMap<>();
+            for (int i = 0; i < 2; i++) {
+                posted.add("order-7");
+                put.put("order-7", "shipped");
+            }
+            System.out.println("POST size=" + posted.size() + " PUT size=" + put.size());
+        }
+    }
+  options:
+  - POST size=2 PUT size=1
+  - POST size=1 PUT size=1
+  - POST size=2 PUT size=2
+  - POST size=1 PUT size=2
+  answer: 0
+  explanation: The append adds one entry per call, so after two calls the list holds two entries, which is the duplicate that a retried POST creates. The keyed write replaces the value for the same key, so the map still holds one entry after two calls. The simulation models storage, not HTTP, but it shows why a keyed write is safe to repeat and an append is not.
+grader: quiz
+status: PUBLISHED

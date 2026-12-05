@@ -1,0 +1,32 @@
+id: spring-13767-count-query-timeout-under-load
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: The Count Query Times Out Under Load
+skills:
+- pagination
+- pageable
+- spring-data
+- api-design
+objectives:
+- The Count Query Times Out Under Load
+statement: A product list endpoint returns Page<Product> on a table of 80 million rows. Under peak load the endpoint returns errors after thirty seconds, and the database shows the count query as the slowest statement. The page data query is fast. Diagnose the cause, list the evidence you would collect, give the fix for now and the change for later, and state the measures.
+examples:
+- input: 'Scenario: The Count Query Times Out Under Load'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-data/commons/reference/
+concepts:
+- SPRING_BOOT.pagination
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the Page return type runs a count with the same filters on every request, and the filter has no index that covers it, so each count scans most of the table under load. The data query is fast because it uses the sort index and a limit. Evidence: the execution plan for the count and for the data query, the statement timings from the database, and the request rate at the time of failures. Fix now: change the return type to Slice on the endpoint where the UI does not show a total, which removes the count, and add an index that matches the filter and sort. Later: keep the total on a separate endpoint or as a cached estimate, refreshed on a schedule, and show it with a note. Measures: p95 latency of the endpoint, count statements per minute, and the number of errors at peak. Interview angle: the cheapest query is the one that the API does not promise.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,32 @@
+id: spring-13726-timeout-budget-review
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Reviewing Timeouts Set Differently in Eight Services
+skills:
+- timeouts
+- connection-pool
+- resilience
+- http-client
+objectives:
+- Reviewing Timeouts Set Differently in Eight Services
+statement: Review this design. Eight services call the same pricing API. Each service sets its own connect and read timeouts, and two services have no read timeout. Retries are configured in three places with different counts. The pricing team's documented latency target is 400 milliseconds at the ninety-fifth percentile. Identify the risks, what the review must require, and what the platform should offer by default.
+examples:
+- input: 'Scenario: Reviewing Timeouts Set Differently in Eight Services'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/integration/rest-clients.html
+concepts:
+- SPRING_BOOT.client-timeouts
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Risks: the services can disagree on how long a request may take, so a slow pricing response is a failure for some services and a wait for others. Two services with no read timeout can hold threads indefinitely. Retries in three places multiply the attempts: three layers with three tries each make nine calls for one user action, and each attempt has its own timeout, so the total time is far above the target. Require: a timeout budget per call that is shorter than the caller's own deadline, a read timeout for every client, one place that owns retries, and a total time limit that includes retries and backoff. Default: a shared client configuration that sets the connect and read timeouts from the pricing team's target, a read timeout for every client, and a metric for timeouts per service. Keep: the per-service ability to override the default when it has a documented reason. Measures: calls that exceed the budget, the number of attempts per user action, and the timeouts per service after the change.
+grader: manual-review
+status: PUBLISHED
