@@ -1,0 +1,56 @@
+id: spring-13852-entity-outside-scan-package
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: The Entity Is Rejected as Not a Managed Type
+skills:
+- jpa
+- entity-mapping
+- identifiers
+- id-generation
+- hibernate
+objectives:
+- The Entity Is Rejected as Not a Managed Type
+statement: |
+  On Spring Boot 2.7 the application starts, but saving an Invoice fails because Hibernate rejects the class as not a managed type. The main class is in com.acme.app and the entity is in com.acme.billing.domain. Find the cause and the fix.
+
+  ```java
+  package com.acme.app;
+
+  @SpringBootApplication
+  public class Application {
+      public static void main(String[] args) {
+          SpringApplication.run(Application.class, args);
+      }
+  }
+  ```
+
+  ```java
+  package com.acme.billing.domain;
+
+  @Entity
+  public class Invoice {
+      @Id
+      @GeneratedValue
+      private Long id;
+  }
+  ```
+examples:
+- input: Save an Invoice before the fix
+  output: Hibernate rejects the class as not a managed type
+- input: Save an Invoice after the fix
+  output: Invoice row inserted
+reference_links:
+- https://docs.spring.io/spring-data/jpa/reference/
+- https://jakarta.ee/specifications/persistence/
+concepts:
+- SPRING_BOOT.jpa-entities
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the entity scan starts at the package of the class annotated with @SpringBootApplication, so com.acme.billing.domain is outside it and Hibernate never learns about Invoice. Fix: add @EntityScan with the package of the entities, for example @EntityScan(basePackages = "com.acme.billing.domain"), or @EntityScan(basePackageClasses = Invoice.class). The annotation is in org.springframework.boot.autoconfigure.domain on both the 2.x and 3.x lines. Also check the repository scan: @EnableJpaRepositories has the same rule for repository interfaces.
+grader: manual-review
+status: PUBLISHED

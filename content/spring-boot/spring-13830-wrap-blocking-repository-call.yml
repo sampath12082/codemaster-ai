@@ -1,0 +1,58 @@
+id: spring-13830-wrap-blocking-repository-call
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: CODE_COMPLETION
+difficulty: MEDIUM
+level: L3
+title: Wrap a Blocking Repository Call
+skills:
+- servlet
+- webflux
+- reactive
+- blocking-io
+- concurrency
+objectives:
+- Wrap a Blocking Repository Call
+statement: |
+  Complete the service method below. It must return a Mono that runs the blocking findById call on a bounded elastic scheduler, and it must complete empty when no order exists. Do not call block().
+
+  ```java
+  @Service
+  public class OrderLookup {
+
+      private final OrderRepository repository; // blocking JPA repository
+
+      public OrderLookup(OrderRepository repository) {
+          this.repository = repository;
+      }
+
+      public Mono<Order> find(long id) {
+          // Complete here.
+      }
+  }
+  ```
+examples:
+- input: find(7) with an existing order
+  output: Mono that emits the order
+- input: find(8) with no such order
+  output: Empty Mono
+reference_links:
+- https://docs.spring.io/spring-framework/reference/web/webflux.html
+- https://docs.spring.io/spring-boot/reference/web/reactive.html
+concepts:
+- SPRING_BOOT.servlet-vs-webflux
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  return Mono.fromCallable(() -> repository.findById(id))
+          .subscribeOn(Schedulers.boundedElastic())
+          .flatMap(found -> found.map(Mono::just).orElseGet(Mono::empty));
+
+  // fromCallable runs the blocking call when subscribed, subscribeOn moves that work off the event loop,
+  // and flatMap turns the Optional into an empty or single-value Mono.
+grader: manual-review
+status: PUBLISHED

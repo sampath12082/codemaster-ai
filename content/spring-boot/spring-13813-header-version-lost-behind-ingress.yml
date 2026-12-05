@@ -1,0 +1,32 @@
+id: spring-13813-header-version-lost-behind-ingress
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Version Header Lost Behind a New Ingress
+skills:
+- api-versioning
+- request-mapping
+- media-types
+- backward-compatibility
+- deprecation
+objectives:
+- Version Header Lost Behind a New Ingress
+statement: 'After a platform move to Spring Boot 3.5 behind a new ingress, clients that call v2 with the header X-API-Version: 2 receive the v1 representation. The service logs show requests with no version header. Diagnose the cause, list the evidence to collect, give the immediate fix and the guard against recurrence.'
+examples:
+- input: 'Scenario: Version Header Lost Behind a New Ingress'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-requestmapping.html
+- https://www.rfc-editor.org/rfc/rfc8594
+concepts:
+- SPRING_BOOT.api-versioning
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the ingress or a rewrite rule drops or normalises the custom header, so the mapping with headers = X-API-Version=2 never matches, and the v1 mapping with no header condition answers instead. The mechanism does not depend on the Boot line, but the scenario is on 3.5. Evidence: log the request headers at the ingress and in a servlet filter in the service, and compare them; diff the ingress configuration against the previous platform; and check one traced request through each hop. Immediate fix: configure the ingress to forward X-API-Version unchanged, or move the version into the path for this client group. Guard: a contract test that calls the service through the ingress in staging and asserts the v2 body for the header; the v1 fallback made explicit, for example with headers = "!X-API-Version" or a 400 for an unknown version, so a lost header fails loudly; metrics tagged by version with an alert when the v1 share jumps.
+grader: manual-review
+status: PUBLISHED

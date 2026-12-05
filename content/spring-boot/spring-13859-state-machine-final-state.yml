@@ -1,0 +1,59 @@
+id: spring-13859-state-machine-final-state
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Predict the Final State of an Entity
+skills:
+- entity-states
+- persist
+- merge
+- detach
+- callbacks
+- dirty-checking
+objectives:
+- Predict the Final State of an Entity
+statement: 'A simplified model follows the lifecycle rules: persist works only on a transient entity, remove and detach work only on a managed entity, and an invalid call is ignored. The program calls persist, detach, persist and remove in that order. What does main print?'
+reference_links:
+- https://docs.spring.io/spring-data/jpa/reference/
+- https://jakarta.ee/specifications/persistence/
+concepts:
+- SPRING_BOOT.entity-lifecycle
+quiz:
+  snippet: |
+    import java.util.*;
+
+    public class Main {
+        enum State { TRANSIENT, MANAGED, DETACHED, REMOVED }
+
+        static class Entity {
+            State state = State.TRANSIENT;
+            void persist() { if (state == State.TRANSIENT) state = State.MANAGED; }
+            void remove() { if (state == State.MANAGED) state = State.REMOVED; }
+            void detach() { if (state == State.MANAGED) state = State.DETACHED; }
+        }
+
+        public static void main(String[] args) {
+            Entity e = new Entity();
+            e.persist();
+            e.detach();
+            e.persist();
+            e.remove();
+            System.out.println(e.state);
+        }
+    }
+  options:
+  - DETACHED
+  - REMOVED
+  - MANAGED
+  - TRANSIENT
+  answer: 0
+  explanation: persist moves the entity from transient to managed. detach moves it to detached. The second persist is ignored, because a detached entity is not transient, so the state stays detached. remove is then ignored, because only a managed entity can be removed. The real provider throws an exception for some of these calls rather than ignoring them, so the model is a teaching aid for the state rules, not a description of the error handling.
+grader: quiz
+status: PUBLISHED

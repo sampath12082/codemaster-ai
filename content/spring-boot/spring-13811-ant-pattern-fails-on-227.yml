@@ -1,0 +1,45 @@
+id: spring-13811-ant-pattern-fails-on-227
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: A Route Pattern That Works on 2.5 and Fails on 2.7
+skills:
+- api-versioning
+- request-mapping
+- media-types
+- backward-compatibility
+- deprecation
+objectives:
+- A Route Pattern That Works on 2.5 and Fails on 2.7
+statement: |
+  A gateway controller maps a versioned route with a double-star pattern in the middle of the path. It starts on Spring Boot 2.5, and after the team moves it to Spring Boot 2.7 the application fails at startup with a pattern parse error. Find the cause, the fix and a safer pattern.
+
+  ```java
+  @RestController
+  public class RouteController {
+
+      @GetMapping("/api/**/orders")
+      public String orders() {
+          return "orders";
+      }
+  }
+  ```
+examples:
+- input: Startup on Spring Boot 2.5 with the AntPathMatcher default
+  output: The mapping is registered
+- input: Startup on Spring Boot 2.7 with the PathPatternParser default
+  output: Startup fails with a pattern parse error about a double-star element
+reference_links:
+- https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-requestmapping.html
+- https://www.rfc-editor.org/rfc/rfc8594
+concepts:
+- SPRING_BOOT.api-versioning
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: from Spring Boot 2.6 the default path matching for Spring MVC is PathPatternParser, which allows ** only as the last element of a pattern. The older AntPathMatcher accepted ** in the middle, so the same code starts on 2.5 and fails on 2.7. Fix: match the stable part and check the rest in code, for example @GetMapping("/api/**") with a check that the path ends with /orders, or use a single segment such as /api/{version}/orders when the version is one segment. Temporary bridge: spring.mvc.pathmatch.matching-strategy=ant_path_matcher restores the old matcher. Treat that as a short-term measure and remove it once the patterns are fixed.
+grader: manual-review
+status: PUBLISHED

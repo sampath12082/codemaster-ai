@@ -1,0 +1,34 @@
+id: spring-13836-mixed-stack-review
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: A Service That Mixes Both Stacks
+skills:
+- servlet
+- webflux
+- reactive
+- blocking-io
+- concurrency
+objectives:
+- A Service That Mixes Both Stacks
+statement: Review this service. It has both the web MVC and the WebFlux starters on the classpath. One controller uses RestTemplate, another returns Mono and calls WebClient with .block() inside the handler, and a third streams a Flux to clients. Logs show intermittent thread starvation under load. Identify the risks and what the review should require.
+examples:
+- input: 'Scenario: A Service That Mixes Both Stacks'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/web/webflux.html
+- https://docs.spring.io/spring-boot/reference/web/reactive.html
+concepts:
+- SPRING_BOOT.servlet-vs-webflux
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Risks: with both starters on the classpath, the application runs on the servlet stack, so the Mono handler is adapted and its .block() call holds a request thread while the reactive client waits; the streaming endpoint is not really streaming on the servlet stack; and the mix hides which threads are blocked. Thread starvation fits calls that block inside reactive code. Require: a single stack per service, chosen by a decision record; no .block() inside a request path on either stack; a timeout on every outbound call; a bounded scheduler for blocking work if WebFlux is kept; a test that asserts the streaming endpoint sends events before the stream completes. Keep: the separate client abstractions, when each one is used for a clear reason. Measures: blocked-thread count from thread dumps, pool wait time, and streaming latency to the first event.
+grader: manual-review
+status: PUBLISHED

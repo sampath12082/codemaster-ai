@@ -1,0 +1,32 @@
+id: spring-13854-version-column-null-after-adding-version
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Duplicate Key Errors After Adding a Version Column
+skills:
+- jpa
+- entity-mapping
+- identifiers
+- id-generation
+- hibernate
+objectives:
+- Duplicate Key Errors After Adding a Version Column
+statement: A release adds a @Version field to the Order entity on Spring Boot 3.5, and the table already holds ten million orders. After deployment, updates to old orders fail with duplicate key errors, and the logs show INSERT statements for rows that already exist. Diagnose the cause, list the evidence, give the immediate fix and the guard against recurrence.
+examples:
+- input: 'Scenario: Duplicate Key Errors After Adding a Version Column'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-data/jpa/reference/
+- https://jakarta.ee/specifications/persistence/
+concepts:
+- SPRING_BOOT.jpa-entities
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the new version column is NULL in every existing row. Spring Data treats an entity with a null version as new, so save calls persist instead of merge, and the provider tries to insert a row whose id already exists, which fails with a duplicate key error. Evidence: count rows where the version is NULL; the logs show INSERT for an id that exists; the failing stack trace starts at save on a repository; and the migration script adds the column without a default. Immediate fix: roll back or disable the write path, run an update that sets version to 0 where it is NULL, make the column NOT NULL, and redeploy. Guard: the migration sets the value in the same script that adds the column; an integration test saves an entity loaded from a row created before the version existed; and a check in the release pipeline that fails when a version column has NULL values.
+grader: manual-review
+status: PUBLISHED

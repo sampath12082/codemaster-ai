@@ -1,0 +1,33 @@
+id: spring-13869-audit-column-stale-after-batch
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Audit Column Stops Changing After a Batch Rewrite
+skills:
+- entity-states
+- persist
+- merge
+- detach
+- callbacks
+- dirty-checking
+objectives:
+- Audit Column Stops Changing After a Batch Rewrite
+statement: After a nightly batch moved from JPA to JdbcTemplate on Spring Boot 3.5, the updated_at column stops changing for the rows the batch touches. The entity used to set updatedAt in a @PreUpdate callback. Diagnose the cause, list the evidence, give the immediate fix and the guard against recurrence.
+examples:
+- input: 'Scenario: Audit Column Stops Changing After a Batch Rewrite'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-data/jpa/reference/
+- https://jakarta.ee/specifications/persistence/
+concepts:
+- SPRING_BOOT.entity-lifecycle
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: entity lifecycle callbacks run only for operations that go through the entity manager. A JdbcTemplate update sends SQL directly, so @PreUpdate never runs and updated_at is not set. Evidence: the batch code path uses JdbcTemplate or a native query; the SQL log shows an UPDATE without updated_at; the callback works in the older request path that still uses the entity manager. Immediate fix: set updated_at in the batch SQL, for example SET updated_at = CURRENT_TIMESTAMP, and backfill the rows the batch changed since the release. Guard: a test that runs the batch and asserts updated_at changed; a shared rule that audit fields are set in one place for each write path, or in a database trigger that applies to every writer; and a review checklist item for any new write path that bypasses the entity manager.
+grader: manual-review
+status: PUBLISHED

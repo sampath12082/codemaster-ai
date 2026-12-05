@@ -1,0 +1,50 @@
+id: spring-13819-shared-error-schema-component
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Share One Error Schema Across Controllers
+skills:
+- openapi
+- springdoc
+- api-documentation
+- swagger-ui
+- contracts
+objectives:
+- Share One Error Schema Across Controllers
+statement: |
+  Twelve controllers each describe their error body with an inline schema, so the generated document has twelve slightly different error shapes. Refactor so that one class defines the error body, is named once in the document, and is referenced from every response. Keep the response codes the same.
+
+  ```java
+  @ApiResponse(responseCode = "404", description = "Not found",
+      content = @Content(schema = @Schema(type = "object", description = "error",
+          properties = {}))) // a different inline shape in every controller
+  ```
+examples:
+- input: Twelve inline error schemas
+  output: One named ApiError component referenced by every response
+reference_links:
+- https://springdoc.org/
+- https://github.com/springdoc/springdoc-openapi
+concepts:
+- SPRING_BOOT.openapi-docs
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  @Schema(name = "ApiError", description = "Error body returned by every endpoint")
+  public record ApiError(String code, String message) {
+  }
+
+  @ApiResponse(responseCode = "404", description = "Not found",
+      content = @Content(schema = @Schema(implementation = ApiError.class)))
+
+  // springdoc registers the class once under the name ApiError in components/schemas, and each
+  // response refers to it. Changing the body means changing one class, and the document shows one
+  // shape for every error.
+grader: manual-review
+status: PUBLISHED

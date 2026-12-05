@@ -1,0 +1,52 @@
+id: spring-13882-readonly-update-not-saved
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: The Update Is Lost in a Read-Only Transaction
+skills:
+- persistence-context
+- first-level-cache
+- flush
+- dirty-checking
+- transactions
+objectives:
+- The Update Is Lost in a Read-Only Transaction
+statement: |
+  On Spring Boot 2.7 with Hibernate 5.6, the updateEmail call completes without an error, but the new email is not in the database. The method and its transaction annotation are below. Find the cause and the fix.
+
+  ```java
+  @Service
+  public class ProfileService {
+
+      private final EntityManager em;
+
+      public ProfileService(EntityManager em) {
+          this.em = em;
+      }
+
+      @Transactional(readOnly = true)
+      public void updateEmail(long id, String email) {
+          Profile profile = em.find(Profile.class, id);
+          profile.setEmail(email);
+      }
+  }
+  ```
+examples:
+- input: updateEmail(3, "a@example.com") before the fix
+  output: No UPDATE sent, email unchanged
+- input: updateEmail(3, "a@example.com") after the fix
+  output: UPDATE sent, email changed
+reference_links:
+- https://hibernate.org/orm/documentation/
+- https://docs.spring.io/spring-boot/reference/data/sql.html
+concepts:
+- SPRING_BOOT.persistence-context
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: readOnly = true marks the transaction as read-only. Spring sets the session's flush mode to MANUAL for such a transaction, so pending changes are not flushed at commit, and the change to the profile is never written. Fix: remove readOnly from the method that writes, so the transaction is read-write and the provider flushes the change at commit. A read-only annotation belongs on methods that only read. Guard: a test that calls the method and reloads the row, and a review rule that flags a readOnly transaction whose method calls a setter.
+grader: manual-review
+status: PUBLISHED

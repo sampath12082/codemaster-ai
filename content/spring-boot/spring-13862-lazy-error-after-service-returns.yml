@@ -1,0 +1,35 @@
+id: spring-13862-lazy-error-after-service-returns
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: LazyInitializationException in a Controller
+skills:
+- entity-states
+- persist
+- merge
+- detach
+- callbacks
+- dirty-checking
+objectives:
+- LazyInitializationException in a Controller
+statement: In an interview you are told that a service loads an Order and returns it to a controller. The controller serialises the order to JSON, and the response fails with LazyInitializationException on the items collection. Open-in-view is not configured. Explain why the error happens, how you would fix it, and what you would avoid.
+examples:
+- input: 'Scenario: LazyInitializationException in a Controller'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-data/jpa/reference/
+- https://jakarta.ee/specifications/persistence/
+concepts:
+- SPRING_BOOT.entity-lifecycle
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Why: the service's transaction ends when the method returns, so the order is detached. The items collection is lazy, and the JSON serialiser reads it after the transaction has closed, so the provider cannot load it. Note that Spring Boot enables spring.jpa.open-in-view by default on the tracked lines, which keeps the session open for the request. Here it is turned off, so the error appears. Fix: load what the response needs inside the service, through a fetch join, an entity graph or a projection into a response DTO, and return the DTO. Avoid: turning on open-in-view as a permanent fix, which hides the query count problem and holds connections during the request; and marking the collection eager, which loads it for every use of the entity. Measures: queries per request, and the number of lazy-loading errors in the logs.
+grader: manual-review
+status: PUBLISHED

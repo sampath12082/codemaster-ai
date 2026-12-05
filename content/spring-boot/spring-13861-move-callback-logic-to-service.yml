@@ -1,0 +1,78 @@
+id: spring-13861-move-callback-logic-to-service
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Move Side Effects Out of a Lifecycle Callback
+skills:
+- entity-states
+- persist
+- merge
+- detach
+- callbacks
+- dirty-checking
+objectives:
+- Move Side Effects Out of a Lifecycle Callback
+statement: |
+  The callback below sends an email from inside the persist operation. A @PrePersist callback runs while the entity is being saved, inside the transaction. If the transaction later rolls back, the email has already gone out for a row that was never kept. Refactor it so that the callback only sets the creation timestamp, and the email is sent after the transaction commits.
+
+  ```java
+  @Entity
+  public class Invoice {
+
+      @Id
+      @GeneratedValue
+      private Long id;
+
+      private Instant createdAt;
+
+      @PrePersist
+      void stamp() {
+          createdAt = Instant.now();
+          ApplicationContextHolder.get().getBean(MailService.class).sendWelcome(this);
+      }
+  }
+  ```
+examples:
+- input: Email sent from the callback during the flush
+  output: Timestamp set in the callback; email sent only after a successful commit
+reference_links:
+- https://docs.spring.io/spring-data/jpa/reference/
+- https://jakarta.ee/specifications/persistence/
+concepts:
+- SPRING_BOOT.entity-lifecycle
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  @Entity
+  public class Invoice {
+
+      @Id
+      @GeneratedValue
+      private Long id;
+
+      private Instant createdAt;
+
+      @PrePersist
+      void stamp() {
+          createdAt = Instant.now();
+      }
+  }
+
+  // In the service, publish an event inside the transaction, and handle it after commit:
+  //
+  // @Transactional
+  // public Invoice create(...) { Invoice i = repo.save(new Invoice()); events.publishEvent(new InvoiceCreated(i.getId())); return i; }
+  //
+  // @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+  // void onInvoiceCreated(InvoiceCreated e) { mail.sendWelcome(e.invoiceId()); }
+
+  // A callback should set fields on its own entity. It must not call repositories, other services or
+  // the mail sender, because the transaction may roll back after the side effect has run.
+grader: manual-review
+status: PUBLISHED

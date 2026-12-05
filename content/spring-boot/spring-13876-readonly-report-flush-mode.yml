@@ -1,0 +1,54 @@
+id: spring-13876-readonly-report-flush-mode
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Turn a Report Into a Read-Only Projection
+skills:
+- persistence-context
+- first-level-cache
+- flush
+- dirty-checking
+- transactions
+objectives:
+- Turn a Report Into a Read-Only Projection
+statement: |
+  The report method below is marked as a write transaction, and it loads full Invoice entities only to copy two fields. Refactor it so that the transaction is read-only, and the query returns the two fields directly, so the persistence context does not hold full entities.
+
+  ```java
+  @Transactional
+  public List<Row> monthlyReport(YearMonth month) {
+      List<Invoice> invoices = em.createQuery("select i from Invoice i where i.month = :m", Invoice.class)
+              .setParameter("m", month)
+              .getResultList();
+      return invoices.stream().map(i -> new Row(i.getNumber(), i.getTotal())).toList();
+  }
+  ```
+examples:
+- input: A write transaction that loads full entities
+  output: A read-only transaction returning the two fields as a projection
+reference_links:
+- https://hibernate.org/orm/documentation/
+- https://docs.spring.io/spring-boot/reference/data/sql.html
+concepts:
+- SPRING_BOOT.persistence-context
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  @Transactional(readOnly = true)
+  public List<Row> monthlyReport(YearMonth month) {
+      return em.createQuery(
+              "select new com.acme.billing.Row(i.number, i.total) from Invoice i where i.month = :m", Row.class)
+              .setParameter("m", month)
+              .getResultList();
+  }
+
+  // A read-only transaction tells the provider that no changes are expected, and a constructor
+  // projection loads only the two columns, so no managed entities fill the persistence context.
+grader: manual-review
+status: PUBLISHED
