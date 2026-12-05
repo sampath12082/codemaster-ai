@@ -1,0 +1,72 @@
+id: ds-11307-flatten-fresh-reads
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Remove the Flag From the Freshness Loop
+skills:
+- consistency
+- linearizability
+- real-time-order
+objectives:
+- Remove the Flag From the Freshness Loop
+statement: |
+  The method below returns one boolean per read: true when the read is fresh, meaning its value is at least the highest version among writes that finished strictly before the read started. Values and versions are non-negative integers. The behaviour is correct, but it tracks a `found` flag and a nested branch that the logic does not need. Refactor it so that there is no flag, and each read uses one loop that computes the required version with a running maximum, starting from -1. The same inputs must give the same outputs.
+
+  ```
+  public boolean[] freshReads(int[] writeEnds, int[] versions, int[] readStarts, int[] readValues) {
+      boolean[] result = new boolean[readStarts.length];
+      for (int j = 0; j < readStarts.length; j++) {
+          boolean found = false;
+          int required = -1;
+          for (int i = 0; i < writeEnds.length; i++) {
+              if (writeEnds[i] < readStarts[j]) {
+                  if (!found || versions[i] > required) {
+                      required = versions[i];
+                      found = true;
+                  }
+              }
+          }
+          if (!found) {
+              result[j] = true;
+          } else {
+              result[j] = readValues[j] >= required;
+          }
+      }
+      return result;
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public boolean[] freshReads(int[] writeEnds, int[] versions, int[] readStarts, int[] readValues)
+signature: public boolean[] freshReads(int[] writeEnds, int[] versions, int[] readStarts, int[] readValues)
+examples:
+- input: writeEnds = [2, 5], versions = [1, 2], readStarts = [3, 6], readValues = [0, 2]
+  output: '[false, true]'
+reference_links:
+- https://jepsen.io/consistency
+- https://learn.microsoft.com/en-us/azure/cosmos-db/consistency-levels
+concepts:
+- DISTRIBUTED_SYSTEMS.linearizability
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public boolean[] freshReads(int[] writeEnds, int[] versions, int[] readStarts, int[] readValues) {
+      boolean[] result = new boolean[readStarts.length];
+      for (int j = 0; j < readStarts.length; j++) {
+          int required = -1;
+          for (int i = 0; i < writeEnds.length; i++) {
+              if (writeEnds[i] < readStarts[j] && versions[i] > required) {
+                  required = versions[i];
+              }
+          }
+          result[j] = readValues[j] >= required;
+      }
+      return result;
+  }
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,29 @@
+id: ds-11350-diagnose-quorum-write-timeouts
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Profile Write Timeouts After a Zone Outage
+skills:
+- quorums
+- replication
+- consistency
+- overlap
+objectives:
+- Profile Write Timeouts After a Zone Outage
+statement: A key-value store with N = 3 and W = 3 starts returning timeouts for profile updates after one zone goes down. Reads are fine, and the error budget is burning. Diagnose the cause, the immediate mitigation, and the fix.
+examples:
+- input: 'Scenario: Profile Write Timeouts After a Zone Outage'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf
+- https://cassandra.apache.org/doc/latest/
+concepts:
+- DISTRIBUTED_SYSTEMS.quorums
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Immediate cause: W = 3 requires all three replicas. With one zone down, every write waits for an acknowledgement that never arrives, so the coordinator times out. Reads with R = 1 are unaffected, which is why the read path looks healthy. Evidence: acknowledgement latency and failures per replica, the health of the zone, and the configured consistency level for each request type. Mitigation: change writes to W = 2 and, in the same change, reads that need freshness to R = 2, because R + W must stay greater than N. Changing only one side can break the overlap. If the change cannot ship quickly, fail writes fast with a clear message while the zone is down. Design gap: the consistency level was chosen for the healthy case, with no budget for a zone outage. Fix: W = 2 and R = 2 as decided, hedged requests to a third replica for slow reads, and alerts on acknowledgement timeouts per replica. Postmortem action: run zone-failure drills. Production angle: a quorum is only as available as the replicas it needs, so the outage budget must be planned, not assumed.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,28 @@
+id: ds-11309-review-replica-lock-check
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Reviewing a Lock Acquired Through a Read Replica
+skills:
+- consistency
+- linearizability
+- real-time-order
+objectives:
+- Reviewing a Lock Acquired Through a Read Replica
+statement: Review this design. A job scheduler takes a lock by reading a key from a nearby read replica. If the key is absent, the worker writes the key on the primary and starts the job. Identify the risks, the guarantee the design needs, and the fix.
+examples:
+- input: 'Scenario: Reviewing a Lock Acquired Through a Read Replica'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://jepsen.io/consistency
+- https://learn.microsoft.com/en-us/azure/cosmos-db/consistency-levels
+concepts:
+- DISTRIBUTED_SYSTEMS.linearizability
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Risks: the replica read can be stale. Two workers can both read the key as absent and both write it, so two copies of the job run at once. Because replication is asynchronous, a lock that was just released can still look held, so a worker can also wait for no reason. The guarantee needed is an atomic check-and-set on a single key, so that only one writer succeeds in creating it. Fix: acquire the lock as a conditional write on the primary (create-if-absent, or compare-and-set against a version), or use a coordination service built on consensus, and add a lease with a fencing token so that a paused holder cannot write after its lease expires. Non-fixes: adding a retry or a sleep before the read. When to use replica reads: for non-critical reads such as dashboards, where a stale view is acceptable. Production angle: monitor duplicate job executions and lease expiries, and test with an injected replication delay. Interview angle: a fresh read is not the same as an atomic conditional write.
+grader: manual-review
+status: PUBLISHED

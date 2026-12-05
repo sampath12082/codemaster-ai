@@ -1,0 +1,29 @@
+id: ds-11335-review-sticky-sessions-only
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Sticky Sessions as the Only Session Guarantee
+skills:
+- consistency
+- session-guarantees
+- read-your-writes
+- monotonic-reads
+objectives:
+- Sticky Sessions as the Only Session Guarantee
+statement: Review this design. A web application uses sticky sessions so that each user stays on the same replica, which gives the user their own writes. When the sticky replica fails, the load balancer sends the user to any replica. Identify the risks, propose a better design, and state what you would monitor.
+examples:
+- input: 'Scenario: Sticky Sessions as the Only Session Guarantee'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://jepsen.io/consistency
+- https://learn.microsoft.com/en-us/azure/cosmos-db/consistency-levels
+concepts:
+- DISTRIBUTED_SYSTEMS.session-guarantees
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Risks: sticky sessions are routing, not a guarantee. When failover moves a user to a replica that is behind, the user's own writes can vanish at exactly the moment the system is already unstable. The design does not record what the session has seen, so monotonic reads are also broken after failover. Hot users pin hot replicas, so load is uneven. Proposal: the write response returns a position, the client sends it as a session token with each read, and the read path uses any replica at or beyond the token, or the leader. Keep sticky routing only as a cache-locality optimisation, never as the correctness mechanism. When sticky routing is acceptable: a cache where a stale read is harmless. Monitoring: the token fallback rate, replica lag percentiles, and the number of reads per session that go backwards. Interview angle: distinguish routing from guarantees, and say which one the fix depends on.
+grader: manual-review
+status: PUBLISHED

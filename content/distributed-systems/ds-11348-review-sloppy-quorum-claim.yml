@@ -1,0 +1,29 @@
+id: ds-11348-review-sloppy-quorum-claim
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: A Sloppy Quorum Claimed to Guarantee Fresh Reads
+skills:
+- quorums
+- replication
+- consistency
+- overlap
+objectives:
+- A Sloppy Quorum Claimed to Guarantee Fresh Reads
+statement: Review this design. A store uses N = 3, W = 2 and R = 2. When a preferred replica is down, the coordinator writes to any healthy node in the cluster, a sloppy quorum, and counts that node as an acknowledgement. The team says reads always see the latest write because R + W is greater than N. Identify the flaw and propose a correction.
+examples:
+- input: 'Scenario: A Sloppy Quorum Claimed to Guarantee Fresh Reads'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf
+- https://cassandra.apache.org/doc/latest/
+concepts:
+- DISTRIBUTED_SYSTEMS.quorums
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Flaw: the overlap argument assumes the write quorum is the preferred replicas. With a sloppy quorum, an acknowledged write can sit on nodes outside the set that a read will query, so a read of two preferred replicas can miss it until hinted handoff delivers it back. The guarantee holds only while the cluster is healthy, and the claim is stronger than the design supports. Correction: state the guarantee for strict quorums only. Either use sloppy quorums for availability and label reads as possibly stale until handoff completes, or keep strict quorums and accept write unavailability during partitions. For data that needs freshness, use versions and read repair, or route a conditional write through a leader. When sloppy quorums are fine: carts and sessions that merge. Monitoring: outstanding hinted writes, handoff age, and stale-read detections. Interview angle: be precise about which quorum the proof assumes. Production angle: alert on the hinted handoff backlog.
+grader: manual-review
+status: PUBLISHED

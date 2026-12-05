@@ -1,0 +1,29 @@
+id: ds-11360-review-client-clock-lww
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Lost Edits From Client-Clock Last-Write-Wins
+skills:
+- conflict-resolution
+- last-write-wins
+- crdt
+- merge
+objectives:
+- Lost Edits From Client-Clock Last-Write-Wins
+statement: Review this design. A document service merges concurrent edits to a record by keeping the version with the latest client timestamp. Clients send their clock with each edit, and some mobile clocks are off by minutes. Users report that some of their edits were lost. Identify the risks and propose a fix.
+examples:
+- input: 'Scenario: Lost Edits From Client-Clock Last-Write-Wins'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://crdt.tech/
+- https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf
+concepts:
+- DISTRIBUTED_SYSTEMS.conflict-resolution
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Risks: client clocks are skewed, so an older edit can win over a newer one. Last-write-wins on the whole record drops field-level changes that were made together with the winning edit. The design never detects that two edits were concurrent, so the loss is silent. There is no way for the user to see or recover the losing version. Proposal: order edits with server-assigned sequence numbers or version vectors, not client time. Merge at field or structure level, for example with a map of registers, so that edits to different fields combine. Where a merge is unsafe, such as two edits to the same sentence, surface a conflict to the user instead of picking a winner. Keep the losing version for recovery. Monitoring: the count of overwritten versions, the number of concurrent writes detected, and measured clock offsets per client. When last-write-wins is fine: a derived value that is recomputed later, or presence information. Interview angle: last-write-wins with client time is not a safe conflict policy, and the review should say why.
+grader: manual-review
+status: PUBLISHED

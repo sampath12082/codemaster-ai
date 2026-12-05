@@ -1,0 +1,29 @@
+id: ds-11362-diagnose-address-revert-clock-skew
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Addresses Revert After Sync Because of Device Clocks
+skills:
+- conflict-resolution
+- last-write-wins
+- crdt
+- merge
+objectives:
+- Addresses Revert After Sync Because of Device Clocks
+statement: After a mobile app update, customers report that address edits made on their phones revert a few hours later. The server stores each address as one record and resolves conflicts with last-write-wins, using the timestamp set by the device. Diagnose the cause, the immediate mitigation, and the fix.
+examples:
+- input: 'Scenario: Addresses Revert After Sync Because of Device Clocks'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://crdt.tech/
+- https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf
+concepts:
+- DISTRIBUTED_SYSTEMS.conflict-resolution
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Immediate cause: some phones have clocks several hours behind. Their edits carry old timestamps, so when a web edit with a correct timestamp arrives, the web copy wins and the phone's edit is silently replaced. A later sync can flip it back when the phone's clock was ahead. No conflict is reported, so the change looks like the customer's own revert. Evidence: the offset between device time and the server receive time, records where the winning timestamp is hours older than the time the write arrived, and the share of reverts from each app version. Immediate mitigation: restore the affected addresses from the event log or backups where they exist, notify the customers, and stop using device timestamps to pick the winner for addresses. Fix: use server-assigned sequence numbers or version vectors for conflicts, keep both versions and surface real conflicts, and reject or flag writes whose clock offset is out of range. Postmortem action: an alert on writes whose timestamp is more than a set number of minutes behind arrival, and tests with skewed clocks. Production angle: device time is a hint for display, not an ordering guarantee.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,29 @@
+id: ds-11336-decide-session-mechanism-shop
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Session Mechanisms for Cart, Orders and Catalogue
+skills:
+- consistency
+- session-guarantees
+- read-your-writes
+- monotonic-reads
+objectives:
+- Session Mechanisms for Cart, Orders and Catalogue
+statement: 'A shopping site has a cart, an order history and a product catalogue, all read from replicas. For each, decide which session guarantees are needed and which mechanism provides them: leader reads, position tokens, sticky routing, or no guarantee. Justify each choice and state its cost.'
+examples:
+- input: 'Scenario: Session Mechanisms for Cart, Orders and Catalogue'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://jepsen.io/consistency
+- https://learn.microsoft.com/en-us/azure/cosmos-db/consistency-levels
+concepts:
+- DISTRIBUTED_SYSTEMS.session-guarantees
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cart: read-your-writes and monotonic reads, because an item that was just added must appear and must not vanish on a later request. Use a position token, or read the cart from the leader, since cart reads are small. Order history: read-your-writes just after checkout and monotonic reads afterwards. Use tokens, because history reads are frequent and leader load matters. Catalogue: no session guarantee. Eventual consistency is fine, because a slightly stale price on a listing page is corrected at checkout, and checkout must read the authoritative price from the leader or a source that is never stale. Costs: leader reads add load and latency; tokens add a small header and a fallback path; sticky routing is cheap but is not a guarantee. When not to use session tokens: anonymous browsing where the user has made no writes to observe. Interview angle: match each mechanism to a named guarantee, and say where the authoritative price lives. Production angle: track fallbacks to the leader and the share of load they add.
+grader: manual-review
+status: PUBLISHED

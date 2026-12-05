@@ -1,0 +1,30 @@
+id: ds-11323-decide-causal-for-collaborative-edits
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Ordering Requirements for a Collaborative Editor
+skills:
+- consistency
+- causality
+- eventual-consistency
+- happens-before
+objectives:
+- Ordering Requirements for a Collaborative Editor
+statement: A collaborative document editor sends edits between users in several regions. Decide whether the edit log needs causal consistency, linearizability, or eventual consistency with a conflict-free merge, and justify your choice. Then say what presence indicators such as who is online require.
+examples:
+- input: 'Scenario: Ordering Requirements for a Collaborative Editor'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://jepsen.io/consistency
+- https://learn.microsoft.com/en-us/azure/cosmos-db/consistency-levels
+- https://cassandra.apache.org/doc/latest/
+concepts:
+- DISTRIBUTED_SYSTEMS.causal-eventual
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Edit log: causal consistency is required. An edit that refers to text inserted by another edit must not be applied before that insert. Use causal delivery with dependency metadata, and a conflict-free data type or a transform-based merge so that concurrent edits combine without a central lock. Linearizability is not needed for every keystroke. It would add a round trip to every edit and would block editing during a partition. Presence indicators: eventual consistency is enough, because a stale online flag for a few seconds is harmless. Keep presence as last-write-wins with a heartbeat that expires. When not to use a merge: when the business needs one authoritative value, such as a locked field or an approval. There, use a single owner and a conditional write. Interview angle: separate what must be ordered, meaning causally dependent edits, from what only has to converge, meaning concurrent edits. Production angle: monitor the pending causal buffer and run divergence checks between replicas.
+grader: manual-review
+status: PUBLISHED

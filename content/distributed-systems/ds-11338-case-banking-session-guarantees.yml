@@ -1,0 +1,29 @@
+id: ds-11338-case-banking-session-guarantees
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Session Guarantees Across Apps and Regional Replicas in a Bank
+skills:
+- consistency
+- session-guarantees
+- read-your-writes
+- monotonic-reads
+objectives:
+- Session Guarantees Across Apps and Regional Replicas in a Bank
+statement: A bank runs its mobile and web apps against a read-replica fleet in two regions. Customers pay a bill and then see it as unpaid. A balance goes backwards between two screens, and some users switch devices and see different transfer histories. Design the session model, the tokens and routing, the handling of regional failover, the rollout, the tests, and the customer-facing trade-offs.
+examples:
+- input: 'Scenario: Session Guarantees Across Apps and Regional Replicas in a Bank'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://jepsen.io/consistency
+- https://learn.microsoft.com/en-us/azure/cosmos-db/consistency-levels
+concepts:
+- DISTRIBUTED_SYSTEMS.session-guarantees
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Session model: read-your-writes and monotonic reads for account, payment and history screens. Keep the session's position on the server, not in the device, so that switching devices keeps the guarantees. The write path returns a commit position, and reads route to a replica at or beyond the session's position, or to the primary. For balances used to authorise a transfer, always read from the primary and fail closed when it is unavailable, because a stale balance can cause an overdraft. Regional failover: a position from the failed region is only comparable in the new region after that region has caught up, so the new region must prove it has reached the token, or the sensitive screens route to the primary, or show an updating state. Never show a balance older than the last position the session has seen. Rollout: canary by customer segment, shadow token comparisons, and a game day that fails a region. Tests: a property test that a session never observes a backwards position under random routing and failover, and replayed traffic. Operational checks: fallback-to-primary share, regressions per session (which must be zero), and token store latency. Trade-offs: primary reads add load and latency; the token store becomes a dependency that must be highly available; the screen may briefly show an updating state, which customers accept over a balance that flips back. When not to use this: rate tables and marketing content can be stale. Interview and production angle: name the guarantees per screen and alert on any regression.
+grader: manual-review
+status: PUBLISHED

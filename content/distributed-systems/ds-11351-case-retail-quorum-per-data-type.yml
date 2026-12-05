@@ -1,0 +1,29 @@
+id: ds-11351-case-retail-quorum-per-data-type
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Per-Data-Type Quorums for a Retailer Across Three Zones
+skills:
+- quorums
+- replication
+- consistency
+- overlap
+objectives:
+- Per-Data-Type Quorums for a Retailer Across Three Zones
+statement: A retailer's key-value store holds product metadata, cart state and stock counts across three zones. The team uses N = 3 with R = 1 and W = 1 everywhere. During a sale, stock was oversold, cart items reappeared after removal, and product metadata was stale for minutes. Propose a quorum and conflict plan per data type, a rollout, the failure behaviour, the tests, and the trade-offs.
+examples:
+- input: 'Scenario: Per-Data-Type Quorums for a Retailer Across Three Zones'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf
+- https://cassandra.apache.org/doc/latest/
+concepts:
+- DISTRIBUTED_SYSTEMS.quorums
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Per data type: product metadata can use R = 2 for pages that show prices and availability, and an eventually consistent view for browsing; a short time-to-live limits staleness. Cart state uses W = 1 and R = 2 with merged siblings, and removals are tombstones so that a removed item cannot return from a stale replica. Stock counts need a different tool: a quorum does not stop concurrent decrements from overselling, so each SKU's stock is decremented through a conditional update on one owner, or through a reservation with a version check. Failure behaviour: during a partition, stock writes fail closed, which means lost sales are preferred over overselling, while the cart stays writable. Rollout: change one data type at a time, shadow reads that compare R = 1 with R = 2 for metadata, move stock behind a flag, and run a load test at twice the expected sale peak. Tests: a concurrent decrement test where many clients buy the same SKU must never take stock below zero, and a zone-loss test. Metrics: oversell count, which must be zero, stale metadata age, and timeout rate by consistency level. Trade-offs: higher R and W add latency and cost; an owner per hot SKU limits throughput for that SKU; merged carts can resurrect removed items unless deletes are recorded. Interview and production angle: decide quorum settings per data type and never by a single setting for the whole store.
+grader: manual-review
+status: PUBLISHED

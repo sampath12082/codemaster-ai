@@ -1,0 +1,29 @@
+id: ds-11337-diagnose-cart-flicker-scale-up
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Cart Items Flicker After a Replica Scale-Up
+skills:
+- consistency
+- session-guarantees
+- read-your-writes
+- monotonic-reads
+objectives:
+- Cart Items Flicker After a Replica Scale-Up
+statement: After a scale-up, customers report that items they added disappear for a moment and then come back. Error rates are flat. The new replicas take a few minutes to catch up after they start, and cart reads go to any healthy replica. Diagnose the cause, the mitigation, and the fix.
+examples:
+- input: 'Scenario: Cart Items Flicker After a Replica Scale-Up'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://jepsen.io/consistency
+- https://learn.microsoft.com/en-us/azure/cosmos-db/consistency-levels
+concepts:
+- DISTRIBUTED_SYSTEMS.session-guarantees
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Immediate cause: new replicas join the read pool and serve cart reads before they have caught up, so a read from a new replica returns the cart from before the last write. Requests alternate between old and new replicas, so the cart flickers. The reads succeed, so error metrics stay flat. Evidence: replica lag and applied position for each replica during the scale-up, cart read results grouped by replica id, and the timeline of the scale-up against the reports. Mitigation: stop routing reads to a new replica until it reaches the cluster's applied position or a lag threshold, and roll back the scale-up if customer impact is high. Fix: a readiness check based on replication position, and session tokens so that a read never returns a state older than the session's last write; when no replica is at the token, the cart read falls back to the leader. Postmortem: alert on monotonic-read violations, use a lag-based readiness probe, and run a scale-up game day. Production angle: readiness must reflect data freshness, not only whether the process is running.
+grader: manual-review
+status: PUBLISHED

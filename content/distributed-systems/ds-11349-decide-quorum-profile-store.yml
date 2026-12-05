@@ -1,0 +1,29 @@
+id: ds-11349-decide-quorum-profile-store
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Quorum Settings for a Profile Store Across Zones
+skills:
+- quorums
+- replication
+- consistency
+- overlap
+objectives:
+- Quorum Settings for a Profile Store Across Zones
+statement: A profile service stores user records in a Dynamo-style store with N = 3 replicas across three zones. Decide among W = 3 with R = 1, W = 2 with R = 2, and W = 1 with R = 1, or another choice you justify. For each, say what is guaranteed, what fails during a zone outage, and which you would choose for profile updates and for profile reads.
+examples:
+- input: 'Scenario: Quorum Settings for a Profile Store Across Zones'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf
+- https://cassandra.apache.org/doc/latest/
+concepts:
+- DISTRIBUTED_SYSTEMS.quorums
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  W = 3 with R = 1: every replica acknowledges a write before it completes, so any single replica read is fresh after the write. But one zone outage makes every write fail. This suits rare writes where read latency dominates. W = 2 with R = 2: R + W = 4 is greater than 3, so reads overlap the latest acknowledged write, and both reads and writes survive one zone outage. This is the balanced choice, at the cost of waiting for the second-fastest of the replicas. W = 1 with R = 1: fastest and most available, but reads can miss writes and conflicts must be merged. It fits only data that tolerates staleness. Recommendation: W = 2 and R = 2 for profile updates and for reads that users act on. The public profile page for visitors can use R = 1 for speed. When not to use a quorum: when a write must be visible to everyone at once, such as an account-ban flag, where a leader-based consistent read is better. Quorums do not give linearizability under concurrent updates, so a version check on update still matters. Interview angle: name the failure behaviour of each choice. Production angle: track timeouts per consistency level.
+grader: manual-review
+status: PUBLISHED

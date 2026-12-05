@@ -1,0 +1,28 @@
+id: ds-11308-interview-read-after-write-profile
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: A Read That Misses a Completed Write in an Interview
+skills:
+- consistency
+- linearizability
+- real-time-order
+objectives:
+- A Read That Misses a Completed Write in an Interview
+statement: 'In an interview you are told: a user changes an email address, the save returns success, and the account page shows the old address for a few seconds. The store is a leader with asynchronous followers, and the account page reads from a follower. Walk through which guarantee the product needs, how you would confirm the cause, the fix options with their trade-offs, and when you would accept the staleness instead.'
+examples:
+- input: 'Scenario: A Read That Misses a Completed Write in an Interview'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://jepsen.io/consistency
+- https://learn.microsoft.com/en-us/azure/cosmos-db/consistency-levels
+concepts:
+- DISTRIBUTED_SYSTEMS.linearizability
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Clarify which guarantee the product needs. The user needs read-your-writes for their own account, which is weaker than linearizability for every reader. Name the mechanism: the leader acknowledged the write, but the follower that served the page had not applied it yet, so the read returned an older value. Confirm it by comparing the replication lag at the time with the page's read path. Fixes: send the current user's account reads to the leader for a short window after a write, or carry the write's log position in the session and read only from a replica that has reached it. A linearizable read through the leader is the simplest option but costs latency and leader load. Do not move the whole service to synchronous replication just for this, because that trades write latency and availability for a problem limited to one page. Accept staleness for pages such as listings, where a few seconds are harmless. Interview angle: separate the user-visible guarantee from linearizability, and state the cost of each option. Production angle: alert on replication lag and add a test that writes and then reads through the replica path.
+grader: manual-review
+status: PUBLISHED

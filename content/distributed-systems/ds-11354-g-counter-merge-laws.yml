@@ -1,0 +1,59 @@
+id: ds-11354-g-counter-merge-laws
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Merging G-Counters in Different Orders
+skills:
+- conflict-resolution
+- last-write-wins
+- crdt
+- merge
+objectives:
+- Merging G-Counters in Different Orders
+statement: 'Three replicas each hold a G-counter, an array with one slot per replica, where slot i counts the increments made at replica i. Merging takes the element-wise maximum. The program prints four values separated by single spaces: the total of the merge of r1 and r2 (ab), whether ab equals the merge of r2 and r1 (ba), the total of the merge of ab with r3 (abc), and whether abc equals the merge of r3 with the merge of r2 and r1 (cab). What does it print?'
+reference_links:
+- https://crdt.tech/
+- https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf
+concepts:
+- DISTRIBUTED_SYSTEMS.conflict-resolution
+quiz:
+  snippet: |
+    import java.util.Arrays;
+
+    public class Main {
+        static int[] merge(int[] a, int[] b) {
+            int[] out = new int[a.length];
+            for (int i = 0; i < a.length; i++) {
+                out[i] = Math.max(a[i], b[i]);
+            }
+            return out;
+        }
+
+        static int total(int[] counter) {
+            return Arrays.stream(counter).sum();
+        }
+
+        public static void main(String[] args) {
+            int[] r1 = {3, 1, 0};
+            int[] r2 = {2, 4, 0};
+            int[] r3 = {0, 0, 5};
+            int[] ab = merge(r1, r2);
+            int[] ba = merge(r2, r1);
+            int[] abc = merge(ab, r3);
+            int[] cab = merge(r3, merge(r2, r1));
+            System.out.println(total(ab) + " " + Arrays.equals(ab, ba) + " "
+                + total(abc) + " " + Arrays.equals(abc, cab));
+        }
+    }
+  options:
+  - 7 false 12 true
+  - 7 true 12 true
+  - 6 true 12 true
+  - 7 true 8 true
+  answer: 1
+  explanation: The element-wise maximum is commutative, associative and idempotent, so the order of merging does not change the result. The merge of r1 and r2 is [3,4,0], with total 7, and it equals the reverse merge. Adding r3 gives [3,4,5], with total 12, and both groupings give that same array. Each merged slot keeps the largest count any replica has seen for it, so no increment is lost or double counted.
+grader: quiz
+status: PUBLISHED

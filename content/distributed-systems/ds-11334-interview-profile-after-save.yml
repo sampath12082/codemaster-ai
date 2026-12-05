@@ -1,0 +1,29 @@
+id: ds-11334-interview-profile-after-save
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: A Saved Name Reverts on Refresh in an Interview
+skills:
+- consistency
+- session-guarantees
+- read-your-writes
+- monotonic-reads
+objectives:
+- A Saved Name Reverts on Refresh in an Interview
+statement: 'In an interview you are told: a user saves a profile change and the save succeeds, but on refresh the old name appears about half the time. The app reads from a load-balanced pool of replicas. Walk through which session guarantees are broken, how you would confirm the cause, the fixes you would offer, and what you would avoid.'
+examples:
+- input: 'Scenario: A Saved Name Reverts on Refresh in an Interview'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://jepsen.io/consistency
+- https://learn.microsoft.com/en-us/azure/cosmos-db/consistency-levels
+concepts:
+- DISTRIBUTED_SYSTEMS.session-guarantees
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Clarify how the load balancer chooses replicas, the typical replication lag, and whether the write response returns a log position. Name the guarantees: read-your-writes for the user, and monotonic reads so the name does not flip back and forth on refresh. Mechanism: reads go to any replica, and some replicas have not applied the write yet, so the reads that land on them show the old name. Confirm it by splitting the failed refreshes by replica id and comparing their applied positions with the write position. Fix: the write response returns its commit position; the client keeps the highest position it has seen as a session token and sends it with each read; the read path chooses a replica at or beyond the token, or falls back to the leader. A simpler option is to send the user's own profile reads to the leader for a short window after a write. Avoid a fixed sleep or client retry, because lag can exceed any fixed delay, and avoid making every read synchronous. Interview angle: sticky sessions are a weaker option, since failover breaks them. Production angle: measure replica lag, count token fallbacks to the leader, and alert when those fallbacks rise.
+grader: manual-review
+status: PUBLISHED

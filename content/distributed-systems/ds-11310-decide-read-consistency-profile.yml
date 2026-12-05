@@ -1,0 +1,28 @@
+id: ds-11310-decide-read-consistency-profile
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Choosing Read Guarantees for Profile, Settings and Feed
+skills:
+- consistency
+- linearizability
+- real-time-order
+objectives:
+- Choosing Read Guarantees for Profile, Settings and Feed
+statement: A social network's profile page, settings page and activity feed all read from the same replicated store. Decide, for each page, whether reads must be linearizable, provide read-your-writes, or may be eventually consistent. Justify each choice, and say what it would cost to make every read linearizable.
+examples:
+- input: 'Scenario: Choosing Read Guarantees for Profile, Settings and Feed'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://jepsen.io/consistency
+- https://learn.microsoft.com/en-us/azure/cosmos-db/consistency-levels
+concepts:
+- DISTRIBUTED_SYSTEMS.linearizability
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Settings page: read-your-writes at least. A user who changes a privacy setting and sees the old value loses trust and may assume the change failed. Serve the owner's reads from the leader or from a replica that has reached the session's last write position. Full linearizability is not needed. Profile page: read-your-writes for the owner, and eventual consistency for visitors, since a bio that is a few seconds late is harmless. Activity feed: eventual consistency with monotonic reads inside a session, so posts do not appear and then disappear while a user scrolls. Feed ordering is already approximate, so linearizability adds cost without a visible benefit. Cost of making everything linearizable: every read goes through the leader or a quorum, which adds latency to each request, reduces availability during partitions, and concentrates load on the leader. Decision rule: pay for the strongest guarantee only where a stale read causes a wrong decision or a visible contradiction. When not to use strong reads: high-fanout views with no visible contradiction. Interview angle: state each guarantee, then tie it to a read path. Production angle: track read-after-write violations per page and alert on them.
+grader: manual-review
+status: PUBLISHED

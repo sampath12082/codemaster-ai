@@ -1,0 +1,29 @@
+id: ds-11361-decide-conflict-strategy-tools
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Conflict Strategies for Tickets, Calendars and Spreadsheets
+skills:
+- conflict-resolution
+- last-write-wins
+- crdt
+- merge
+objectives:
+- Conflict Strategies for Tickets, Calendars and Spreadsheets
+statement: 'A work tool needs conflict resolution for three kinds of data: ticket status, calendar events with attendee lists, and spreadsheet cells. For each, choose among last-write-wins, a merge-friendly data type, a single owner with conditional writes, and manual resolution. Justify each choice and state the failure mode it accepts.'
+examples:
+- input: 'Scenario: Conflict Strategies for Tickets, Calendars and Spreadsheets'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://crdt.tech/
+- https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf
+concepts:
+- DISTRIBUTED_SYSTEMS.conflict-resolution
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Ticket status: a single owner with conditional writes that check the version. Status changes follow rules, and a stale client must not silently reopen a closed ticket. The failure mode is that a user sees a rejected update and must retry. Calendar events: an observed-remove set for the attendee list, so that an added and a removed attendee both survive a concurrent edit correctly, and per-field last-write-wins with versions for the title and time. Deletes are recorded so that a deleted event does not return. The failure mode is that a concurrent time change can be overwritten by the field that wins. Spreadsheet cells: last-write-wins per cell with a version, so unrelated cells merge. Structural changes such as row inserts and formulas are not safe to merge automatically, so they go through manual resolution or a single owner. Rule: last-write-wins is acceptable only when losing an older update is harmless and the value stands on its own. Interview angle: match the strategy to what each change means. Production angle: simulate concurrent edits in tests and track conflict counts per data type.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,30 @@
+id: ds-11373-review-raft-follower-reads
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Acknowledged Writes and Follower Reads in a Configuration Service
+skills:
+- consensus
+- raft
+- paxos
+- leader-election
+- majorities
+objectives:
+- Acknowledged Writes and Follower Reads in a Configuration Service
+statement: Review this design. A Raft-based configuration service serves reads from any follower for speed. Clients expect that a read after a successful write sees the new configuration. The leader acknowledges a write as soon as it appends the entry to its own log. Identify the risks and propose a fix.
+examples:
+- input: 'Scenario: Acknowledged Writes and Follower Reads in a Configuration Service'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://raft.github.io/
+- https://lamport.azurewebsites.net/pubs/paxos-simple.pdf
+concepts:
+- DISTRIBUTED_SYSTEMS.consensus-raft
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Risks: acknowledging on append, before the entry is committed by a majority, means a leader failure can lose a write the client was told succeeded. A follower can serve a configuration that the cluster has not committed, or a value that a new leader will overwrite. Followers can also lag, so a read after a write can be stale. Proposal: acknowledge a write only after the entry is committed and applied. Serve linearizable reads through the leader, using a read index or a lease that is confirmed with a majority before the read is answered. If follower reads are needed for speed, bound their staleness, state the contract, and have the client send the commit index it has seen so the follower waits until it has applied that index. Trade-offs: leader reads cost leader load and a round trip; bounded follower reads stay fast but are not linearizable. Monitoring: apply lag per follower, and in tests the count of acknowledged writes that were later lost. When follower reads are fine: configuration caches with a stated bound on staleness. Interview angle: separate append from commit, and leader reads from follower reads.
+grader: manual-review
+status: PUBLISHED

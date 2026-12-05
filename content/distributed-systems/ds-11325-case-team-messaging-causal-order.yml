@@ -1,0 +1,30 @@
+id: ds-11325-case-team-messaging-causal-order
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Ordering Events on a Team Messaging Platform
+skills:
+- consistency
+- causality
+- eventual-consistency
+- happens-before
+objectives:
+- Ordering Events on a Team Messaging Platform
+statement: A team messaging platform runs in five regions. Users can post messages, reply in threads, react, edit and delete. Users report that a reaction sometimes appears before its message, that a reply appears before its parent, and that an edit sometimes reappears after a delete. Design the consistency model, the replication and metadata, the handling of partitions, the rollout, the tests, and the trade-offs.
+examples:
+- input: 'Scenario: Ordering Events on a Team Messaging Platform'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://jepsen.io/consistency
+- https://learn.microsoft.com/en-us/azure/cosmos-db/consistency-levels
+- https://cassandra.apache.org/doc/latest/
+concepts:
+- DISTRIBUTED_SYSTEMS.causal-eventual
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Ordering model: causal consistency for the events in each channel. Each channel has a home region that assigns one sequence to its writes, so all events in the channel have a total order, and every reaction, reply and edit names the event it depends on. Deletes are tombstones, and an edit that is older than a delete is ignored, so an edit cannot resurrect a deleted message. Replication: events carry their dependencies, and a replica buffers each event until its dependencies are present. Regional read replicas serve views with a per-user position bookmark, so the user never sees the channel move backwards. Partitions: the home region keeps ordering. A region cut off from the home region accepts writes into a local queue with a provisional marker, and the events are merged in home sequence after the heal. Rollout: shadow the dependency buffer, enable it per workspace, then per region, and replay recorded event logs with injected faults. Do not make presence or typing indicators linearizable; they can be eventually consistent. Metrics: buffer age, orphan replies, and edit-after-delete count, which must be zero. Trade-offs: the home region adds latency for distant users, buffering adds delay in rare cases, and tombstones keep deleted content longer, which affects retention. Interview and production angle: say which guarantees apply to which event types, and alert on buffer age.
+grader: manual-review
+status: PUBLISHED

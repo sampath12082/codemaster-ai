@@ -1,0 +1,30 @@
+id: ds-11324-diagnose-orphan-replies-after-partition
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Orphan Replies After a Partition Heals
+skills:
+- consistency
+- causality
+- eventual-consistency
+- happens-before
+objectives:
+- Orphan Replies After a Partition Heals
+statement: After a network partition between two regions heals, some users see replies that disappear and then return, and some replies show for a thread whose parent is missing. The store is eventually consistent, uses last-write-wins for each record, and does not track dependencies. Diagnose the cause, the immediate mitigation, and the fix.
+examples:
+- input: 'Scenario: Orphan Replies After a Partition Heals'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://jepsen.io/consistency
+- https://learn.microsoft.com/en-us/azure/cosmos-db/consistency-levels
+- https://cassandra.apache.org/doc/latest/
+concepts:
+- DISTRIBUTED_SYSTEMS.causal-eventual
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Immediate cause: during the partition each region accepted writes. When the partition healed, the replicas applied writes in arrival order, so a reply could become visible before its parent. The last-write-wins merge could also overwrite a newer thread document with an older copy from the other region, which made replies vanish and return. Evidence: write timestamps and replication positions around the heal, records whose parent id is absent, and the number of merges where a newer record was replaced by an older one. Immediate mitigation: rebuild affected thread views from the source events in a deterministic order, and show replies with a missing parent behind a placeholder. Pause cross-region replication only if data loss is still happening. Fix: attach dependency metadata to each write and buffer a write until its dependencies are present. Replace last-write-wins on the thread document with a merge that keeps every reply. Postmortem: add a partition test to staging and an alert on orphan replies. Production angle: clock skew makes timestamp order unreliable, so do not use it to establish causal order.
+grader: manual-review
+status: PUBLISHED
