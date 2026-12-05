@@ -1,0 +1,28 @@
+id: ds-11012-case-global-checkout-tracing
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Tracing a Checkout Across Regions and a Partner API
+skills:
+- observability
+- tracing
+- context-propagation
+objectives:
+- Tracing a Checkout Across Regions and a Partner API
+statement: A retailer runs checkout in two regions. It calls a third-party payment API that does not accept trace headers, and it uses an event bus between eight services. Engineers cannot tell why some payments take ten seconds. Propose the tracing design, the sampling and retention plan, what you would ask the partner for, the rollout, and the costs.
+examples:
+- input: 'Scenario: Tracing a Checkout Across Regions and a Partner API'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://www.w3.org/TR/trace-context/
+- https://opentelemetry.io/docs/concepts/signals/traces/
+concepts:
+- DISTRIBUTED_SYSTEMS.distributed-tracing
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Design: one trace per checkout that starts at the edge, propagates traceparent through synchronous calls, and writes the context into bus message headers so that consumers attach to the same trace. Because the partner does not accept headers, instrument the outbound client with a client span that records the call duration, the status and a request identifier that the partner returns, and ask the partner for that identifier in its logs and for latency figures. Sampling: tail sampling in a regional collector keeps slow and failed checkouts, and a low head rate gives the baseline; regional collectors keep traces inside their region for data-residency reasons. Rollout: start with checkout and the payment client, confirm that the orphan-span rate is near zero, then extend to the bus consumers. Costs: storage grows with the kept traces, so set retention per tier, and the collectors need memory for their buffer window. Customer trade-off: traces hold order metadata, so mask personal data before export.
+grader: manual-review
+status: PUBLISHED

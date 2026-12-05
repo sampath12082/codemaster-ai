@@ -1,0 +1,60 @@
+id: ds-11020-refactor-report-slis
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Move a Repeated SLI Rule Into One Helper
+skills:
+- reliability
+- slo
+- error-budgets
+objectives:
+- Move a Repeated SLI Rule Into One Helper
+statement: |
+  The method below reports two SLIs, one for checkout and one for search. Each branch repeats the ratio rule, including the zero-traffic case that returns 1.0. Refactor it so that the rule lives in one helper and the report text is unchanged, for example `A=0.9;B=1.0`. Keep the same signature.
+
+  ```
+  public String report(long goodA, long validA, long goodB, long validB) {
+      double a;
+      if (validA == 0) {
+          a = 1.0;
+      } else {
+          a = (double) goodA / validA;
+      }
+      double b;
+      if (validB == 0) {
+          b = 1.0;
+      } else {
+          b = (double) goodB / validB;
+      }
+      return "A=" + a + ";B=" + b;
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public String report(long goodA, long validA, long goodB, long validB)
+signature: public String report(long goodA, long validA, long goodB, long validB)
+examples:
+- input: goodA = 9, validA = 10, goodB = 0, validB = 0
+  output: '"A=0.9;B=1.0"'
+reference_links:
+- https://sre.google/workbook/implementing-slos/
+- https://sre.google/sre-book/service-level-objectives/
+concepts:
+- DISTRIBUTED_SYSTEMS.slo-sli
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public String report(long goodA, long validA, long goodB, long validB) {
+      return "A=" + ratio(goodA, validA) + ";B=" + ratio(goodB, validB);
+  }
+
+  private double ratio(long good, long valid) {
+      return valid == 0 ? 1.0 : (double) good / valid;
+  }
+grader: manual-review
+status: PUBLISHED

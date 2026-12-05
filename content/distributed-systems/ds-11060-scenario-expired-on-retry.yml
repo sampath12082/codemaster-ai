@@ -1,0 +1,28 @@
+id: ds-11060-scenario-expired-on-retry
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Tokens That Expire During a Retry Chain
+skills:
+- security
+- identity
+- token-propagation
+objectives:
+- Tokens That Expire During a Retry Chain
+statement: 'In an interview: a checkout flow forwards the user''s token to an inventory service, which forwards it to a pricing service. Under load, pricing returns an authorisation failure after a retry, even though the user is still logged in. Explain the likely causes, how you would investigate, what you would change, and what you would avoid.'
+examples:
+- input: 'Scenario: Tokens That Expire During a Retry Chain'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://datatracker.ietf.org/doc/html/rfc8693
+- https://datatracker.ietf.org/doc/html/rfc7519
+concepts:
+- DISTRIBUTED_SYSTEMS.token-propagation
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Clarify first: the token lifetime, the retry delay and count, and whether each hop reuses the original token or obtains a new one. Likely causes: the token expires during a slow chain of calls or a retry that starts after the token's lifetime has nearly run out, so the last hop sees an expired token; or the token is reused beyond its audience and pricing rejects it. Investigate: log the token expiry and the time at each hop, with the token value redacted, and find the hop where the remaining lifetime falls below the retry window. Change: keep the user token short-lived for the chain, obtain a narrow token through token exchange for each downstream hop, and budget the overall deadline so that retries stop before the token expires. Avoid: extending the user token lifetime to hide the symptom, or passing the user token to pricing without checking its audience. Cap retries with a deadline that the caller controls.
+grader: manual-review
+status: PUBLISHED
