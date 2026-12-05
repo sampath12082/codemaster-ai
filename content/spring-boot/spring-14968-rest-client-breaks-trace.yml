@@ -1,0 +1,32 @@
+id: spring-14968-rest-client-breaks-trace
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Trace Gaps Between Two Services on Spring Boot 3.2 After a Client Change
+skills:
+- micrometer-tracing
+- tracing
+- observability
+- zipkin
+- distributed-systems
+objectives:
+- Trace Gaps Between Two Services on Spring Boot 3.2 After a Client Change
+statement: On Spring Boot 3.2, a checkout service calls a shipping service. After a change, traces show the checkout service's span and then a gap, and the shipping service starts a new trace. The change created the outgoing HTTP client with new code, not with the injected builder. What do you check, and what do you change?
+examples:
+- input: 'Scenario: Trace Gaps Between Two Services on Spring Boot 3.2 After a Client Change'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-boot/reference/actuator/tracing.html
+- https://docs.spring.io/spring-boot/reference/features/logging.html
+concepts:
+- SPRING_BOOT.tracing-micrometer
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the client was built outside the Spring bean, so the instrumentation that adds the trace headers does not apply to its calls. The shipping service then sees no parent, and it starts a new trace. Fix: inject the RestClient.Builder bean, or the RestTemplate bean, and build the client from it. Check that the outgoing request carries the traceparent header, by reading it in a test server or a debug log. Test the checkout path end to end, and confirm that one trace covers both services. Production angle: add a test that fails when a trace header is missing on an outgoing call.
+grader: manual-review
+status: PUBLISHED

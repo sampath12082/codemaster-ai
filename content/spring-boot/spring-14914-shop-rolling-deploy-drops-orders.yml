@@ -1,0 +1,32 @@
+id: spring-14914-shop-rolling-deploy-drops-orders
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Dropped Orders During Rolling Deploys of a Shop on Spring Boot 3.5
+skills:
+- actuator
+- health-probes
+- kubernetes
+- liveness
+- readiness
+objectives:
+- Dropped Orders During Rolling Deploys of a Shop on Spring Boot 3.5
+statement: An online shop runs its order API on Spring Boot 3.5 with five pods. During each rolling deploy, a few customers see failed checkouts. The API has probes configured, but they point at the default health endpoint, and the app stops at once when Kubernetes sends the stop signal. Plan the fix.
+examples:
+- input: 'Scenario: Dropped Orders During Rolling Deploys of a Shop on Spring Boot 3.5'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-boot/reference/actuator/endpoints.html
+- https://docs.spring.io/spring-boot/reference/actuator/metrics.html
+concepts:
+- SPRING_BOOT.probes
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Analysis: the stop signal arrives while requests are still running, and the readiness probe is not yet reporting that the pod is leaving, so the load balancer keeps sending new checkouts to a pod that is closing. Plan: enable graceful shutdown with server.shutdown set to graceful, so in-flight requests finish. Boot then sets the readiness state to refuse traffic when the shutdown starts. Use the readiness and liveness probe paths. Set a pre-stop delay in the pod spec so the load balancer removes the pod before the app stops taking calls. Test by running a load test during a deploy and counting failed checkouts. Trade-offs: a longer shutdown slows each deploy. Success measure: no failed checkouts during a deploy at normal load.
+grader: manual-review
+status: PUBLISHED

@@ -9,7 +9,7 @@ Target for every metric: 95%. Metrics below target are flagged INCOMPLETE.
 | Technology | Concepts | Question types | Difficulty | Versions | Coding challenges | Tagged items | Status |
 |---|---|---|---|---|---|---|---|
 | Java | 100.0% | 100.0% | 99.8% | 100.0% | 100.0% | 5736 / 5766 | COMPLETE |
-| Spring Boot | 61.5% | 59.7% | 59.3% | 60.4% | 59.5% | 1693 / 1703 | INCOMPLETE |
+| Spring Boot | 64.5% | 62.7% | 62.3% | 63.2% | 62.5% | 1778 / 1788 | INCOMPLETE |
 | AWS | 69.0% | 5.5% | 10.0% | 69.0% | 0.0% | 147 / 181 | INCOMPLETE |
 | Distributed systems | 100.0% | 100.0% | 98.9% | 100.0% | 100.0% | 1992 / 1992 | COMPLETE |
 | Solution architecture | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 448 / 448 | COMPLETE |
@@ -201,7 +201,7 @@ None.
 
 **Status: INCOMPLETE.** 5 of 5 metrics are below the 95% target.
 
-Published items: 1703. Tagged: 1693. Untagged: 10. Countable concepts: 200. Versions: 2.5, 2.7, 3.0, 3.2, 3.5.
+Published items: 1788. Tagged: 1778. Untagged: 10. Countable concepts: 200. Versions: 2.5, 2.7, 3.0, 3.2, 3.5.
 
 Untagged items are not counted, so every number below is a lower bound until they are tagged.
 
@@ -209,11 +209,11 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 | Metric | Achieved / possible | Value | Target | Status |
 |---|---|---|---|---|
-| Concept coverage | 123 / 200 | 61.5% | 95% | INCOMPLETE |
-| Question type coverage | 1671 / 2800 | 59.7% | 95% | INCOMPLETE |
-| Difficulty coverage | 949 / 1600 | 59.3% | 95% | INCOMPLETE |
-| Version coverage | 547 / 905 | 60.4% | 95% | INCOMPLETE |
-| Coding challenge coverage | 119 / 200 | 59.5% | 95% | INCOMPLETE |
+| Concept coverage | 129 / 200 | 64.5% | 95% | INCOMPLETE |
+| Question type coverage | 1755 / 2800 | 62.7% | 95% | INCOMPLETE |
+| Difficulty coverage | 997 / 1600 | 62.3% | 95% | INCOMPLETE |
+| Version coverage | 572 / 905 | 63.2% | 95% | INCOMPLETE |
+| Coding challenge coverage | 125 / 200 | 62.5% | 95% | INCOMPLETE |
 
 ### Coverage by domain
 
@@ -225,7 +225,7 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 | Web and REST | 30 | 80.0% | 80.0% | 80.0% | INCOMPLETE |
 | Data access | 31 | 93.5% | 87.8% | 87.5% | INCOMPLETE |
 | Security | 30 | 100.0% | 100.0% | 97.5% | OK |
-| Observability and operations | 24 | 12.5% | 8.6% | 8.9% | INCOMPLETE |
+| Observability and operations | 24 | 37.5% | 33.6% | 33.9% | INCOMPLETE |
 | Messaging and integration | 5 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
 | Testing | 9 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
 | Performance and startup | 5 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
@@ -237,45 +237,45 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 
 | Format | Items | Concepts with the format | Concepts without |
 |---|---|---|---|
-| MCQ | 125 | 123 | 77 |
-| MULTI_SELECT | 118 | 119 | 81 |
-| FILL_BLANK | 120 | 120 | 80 |
-| TRUE_FALSE | 123 | 119 | 81 |
-| OUTPUT_PREDICTION | 120 | 119 | 81 |
-| DEBUGGING | 119 | 119 | 81 |
-| CODE_COMPLETION | 119 | 119 | 81 |
-| CODING_CHALLENGE | 135 | 119 | 81 |
-| REFACTORING | 119 | 119 | 81 |
-| SCENARIO_INTERVIEW | 119 | 119 | 81 |
-| ARCHITECTURE_REVIEW | 119 | 119 | 81 |
-| DESIGN_DECISION | 119 | 119 | 81 |
-| PRODUCTION_DIAGNOSIS | 119 | 119 | 81 |
-| CASE_STUDY | 119 | 119 | 81 |
+| MCQ | 131 | 129 | 71 |
+| MULTI_SELECT | 124 | 125 | 75 |
+| FILL_BLANK | 127 | 126 | 74 |
+| TRUE_FALSE | 129 | 125 | 75 |
+| OUTPUT_PREDICTION | 126 | 125 | 75 |
+| DEBUGGING | 125 | 125 | 75 |
+| CODE_COMPLETION | 125 | 125 | 75 |
+| CODING_CHALLENGE | 141 | 125 | 75 |
+| REFACTORING | 125 | 125 | 75 |
+| SCENARIO_INTERVIEW | 125 | 125 | 75 |
+| ARCHITECTURE_REVIEW | 125 | 125 | 75 |
+| DESIGN_DECISION | 125 | 125 | 75 |
+| PRODUCTION_DIAGNOSIS | 125 | 125 | 75 |
+| CASE_STUDY | 125 | 125 | 75 |
 
 ### Difficulty levels (Level 3)
 
 | Level | Source | Items | Concepts with the level | Concepts without |
 |---|---|---|---|---|
-| L1 Beginner | not produced by the mapping | 115 | 111 | 89 |
-| L2 Basic | mapped from EASY | 245 | 122 | 78 |
-| L3 Intermediate | mapped from MEDIUM | 260 | 120 | 80 |
-| L4 Advanced | mapped from HARD | 252 | 120 | 80 |
-| L5 Senior Engineer | not produced by the mapping | 345 | 119 | 81 |
-| L6 Lead Engineer | not produced by the mapping | 119 | 119 | 81 |
-| L7 Architect | not produced by the mapping | 238 | 119 | 81 |
-| L8 Engineering Manager | not produced by the mapping | 119 | 119 | 81 |
+| L1 Beginner | not produced by the mapping | 121 | 117 | 83 |
+| L2 Basic | mapped from EASY | 258 | 128 | 72 |
+| L3 Intermediate | mapped from MEDIUM | 272 | 126 | 74 |
+| L4 Advanced | mapped from HARD | 264 | 126 | 74 |
+| L5 Senior Engineer | not produced by the mapping | 363 | 125 | 75 |
+| L6 Lead Engineer | not produced by the mapping | 125 | 125 | 75 |
+| L7 Architect | not produced by the mapping | 250 | 125 | 75 |
+| L8 Engineering Manager | not produced by the mapping | 125 | 125 | 75 |
 
 ### Versions
 
 | Version | Applicable concepts | Covered | Value |
 |---|---|---|---|
-| 2.5 | 167 | 100 | 59.9% |
-| 2.7 | 169 | 101 | 59.8% |
-| 3.0 | 176 | 102 | 58.0% |
-| 3.2 | 196 | 122 | 62.2% |
-| 3.5 | 197 | 122 | 61.9% |
+| 2.5 | 167 | 105 | 62.9% |
+| 2.7 | 169 | 106 | 62.7% |
+| 3.0 | 176 | 107 | 60.8% |
+| 3.2 | 196 | 127 | 64.8% |
+| 3.5 | 197 | 127 | 64.5% |
 
-### Missing concepts (77 of 200)
+### Missing concepts (71 of 200)
 
 
 **Web and REST > Filters and interceptors > Request pipeline**
@@ -298,23 +298,8 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 
 - `SPRING_BOOT.hibernate-6-changes` Hibernate 6 behaviour changes in Boot 3 (Hibernate 5.6 in Boot 2) [3.0, 3.2, 3.5]
 
-**Observability and operations > Actuator > Endpoints**
-
-- `SPRING_BOOT.probes` Liveness and readiness probes for Kubernetes [2.5, 2.7, 3.0, 3.2, 3.5]
-
-**Observability and operations > Metrics and tracing > Metrics**
-
-- `SPRING_BOOT.micrometer-metrics` Micrometer registries and custom meters [2.5, 2.7, 3.0, 3.2, 3.5]
-- `SPRING_BOOT.metric-cardinality` Tag cardinality explosions [2.5, 2.7, 3.0, 3.2, 3.5]
-
-**Observability and operations > Metrics and tracing > Tracing**
-
-- `SPRING_BOOT.tracing-spring-cloud-sleuth` Spring Cloud Sleuth (Boot 2.x) [2.5, 2.7] (micro-concept of SPRING_BOOT.distributed-tracing)
-- `SPRING_BOOT.tracing-micrometer` Micrometer Tracing (Boot 3.x) [3.0, 3.2, 3.5] (micro-concept of SPRING_BOOT.distributed-tracing)
-
 **Observability and operations > Logging > Configuration**
 
-- `SPRING_BOOT.logging-levels` Logging levels and logger configuration [2.5, 2.7, 3.0, 3.2, 3.5]
 - `SPRING_BOOT.structured-logging` Structured (JSON) logging [3.5]
 
 **Observability and operations > Lifecycle and shutdown > Shutdown**
