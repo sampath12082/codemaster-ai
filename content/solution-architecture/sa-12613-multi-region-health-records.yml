@@ -1,0 +1,30 @@
+id: sa-12613-multi-region-health-records
+technology: SOLUTION_ARCHITECTURE
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Multi-Region Patient Records Across Two Countries
+skills:
+- multi-region
+- failover
+- replication
+- data-residency
+- quorum
+objectives:
+- Multi-Region Patient Records Across Two Countries
+statement: A national health network runs a patient records system used by 40 hospitals in two countries. Records must stay in the country where the patient was treated. Clinicians need to open a record within 2 seconds from any hospital. The network accepts at most 30 minutes of full-country downtime each year. The team wants a multi-region design with one shared patient index that supports referrals between countries. Plan the regions, the data split, the index, the failover, the constraints and the rollout. Say what a clinician sees during a regional outage.
+examples:
+- input: 'Scenario: Multi-Region Patient Records Across Two Countries'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/welcome.html
+- https://sre.google/sre-book/table-of-contents/
+concepts:
+- SOLUTION_ARCHITECTURE.sa-multi-region
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Clarify first: which fields form the index and whether the index may hold personal data outside the country, what the 2 second target means at the edge, how referrals are authorised, and which care must continue during an outage. Design: each country has its own regional stack, and each record is stored only in the country of treatment. The cross-country index holds only the minimum needed to find a patient, such as a pseudonymous identifier and the home country, and it is held in the country that owns the patient's data so it does not move personal data abroad. A referral retrieves the record through an authorised request to the owning country's stack. Latency: hospitals connect to their national stack, which is close to them, so the 2 second target is met for in-country reads; referral reads are allowed a longer target that is stated to clinicians. Failover: each country has a standby in another region of the same country, with asynchronous replication and a measured recovery point, and promotion is scripted and tested. Constraints: audit logs for every access, a documented legal basis for each data flow, and no shared global cache for records. Rollout: start with one hospital group in one country, compare access latency and error rates, then add hospitals in waves. Outage: during a regional failure, clinicians see the last replicated record with a visible timestamp, can still document new care in a local downtime form that is merged later, and see a clear message when a referral is unavailable. Measure: access latency by hospital, recovery point and time per drill, audit completeness and the number of downtime minutes against the 30 minute budget. Trade-off: country separation adds cost and duplicate operations, but it meets the law and keeps the trust that the network needs.
+grader: manual-review
+status: PUBLISHED

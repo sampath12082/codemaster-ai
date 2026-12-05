@@ -1,0 +1,69 @@
+id: sa-12650-refactor-retention-action
+technology: SOLUTION_ARCHITECTURE
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Flatten the Retention Action Without Changing Results
+skills:
+- compliance
+- data-residency
+- retention
+- audit-evidence
+- data-minimisation
+objectives:
+- Flatten the Retention Action Without Changing Results
+statement: |
+  The method below decides what to do with a record at the end of its retention. It returns the same answer for every input, but the nested structure hides the rules. Refactor it so that every input returns the same string as before. Rules: a record on legal hold is kept. A record with no fixed end is kept. A record whose end has passed is archived first when archiveFirst is set, and deleted otherwise. Any other record is kept.
+
+  ```
+  public String retentionAction(boolean hasEnd, boolean pastEnd, boolean legalHold, boolean archiveFirst) {
+      String action;
+      if (legalHold) {
+          action = "keep";
+      } else {
+          if (hasEnd) {
+              if (pastEnd) {
+                  if (archiveFirst) {
+                      action = "archive-then-delete";
+                  } else {
+                      action = "delete";
+                  }
+              } else {
+                  action = "keep";
+              }
+          } else {
+              action = "keep";
+          }
+      }
+      return action;
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public String retentionAction(boolean hasEnd, boolean pastEnd, boolean legalHold, boolean archiveFirst)
+signature: public String retentionAction(boolean hasEnd, boolean pastEnd, boolean legalHold, boolean archiveFirst)
+examples:
+- input: true, true, false, true
+  output: '"archive-then-delete"'
+- input: true, true, true, false
+  output: '"keep"'
+reference_links:
+- https://gdpr-info.eu/
+- https://www.iso.org/standard/27001
+concepts:
+- SOLUTION_ARCHITECTURE.sa-compliance-residency
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public String retentionAction(boolean hasEnd, boolean pastEnd, boolean legalHold, boolean archiveFirst) {
+      if (legalHold || !hasEnd || !pastEnd) {
+          return "keep";
+      }
+      return archiveFirst ? "archive-then-delete" : "delete";
+  }
+grader: manual-review
+status: PUBLISHED

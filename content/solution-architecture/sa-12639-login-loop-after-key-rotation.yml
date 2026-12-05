@@ -1,0 +1,31 @@
+id: sa-12639-login-loop-after-key-rotation
+technology: SOLUTION_ARCHITECTURE
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Login Loops and Old Tokens After a Signing Key Rotation
+skills:
+- identity
+- oauth2
+- openid-connect
+- tokens
+- authorisation
+objectives:
+- Login Loops and Old Tokens After a Signing Key Rotation
+statement: The identity provider rotated its token signing key on Tuesday. Since then some users are caught in a sign-in loop, and one internal API still accepts tokens signed with the old key for about two hours. The API caches the key set for two hours, the web gateway refreshes its key set every hour, and the rotation runbook says to publish the new key and remove the old one at the same time. Diagnose the immediate causes, the design gap, and the fix you would make first and later.
+examples:
+- input: 'Scenario: Login Loops and Old Tokens After a Signing Key Rotation'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://www.rfc-editor.org/rfc/rfc6749
+- https://openid.net/specs/openid-connect-core-1_0.html
+- https://www.rfc-editor.org/rfc/rfc7519
+concepts:
+- SOLUTION_ARCHITECTURE.sa-identity-architecture
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Immediate causes: the loop comes from the gateway and the identity provider disagreeing about which key signs new tokens. Some instances of the gateway still hold the old key set, so they reject tokens signed with the new key and send users back to sign in. The API accepting old tokens for two hours is the cache lifetime: it keeps the old key set until its own refresh, so tokens signed with the removed key are accepted for longer than intended. Design gap: the runbook removes the old key at the same moment as the new key is published, and it assumes every consumer refreshes at once. Evidence: the key identifiers in the token headers, the key set version each instance serves, the refresh timestamps in the gateway and the API, and the sign-in failure rate by instance. Fix first: restore the old key for a stated overlap window until every cache has refreshed, and force a key set refresh on the gateway instances that are stuck. Later: publish the new key, wait for the longest cache lifetime plus margin, then retire the old key; add a key identifier check and a metric for the key version on each instance; and document the rotation as a tested procedure with a rollback. Measure the overlap window needed and the loop rate during rotation in the next test.
+grader: manual-review
+status: PUBLISHED

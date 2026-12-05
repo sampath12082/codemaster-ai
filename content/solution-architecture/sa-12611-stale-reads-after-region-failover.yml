@@ -1,0 +1,30 @@
+id: sa-12611-stale-reads-after-region-failover
+technology: SOLUTION_ARCHITECTURE
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Lost Edits After a Regional Failover
+skills:
+- multi-region
+- failover
+- replication
+- data-residency
+- quorum
+objectives:
+- Lost Edits After a Regional Failover
+statement: After a regional outage, the standby region was promoted. Customers report that profile edits made in the last few minutes before the outage are missing, and some screens show old values. The replication dashboard showed a lag of 40 to 90 seconds all week, the runbook states a recovery point of 5 minutes, and the on-call engineer promoted the standby without checking the lag. Diagnose the immediate cause, the contributing causes, and the fix you would ship first and then later.
+examples:
+- input: 'Scenario: Lost Edits After a Regional Failover'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/welcome.html
+- https://sre.google/sre-book/table-of-contents/
+concepts:
+- SOLUTION_ARCHITECTURE.sa-multi-region
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Immediate cause: writes acknowledged in the failed primary during the last 40 to 90 seconds had not yet reached the standby, so promotion left them out. This is how asynchronous replication behaves. The loss is within the stated 5 minute recovery point, so the design met its objective; the gap is that the operator and customers were not told the expected loss window. Contributing causes: the runbook does not check replication lag before promotion, the lag alert threshold sits above the normal lag, and a cache in front of the profile service kept entries written after the promotion point, so some screens showed old values. Evidence: the standby's replication position at promotion against the last commit position of the primary, cache entries with versions older than the promotion point, and application logs of acknowledged writes in the lag window. Mitigation now: list the affected profiles, tell customers which edits to re-enter, export the primary's log if the region can be reached, and clear the cache. Fix first: make promotion show the current lag and the expected loss window before an operator confirms, and alert at a lag near the recovery point. Later: decide whether profile edits need synchronous confirmation from the paired region, which costs latency on every write, or whether the recovery point is a documented business choice that customers accept. Measure lag per table and the recovery point actually reached in each game day.
+grader: manual-review
+status: PUBLISHED

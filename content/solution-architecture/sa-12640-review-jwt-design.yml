@@ -1,0 +1,31 @@
+id: sa-12640-review-jwt-design
+technology: SOLUTION_ARCHITECTURE
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Reviewing a Token Design for a Customer Portal
+skills:
+- identity
+- oauth2
+- openid-connect
+- tokens
+- authorisation
+objectives:
+- Reviewing a Token Design for a Customer Portal
+statement: Review this design. The customer portal issues JWTs that contain the user's roles and have a lifetime of 30 days. Revocation is not supported, so logout deletes the token only in the browser. The refresh token is stored in local storage in the browser. One service decodes the token without checking its signature, because verification was slow in tests. The API accepts any audience. Identify the risks, propose changes, and say what you would keep.
+examples:
+- input: 'Scenario: Reviewing a Token Design for a Customer Portal'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://www.rfc-editor.org/rfc/rfc6749
+- https://openid.net/specs/openid-connect-core-1_0.html
+- https://www.rfc-editor.org/rfc/rfc7519
+concepts:
+- SOLUTION_ARCHITECTURE.sa-identity-architecture
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Risks: a 30 day token that cannot be revoked means a stolen token works for a month, and logout does nothing on the server, so the user's session stays valid. Local storage is readable by any script that runs in the page, so a single cross-site scripting bug yields long-lived refresh credentials. Decoding without a signature check lets anyone forge a token that the service trusts, which is an authentication bypass. Accepting any audience lets a token issued for another service be replayed here. Roles copied into the token are stale until expiry. Changes: issue short-lived access tokens with a specific audience and verify signature, issuer, audience and expiry on every service; keep refresh tokens server-side behind a backend-for-frontend with an HTTP-only session cookie; support revocation by ending the server-side session and by checking a revocation list or session version for sensitive actions; take roles from a live policy check for sensitive operations. Keep: a single identity provider for the portal, the use of standard claims, and the separation of the access token from the session. Measure: lifetime of tokens in circulation, the number of services that skip verification (must be zero), revocation time after logout, and the share of requests that pass the audience check.
+grader: manual-review
+status: PUBLISHED

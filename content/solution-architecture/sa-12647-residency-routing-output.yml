@@ -1,0 +1,54 @@
+id: sa-12647-residency-routing-output
+technology: SOLUTION_ARCHITECTURE
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Routing Writes by Home Region
+skills:
+- compliance
+- data-residency
+- retention
+- audit-evidence
+- data-minimisation
+objectives:
+- Routing Writes by Home Region
+statement: A router keeps a map from tenant to home region. For each write, it routes the write when the tenant's home region is one of the two approved regions, and rejects it otherwise. A tenant with no entry in the map gets the region name unassigned. The program below processes four writes, counts routed and rejected writes, and prints the two counts and the home region of tenant t-ap. What does it print?
+reference_links:
+- https://gdpr-info.eu/
+- https://www.iso.org/standard/27001
+concepts:
+- SOLUTION_ARCHITECTURE.sa-compliance-residency
+quiz:
+  snippet: |
+    import java.util.*;
+
+    public class Main {
+        public static void main(String[] args) {
+            Map<String, String> homeRegion = new HashMap<>();
+            homeRegion.put("t-eu", "eu-west");
+            homeRegion.put("t-us", "us-east");
+            String[] writes = {"t-eu", "t-us", "t-eu", "t-ap"};
+            int routed = 0;
+            int rejected = 0;
+            for (String tenant : writes) {
+                String region = homeRegion.getOrDefault(tenant, "unassigned");
+                if (region.equals("eu-west") || region.equals("us-east")) {
+                    routed++;
+                } else {
+                    rejected++;
+                }
+            }
+            System.out.println(routed + " " + rejected + " " + homeRegion.get("t-ap"));
+        }
+    }
+  options:
+  - 3 1 null
+  - 4 0 null
+  - 3 1 unassigned
+  - 2 2 null
+  answer: 0
+  explanation: Three writes belong to tenants with an approved home region, so they are routed. The write for t-ap finds no map entry, so its region is unassigned and it is rejected. Calling get on the map for t-ap returns null, which is printed as null, not as unassigned, because the default is used only in the lookup. Routing rules that depend on a default need to be tested for missing tenants, since a missing entry is a residency risk, not a neutral case.
+grader: quiz
+status: PUBLISHED
