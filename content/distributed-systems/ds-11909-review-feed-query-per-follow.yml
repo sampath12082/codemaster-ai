@@ -1,0 +1,30 @@
+id: ds-11909-review-feed-query-per-follow
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Reviewing a Feed That Queries Every Followed Account
+skills:
+- news-feed
+- fan-out
+- timelines
+- pagination
+- caching
+objectives:
+- Reviewing a Feed That Queries Every Followed Account
+statement: Review this design. When a user opens the feed, the feed service reads the list of up to 800 followed account ids, then calls the post service once per account in parallel, merges the results in memory, and returns the first 20 posts. There is no cache and no timeline store. Under load, the p99 feed latency has reached 2 seconds. Identify the risks, propose changes, and say what you would keep.
+examples:
+- input: 'Scenario: Reviewing a Feed That Queries Every Followed Account'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://aws.amazon.com/builders-library/
+- https://redis.io/docs/latest/develop/data-types/sorted-sets/
+concepts:
+- DISTRIBUTED_SYSTEMS.design-feed
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Risks: the request fan-out is 800 calls per page view, so tail latency is set by the slowest call and a single slow shard delays the whole feed. The post service absorbs read traffic in proportion to page views multiplied by followed accounts, and an outage there blanks the feed. Merging 800 lists in memory costs memory and CPU on each request. Changes: precompute a bounded timeline per user as the main read path, with the fan-out on write for ordinary authors and a read-time merge only for the largest accounts. Cache the hydrated post bodies by post id with a short time to live. Use a cursor for pagination. Add a per-call timeout and a fallback that returns the cached first page with a partial flag, rather than failing. Keep: the parallel calls for the few large accounts, and the in-memory merge over a small set. Measure: calls per page view, cache hit rate, p99 at each stage, and the share of feed views that use the fallback. Trade-off: the timeline store adds storage and a background fan-out job that must be monitored, and freshness depends on how fast that job runs.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,30 @@
+id: ds-11911-feed-latency-after-celebrity-post
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Feed Latency Spikes After a Celebrity Post
+skills:
+- news-feed
+- fan-out
+- timelines
+- pagination
+- caching
+objectives:
+- Feed Latency Spikes After a Celebrity Post
+statement: Monitoring shows that feed p99 latency rises from 150 milliseconds to 3 seconds for about 10 minutes each time a celebrity account with 40 million followers publishes. Cache hit rates for timelines drop during the spike, and the write queue for the fan-out job grows to millions of messages. Diagnose the immediate cause, the design gap, and what you would change first and later.
+examples:
+- input: 'Scenario: Feed Latency Spikes After a Celebrity Post'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://aws.amazon.com/builders-library/
+- https://redis.io/docs/latest/develop/data-types/sorted-sets/
+concepts:
+- DISTRIBUTED_SYSTEMS.design-feed
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Immediate cause: the celebrity's post was fanned out on write to every follower, so the fan-out job wrote 40 million timeline entries. The write queue backed up, and timelines for other users were updated late. Reads that touched recently changed keys missed the cache and fell back to slower paths, which raised p99. Evidence: the fan-out queue depth and consumer lag, the per-account fan-out count for the post, cache miss rates on timeline keys, and the p99 split by path. Mitigation now: stop fan-out for that author, switch that author to read-time merge, and scale the fan-out consumers if the backlog must clear. Design gap: no threshold above which an author is handled differently, so one post could create a write storm. Fix first: a follower threshold that routes large accounts to read-time merge, plus a rate limit on fan-out per producer. Later: bound each consumer's batch size, prioritise fan-out by activity so active users see new posts first, and add an alert on fan-out lag. Postmortem: a load test that publishes from a simulated large account before each release that touches the feed path.
+grader: manual-review
+status: PUBLISHED

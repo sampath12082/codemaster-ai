@@ -1,0 +1,30 @@
+id: ds-11912-feed-regional-marketplace
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: A Seller Feed Across Three Regions
+skills:
+- news-feed
+- fan-out
+- timelines
+- pagination
+- caching
+objectives:
+- A Seller Feed Across Three Regions
+statement: A regional online marketplace shows each buyer a feed of new listings from sellers they follow. Buyers and sellers live in three regions. A seller can delete a listing, and a buyer who blocks a seller must stop seeing that seller's listings. Plan the feed design, the handling of deletes and blocks across regions, the rollout, and the operational checks. Include what buyers see during a regional outage.
+examples:
+- input: 'Scenario: A Seller Feed Across Three Regions'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://aws.amazon.com/builders-library/
+- https://redis.io/docs/latest/develop/data-types/sorted-sets/
+concepts:
+- DISTRIBUTED_SYSTEMS.design-feed
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Diagnosis: buyers expect fresh listings, but a deleted or blocked listing must not remain visible, and cross-region replication takes time. Design: precompute each buyer's feed in the buyer's home region, with fan-out on write from the seller's region through a replicated event log. Sellers with many buyers use read-time merge. Deletes and blocks are events on the same log, and the read path checks a small visibility store, held in the buyer's region, before returning each listing, so a removed listing disappears on the next read even if the timeline still holds its id. Cross-region: keep a home region for each buyer, and replicate the timeline and visibility data asynchronously. Accept that a new listing may appear a few seconds late in another region, but never accept a deleted listing after the visibility check. Rollout: run the new feed in shadow for one region, compare the ids against the old feed, then switch region by region with a flag and a rollback to the current feed. Operational checks: fan-out lag per region, visibility-store replication lag, hidden listings served (must be zero), and feed p99. Outage: if a region is cut off, buyers in that region see their last precomputed feed with a notice that listings may be stale, and buyers elsewhere are unaffected. Trade-offs: the visibility store is an extra dependency on the read path, so it must be fast and replicated, and the design costs more storage for the per-region copies. Customer view: fresh listings within seconds in normal operation, a clear stale notice during an outage, and no deleted listing shown.
+grader: manual-review
+status: PUBLISHED
