@@ -1,0 +1,30 @@
+id: ds-11711-flat-throughput-after-scale-out
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Throughput Stays Flat After Adding Instances
+skills:
+- horizontal-scaling
+- stateless-services
+- load-balancing
+- session-state
+- capacity
+objectives:
+- Throughput Stays Flat After Adding Instances
+statement: A team scaled a checkout API from 5 to 15 instances during a promotion. Throughput rose for a few minutes, then stayed flat at about 1800 requests per second. CPU on each instance fell from 80 percent to 30 percent. Database connection wait time rose, and the database reported that its maximum connection limit had been reached. Diagnose the problem, list the immediate and root causes, the evidence you would collect, the mitigation now, and the fix that prevents a repeat.
+examples:
+- input: 'Scenario: Throughput Stays Flat After Adding Instances'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://aws.amazon.com/builders-library/
+- https://kubernetes.io/docs/concepts/workloads/controllers/deployment/
+concepts:
+- DISTRIBUTED_SYSTEMS.horizontal-scaling
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Immediate cause: the instances are waiting for database connections, so adding instances adds waiting callers, not throughput. Root cause: each instance holds a connection pool of 40, so 15 instances can ask for up to 600 connections while the database accepts far fewer; pool wait time rises and the request queue grows. Low CPU on the instances confirms they are not the bottleneck. Evidence: pool wait time and active connections per instance, the database connection limit and its count over time, query latency on the database, and lock waits on any hot row. Mitigation now: stop scaling out, reduce each pool so the total stays under the database limit, and raise the database limit only after checking its memory use. Fix: size pools from the database limit divided by instance count, with headroom; put a connection proxy in front of the database; and add autoscaling triggers on pool wait time and request latency, not on CPU alone. Check that the promotion does not also hit a single hot stock row, which limits throughput whatever the instance count. Postmortem: record the rule that instances times connections per instance must stay under the database limit, and add that check to the deployment checklist.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,31 @@
+id: ds-11775-choose-cache-or-database-scale
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Sizing a Cache Versus Scaling the Database
+skills:
+- capacity-estimation
+- requests-per-second
+- storage
+- bandwidth
+- peak-factor
+- headroom
+objectives:
+- Sizing a Cache Versus Scaling the Database
+statement: A read-heavy service has 800 million stored records of 2 kilobytes each, and about 60,000 reads per second at peak. Ninety percent of reads are for the most recent 5 percent of records. The team can add a cache sized to hold the hot set, or scale the database to serve the full read rate. Estimate the memory and the database load for each option, choose one, and explain the assumptions that could change the choice.
+examples:
+- input: 'Scenario: Sizing a Cache Versus Scaling the Database'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://aws.amazon.com/builders-library/
+- https://sre.google/sre-book/table-of-contents/
+concepts:
+- DISTRIBUTED_SYSTEMS.capacity-estimation
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Estimates: the full data set is 800 million times 2 KB, about 1.6 TB before replication and index overhead, so it does not fit in one cache node and scaling the database for all of it is costly. The hot set is 5 percent of records, which is 40 million times 2 KB, about 80 GB. A cache of about 100 to 120 GB across a cluster, with headroom and per-entry overhead, holds the 90 percent of reads, so the miss rate is about 10 percent. Database load with the cache is about 6,000 reads per second at peak, which a replicated database handles comfortably. Without a cache, 60,000 reads per second reach the database, which may need many replicas and more capacity. Choice: the cache, with the database kept as the source of truth and read replicas for misses. Assumptions that would change it: a hot set that moves quickly, so that the cache hit ratio falls after launches; the 90 percent figure being wrong; a need for strong read-after-write consistency, which a cache cannot give without careful invalidation; and the relative cost of memory and replicas. Measure the hit ratio on a sample before buying memory, and size the cache from measured hot-set size rather than the 5 percent figure alone.
+grader: manual-review
+status: PUBLISHED

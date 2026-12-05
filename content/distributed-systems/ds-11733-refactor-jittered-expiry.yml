@@ -1,0 +1,59 @@
+id: ds-11733-refactor-jittered-expiry
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Refactor the Jittered Expiry Calculation
+skills:
+- cache-stampede
+- thundering-herd
+- request-coalescing
+- jitter
+- locking
+objectives:
+- Refactor the Jittered Expiry Calculation
+statement: |
+  The method below adds a random offset to a base expiry in seconds. The offset is randomValue modulo jitterSeconds, so it is always between 0 and jitterSeconds minus 1. When jitterSeconds is zero or less there is no offset. Negative random values are handled by a separate branch that repeats the modulo step. Refactor the method so that every input returns the same number as before, with one return path. Keep the signature.
+
+  ```
+  public int expirySeconds(int baseSeconds, int jitterSeconds, int randomValue) {
+      if (jitterSeconds <= 0) {
+          return baseSeconds;
+      }
+      if (randomValue < 0) {
+          int wrapped = randomValue % jitterSeconds;
+          if (wrapped < 0) {
+              wrapped = wrapped + jitterSeconds;
+          }
+          return baseSeconds + wrapped;
+      }
+      return baseSeconds + randomValue % jitterSeconds;
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public int expirySeconds(int baseSeconds, int jitterSeconds, int randomValue)
+signature: public int expirySeconds(int baseSeconds, int jitterSeconds, int randomValue)
+examples:
+- input: baseSeconds = 300, jitterSeconds = 60, randomValue = 125
+  output: '305'
+- input: baseSeconds = 300, jitterSeconds = 0, randomValue = 7
+  output: '300'
+reference_links:
+- https://redis.io/docs/latest/
+- https://aws.amazon.com/builders-library/
+concepts:
+- DISTRIBUTED_SYSTEMS.cache-stampede
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public int expirySeconds(int baseSeconds, int jitterSeconds, int randomValue) {
+      int offset = jitterSeconds <= 0 ? 0 : Math.floorMod(randomValue, jitterSeconds);
+      return baseSeconds + offset;
+  }
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,30 @@
+id: ds-11712-ticket-sale-three-regions
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: A Ticket Sale Across Three Regions
+skills:
+- horizontal-scaling
+- stateless-services
+- load-balancing
+- session-state
+- capacity
+objectives:
+- A Ticket Sale Across Three Regions
+statement: A ticketing platform sells seats for one concert that goes on sale at a fixed time. Demand arrives in the first two minutes at about 50 times the normal peak, spread across three regions. Seats must never be sold twice, the queue must be fair, and the payment provider has a strict rate limit. Design the horizontal scaling plan, the coordination between regions, the admission control and the failure handling. Explain what happens if one region fails during the sale and what users see.
+examples:
+- input: 'Scenario: A Ticket Sale Across Three Regions'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://aws.amazon.com/builders-library/
+- https://kubernetes.io/docs/concepts/workloads/controllers/deployment/
+concepts:
+- DISTRIBUTED_SYSTEMS.horizontal-scaling
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Design: admit users through a virtual queue in front of the seat service, issuing admission tokens at a rate that the seat store and payment provider can sustain, so the stateless tier never sees the full burst. Scale the admission and listing services horizontally across regions, with autoscaling on queue length and latency. Seat inventory is the hard part: keep one authoritative inventory per event, in one region or a strongly consistent store, with an atomic reservation per seat, so no seat is sold twice. Seat maps can come from caches a few seconds behind. Other regions forward reservations to the authority, which adds latency but keeps correctness. Fairness: tokens are issued in arrival order with a timestamped queue position, and bots are limited per account and per address. Payment: a rate-limited worker takes reservations, and a hold timer releases the seats if payment is not completed. Region failure: if the authority region fails, stop sales rather than selling from an unsynchronised copy, show a clear message, and fail over only after inventory state is verified. Users see their queue position, a hold timer and a clear result, with a refund if a payment succeeded after a release. Trade-offs: one authority adds latency for distant users, and admitting fewer users per minute lengthens the sale but is fairer. Caching is appropriate for general browsing but not for the reservation path. Monitor queue length, reservation success rate, double-booking count (must be zero), payment error rate and regional latency.
+grader: manual-review
+status: PUBLISHED

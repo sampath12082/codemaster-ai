@@ -1,0 +1,30 @@
+id: ds-11709-review-uploads-on-local-disk
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Reviewing a Service That Writes Uploads to Local Disk
+skills:
+- horizontal-scaling
+- stateless-services
+- load-balancing
+- session-state
+- capacity
+objectives:
+- Reviewing a Service That Writes Uploads to Local Disk
+statement: A design review covers an image upload service. Each instance writes uploaded files to its own local disk and serves them from there. The team plans to autoscale from 3 to 30 instances. Review the design for horizontal scaling. List the defects in priority order, the fix for each, and the migration path that keeps uploads working during the change. Say when this design would be acceptable and when it would not.
+examples:
+- input: 'Scenario: Reviewing a Service That Writes Uploads to Local Disk'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://aws.amazon.com/builders-library/
+- https://kubernetes.io/docs/concepts/workloads/controllers/deployment/
+concepts:
+- DISTRIBUTED_SYSTEMS.horizontal-scaling
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Defects, in priority order. First, a file lives on one instance, so a request that lands on another instance gets a not-found response; sticky routing hides this until scale-in or a failure. Second, scale-in deletes the disk, so uploads are lost when autoscaling removes an instance. Third, local disk caps capacity per instance and turns every deploy into a data migration. Fixes: write uploads to shared object storage with one key per file, return a URL served through the CDN or storage endpoint, and keep only temporary processing files local. Migration: dual-write new uploads to object storage, backfill existing files from each instance disk into one bucket and verify counts and checksums, read from storage first with a fallback to the old path during the window, then remove local writes. Acceptable: a single fixed instance for a low-traffic internal tool with a tested backup and no plan to scale out. Not acceptable: any design that needs more than one instance for availability or load. Interview angle: the storage tier, not the stateless tier, becomes the scaling limit, so check object storage request limits and cost per request.
+grader: manual-review
+status: PUBLISHED

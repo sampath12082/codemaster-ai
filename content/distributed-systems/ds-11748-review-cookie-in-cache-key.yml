@@ -1,0 +1,30 @@
+id: ds-11748-review-cookie-in-cache-key
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Reviewing an Edge Cache Config That Keys on Cookies
+skills:
+- cdn
+- edge-cache
+- cache-keys
+- purge
+- origin-shield
+objectives:
+- Reviewing an Edge Cache Config That Keys on Cookies
+statement: A pull request configures the edge cache to include all cookies in the cache key for product pages, so that personalised prices are not shared between users. It also sets a long lifetime on those pages. Reviewers note that the edge hit ratio dropped to 3 percent and origin load went up. Review the configuration, list the problems and request changes. Explain when including a cookie in the key is the right choice.
+examples:
+- input: 'Scenario: Reviewing an Edge Cache Config That Keys on Cookies'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://developer.mozilla.org/en-US/docs/Web/HTTP/Caching
+- https://aws.amazon.com/builders-library/
+concepts:
+- DISTRIBUTED_SYSTEMS.cdn-edge
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Problems: including all cookies in the key gives every browser its own entry, so almost nothing is shared; the hit ratio collapses and the origin takes the full load, the opposite of the goal. A long lifetime on personalised pages can show one user's price to others if a key is wrong or a cookie is missing from it. The setup is also fragile: a tracking cookie that changes on every visit makes every request unique. Requests: do not cache personalised responses at the edge; serve a shared product page and fetch the personal price with a small uncached call, from the browser or from an edge function that checks the session. If the response truly varies by one cookie, such as currency or region, include only that cookie in the key, normalised to a small set of values, and vary only on the headers the response depends on. Add a test with two users that asserts one user's data never appears in another user's response, and a hit ratio dashboard per path. Right choice: a small, known set of values that changes the content, such as locale or currency, with the number of distinct keys measured before rollout.
+grader: manual-review
+status: PUBLISHED

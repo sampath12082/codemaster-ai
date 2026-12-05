@@ -1,0 +1,72 @@
+id: ds-11746-refactor-cache-control-header
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Refactor the Cache-Control Builder
+skills:
+- cdn
+- edge-cache
+- cache-keys
+- purge
+- origin-shield
+objectives:
+- Refactor the Cache-Control Builder
+statement: |
+  The method below builds a Cache-Control header value. A public or private scope comes first. A positive maximum age adds max-age. A response that is immutable adds immutable. A response that is not immutable and has no positive maximum age gets no-cache. Refactor the method so that every input returns the same string as before, using one builder with no duplicated return strings. Keep the signature.
+
+  ```
+  public String cacheControl(boolean isPublic, int maxAgeSeconds, boolean immutable) {
+      String scope = "";
+      if (isPublic) {
+          scope = "public";
+      } else {
+          scope = "private";
+      }
+      if (immutable) {
+          if (maxAgeSeconds > 0) {
+              return scope + ", max-age=" + maxAgeSeconds + ", immutable";
+          }
+          return scope + ", immutable";
+      }
+      if (maxAgeSeconds > 0) {
+          return scope + ", max-age=" + maxAgeSeconds;
+      }
+      return scope + ", no-cache";
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public String cacheControl(boolean isPublic, int maxAgeSeconds, boolean immutable)
+signature: public String cacheControl(boolean isPublic, int maxAgeSeconds, boolean immutable)
+examples:
+- input: isPublic = true, maxAgeSeconds = 60, immutable = false
+  output: '"public, max-age=60"'
+- input: isPublic = false, maxAgeSeconds = 0, immutable = false
+  output: '"private, no-cache"'
+reference_links:
+- https://developer.mozilla.org/en-US/docs/Web/HTTP/Caching
+- https://aws.amazon.com/builders-library/
+concepts:
+- DISTRIBUTED_SYSTEMS.cdn-edge
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public String cacheControl(boolean isPublic, int maxAgeSeconds, boolean immutable) {
+      StringBuilder sb = new StringBuilder(isPublic ? "public" : "private");
+      if (maxAgeSeconds > 0) {
+          sb.append(", max-age=").append(maxAgeSeconds);
+      } else if (!immutable) {
+          sb.append(", no-cache");
+      }
+      if (immutable) {
+          sb.append(", immutable");
+      }
+      return sb.toString();
+  }
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,30 @@
+id: ds-11724-stale-totals-after-key-format-change
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Stale Cart Totals After a Cache Key Change
+skills:
+- caching
+- cache-aside
+- invalidation
+- time-to-live
+- write-through
+objectives:
+- Stale Cart Totals After a Cache Key Change
+statement: A deploy changed the cache key format for cart totals from cart id to cart id plus currency. Within an hour, support reports that some carts show totals in the wrong currency, and database load has fallen sharply. The cache values have no version field. Diagnose the problem, list the immediate and root causes, the evidence to collect, the mitigation now, and the fix that prevents the same problem in future deploys.
+examples:
+- input: 'Scenario: Stale Cart Totals After a Cache Key Change'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://redis.io/docs/latest/
+- https://aws.amazon.com/builders-library/
+concepts:
+- DISTRIBUTED_SYSTEMS.caching-strategies
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Immediate cause: the new code reads keys in the new format, but entries in the old format still exist, and instances still running the old code during a rolling deploy write to the old format, so one cart can hold entries in two formats. Wrong currency suggests a read path that falls back to a key without currency, or a value written by an old instance. The drop in database load shows high cache hit rates, which means the cache is serving old values; it does not show the system is healthy. Root cause: cache values carry no schema or format version, and the key change was not handled as a migration. Evidence: count entries by key format, check which code version wrote each entry (write timestamp and build id), and compare sampled carts with the database. Mitigation: deploy a version that reads only the new format, then flush the affected keys or let them expire, and compute totals fresh on the purchase path. Fix: include a schema version in the key or the value, roll out format changes with dual reads and a dual-write window, add a test for mixed-version deploys, and alert when any cached total has a mismatched currency.
+grader: manual-review
+status: PUBLISHED
