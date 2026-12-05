@@ -1,0 +1,47 @@
+id: sa-12106-adr-title-index-overwrite
+technology: SOLUTION_ARCHITECTURE
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Finding Records Lost From an ADR Index
+skills:
+- architecture-decision-records
+- decision-making
+- trade-offs
+objectives:
+- Finding Records Lost From an ADR Index
+statement: |
+  A team builds an index that maps an ADR title to its id, so people can search by title. Users report that searching for "Use PostgreSQL" shows only the 2019 record, although a 2024 record with the same title exists. The index builder is below.
+
+  ```python
+  def index_by_title(adrs):
+      index = {}
+      for adr in adrs:
+          index[adr["title"]] = adr["id"]
+      return index
+  ```
+
+  Explain the defect, give a corrected version of index_by_title, and describe the test that would have caught it. Titles are not unique, so do not assume they are.
+examples:
+- input: 'Scenario: Finding Records Lost From an ADR Index'
+  output: The defect explained, a corrected version of the code, and a check that would have caught it
+reference_links:
+- https://adr.github.io/
+- https://github.com/joelparkerhenderson/architecture-decision-record
+concepts:
+- SOLUTION_ARCHITECTURE.sa-adr
+reference_solution: |
+  Model answer:
+  The dictionary keys on the title, which is not unique. The second record with the same title overwrites the first, so one ADR silently disappears from the index. The fix is to key on the stable id and keep a title-to-ids mapping for search.
+
+  def index_by_title(adrs):
+      by_title = {}
+      for adr in adrs:
+          by_title.setdefault(adr["title"], []).append(adr["id"])
+      return by_title
+
+  Test: two records with the same title must both appear in the result. Also discuss whether a duplicate title should be flagged as a governance issue, since two decisions on the same subject may need a supersession link.
+grader: manual-review
+status: PUBLISHED
