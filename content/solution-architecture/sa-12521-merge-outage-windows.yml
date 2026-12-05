@@ -1,0 +1,64 @@
+id: sa-12521-merge-outage-windows
+technology: SOLUTION_ARCHITECTURE
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Total Downtime From Overlapping Outages
+skills:
+- resilience
+- rto
+- rpo
+- disaster-recovery
+- failover
+objectives:
+- Total Downtime From Overlapping Outages
+statement: |
+  Monitoring records outages as pairs {start, end} in minutes from the start of the month, with end greater than or equal to start. The records come in no particular order and can overlap. Return the total number of minutes that the service was down, counting any minute covered by more than one outage only once. Return 0 when there are no outages.
+
+  Write the solution in Java, as a method with this signature:
+
+      public long downtimeMinutes(long[][] outages)
+signature: public long downtimeMinutes(long[][] outages)
+examples:
+- input: outages = [[10, 20], [15, 30], [40, 45]]
+  output: '25'
+- input: outages = []
+  output: '0'
+reference_links:
+- https://sre.google/sre-book/addressing-cascading-failures/
+- https://aws.amazon.com/builders-library/
+concepts:
+- SOLUTION_ARCHITECTURE.sa-resilience-dr
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public long downtimeMinutes(long[][] outages) {
+      long[][] sorted = outages.clone();
+      Arrays.sort(sorted, (a, b) -> Long.compare(a[0], b[0]));
+      long total = 0;
+      long curStart = 0;
+      long curEnd = 0;
+      boolean open = false;
+      for (long[] o : sorted) {
+          if (!open) {
+              curStart = o[0];
+              curEnd = o[1];
+              open = true;
+          } else if (o[0] <= curEnd) {
+              curEnd = Math.max(curEnd, o[1]);
+          } else {
+              total += curEnd - curStart;
+              curStart = o[0];
+              curEnd = o[1];
+          }
+      }
+      if (open) {
+          total += curEnd - curStart;
+      }
+      return total;
+  }
+grader: manual-review
+status: PUBLISHED

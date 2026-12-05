@@ -1,0 +1,72 @@
+id: sa-12522-refactor-failover-target
+technology: SOLUTION_ARCHITECTURE
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Flatten the Failover Decision Without Changing Results
+skills:
+- resilience
+- rto
+- rpo
+- disaster-recovery
+- failover
+objectives:
+- Flatten the Failover Decision Without Changing Results
+statement: |
+  The method below chooses where a request goes during a failure. It works, but the nested branches are hard to follow. Refactor it so that every input returns the same string as before. The rules are: when the primary is healthy, reads go to PRIMARY_READ and writes go to PRIMARY. When the primary is not healthy, reads go to SECONDARY_READ if the secondary is healthy, and every other request goes to NONE.
+
+  ```
+  public String failoverTarget(boolean primaryHealthy, boolean secondaryHealthy, boolean readOnly) {
+      String target;
+      if (primaryHealthy) {
+          if (readOnly) {
+              target = "PRIMARY_READ";
+          } else {
+              target = "PRIMARY";
+          }
+      } else {
+          if (secondaryHealthy) {
+              if (readOnly) {
+                  target = "SECONDARY_READ";
+              } else {
+                  target = "NONE";
+              }
+          } else {
+              target = "NONE";
+          }
+      }
+      return target;
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public String failoverTarget(boolean primaryHealthy, boolean secondaryHealthy, boolean readOnly)
+signature: public String failoverTarget(boolean primaryHealthy, boolean secondaryHealthy, boolean readOnly)
+examples:
+- input: true, true, false
+  output: '"PRIMARY"'
+- input: false, true, true
+  output: '"SECONDARY_READ"'
+reference_links:
+- https://sre.google/sre-book/addressing-cascading-failures/
+- https://aws.amazon.com/builders-library/
+concepts:
+- SOLUTION_ARCHITECTURE.sa-resilience-dr
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public String failoverTarget(boolean primaryHealthy, boolean secondaryHealthy, boolean readOnly) {
+      if (primaryHealthy) {
+          return readOnly ? "PRIMARY_READ" : "PRIMARY";
+      }
+      if (secondaryHealthy && readOnly) {
+          return "SECONDARY_READ";
+      }
+      return "NONE";
+  }
+grader: manual-review
+status: PUBLISHED

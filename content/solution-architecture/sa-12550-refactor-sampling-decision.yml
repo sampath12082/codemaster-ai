@@ -1,0 +1,70 @@
+id: sa-12550-refactor-sampling-decision
+technology: SOLUTION_ARCHITECTURE
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Flatten the Trace Sampling Decision Without Changing Results
+skills:
+- observability
+- slo
+- tracing
+- metrics
+- logging
+- alerting
+objectives:
+- Flatten the Trace Sampling Decision Without Changing Results
+statement: |
+  The method below decides whether to keep a trace. It works, but the nested branches repeat the error rule. Refactor it so that every input returns the same string as before. For a health check, keep the trace only when it has an error, and otherwise drop it. For any other request, keep the trace when it has an error or is slow, and otherwise sample it.
+
+  ```
+  public String sampleDecision(boolean error, boolean slow, boolean healthCheck) {
+      String d;
+      if (healthCheck) {
+          if (error) {
+              d = "KEEP";
+          } else {
+              d = "DROP";
+          }
+      } else {
+          if (error) {
+              d = "KEEP";
+          } else {
+              if (slow) {
+                  d = "KEEP";
+              } else {
+                  d = "SAMPLE";
+              }
+          }
+      }
+      return d;
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public String sampleDecision(boolean error, boolean slow, boolean healthCheck)
+signature: public String sampleDecision(boolean error, boolean slow, boolean healthCheck)
+examples:
+- input: true, false, false
+  output: '"KEEP"'
+- input: false, false, false
+  output: '"SAMPLE"'
+reference_links:
+- https://sre.google/workbook/alerting-on-slos/
+- https://opentelemetry.io/docs/concepts/signals/
+concepts:
+- SOLUTION_ARCHITECTURE.sa-observability-architecture
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public String sampleDecision(boolean error, boolean slow, boolean healthCheck) {
+      if (healthCheck) {
+          return error ? "KEEP" : "DROP";
+      }
+      return error || slow ? "KEEP" : "SAMPLE";
+  }
+grader: manual-review
+status: PUBLISHED

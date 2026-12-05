@@ -1,0 +1,31 @@
+id: sa-12553-alert-storm-after-deploy
+technology: SOLUTION_ARCHITECTURE
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: An Alert Storm After a Deploy
+skills:
+- observability
+- slo
+- tracing
+- metrics
+- logging
+- alerting
+objectives:
+- An Alert Storm After a Deploy
+statement: Right after a release, the on-call engineer receives 300 pages in 20 minutes. The alerts are for high CPU, slow database queries and error logs on 40 services. The user-facing error rate rose only briefly, and the release changed a logging library. Diagnose the immediate cause, the design gap, and the fix you would ship first and then later.
+examples:
+- input: 'Scenario: An Alert Storm After a Deploy'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://sre.google/workbook/alerting-on-slos/
+- https://opentelemetry.io/docs/concepts/signals/
+concepts:
+- SOLUTION_ARCHITECTURE.sa-observability-architecture
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Immediate cause: the logging change raised the log volume, so the log pipeline used more CPU and the shared log agents slowed. Services that write logs synchronously then slowed down, which raised CPU and database time. Many alerts were cause-level, so each slow symptom paged separately. Evidence: log volume per service before and after the release, agent CPU, the order of the first alerts, and the error rate by user journey. Mitigation now: roll back the logging change, silence the cause-level pages for the affected services for the rollback window, and keep the user-facing alert on. Design gap: pages fire on causes rather than on user impact, there is no grouping of related alerts, and logging is synchronous. Fix first: page only on burn rate for user journeys, and group cause alerts under the service and release. Later: make log writes asynchronous with bounded buffers, add a volume alert per service, and test the logging library in a canary before a full rollout.
+grader: manual-review
+status: PUBLISHED

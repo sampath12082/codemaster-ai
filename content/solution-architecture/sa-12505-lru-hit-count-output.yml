@@ -1,0 +1,55 @@
+id: sa-12505-lru-hit-count-output
+technology: SOLUTION_ARCHITECTURE
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Counting Hits in an LRU Cache
+skills:
+- caching
+- cache-aside
+- ttl
+- invalidation
+- cache-stampede
+objectives:
+- Counting Hits in an LRU Cache
+statement: A cache-aside layer holds at most two entries and evicts the least recently used entry when full. The program below reads the keys in order, counts hits, and stores a value on each miss. Access order decides which entry is evicted. What does it print?
+reference_links:
+- https://aws.amazon.com/caching/best-practices/
+- https://redis.io/docs/latest/
+concepts:
+- SOLUTION_ARCHITECTURE.sa-caching-strategy
+quiz:
+  snippet: |
+    import java.util.*;
+
+    public class Main {
+        public static void main(String[] args) {
+            Map<String, String> cache = new LinkedHashMap<>(16, 0.75f, true) {
+                protected boolean removeEldestEntry(Map.Entry<String, String> e) {
+                    return size() > 2;
+                }
+            };
+            String[] requests = {"a", "b", "a", "c", "b", "a"};
+            int hits = 0;
+            for (String key : requests) {
+                if (cache.containsKey(key)) {
+                    hits++;
+                    cache.get(key);
+                } else {
+                    cache.put(key, key.toUpperCase());
+                }
+            }
+            System.out.println(hits + " " + cache.keySet());
+        }
+    }
+  options:
+  - 1 [b, a]
+  - 2 [a, c]
+  - 1 [a, c]
+  - 2 [b, a]
+  answer: 0
+  explanation: The first a and b miss and fill the cache. The second a hits, and the get moves a to the most recent position. The c miss evicts b, the least recently used entry. The b miss then evicts a, and the final a miss evicts c. There is one hit, and the cache ends with b and a in access order. The lesson is that eviction follows recency, so a single hot key can be evicted by a burst of one-off keys.
+grader: quiz
+status: PUBLISHED

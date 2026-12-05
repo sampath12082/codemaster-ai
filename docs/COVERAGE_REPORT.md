@@ -12,7 +12,7 @@ Target for every metric: 95%. Metrics below target are flagged INCOMPLETE.
 | Spring Boot | 30.0% | 4.5% | 6.9% | 14.3% | 18.5% | 107 / 117 | INCOMPLETE |
 | AWS | 69.0% | 5.5% | 10.0% | 69.0% | 0.0% | 147 / 181 | INCOMPLETE |
 | Distributed systems | 100.0% | 100.0% | 98.9% | 100.0% | 100.0% | 1992 / 1992 | COMPLETE |
-| Solution architecture | 62.5% | 62.5% | 62.5% | 62.5% | 62.5% | 280 / 280 | INCOMPLETE |
+| Solution architecture | 75.0% | 75.0% | 75.0% | 75.0% | 75.0% | 336 / 336 | INCOMPLETE |
 
 ## Focus areas (target 95% on all three)
 
@@ -985,17 +985,17 @@ None.
 
 **Status: INCOMPLETE.** 5 of 5 metrics are below the 95% target.
 
-Published items: 280. Tagged: 280. Untagged: 0. Countable concepts: 32. Versions: CURRENT.
+Published items: 336. Tagged: 336. Untagged: 0. Countable concepts: 32. Versions: CURRENT.
 
 ### Metrics
 
 | Metric | Achieved / possible | Value | Target | Status |
 |---|---|---|---|---|
-| Concept coverage | 20 / 32 | 62.5% | 95% | INCOMPLETE |
-| Question type coverage | 280 / 448 | 62.5% | 95% | INCOMPLETE |
-| Difficulty coverage | 160 / 256 | 62.5% | 95% | INCOMPLETE |
-| Version coverage | 20 / 32 | 62.5% | 95% | INCOMPLETE |
-| Coding challenge coverage | 20 / 32 | 62.5% | 95% | INCOMPLETE |
+| Concept coverage | 24 / 32 | 75.0% | 95% | INCOMPLETE |
+| Question type coverage | 336 / 448 | 75.0% | 95% | INCOMPLETE |
+| Difficulty coverage | 192 / 256 | 75.0% | 95% | INCOMPLETE |
+| Version coverage | 24 / 32 | 75.0% | 95% | INCOMPLETE |
+| Coding challenge coverage | 24 / 32 | 75.0% | 95% | INCOMPLETE |
 
 ### Coverage by domain
 
@@ -1005,59 +1005,52 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 |---|---|---|---|---|---|
 | Architecture foundations | 8 | 100.0% | 100.0% | 100.0% | OK |
 | Architecture styles and integration | 9 | 100.0% | 100.0% | 100.0% | OK |
-| Data and platform architecture | 8 | 37.5% | 37.5% | 37.5% | INCOMPLETE |
+| Data and platform architecture | 8 | 87.5% | 87.5% | 87.5% | INCOMPLETE |
 | Security, cost and change | 7 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
 
 ### Question formats (Level 2)
 
 | Format | Items | Concepts with the format | Concepts without |
 |---|---|---|---|
-| MCQ | 20 | 20 | 12 |
-| MULTI_SELECT | 20 | 20 | 12 |
-| FILL_BLANK | 20 | 20 | 12 |
-| TRUE_FALSE | 20 | 20 | 12 |
-| OUTPUT_PREDICTION | 20 | 20 | 12 |
-| DEBUGGING | 20 | 20 | 12 |
-| CODE_COMPLETION | 20 | 20 | 12 |
-| CODING_CHALLENGE | 20 | 20 | 12 |
-| REFACTORING | 20 | 20 | 12 |
-| SCENARIO_INTERVIEW | 20 | 20 | 12 |
-| ARCHITECTURE_REVIEW | 20 | 20 | 12 |
-| DESIGN_DECISION | 20 | 20 | 12 |
-| PRODUCTION_DIAGNOSIS | 20 | 20 | 12 |
-| CASE_STUDY | 20 | 20 | 12 |
+| MCQ | 24 | 24 | 8 |
+| MULTI_SELECT | 24 | 24 | 8 |
+| FILL_BLANK | 24 | 24 | 8 |
+| TRUE_FALSE | 24 | 24 | 8 |
+| OUTPUT_PREDICTION | 24 | 24 | 8 |
+| DEBUGGING | 24 | 24 | 8 |
+| CODE_COMPLETION | 24 | 24 | 8 |
+| CODING_CHALLENGE | 24 | 24 | 8 |
+| REFACTORING | 24 | 24 | 8 |
+| SCENARIO_INTERVIEW | 24 | 24 | 8 |
+| ARCHITECTURE_REVIEW | 24 | 24 | 8 |
+| DESIGN_DECISION | 24 | 24 | 8 |
+| PRODUCTION_DIAGNOSIS | 24 | 24 | 8 |
+| CASE_STUDY | 24 | 24 | 8 |
 
 ### Difficulty levels (Level 3)
 
 | Level | Source | Items | Concepts with the level | Concepts without |
 |---|---|---|---|---|
-| L1 Beginner | not produced by the mapping | 20 | 20 | 12 |
-| L2 Basic | mapped from EASY | 40 | 20 | 12 |
-| L3 Intermediate | mapped from MEDIUM | 40 | 20 | 12 |
-| L4 Advanced | mapped from HARD | 40 | 20 | 12 |
-| L5 Senior Engineer | not produced by the mapping | 60 | 20 | 12 |
-| L6 Lead Engineer | not produced by the mapping | 20 | 20 | 12 |
-| L7 Architect | not produced by the mapping | 40 | 20 | 12 |
-| L8 Engineering Manager | not produced by the mapping | 20 | 20 | 12 |
+| L1 Beginner | not produced by the mapping | 24 | 24 | 8 |
+| L2 Basic | mapped from EASY | 48 | 24 | 8 |
+| L3 Intermediate | mapped from MEDIUM | 48 | 24 | 8 |
+| L4 Advanced | mapped from HARD | 48 | 24 | 8 |
+| L5 Senior Engineer | not produced by the mapping | 72 | 24 | 8 |
+| L6 Lead Engineer | not produced by the mapping | 24 | 24 | 8 |
+| L7 Architect | not produced by the mapping | 48 | 24 | 8 |
+| L8 Engineering Manager | not produced by the mapping | 24 | 24 | 8 |
 
 ### Versions
 
 | Version | Applicable concepts | Covered | Value |
 |---|---|---|---|
-| CURRENT | 32 | 20 | 62.5% |
+| CURRENT | 32 | 24 | 75.0% |
 
-### Missing concepts (12 of 32)
+### Missing concepts (8 of 32)
 
-
-**Data and platform architecture > Data architecture > Data decisions**
-
-- `SOLUTION_ARCHITECTURE.sa-caching-strategy` Caching strategy at system level [CURRENT]
 
 **Data and platform architecture > Platform and operations > Running the system**
 
-- `SOLUTION_ARCHITECTURE.sa-resilience-dr` Resilience, RTO, RPO and disaster recovery strategies [CURRENT]
-- `SOLUTION_ARCHITECTURE.sa-scalability-capacity` Scalability and capacity planning [CURRENT]
-- `SOLUTION_ARCHITECTURE.sa-observability-architecture` Observability architecture: logs, metrics, traces and SLOs [CURRENT]
 - `SOLUTION_ARCHITECTURE.sa-multi-region` Multi-region and multi-cloud trade-offs [CURRENT]
 
 **Security, cost and change > Security and compliance > Secure by design**

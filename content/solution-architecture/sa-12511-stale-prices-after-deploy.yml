@@ -1,0 +1,30 @@
+id: sa-12511-stale-prices-after-deploy
+technology: SOLUTION_ARCHITECTURE
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Stale Prices After a Deploy
+skills:
+- caching
+- cache-aside
+- ttl
+- invalidation
+- cache-stampede
+objectives:
+- Stale Prices After a Deploy
+statement: After a release, some customers see old prices for up to 40 minutes, although the price change was published 5 minutes before the deploy. The application cache has a 30 minute time to live, the purge message goes to a topic that the new version of the service does not yet consume, and the CDN serves the old page until its time to live ends. Diagnose the immediate cause, the design gap, and the fix you would ship first and then later.
+examples:
+- input: 'Scenario: Stale Prices After a Deploy'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://aws.amazon.com/caching/best-practices/
+- https://redis.io/docs/latest/
+concepts:
+- SOLUTION_ARCHITECTURE.sa-caching-strategy
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Immediate cause: the purge event was published to a topic that the new release did not subscribe to, so no instance dropped its local or shared copy. The CDN then kept the page until its own time to live ended. Evidence: consumer group offsets for the purge topic, the version of each running instance, the cache age of an affected key, and CDN cache status for the page. Mitigation now: purge the affected product keys at the CDN and the shared store, and restart the consumers on the correct subscription. Design gap: there is no check that a deploy keeps every event consumer, and invalidation depends on one message path with no fallback. Fix first: a deploy check that lists the subscriptions each version expects, and a short time to live on price data, which bounds the damage even if a purge is lost. Later: add a version field to the catalog so instances can detect stale copies, alert when purge lag grows, and run a deploy test that changes a price and checks every layer. Trade-off: shorter times to live raise origin load, so the first fix should be the deploy check.
+grader: manual-review
+status: PUBLISHED

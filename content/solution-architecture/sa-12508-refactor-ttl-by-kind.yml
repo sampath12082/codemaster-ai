@@ -1,0 +1,78 @@
+id: sa-12508-refactor-ttl-by-kind
+technology: SOLUTION_ARCHITECTURE
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Flatten the Time-to-Live Rules Without Changing Results
+skills:
+- caching
+- cache-aside
+- ttl
+- invalidation
+- cache-stampede
+objectives:
+- Flatten the Time-to-Live Rules Without Changing Results
+statement: |
+  The method below chooses a time to live in seconds for a cache entry. It returns the same values for every input, but the nested branches repeat the personalised check. Refactor it so that every input returns the same number as before. The kind is one of static, catalog or any other value. Shared (not personalised) entries get 86400 seconds for static, 900 for catalog and 30 for any other kind. Personalised entries get 60 seconds for static and catalog, and 0 for any other kind, which means they are not cached.
+
+  ```
+  public long ttlSeconds(String kind, boolean personalised) {
+      long ttl;
+      if (kind.equals("static")) {
+          if (personalised) {
+              ttl = 60;
+          } else {
+              ttl = 86400;
+          }
+      } else if (kind.equals("catalog")) {
+          if (personalised) {
+              ttl = 60;
+          } else {
+              ttl = 900;
+          }
+      } else {
+          if (personalised) {
+              ttl = 0;
+          } else {
+              ttl = 30;
+          }
+      }
+      return ttl;
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public long ttlSeconds(String kind, boolean personalised)
+signature: public long ttlSeconds(String kind, boolean personalised)
+examples:
+- input: '"static", false'
+  output: '86400'
+- input: '"cart", true'
+  output: '0'
+reference_links:
+- https://aws.amazon.com/caching/best-practices/
+- https://redis.io/docs/latest/
+concepts:
+- SOLUTION_ARCHITECTURE.sa-caching-strategy
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public long ttlSeconds(String kind, boolean personalised) {
+      boolean cacheable = kind.equals("static") || kind.equals("catalog");
+      if (personalised) {
+          return cacheable ? 60 : 0;
+      }
+      if (kind.equals("static")) {
+          return 86400;
+      }
+      if (kind.equals("catalog")) {
+          return 900;
+      }
+      return 30;
+  }
+grader: manual-review
+status: PUBLISHED

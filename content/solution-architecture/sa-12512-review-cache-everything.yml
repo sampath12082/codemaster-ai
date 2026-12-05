@@ -1,0 +1,30 @@
+id: sa-12512-review-cache-everything
+technology: SOLUTION_ARCHITECTURE
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Reviewing a Platform That Caches Everything
+skills:
+- caching
+- cache-aside
+- ttl
+- invalidation
+- cache-stampede
+objectives:
+- Reviewing a Platform That Caches Everything
+statement: Review this design. Every service caches its responses in Redis with a time to live of 24 hours, the cache key is the request URL, and the API gateway also caches responses for 10 minutes. Cache entries are not purged on writes, and teams add caches when latency is high. Users report stale balances, and an engineer found one user seeing another user's order history for a few minutes. Identify the risks, propose changes, and say what you would keep.
+examples:
+- input: 'Scenario: Reviewing a Platform That Caches Everything'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://aws.amazon.com/caching/best-practices/
+- https://redis.io/docs/latest/
+concepts:
+- SOLUTION_ARCHITECTURE.sa-caching-strategy
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Risks: keys based only on the URL can serve personalised data to the wrong user, which is a data exposure as well as a staleness problem. A 24 hour time to live with no purge on write makes balances and order status wrong for long periods. Layered caches with no owner multiply staleness, and nobody can tell which layer served a response. Changes: remove gateway caching for any authenticated route, include the user or tenant identity in every key that holds personalised data, and set the time to live per data type from the freshness the product needs. Add purge on write for data that must be fresh, using the write path or change events. Give each cache an owner and a documented staleness target. Keep: the shared cache for expensive public reads with an explicit time to live, and the cache-aside pattern where it already works. Measure: cross-user cache hits (must be zero), staleness reports, hit ratio per cache, and the number of layers a request passes through.
+grader: manual-review
+status: PUBLISHED

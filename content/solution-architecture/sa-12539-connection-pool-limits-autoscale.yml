@@ -1,0 +1,30 @@
+id: sa-12539-connection-pool-limits-autoscale
+technology: SOLUTION_ARCHITECTURE
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Autoscaling Makes an Outage Worse
+skills:
+- scalability
+- capacity-planning
+- sharding
+- autoscaling
+- load-testing
+objectives:
+- Autoscaling Makes an Outage Worse
+statement: During a traffic rise, the service autoscales from 10 to 60 pods within ten minutes. Database connections jump, the database refuses new connections, and error rates rise to 40 percent while CPU on the pods stays under 35 percent. Scaling in later brings the errors down. Diagnose the immediate cause, the design gap, and the fix you would ship first and then later.
+examples:
+- input: 'Scenario: Autoscaling Makes an Outage Worse'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://aws.amazon.com/architecture/well-architected/
+- https://aws.amazon.com/builders-library/
+concepts:
+- SOLUTION_ARCHITECTURE.sa-scalability-capacity
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Immediate cause: each new pod opens its own connection pool, so 60 pods exceed the database connection limit. The autoscaler scales on CPU, which stayed low, so it did not see that the database was the limit. Evidence: connection counts against the database limit, the pool wait time and refused-connection errors in the pods, and the pod count over the time of the event. Mitigation now: cap the pool size per pod so that the total stays under the database limit, and add a connection proxy if the pod count must grow. Design gap: scaling decisions use one resource metric and ignore the shared dependency, and the pool size scales with the pod count. Fix first: a fixed total connection budget, pool size set from pod count and database limit, and a scale limit on the service that never exceeds that budget. Later: scale on a request-based or queue-based metric, add a dependency saturation signal to the autoscaler, and load test a scale-out at the expected peak before the next launch.
+grader: manual-review
+status: PUBLISHED
