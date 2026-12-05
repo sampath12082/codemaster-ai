@@ -1,0 +1,66 @@
+id: ds-11071-refactor-service-allow-rules
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace Repeated Caller Rules With a Table
+skills:
+- security
+- mtls
+- workload-identity
+objectives:
+- Replace Repeated Caller Rules With a Table
+statement: |
+  The method below decides whether a calling workload may reach a target service. Three rules are written as three long if statements that repeat the same null checks. Refactor it so that the allowed pairs are listed in one table and checked by one loop, and the result is unchanged. Keep the same signature.
+
+  ```
+  public String decide(String caller, String target) {
+      if (caller != null && caller.equals("spiffe://example.org/sa/checkout") && target != null && target.equals("orders")) {
+          return "allow";
+      }
+      if (caller != null && caller.equals("spiffe://example.org/sa/reports") && target != null && target.equals("orders")) {
+          return "allow";
+      }
+      if (caller != null && caller.equals("spiffe://example.org/sa/checkout") && target != null && target.equals("billing")) {
+          return "allow";
+      }
+      return "deny";
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public String decide(String caller, String target)
+signature: public String decide(String caller, String target)
+examples:
+- input: caller = spiffe://example.org/sa/checkout, target = orders
+  output: '"allow"'
+reference_links:
+- https://spiffe.io/docs/latest/spiffe-about/overview/
+- https://datatracker.ietf.org/doc/html/rfc8446
+concepts:
+- DISTRIBUTED_SYSTEMS.service-to-service-auth
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public String decide(String caller, String target) {
+      String[][] rules = {
+          {"spiffe://example.org/sa/checkout", "orders"},
+          {"spiffe://example.org/sa/reports", "orders"},
+          {"spiffe://example.org/sa/checkout", "billing"}
+      };
+      if (caller == null || target == null) {
+          return "deny";
+      }
+      for (String[] rule : rules) {
+          if (rule[0].equals(caller) && rule[1].equals(target)) {
+              return "allow";
+          }
+      }
+      return "deny";
+  }
+grader: manual-review
+status: PUBLISHED
