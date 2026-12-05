@@ -1,0 +1,40 @@
+id: spring-14355-news-homepage-cache
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Caching a News Homepage
+skills:
+- spring-boot
+- caching
+- concurrency
+- performance
+- production
+objectives:
+- Caching a News Homepage
+statement: 'A news site serves a homepage with the top 20 stories. Stories change every few minutes during busy hours. The site runs four instances and has traffic spikes at breaking news. The homepage is built from several database queries that take about 800 milliseconds in total. Describe a caching plan: what to cache, the expiry and jitter, how to avoid a stampede at breaking news, how stale data is handled, and how you would show that the plan works.'
+examples:
+- input: 'Scenario: Caching a News Homepage'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/integration/cache/annotations.html
+- https://docs.spring.io/spring-framework/reference/integration/cache.html
+- https://github.com/ben-manes/caffeine/wiki/Efficiency
+concepts:
+- SPRING_BOOT.cache-stampede
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  What to cache: the assembled homepage data, as one entry, keyed by a fixed name, since it has no per-user parts. Keep per-user parts out of this entry.
+  Expiry: about 60 seconds with up to 15 seconds of random jitter. The short expiry bounds the staleness a reader sees; the jitter stops all four instances from missing together.
+  Stampede: sync = true on the build, so each instance builds once per expiry. At breaking news, serve the previous value while one build runs, so readers never wait for the 800 milliseconds.
+  Stale data: a reader may see a story a minute late. State that in the product rules. Editors who publish a breaking story can trigger an eviction of the homepage entry, so the change shows at once.
+  Limits: four instances still run up to four builds per expiry; a shared cache would reduce that, at the cost of a network call on each read.
+  Proof: measure the build count per minute, the homepage latency at the 99th percentile during a spike, and the stale age observed by readers. Run a load test with a simulated breaking story.
+grader: manual-review
+status: PUBLISHED

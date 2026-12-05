@@ -1,0 +1,49 @@
+id: spring-14354-scheduled-evict-all
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review a Scheduled Full Eviction
+skills:
+- spring-boot
+- caching
+- concurrency
+- performance
+- production
+objectives:
+- Review a Scheduled Full Eviction
+statement: |
+  Review this design. A nightly job clears the whole cache so that data is fresh each morning. The job runs at midnight on every instance. The cached methods are called constantly during the day.
+
+  ```java
+  @Scheduled(cron = "0 0 0 * * *")
+  @CacheEvict(cacheNames = {"catalogue", "prices", "reports"}, allEntries = true)
+  public void nightlyRefresh() { }
+  ```
+
+  List the problems in order of severity and describe the change you would make.
+examples:
+- input: 'Scenario: Review a Scheduled Full Eviction'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/integration/cache/annotations.html
+- https://docs.spring.io/spring-framework/reference/integration/cache.html
+- https://github.com/ben-manes/caffeine/wiki/Efficiency
+concepts:
+- SPRING_BOOT.cache-stampede
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Problems:
+  1. Every entry expires at the same moment on every instance, so the first morning requests cause a full stampede across all instances at once. This is the most serious problem.
+  2. The job runs on every instance, so the eviction happens several times, and each instance cold-starts together.
+  3. Three caches with different needs are cleared together. Prices may need a clear, but reports may not.
+  Change: remove the full eviction. Give each cache its own expiry with jitter, and refresh the hot keys gradually. If a nightly clear is required, run it once from a single leader, and warm the cache after it in small batches.
+  Trade-off: a little older data overnight in exchange for no morning spike.
+grader: manual-review
+status: PUBLISHED

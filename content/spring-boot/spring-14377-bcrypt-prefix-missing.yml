@@ -1,0 +1,59 @@
+id: spring-14377-bcrypt-prefix-missing
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Login Fails With an Encoder Error
+skills:
+- spring-boot
+- security
+- authorisation
+- defensive-design
+objectives:
+- Login Fails With an Encoder Error
+statement: |
+  After the team moved to hashed passwords, every login fails with a server error. The log says there is no PasswordEncoder mapped for the id null. The application uses the delegating encoder. The user service is below. Find the cause and write the fix.
+
+  ```java
+  @Service
+  public class AppUserDetailsService implements UserDetailsService {
+      private final UserRepository users;
+      public AppUserDetailsService(UserRepository users) { this.users = users; }
+
+      @Override
+      public UserDetails loadUserByUsername(String username) {
+          AppUser user = users.findByName(username)
+                  .orElseThrow(() -> new UsernameNotFoundException(username));
+          return User.withUsername(user.getName())
+                  .password(user.getPasswordHash())   // hash read from the database
+                  .roles("USER")
+                  .build();
+      }
+  }
+  ```
+
+  The stored hash in the database starts with $2a$ and has no prefix.
+examples:
+- input: 'Scenario: Login Fails With an Encoder Error'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-security/reference/servlet/authentication/passwords/index.html
+- https://docs.spring.io/spring-security/reference/servlet/authentication/architecture.html
+- https://docs.spring.io/spring-boot/reference/web/spring-security.html
+concepts:
+- SPRING_BOOT.authentication-manager
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the delegating encoder reads the prefix in braces to choose the method, such as {bcrypt}. The stored value has no prefix, so the encoder has no id to choose. The error text shows the missing id as null.
+  Confirm: read one stored value. If it starts with $2a$ and has no braces, the prefix is missing.
+  Fix: store the hash with its prefix, {bcrypt}$2a$..., through a one-time migration. Or, as a short-term fix, pass the hash to a BCryptPasswordEncoder directly. Use the migration for the long term, so every hash says its method.
+  Check: a test that logs in with a migrated user and expects success, and one that logs in with a wrong password and expects Bad credentials.
+  Do not: turn the encoder into NoOp to make the error go away. That stores plain text.
+grader: manual-review
+status: PUBLISHED

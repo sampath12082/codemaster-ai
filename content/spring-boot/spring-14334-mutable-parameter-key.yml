@@ -1,0 +1,53 @@
+id: spring-14334-mutable-parameter-key
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: The Key Changes After the Call
+skills:
+- spring-boot
+- caching
+- performance
+- production
+objectives:
+- The Key Changes After the Call
+statement: |
+  A cached method takes a request object as its parameter and uses the default key. Users report that the cache misses for requests that look identical. The request class is below. Find the cause and write the fix.
+
+  ```java
+  public class SearchRequest {
+      private String term;
+      private int page;
+      public SearchRequest(String term, int page) { this.term = term; this.page = page; }
+      public void setPage(int page) { this.page = page; }
+      // equals and hashCode are not overridden
+  }
+
+  @Service
+  public class SearchService {
+      @Cacheable("searches")
+      public List<Item> search(SearchRequest request) { ... }
+  }
+  ```
+examples:
+- input: 'Scenario: The Key Changes After the Call'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/integration/cache/annotations.html
+- https://docs.spring.io/spring-boot/reference/io/caching.html
+- https://github.com/ben-manes/caffeine/wiki/Specification
+concepts:
+- SPRING_BOOT.cache-keys-eviction
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: SearchRequest does not override equals or hashCode. Two requests with the same term and page are different keys, so the cache misses for every new object. The class is also mutable: setPage changes the object after it is used as a key, and the entry can no longer be found or removed.
+  Fix: use simple values for the key, for example key = "#request.term + ':' + #request.page", so the key is a String. Or make SearchRequest immutable and implement equals and hashCode over all fields.
+  Check: a test that calls search twice with two equal request objects and verifies that the second call is a hit.
+grader: manual-review
+status: PUBLISHED

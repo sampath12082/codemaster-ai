@@ -1,0 +1,60 @@
+id: spring-14319-shared-reference-cache
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Changing a Cached Object
+skills:
+- spring-boot
+- caching
+- performance
+- production
+objectives:
+- Changing a Cached Object
+statement: The code below imitates a cache with a plain Java map. The first call stores a new list in the cache. The caller then changes that list. The second call reads the cache again. What does the program print?
+reference_links:
+- https://docs.spring.io/spring-framework/reference/integration/cache.html
+- https://docs.spring.io/spring-boot/reference/io/caching.html
+concepts:
+- SPRING_BOOT.cache-abstraction
+quiz:
+  snippet: |
+    import java.util.ArrayList;
+    import java.util.HashMap;
+    import java.util.List;
+    import java.util.Map;
+    public class Main {
+        static Map<Long, List<String>> cache = new HashMap<>();
+        static int loads = 0;
+        static List<String> findBook(long id) {
+            if (cache.containsKey(id)) {
+                return cache.get(id);
+            }
+            loads++;
+            List<String> value = new ArrayList<>();
+            value.add("book-" + id);
+            cache.put(id, value);
+            return value;
+        }
+        public static void main(String[] args) {
+            List<String> first = findBook(7);
+            first.add("edited");
+            List<String> second = findBook(7);
+            System.out.println("loads=" + loads + " second=" + second);
+        }
+    }
+  options:
+  - loads=1 second=[book-7, edited]
+  - loads=2 second=[book-7]
+  - loads=1 second=[book-7]
+  - loads=2 second=[book-7, edited]
+  answer: 0
+  explanation: The first call is a miss, so it loads the value once and stores the list object itself. The caller then adds 'edited' to that same object. The second call is a hit, so it returns the same stored object, which now has two entries. The printed line is loads=1 and second=[book-7, edited]. Many learners expect a copy, but an in-memory cache stores references. The fix is to store an immutable value or a copy.
+grader: quiz
+status: PUBLISHED

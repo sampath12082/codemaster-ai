@@ -1,0 +1,63 @@
+id: spring-14379-controller-check-to-manager
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Move a Password Check Into the Manager
+skills:
+- spring-boot
+- security
+- authorisation
+- defensive-design
+objectives:
+- Move a Password Check Into the Manager
+statement: |
+  A controller compares the submitted password with the stored one itself. The code stores plain text passwords and does its own check. Refactor it so that the AuthenticationManager does the check, and the controller returns 401 with one generic message on failure.
+
+  Before:
+
+  ```java
+  @PostMapping("/login")
+  public ResponseEntity<String> login(@RequestBody LoginForm form) {
+      AppUser user = users.findByName(form.getUsername()).orElse(null);
+      if (user == null || !user.getPlainPassword().equals(form.getPassword())) {
+          return ResponseEntity.status(401).body("bad login");
+      }
+      return ResponseEntity.ok("welcome");
+  }
+  ```
+
+  Show the after version. Then say what must change in the database for this to be safe.
+examples:
+- input: 'Scenario: Move a Password Check Into the Manager'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-security/reference/servlet/authentication/passwords/index.html
+- https://docs.spring.io/spring-security/reference/servlet/authentication/architecture.html
+- https://docs.spring.io/spring-boot/reference/web/spring-security.html
+concepts:
+- SPRING_BOOT.authentication-manager
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  After:
+  @PostMapping("/login")
+  public ResponseEntity<String> login(@RequestBody LoginForm form) {
+      try {
+          Authentication auth = authenticationManager.authenticate(
+                  new UsernamePasswordAuthenticationToken(form.getUsername(), form.getPassword()));
+          return ResponseEntity.ok("welcome " + auth.getName());
+      } catch (AuthenticationException ex) {
+          return ResponseEntity.status(401).body("bad login");
+      }
+  }
+
+  The manager uses the UserDetailsService and the PasswordEncoder, so the rule lives in one place. Database change: stored passwords must be hashed with the encoder. Migrate each plain password to a hash, and remove the plain column once every user has been migrated. Keep the catch block generic, so the response never says which part was wrong.
+  When not to use this: a controller check is still wrong for any use; this refactor is about moving the check, not adding one.
+grader: manual-review
+status: PUBLISHED

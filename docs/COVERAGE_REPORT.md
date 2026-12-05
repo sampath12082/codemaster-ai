@@ -9,7 +9,7 @@ Target for every metric: 95%. Metrics below target are flagged INCOMPLETE.
 | Technology | Concepts | Question types | Difficulty | Versions | Coding challenges | Tagged items | Status |
 |---|---|---|---|---|---|---|---|
 | Java | 100.0% | 100.0% | 99.8% | 100.0% | 100.0% | 5736 / 5766 | COMPLETE |
-| Spring Boot | 56.5% | 43.2% | 44.4% | 51.0% | 47.5% | 1221 / 1231 | INCOMPLETE |
+| Spring Boot | 59.0% | 46.1% | 47.2% | 54.0% | 50.0% | 1306 / 1316 | INCOMPLETE |
 | AWS | 69.0% | 5.5% | 10.0% | 69.0% | 0.0% | 147 / 181 | INCOMPLETE |
 | Distributed systems | 100.0% | 100.0% | 98.9% | 100.0% | 100.0% | 1992 / 1992 | COMPLETE |
 | Solution architecture | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 448 / 448 | COMPLETE |
@@ -201,7 +201,7 @@ None.
 
 **Status: INCOMPLETE.** 5 of 5 metrics are below the 95% target.
 
-Published items: 1231. Tagged: 1221. Untagged: 10. Countable concepts: 200. Versions: 2.5, 2.7, 3.0, 3.2, 3.5.
+Published items: 1316. Tagged: 1306. Untagged: 10. Countable concepts: 200. Versions: 2.5, 2.7, 3.0, 3.2, 3.5.
 
 Untagged items are not counted, so every number below is a lower bound until they are tagged.
 
@@ -209,11 +209,11 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 | Metric | Achieved / possible | Value | Target | Status |
 |---|---|---|---|---|
-| Concept coverage | 113 / 200 | 56.5% | 95% | INCOMPLETE |
-| Question type coverage | 1209 / 2800 | 43.2% | 95% | INCOMPLETE |
-| Difficulty coverage | 710 / 1600 | 44.4% | 95% | INCOMPLETE |
-| Version coverage | 462 / 905 | 51.0% | 95% | INCOMPLETE |
-| Coding challenge coverage | 95 / 200 | 47.5% | 95% | INCOMPLETE |
+| Concept coverage | 118 / 200 | 59.0% | 95% | INCOMPLETE |
+| Question type coverage | 1291 / 2800 | 46.1% | 95% | INCOMPLETE |
+| Difficulty coverage | 755 / 1600 | 47.2% | 95% | INCOMPLETE |
+| Version coverage | 489 / 905 | 54.0% | 95% | INCOMPLETE |
+| Coding challenge coverage | 100 / 200 | 50.0% | 95% | INCOMPLETE |
 
 ### Coverage by domain
 
@@ -223,8 +223,8 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 |---|---|---|---|---|---|
 | Core container and dependency injection | 33 | 100.0% | 100.0% | 100.0% | OK |
 | Web and REST | 30 | 80.0% | 80.0% | 80.0% | INCOMPLETE |
-| Data access | 31 | 80.6% | 74.9% | 74.6% | INCOMPLETE |
-| Security | 30 | 86.7% | 10.0% | 17.9% | INCOMPLETE |
+| Data access | 31 | 93.5% | 87.8% | 87.5% | INCOMPLETE |
+| Security | 30 | 90.0% | 16.2% | 23.3% | INCOMPLETE |
 | Observability and operations | 24 | 4.2% | 0.3% | 0.5% | INCOMPLETE |
 | Messaging and integration | 5 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
 | Testing | 9 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
@@ -237,45 +237,45 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 
 | Format | Items | Concepts with the format | Concepts without |
 |---|---|---|---|
-| MCQ | 99 | 101 | 99 |
-| MULTI_SELECT | 86 | 87 | 113 |
-| FILL_BLANK | 86 | 87 | 113 |
-| TRUE_FALSE | 93 | 91 | 109 |
-| OUTPUT_PREDICTION | 85 | 84 | 116 |
-| DEBUGGING | 83 | 83 | 117 |
-| CODE_COMPLETION | 83 | 83 | 117 |
-| CODING_CHALLENGE | 108 | 95 | 105 |
-| REFACTORING | 83 | 83 | 117 |
-| SCENARIO_INTERVIEW | 83 | 83 | 117 |
-| ARCHITECTURE_REVIEW | 83 | 83 | 117 |
-| DESIGN_DECISION | 83 | 83 | 117 |
-| PRODUCTION_DIAGNOSIS | 83 | 83 | 117 |
-| CASE_STUDY | 83 | 83 | 117 |
+| MCQ | 106 | 106 | 94 |
+| MULTI_SELECT | 92 | 93 | 107 |
+| FILL_BLANK | 92 | 93 | 107 |
+| TRUE_FALSE | 99 | 97 | 103 |
+| OUTPUT_PREDICTION | 91 | 90 | 110 |
+| DEBUGGING | 89 | 89 | 111 |
+| CODE_COMPLETION | 89 | 89 | 111 |
+| CODING_CHALLENGE | 114 | 100 | 100 |
+| REFACTORING | 89 | 89 | 111 |
+| SCENARIO_INTERVIEW | 89 | 89 | 111 |
+| ARCHITECTURE_REVIEW | 89 | 89 | 111 |
+| DESIGN_DECISION | 89 | 89 | 111 |
+| PRODUCTION_DIAGNOSIS | 89 | 89 | 111 |
+| CASE_STUDY | 89 | 89 | 111 |
 
 ### Difficulty levels (Level 3)
 
 | Level | Source | Items | Concepts with the level | Concepts without |
 |---|---|---|---|---|
-| L1 Beginner | not produced by the mapping | 85 | 81 | 119 |
-| L2 Basic | mapped from EASY | 185 | 96 | 104 |
-| L3 Intermediate | mapped from MEDIUM | 192 | 99 | 101 |
-| L4 Advanced | mapped from HARD | 181 | 102 | 98 |
-| L5 Senior Engineer | not produced by the mapping | 246 | 83 | 117 |
-| L6 Lead Engineer | not produced by the mapping | 83 | 83 | 117 |
-| L7 Architect | not produced by the mapping | 166 | 83 | 117 |
-| L8 Engineering Manager | not produced by the mapping | 83 | 83 | 117 |
+| L1 Beginner | not produced by the mapping | 91 | 87 | 113 |
+| L2 Basic | mapped from EASY | 198 | 101 | 99 |
+| L3 Intermediate | mapped from MEDIUM | 204 | 104 | 96 |
+| L4 Advanced | mapped from HARD | 193 | 107 | 93 |
+| L5 Senior Engineer | not produced by the mapping | 264 | 89 | 111 |
+| L6 Lead Engineer | not produced by the mapping | 89 | 89 | 111 |
+| L7 Architect | not produced by the mapping | 178 | 89 | 111 |
+| L8 Engineering Manager | not produced by the mapping | 89 | 89 | 111 |
 
 ### Versions
 
 | Version | Applicable concepts | Covered | Value |
 |---|---|---|---|
-| 2.5 | 167 | 79 | 47.3% |
-| 2.7 | 169 | 79 | 46.7% |
-| 3.0 | 176 | 80 | 45.5% |
-| 3.2 | 196 | 112 | 57.1% |
-| 3.5 | 197 | 112 | 56.9% |
+| 2.5 | 167 | 84 | 50.3% |
+| 2.7 | 169 | 85 | 50.3% |
+| 3.0 | 176 | 86 | 48.9% |
+| 3.2 | 196 | 117 | 59.7% |
+| 3.5 | 197 | 117 | 59.4% |
 
-### Missing concepts (87 of 200)
+### Missing concepts (82 of 200)
 
 
 **Web and REST > Filters and interceptors > Request pipeline**
@@ -297,20 +297,6 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 **Data access > JPA and Hibernate > Hibernate versions**
 
 - `SPRING_BOOT.hibernate-6-changes` Hibernate 6 behaviour changes in Boot 3 (Hibernate 5.6 in Boot 2) [3.0, 3.2, 3.5]
-
-**Data access > Schema and migrations > Migrations**
-
-- `SPRING_BOOT.ddl-auto-risks` spring.jpa.hibernate.ddl-auto in production [2.5, 2.7, 3.0, 3.2, 3.5]
-
-**Data access > Caching > Cache abstraction**
-
-- `SPRING_BOOT.cache-abstraction` @EnableCaching with @Cacheable and @CacheEvict [2.5, 2.7, 3.0, 3.2, 3.5]
-- `SPRING_BOOT.cache-keys-eviction` Cache keys, TTL and size-based eviction [2.5, 2.7, 3.0, 3.2, 3.5]
-- `SPRING_BOOT.cache-stampede` Cache stampede and expiry storms [2.5, 2.7, 3.0, 3.2, 3.5]
-
-**Security > Authentication and authorisation > Filter chain**
-
-- `SPRING_BOOT.authentication-manager` AuthenticationManager and UserDetailsService [2.5, 2.7, 3.0, 3.2, 3.5]
 
 **Security > OAuth2 and JWT > Login and tokens**
 

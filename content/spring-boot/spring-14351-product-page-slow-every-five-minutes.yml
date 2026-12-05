@@ -1,0 +1,38 @@
+id: spring-14351-product-page-slow-every-five-minutes
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: The Product Page Slows Every Five Minutes
+skills:
+- spring-boot
+- caching
+- concurrency
+- performance
+- production
+objectives:
+- The Product Page Slows Every Five Minutes
+statement: A shop's product page is fast for five minutes and then slow for about ten seconds. The cache expiry is five minutes. The page is served by 20 instances. The database logs show the same expensive query run about 200 times in the same second, once per expiry. Explain what is happening and how you would fix it in an interview answer.
+examples:
+- input: 'Scenario: The Product Page Slows Every Five Minutes'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/integration/cache/annotations.html
+- https://docs.spring.io/spring-framework/reference/integration/cache.html
+- https://github.com/ben-manes/caffeine/wiki/Efficiency
+concepts:
+- SPRING_BOOT.cache-stampede
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  What is happening: a cache stampede. All entries for the page share one five-minute expiry, and they expire together. Requests that arrive after the expiry all miss at once. Across 20 instances, each one may run the query, so the same expensive call runs many times in one second.
+  Fix, in order: add jitter to the expiry so entries do not expire together; use sync = true on the load so each instance runs the query once per key; and, if the page is very popular, serve the stale value while one request refreshes it in the background.
+  What to say about instances: sync = true works per instance, so with 20 instances up to 20 loads can run. Mention a shared cache with a lock, or a refresh job, as the way to reduce that to one.
+  Measure: the number of identical queries per expiry, before and after, and the page latency at the expiry moment.
+grader: manual-review
+status: PUBLISHED

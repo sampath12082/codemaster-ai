@@ -1,0 +1,44 @@
+id: spring-14312-shared-db-three-services
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Three Services, One Database, Automatic Schema
+skills:
+- spring-boot
+- data
+- caching
+- production
+objectives:
+- Three Services, One Database, Automatic Schema
+statement: Three Spring Boot services share one PostgreSQL database. Each service has ddl-auto=update in its production file. Two of the services read and write the same tables. Review the design. List the main risks and the changes you would ask for.
+examples:
+- input: 'Scenario: Three Services, One Database, Automatic Schema'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-boot/reference/data/sql.html
+- https://documentation.red-gate.com/flyway
+- https://www.liquibase.org/get-started/documentation
+concepts:
+- SPRING_BOOT.ddl-auto-risks
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Risks:
+  - No single owner for each table. Two services can change the same column in different ways.
+  - Several services can run update at the same time and race each other.
+  - No history of schema changes, so nobody knows which service changed what.
+  - One service can rename or drop a column that another service still reads, and both break silently.
+  - A deploy of one service changes the schema seen by all the others.
+  Changes to ask for:
+  - Name one owning service for each table. Other services get the data through the owner's API or events, not through direct table access.
+  - Move schema changes into the owner's repository as Flyway scripts, and set every service to validate.
+  - Put each service's tables in its own schema or role, so grants show who may write what.
+  Trade-offs: changes become slower at first, because a table change needs the owner's review. Accept that cost, because it removes the silent breakage.
+grader: manual-review
+status: PUBLISHED

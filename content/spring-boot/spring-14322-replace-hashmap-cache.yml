@@ -1,0 +1,81 @@
+id: spring-14322-replace-hashmap-cache
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace a Hand-Written Map With Caching
+skills:
+- spring-boot
+- caching
+- performance
+- production
+objectives:
+- Replace a Hand-Written Map With Caching
+statement: |
+  A controller keeps its own cache in a static map. Each handler checks the map, loads from the database when missing, and then puts the value in the map. Refactor it to use Spring's cache abstraction.
+
+  Before:
+
+  ```java
+  @RestController
+  public class CountryController {
+      private static final Map<String, Country> CACHE = new HashMap<>();
+      private final CountryRepository repository;
+
+      @GetMapping("/countries/{code}")
+      public Country get(@PathVariable String code) {
+          Country hit = CACHE.get(code);
+          if (hit != null) {
+              return hit;
+          }
+          Country loaded = repository.findByCode(code);
+          CACHE.put(code, loaded);
+          return loaded;
+      }
+  }
+  ```
+
+  Show the after version, then list two problems the before version has.
+examples:
+- input: 'Scenario: Replace a Hand-Written Map With Caching'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/integration/cache.html
+- https://docs.spring.io/spring-boot/reference/io/caching.html
+concepts:
+- SPRING_BOOT.cache-abstraction
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  After:
+  @Service
+  public class CountryService {
+      private final CountryRepository repository;
+      public CountryService(CountryRepository repository) { this.repository = repository; }
+
+      @Cacheable(cacheNames = "countries", key = "#code")
+      public Country get(String code) {
+          return repository.findByCode(code);
+      }
+  }
+
+  @RestController
+  public class CountryController {
+      private final CountryService service;
+      public CountryController(CountryService service) { this.service = service; }
+
+      @GetMapping("/countries/{code}")
+      public Country get(@PathVariable String code) {
+          return service.get(code);
+      }
+  }
+
+  Problems in the before version: the HashMap is not thread-safe, so concurrent requests can corrupt it; the map grows without limit and never expires entries; a null from the repository is stored and cached forever; and the cache is not visible to metrics or to other cache settings.
+  When not to use caching: if the country list must reflect every change at once, a cache with eviction on update is needed, or no cache at all.
+grader: manual-review
+status: PUBLISHED

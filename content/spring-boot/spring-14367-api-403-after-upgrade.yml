@@ -1,0 +1,36 @@
+id: spring-14367-api-403-after-upgrade
+technology: SPRING_BOOT
+versions:
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: The Mobile API Gets 403 After the Upgrade
+skills:
+- spring-boot
+- security
+- authorisation
+- defensive-design
+objectives:
+- The Mobile API Gets 403 After the Upgrade
+statement: After an upgrade, the mobile app's POST requests to /api/orders return 403 Forbidden. GET requests still work. The requests carry a valid bearer token in the Authorization header. The filter chain was copied from the web chain, which has CSRF protection on. Describe the likely cause, how to confirm it and the safe fix.
+examples:
+- input: 'Scenario: The Mobile API Gets 403 After the Upgrade'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-security/reference/servlet/authorization/authorize-http-requests.html
+- https://docs.spring.io/spring-security/reference/servlet/configuration/java.html
+- https://docs.spring.io/spring-boot/reference/web/spring-security.html
+concepts:
+- SPRING_BOOT.security-filter-chain
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Likely cause: CSRF protection checks state-changing requests (POST, PUT, DELETE) for a token that a browser form sends. A stateless API that authenticates with a bearer token is not a browser form and does not send the CSRF token, so the request is rejected. GET requests are not checked, which is why they still work.
+  Confirm: look for the CSRF failure in the security log or the 403 body, and send the same POST with and without a CSRF header in a test environment.
+  Safe fix: give the API its own chain for /api/** with token authentication and CSRF disabled for that chain only. Keep CSRF on for the web pages. Do not disable CSRF globally.
+  Check: an automated test for POST to /api/orders with a valid token, and one for POST to a web form without a CSRF token that must fail.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,59 @@
+id: spring-14326-cache-review-shared-list
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review a Cached Shared List
+skills:
+- spring-boot
+- caching
+- performance
+- production
+objectives:
+- Review a Cached Shared List
+statement: |
+  Review this code. A method returns a list of active coupons. The list is cached and used by many threads. Coupons are added by an admin screen. The cache is never evicted when a coupon is added.
+
+  ```java
+  @Service
+  public class CouponService {
+      private final List<Coupon> active = new ArrayList<>();
+      private final CouponRepository repository;
+
+      @Cacheable("activeCoupons")
+      public List<Coupon> activeCoupons() {
+          return repository.findActive();
+      }
+
+      public void add(Coupon coupon) {
+          repository.save(coupon);
+      }
+  }
+  ```
+
+  List the defects in order of severity, then describe the fix.
+examples:
+- input: 'Scenario: Review a Cached Shared List'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/integration/cache.html
+- https://docs.spring.io/spring-boot/reference/io/caching.html
+concepts:
+- SPRING_BOOT.cache-abstraction
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Defects:
+  1. The new coupons never appear, because add does not evict the activeCoupons cache. This is the most visible defect.
+  2. The active field is unused and misleads readers; remove it.
+  3. The cached list is a mutable ArrayList returned by reference. A caller that adds or removes items changes the cached value for every later caller, and concurrent changes are not safe.
+  4. The cache has no expiry or size limit, so a coupon that expires by date stays active until the cache is cleared.
+  Fix: add @CacheEvict(cacheNames = "activeCoupons", allEntries = true) to add; return an unmodifiable copy such as List.copyOf; add a time limit to the cache; and test that a new coupon appears after add.
+  Review rule: every cache write path must name the cache entries it changes.
+grader: manual-review
+status: PUBLISHED

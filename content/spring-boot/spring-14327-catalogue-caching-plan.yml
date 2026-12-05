@@ -1,0 +1,38 @@
+id: spring-14327-catalogue-caching-plan
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Caching a Product Catalogue
+skills:
+- spring-boot
+- caching
+- performance
+- production
+objectives:
+- Caching a Product Catalogue
+statement: 'A web shop shows product pages. Most visitors read the same few thousand products. A product''s price and stock change several times a day. The shop runs three instances of a Spring Boot app behind a load balancer. The team has four weeks to add caching, and the database is already close to its limit. Describe the plan: what to cache, where to store it, which keys and expiry to use, how changes reach the cache, and how you would prove that the change helped.'
+examples:
+- input: 'Scenario: Caching a Product Catalogue'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/integration/cache.html
+- https://docs.spring.io/spring-boot/reference/io/caching.html
+concepts:
+- SPRING_BOOT.cache-abstraction
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  What to cache: the product detail read, keyed by product id. Keep prices and stock separate from descriptions if they change at different rates, so a stock change does not clear the description.
+  Where: a Caffeine cache on each instance, with a size limit of a few thousand entries and an expiry of 60 seconds. Because the data changes several times a day, a short expiry is acceptable. Consider Redis only if the three instances must agree within a second.
+  Keys: the product id, with a version or a tenant prefix only if the shop has more than one catalogue.
+  Changes: the write path evicts the product's entry on the instance that made the change. Other instances catch up when their entry expires, which is at most 60 seconds later. Document that delay for the business.
+  Proof: record the hit rate, the database query count per minute and the p95 latency before and after. Run a load test against a copy of production data. Roll out to one instance first and compare it with the other two.
+  Risks: stale prices at checkout. Do not cache the final price used for payment; read it from the source at the moment of purchase.
+grader: manual-review
+status: PUBLISHED

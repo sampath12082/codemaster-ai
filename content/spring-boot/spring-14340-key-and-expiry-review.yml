@@ -1,0 +1,54 @@
+id: spring-14340-key-and-expiry-review
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review a Cache Configuration
+skills:
+- spring-boot
+- caching
+- performance
+- production
+objectives:
+- Review a Cache Configuration
+statement: |
+  Review this configuration and the code that uses it. The cache serves user profiles. Write the defects in order of severity and the changes you would make.
+
+  ```yaml
+  spring:
+    cache:
+      type: caffeine
+      caffeine:
+        spec: expireAfterWrite=1d
+  ```
+
+  ```java
+  @Cacheable(cacheNames = "profiles")
+  public Profile profile(User user, Instant now) { return repo.load(user.getId()); }
+  ```
+examples:
+- input: 'Scenario: Review a Cache Configuration'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/integration/cache/annotations.html
+- https://docs.spring.io/spring-boot/reference/io/caching.html
+- https://github.com/ben-manes/caffeine/wiki/Specification
+concepts:
+- SPRING_BOOT.cache-keys-eviction
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Defects:
+  1. No maximumSize. The cache can grow without limit, and a restart is the only cleanup.
+  2. The default key uses the User object and the Instant. Both change on every call, so the cache almost never hits. Also the User class may not implement equals and hashCode.
+  3. A one-day expiry for profiles means that a changed email is visible late. Make the expiry match the business need, and evict on profile update.
+  4. The method reads only user.getId(), but the key includes the whole user. The key should contain only the id.
+  Changes: spec maximumSize=10000,expireAfterWrite=15m; profile(long userId) with key = "#userId"; evict on profile change; a metric for hit rate.
+  Trade-off: a shorter expiry means more reads. That is accepted if the hit rate stays high.
+grader: manual-review
+status: PUBLISHED

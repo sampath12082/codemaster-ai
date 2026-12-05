@@ -1,0 +1,71 @@
+id: spring-14333-equals-missing-key
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: A Key Without equals
+skills:
+- spring-boot
+- caching
+- performance
+- production
+objectives:
+- A Key Without equals
+statement: The code imitates a cache that stores values under key objects in a HashMap. Two keys are created, each with the same sku, and the program checks whether the cache has a hit for each. What does it print?
+reference_links:
+- https://docs.spring.io/spring-framework/reference/integration/cache/annotations.html
+- https://docs.spring.io/spring-boot/reference/io/caching.html
+- https://github.com/ben-manes/caffeine/wiki/Specification
+concepts:
+- SPRING_BOOT.cache-keys-eviction
+quiz:
+  snippet: |
+    import java.util.HashMap;
+    import java.util.Map;
+    public class Main {
+        static class PlainKey {
+            final String sku;
+            PlainKey(String sku) { this.sku = sku; }
+        }
+        static class GoodKey {
+            final String sku;
+            GoodKey(String sku) { this.sku = sku; }
+            @Override
+            public boolean equals(Object o) {
+                return o instanceof GoodKey && ((GoodKey) o).sku.equals(sku);
+            }
+            @Override
+            public int hashCode() { return sku.hashCode(); }
+        }
+        public static void main(String[] args) {
+            Map<Object, String> plain = new HashMap<>();
+            plain.put(new PlainKey("A1"), "price 10");
+            Map<Object, String> good = new HashMap<>();
+            good.put(new GoodKey("A1"), "price 10");
+            System.out.println("plain hit: " + plain.containsKey(new PlainKey("A1")));
+            System.out.println("good hit: " + good.containsKey(new GoodKey("A1")));
+        }
+    }
+  options:
+  - |
+    plain hit: true
+    good hit: true
+  - |
+    plain hit: false
+    good hit: false
+  - |
+    plain hit: false
+    good hit: true
+  - |
+    plain hit: true
+    good hit: false
+  answer: 2
+  explanation: 'PlainKey does not override equals or hashCode, so two objects with the same field are different keys. The lookup misses, and the output line is plain hit: false. GoodKey overrides both methods, so the same value is found: good hit: true. Spring cache keys work the same way, which is why a key object needs equals and hashCode. Use simple values such as String or long as keys whenever you can.'
+grader: quiz
+status: PUBLISHED

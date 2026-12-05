@@ -1,0 +1,47 @@
+id: spring-14362-admin-open-to-all
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: The Admin Area Is Open to Everyone
+skills:
+- spring-boot
+- security
+- authorisation
+- defensive-design
+objectives:
+- The Admin Area Is Open to Everyone
+statement: |
+  After a release, anonymous visitors can open pages under /admin. The team's rule was meant to allow only admins there. The code is below. Find the cause and write the fix.
+
+  ```java
+  @Bean
+  SecurityFilterChain chain(HttpSecurity http) throws Exception {
+      http.authorizeHttpRequests(auth -> auth
+          .requestMatchers("/**").permitAll()
+          .requestMatchers("/admin/**").hasRole("ADMIN")
+          .anyRequest().authenticated());
+      return http.build();
+  }
+  ```
+examples:
+- input: 'Scenario: The Admin Area Is Open to Everyone'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-security/reference/servlet/authorization/authorize-http-requests.html
+- https://docs.spring.io/spring-security/reference/servlet/configuration/java.html
+- https://docs.spring.io/spring-boot/reference/web/spring-security.html
+concepts:
+- SPRING_BOOT.security-filter-chain
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the rule for /** comes first and permits every request. The first matching rule decides, so the admin rule below it is never reached, and anonymous visitors pass.
+  Fix: put the admin rule before the broad rule, and make the broad rule as narrow as possible. For example, list the public paths specifically, then /admin/** with hasRole("ADMIN"), then anyRequest().authenticated() last. Never use permitAll on /** with anything below it.
+  Check: a test that sends an anonymous request to /admin/ and expects a redirect to login, and a request with a USER role that expects 403. Add the test to the build so the order cannot regress.
+  Defensive note: a review rule should flag any permitAll on a broad pattern.
+grader: manual-review
+status: PUBLISHED

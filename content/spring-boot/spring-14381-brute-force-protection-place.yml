@@ -1,0 +1,39 @@
+id: spring-14381-brute-force-protection-place
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Where to Stop Repeated Guessing
+skills:
+- spring-boot
+- security
+- authorisation
+- defensive-design
+objectives:
+- Where to Stop Repeated Guessing
+statement: 'An internal portal is being attacked by repeated password guesses for many usernames. The team must limit guessing without locking out real users for long. Three places are possible: a custom AuthenticationProvider wrapper, a listener for failed-login events, or a check inside the UserDetails the service returns. Decide where to put the control, and explain the trade-off.'
+examples:
+- input: 'Scenario: Where to Stop Repeated Guessing'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-security/reference/servlet/authentication/passwords/index.html
+- https://docs.spring.io/spring-security/reference/servlet/authentication/architecture.html
+- https://docs.spring.io/spring-boot/reference/web/spring-security.html
+concepts:
+- SPRING_BOOT.authentication-manager
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Decision: count failed logins with a listener for the bad-credentials event, store the count per username with a time window, and have the UserDetailsService return an account marked as locked for a short time. UserDetails has an isAccountNonLocked flag that the framework checks.
+  Reason 1: the listener sees every failed login, from every route, without changing the login code.
+  Reason 2: the lock uses the flag the framework already checks, so it is enforced in one place.
+  Trade-off: the event fires after the check, so the lock applies to the next attempt; and an attacker can lock a real user by guessing their name. Mitigate with a short lock and a message that does not reveal the cause.
+  Also rate-limit by client address at the edge, which the account lock does not cover.
+  Reject the provider wrapper: it duplicates the login logic and is easy to bypass when another provider is added.
+grader: manual-review
+status: PUBLISHED
