@@ -1,0 +1,35 @@
+id: sa-12324-single-gateway-or-per-channel-bffs
+technology: SOLUTION_ARCHITECTURE
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: One Shared Gateway or Per-Channel BFFs
+skills:
+- api-gateway
+- backend-for-frontend
+- aggregation
+- routing
+objectives:
+- One Shared Gateway or Per-Channel BFFs
+statement: A bank has a web app, a mobile app and a partner channel. The platform team proposes one shared API gateway that holds all client-specific aggregation. The mobile and web teams want their own backend-for-frontend layers. The compliance team needs one place to log access. Decide how many gateway and BFF layers to build, where aggregation sits, and how logging is done. Name the stakeholders you consulted and what each gains or loses.
+examples:
+- input: 'Scenario: One Shared Gateway or Per-Channel BFFs'
+  output: A decision with a shared gateway for policy and logging, client BFFs owned by client teams for aggregation, and named trade-offs for each stakeholder
+reference_links:
+- https://learn.microsoft.com/en-us/azure/architecture/patterns/gateway-routing
+- https://martinfowler.com/articles/microservices.html
+concepts:
+- SOLUTION_ARCHITECTURE.sa-api-gateway-bff
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Decision: one shared edge gateway, owned by the platform team, for TLS, authentication, rate limits and access logging. One BFF per client channel (web, mobile, partner), owned by the team that builds that client, for aggregation and response shape.
+  Logging stays at the gateway so compliance has one audit point, and a correlation id is passed to the BFFs so that one request can be traced across both layers.
+  Why: aggregation changes with each screen, and a shared gateway would make every screen change a release bottleneck for all client teams.
+  Stakeholders: the platform team keeps policy but runs more components; the mobile and web teams control their contracts and must run a BFF; compliance gets one audit point but must confirm that BFF logs meet the same retention rules; partners get a stable public contract.
+  Costs: three BFFs to operate and some duplicated code. Accept the duplication for presentation logic, and share libraries only for technical concerns.
+  Assumptions: the bank has teams able to run services in production.
+  Revisit if the number of channels grows past about five, or if BFFs start duplicating business rules; then move that logic into domain services.
+grader: manual-review
+status: PUBLISHED

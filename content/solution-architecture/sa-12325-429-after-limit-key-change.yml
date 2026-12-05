@@ -1,0 +1,34 @@
+id: sa-12325-429-after-limit-key-change
+technology: SOLUTION_ARCHITECTURE
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Clients Receiving 429 After a Gateway Change
+skills:
+- api-gateway
+- backend-for-frontend
+- aggregation
+- routing
+objectives:
+- Clients Receiving 429 After a Gateway Change
+statement: After a gateway configuration change, a large group of mobile clients reports 429 Too Many Requests at peak, but total traffic has not changed. The change moved the rate limit from the API key to the source IP address, to simplify configuration. A corporate network address translation (NAT) gateway now sends traffic for thousands of users from a few IP addresses. Diagnose the situation, the customer impact, the immediate mitigation and the design fix.
+examples:
+- input: 'Scenario: Clients Receiving 429 After a Gateway Change'
+  output: A diagnosis of a rate limit keyed to a shared address, a restored key-based limit, and a rule for choosing the limit key
+reference_links:
+- https://learn.microsoft.com/en-us/azure/architecture/patterns/gateway-routing
+- https://martinfowler.com/articles/microservices.html
+concepts:
+- SOLUTION_ARCHITECTURE.sa-api-gateway-bff
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the limit moved to the source IP address. NAT, including carrier-grade NAT, puts thousands of users behind one address, so that address hits the limit although each user is well within quota.
+  Evidence: 429 counts by source address and by API key, the number of distinct API keys per source address, and the NAT addresses seen in the logs.
+  Impact: failed requests at peak for a segment of users, retries that add load, and a spike in support contacts.
+  Mitigation now: restore the per-key limit, or raise the limit for the affected address ranges while the fix is made. Check that the change did not alter any other limit.
+  Fix: rate limit on the authenticated identity (API key or user). Keep an IP-based limit only as a coarse abuse guard, set far above the traffic a shared NAT address can legitimately send, and document the choice.
+  Prevention: a review of limit keys before a gateway release, a test with many clients behind one address, and an alert on the 429 rate per key group.
+grader: manual-review
+status: PUBLISHED

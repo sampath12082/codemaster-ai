@@ -1,0 +1,51 @@
+id: sa-12321-bff-sequential-to-bounded-parallel
+technology: SOLUTION_ARCHITECTURE
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replacing Sequential Aggregation With Bounded Parallel Calls
+skills:
+- api-gateway
+- backend-for-frontend
+- aggregation
+- routing
+objectives:
+- Replacing Sequential Aggregation With Bounded Parallel Calls
+statement: |
+  The BFF below loads a checkout summary by calling three services one after another. Refactor it so the shipping and loyalty calls run in parallel after the cart is loaded, with time limits. A failure or timeout in the optional loyalty call should return the summary without loyalty points rather than failing the page. Explain what the refactored code does on timeout and what you would measure.
+
+  ```
+  public CheckoutSummary summary(String customerId, String cartId) {
+      Cart cart = cartClient.get(cartId);
+      Shipping shipping = shippingClient.quote(cart, customerId);
+      Loyalty loyalty = loyaltyClient.points(customerId);
+      return new CheckoutSummary(cart, shipping, loyalty);
+  }
+  ```
+examples:
+- input: 'Scenario: Replacing Sequential Aggregation With Bounded Parallel Calls'
+  output: Parallel calls with separate pools and time limits, with the optional loyalty call dropped on timeout instead of failing the page
+reference_links:
+- https://learn.microsoft.com/en-us/azure/architecture/patterns/gateway-routing
+- https://martinfowler.com/articles/microservices.html
+concepts:
+- SOLUTION_ARCHITECTURE.sa-api-gateway-bff
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  public CheckoutSummary summary(String customerId, String cartId) {
+      Cart cart = cartClient.get(cartId);                                  // both calls below need the cart
+      CompletableFuture<Shipping> shipping = CompletableFuture
+          .supplyAsync(() -> shippingClient.quote(cart, customerId), shippingPool)
+          .orTimeout(800, TimeUnit.MILLISECONDS);
+      CompletableFuture<Optional<Loyalty>> loyalty = CompletableFuture
+          .supplyAsync(() -> loyaltyClient.points(customerId), loyaltyPool)
+          .orTimeout(300, TimeUnit.MILLISECONDS)
+          .handle((points, error) -> Optional.ofNullable(points));
+      return new CheckoutSummary(cart, shipping.join(), loyalty.join().orElse(null));
+  }
+  Shipping is required, so its timeout fails the summary. Loyalty is optional, so its timeout or error becomes an empty value and the summary omits it. Each dependency has its own bounded pool, so a slow loyalty service cannot take the shipping threads. The summary waits about 800 ms after the cart at worst.
+  Measure: p95 of the summary, timeout rate per dependency, and the count of summaries served without loyalty points.
+grader: manual-review
+status: PUBLISHED

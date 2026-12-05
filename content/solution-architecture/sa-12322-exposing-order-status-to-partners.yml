@@ -1,0 +1,34 @@
+id: sa-12322-exposing-order-status-to-partners
+technology: SOLUTION_ARCHITECTURE
+versions:
+- CURRENT
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Exposing Order Status to a Partner
+skills:
+- api-gateway
+- backend-for-frontend
+- aggregation
+- routing
+objectives:
+- Exposing Order Status to a Partner
+statement: A partner company wants read access to order status through an API. Internally, order status is served by one service that was not designed for external load. You have an existing public API gateway, and the security team asks for partner keys, quotas and audit logs. The partner has 40 integrations and cannot upgrade every month. Describe how you would expose this, what you would keep out of the gateway, and how you would keep the contract stable across releases.
+examples:
+- input: 'Scenario: Exposing Order Status to a Partner'
+  output: A gateway route with partner keys, quotas and audit, a stable mapping layer, versioning and a deprecation notice
+reference_links:
+- https://learn.microsoft.com/en-us/azure/architecture/patterns/gateway-routing
+- https://martinfowler.com/articles/microservices.html
+concepts:
+- SOLUTION_ARCHITECTURE.sa-api-gateway-bff
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Clarify: which data, how often, what availability target, and whether any writes are needed. Assume read only with a published SLA.
+  Design: expose a partner path such as /partner/v1/orders/{id}/status through the existing gateway. Partner API keys map to a client identity, with a quota per partner, request logs that carry the partner id, and TLS. Put the partner contract in a separate, stable mapping layer so that internal changes do not break 40 integrations. Keep business rules, such as what 'shipped' means to a partner, in the order service and not in the gateway.
+  Stability: version the path, publish a deprecation policy with at least six months' notice, and keep the old version running during any migration.
+  Operations: quota alerts, partner error rates, p95 per partner, and a kill switch per key.
+  Trade-off: the mapping layer adds a hop and a team to maintain it; a direct route is cheaper but ties partners to internal shapes.
+  Security: defensive controls only, with scoped keys and least privilege.
+grader: manual-review
+status: PUBLISHED

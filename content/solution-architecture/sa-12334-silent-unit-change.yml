@@ -1,0 +1,32 @@
+id: sa-12334-silent-unit-change
+technology: SOLUTION_ARCHITECTURE
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: A Partner Reports Totals Off by a Factor of 100
+skills:
+- api-design
+- versioning
+- compatibility
+- schema-evolution
+objectives:
+- A Partner Reports Totals Off by a Factor of 100
+statement: A partner reports that order totals in its ledger are 100 times too high. The API field total has always been a decimal in pounds. Last week the orders team changed the internal price service to return pence, and the mapper for the public API was updated to pass the value through unchanged. The field name, type and version did not change, and the contract tests passed because they check presence and type, not units. Explain what went wrong, the immediate actions, and the contract change that would have caught it.
+examples:
+- input: 'Scenario: A Partner Reports Totals Off by a Factor of 100'
+  output: A diagnosis of a unit change hidden behind an unchanged name and type, with rollback, partner notice, and contract examples with units
+reference_links:
+- https://semver.org/
+- https://spec.openapis.org/oas/latest.html
+concepts:
+- SOLUTION_ARCHITECTURE.sa-api-contracts-versioning
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  What went wrong: the meaning of total changed while its name and JSON type stayed the same. The mapper passed pence through, and the contract tests check only presence and type, so nothing failed.
+  Immediate: revert the mapper to convert to pounds, or switch the change off with a feature flag. Find every response since the change, with the time window, the partners and the endpoints affected. Notify partners with exact dates and correct values. Check whether any partner has invoiced, paid or reconciled using the wrong figures.
+  Fix: make units part of the contract, either with a field name that states the unit (totalMinor as an integer with a currency code) or with a decimal and an explicit currency. Publish the rule. Add contract examples with exact values and a golden test for a known order.
+  Prevention: any change to a money or quantity mapping needs a contract test that checks a value, not only a type. If the representation must change, publish it as a new version with a deprecation plan.
+grader: manual-review
+status: PUBLISHED

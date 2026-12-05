@@ -1,0 +1,34 @@
+id: sa-12354-review-one-broker-for-everything
+technology: SOLUTION_ARCHITECTURE
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Reviewing a Proposal to Use One Broker for All Traffic
+skills:
+- messaging
+- delivery-guarantees
+- partitioning
+- event-streaming
+objectives:
+- Reviewing a Proposal to Use One Broker for All Traffic
+statement: 'A proposal puts every interaction into one shared broker cluster: user-facing requests that need a reply within 200 ms, a nightly import of two million records, analytics events, and file transfer. The cluster will be run by a platform team of three. Review the proposal: the benefits, the risks, the missing decisions and the conditions for approval.'
+examples:
+- input: 'Scenario: Reviewing a Proposal to Use One Broker for All Traffic'
+  output: A review that separates request-reply from events and bulk work, sets isolation and quotas, and names the operating model
+reference_links:
+- https://kafka.apache.org/documentation/
+- https://www.rabbitmq.com/docs
+- https://www.enterpriseintegrationpatterns.com/
+concepts:
+- SOLUTION_ARCHITECTURE.sa-broker-selection
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Benefits: one set of tools, one place for monitoring and access control, and fewer platforms to learn.
+  Risks: a noisy neighbour. A nightly import can starve user-facing topics unless quotas or separate clusters isolate them. Request-reply over a broker adds latency and complexity against a 200 ms target. File transfer does not fit message size limits. Retention needs for analytics differ from those for operational topics. A failure in the shared cluster becomes a company-wide incident, and three people cannot cover it on call.
+  Missing decisions: which traffic is request-reply, which is event and which is bulk; retention and replay by topic; quotas and isolation; ownership and on-call; the cost per team; and a tested disaster recovery plan.
+  Conditions: keep the 200 ms user path synchronous over HTTP or gRPC with timeouts. Put events on a shared streaming platform with per-topic retention and quotas. Move the nightly import and file transfer to object storage, with a notification event. Name an owner for each topic. Fund a capacity plan for the platform team, and load test the nightly import against user topics before go-live.
+  Recommendation: approve one streaming platform for events, with isolation, and reject the proposal as written.
+grader: manual-review
+status: PUBLISHED

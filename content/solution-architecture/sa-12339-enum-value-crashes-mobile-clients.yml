@@ -1,0 +1,33 @@
+id: sa-12339-enum-value-crashes-mobile-clients
+technology: SOLUTION_ARCHITECTURE
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Mobile Clients Crash After a New Order Status
+skills:
+- api-design
+- versioning
+- compatibility
+- schema-evolution
+objectives:
+- Mobile Clients Crash After a New Order Status
+statement: Two days after the order service added a new status value, PARTIALLY_REFUNDED, some mobile app versions crash on the order history screen. The app maps status to a closed enum and never wrote a default branch. Older app versions are still used by about 30 percent of users, and an app store update takes about a week to reach them. The service team says the change was additive and therefore not breaking. Diagnose the situation, the impact, and the immediate and longer-term actions.
+examples:
+- input: 'Scenario: Mobile Clients Crash After a New Order Status'
+  output: A diagnosis of an additive enum change treated as non-breaking for closed-enum clients, with a server-side fallback, a client fix and a contract rule for enums
+reference_links:
+- https://semver.org/
+- https://spec.openapis.org/oas/latest.html
+concepts:
+- SOLUTION_ARCHITECTURE.sa-api-contracts-versioning
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: adding an enum value is breaking for clients that switch on a closed list without a default. The service team judged by the schema and not by how the clients read it. Evidence: crash reports with the status string, the app versions affected, and the code path that maps the status to the enum.
+  Impact: crashes on one screen for users with orders in that status, which grows with refunds; a week of crashes for users on older versions; and support volume.
+  Immediate: for clients that do not declare support for the new value, have the order service return the old status (for example REFUNDED with a label that says a refund is in progress). Choose the client capability signal carefully, such as a header or app version check. Tell support the workaround.
+  Longer term: ship a client fix that treats unknown values as a default case; state in the contract that enums may grow and clients must handle unknown values; add a consumer contract test that sends an unknown value to each supported client version; release new statuses behind a flag once most clients are updated.
+  Prevention: classify enum additions as breaking unless the contract promises open enums.
+grader: manual-review
+status: PUBLISHED

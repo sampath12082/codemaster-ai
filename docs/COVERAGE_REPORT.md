@@ -12,7 +12,7 @@ Target for every metric: 95%. Metrics below target are flagged INCOMPLETE.
 | Spring Boot | 30.0% | 4.5% | 6.9% | 14.3% | 18.5% | 107 / 117 | INCOMPLETE |
 | AWS | 69.0% | 5.5% | 10.0% | 69.0% | 0.0% | 147 / 181 | INCOMPLETE |
 | Distributed systems | 100.0% | 100.0% | 98.9% | 100.0% | 100.0% | 1992 / 1992 | COMPLETE |
-| Solution architecture | 37.5% | 37.5% | 37.5% | 37.5% | 37.5% | 168 / 168 | INCOMPLETE |
+| Solution architecture | 50.0% | 50.0% | 50.0% | 50.0% | 50.0% | 224 / 224 | INCOMPLETE |
 
 ## Focus areas (target 95% on all three)
 
@@ -985,17 +985,17 @@ None.
 
 **Status: INCOMPLETE.** 5 of 5 metrics are below the 95% target.
 
-Published items: 168. Tagged: 168. Untagged: 0. Countable concepts: 32. Versions: CURRENT.
+Published items: 224. Tagged: 224. Untagged: 0. Countable concepts: 32. Versions: CURRENT.
 
 ### Metrics
 
 | Metric | Achieved / possible | Value | Target | Status |
 |---|---|---|---|---|
-| Concept coverage | 12 / 32 | 37.5% | 95% | INCOMPLETE |
-| Question type coverage | 168 / 448 | 37.5% | 95% | INCOMPLETE |
-| Difficulty coverage | 96 / 256 | 37.5% | 95% | INCOMPLETE |
-| Version coverage | 12 / 32 | 37.5% | 95% | INCOMPLETE |
-| Coding challenge coverage | 12 / 32 | 37.5% | 95% | INCOMPLETE |
+| Concept coverage | 16 / 32 | 50.0% | 95% | INCOMPLETE |
+| Question type coverage | 224 / 448 | 50.0% | 95% | INCOMPLETE |
+| Difficulty coverage | 128 / 256 | 50.0% | 95% | INCOMPLETE |
+| Version coverage | 16 / 32 | 50.0% | 95% | INCOMPLETE |
+| Coding challenge coverage | 16 / 32 | 50.0% | 95% | INCOMPLETE |
 
 ### Coverage by domain
 
@@ -1004,7 +1004,7 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 | Domain | Concepts | Concept coverage | Question types | Difficulty | Status |
 |---|---|---|---|---|---|
 | Architecture foundations | 8 | 100.0% | 100.0% | 100.0% | OK |
-| Architecture styles and integration | 9 | 44.4% | 44.4% | 44.4% | INCOMPLETE |
+| Architecture styles and integration | 9 | 88.9% | 88.9% | 88.9% | INCOMPLETE |
 | Data and platform architecture | 8 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
 | Security, cost and change | 7 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
 
@@ -1012,49 +1012,45 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 
 | Format | Items | Concepts with the format | Concepts without |
 |---|---|---|---|
-| MCQ | 12 | 12 | 20 |
-| MULTI_SELECT | 12 | 12 | 20 |
-| FILL_BLANK | 12 | 12 | 20 |
-| TRUE_FALSE | 12 | 12 | 20 |
-| OUTPUT_PREDICTION | 12 | 12 | 20 |
-| DEBUGGING | 12 | 12 | 20 |
-| CODE_COMPLETION | 12 | 12 | 20 |
-| CODING_CHALLENGE | 12 | 12 | 20 |
-| REFACTORING | 12 | 12 | 20 |
-| SCENARIO_INTERVIEW | 12 | 12 | 20 |
-| ARCHITECTURE_REVIEW | 12 | 12 | 20 |
-| DESIGN_DECISION | 12 | 12 | 20 |
-| PRODUCTION_DIAGNOSIS | 12 | 12 | 20 |
-| CASE_STUDY | 12 | 12 | 20 |
+| MCQ | 16 | 16 | 16 |
+| MULTI_SELECT | 16 | 16 | 16 |
+| FILL_BLANK | 16 | 16 | 16 |
+| TRUE_FALSE | 16 | 16 | 16 |
+| OUTPUT_PREDICTION | 16 | 16 | 16 |
+| DEBUGGING | 16 | 16 | 16 |
+| CODE_COMPLETION | 16 | 16 | 16 |
+| CODING_CHALLENGE | 16 | 16 | 16 |
+| REFACTORING | 16 | 16 | 16 |
+| SCENARIO_INTERVIEW | 16 | 16 | 16 |
+| ARCHITECTURE_REVIEW | 16 | 16 | 16 |
+| DESIGN_DECISION | 16 | 16 | 16 |
+| PRODUCTION_DIAGNOSIS | 16 | 16 | 16 |
+| CASE_STUDY | 16 | 16 | 16 |
 
 ### Difficulty levels (Level 3)
 
 | Level | Source | Items | Concepts with the level | Concepts without |
 |---|---|---|---|---|
-| L1 Beginner | not produced by the mapping | 12 | 12 | 20 |
-| L2 Basic | mapped from EASY | 24 | 12 | 20 |
-| L3 Intermediate | mapped from MEDIUM | 24 | 12 | 20 |
-| L4 Advanced | mapped from HARD | 24 | 12 | 20 |
-| L5 Senior Engineer | not produced by the mapping | 36 | 12 | 20 |
-| L6 Lead Engineer | not produced by the mapping | 12 | 12 | 20 |
-| L7 Architect | not produced by the mapping | 24 | 12 | 20 |
-| L8 Engineering Manager | not produced by the mapping | 12 | 12 | 20 |
+| L1 Beginner | not produced by the mapping | 16 | 16 | 16 |
+| L2 Basic | mapped from EASY | 32 | 16 | 16 |
+| L3 Intermediate | mapped from MEDIUM | 32 | 16 | 16 |
+| L4 Advanced | mapped from HARD | 32 | 16 | 16 |
+| L5 Senior Engineer | not produced by the mapping | 48 | 16 | 16 |
+| L6 Lead Engineer | not produced by the mapping | 16 | 16 | 16 |
+| L7 Architect | not produced by the mapping | 32 | 16 | 16 |
+| L8 Engineering Manager | not produced by the mapping | 16 | 16 | 16 |
 
 ### Versions
 
 | Version | Applicable concepts | Covered | Value |
 |---|---|---|---|
-| CURRENT | 32 | 12 | 37.5% |
+| CURRENT | 32 | 16 | 50.0% |
 
-### Missing concepts (20 of 32)
+### Missing concepts (16 of 32)
 
 
 **Architecture styles and integration > Integration > Connecting systems**
 
-- `SOLUTION_ARCHITECTURE.sa-sync-vs-async-integration` Synchronous versus asynchronous integration [CURRENT]
-- `SOLUTION_ARCHITECTURE.sa-api-gateway-bff` API gateway and backend-for-frontend [CURRENT]
-- `SOLUTION_ARCHITECTURE.sa-api-contracts-versioning` API contracts, versioning and compatibility [CURRENT]
-- `SOLUTION_ARCHITECTURE.sa-broker-selection` Choosing a message broker or streaming platform [CURRENT]
 - `SOLUTION_ARCHITECTURE.sa-orchestration-vs-choreography` Orchestration versus choreography [CURRENT]
 
 **Data and platform architecture > Data architecture > Data decisions**

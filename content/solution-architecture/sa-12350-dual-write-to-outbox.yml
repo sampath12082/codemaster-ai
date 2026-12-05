@@ -1,0 +1,51 @@
+id: sa-12350-dual-write-to-outbox
+technology: SOLUTION_ARCHITECTURE
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replacing a Dual Write With an Outbox
+skills:
+- messaging
+- delivery-guarantees
+- partitioning
+- event-streaming
+objectives:
+- Replacing a Dual Write With an Outbox
+statement: |
+  The order service below saves the order to its database and then publishes an event to the broker. If the publish fails after the save, the order exists without an event, and downstream systems never hear about it. Refactor the code so the order and the event are committed together, and a relay publishes events from the database. Describe the delivery guarantee and what the relay must do after a restart.
+
+  ```
+  @Transactional
+  public Order place(OrderRequest request) {
+      Order order = orders.save(Order.from(request));
+      broker.publish("orders", OrderPlaced.of(order));
+      return order;
+  }
+  ```
+examples:
+- input: 'Scenario: Replacing a Dual Write With an Outbox'
+  output: A transactional save with an outbox row, and a relay that publishes in order, marks rows after acknowledgement, and resumes after restart
+reference_links:
+- https://kafka.apache.org/documentation/
+- https://www.rabbitmq.com/docs
+- https://www.enterpriseintegrationpatterns.com/
+concepts:
+- SOLUTION_ARCHITECTURE.sa-broker-selection
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  @Transactional
+  public Order place(OrderRequest request) {
+      Order order = orders.save(Order.from(request));
+      outbox.save(OutboxEvent.of("orders", order.id(), OrderPlaced.of(order)));
+      return order;
+  }
+
+  // Relay, in a separate process or a scheduled job:
+  // read unpublished outbox rows in id order, publish each with its event id as a header,
+  // wait for the broker's acknowledgement, then mark the row published. Repeat.
+
+  The save and the outbox row commit in one database transaction, so both exist or neither does. The relay gives at-least-once delivery: after a crash between the broker acknowledgement and the mark, the event is published again, so consumers must deduplicate by event id. Publishing in id order keeps the order of a single aggregate if the relay publishes each key in sequence. After a restart, the relay resumes from the first unmarked row, which is why the consumer checks must already be in place.
+grader: manual-review
+status: PUBLISHED

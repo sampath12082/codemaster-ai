@@ -1,0 +1,48 @@
+id: sa-12349-event-envelope-record
+technology: SOLUTION_ARCHITECTURE
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Designing a Shared Event Envelope
+skills:
+- messaging
+- delivery-guarantees
+- partitioning
+- event-streaming
+objectives:
+- Designing a Shared Event Envelope
+statement: Write a Java 17 record for an event envelope used by three teams. It must carry an event id for deduplication, an event type and schema version, the time the business event occurred, an explicit aggregate key used for partitioning, and a payload of bytes. Add a compact constructor that rejects a missing or blank event id and key, copies the payload, and a method that returns the partition key as bytes for a broker producer. Do not write the producer.
+examples:
+- input: 'Scenario: Designing a Shared Event Envelope'
+  output: A Java record with validation for the event id and key, a copied payload, and a partition key method
+reference_links:
+- https://kafka.apache.org/documentation/
+- https://www.rabbitmq.com/docs
+- https://www.enterpriseintegrationpatterns.com/
+concepts:
+- SOLUTION_ARCHITECTURE.sa-broker-selection
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  public record EventEnvelope(String eventId, String type, int schemaVersion, Instant occurredAt,
+                              String aggregateKey, byte[] payload) {
+      public EventEnvelope {
+          Objects.requireNonNull(eventId, "eventId");
+          if (eventId.isBlank()) throw new IllegalArgumentException("eventId is blank");
+          Objects.requireNonNull(aggregateKey, "aggregateKey");
+          if (aggregateKey.isBlank()) throw new IllegalArgumentException("aggregateKey is blank");
+          payload = Objects.requireNonNull(payload, "payload").clone();
+      }
+      public byte[] partitionKey() {
+          return aggregateKey.getBytes(StandardCharsets.UTF_8);
+      }
+      @Override
+      public byte[] payload() {
+          return payload.clone();
+      }
+  }
+
+  The event id supports deduplication, the schema version lets consumers branch, occurredAt is the business time and not the publish time, and the key is explicit so that partitioning is a decision and not an accident. Copying the payload keeps the record immutable in practice. Keep the envelope stable across teams, and let each payload schema evolve on its own.
+grader: manual-review
+status: PUBLISHED

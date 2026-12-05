@@ -1,0 +1,38 @@
+id: sa-12307-submit-order-contract-idempotency
+technology: SOLUTION_ARCHITECTURE
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Designing a Submit-Order Contract With an Idempotency Key
+skills:
+- integration-style
+- latency
+- failure-modes
+- timeouts
+objectives:
+- Designing a Submit-Order Contract With an Idempotency Key
+statement: Write a Java interface for a submit-order operation used by a mobile app. The caller gets an order receipt in the same request. The work that follows (stock reservation, confirmation email, analytics) happens asynchronously from an event published after the order is stored. The operation must be safe to retry after a timeout. Show the method signature, the request and receipt types, and a short description of how the server uses the idempotency key. Do not write the implementation.
+examples:
+- input: 'Scenario: Designing a Submit-Order Contract With an Idempotency Key'
+  output: A Java interface with an idempotency key, a receipt that carries an order id and status, and a description of the stored key and the event after commit
+reference_links:
+- https://martinfowler.com/articles/microservices.html
+- https://www.enterpriseintegrationpatterns.com/
+- https://www.rfc-editor.org/rfc/rfc9110
+concepts:
+- SOLUTION_ARCHITECTURE.sa-sync-vs-async-integration
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  public interface OrderSubmission {
+      SubmitReceipt submit(String idempotencyKey, SubmitOrder request) throws ValidationException, ConflictException;
+  }
+
+  public record SubmitOrder(String customerId, List<Line> lines, String currency) {}
+  public record SubmitReceipt(String orderId, OrderStatus status, Instant acceptedAt) {}
+  public enum OrderStatus { ACCEPTED, REJECTED }
+
+  The server stores the idempotency key with the order in one transaction. A repeat with the same key and the same body returns the stored receipt. The same key with a different body is a conflict. The OrderAccepted event is written to an outbox in the same transaction and published after commit, so downstream work is neither lost nor started for an order that was not saved. Stock reservation, email and analytics consume the event and must also be idempotent. The receipt confirms acceptance, not fulfilment, and the contract says so.
+grader: manual-review
+status: PUBLISHED

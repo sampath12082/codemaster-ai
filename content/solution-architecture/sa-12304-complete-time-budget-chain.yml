@@ -1,0 +1,44 @@
+id: sa-12304-complete-time-budget-chain
+technology: SOLUTION_ARCHITECTURE
+versions:
+- CURRENT
+type: CODE_COMPLETION
+difficulty: MEDIUM
+level: L3
+title: Completing a Time Budget for a Call Chain
+skills:
+- integration-style
+- latency
+- failure-modes
+- timeouts
+objectives:
+- Completing a Time Budget for a Call Chain
+statement: |
+  Complete the method so that it calls inventory, pricing and tax in that order, and gives each call only its share of the time left on the caller's deadline. If the deadline has already passed, throw before making the first call. Assume a Deadline type with expired() and remaining() returning java.time.Duration, and that the hops left are three, then two, then one.
+
+  ```
+  public OrderView loadOrder(String orderId, Deadline deadline) {
+      // complete: check the deadline, then call each service with its share of the time left
+  }
+  ```
+examples:
+- input: 'Scenario: Completing a Time Budget for a Call Chain'
+  output: A method that checks the deadline first, then gives each call its share of the remaining time in order
+reference_links:
+- https://martinfowler.com/articles/microservices.html
+- https://www.enterpriseintegrationpatterns.com/
+- https://www.rfc-editor.org/rfc/rfc9110
+concepts:
+- SOLUTION_ARCHITECTURE.sa-sync-vs-async-integration
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  public OrderView loadOrder(String orderId, Deadline deadline) {
+      if (deadline.expired()) throw new TimeoutException("deadline spent before the first call");
+      Stock stock = inventory.stock(orderId, deadline.remaining().dividedBy(3));
+      Price price = pricing.priceFor(orderId, deadline.remaining().dividedBy(2));
+      Tax tax = taxes.taxFor(orderId, deadline.remaining());
+      return new OrderView(stock, price, tax);
+  }
+  Each call reads the time still left when it starts, so a slow first call reduces the share of the later calls rather than pushing the whole request past its deadline. The last hop gets whatever remains. Trade-off: the even split is simple, but a hop that is usually fast leaves time unused; measure per-hop latency before tuning the shares.
+grader: manual-review
+status: PUBLISHED

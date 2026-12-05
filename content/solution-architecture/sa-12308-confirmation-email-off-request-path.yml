@@ -1,0 +1,47 @@
+id: sa-12308-confirmation-email-off-request-path
+technology: SOLUTION_ARCHITECTURE
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Moving a Confirmation Email Off the Request Path
+skills:
+- integration-style
+- latency
+- failure-modes
+- timeouts
+objectives:
+- Moving a Confirmation Email Off the Request Path
+statement: |
+  The code below sends a confirmation email in the same request. A slow mail provider makes checkout slow, and a provider outage after the save produces an error for an order that was already stored, which invites a retry that saves it twice. Refactor it so the order is saved and the request returns, and the email is sent by a separate process. Describe the code you would change, the delivery guarantee you provide, and the test that shows the customer gets one email even after a retry.
+
+  ```
+  public OrderReceipt placeOrder(OrderRequest request) {
+      Order order = orderRepository.save(Order.from(request));
+      mailClient.sendConfirmation(order.customerEmail(), order.id());
+      return new OrderReceipt(order.id());
+  }
+  ```
+examples:
+- input: 'Scenario: Moving a Confirmation Email Off the Request Path'
+  output: A refactor that writes an outbox row in the same transaction, a relay that sends the email, and a test for duplicate delivery
+reference_links:
+- https://martinfowler.com/articles/microservices.html
+- https://www.enterpriseintegrationpatterns.com/
+- https://www.rfc-editor.org/rfc/rfc9110
+concepts:
+- SOLUTION_ARCHITECTURE.sa-sync-vs-async-integration
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  @Transactional
+  public OrderReceipt placeOrder(OrderRequest request) {
+      Order order = orderRepository.save(Order.from(request));
+      outbox.add(new OutboxRow("order-confirmation", order.id(), order.customerEmail()));
+      return new OrderReceipt(order.id());
+  }
+  A relay, in a separate process or a scheduled job, reads unsent outbox rows in id order, sends each email with the order id as the provider's idempotency key or message id, and marks the row sent only after the provider accepts it.
+  Delivery: at least once. If the relay crashes after the provider accepts a message and before it marks the row, the email is sent again, so the provider key or a sent record must stop the duplicate. Say this in the design rather than claim exactly once.
+  Test: stop the relay after the fake provider accepts a message and before the row is marked; restart it; assert that the customer has one delivery recorded for the order id.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,37 @@
+id: sa-12313-retail-platform-sync-to-events
+technology: SOLUTION_ARCHITECTURE
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Moving a Retail Platform From Synchronous Calls to Events
+skills:
+- integration-style
+- latency
+- failure-modes
+- timeouts
+objectives:
+- Moving a Retail Platform From Synchronous Calls to Events
+statement: 'A retailer runs a monolith that calls 30 internal services synchronously. Checkout p99 is 4 seconds, releases need coordination across six teams, and an outage in the loyalty service has taken checkout down twice this year. The CTO asks for a plan within two quarters to reduce coupling and latency without a big-bang rewrite. Constraints: peak season starts in 9 months, the platform team has four people, and finance wants a cost estimate. Propose the architecture, the migration path, the broker choice and its assumptions, the costs, the risks and the measures of success.'
+examples:
+- input: 'Scenario: Moving a Retail Platform From Synchronous Calls to Events'
+  output: A staged plan that classifies calls, moves non-critical flows to events with an outbox, adds timeouts and fallbacks, and measures latency, incidents and coupling
+reference_links:
+- https://martinfowler.com/articles/microservices.html
+- https://www.enterpriseintegrationpatterns.com/
+- https://www.rfc-editor.org/rfc/rfc9110
+concepts:
+- SOLUTION_ARCHITECTURE.sa-sync-vs-async-integration
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Assumptions: a managed streaming or queue service from the cloud provider is available, the company already runs on that cloud, and peak season is a hard deadline for changes.
+  Step 1 (weeks 1-4): classify every synchronous call as query, command or event; map incidents to calls; put deadlines and timeouts on the top ten calls on the checkout path; add fallbacks where a value can be stale, such as showing loyalty points as last known.
+  Step 2 (months 2-3): take loyalty off the checkout path. Points are applied from an event consumed after the order is placed, with an outbox in the order service so the event is not lost. Measure checkout p99 and the outage exposure before and after.
+  Step 3 (months 4-6): event-enable order status, notifications and analytics, with consumer groups and schemas owned by the producing team. Keep authorisation and stock reservation synchronous.
+  Costs: broker service, platform team time, outbox and consumer work, and the cost of running old and new paths side by side. Give finance a range with the assumptions stated.
+  Risks: duplicate and out-of-order events, a platform team that is too small, teams adopting events without owning them, and a freeze at peak.
+  Measures: checkout p99, incidents caused by downstream services, releases that need cross-team coordination, consumer lag age, and the number of synchronous calls on the checkout path.
+  Say out loud: some calls should stay synchronous for good reasons, and a half-finished event design is worse than a clean synchronous one.
+grader: manual-review
+status: PUBLISHED
