@@ -1,0 +1,32 @@
+id: ds-10748-case-ticket-sale-flash-crowd
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Ticket Sale Flash Crowd
+skills:
+- retries
+- overload
+- resilience
+objectives:
+- Ticket Sale Flash Crowd
+statement: A concert ticket site opens sales at noon. Traffic jumps from 2,000 to 300,000 requests per second for a few minutes. The seat-map service, the queue service and the payment service all depend on the same inventory store. Design the retry and overload strategy end to end, including the queue, the client behaviour, the server controls and the measures you would watch during the sale.
+examples:
+- input: 'Scenario: Ticket Sale Flash Crowd'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://sre.google/sre-book/handling-overload/
+- https://sre.google/sre-book/addressing-cascading-failures/
+- https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/
+concepts:
+- DISTRIBUTED_SYSTEMS.retry-storm
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Front door: a virtual waiting room that admits users at a rate the inventory store can handle, so most users wait rather than retry. Clients poll with jittered intervals, not a tight loop.
+  Clients: capped full-jitter backoff, a retry budget per dependency, and a short total deadline so that a stuck request is abandoned. Only idempotent reads are retried freely; the purchase call uses an idempotency key.
+  Servers: load shedding by priority (checkout first, seat map cached), a concurrency limit per dependency, and a circuit breaker on the inventory store with a clear fallback message. Retry-After on 503 and 429.
+  Watch: admitted rate versus store capacity, retry share, shed rate, queue length and the purchase success rate. Rehearse the sale with a load test that includes the retry behaviour of the real clients.
+grader: manual-review
+status: PUBLISHED

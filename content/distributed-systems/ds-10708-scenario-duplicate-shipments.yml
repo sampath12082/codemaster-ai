@@ -1,0 +1,28 @@
+id: ds-10708-scenario-duplicate-shipments
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Duplicate Shipments From a Kafka Topic
+skills:
+- messaging
+- idempotency
+- event-driven
+objectives:
+- Duplicate Shipments From a Kafka Topic
+statement: 'Interviewer: The order service publishes OrderPlaced to Kafka with at-least-once delivery. The shipping consumer sometimes creates two shipments for one order after a rebalance. The consumer writes to its own PostgreSQL database and calls a carrier API. How do you make it idempotent, and what do you tell the team about the carrier call?'
+examples:
+- input: 'Scenario: Duplicate Shipments From a Kafka Topic'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://www.enterpriseintegrationpatterns.com/patterns/messaging/IdempotentReceiver.html
+- https://microservices.io/patterns/data/transactional-outbox.html
+concepts:
+- DISTRIBUTED_SYSTEMS.inbox-idempotent-consumer
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Strong answer: explain that a rebalance or a timeout can redeliver a message that was already processed, so duplicates are a normal case. Put an inbox table with the order ID as a unique key in the shipping database, and insert the row and the shipment record in one transaction, so a second delivery fails on the key. For the carrier API, which is outside the transaction, pass the order ID as the carrier's idempotency key if it supports one; if it does not, record an intent row first and reconcile against the carrier before retrying. Mention the commit-offset-after-processing order and that offsets alone do not prevent duplicates. Good answers ask about the carrier's guarantees and about the retention needed for the inbox, and state the metrics: duplicate count, reconciliation mismatches and consumer lag.
+grader: manual-review
+status: PUBLISHED

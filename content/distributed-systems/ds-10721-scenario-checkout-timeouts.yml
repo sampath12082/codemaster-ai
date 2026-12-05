@@ -1,0 +1,31 @@
+id: ds-10721-scenario-checkout-timeouts
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Checkout Pods Pile Up During a Slow Dependency
+skills:
+- timeouts
+- resilience
+- grpc
+objectives:
+- Checkout Pods Pile Up During a Slow Dependency
+statement: 'Interviewer: Checkout calls pricing, inventory and payment. Pricing''s p99 went from 80 ms to 4 s after a cache change. Checkout pods now have thousands of waiting threads and checkout errors spread to unrelated pages. Walk me through how you set and check timeouts, and what you change in the next hour and in the next quarter.'
+examples:
+- input: 'Scenario: Checkout Pods Pile Up During a Slow Dependency'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://grpc.io/docs/guides/deadlines/
+- https://sre.google/sre-book/addressing-cascading-failures/
+- https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/
+concepts:
+- DISTRIBUTED_SYSTEMS.timeouts
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Immediate: lower the pricing timeout to a value above its normal p99 but well under the checkout budget, add a fallback to the last known price where it is safe, and cap the thread pool or concurrency to pricing so that waiting threads cannot exhaust the pool. Check the checkout's own deadline so requests that are already late stop early.
+  Next hour: confirm that the pool and the connection timeouts are set; that connection and read timeouts are separate; and that the client gives up on time. Check whether retries multiply the wait.
+  Next quarter: propagate deadlines through the chain, add bulkheads per dependency, set timeouts from measured latency with headroom, and alert on the gap between the client timeout and server latency. Mention that the root cause (the cache change) needs a rollback test and a canary.
+grader: manual-review
+status: PUBLISHED

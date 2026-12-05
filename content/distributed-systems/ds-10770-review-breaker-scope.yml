@@ -1,0 +1,29 @@
+id: ds-10770-review-breaker-scope
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review Breaker Scope in a Multi-Instance Service
+skills:
+- circuit-breaker
+- resilience
+- fault-tolerance
+objectives:
+- Review Breaker Scope in a Multi-Instance Service
+statement: Review this design. Each instance of a checkout service has a breaker for the pricing dependency, with a threshold of 5 consecutive failures. There are 40 instances. The pricing service has an endpoint for each of 30 product types, and one slow product type causes timeouts. Some instances open their breaker, others do not, and all endpoints share one breaker per instance. Give findings and the corrected design.
+examples:
+- input: 'Scenario: Review Breaker Scope in a Multi-Instance Service'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://martinfowler.com/bliki/CircuitBreaker.html
+- https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker
+concepts:
+- DISTRIBUTED_SYSTEMS.circuit-breaker
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Findings: a single breaker per instance means a slow product type opens the breaker for every product, which blocks healthy traffic. Consecutive-failure counting is noisy at this traffic level, so instances disagree and the behaviour varies across the fleet. The breaker is local, so 40 instances each have to learn that pricing is down, which can take 40 times the trials.
+  Corrected design: scope breakers per dependency and endpoint group, use a failure rate over a window with a minimum number of calls, and keep the state local but tune it so that all instances open within a similar time. Add a bulkhead so that the slow product type has its own pool. Expose the breaker state as a metric per instance and alert on the disagreement.
+grader: manual-review
+status: PUBLISHED

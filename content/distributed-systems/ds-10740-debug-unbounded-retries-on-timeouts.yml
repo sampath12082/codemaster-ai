@@ -1,0 +1,43 @@
+id: ds-10740-debug-unbounded-retries-on-timeouts
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Retries Multiply a Slow Dependency
+skills:
+- retries
+- overload
+- resilience
+objectives:
+- Retries Multiply a Slow Dependency
+statement: |
+  A search service sees request rate rise from 800 to 6,000 per second when a recommendation dependency slows. The code below wraps every call. Explain why the rate rose and what you would change.
+
+      List<Item> recommend(User u) {
+          while (true) {
+              try {
+                  return recClient.fetch(u, Duration.ofMillis(300));
+              } catch (TimeoutException e) {
+                  log.warn("retrying recommendations");
+              }
+          }
+      }
+
+  The rate limiter upstream counts requests, not attempts.
+examples:
+- input: 'Scenario: Retries Multiply a Slow Dependency'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://sre.google/sre-book/handling-overload/
+- https://sre.google/sre-book/addressing-cascading-failures/
+- https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/
+concepts:
+- DISTRIBUTED_SYSTEMS.retry-storm
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the loop retries forever on timeout with no delay and no limit. Every slow call holds a thread, and each thread sends another request as soon as the previous one times out, so the load on the dependency grows with the slowdown rather than falling. The upstream limiter counts only the original requests, so it does not see the extra attempts.
+  Fix: bound the attempts, add capped backoff with jitter, add a retry budget shared by the instances, add a circuit breaker or a fallback to cached recommendations, and respect the request deadline. Count attempts in the metrics. Confirm by replaying a slow dependency in a test and checking the call rate to it.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,70 @@
+id: ds-10752-idem-store-trace
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Trace an Idempotent Payment Store
+skills:
+- idempotency
+- apis
+- payments
+objectives:
+- Trace an Idempotent Payment Store
+statement: The program simulates a payment endpoint that stores the receipt for each key. It calls the endpoint three times and prints the results and the total charged. What does it print?
+reference_links:
+- https://docs.stripe.com/api/idempotent_requests
+- https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/
+concepts:
+- DISTRIBUTED_SYSTEMS.idempotency-keys
+quiz:
+  snippet: |
+    import java.util.*;
+
+    public class Main {
+        static Map<String, String> store = new HashMap<>();
+        static int charges = 0;
+
+        static String pay(String key, int cents) {
+            if (store.containsKey(key)) {
+                return store.get(key);
+            }
+            charges += cents;
+            String receipt = "R" + charges;
+            store.put(key, receipt);
+            return receipt;
+        }
+
+        public static void main(String[] args) {
+            System.out.println(pay("k1", 500));
+            System.out.println(pay("k1", 500));
+            System.out.println(pay("k2", 300));
+            System.out.println(charges);
+        }
+    }
+  options:
+  - |
+    R500
+    R500
+    R800
+    800
+  - |
+    R500
+    R500
+    R800
+    1100
+  - |
+    R500
+    R1000
+    R1300
+    1300
+  - |
+    R500
+    R500
+    R300
+    300
+  answer: 0
+  explanation: The first call with k1 charges 500 and stores R500. The repeat with k1 returns the stored R500 without charging. The call with k2 charges 300, which brings the total to 800, so the receipt is R800.
+grader: quiz
+status: PUBLISHED

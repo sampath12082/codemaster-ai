@@ -1,0 +1,29 @@
+id: ds-10734-review-retry-config
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review a Retry Configuration Across Layers
+skills:
+- retries
+- backoff
+- resilience
+objectives:
+- Review a Retry Configuration Across Layers
+statement: Review this setup. A mobile client retries 4 times with backoff and no cap. The API gateway retries 3 times. The service client library retries 6 times with a 200 ms base and no jitter. The database driver retries on connection errors 2 times. All of them retry on 500 and 429. Give findings and corrected settings.
+examples:
+- input: 'Scenario: Review a Retry Configuration Across Layers'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/
+- https://learn.microsoft.com/en-us/azure/architecture/patterns/retry
+concepts:
+- DISTRIBUTED_SYSTEMS.retries-backoff-jitter
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Findings: the layers multiply. One user action can produce 4 times 3 times 6 times 3 attempts at the database, which is over 200 attempts for one failing request. The uncapped backoff on the client can wait for minutes. Without jitter, every layer is synchronised. Retrying 429 without honouring Retry-After adds to the overload that caused it. The mobile client also needs idempotency before it retries writes.
+  Corrected settings: retry in one layer only, usually the closest one to the failing call, or use a retry budget that limits extra attempts across layers. Use capped full jitter, honour Retry-After, retry only idempotent operations or those with idempotency keys, and set a total deadline that the user can see. Add metrics for attempts per request, by layer.
+grader: manual-review
+status: PUBLISHED

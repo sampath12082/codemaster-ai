@@ -1,0 +1,36 @@
+id: ds-10720-refactor-hardcoded-timeouts
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace Hard-Coded Timeouts With a Deadline
+skills:
+- timeouts
+- resilience
+- grpc
+objectives:
+- Replace Hard-Coded Timeouts With a Deadline
+statement: |
+  The service below has hard-coded timeouts on each call: 2 s for the catalogue, 2 s for pricing and 2 s for stock. Each call is made in sequence. Refactor the code so that the request carries one deadline, each call receives the remaining budget, and the timeouts are configured in one place.
+
+      Catalogue c = catalogueClient.get(id, Duration.ofSeconds(2));
+      Price p = pricingClient.get(c.sku(), Duration.ofSeconds(2));
+      Stock s = stockClient.get(c.sku(), Duration.ofSeconds(2));
+
+  Explain what the refactoring changes for the worst-case latency.
+examples:
+- input: 'Scenario: Replace Hard-Coded Timeouts With a Deadline'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://grpc.io/docs/guides/deadlines/
+- https://sre.google/sre-book/addressing-cascading-failures/
+- https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/
+concepts:
+- DISTRIBUTED_SYSTEMS.timeouts
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Refactor: create a RequestContext with an absolute deadline set once at the edge. Pass it to each call, and compute each timeout with the budget helper, using min(configured cap, remaining minus reserve). Read the caps from one configuration class. If the calls are independent, run pricing and stock in parallel after the catalogue call, and use the same deadline for both. Worst case: the sequential version can take six seconds, while the refactored version stops at the deadline set by the edge. Mention that a shared deadline keeps the total under the budget even if a later call is slow, and that the configured caps remain as a safety net.
+grader: manual-review
+status: PUBLISHED

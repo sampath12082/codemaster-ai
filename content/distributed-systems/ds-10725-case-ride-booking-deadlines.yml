@@ -1,0 +1,30 @@
+id: ds-10725-case-ride-booking-deadlines
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Booking a Ride Across Six Services
+skills:
+- timeouts
+- resilience
+- grpc
+objectives:
+- Booking a Ride Across Six Services
+statement: 'A ride-booking platform books a ride through six services: rider profile, pricing, driver matching, payment authorisation, trip record and notifications. The app shows a spinner for 8 seconds before a timeout message. Design the timeout and deadline strategy: the budget for each step, which steps may run in parallel, what happens when the matching step is slow, and which steps must not be cancelled once started.'
+examples:
+- input: 'Scenario: Booking a Ride Across Six Services'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://grpc.io/docs/guides/deadlines/
+- https://sre.google/sre-book/addressing-cascading-failures/
+- https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/
+concepts:
+- DISTRIBUTED_SYSTEMS.timeouts
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Budget: set an 8-second request deadline at the gateway, then allocate budgets to the steps on the critical path, for example profile 300 ms, pricing 1 s, matching 3 s and payment 2 s, leaving reserve for the reply. Profile and pricing can run in parallel. Notifications and the trip record are asynchronous after the booking is accepted, so they do not sit on the user's budget.
+  Slow matching: after its budget, return a 'searching' state and let matching continue asynchronously, rather than failing the booking. Payment authorisation must not be cancelled midway through a charge; cancel the request, then reconcile the authorisation with a compensating step. Mention idempotency keys for payment and the difference between an abandoned request and a completed side effect. Metrics: time per step against budget, and the share of bookings in each final state.
+grader: manual-review
+status: PUBLISHED

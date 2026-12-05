@@ -1,0 +1,29 @@
+id: ds-10755-idempotency-store-with-expiry
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Idempotency Store With Expiry
+skills:
+- idempotency
+- apis
+- payments
+objectives:
+- Idempotency Store With Expiry
+statement: Implement an in-memory IdempotencyStore for a service with one instance. It must provide execute(String key, String bodyHash, Supplier<Response> action). It runs the action at most once per key while the key is active, returns the stored response for a repeat with the same body, rejects a repeat with a different body, rejects a concurrent duplicate that is still in progress, and removes keys after 24 hours. Describe what changes when the service has several instances.
+examples:
+- input: 'Scenario: Idempotency Store With Expiry'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.stripe.com/api/idempotent_requests
+- https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/
+concepts:
+- DISTRIBUTED_SYSTEMS.idempotency-keys
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer uses a ConcurrentHashMap of key to entry with status, body hash, response and creation time. putIfAbsent reserves the key with IN_PROGRESS. The winner runs the action and stores the response; if the action throws, the entry is removed so that the client can retry. Other callers find the entry and compare the hash, then return the response or throw a conflict. A scheduled sweep removes entries older than 24 hours.
+  Several instances: an in-memory map does not help across instances, so the store must be shared, for example a database table with a unique key, and the reservation must be a database write. Edge cases: an action that throws after a side effect, a clock change, and a key reused after expiry.
+grader: manual-review
+status: PUBLISHED

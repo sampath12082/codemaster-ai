@@ -1,0 +1,40 @@
+id: ds-10753-debug-key-after-charge
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Key Stored After the Charge
+skills:
+- idempotency
+- apis
+- payments
+objectives:
+- Key Stored After the Charge
+statement: |
+  A payment handler checks the idempotency key, then charges the card, then stores the key and the response. Two requests with the same key arrive 50 ms apart and both charge the card. Find the defect and explain the fix.
+
+      if (keys.find(k) != null) {
+          return keys.find(k).response();
+      }
+      Charge c = card.charge(amount);
+      keys.save(k, c.receipt());
+      return c.receipt();
+
+  Explain the race and the change that prevents it.
+examples:
+- input: 'Scenario: Key Stored After the Charge'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.stripe.com/api/idempotent_requests
+- https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/
+concepts:
+- DISTRIBUTED_SYSTEMS.idempotency-keys
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Defect: the check and the save are separated by the charge, so two concurrent requests both pass the check before either saves. The second charge also happens if the first request crashed after charging but before saving. The key is not reserved while the work is in progress.
+  Fix: reserve the key atomically before the charge, for example by inserting a row with status IN_PROGRESS under a unique constraint. A second request that finds IN_PROGRESS returns a conflict or waits. After the charge, update the row to COMPLETED with the response. Use the gateway's own idempotency key with the same value so that a crash after the charge returns the original charge on retry.
+  Verify: run two concurrent requests with the same key and assert one charge.
+grader: manual-review
+status: PUBLISHED

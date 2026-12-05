@@ -1,0 +1,30 @@
+id: ds-10735-diagnose-retry-herd-after-failover
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Retry Herd After a Failover
+skills:
+- retries
+- backoff
+- resilience
+objectives:
+- Retry Herd After a Failover
+statement: After a regional failover, request traffic to the new primary peaked at five times the normal rate for four minutes and then dropped sharply. The clients' retry counters show that most of the extra requests were retries sent in the same second. The clients use exponential backoff with a base of 500 ms and no jitter, and they all started at the same time. Diagnose the problem and state the fixes and the evidence you would check.
+examples:
+- input: 'Scenario: Retry Herd After a Failover'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/
+- https://learn.microsoft.com/en-us/azure/architecture/patterns/retry
+concepts:
+- DISTRIBUTED_SYSTEMS.retries-backoff-jitter
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Diagnosis: the clients failed together during the failover, so their backoff schedules were aligned. The schedules sent retries in the same seconds, which produced the spike. The sharp drop suggests the primary shed the load by timing out, which then produced more retries. This is a retry herd, not a capacity shortfall alone.
+  Evidence to check: histogram of request arrival times to show the spikes at the same offsets, the retry header or attempt counter by client version, and the error types at the peak.
+  Fixes: add capped full jitter to all clients in a release, reduce the attempt count for the failover path, add a retry budget, and pre-scale or warm the new primary before shifting traffic. Add a canary for failover tests with synthetic clients to check the peak per second.
+grader: manual-review
+status: PUBLISHED

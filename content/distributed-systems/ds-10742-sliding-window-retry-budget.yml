@@ -1,0 +1,30 @@
+id: ds-10742-sliding-window-retry-budget
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Sliding-Window Retry Budget
+skills:
+- retries
+- overload
+- resilience
+objectives:
+- Sliding-Window Retry Budget
+statement: Implement a RetryBudget class for a client library. It must record each original request and each retry over a sliding window of 10 seconds, and allow a retry only while retries are at most 20 percent of original requests in the window, with a floor of 10 retries per window. The class is used by many threads at once. Describe the data structure, the thread safety and how you would test it.
+examples:
+- input: 'Scenario: Sliding-Window Retry Budget'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://sre.google/sre-book/handling-overload/
+- https://sre.google/sre-book/addressing-cascading-failures/
+- https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/
+concepts:
+- DISTRIBUTED_SYSTEMS.retry-storm
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer uses buckets of one second in a ring of ten, each holding atomic counters for requests and retries, and sums the live buckets on each check. Writers increment a bucket for the current second; a bucket is reset when its second changes. Thread safety comes from atomic counters or a lock around the reset. The check is allowed = max(10, 0.2 times requests), and tryAcquire returns true only when retries plus one is within it.
+  Tests: a burst of requests then retries, the floor for a quiet service, bucket rollover at the window edge, concurrent calls from many threads with an exact count at the end, and a clock that moves backwards. Note the trade-off of approximate counting in exchange for lower contention.
+grader: manual-review
+status: PUBLISHED

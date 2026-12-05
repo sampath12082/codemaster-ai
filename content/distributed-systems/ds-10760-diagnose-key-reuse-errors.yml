@@ -1,0 +1,29 @@
+id: ds-10760-diagnose-key-reuse-errors
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Key Reuse Errors After a Client Update
+skills:
+- idempotency
+- apis
+- payments
+objectives:
+- Key Reuse Errors After a Client Update
+statement: After a client update, the API returns 'idempotency key reused with different parameters' for about 3 percent of payment calls. Earlier that day, some customers were charged twice. The client builds the key from the order ID and the current timestamp, and the timestamp changes between retries. Diagnose both symptoms and fix the client.
+examples:
+- input: 'Scenario: Key Reuse Errors After a Client Update'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.stripe.com/api/idempotent_requests
+- https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/
+concepts:
+- DISTRIBUTED_SYSTEMS.idempotency-keys
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Diagnosis: the key is rebuilt on each retry because it includes the timestamp, so a retry sends a new key and the server cannot recognise it as a repeat, which explains the duplicate charges. The mismatch error comes from a second pattern: some calls reuse the old key with a changed body, for example a changed amount after a price update, and the server correctly rejects it.
+  Fix: generate the key once when the operation starts, store it with the pending order, and reuse it on every retry. Treat a changed amount as a new operation with a new key. Check the duplicate charges against the keys and refund them through the reconciliation process. Add a client test that asserts the key does not change across retries, and an alert on the mismatch rate.
+grader: manual-review
+status: PUBLISHED

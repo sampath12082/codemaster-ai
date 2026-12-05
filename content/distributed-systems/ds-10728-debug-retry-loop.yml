@@ -1,0 +1,43 @@
+id: ds-10728-debug-retry-loop
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Retry Loop That Retries Everything
+skills:
+- retries
+- backoff
+- resilience
+objectives:
+- Retry Loop That Retries Everything
+statement: |
+  This retry loop is used by a service that calls a payments API. Production shows that validation errors (400) are retried five times, the delay never has a random part, and some callers receive null with no error.
+
+      Response call(Request r) {
+          for (int attempt = 0; attempt < 5; attempt++) {
+              try {
+                  return client.send(r);
+              } catch (IOException | ApiException e) {
+                  Thread.sleep(100L * (1 << attempt));
+              }
+          }
+          return null;
+      }
+
+  Find the defects and give the corrected loop.
+examples:
+- input: 'Scenario: Retry Loop That Retries Everything'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/
+- https://learn.microsoft.com/en-us/azure/architecture/patterns/retry
+concepts:
+- DISTRIBUTED_SYSTEMS.retries-backoff-jitter
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Defects: the loop retries every ApiException, including 400 validation errors that will never succeed, so it wastes capacity and delays the error; the delay is a fixed doubling sequence with no jitter, so all callers retry at the same instants; the delay is also uncapped in principle and sleeps after the final attempt, which adds latency for nothing; the method returns null after exhausting attempts, hiding the failure; and the sleep is not interruptible, so shutdown waits.
+  Fix: retry only on classified transient errors (timeouts, connection resets, 429 and 503 with Retry-After); compute the delay as a random value between zero and min(cap, base times 2 to the attempt); do not sleep after the last attempt; throw the last exception with the attempts recorded; restore the interrupt flag and stop on interruption; and check the remaining deadline before each sleep. Verify with a stub that fails with 400 and assert exactly one call.
+grader: manual-review
+status: PUBLISHED

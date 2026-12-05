@@ -1,0 +1,28 @@
+id: ds-10712-case-inventory-duplicate-reservations
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Duplicate Reservation Events Across Three Services
+skills:
+- messaging
+- idempotency
+- event-driven
+objectives:
+- Duplicate Reservation Events Across Three Services
+statement: 'A retail platform has an order service, an inventory service and a notification service. Inventory receives ReserveStock events from the order service over a message broker. During a broker incident, some reserve events arrive two or three times, and a few items are reserved twice. Design the inbox-based fix end to end: where the key comes from, the table design, retention, handling of poison messages, and the observability you would add. Explain what changes for the notification service, which sends emails and cannot roll back.'
+examples:
+- input: 'Scenario: Duplicate Reservation Events Across Three Services'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://www.enterpriseintegrationpatterns.com/patterns/messaging/IdempotentReceiver.html
+- https://microservices.io/patterns/data/transactional-outbox.html
+concepts:
+- DISTRIBUTED_SYSTEMS.inbox-idempotent-consumer
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Key: the order service assigns a stable event ID per logical reservation and does not regenerate it on retry. Inventory keeps an inbox table with the event ID as a unique key, plus the reservation row, committed together. A duplicate fails the insert and is acknowledged without a second reservation. Retention: keep inbox rows for longer than the broker's maximum redelivery window and the longest retry backoff, then prune in batches by partition. Poison messages: after a bounded number of failures, move the event to a dead-letter queue with the error, and do not let it block the partition. Notifications: the notification service has no transaction with the broker, so it needs its own inbox keyed by event ID, and the email provider's idempotency key should be the event ID as well. Observability: duplicate rate by service, inbox size, dead-letter count, reconciliation of reserved stock against orders, and an alert when the duplicate rate changes sharply.
+grader: manual-review
+status: PUBLISHED

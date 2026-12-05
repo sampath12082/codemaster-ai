@@ -1,0 +1,39 @@
+id: ds-10717-debug-fresh-timeouts-per-hop
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Each Hop Restarts the Clock
+skills:
+- timeouts
+- resilience
+- grpc
+objectives:
+- Each Hop Restarts the Clock
+statement: |
+  A user request has a 1-second budget at the edge. The edge calls the order service, which calls pricing and inventory. Each service uses the code below. Users see 504 errors that arrive after 3 seconds, and the logs show pricing took 900 ms and inventory took 1.5 s on the slow path.
+
+      Response handle(Request r) {
+          Future<Response> f = executor.submit(() -> pricing.get(r, Duration.ofSeconds(2)));
+          return f.get(2, TimeUnit.SECONDS);
+      }
+
+  Find the defect and explain the fix.
+examples:
+- input: 'Scenario: Each Hop Restarts the Clock'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://grpc.io/docs/guides/deadlines/
+- https://sre.google/sre-book/addressing-cascading-failures/
+- https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/
+concepts:
+- DISTRIBUTED_SYSTEMS.timeouts
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Defect: each hop applies a fresh two-second timeout instead of deriving its timeout from the remaining budget of the request. A call that the edge gave one second can wait up to two seconds per hop, and the chain adds up across the hops. The retries and the future wait add more. Nothing stops the downstream work when the edge gives up.
+  Fix: carry an absolute deadline in the request context, derive each child timeout as min(configured cap, remaining minus a reserve), and pass the same deadline on. Check the deadline before starting work and cancel the executor future when it is exceeded. Make the reserve explicit, because the reply still has to travel back to the edge.
+  Verify: inject a 1.5-second delay into inventory and assert that the edge returns within its budget and that the child calls were cancelled.
+grader: manual-review
+status: PUBLISHED

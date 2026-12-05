@@ -1,0 +1,30 @@
+id: ds-10723-diagnose-deadline-mismatch
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Deadline Exceeded at Two Seconds, Success at Four
+skills:
+- timeouts
+- resilience
+- grpc
+objectives:
+- Deadline Exceeded at Two Seconds, Success at Four
+statement: Clients report 'deadline exceeded' errors after two seconds. Server logs show the same requests completing successfully after four seconds. The team raised the server timeout to ten seconds last week, and the errors did not go away. The client library's default deadline is two seconds, and a mesh proxy in the path also has a 3-second route timeout. Diagnose the problem.
+examples:
+- input: 'Scenario: Deadline Exceeded at Two Seconds, Success at Four'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://grpc.io/docs/guides/deadlines/
+- https://sre.google/sre-book/addressing-cascading-failures/
+- https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/
+concepts:
+- DISTRIBUTED_SYSTEMS.timeouts
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Diagnosis: the client gives up at two seconds, so the server timeout change does not matter, because the limit that fires first is the client's. The mesh route timeout of three seconds may also cut the connection before the server finishes at four seconds. The server completes work the client already abandoned, which wastes capacity. Raising the server timeout only changed the place where the wait ends.
+  Fix: find every timeout in the path (client, proxy or mesh, server), and set them consistently: the client deadline is the budget, the proxy is slightly above the server's expected p99, and the server checks the propagated deadline. Investigate why the server takes four seconds at all. Verify with a trace showing the time spent in each hop, and check the error rate after the change.
+grader: manual-review
+status: PUBLISHED

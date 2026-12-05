@@ -1,0 +1,30 @@
+id: ds-10722-design-timeout-policy
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Choosing a Timeout Policy
+skills:
+- timeouts
+- resilience
+- grpc
+objectives:
+- Choosing a Timeout Policy
+statement: 'Choose a timeout policy for a service that calls six internal dependencies. The options are: (1) a fixed timeout per endpoint from configuration, (2) a timeout derived from the caller''s remaining deadline with a per-dependency cap, (3) an adaptive timeout set from recent latency percentiles. Pick one, combine them if needed, and say when you would not use each.'
+examples:
+- input: 'Scenario: Choosing a Timeout Policy'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://grpc.io/docs/guides/deadlines/
+- https://sre.google/sre-book/addressing-cascading-failures/
+- https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/
+concepts:
+- DISTRIBUTED_SYSTEMS.timeouts
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Recommended: option 2 as the base, with the cap from option 1 as a guardrail, and option 3 only as an advisory input for tuning. Deriving from the deadline keeps the whole request within the user's budget. Fixed values are simple and predictable but ignore the caller's remaining time, so they add up across hops. Adaptive timeouts react to slow periods but can drift up with the slowdown itself, so they need a hard maximum and manual review.
+  Avoid infinite timeouts for any remote call, including those in a background job, because a stuck connection holds resources. Interview angle: separate connect, read and total timeouts, and say why. Production angle: track the timeout rate per dependency and the share of requests that the deadline cuts short.
+grader: manual-review
+status: PUBLISHED
