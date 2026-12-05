@@ -1,0 +1,32 @@
+id: spring-12911-null-only-in-nightly-job
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: A NullPointerException Only in the Nightly Job
+skills:
+- dependency-injection
+- testing
+- spring-beans
+objectives:
+- A NullPointerException Only in the Nightly Job
+statement: A nightly job calls ReportBuilder.build(), which uses an @Autowired private field named repository. Since last week the job throws NullPointerException on the production server, but only when it is called from a utility method that creates the builder with new. The unit tests pass and the application starts normally. Diagnose the cause, explain why no start-up check caught it, and describe the fix and the prevention.
+examples:
+- input: 'Scenario: A NullPointerException Only in the Nightly Job'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/beans/dependencies/factory-collaborators.html
+- https://docs.spring.io/spring-framework/reference/core/beans/annotation-config/autowired.html
+concepts:
+- SPRING_BOOT.field-injection-antipattern
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the utility creates ReportBuilder with new, so the container never sees the object and never sets the field. The stack trace points at the repository field, and a search for new ReportBuilder finds the call. Why nothing caught it: the field is only set on beans the container creates, so start-up succeeds and the context is healthy. The unit tests passed because they used the Spring context, which the nightly path does not. Fix now: have the utility receive a ReportBuilder from the container, or pass the repository in through a constructor so that the call that omits it fails to compile. Prevention: switch ReportBuilder to constructor injection, so that a missing collaborator is a compile error, and add an architecture test that forbids new on classes annotated as components outside configuration. Evidence to collect: the stack trace, the call sites, and a check that the job runs on a test that does not use the container. Measures: count of new calls on component classes, nightly job success rate, and the number of field-injected classes left in the module. Pitfall: do not fix it by adding a null check; the object is in an invalid state and the check would hide the wiring error.
+grader: manual-review
+status: PUBLISHED

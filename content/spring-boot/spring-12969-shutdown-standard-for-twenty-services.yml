@@ -1,0 +1,33 @@
+id: spring-12969-shutdown-standard-for-twenty-services
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Shutdown Reliability for Twenty Services
+skills:
+- spring-beans
+- bean-lifecycle
+- shutdown
+objectives:
+- Shutdown Reliability for Twenty Services
+statement: Twenty Spring Boot services each flush buffers, stop consumers and drain requests on shutdown. Operations reports lost work during deploys and long grace-period kills. Design a shutdown standard for all twenty services and the rollout plan.
+examples:
+- input: 'Scenario: Shutdown Reliability for Twenty Services'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/beans/dependencies/factory-collaborators.html
+- https://docs.spring.io/spring-framework/reference/core/beans/annotation-config/autowired.html
+- https://docs.spring.io/spring-framework/reference/core/beans/factory-nature.html
+concepts:
+- SPRING_BOOT.bean-lifecycle
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Stakeholders: the platform team, the owners of each service, operations, and the teams that rely on the data written by the services. Constraints: deploys must keep going during the rollout, and no service may have its shutdown changed in a way that loses data. Standard: every service enables graceful web shutdown, so requests finish before the context closes. Consumers and writers stop in a SmartLifecycle phase set by the platform, so the order is the same everywhere: stop taking work, drain in-flight work, flush buffers, then close connections. Destroy callbacks do only cleanup that cannot fail the others, and every callback logs its own failure. The grace period is set from the measured drain time with margin, and a service that cannot finish in that time must report it. Enforcement: a shared test support class that starts each context, triggers close, and asserts the stop order and that buffers are flushed. Migration: start with the services that lose the most work, then the rest, one service per release. Measures: lost-work incidents per deploy, drain time at p95, and the number of kills by the platform during a deploy. Do not change the grace period before the drain time is measured.
+grader: manual-review
+status: PUBLISHED

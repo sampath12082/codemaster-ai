@@ -1,0 +1,33 @@
+id: spring-12982-review-init-calling-remote-service
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review an Init Method That Calls a Remote Service
+skills:
+- spring-beans
+- jsr-250
+- bean-lifecycle
+objectives:
+- Review an Init Method That Calls a Remote Service
+statement: A pull request adds a @PostConstruct method that calls a pricing service over HTTP to fetch the currency list, with no timeout set, and stores the result in a field. Review the change and say what you would ask the author to change.
+examples:
+- input: 'Scenario: Review an Init Method That Calls a Remote Service'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/beans/dependencies/factory-collaborators.html
+- https://docs.spring.io/spring-framework/reference/core/beans/annotation-config/autowired.html
+- https://docs.spring.io/spring-framework/reference/core/beans/factory-nature.html
+concepts:
+- SPRING_BOOT.postconstruct
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Concerns: a remote call with no timeout can block start-up indefinitely, and the container then never finishes creating the bean, so the instance never becomes ready. A failure in the call stops the context, which couples the availability of this service to the pricing service. The field is written once and never refreshed, so a currency change needs a restart. Ask for: a timeout on every outbound call, a bounded retry, and a decision about what happens on failure, either fail start-up with a clear message or start with a documented fallback list. Ask for the call to move to an ApplicationRunner or a SmartLifecycle start, with readiness tied to the result. Ask for a scheduled refresh if currencies change, and a test with a stub server that times out. Accept as it stands: a call to a local configuration source that is small and fast. Measures: start-up time, number of start-up failures from the call, and the age of the currency list in use.
+grader: manual-review
+status: PUBLISHED

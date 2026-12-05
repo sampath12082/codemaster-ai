@@ -1,0 +1,32 @@
+id: spring-12910-choose-injection-policy
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Choose the Injection Policy for New Services
+skills:
+- dependency-injection
+- testing
+- spring-beans
+objectives:
+- Choose the Injection Policy for New Services
+statement: A platform team must set the injection rule for all new Spring Boot services. Some services have optional collaborators, some use plain JUnit tests, and a review found a dependency cycle between two beans that field injection had hidden. The options are field, setter and constructor injection, with ObjectProvider for optional beans. Choose a policy, justify it and say when you would choose differently.
+examples:
+- input: 'Scenario: Choose the Injection Policy for New Services'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/beans/dependencies/factory-collaborators.html
+- https://docs.spring.io/spring-framework/reference/core/beans/annotation-config/autowired.html
+concepts:
+- SPRING_BOOT.field-injection-antipattern
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Recommended policy: constructor injection for every required collaborator, ObjectProvider or Optional for beans that may be absent, and setter injection only for values that are genuinely reconfigurable after construction. Ban new field injection in production code with a build rule. Reasons: the constructor is the complete list of required dependencies, so plain JUnit tests can build the object with fakes and no container. The rule also makes a cycle visible at the point where it is created. Cycles: the cycle is a design problem. From Spring Boot 2.6, circular references are refused by default, so a cycle that field injection hid now fails at start-up. Boot 2.5 still allows them unless the application disables that, so a team on 2.5 can carry the problem unnoticed. Fix the design by moving the shared behaviour into a third bean, or by an event, not by adding a setter to hide the cycle. Trade-offs: a constructor with many parameters is a signal to split the class, which is a good signal but takes time. Setter injection suits optional settings that can change at run time. When to choose differently: a legacy framework that instantiates objects itself may leave no choice but field injection, and that code should be isolated. Measures: number of cycles, the count of new field injections over time, and test time for the unit suite. Versions: the rule holds on all Spring Boot lines in scope, and the cycle behaviour changes at 2.6 as described.
+grader: manual-review
+status: PUBLISHED

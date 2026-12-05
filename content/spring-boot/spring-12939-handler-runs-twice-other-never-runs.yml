@@ -1,0 +1,33 @@
+id: spring-12939-handler-runs-twice-other-never-runs
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: A Handler Runs Twice and Another Never Runs
+skills:
+- dependency-injection
+- spring-beans
+- ordering
+objectives:
+- A Handler Runs Twice and Another Never Runs
+statement: After a refactor, one notification handler runs twice for each event, and another handler in the same List<Handler> never runs. The handlers are injected into a dispatcher. The @Order values were copied from another module. Diagnose the cause, the evidence to collect and the fix.
+examples:
+- input: 'Scenario: A Handler Runs Twice and Another Never Runs'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/beans/dependencies/factory-collaborators.html
+- https://docs.spring.io/spring-framework/reference/core/beans/annotation-config/autowired.html
+- https://docs.spring.io/spring-framework/reference/core/beans/factory-nature.html
+concepts:
+- SPRING_BOOT.collection-injection
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Likely cause for the duplicate: the same handler class is registered twice, once by component scanning and once by a @Bean method in a configuration class, so both instances are in the list. Check for two beans of the handler's type in the bean listing or the start-up log. Likely cause for the missing handler: it is not a bean in this application, because it is created with new, or a profile or condition excludes it in production. A handler that is not in the list is not called, and the dispatcher gives no error for that. The copied @Order values can add to the confusion, because equal values give no agreed position, and a copied value can move a handler to a place where a later step never sees its result. Evidence: the list of injected handlers logged at start-up, the condition report, and the bean listing for the handler type. Fix: remove the duplicate registration, state the profile or condition explicitly, give each handler a distinct order value, and log the injected list at start-up. Prevention: a context test that asserts the exact set of handlers for each profile. Measures: number of handlers in the list per profile, and the duplicate-delivery count.
+grader: manual-review
+status: PUBLISHED

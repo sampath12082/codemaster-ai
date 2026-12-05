@@ -1,0 +1,33 @@
+id: spring-12938-choose-collection-named-map-or-event
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Choose Between a List, a Named Map and an Event
+skills:
+- dependency-injection
+- spring-beans
+- ordering
+objectives:
+- Choose Between a List, a Named Map and an Event
+statement: A checkout service must notify several downstream systems for each order. The set of handlers changes by region, some handlers must run first, and a failure in one must not stop the others. Choose between injecting a List of handlers, a Map of named handlers, and publishing an application event. Justify your choice.
+examples:
+- input: 'Scenario: Choose Between a List, a Named Map and an Event'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/beans/dependencies/factory-collaborators.html
+- https://docs.spring.io/spring-framework/reference/core/beans/annotation-config/autowired.html
+- https://docs.spring.io/spring-framework/reference/core/beans/factory-nature.html
+concepts:
+- SPRING_BOOT.collection-injection
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Recommended: inject a List of handlers for in-process steps that must run in a defined order, with @Order on each handler and a loop that records each failure without stopping the rest. Use a Map instead when a caller asks for one handler by name, for example a payment method chosen by the customer. Publish an application event for side effects that do not need to block the order, and listen after commit when a transaction is involved, so that a rollback does not send a notification. Region differences: use a profile or a conditional bean, so each region's set is decided at start-up and is visible in the condition report. Trade-offs: a list is simple and synchronous, so one slow handler slows the order. Events decouple the publisher, but a listener that throws can propagate into the publishing code unless it is handled, and asynchronous listeners need their own error handling. When to choose differently: if a downstream system must be independently deployed or retried for hours, move it to a messaging system with a durable queue. Measures: handler failure counts by name, order latency, and the number of handlers that run for each region.
+grader: manual-review
+status: PUBLISHED

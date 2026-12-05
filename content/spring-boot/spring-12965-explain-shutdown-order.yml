@@ -1,0 +1,33 @@
+id: spring-12965-explain-shutdown-order
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Explain Shutdown Order to an Interviewer
+skills:
+- spring-beans
+- bean-lifecycle
+- shutdown
+objectives:
+- Explain Shutdown Order to an Interviewer
+statement: Explain what happens when a Spring Boot application shuts down, where a repository depends on a data source, a cache depends on the repository, and a scheduled job depends on the cache. Cover the order of destroy callbacks, the cases where a callback does not run, and what you would check in production.
+examples:
+- input: 'Scenario: Explain Shutdown Order to an Interviewer'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/beans/dependencies/factory-collaborators.html
+- https://docs.spring.io/spring-framework/reference/core/beans/annotation-config/autowired.html
+- https://docs.spring.io/spring-framework/reference/core/beans/factory-nature.html
+concepts:
+- SPRING_BOOT.bean-lifecycle
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Order: the container closes the application context, and it destroys the singletons in reverse dependency order. The scheduled job, which depends on the cache, is destroyed first, then the cache, then the repository, and the data source last. That is the point of the rule: nothing is closed while a bean that uses it is still running. Cases where a callback does not run: a hard kill, a crash, or an out-of-memory error ends the process before the callbacks run, and a prototype bean's destroy callback is not called by the container. A callback that throws is logged, and the other beans still get their turn. Production checks: the shutdown log, the time from the stop signal to exit, and whether the platform's grace period is long enough for the work to finish. Set graceful shutdown for the web server, so in-flight requests complete before the context closes. Measures: shutdown duration, number of callbacks that failed, and the number of jobs cut off by the grace period. Do not hold a lock in a destroy callback that other callbacks need.
+grader: manual-review
+status: PUBLISHED
