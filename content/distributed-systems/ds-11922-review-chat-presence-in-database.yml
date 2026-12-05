@@ -1,0 +1,30 @@
+id: ds-11922-review-chat-presence-in-database
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Reviewing Presence Written to the Message Database
+skills:
+- chat
+- presence
+- websockets
+- message-ordering
+- delivery-guarantees
+objectives:
+- Reviewing Presence Written to the Message Database
+statement: Review this design. Clients send a heartbeat every 5 seconds. Each heartbeat is written as a row to the same primary database that stores messages, and the online status is computed by querying the last five minutes of heartbeat rows. The database is a managed relational service. Recent load tests show message send latency rising when many users are online. Identify the risks, propose changes, and say what you would keep.
+examples:
+- input: 'Scenario: Reviewing Presence Written to the Message Database'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://www.rfc-editor.org/rfc/rfc6455
+- https://aws.amazon.com/builders-library/
+concepts:
+- DISTRIBUTED_SYSTEMS.design-chat
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Risks: heartbeats at this rate can be a large share of all writes, so they compete with message writes on the same primary and slow sends. Querying five minutes of rows for each status check adds read load on the same primary and makes the status expensive to compute. Storing high-churn rows in the message store grows the tables and their indexes, which slows backups and failover. Changes: move presence to a store designed for short-lived keys with a time to live, such as an in-memory key-value store, keyed by user, with the heartbeat as a single write that refreshes the expiry. Batch heartbeats at the gateway so one gateway sends a summary rather than one write per user. Cache the status with a short time to live for readers. Keep: the message store as the source of truth for messages, and the heartbeat interval, after checking that a 5 second interval is needed for the product. Measure: heartbeat write rate, primary CPU and write latency before and after, status read latency, and presence accuracy against a sample of real disconnects. Trade-off: the presence store is another system to run, and presence becomes eventually consistent with a small lag.
+grader: manual-review
+status: PUBLISHED

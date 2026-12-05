@@ -1,0 +1,30 @@
+id: ds-11924-chat-messages-out-of-order-after-reconnect
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Messages Out of Order After Reconnect
+skills:
+- chat
+- presence
+- websockets
+- message-ordering
+- delivery-guarantees
+objectives:
+- Messages Out of Order After Reconnect
+statement: Support reports that some users see replies before the messages they answer, mostly after switching from Wi-Fi to mobile data. The client shows messages in the order they arrive. Logs show that the server assigned sequence numbers correctly, and that each client reconnected and re-sent its last three messages without a client message id. Diagnose the immediate cause, the design gap, and the fix you would ship first and then later.
+examples:
+- input: 'Scenario: Messages Out of Order After Reconnect'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://www.rfc-editor.org/rfc/rfc6455
+- https://aws.amazon.com/builders-library/
+concepts:
+- DISTRIBUTED_SYSTEMS.design-chat
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Immediate cause: the client renders in arrival order rather than sequence order, so messages delivered on the new connection can appear before older ones still in flight on the old one. The retries without a client message id also created duplicate messages, which makes the order look wrong. Evidence: client logs with sequence numbers and arrival times, the reconnect timestamps, duplicate server rows with the same text and different sequence numbers, and the gap-fill counts. Mitigation now: have the client sort the visible list by server sequence and hide gaps until they are filled. Design gap: the client does not treat the sequence as the display order, and the send path has no idempotency key. Fix first: add a client message id to every send and have the server return the existing message on a repeat, then sort by sequence on render. Later: fetch the missing range after each reconnect before showing new messages, add a metric for gaps open longer than a few seconds, and add a test that drops and reorders packets in a simulated network. Postmortem: confirm the fix on a sample of affected accounts before closing the report.
+grader: manual-review
+status: PUBLISHED

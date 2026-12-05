@@ -1,0 +1,30 @@
+id: ds-11936-choose-notification-queue
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Choosing a Queue for Notification Requests
+skills:
+- notifications
+- retries
+- idempotency
+- channels
+- rate-limiting
+objectives:
+- Choosing a Queue for Notification Requests
+statement: A product sends about 2000 notification requests a second at peak. Options are a managed message queue with per-message visibility timeouts, a partitioned log such as Kafka, and a database table used as an outbox polled by workers. Choose one, justify it, and say what you would not do.
+examples:
+- input: 'Scenario: Choosing a Queue for Notification Requests'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://aws.amazon.com/builders-library/
+- https://sre.google/sre-book/table-of-contents/
+concepts:
+- DISTRIBUTED_SYSTEMS.design-notifications
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Recommended for most teams at this size: a partitioned log such as Kafka if other systems also need the event stream, with consumers that keep their own offsets and can replay after a fix. If the notification service is the only consumer and the team wants less to operate, a managed queue with per-message visibility and a dead-letter queue fits well, since individual messages can be retried and expired without a shared ordering. A database outbox is the right choice where the request must commit with the business change in one transaction, and the table is then drained into one of the other two. What not to do: do not poll a busy shared table with many workers and no index on the status column, and do not use one queue for both urgent and campaign traffic. Decision triggers: move to a log when replay for many consumers matters; split queues when a campaign starts to delay urgent messages. Measure: queue age per priority, consumer lag, redelivery rate, and dead-letter volume.
+grader: manual-review
+status: PUBLISHED

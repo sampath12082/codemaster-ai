@@ -1,0 +1,30 @@
+id: ds-11923-choose-real-time-transport
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Choosing a Transport for Real-Time Chat
+skills:
+- chat
+- presence
+- websockets
+- message-ordering
+- delivery-guarantees
+objectives:
+- Choosing a Transport for Real-Time Chat
+statement: A team is building chat for a mobile app. Options are a persistent WebSocket connection, server-sent events with HTTP requests for sending, and long polling. Users need messages within about one second while the app is open, and they also switch networks often. Choose one, justify it, and say what you would not do.
+examples:
+- input: 'Scenario: Choosing a Transport for Real-Time Chat'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://www.rfc-editor.org/rfc/rfc6455
+- https://aws.amazon.com/builders-library/
+concepts:
+- DISTRIBUTED_SYSTEMS.design-chat
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Recommended: a persistent WebSocket connection for the open app, because it allows low-latency delivery in both directions over one connection that the server can keep up. Use HTTP requests for the sending path where simple retry and idempotency keys are easier to reason about, and for fetching history after a reconnect. Server-sent events are a good fit when the client mainly receives updates and sends rarely, since the browser and proxies handle them well, but a mobile chat app sends often enough that a second channel is needed. Long polling works as a fallback behind old proxies, with more overhead per message and more request load. What not to do: do not rely on the connection staying up, since network switches and sleep break it, so the client must reconnect and catch up using the last sequence it saw. Do not use a single long-lived connection without heartbeats, because dead connections go unnoticed for minutes. Decision triggers: revisit if delivery needs exceed what a single gateway can hold, or if a proxy blocks upgrades in a key market. Measure: time to deliver, reconnect time, gap-fill count after reconnect, and battery use from heartbeats.
+grader: manual-review
+status: PUBLISHED

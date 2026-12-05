@@ -1,0 +1,72 @@
+id: ds-11933-refactor-channel-choice
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Refactor the Channel Choice Without Changing Behaviour
+skills:
+- notifications
+- retries
+- idempotency
+- channels
+- rate-limiting
+objectives:
+- Refactor the Channel Choice Without Changing Behaviour
+statement: |
+  The method below chooses the delivery channel for a notification. It works, but the same push check appears in two branches. Refactor it so that every input returns the same string as before. The rules are: a critical notification to a user with a verified email goes to EMAIL, whatever the push setting. Otherwise a user with push enabled gets PUSH. Otherwise a critical notification goes to SMS, and any other notification goes to IN_APP.
+
+  ```
+  public String channel(boolean critical, boolean emailVerified, boolean pushEnabled) {
+      String c;
+      if (critical) {
+          if (emailVerified) {
+              c = "EMAIL";
+          } else {
+              if (pushEnabled) {
+                  c = "PUSH";
+              } else {
+                  c = "SMS";
+              }
+          }
+      } else {
+          if (pushEnabled) {
+              c = "PUSH";
+          } else {
+              c = "IN_APP";
+          }
+      }
+      return c;
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public String channel(boolean critical, boolean emailVerified, boolean pushEnabled)
+signature: public String channel(boolean critical, boolean emailVerified, boolean pushEnabled)
+examples:
+- input: critical = true, emailVerified = true, pushEnabled = false
+  output: '"EMAIL"'
+- input: critical = false, emailVerified = false, pushEnabled = false
+  output: '"IN_APP"'
+reference_links:
+- https://aws.amazon.com/builders-library/
+- https://sre.google/sre-book/table-of-contents/
+concepts:
+- DISTRIBUTED_SYSTEMS.design-notifications
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public String channel(boolean critical, boolean emailVerified, boolean pushEnabled) {
+      if (critical && emailVerified) {
+          return "EMAIL";
+      }
+      if (pushEnabled) {
+          return "PUSH";
+      }
+      return critical ? "SMS" : "IN_APP";
+  }
+grader: manual-review
+status: PUBLISHED

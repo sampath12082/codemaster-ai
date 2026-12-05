@@ -1,0 +1,30 @@
+id: ds-11935-review-checkout-sends-email-sync
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Sending a Receipt Email Inside Checkout
+skills:
+- notifications
+- retries
+- idempotency
+- channels
+- rate-limiting
+objectives:
+- Sending a Receipt Email Inside Checkout
+statement: Review this design. The checkout request charges the card, saves the order, then calls the email provider synchronously to send a receipt. If the email call fails, the checkout returns an error to the customer, and the retry logic reruns the whole checkout, including the charge. Email provider latency has risen to several seconds during a peak. Identify the risks, propose changes, and say what you would keep.
+examples:
+- input: 'Scenario: Sending a Receipt Email Inside Checkout'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://aws.amazon.com/builders-library/
+- https://sre.google/sre-book/table-of-contents/
+concepts:
+- DISTRIBUTED_SYSTEMS.design-notifications
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Risks: the customer waits on a third-party call that the business does not need to finish before the order is complete. A failed email makes checkout look failed after the charge succeeded, so a retry can charge the card twice. A slow provider ties up checkout threads and drives timeouts across the whole flow. Changes: after the order is saved, write a receipt-requested event to an outbox table in the same transaction, and have a separate worker send the email with retries and a dedupe key equal to the order id. Checkout returns success once the charge and order are committed. Keep the charge idempotent with a checkout key, so a client retry returns the existing order and does not charge again. Keep: the receipt itself, and a synchronous check that the email address is valid before payment. Measure: checkout latency, outbox lag, email send success rate, duplicate charge count (must be zero), and time to receipt. Trade-off: the receipt arrives seconds later, and the outbox adds a worker and a table to operate.
+grader: manual-review
+status: PUBLISHED
