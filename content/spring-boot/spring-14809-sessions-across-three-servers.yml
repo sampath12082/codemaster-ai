@@ -1,0 +1,33 @@
+id: spring-14809-sessions-across-three-servers
+technology: SPRING_BOOT
+versions:
+- '3.2'
+- '3.5'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Reviewing Login Sessions Behind a Load Balancer
+skills:
+- spring-security
+- session-management
+- session-fixation
+- session-timeout
+objectives:
+- Reviewing Login Sessions Behind a Load Balancer
+statement: |
+  A team runs a reporting app on Spring Boot 3.5. Three servers run the same app behind a load balancer. The load balancer sends each request to any server. Each server keeps its login sessions in its own memory. The team says the design is safe because the session cookie has the HttpOnly and Secure flags.
+
+  Review the design. List the risks, and suggest changes. Explain any term you use in plain words.
+examples:
+- input: 'Scenario: Reviewing Login Sessions Behind a Load Balancer'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-security/reference/servlet/authentication/session-management.html
+- https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html
+concepts:
+- SPRING_BOOT.owasp-session-management
+reference_solution: |
+  Model answer: The cookie flags are good. They stop scripts from reading the cookie and stop it being sent over plain HTTP. But they do not solve the main problem. A session lives in one server's memory. When the load balancer sends the next request to another server, that server has no session for the user, so the user is sent to the login page. This looks like random logouts.
+  Changes: store sessions in a shared store, such as Redis, using Spring Session, so every server can read the same session. Or enable sticky sessions on the load balancer, which sends a user to the same server each time. Sticky sessions are a smaller change but make scaling and server restarts harder. Keep the timeout, the new session ID on login, and the logout that deletes the cookie. Test with two app instances and a login followed by several requests.
+grader: manual-review
+status: PUBLISHED

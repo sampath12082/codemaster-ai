@@ -1,0 +1,34 @@
+id: spring-14850-metadata-calls-after-preview-launch
+technology: SPRING_BOOT
+versions:
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Calls to the Metadata Address After a New Feature Launch
+skills:
+- spring-web
+- ssrf
+- url-allowlist
+- outbound-requests
+objectives:
+- Calls to the Metadata Address After a New Feature Launch
+statement: |
+  A week after a link-preview feature launched, the cloud provider's security alerts show that the app server calls 169.254.169.254, the address of the instance metadata service. The app runs on Spring Boot 3.5. Nobody on the team wrote code to call that address on purpose. The preview feature fetches the page at the URL that a user submits.
+
+  Find the likely cause, give a short fix and a long-term fix, and describe how you would check them.
+examples:
+- input: 'Scenario: Calls to the Metadata Address After a New Feature Launch'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html
+- https://docs.spring.io/spring-framework/reference/integration/rest-clients.html
+concepts:
+- SPRING_BOOT.owasp-a10-ssrf
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Likely cause: a user submitted a URL that points to the metadata address, or to a site that redirects to it. The preview fetcher follows the request with the server's network rights. The feature did not check the destination, so the call went through.
+  Short fix: block the feature's outbound calls to link-local and private addresses, and turn off redirects in the preview fetcher, or check each target. Long-term fix: add the allow list, resolve and check the address before each request, and run the fetcher in a network segment with no access to the metadata service. Check: in staging, try the metadata address, a private address, and a redirect to each. Each should fail with a logged refusal. Then confirm that the cloud alert stops firing for a day of normal traffic.
+grader: manual-review
+status: PUBLISHED

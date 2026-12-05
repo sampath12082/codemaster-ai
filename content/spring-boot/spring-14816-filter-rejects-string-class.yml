@@ -1,0 +1,60 @@
+id: spring-14816-filter-rejects-string-class
+technology: SPRING_BOOT
+versions:
+- '3.2'
+- '3.5'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: What the Filter Does
+skills:
+- spring-security
+- deserialization
+- object-input-filter
+- data-integrity
+objectives:
+- What the Filter Does
+statement: A developer tests an ObjectInputFilter. The program writes the number 42 (an Integer object) to bytes, then reads it back with a filter that rejects the Integer class. Read the code, then choose what the program prints.
+reference_links:
+- https://cheatsheetseries.owasp.org/cheatsheets/Deserialization_Cheat_Sheet.html
+- https://docs.oracle.com/en/java/javase/21/core/serialization-filtering1.html
+concepts:
+- SPRING_BOOT.owasp-a08-integrity-failures
+quiz:
+  snippet: |
+    import java.io.*;
+
+    public class Main {
+        public static void main(String[] args) throws Exception {
+            ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+            try (ObjectOutputStream out = new ObjectOutputStream(bytes)) {
+                out.writeObject(Integer.valueOf(42));
+            }
+            ObjectInputStream in = new ObjectInputStream(new ByteArrayInputStream(bytes.toByteArray()));
+            in.setObjectInputFilter(info -> {
+                if (info.serialClass() == null) {
+                    return ObjectInputFilter.Status.UNDECIDED;
+                }
+                return info.serialClass() == Integer.class
+                    ? ObjectInputFilter.Status.REJECTED
+                    : ObjectInputFilter.Status.ALLOWED;
+            });
+            try {
+                Object value = in.readObject();
+                System.out.println("read: " + value);
+            } catch (InvalidClassException e) {
+                System.out.println("blocked");
+            }
+        }
+    }
+  options:
+  - 'read: 42'
+  - blocked
+  - '42'
+  - The program crashes with no output
+  answer: 1
+  explanation: |
+    Correct: blocked. The filter sees the Integer class before the object is built, and returns REJECTED. The stream then throws InvalidClassException, and the catch block prints blocked. This is the allowlist idea in miniature.
+    Wrong: read: 42 would mean the filter did nothing. The bare number 42 is not what the program prints. The crash option is wrong because the exception is caught. The filter runs before any object is created, which is why the check works. Note that Java writes plain strings without a class name, so a filter that only checks classes does not see a String.
+grader: quiz
+status: PUBLISHED
