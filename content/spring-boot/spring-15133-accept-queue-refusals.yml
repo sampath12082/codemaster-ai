@@ -1,0 +1,63 @@
+id: spring-15133-accept-queue-refusals
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Requests Refused When Threads and Queue Are Full
+skills:
+- spring-boot
+- embedded-tomcat
+- thread-pool
+- server-tuning
+- http-requests
+objectives:
+- Requests Refused When Threads and Queue Are Full
+statement: The program below models a server with two request threads and a waiting queue of two places. It sends five slow requests. Each request blocks until the latch is released. Each request that the pool accepts counts as accepted, and each request that is refused counts as refused. What does the program print?
+reference_links:
+- https://docs.spring.io/spring-boot/reference/
+- https://docs.spring.io/spring-framework/reference/
+concepts:
+- SPRING_BOOT.tomcat-thread-pool
+quiz:
+  snippet: |
+    import java.util.concurrent.*;
+
+    public class Main {
+        public static void main(String[] args) {
+            CountDownLatch release = new CountDownLatch(1);
+            ThreadPoolExecutor pool = new ThreadPoolExecutor(
+                    2, 2, 60, TimeUnit.SECONDS, new ArrayBlockingQueue<>(2));
+            int accepted = 0;
+            int refused = 0;
+            for (int i = 1; i <= 5; i++) {
+                try {
+                    pool.execute(() -> {
+                        try {
+                            release.await();
+                        } catch (InterruptedException e) {
+                            Thread.currentThread().interrupt();
+                        }
+                    });
+                    accepted++;
+                } catch (RejectedExecutionException e) {
+                    refused++;
+                }
+            }
+            System.out.println("accepted " + accepted + ", refused " + refused);
+            release.countDown();
+            pool.shutdown();
+        }
+    }
+  options:
+  - accepted 2, refused 3
+  - accepted 3, refused 2
+  - accepted 4, refused 1
+  - accepted 5, refused 0
+  answer: 2
+  explanation: 'The first two requests take the two threads and block. The next two requests wait in the queue, which has two places. The fifth request finds no thread and no queue place, so it is refused. The program prints accepted 4, refused 1. Tomcat behaves the same way with its thread pool and accept queue. When to size the queue: when a short wait is better than a refused request. When not to make it large: when a long wait only makes the user wait and then time out.'
+grader: quiz
+status: PUBLISHED

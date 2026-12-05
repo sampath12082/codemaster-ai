@@ -1,0 +1,87 @@
+id: spring-15178-next-diagnostic-step
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Simplify the Next Diagnostic Step
+skills:
+- spring-boot
+- thread-dump
+- troubleshooting
+- actuator
+- production-support
+objectives:
+- 'Before: nested if blocks that set one variable. After: each rule returns in order. The order matters, because the first matching rule decides the step.'
+statement: |
+  The method below chooses the next check when a service looks unhealthy. The inputs are three yes or no facts: the busy threads are at the maximum, the CPU is high, and the thread count keeps growing. The rules are:
+  1. If the threads are at the maximum and the CPU is high, return "profile CPU".
+  2. If the threads are at the maximum, return "take thread dumps".
+  3. If the threads are not at the maximum and the thread count keeps growing, return "look for thread leak".
+  4. Otherwise return "no action".
+
+  Rewrite the method with early returns and no nested if blocks. Keep the same signature and results.
+
+  ```
+  public String nextStep(boolean busyAtMax, boolean cpuHigh, boolean threadsGrowing) {
+      String step;
+      if (busyAtMax) {
+          if (cpuHigh) {
+              step = "profile CPU";
+          } else {
+              step = "take thread dumps";
+          }
+      } else {
+          if (threadsGrowing) {
+              step = "look for thread leak";
+          } else {
+              step = "no action";
+          }
+      }
+      return step;
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public String nextStep(boolean busyAtMax, boolean cpuHigh, boolean threadsGrowing)
+signature: public String nextStep(boolean busyAtMax, boolean cpuHigh, boolean threadsGrowing)
+examples:
+- input: true, true, false
+  output: '"profile CPU"'
+- input: true, false, false
+  output: '"take thread dumps"'
+- input: false, false, true
+  output: '"look for thread leak"'
+- input: false, false, false
+  output: '"no action"'
+reference_links:
+- https://docs.spring.io/spring-boot/reference/
+- https://docs.spring.io/spring-framework/reference/
+concepts:
+- SPRING_BOOT.diagnose-thread-exhaustion
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public String nextStep(boolean busyAtMax, boolean cpuHigh, boolean threadsGrowing) {
+      // Full pool and a busy CPU: the threads are computing, so profile the CPU.
+      if (busyAtMax && cpuHigh) {
+          return "profile CPU";
+      }
+      // Full pool with an idle CPU: the threads are waiting, so look at the dumps.
+      if (busyAtMax) {
+          return "take thread dumps";
+      }
+      // Threads not full, but the count keeps rising: suspect a leak.
+      if (threadsGrowing) {
+          return "look for thread leak";
+      }
+      // Nothing points to a problem yet.
+      return "no action";
+  }
+grader: manual-review
+status: PUBLISHED

@@ -9,7 +9,7 @@ Target for every metric: 95%. Metrics below target are flagged INCOMPLETE.
 | Technology | Concepts | Question types | Difficulty | Versions | Coding challenges | Tagged items | Status |
 |---|---|---|---|---|---|---|---|
 | Java | 100.0% | 100.0% | 99.8% | 100.0% | 100.0% | 5736 / 5766 | COMPLETE |
-| Spring Boot | 67.0% | 65.6% | 65.2% | 65.9% | 65.5% | 1862 / 1872 | INCOMPLETE |
+| Spring Boot | 70.0% | 68.6% | 68.2% | 68.8% | 68.5% | 1946 / 1956 | INCOMPLETE |
 | AWS | 69.0% | 5.5% | 10.0% | 69.0% | 0.0% | 147 / 181 | INCOMPLETE |
 | Distributed systems | 100.0% | 100.0% | 98.9% | 100.0% | 100.0% | 1992 / 1992 | COMPLETE |
 | Solution architecture | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 448 / 448 | COMPLETE |
@@ -201,7 +201,7 @@ None.
 
 **Status: INCOMPLETE.** 5 of 5 metrics are below the 95% target.
 
-Published items: 1872. Tagged: 1862. Untagged: 10. Countable concepts: 200. Versions: 2.5, 2.7, 3.0, 3.2, 3.5.
+Published items: 1956. Tagged: 1946. Untagged: 10. Countable concepts: 200. Versions: 2.5, 2.7, 3.0, 3.2, 3.5.
 
 Untagged items are not counted, so every number below is a lower bound until they are tagged.
 
@@ -209,11 +209,11 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 | Metric | Achieved / possible | Value | Target | Status |
 |---|---|---|---|---|
-| Concept coverage | 134 / 200 | 67.0% | 95% | INCOMPLETE |
-| Question type coverage | 1838 / 2800 | 65.6% | 95% | INCOMPLETE |
-| Difficulty coverage | 1044 / 1600 | 65.2% | 95% | INCOMPLETE |
-| Version coverage | 596 / 905 | 65.9% | 95% | INCOMPLETE |
-| Coding challenge coverage | 131 / 200 | 65.5% | 95% | INCOMPLETE |
+| Concept coverage | 140 / 200 | 70.0% | 95% | INCOMPLETE |
+| Question type coverage | 1922 / 2800 | 68.6% | 95% | INCOMPLETE |
+| Difficulty coverage | 1092 / 1600 | 68.2% | 95% | INCOMPLETE |
+| Version coverage | 623 / 905 | 68.8% | 95% | INCOMPLETE |
+| Coding challenge coverage | 137 / 200 | 68.5% | 95% | INCOMPLETE |
 
 ### Coverage by domain
 
@@ -225,7 +225,7 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 | Web and REST | 30 | 80.0% | 80.0% | 80.0% | INCOMPLETE |
 | Data access | 31 | 93.5% | 87.8% | 87.5% | INCOMPLETE |
 | Security | 30 | 100.0% | 100.0% | 97.5% | OK |
-| Observability and operations | 24 | 58.3% | 58.3% | 58.3% | INCOMPLETE |
+| Observability and operations | 24 | 83.3% | 83.3% | 83.3% | INCOMPLETE |
 | Messaging and integration | 5 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
 | Testing | 9 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
 | Performance and startup | 5 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
@@ -237,45 +237,45 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 
 | Format | Items | Concepts with the format | Concepts without |
 |---|---|---|---|
-| MCQ | 137 | 134 | 66 |
-| MULTI_SELECT | 130 | 131 | 69 |
-| FILL_BLANK | 133 | 132 | 68 |
-| TRUE_FALSE | 135 | 131 | 69 |
-| OUTPUT_PREDICTION | 132 | 131 | 69 |
-| DEBUGGING | 131 | 131 | 69 |
-| CODE_COMPLETION | 131 | 131 | 69 |
-| CODING_CHALLENGE | 147 | 131 | 69 |
-| REFACTORING | 131 | 131 | 69 |
-| SCENARIO_INTERVIEW | 131 | 131 | 69 |
-| ARCHITECTURE_REVIEW | 131 | 131 | 69 |
-| DESIGN_DECISION | 131 | 131 | 69 |
-| PRODUCTION_DIAGNOSIS | 131 | 131 | 69 |
-| CASE_STUDY | 131 | 131 | 69 |
+| MCQ | 143 | 140 | 60 |
+| MULTI_SELECT | 136 | 137 | 63 |
+| FILL_BLANK | 139 | 138 | 62 |
+| TRUE_FALSE | 141 | 137 | 63 |
+| OUTPUT_PREDICTION | 138 | 137 | 63 |
+| DEBUGGING | 137 | 137 | 63 |
+| CODE_COMPLETION | 137 | 137 | 63 |
+| CODING_CHALLENGE | 153 | 137 | 63 |
+| REFACTORING | 137 | 137 | 63 |
+| SCENARIO_INTERVIEW | 137 | 137 | 63 |
+| ARCHITECTURE_REVIEW | 137 | 137 | 63 |
+| DESIGN_DECISION | 137 | 137 | 63 |
+| PRODUCTION_DIAGNOSIS | 137 | 137 | 63 |
+| CASE_STUDY | 137 | 137 | 63 |
 
 ### Difficulty levels (Level 3)
 
 | Level | Source | Items | Concepts with the level | Concepts without |
 |---|---|---|---|---|
-| L1 Beginner | not produced by the mapping | 127 | 123 | 77 |
-| L2 Basic | mapped from EASY | 270 | 133 | 67 |
-| L3 Intermediate | mapped from MEDIUM | 284 | 132 | 68 |
-| L4 Advanced | mapped from HARD | 276 | 132 | 68 |
-| L5 Senior Engineer | not produced by the mapping | 381 | 131 | 69 |
-| L6 Lead Engineer | not produced by the mapping | 131 | 131 | 69 |
-| L7 Architect | not produced by the mapping | 262 | 131 | 69 |
-| L8 Engineering Manager | not produced by the mapping | 131 | 131 | 69 |
+| L1 Beginner | not produced by the mapping | 133 | 129 | 71 |
+| L2 Basic | mapped from EASY | 282 | 139 | 61 |
+| L3 Intermediate | mapped from MEDIUM | 296 | 138 | 62 |
+| L4 Advanced | mapped from HARD | 288 | 138 | 62 |
+| L5 Senior Engineer | not produced by the mapping | 399 | 137 | 63 |
+| L6 Lead Engineer | not produced by the mapping | 137 | 137 | 63 |
+| L7 Architect | not produced by the mapping | 274 | 137 | 63 |
+| L8 Engineering Manager | not produced by the mapping | 137 | 137 | 63 |
 
 ### Versions
 
 | Version | Applicable concepts | Covered | Value |
 |---|---|---|---|
-| 2.5 | 167 | 110 | 65.9% |
-| 2.7 | 169 | 111 | 65.7% |
-| 3.0 | 176 | 112 | 63.6% |
-| 3.2 | 196 | 131 | 66.8% |
-| 3.5 | 197 | 132 | 67.0% |
+| 2.5 | 167 | 115 | 68.9% |
+| 2.7 | 169 | 116 | 68.6% |
+| 3.0 | 176 | 117 | 66.5% |
+| 3.2 | 196 | 137 | 69.9% |
+| 3.5 | 197 | 138 | 70.1% |
 
-### Missing concepts (66 of 200)
+### Missing concepts (60 of 200)
 
 
 **Web and REST > Filters and interceptors > Request pipeline**
@@ -298,20 +298,8 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 
 - `SPRING_BOOT.hibernate-6-changes` Hibernate 6 behaviour changes in Boot 3 (Hibernate 5.6 in Boot 2) [3.0, 3.2, 3.5]
 
-**Observability and operations > Scheduling and async > Background work**
-
-- `SPRING_BOOT.task-executor-sizing` ThreadPoolTaskExecutor sizing and queue capacity [2.5, 2.7, 3.0, 3.2, 3.5]
-- `SPRING_BOOT.scheduled-multi-instance` Scheduled jobs in multi-instance deployments [2.5, 2.7, 3.0, 3.2, 3.5]
-
-**Observability and operations > Threads and server limits > Embedded server**
-
-- `SPRING_BOOT.tomcat-thread-pool` Embedded Tomcat thread pool and its limits [2.5, 2.7, 3.0, 3.2, 3.5]
-- `SPRING_BOOT.virtual-threads-boot` spring.threads.virtual.enabled and virtual-thread request handling [3.2, 3.5]
-- `SPRING_BOOT.request-timeouts` Server request timeouts and slow endpoints [2.5, 2.7, 3.0, 3.2, 3.5]
-
 **Observability and operations > Production diagnosis > Failure investigations**
 
-- `SPRING_BOOT.diagnose-thread-exhaustion` Diagnosing thread pool exhaustion [2.5, 2.7, 3.0, 3.2, 3.5]
 - `SPRING_BOOT.diagnose-connection-exhaustion` Diagnosing connection pool exhaustion [2.5, 2.7, 3.0, 3.2, 3.5]
 - `SPRING_BOOT.diagnose-memory-leak` Diagnosing a memory leak in a Spring application [2.5, 2.7, 3.0, 3.2, 3.5]
 - `SPRING_BOOT.diagnose-slow-startup` Diagnosing slow application startup [2.5, 2.7, 3.0, 3.2, 3.5]

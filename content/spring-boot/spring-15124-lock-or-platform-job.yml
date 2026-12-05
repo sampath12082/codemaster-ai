@@ -1,0 +1,35 @@
+id: spring-15124-lock-or-platform-job
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Choosing How to Run a Nightly Job Across Instances on Spring Boot 3.5
+skills:
+- spring-boot
+- scheduling
+- multi-instance
+- distributed-lock
+- scheduled-jobs
+objectives:
+- Choosing How to Run a Nightly Job Across Instances on Spring Boot 3.5
+statement: |
+  A Spring Boot 3.5 team needs a nightly job that rebuilds a search index. The job takes about 20 minutes. The service runs on four instances. The team asks whether to use a database lock, a scheduler library such as Quartz in clustered mode, or a job that the platform runs on its own schedule.
+
+  Terms: a clustered scheduler stores its job state in a shared database so that only one node runs each trigger.
+examples:
+- input: 'Scenario: Choosing How to Run a Nightly Job Across Instances on Spring Boot 3.5'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-boot/reference/
+- https://docs.spring.io/spring-framework/reference/
+concepts:
+- SPRING_BOOT.scheduled-multi-instance
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Recommendation: for one job with a simple need, use a database lock with an expiry, such as ShedLock, because it adds a single table and one annotation. Set the lock lifetime to more than 20 minutes, and renew the lock only if the job is known to run longer. Use clustered Quartz when the team has many jobs with complex triggers, misfire rules or retries. Use a platform-scheduled job when the index build can run in its own container and the team wants the schedule to live outside the app. When not to use a lock: when the job is only a local cache refresh that each instance should do. Trade-offs: the lock needs the database to be up at 2 AM, and it needs a lifetime that is long enough. Measures: one run per night, no run overlapping the next, and a log line that names the instance that held the lock.
+grader: manual-review
+status: PUBLISHED

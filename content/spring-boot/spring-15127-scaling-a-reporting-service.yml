@@ -1,0 +1,39 @@
+id: spring-15127-scaling-a-reporting-service
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Scaling a Reporting Service From One Instance to Four on Spring Boot 3.5
+skills:
+- spring-boot
+- scheduling
+- multi-instance
+- distributed-lock
+- scheduled-jobs
+objectives:
+- Scaling a Reporting Service From One Instance to Four on Spring Boot 3.5
+statement: |
+  A company runs a reporting service on Spring Boot 3.5. It has three scheduled jobs: a nightly cache rebuild, a morning email of key figures to managers, and an hourly cleanup of old files. The service runs on one instance today, but it must run on four instances to keep up with the reports. The team asks how each job should behave after the change.
+
+  Terms: a cache rebuild refreshes data kept in memory. A cleanup removes files older than a set age.
+examples:
+- input: 'Scenario: Scaling a Reporting Service From One Instance to Four on Spring Boot 3.5'
+  output: 'A reasoned answer that treats each job by its need: local cache per instance, lock and idempotency for the email, lock for the cleanup'
+reference_links:
+- https://docs.spring.io/spring-boot/reference/
+- https://docs.spring.io/spring-framework/reference/
+concepts:
+- SPRING_BOOT.scheduled-multi-instance
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Analysis: the three jobs have different needs. The cache rebuild should run in every instance, because each instance keeps its own memory. The morning email must run once, so it needs a lock or a single runner. The hourly cleanup can run once, but running it twice is harmless if it only deletes files that are already old, so it needs a lock only for cost, not for correctness.
+
+  Plan: keep the cache rebuild as a plain @Scheduled method. Guard the email with a shared lock with a lifetime longer than the send, and make each send idempotent by recording sent dates. Guard the cleanup with a lock, and make the delete step tolerant of files already removed. Add a readiness check so an instance does not serve reports before its cache rebuild is done.
+
+  Trade-offs: the lock needs a shared database, and the team must watch lock failures. Rollout: move one job at a time, and watch the logs for each job's run count. Success measures: one email per manager per morning, one cleanup run per hour, and each instance's cache rebuilds on time. When this is not needed: a service that stays on one instance.
+grader: manual-review
+status: PUBLISHED

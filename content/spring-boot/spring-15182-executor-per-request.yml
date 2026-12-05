@@ -1,0 +1,32 @@
+id: spring-15182-executor-per-request
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Reviewing an Executor Created for Each Request on Spring Boot 3.2
+skills:
+- spring-boot
+- thread-dump
+- troubleshooting
+- actuator
+- production-support
+objectives:
+- Reviewing an Executor Created for Each Request on Spring Boot 3.2
+statement: A Spring Boot 3.2 service creates a new ExecutorService for each request, so that the request can run two calls in parallel. The executor is shut down at the end of the request. The team sees the metric jvm.threads.live rise steadily over the day, and the service restarts every night.
+examples:
+- input: 'Scenario: Reviewing an Executor Created for Each Request on Spring Boot 3.2'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-boot/reference/
+- https://docs.spring.io/spring-framework/reference/
+concepts:
+- SPRING_BOOT.diagnose-thread-exhaustion
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Review: each new executor creates its own threads. If the executor is shut down late, or the shutdown does not finish, its threads stay alive. Over a day, the count rises until the service runs out of memory or is restarted. The design also ignores the shared pool and its limits. Recommendation: create one shared executor at startup as a Spring bean with a fixed size and a finite queue. Submit the two calls to it, and use a timeout on each future. Shut the shared executor down when the application stops. Add a metric for the executor's queue and active count. Trade-offs: the shared pool can fill up, so the code must handle the rejection. When a per-request executor is acceptable: never, in a service that handles many requests. Measures: jvm.threads.live stays flat over a day and the service no longer restarts.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,56 @@
+id: spring-15175-timed-waiting-while-sleeping
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Reading the State of a Sleeping Thread
+skills:
+- spring-boot
+- thread-dump
+- troubleshooting
+- actuator
+- production-support
+objectives:
+- Reading the State of a Sleeping Thread
+statement: The program below starts a thread that sleeps for ten seconds. The main thread waits until that thread shows the state TIMED_WAITING. It prints the state, then interrupts the thread, waits for it to end and prints the state again. What does the program print?
+reference_links:
+- https://docs.spring.io/spring-boot/reference/
+- https://docs.spring.io/spring-framework/reference/
+concepts:
+- SPRING_BOOT.diagnose-thread-exhaustion
+quiz:
+  snippet: |
+    public class Main {
+        public static void main(String[] args) throws Exception {
+            Thread worker = new Thread(() -> {
+                try {
+                    Thread.sleep(10_000);
+                } catch (InterruptedException e) {
+                    // The interrupt ends the sleep early.
+                }
+            });
+            worker.setDaemon(true);
+            worker.start();
+            Thread.State during = worker.getState();
+            while (during != Thread.State.TIMED_WAITING) {
+                Thread.onSpinWait();
+                during = worker.getState();
+            }
+            worker.interrupt();
+            worker.join();
+            System.out.println("during sleep: " + during + ", after join: " + worker.getState());
+        }
+    }
+  options:
+  - 'during sleep: RUNNABLE, after join: TERMINATED'
+  - 'during sleep: TIMED_WAITING, after join: TERMINATED'
+  - 'during sleep: WAITING, after join: NEW'
+  - 'during sleep: TIMED_WAITING, after join: RUNNABLE'
+  answer: 1
+  explanation: 'Thread.sleep puts the thread in the TIMED_WAITING state, which is the state a dump shows for a sleep or a timed wait. The interrupt ends the sleep, the thread finishes, and join returns, so the final state is TERMINATED. A dump of a stuck service shows this state for threads that sleep or wait with a time limit. When to read this state as a warning: when it stays the same across several dumps for a request thread.'
+grader: quiz
+status: PUBLISHED

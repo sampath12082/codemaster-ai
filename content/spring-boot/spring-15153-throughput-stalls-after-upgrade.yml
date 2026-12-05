@@ -1,0 +1,31 @@
+id: spring-15153-throughput-stalls-after-upgrade
+technology: SPRING_BOOT
+versions:
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Throughput Stalls After Enabling Virtual Threads on Spring Boot 3.2
+skills:
+- spring-boot
+- virtual-threads
+- java-21
+- embedded-tomcat
+- concurrency
+objectives:
+- Throughput Stalls After Enabling Virtual Threads on Spring Boot 3.2
+statement: 'A Spring Boot 3.2 service on Java 21 gets slower after the virtual threads switch was turned on. The CPU is at 20 percent. A thread dump during the slowdown shows many virtual threads waiting in one place: a synchronized method in a logging helper that the team wrote long ago. The team asks what to change.'
+examples:
+- input: 'Scenario: Throughput Stalls After Enabling Virtual Threads on Spring Boot 3.2'
+  output: A reasoned answer that finds pinning with the JVM flag and replaces the synchronized blocking section with a lock that suits virtual threads
+reference_links:
+- https://docs.spring.io/spring-boot/reference/
+- https://docs.spring.io/spring-framework/reference/
+concepts:
+- SPRING_BOOT.virtual-threads-boot
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Diagnosis: on Java 21, a virtual thread that blocks inside a synchronized block pins its carrier thread. The carrier is a platform thread. When many requests pin the few carriers, the rest wait, so throughput falls and the CPU stays low. Steps: run the service with -Djdk.tracePinnedThreads=full in a test environment, and confirm the stack traces point to the synchronized helper. Check the library list for old code that uses synchronized around I/O. Fix: replace the synchronized block with a ReentrantLock, or remove the blocking call from inside the lock. Keep the property off for a rollback if the fix takes time. Measures: no pinning traces under load, CPU use rising with the load, and throughput back to the level before the change.
+grader: manual-review
+status: PUBLISHED

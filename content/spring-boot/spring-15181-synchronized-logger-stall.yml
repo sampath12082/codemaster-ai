@@ -1,0 +1,32 @@
+id: spring-15181-synchronized-logger-stall
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Every Request Stalls at 10:00 on Spring Boot 3.0
+skills:
+- spring-boot
+- thread-dump
+- troubleshooting
+- actuator
+- production-support
+objectives:
+- Every Request Stalls at 10:00 on Spring Boot 3.0
+statement: At 10:00 every day, a Spring Boot 3.0 service stops answering for about five minutes. The busy-thread metric reaches its limit, and the CPU is low. A thread dump taken during the stall shows about 150 request threads in the BLOCKED state. All of them are waiting for the same monitor, which is owned by a thread that is writing an audit line to a file. The audit writer is a synchronized method.
+examples:
+- input: 'Scenario: Every Request Stalls at 10:00 on Spring Boot 3.0'
+  output: A reasoned answer that reads the BLOCKED pile-up to one owner thread, links it to the 10:00 batch, and moves audit writes off the request path
+reference_links:
+- https://docs.spring.io/spring-boot/reference/
+- https://docs.spring.io/spring-framework/reference/
+concepts:
+- SPRING_BOOT.diagnose-thread-exhaustion
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Diagnosis: one slow synchronized method holds the lock while it writes to a slow file system, and every request needs the same lock to write its audit line. Only one thread can write at a time, so the rest wait, and the pool fills up. The 10:00 timing points to a scheduled job or a daily batch that writes many lines at once. Steps: confirm the owner thread and its stack in the dump, and check the disk and the audit file's size. Check the scheduled job at 10:00. Fix: move the audit writes to a queue with a background writer, or use a non-blocking appender, and keep the lock out of the request path. Short term: rotate or move the file, or lower the audit level during the batch. Measures: no BLOCKED threads on the audit lock in the dump, no stall at 10:00, and the audit lag stays under the agreed limit.
+grader: manual-review
+status: PUBLISHED

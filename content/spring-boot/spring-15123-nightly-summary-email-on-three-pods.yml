@@ -1,0 +1,35 @@
+id: spring-15123-nightly-summary-email-on-three-pods
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: A Nightly Summary Email Sent Three Times on Spring Boot 3.2
+skills:
+- spring-boot
+- scheduling
+- multi-instance
+- distributed-lock
+- scheduled-jobs
+objectives:
+- A Nightly Summary Email Sent Three Times on Spring Boot 3.2
+statement: |
+  A Spring Boot 3.2 service sends a summary email to each user at 6 AM. The job is a @Scheduled method. The team moved the service from one instance to three instances in a container platform. The next morning, users got three copies of the same email.
+
+  Terms: a container platform runs several copies of the same app. A pod is one such copy. The 6 AM job runs in each copy at the same time.
+examples:
+- input: 'Scenario: A Nightly Summary Email Sent Three Times on Spring Boot 3.2'
+  output: A reasoned answer that names per-instance schedulers, adds one-run ownership and makes the send idempotent
+reference_links:
+- https://docs.spring.io/spring-boot/reference/
+- https://docs.spring.io/spring-framework/reference/
+concepts:
+- SPRING_BOOT.scheduled-multi-instance
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Analysis: each copy has its own scheduler, so the job runs three times. The copies do not know about each other. Plan: decide who owns the job. Option one: a database lock, such as ShedLock, with a lock lifetime longer than the email run, so only one copy sends. Option two: move the job to a separate scheduled task on the platform that runs one container at a time. Either way, make the email step idempotent with a table of sent messages keyed by user and date, so a retry cannot send twice. Check the fix on a staging environment with three copies at the same cron time. Trade-offs: the lock adds a database write each night; the platform job adds a deployment unit. Measures: exactly one email per user, and the job log shows one run per night.
+grader: manual-review
+status: PUBLISHED

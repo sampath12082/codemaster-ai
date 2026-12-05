@@ -1,0 +1,87 @@
+id: spring-15122-job-outcome-early-returns
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Simplify the Job Outcome Check
+skills:
+- spring-boot
+- scheduling
+- multi-instance
+- distributed-lock
+- scheduled-jobs
+objectives:
+- 'Before: three levels of nesting, and the result is set in each branch and returned at the end. After: each rule returns at once, in the same order as the rules. The rule order matters, so keep it visible in the code.'
+statement: |
+  The method below says what happened to one scheduled run. The rules are checked in this order:
+  1. If the job is switched off, return "skipped: disabled".
+  2. If the lock was not taken, return "skipped: lock held".
+  3. If the job failed, return "failed".
+  4. Otherwise return "ran".
+
+  Rewrite the method with early returns and no nested if blocks. Keep the same signature and results.
+
+  ```
+  public String jobOutcome(boolean jobEnabled, boolean lockTaken, boolean jobFailed) {
+      String result;
+      if (jobEnabled) {
+          if (lockTaken) {
+              if (jobFailed) {
+                  result = "failed";
+              } else {
+                  result = "ran";
+              }
+          } else {
+              result = "skipped: lock held";
+          }
+      } else {
+          result = "skipped: disabled";
+      }
+      return result;
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public String jobOutcome(boolean jobEnabled, boolean lockTaken, boolean jobFailed)
+signature: public String jobOutcome(boolean jobEnabled, boolean lockTaken, boolean jobFailed)
+examples:
+- input: false, true, false
+  output: '"skipped: disabled"'
+- input: true, false, false
+  output: '"skipped: lock held"'
+- input: true, true, true
+  output: '"failed"'
+- input: true, true, false
+  output: '"ran"'
+reference_links:
+- https://docs.spring.io/spring-boot/reference/
+- https://docs.spring.io/spring-framework/reference/
+concepts:
+- SPRING_BOOT.scheduled-multi-instance
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public String jobOutcome(boolean jobEnabled, boolean lockTaken, boolean jobFailed) {
+      // A switched-off job never runs, so check that first.
+      if (!jobEnabled) {
+          return "skipped: disabled";
+      }
+      // Another instance holds the lock, so this one must not run the job.
+      if (!lockTaken) {
+          return "skipped: lock held";
+      }
+      // The job ran and failed.
+      if (jobFailed) {
+          return "failed";
+      }
+      // The job ran and succeeded.
+      return "ran";
+  }
+grader: manual-review
+status: PUBLISHED

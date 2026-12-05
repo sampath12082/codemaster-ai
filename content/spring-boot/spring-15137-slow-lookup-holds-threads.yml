@@ -1,0 +1,35 @@
+id: spring-15137-slow-lookup-holds-threads
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Requests Time Out When One Lookup Gets Slow on Spring Boot 3.0
+skills:
+- spring-boot
+- embedded-tomcat
+- thread-pool
+- server-tuning
+- http-requests
+objectives:
+- Requests Time Out When One Lookup Gets Slow on Spring Boot 3.0
+statement: |
+  A Spring Boot 3.0 service has an endpoint that shows a product page. The page calls a database query and then a slow pricing service. When the pricing service slows down, the page times out for all users, even for products that do not need pricing. The team's first idea is to raise server.tomcat.threads.max from 200 to 800.
+
+  Terms: a pricing service is another web service that returns the price of an item.
+examples:
+- input: 'Scenario: Requests Time Out When One Lookup Gets Slow on Spring Boot 3.0'
+  output: A reasoned answer that refuses the blind limit increase, adds a timeout with a fallback, and measures busy threads and latency
+reference_links:
+- https://docs.spring.io/spring-boot/reference/
+- https://docs.spring.io/spring-framework/reference/
+concepts:
+- SPRING_BOOT.tomcat-thread-pool
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Analysis: each slow call holds a request thread. With 200 threads, a slow pricing service can hold all of them, so unrelated pages also wait. Raising the limit to 800 only gives the slow calls more threads to hold, and it can overload the database. Plan: set a timeout on the pricing call, so a thread is freed after a short wait, for example one second. Return the page without the price, or with a placeholder, when the call times out. Add a circuit breaker so that repeated failures stop further calls for a short time. Keep the thread limit at the default until load tests show it is the limit. Measures: p95 page latency stays under the target while the pricing service is slow, and the busy-thread metric stays below the limit. Trade-off: some users see pages without a price for a short time.
+grader: manual-review
+status: PUBLISHED

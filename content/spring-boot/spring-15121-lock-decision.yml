@@ -1,0 +1,66 @@
+id: spring-15121-lock-decision
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Decide What to Do With a Lock
+skills:
+- spring-boot
+- scheduling
+- multi-instance
+- distributed-lock
+- scheduled-jobs
+objectives:
+- Decide What to Do With a Lock
+statement: |
+  Write a method that decides what an instance should do when it wants to run a scheduled job. The method gets the current holder of the lock (null when nobody holds it), the time the lock was taken, the lock lifetime, the name of this instance and the current time. All times are in milliseconds.
+
+  Rules, checked in this order:
+  1. If nobody holds the lock, return "take lock".
+  2. If the lock is stale (the current time is later than the time taken plus the lifetime), return "take lock".
+  3. If this instance is the holder, return "already mine".
+  4. Otherwise return "skip".
+
+  Example: no holder gives "take lock". Holder "B", taken at 1000, lifetime 500, this instance "A", now 1200 gives "skip". The same holder at now 1600 gives "take lock".
+
+  Write the solution in Java, as a method with this signature:
+
+      public String lockDecision(String holder, long lockedAtMillis, long lockAtMostForMillis, String myName, long nowMillis)
+signature: public String lockDecision(String holder, long lockedAtMillis, long lockAtMostForMillis, String myName, long nowMillis)
+examples:
+- input: null, 0L, 500L, "A", 1000L
+  output: '"take lock"'
+- input: '"B", 1000L, 500L, "A", 1200L'
+  output: '"skip"'
+reference_links:
+- https://docs.spring.io/spring-boot/reference/
+- https://docs.spring.io/spring-framework/reference/
+concepts:
+- SPRING_BOOT.scheduled-multi-instance
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public String lockDecision(String holder, long lockedAtMillis, long lockAtMostForMillis, String myName, long nowMillis) {
+      // Rule 1: nobody holds the lock.
+      if (holder == null) {
+          return "take lock";
+      }
+      // Rule 2: the holder has run past the lifetime, so its lock is stale.
+      long expiresAt = lockedAtMillis + lockAtMostForMillis;
+      if (nowMillis > expiresAt) {
+          return "take lock";
+      }
+      // Rule 3: this instance already holds a live lock.
+      if (holder.equals(myName)) {
+          return "already mine";
+      }
+      // Rule 4: another instance holds a live lock, so skip this run.
+      return "skip";
+  }
+grader: manual-review
+status: PUBLISHED

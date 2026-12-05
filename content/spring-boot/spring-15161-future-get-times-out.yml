@@ -1,0 +1,55 @@
+id: spring-15161-future-get-times-out
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Waiting Only a Short Time for a Result
+skills:
+- spring-boot
+- spring-mvc
+- timeouts
+- slow-endpoints
+- async-requests
+objectives:
+- Waiting Only a Short Time for a Result
+statement: The program below submits a task that sleeps for two seconds. The main thread waits at most 100 milliseconds for the result. If the wait times out, it cancels the task and prints a message. What does the program print?
+reference_links:
+- https://docs.spring.io/spring-boot/reference/
+- https://docs.spring.io/spring-framework/reference/
+concepts:
+- SPRING_BOOT.request-timeouts
+quiz:
+  snippet: |
+    import java.util.concurrent.*;
+
+    public class Main {
+        public static void main(String[] args) throws Exception {
+            ExecutorService pool = Executors.newSingleThreadExecutor();
+            Future<String> slow = pool.submit(() -> {
+                Thread.sleep(2000);
+                return "report";
+            });
+            try {
+                String result = slow.get(100, TimeUnit.MILLISECONDS);
+                System.out.println("got " + result);
+            } catch (TimeoutException e) {
+                slow.cancel(true);
+                System.out.println("timed out");
+            } finally {
+                pool.shutdownNow();
+            }
+        }
+    }
+  options:
+  - got report
+  - timed out
+  - got null
+  - The program throws InterruptedException
+  answer: 1
+  explanation: 'The task needs two seconds, and the caller waits only 100 milliseconds. get throws TimeoutException, so the catch block runs and prints timed out. The cancel call with true interrupts the sleeping task, so its thread stops early. Spring''s DeferredResult timeout works on the same idea: the waiting request gives up after the limit. When to use a short wait: when a fallback answer is better than a late answer. When not to: when the caller needs the real result, even if it is late.'
+grader: quiz
+status: PUBLISHED

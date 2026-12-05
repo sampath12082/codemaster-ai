@@ -1,0 +1,73 @@
+id: spring-15136-pool-health-label
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Simplify the Pool Health Label
+skills:
+- spring-boot
+- embedded-tomcat
+- thread-pool
+- server-tuning
+- http-requests
+objectives:
+- 'Before: one if inside an else, then a variable that is returned at the end. After: each label returns when its rule matches, checked from the most serious to the least. Read the rules in the order they are checked.'
+statement: |
+  The method below gives a label for how busy the request thread pool is. The label is "full" when busy threads equal or pass the limit. It is "high" when busy threads are at least 80 percent of the limit. Otherwise it is "normal". To check the 80 percent rule without decimals, use busy * 10 >= limit * 8.
+
+  Rewrite the method with early returns and no nested if blocks. Keep the same signature and results.
+
+  ```
+  public String poolHealth(int busy, int max) {
+      String label;
+      if (busy >= max) {
+          label = "full";
+      } else {
+          if (busy * 10 >= max * 8) {
+              label = "high";
+          } else {
+              label = "normal";
+          }
+      }
+      return label;
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public String poolHealth(int busy, int max)
+signature: public String poolHealth(int busy, int max)
+examples:
+- input: 200, 200
+  output: '"full"'
+- input: 170, 200
+  output: '"high"'
+- input: 100, 200
+  output: '"normal"'
+reference_links:
+- https://docs.spring.io/spring-boot/reference/
+- https://docs.spring.io/spring-framework/reference/
+concepts:
+- SPRING_BOOT.tomcat-thread-pool
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public String poolHealth(int busy, int max) {
+      // At or above the limit, the pool is full.
+      if (busy >= max) {
+          return "full";
+      }
+      // At least 80 percent busy, written without decimals.
+      if (busy * 10 >= max * 8) {
+          return "high";
+      }
+      // Otherwise there is spare capacity.
+      return "normal";
+  }
+grader: manual-review
+status: PUBLISHED

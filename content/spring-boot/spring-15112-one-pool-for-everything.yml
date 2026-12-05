@@ -1,0 +1,32 @@
+id: spring-15112-one-pool-for-everything
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Reviewing One Shared Pool for All Background Work on Spring Boot 3.0
+skills:
+- spring-boot
+- task-executor
+- thread-pool
+- async
+- concurrency
+objectives:
+- Reviewing One Shared Pool for All Background Work on Spring Boot 3.0
+statement: A Spring Boot 3.0 service runs three kinds of background work, all as @Async methods that use the same application task executor with the default settings. The work is email sending, a report generator that takes minutes, and a cache refresh that runs every few seconds. The team asks for a review of this design.
+examples:
+- input: 'Scenario: Reviewing One Shared Pool for All Background Work on Spring Boot 3.0'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-boot/reference/
+- https://docs.spring.io/spring-framework/reference/
+concepts:
+- SPRING_BOOT.task-executor-sizing
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Review: the three workloads have different speeds, so one shared pool lets the slow report work block the quick cache refresh. If the refresh waits behind a report, the cache goes stale. Recommendation: give the report generator, the email sending and the cache refresh their own named executors, each with its own size and queue limit. Mark each @Async method with its executor name. Benefits: a slow workload cannot starve another one, and each pool has its own metrics. Risks: more pools mean more settings to tune and to monitor. When not to split: a small app with one kind of work and low load. Questions to ask: how long does each job take, and what should happen when each pool is full?
+grader: manual-review
+status: PUBLISHED

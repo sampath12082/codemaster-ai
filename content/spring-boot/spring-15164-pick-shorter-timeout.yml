@@ -1,0 +1,87 @@
+id: spring-15164-pick-shorter-timeout
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Simplify the Timeout Choice
+skills:
+- spring-boot
+- spring-mvc
+- timeouts
+- slow-endpoints
+- async-requests
+objectives:
+- 'Before: three levels of if blocks, with one result variable. After: the case with both values uses Math.min, and the other cases return in turn. Both forms give the same answer. The shorter timeout matters most, because the server should give up first.'
+statement: |
+  The method below picks the timeout the server should use, in milliseconds. The server timeout should be shorter than the client timeout, so the server can answer before the client gives up. The rules are:
+  - If both values are above 0, return the smaller one.
+  - If only one value is above 0, return that value.
+  - If neither value is above 0, return 30000.
+
+  Rewrite the method with early returns and no nested if blocks. Keep the same signature and results.
+
+  ```
+  public long chooseTimeout(long clientMillis, long serverMillis) {
+      long result;
+      if (clientMillis > 0) {
+          if (serverMillis > 0) {
+              if (serverMillis < clientMillis) {
+                  result = serverMillis;
+              } else {
+                  result = clientMillis;
+              }
+          } else {
+              result = clientMillis;
+          }
+      } else {
+          if (serverMillis > 0) {
+              result = serverMillis;
+          } else {
+              result = 30000;
+          }
+      }
+      return result;
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public long chooseTimeout(long clientMillis, long serverMillis)
+signature: public long chooseTimeout(long clientMillis, long serverMillis)
+examples:
+- input: 5000L, 3000L
+  output: 3000L
+- input: 0L, 3000L
+  output: 3000L
+- input: 0L, 0L
+  output: 30000L
+reference_links:
+- https://docs.spring.io/spring-boot/reference/
+- https://docs.spring.io/spring-framework/reference/
+concepts:
+- SPRING_BOOT.request-timeouts
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public long chooseTimeout(long clientMillis, long serverMillis) {
+      // Use the shorter value when both are set.
+      if (clientMillis > 0 && serverMillis > 0) {
+          return Math.min(clientMillis, serverMillis);
+      }
+      // Use whichever value is set.
+      if (clientMillis > 0) {
+          return clientMillis;
+      }
+      if (serverMillis > 0) {
+          return serverMillis;
+      }
+      // Neither value is set, so use the fallback.
+      return 30000;
+  }
+grader: manual-review
+status: PUBLISHED
