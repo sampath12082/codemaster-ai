@@ -9,7 +9,7 @@ Target for every metric: 95%. Metrics below target are flagged INCOMPLETE.
 | Technology | Concepts | Question types | Difficulty | Versions | Coding challenges | Tagged items | Status |
 |---|---|---|---|---|---|---|---|
 | Java | 100.0% | 100.0% | 99.8% | 100.0% | 100.0% | 5736 / 5766 | COMPLETE |
-| Spring Boot | 59.0% | 48.6% | 49.1% | 56.0% | 50.5% | 1377 / 1387 | INCOMPLETE |
+| Spring Boot | 60.0% | 51.4% | 51.8% | 58.5% | 52.5% | 1461 / 1471 | INCOMPLETE |
 | AWS | 69.0% | 5.5% | 10.0% | 69.0% | 0.0% | 147 / 181 | INCOMPLETE |
 | Distributed systems | 100.0% | 100.0% | 98.9% | 100.0% | 100.0% | 1992 / 1992 | COMPLETE |
 | Solution architecture | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 448 / 448 | COMPLETE |
@@ -201,7 +201,7 @@ None.
 
 **Status: INCOMPLETE.** 5 of 5 metrics are below the 95% target.
 
-Published items: 1387. Tagged: 1377. Untagged: 10. Countable concepts: 200. Versions: 2.5, 2.7, 3.0, 3.2, 3.5.
+Published items: 1471. Tagged: 1461. Untagged: 10. Countable concepts: 200. Versions: 2.5, 2.7, 3.0, 3.2, 3.5.
 
 Untagged items are not counted, so every number below is a lower bound until they are tagged.
 
@@ -209,11 +209,11 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 | Metric | Achieved / possible | Value | Target | Status |
 |---|---|---|---|---|
-| Concept coverage | 118 / 200 | 59.0% | 95% | INCOMPLETE |
-| Question type coverage | 1362 / 2800 | 48.6% | 95% | INCOMPLETE |
-| Difficulty coverage | 786 / 1600 | 49.1% | 95% | INCOMPLETE |
-| Version coverage | 507 / 905 | 56.0% | 95% | INCOMPLETE |
-| Coding challenge coverage | 101 / 200 | 50.5% | 95% | INCOMPLETE |
+| Concept coverage | 120 / 200 | 60.0% | 95% | INCOMPLETE |
+| Question type coverage | 1439 / 2800 | 51.4% | 95% | INCOMPLETE |
+| Difficulty coverage | 829 / 1600 | 51.8% | 95% | INCOMPLETE |
+| Version coverage | 529 / 905 | 58.5% | 95% | INCOMPLETE |
+| Coding challenge coverage | 105 / 200 | 52.5% | 95% | INCOMPLETE |
 
 ### Coverage by domain
 
@@ -224,7 +224,7 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 | Core container and dependency injection | 33 | 100.0% | 100.0% | 100.0% | OK |
 | Web and REST | 30 | 80.0% | 80.0% | 80.0% | INCOMPLETE |
 | Data access | 31 | 93.5% | 87.8% | 87.5% | INCOMPLETE |
-| Security | 30 | 90.0% | 33.1% | 36.2% | INCOMPLETE |
+| Security | 30 | 96.7% | 51.4% | 54.2% | INCOMPLETE |
 | Observability and operations | 24 | 4.2% | 0.3% | 0.5% | INCOMPLETE |
 | Messaging and integration | 5 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
 | Testing | 9 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
@@ -237,45 +237,45 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 
 | Format | Items | Concepts with the format | Concepts without |
 |---|---|---|---|
-| MCQ | 109 | 109 | 91 |
-| MULTI_SELECT | 97 | 98 | 102 |
-| FILL_BLANK | 98 | 99 | 101 |
-| TRUE_FALSE | 102 | 100 | 100 |
-| OUTPUT_PREDICTION | 96 | 95 | 105 |
-| DEBUGGING | 95 | 95 | 105 |
-| CODE_COMPLETION | 95 | 95 | 105 |
-| CODING_CHALLENGE | 115 | 101 | 99 |
-| REFACTORING | 95 | 95 | 105 |
-| SCENARIO_INTERVIEW | 95 | 95 | 105 |
-| ARCHITECTURE_REVIEW | 95 | 95 | 105 |
-| DESIGN_DECISION | 95 | 95 | 105 |
-| PRODUCTION_DIAGNOSIS | 95 | 95 | 105 |
-| CASE_STUDY | 95 | 95 | 105 |
+| MCQ | 115 | 113 | 87 |
+| MULTI_SELECT | 103 | 104 | 96 |
+| FILL_BLANK | 104 | 104 | 96 |
+| TRUE_FALSE | 108 | 104 | 96 |
+| OUTPUT_PREDICTION | 102 | 101 | 99 |
+| DEBUGGING | 101 | 101 | 99 |
+| CODE_COMPLETION | 101 | 101 | 99 |
+| CODING_CHALLENGE | 121 | 105 | 95 |
+| REFACTORING | 101 | 101 | 99 |
+| SCENARIO_INTERVIEW | 101 | 101 | 99 |
+| ARCHITECTURE_REVIEW | 101 | 101 | 99 |
+| DESIGN_DECISION | 101 | 101 | 99 |
+| PRODUCTION_DIAGNOSIS | 101 | 101 | 99 |
+| CASE_STUDY | 101 | 101 | 99 |
 
 ### Difficulty levels (Level 3)
 
 | Level | Source | Items | Concepts with the level | Concepts without |
 |---|---|---|---|---|
-| L1 Beginner | not produced by the mapping | 94 | 90 | 110 |
-| L2 Basic | mapped from EASY | 207 | 102 | 98 |
-| L3 Intermediate | mapped from MEDIUM | 215 | 105 | 95 |
-| L4 Advanced | mapped from HARD | 204 | 109 | 91 |
-| L5 Senior Engineer | not produced by the mapping | 277 | 95 | 105 |
-| L6 Lead Engineer | not produced by the mapping | 95 | 95 | 105 |
-| L7 Architect | not produced by the mapping | 190 | 95 | 105 |
-| L8 Engineering Manager | not produced by the mapping | 95 | 95 | 105 |
+| L1 Beginner | not produced by the mapping | 100 | 96 | 104 |
+| L2 Basic | mapped from EASY | 219 | 108 | 92 |
+| L3 Intermediate | mapped from MEDIUM | 227 | 110 | 90 |
+| L4 Advanced | mapped from HARD | 216 | 111 | 89 |
+| L5 Senior Engineer | not produced by the mapping | 295 | 101 | 99 |
+| L6 Lead Engineer | not produced by the mapping | 101 | 101 | 99 |
+| L7 Architect | not produced by the mapping | 202 | 101 | 99 |
+| L8 Engineering Manager | not produced by the mapping | 101 | 101 | 99 |
 
 ### Versions
 
 | Version | Applicable concepts | Covered | Value |
 |---|---|---|---|
-| 2.5 | 167 | 90 | 53.9% |
-| 2.7 | 169 | 91 | 53.8% |
-| 3.0 | 176 | 92 | 52.3% |
-| 3.2 | 196 | 117 | 59.7% |
-| 3.5 | 197 | 117 | 59.4% |
+| 2.5 | 167 | 96 | 57.5% |
+| 2.7 | 169 | 97 | 57.4% |
+| 3.0 | 176 | 98 | 55.7% |
+| 3.2 | 196 | 119 | 60.7% |
+| 3.5 | 197 | 119 | 60.4% |
 
-### Missing concepts (82 of 200)
+### Missing concepts (80 of 200)
 
 
 **Web and REST > Filters and interceptors > Request pipeline**
@@ -297,11 +297,6 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 **Data access > JPA and Hibernate > Hibernate versions**
 
 - `SPRING_BOOT.hibernate-6-changes` Hibernate 6 behaviour changes in Boot 3 (Hibernate 5.6 in Boot 2) [3.0, 3.2, 3.5]
-
-**Security > OAuth2 and JWT > Login and tokens**
-
-- `SPRING_BOOT.oauth2-login` OAuth2 and OpenID Connect login client [2.5, 2.7, 3.0, 3.2, 3.5]
-- `SPRING_BOOT.token-lifetime` Short token lifetimes and revocation strategies [2.5, 2.7, 3.0, 3.2, 3.5]
 
 **Security > Hardening > Secrets and reviews**
 

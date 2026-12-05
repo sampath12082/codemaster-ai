@@ -1,0 +1,32 @@
+id: spring-14567-login-loop-behind-proxy
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Users Return to the Login Page After Sign-In Behind a Load Balancer on Spring Boot 3.5
+skills:
+- spring-security
+- oauth2
+- oidc
+- login
+- identity-provider
+objectives:
+- Users Return to the Login Page After Sign-In Behind a Load Balancer on Spring Boot 3.5
+statement: After the app moved behind a load balancer that ends HTTPS, users sign in successfully at the provider. Then they land on the login page again. The application log shows a redirect URI that starts with http://, and the session cookie is not sent back after the callback. What do you check, and what do you change?
+examples:
+- input: 'Scenario: Users Return to the Login Page After Sign-In Behind a Load Balancer on Spring Boot 3.5'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-security/reference/
+- https://docs.spring.io/spring-boot/reference/
+concepts:
+- SPRING_BOOT.oauth2-login
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: Spring sees the request as plain HTTP, so it builds the redirect URI as http and the provider rejects or mismatches it, and the session is not kept on the secure callback. Check the forwarded headers from the load balancer, such as X-Forwarded-Proto and X-Forwarded-Host. Fix: tell Spring to trust those headers with the server.forward-headers-strategy property, set to framework, and only when the load balancer is the only way in. Register the https redirect URI with the provider. Check that the session cookie is marked Secure only where HTTPS is used, and that the proxy keeps the cookie's domain. Production angle: a log line that prints the built redirect URI makes this fast to confirm, and a test behind the same proxy catches it before release.
+grader: manual-review
+status: PUBLISHED
