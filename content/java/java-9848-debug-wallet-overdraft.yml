@@ -1,0 +1,82 @@
+id: java-9848-debug-wallet-overdraft
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Refuse Before Subtracting
+skills:
+- design-principles
+- encapsulation
+objectives:
+- Refuse Before Subtracting
+statement: |
+  A wallet must never go below zero. A payment of zero or less is refused. Otherwise the payment succeeds only when the wallet holds enough, and a refused payment leaves the balance alone. The method below subtracts first and checks afterwards, so a refused payment still changes the balance. Find the bug and fix pay.
+
+  ```
+  public class Solution {
+      public static class Wallet {
+          private long cents;
+          public Wallet(long cents) { this.cents = cents; }
+          public boolean pay(long price) {
+              if (price <= 0) return false;
+              cents -= price;
+              return cents >= 0;
+          }
+          public long cents() { return cents; }
+      }
+      public long walletAfterPay(long start, long price) {
+          Wallet w = new Wallet(start);
+          w.pay(price);
+          return w.cents();
+      }
+  }
+  ```
+signature: public long walletAfterPay(long start, long price)
+examples:
+- input: a wallet of 100 paying 30
+  output: '70'
+- input: a wallet of 100 paying 150
+  output: '100'
+reference_links:
+- https://martinfowler.com/bliki/TellDontAsk.html
+concepts:
+- JAVA.dp-tell-dont-ask
+tests:
+- args: 100, 30
+  expected: 70L
+  hidden: false
+- args: 100, 150
+  expected: 100L
+  hidden: true
+- args: 100, 100
+  expected: 0L
+  hidden: true
+- args: 100, 0
+  expected: 100L
+  hidden: true
+- args: 0, 1
+  expected: 0L
+  hidden: true
+reference_solution: |
+  public static class Wallet {
+      private long cents;
+      public Wallet(long cents) { this.cents = cents; }
+      public boolean pay(long price) {
+          if (price <= 0 || price > cents) return false;
+          cents -= price;
+          return true;
+      }
+      public long cents() { return cents; }
+  }
+  public long walletAfterPay(long start, long price) {
+      Wallet w = new Wallet(start);
+      w.pay(price);
+      return w.cents();
+  }
+grader: java-driver
+status: PUBLISHED

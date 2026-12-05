@@ -1,0 +1,68 @@
+id: java-9822-refactor-receipt-helpers
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Separate Totals From Formatting
+skills:
+- design-principles
+- layering
+objectives:
+- Separate Totals From Formatting
+statement: |
+  The receipt method below adds the amounts and formats the result in one body. Refactor it into two private helpers: total, which adds the cents, and money, which formats a number of cents as dollars with two digits after the point. receipt should only combine them. The output must not change.
+
+  ```
+  public String receipt(int[] cents) {
+      int total = 0;
+      for (int c : cents) total += c;
+      String rest = String.valueOf(total % 100);
+      if (rest.length() < 2) rest = "0" + rest;
+      return "Total: $" + total / 100 + "." + rest;
+  }
+  ```
+signature: public String receipt(int[] cents)
+examples:
+- input: amounts 1250 and 5
+  output: 'Total: $12.55'
+reference_links:
+- https://en.wikipedia.org/wiki/Separation_of_concerns
+concepts:
+- JAVA.dp-separation-of-concerns
+tests:
+- args: new int[]{1250, 5}
+  expected: '"Total: $12.55"'
+  hidden: false
+- args: new int[]{}
+  expected: '"Total: $0.00"'
+  hidden: true
+- args: new int[]{7}
+  expected: '"Total: $0.07"'
+  hidden: true
+- args: new int[]{100, 200, 3}
+  expected: '"Total: $3.03"'
+  hidden: true
+- args: new int[]{1999, 1}
+  expected: '"Total: $20.00"'
+  hidden: true
+reference_solution: |
+  private int total(int[] cents) {
+      int sum = 0;
+      for (int c : cents) sum += c;
+      return sum;
+  }
+  private String money(int cents) {
+      String rest = String.valueOf(cents % 100);
+      if (rest.length() < 2) rest = "0" + rest;
+      return "$" + cents / 100 + "." + rest;
+  }
+  public String receipt(int[] cents) {
+      return "Total: " + money(total(cents));
+  }
+grader: java-driver
+status: PUBLISHED

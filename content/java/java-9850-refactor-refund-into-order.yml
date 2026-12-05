@@ -1,0 +1,77 @@
+id: java-9850-refactor-refund-into-order
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Move the Refund Rule Into Order
+skills:
+- design-principles
+- encapsulation
+objectives:
+- Move the Refund Rule Into Order
+statement: |
+  The refund method below reads the order's state, decides, and writes the new total back. Refactor it so that Order owns the rule: add refund(amountCents) to Order, which returns true and reduces the total when the order is paid and holds at least that much, and returns false otherwise without changing anything. Solution.refund should only ask the order and turn the answer into text. The output must not change.
+
+  ```
+  public static class Order {
+      private long totalCents;
+      private final boolean paid;
+      public Order(long totalCents, boolean paid) { this.totalCents = totalCents; this.paid = paid; }
+      public boolean isPaid() { return paid; }
+      public long getTotalCents() { return totalCents; }
+      public void setTotalCents(long totalCents) { this.totalCents = totalCents; }
+  }
+  public String refund(Order order, long amountCents) {
+      if (order.isPaid() && order.getTotalCents() >= amountCents) {
+          order.setTotalCents(order.getTotalCents() - amountCents);
+          return "refunded " + amountCents;
+      }
+      return "refused";
+  }
+  ```
+signature: public String refund(Order order, long amountCents)
+examples:
+- input: a paid order of 500 cents refunding 200
+  output: '"refunded 200"'
+reference_links:
+- https://martinfowler.com/bliki/TellDontAsk.html
+concepts:
+- JAVA.dp-tell-dont-ask
+tests:
+- args: new Solution.Order(500, true), 200
+  expected: '"refunded 200"'
+  hidden: false
+- args: new Solution.Order(500, false), 200
+  expected: '"refused"'
+  hidden: true
+- args: new Solution.Order(500, true), 600
+  expected: '"refused"'
+  hidden: true
+- args: new Solution.Order(500, true), 500
+  expected: '"refunded 500"'
+  hidden: true
+- args: new Solution.Order(0, true), 0
+  expected: '"refunded 0"'
+  hidden: true
+reference_solution: |
+  public static class Order {
+      private long totalCents;
+      private final boolean paid;
+      public Order(long totalCents, boolean paid) { this.totalCents = totalCents; this.paid = paid; }
+      public long getTotalCents() { return totalCents; }
+      public boolean refund(long amountCents) {
+          if (!paid || amountCents > totalCents) return false;
+          totalCents -= amountCents;
+          return true;
+      }
+  }
+  public String refund(Order order, long amountCents) {
+      return order.refund(amountCents) ? "refunded " + amountCents : "refused";
+  }
+grader: java-driver
+status: PUBLISHED
