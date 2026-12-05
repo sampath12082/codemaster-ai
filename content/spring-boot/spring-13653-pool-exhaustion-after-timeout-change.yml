@@ -1,0 +1,37 @@
+id: spring-13653-pool-exhaustion-after-timeout-change
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Connections Run Out After a Timeout Change
+skills:
+- resttemplate
+- error-handling
+- timeouts
+- maintenance-mode
+objectives:
+- Connections Run Out After a Timeout Change
+statement: After a change that lowered the read timeout from 30 seconds to 3 seconds, the service reports many failed calls and the partner's connection count is near its limit. The failures are read timeouts on requests that the partner still processed. Diagnose the problem and the fix.
+examples:
+- input: 'Scenario: Connections Run Out After a Timeout Change'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/integration/rest-clients.html
+- https://docs.spring.io/spring-boot/reference/io/rest-client.html
+concepts:
+- SPRING_BOOT.rest-template
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the lower timeout ends the client's wait, but the partner still processes each request and holds its side of the connection. The client retries, or the calling code retries on the failure, so the partner sees more open requests than before. The timeout changed the failure mode, not the partner's work.
+  Evidence: the failures are read timeouts on requests that succeed on the partner side, the partner's open connections rise with the retry count, and the client logs show retries for the same order.
+  Fix: match the timeout to the partner's real latency, including the tail, and make retries conditional on idempotency keys. Add a cap on concurrent calls to the partner with a bulkhead, and send the idempotency key so a retried call is not processed twice.
+  Prevent: a latency histogram for the partner that sets the timeout from p99.5, and a test that a timeout does not create a second charge.
+  Measures: read timeouts per hundred calls, duplicate operations on the partner side, and connections in use.
+grader: manual-review
+status: PUBLISHED

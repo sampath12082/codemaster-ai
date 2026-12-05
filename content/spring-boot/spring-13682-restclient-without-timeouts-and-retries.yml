@@ -1,0 +1,30 @@
+id: spring-13682-restclient-without-timeouts-and-retries
+technology: SPRING_BOOT
+versions:
+- '3.2'
+- '3.5'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: A RestClient Wrapper With Retries and No Timeouts
+skills:
+- restclient
+- fluent-api
+- error-handling
+- builder
+objectives:
+- A RestClient Wrapper With Retries and No Timeouts
+statement: Review this design. A Boot 3.2 service wraps every RestClient call in a retry loop with five attempts and no delay, the builder is created with RestClient.create, and the calls include POSTs that create payments. There are no timeouts configured. Identify the risks, the questions for the team and the changes you would require.
+examples:
+- input: 'Scenario: A RestClient Wrapper With Retries and No Timeouts'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/integration/rest-clients.html#rest-restclient
+- https://docs.spring.io/spring-boot/reference/io/rest-client.html
+concepts:
+- SPRING_BOOT.rest-client
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Risks: with no timeouts, a hung call holds a thread for as long as the socket stays open, and five immediate retries multiply the load on a struggling partner. Retrying POSTs that create payments can create duplicate charges, because a lost response looks like a failure. RestClient.create bypasses the application's customizers, so the timeouts and tracing that the team thinks exist are not applied. Require: the injected builder with bounded connect and read timeouts; retries with backoff and jitter only for idempotent calls, or a payment idempotency key; a retry limit and a circuit breaker; and a test that a lost response does not create a second payment. Measures: retries per call, duplicate payments found, and time to fail for a hung call.
+grader: manual-review
+status: PUBLISHED

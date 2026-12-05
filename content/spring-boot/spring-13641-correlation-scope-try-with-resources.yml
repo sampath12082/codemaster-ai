@@ -1,0 +1,90 @@
+id: spring-13641-correlation-scope-try-with-resources
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Share the MDC Put and Remove in One Class
+skills:
+- correlation-id
+- mdc
+- request-logging
+- tracing
+objectives:
+- Share the MDC Put and Remove in One Class
+statement: |
+  Two places in a service put a request ID into MDC and remove it again. One is the servlet filter and the other is a background job. Both write the same try and finally block by hand. Refactor both to use one small class named RequestIdScope. It puts the key in MDC when it is created and removes the key when it is closed. Use try-with-resources in both places. The behaviour must stay the same: the key is present during the work, and it is removed afterwards even when the work throws.
+
+  Before:
+
+  ```java
+  public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
+          throws IOException, ServletException {
+      String id = resolve(request);
+      MDC.put("requestId", id);
+      try {
+          chain.doFilter(request, response);
+      } finally {
+          MDC.remove("requestId");
+      }
+  }
+
+  public void runJob(String id, Runnable work) {
+      MDC.put("requestId", id);
+      try {
+          work.run();
+      } finally {
+          MDC.remove("requestId");
+      }
+  }
+  ```
+examples:
+- input: Filter call with X-Request-ID order-42
+  output: Inside the chain the log shows requestId order-42, and after the call the key is gone
+- input: Job that throws an exception
+  output: The exception is passed on, and the key is removed
+reference_links:
+- https://www.slf4j.org/api/org/slf4j/MDC.html
+- https://docs.spring.io/spring-boot/reference/features/logging.html
+concepts:
+- SPRING_BOOT.request-correlation-id
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  public final class RequestIdScope implements AutoCloseable {
+      private static final String KEY = "requestId";
+
+      public RequestIdScope(String id) {
+          MDC.put(KEY, id);
+      }
+
+      @Override
+      public void close() {
+          // Runs on success and on error, the same as the finally block.
+          MDC.remove(KEY);
+      }
+  }
+
+  // In the filter:
+  public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
+          throws IOException, ServletException {
+      String id = resolve(request);
+      try (RequestIdScope scope = new RequestIdScope(id)) {
+          chain.doFilter(request, response);
+      }
+  }
+
+  // In the job:
+  public void runJob(String id, Runnable work) {
+      try (RequestIdScope scope = new RequestIdScope(id)) {
+          work.run();
+      }
+  }
+
+  Notes: AutoCloseable and try-with-resources are in Java 7 and later, so the class works on Boot 2.5 and 3.x. The close method is the only place that removes the key, so a future caller cannot forget it. The scope variable is not used inside the block; it exists only so the close runs. Test: a job that throws, followed by a check that MDC.get("requestId") is null.
+grader: manual-review
+status: PUBLISHED

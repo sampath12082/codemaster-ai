@@ -1,0 +1,66 @@
+id: spring-13606-filter-skips-chain
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: The Filter That Swallowed Every Other Request
+skills:
+- servlet-filters
+- filter-order
+- filter-registration
+objectives:
+- The Filter That Swallowed Every Other Request
+statement: |
+  The application serves /home with a blank page, while /api/ endpoints work. The filter below is meant only to time /api/ requests. Assume an SLF4J logger named log. Imports are omitted. The types come from the jakarta.servlet package used by Boot 3.x.
+
+  ```java
+  @Component
+  public class RequestTimingFilter implements Filter {
+      @Override
+      public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
+              throws IOException, ServletException {
+          long start = System.nanoTime();
+          if (request instanceof HttpServletRequest http && http.getRequestURI().startsWith("/api/")) {
+              chain.doFilter(request, response);
+          }
+          log.info("took {} ms", (System.nanoTime() - start) / 1_000_000);
+      }
+  }
+  ```
+
+  Find the defect and fix it. Keep the timing for /api/ requests.
+examples:
+- input: GET /home
+  output: The controller runs and returns the page
+- input: GET /api/orders
+  output: The timing line is logged and the controller runs
+reference_links:
+- https://docs.spring.io/spring-boot/reference/web/servlet.html
+- https://docs.spring.io/spring-framework/reference/web/webmvc/filters.html
+concepts:
+- SPRING_BOOT.servlet-filters
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: chain.doFilter is inside the if, so for any path that does not start with /api/ the chain is never called. The request stops in this filter, and no controller writes a response. The blank page is the container's default empty response.
+  Fix: always call chain.doFilter, and keep only the timing logic conditional.
+
+  @Component
+  public class RequestTimingFilter implements Filter {
+      @Override
+      public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
+              throws IOException, ServletException {
+          long start = System.nanoTime();
+          chain.doFilter(request, response);
+          if (request instanceof HttpServletRequest http && http.getRequestURI().startsWith("/api/")) {
+              log.info("took {} ms", (System.nanoTime() - start) / 1_000_000);
+          }
+      }
+  }
+
+  Test: a MockMvc test that requests /home and asserts the expected body, plus one that requests /api/orders and checks the log line. Prevent: a filter test that asserts the chain runs for every path.
+grader: manual-review
+status: PUBLISHED

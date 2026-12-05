@@ -1,0 +1,74 @@
+id: spring-13674-catalog-restclient-service
+technology: SPRING_BOOT
+versions:
+- '3.2'
+- '3.5'
+type: CODE_COMPLETION
+difficulty: MEDIUM
+level: L3
+title: Write a RestClient Lookup With a Base URL
+skills:
+- restclient
+- fluent-api
+- error-handling
+- builder
+objectives:
+- Write a RestClient Lookup With a Base URL
+statement: |
+  Complete the service class for a Boot 3.2 application. It gets the RestClient.Builder by injection, sets the base URL to the catalog host from configuration, and returns the Product for a SKU, or Optional.empty when the catalog answers 404. Other errors propagate.
+
+  ```java
+  @Service
+  public class CatalogService {
+
+      private final RestClient restClient;
+
+      public CatalogService(RestClient.Builder builder, @Value("${catalog.base-url}") String baseUrl) {
+          // complete the constructor body
+      }
+
+      public Optional<Product> findBySku(String sku) {
+          // complete the method body
+          return Optional.empty();
+      }
+  }
+  ```
+examples:
+- input: A 200 response for ABC-1
+  output: A present Optional with the Product
+- input: A 404 response for ZZZ-9
+  output: Optional.empty and no exception
+reference_links:
+- https://docs.spring.io/spring-framework/reference/integration/rest-clients.html#rest-restclient
+- https://docs.spring.io/spring-boot/reference/io/rest-client.html
+concepts:
+- SPRING_BOOT.rest-client
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  @Service
+  public class CatalogService {
+
+      private final RestClient restClient;
+
+      public CatalogService(RestClient.Builder builder, @Value("${catalog.base-url}") String baseUrl) {
+          this.restClient = builder.baseUrl(baseUrl).build();
+      }
+
+      public Optional<Product> findBySku(String sku) {
+          return restClient.get()
+                  .uri("/products/{sku}", sku)
+                  .exchange((request, response) -> {
+                      if (response.getStatusCode().value() == 404) {
+                          return Optional.empty();
+                      }
+                      if (response.getStatusCode().isError()) {
+                          throw new CatalogException(sku, response.getStatusCode().value());
+                      }
+                      return Optional.of(response.bodyTo(Product.class));
+                  });
+      }
+  }
+
+  Notes: this version uses exchange so the status is inspected before the body is read. The simpler form, with retrieve and onStatus for 404, is the first choice when it reads clearly. Injecting the builder keeps the auto-configured converters and customizers. When not to use exchange: when the team does not want to handle status codes by hand, because retrieve with onStatus is shorter.
+grader: manual-review
+status: PUBLISHED

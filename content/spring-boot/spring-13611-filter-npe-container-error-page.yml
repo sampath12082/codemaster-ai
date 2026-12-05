@@ -1,0 +1,36 @@
+id: spring-13611-filter-npe-container-error-page
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Plain Error Pages After a Deploy
+skills:
+- servlet-filters
+- filter-order
+- filter-registration
+objectives:
+- Plain Error Pages After a Deploy
+statement: After a deploy, some API calls return a 500 response with the container's default error page, not the JSON error body that @ControllerAdvice normally produces. The logs show a NullPointerException thrown from a custom servlet filter that reads a tenant header and dereferences it. Diagnose the problem and fix it so that the response format and the logs are both right.
+examples:
+- input: 'Scenario: Plain Error Pages After a Deploy'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-boot/reference/web/servlet.html
+- https://docs.spring.io/spring-framework/reference/web/webmvc/filters.html
+concepts:
+- SPRING_BOOT.servlet-filters
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the exception is thrown in a servlet filter, which runs before the DispatcherServlet. @ControllerAdvice and @ExceptionHandler never see it, so the container's error handling produces the default page. The filter dereferenced a header that is absent for some clients, such as a health probe or a partner integration that was not updated.
+  Evidence: the stack trace names the filter class, the request paths include the failing ones, and the controller advice logs nothing for these calls.
+  Fix: check for null and return a 400 JSON error from the filter itself, or write the error with the same body format the application uses. Decide whether a missing tenant header should be a 400 or a 401 with the team's API contract.
+  Prevent: a test for a request with no header, a review rule that filters must not throw for client input, and an alert on 500 responses that carry the container's error page.
+  Measures: the count of 500 responses by path, and the time between deploy and the first alert.
+grader: manual-review
+status: PUBLISHED

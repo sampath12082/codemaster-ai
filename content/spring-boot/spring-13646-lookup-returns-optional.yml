@@ -1,0 +1,62 @@
+id: spring-13646-lookup-returns-optional
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: CODE_COMPLETION
+difficulty: MEDIUM
+level: L3
+title: Map a 404 to an Empty Result
+skills:
+- resttemplate
+- error-handling
+- timeouts
+- maintenance-mode
+objectives:
+- Map a 404 to an Empty Result
+statement: |
+  Complete the method so that a lookup returns Optional.empty when the partner answers 404 for the SKU, and returns the Product for a 200 response. Other errors propagate. The RestTemplate is injected and already configured with timeouts.
+
+  ```java
+  @Service
+  public class CatalogClient {
+
+      private final RestTemplate restTemplate;
+
+      public CatalogClient(RestTemplate restTemplate) {
+          this.restTemplate = restTemplate;
+      }
+
+      public Optional<Product> findBySku(String sku) {
+          // complete the body
+          return Optional.empty();
+      }
+  }
+  ```
+examples:
+- input: A 200 response for sku ABC-1
+  output: A present Optional with the Product
+- input: A 404 response for sku ZZZ-9
+  output: Optional.empty, with no exception thrown to the caller
+reference_links:
+- https://docs.spring.io/spring-framework/reference/integration/rest-clients.html
+- https://docs.spring.io/spring-boot/reference/io/rest-client.html
+concepts:
+- SPRING_BOOT.rest-template
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  public Optional<Product> findBySku(String sku) {
+      try {
+          Product product = restTemplate.getForObject("/catalog/products/{sku}", Product.class, sku);
+          return Optional.ofNullable(product);
+      } catch (HttpClientErrorException.NotFound ex) {
+          return Optional.empty();
+      }
+  }
+
+  Notes: HttpClientErrorException.NotFound is the subclass for 404 and exists from Spring Framework 5.1, so it is available in every tracked Boot line. Other 4xx and all 5xx responses still throw, which keeps failures visible. Do not catch the superclass unless the business rule covers every 4xx.
+grader: manual-review
+status: PUBLISHED

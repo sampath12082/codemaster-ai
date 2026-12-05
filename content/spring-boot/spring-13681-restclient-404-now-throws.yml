@@ -1,0 +1,34 @@
+id: spring-13681-restclient-404-now-throws
+technology: SPRING_BOOT
+versions:
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: A Lookup Returns 500 After the Move to RestClient
+skills:
+- restclient
+- fluent-api
+- error-handling
+- builder
+objectives:
+- A Lookup Returns 500 After the Move to RestClient
+statement: After a move from RestTemplate to RestClient in a Boot 3.2 service, a product lookup that used to return null for a missing product now fails with HttpClientErrorException.NotFound, and users see a 500 error. The old RestTemplate bean had a custom error handler that treated 404 as an empty result. The new code calls retrieve().body(Product.class) on a RestClient built from the builder, with no status handling. Diagnose the cause and the fix.
+examples:
+- input: 'Scenario: A Lookup Returns 500 After the Move to RestClient'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/integration/rest-clients.html#rest-restclient
+- https://docs.spring.io/spring-boot/reference/io/rest-client.html
+concepts:
+- SPRING_BOOT.rest-client
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the old 404 behaviour lived in a custom error handler on the RestTemplate bean. The RestClient built in the migration does not use that handler, so the default status handling throws on 4xx. The 404 that used to mean null is now an exception that nothing catches, and it reaches the user as a 500.
+  Evidence: the exception stack trace points to the lookup, the log shows the 404 for the product ID, and the old RestTemplate configuration in version control shows the error handler that was not carried over.
+  Fix: decide the contract. For a missing product, return Optional.empty by catching the NotFound subclass or by an onStatus handler for 404, and keep the 5xx errors as failures. Map the result to the same status code the callers expect.
+  Prevent: characterisation tests for 404 in the migration checklist, and a rule that a call site moved between clients keeps its status contract.
+  Measures: 500 responses on the lookup path before and after, and the number of call sites that lost a catch in migration.
+grader: manual-review
+status: PUBLISHED

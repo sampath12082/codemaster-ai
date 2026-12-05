@@ -1,0 +1,48 @@
+id: spring-13649-legacy-http-client-four
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Use Apache HttpClient 4 on Boot 2.x
+skills:
+- resttemplate
+- error-handling
+- timeouts
+- maintenance-mode
+objectives:
+- Use Apache HttpClient 4 on Boot 2.x
+statement: A Boot 2.7 service needs a pooled RestTemplate with a maximum of 50 connections per route and a 3 second socket timeout. The project already has Apache HttpClient 4.5 on the classpath. Write the bean. Use HttpComponentsClientHttpRequestFactory, and set the pool limits through a PoolingHttpClientConnectionManager and the request configuration. Say what changes on Boot 3.x.
+examples:
+- input: Two concurrent calls to one partner
+  output: Both use pooled connections, up to 50 per route
+- input: A stalled socket
+  output: The call fails after 3 seconds
+reference_links:
+- https://docs.spring.io/spring-framework/reference/integration/rest-clients.html
+- https://docs.spring.io/spring-boot/reference/io/rest-client.html
+concepts:
+- SPRING_BOOT.rest-template
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  @Bean
+  RestTemplate restTemplate() {
+      PoolingHttpClientConnectionManager pool = new PoolingHttpClientConnectionManager();
+      pool.setMaxTotal(50);
+      pool.setDefaultMaxPerRoute(50);
+      RequestConfig config = RequestConfig.custom()
+              .setConnectTimeout(3000)
+              .setSocketTimeout(3000)
+              .build();
+      CloseableHttpClient client = HttpClients.custom()
+              .setConnectionManager(pool)
+              .setDefaultRequestConfig(config)
+              .build();
+      return new RestTemplate(new HttpComponentsClientHttpRequestFactory(client));
+  }
+
+  Notes: the classes come from org.apache.http (HttpClient 4). Boot 3.x detects HttpClient 5 instead, so this bean must be rewritten against the org.apache.hc.client5 packages. The timeouts are set on the client, so every caller shares them. Check that the pool size fits the database and the partner's limits, not only the thread count.
+grader: manual-review
+status: PUBLISHED

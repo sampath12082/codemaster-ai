@@ -1,0 +1,49 @@
+id: spring-13661-legacy-onstatus-predicate
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+type: CODE_COMPLETION
+difficulty: MEDIUM
+level: L3
+title: Map a Partner 5xx on Framework 5
+skills:
+- webclient
+- reactive
+- non-blocking
+- timeouts
+objectives:
+- Map a Partner 5xx on Framework 5
+statement: |
+  A Boot 2.7 service uses Spring Framework 5.3. Complete the method so that a 5xx response from the pricing partner becomes a PricingUnavailable error, and a 404 becomes an empty Mono. Use onStatus with the HttpStatus predicate that Framework 5 expects.
+
+  ```java
+  public Mono<Price> priceFor(String sku) {
+      // complete the chain
+      return Mono.empty();
+  }
+  ```
+examples:
+- input: The partner returns 503 for SKU ABC
+  output: A PricingUnavailable error is emitted
+- input: The partner returns 404 for SKU ZZZ
+  output: An empty Mono with no error
+reference_links:
+- https://docs.spring.io/spring-framework/reference/web/webflux-webclient.html
+- https://projectreactor.io/docs/core/release/reference/
+concepts:
+- SPRING_BOOT.web-client
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  public Mono<Price> priceFor(String sku) {
+      return webClient.get()
+              .uri("/prices/{sku}", sku)
+              .retrieve()
+              .onStatus(HttpStatus::is5xxServerError, response -> Mono.error(new PricingUnavailable(sku)))
+              .bodyToMono(Price.class)
+              .onErrorResume(WebClientResponseException.NotFound.class, ex -> Mono.empty());
+  }
+
+  Notes: on Framework 5 the onStatus predicate receives an HttpStatus, so the method reference HttpStatus::is5xxServerError compiles. Framework 6 changed the predicate to HttpStatusCode, so the same reference must be rewritten there. The 404 is mapped after the body step, using the WebClientResponseException subclass.
+grader: manual-review
+status: PUBLISHED

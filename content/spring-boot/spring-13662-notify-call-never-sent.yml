@@ -1,0 +1,67 @@
+id: spring-13662-notify-call-never-sent
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: A Notification Call That Never Leaves
+skills:
+- webclient
+- reactive
+- non-blocking
+- timeouts
+objectives:
+- A Notification Call That Never Leaves
+statement: |
+  Users stop receiving notifications after a release. The service method below builds the WebClient call and returns void. Assume the webClient field is injected and the controller calls notifyUser after saving an order. Find the defect and fix it. Keep the call non-blocking.
+
+  ```java
+  @Service
+  public class NotifyService {
+      private final WebClient webClient;
+
+      public NotifyService(WebClient.Builder builder) {
+          this.webClient = builder.baseUrl("https://notify.internal").build();
+      }
+
+      public void notifyUser(String userId) {
+          webClient.post()
+                  .uri("/notify/{id}", userId)
+                  .retrieve()
+                  .bodyToMono(Void.class);
+      }
+  }
+  ```
+examples:
+- input: notifyUser("u-17") is called
+  output: A POST to /notify/u-17 is sent and the service logs the outcome
+- input: The notification service returns 500
+  output: The error is logged and the order save is not affected
+reference_links:
+- https://docs.spring.io/spring-framework/reference/web/webflux-webclient.html
+- https://projectreactor.io/docs/core/release/reference/
+concepts:
+- SPRING_BOOT.web-client
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the chain is built and then dropped. bodyToMono returns a cold Mono, and nothing subscribes to it, so no request is ever sent. The release made the method void, which hid the returned value.
+  Fix: subscribe to the call and handle its outcome, so that the caller is not blocked and the errors are logged.
+
+  public void notifyUser(String userId) {
+      webClient.post()
+              .uri("/notify/{id}", userId)
+              .retrieve()
+              .bodyToMono(Void.class)
+              .subscribe(
+                      ignored -> log.debug("notified {}", userId),
+                      error -> log.warn("notify failed for {}", userId, error));
+  }
+
+  Notes: a fire-and-forget subscribe does not propagate the result to the request, so use it only when the caller does not need the outcome. Otherwise return the Mono to the caller. Test: a mock server asserting that one POST arrives. Prevent: a review rule that a reactive call is returned, subscribed or blocked, never dropped.
+grader: manual-review
+status: PUBLISHED

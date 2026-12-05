@@ -1,0 +1,50 @@
+id: spring-13633-sanitise-request-id-output
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Predict the Sanitised Request ID
+skills:
+- correlation-id
+- mdc
+- request-logging
+- tracing
+objectives:
+- Predict the Sanitised Request ID
+statement: 'A helper cleans an incoming X-Request-ID value before it is used. It keeps only letters, digits and dashes, then cuts the result to 16 characters. The input string is written with Java escape codes: \r is a carriage return, \n is a line feed, and the colon is a plain character. What does the program print?'
+reference_links:
+- https://www.slf4j.org/api/org/slf4j/MDC.html
+- https://docs.spring.io/spring-boot/reference/features/logging.html
+concepts:
+- SPRING_BOOT.request-correlation-id
+quiz:
+  snippet: |
+    public class Main {
+        static String sanitise(String header) {
+            if (header == null) {
+                return null;
+            }
+            String cleaned = header.replaceAll("[^A-Za-z0-9-]", "");
+            return cleaned.length() > 16 ? cleaned.substring(0, 16) : cleaned;
+        }
+
+        public static void main(String[] args) {
+            System.out.println(sanitise("abc-123\r\nINJECT:xyz-9999999999999999"));
+        }
+    }
+  options:
+  - abc-123INJECTxyz
+  - abc-123\r\nINJECT
+  - abc-123INJECTxyz-99
+  - abc-123 INJECT:xyz
+  - abc-123INJECT
+  answer: 0
+  explanation: 'The character class removes the carriage return, the line feed and the colon, but keeps the letters, digits and dashes, which gives abc-123INJECTxyz-9999999999999999. The cut to 16 characters leaves abc-123INJECTxyz. The example shows why the check matters: the injected word survives because it is made of letters, so length and character limits reduce the risk but do not remove it. Log a value only after it is validated, and treat it as data.'
+grader: quiz
+status: PUBLISHED

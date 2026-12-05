@@ -1,0 +1,33 @@
+id: spring-13654-resttemplate-in-shared-library
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: A Shared Library That Builds Its Own RestTemplate
+skills:
+- resttemplate
+- error-handling
+- timeouts
+- maintenance-mode
+objectives:
+- A Shared Library That Builds Its Own RestTemplate
+statement: Review this design. A shared internal library, used by twenty services, creates its own new RestTemplate in a static helper method and reads the partner base URL from a constant. Each service has its own configuration for timeouts and tracing, which the library does not see. Identify the risks, the questions for the team and the changes you would require.
+examples:
+- input: 'Scenario: A Shared Library That Builds Its Own RestTemplate'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/integration/rest-clients.html
+- https://docs.spring.io/spring-boot/reference/io/rest-client.html
+concepts:
+- SPRING_BOOT.rest-template
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Risks: the library's clients ignore each service's timeouts and interceptors, so tracing headers and correlation IDs are missing on those calls, and the timeouts are unbounded. The base URL is fixed in the code, so each environment needs a rebuild. Twenty copies of the same logic drift apart. Require: the library exposes a factory or auto-configuration that accepts a RestTemplateBuilder from the service, reads the base URL from configuration properties, and defines its own default timeouts that a service can override. Remove the static helper. Add tests that check the outbound headers and the timeout behaviour. Measures: calls without a correlation header, services using the shared factory, and timeout settings per service.
+grader: manual-review
+status: PUBLISHED

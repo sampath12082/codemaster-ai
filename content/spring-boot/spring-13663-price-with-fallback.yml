@@ -1,0 +1,44 @@
+id: spring-13663-price-with-fallback
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Fetch a Price With a Timeout and a Default
+skills:
+- webclient
+- reactive
+- non-blocking
+- timeouts
+objectives:
+- Fetch a Price With a Timeout and a Default
+statement: Write the method that fetches a product price from the pricing API with WebClient and returns a Mono<Price>. The call must fail after two seconds, and a timeout must return a default price of zero with the currency code EUR. Other errors propagate. Explain which timeout bounds the whole call and why you set it there.
+examples:
+- input: A response within two seconds for SKU ABC
+  output: The fetched Price
+- input: No response for three seconds
+  output: The default Price with zero and EUR
+reference_links:
+- https://docs.spring.io/spring-framework/reference/web/webflux-webclient.html
+- https://projectreactor.io/docs/core/release/reference/
+concepts:
+- SPRING_BOOT.web-client
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  public Mono<Price> priceFor(String sku) {
+      return webClient.get()
+              .uri("/prices/{sku}", sku)
+              .retrieve()
+              .bodyToMono(Price.class)
+              .timeout(Duration.ofSeconds(2))
+              .onErrorResume(TimeoutException.class, ex -> Mono.just(new Price(BigDecimal.ZERO, "EUR")));
+  }
+
+  Notes: the Mono timeout bounds the whole subscription, so it also covers the body read. It is a good outer bound, and the connector timeouts should be shorter so that the connection is released first. Keep the default price visible in a metric, because a silent zero is a business risk. Do not fall back to zero for other errors, which would hide an outage.
+grader: manual-review
+status: PUBLISHED

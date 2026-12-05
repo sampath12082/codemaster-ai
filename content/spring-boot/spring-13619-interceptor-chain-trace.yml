@@ -1,0 +1,65 @@
+id: spring-13619-interceptor-chain-trace
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Predict the Interceptor Trace
+skills:
+- handler-interceptors
+- preHandle
+- afterCompletion
+- web-mvc-config
+objectives:
+- Predict the Interceptor Trace
+statement: 'A request reaches two interceptors, A and B. Interceptor B''s preHandle returns false, so the handler is not called. The trace follows Spring''s rule: preHandle runs in order until one returns false, afterCompletion runs for the interceptors whose preHandle returned true, in reverse order. The program prints the trace. What does it print?'
+reference_links:
+- https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-config/interceptors.html
+concepts:
+- SPRING_BOOT.handler-interceptors
+quiz:
+  snippet: |
+    import java.util.*;
+
+    public class Main {
+        public static void main(String[] args) {
+            List<String> log = new ArrayList<>();
+            String[] names = {"A", "B", "C"};
+            boolean[] preResults = {true, false, true};
+            int lastPassed = -1;
+            boolean proceed = true;
+            for (int i = 0; i < names.length; i++) {
+                log.add("pre " + names[i]);
+                if (!preResults[i]) {
+                    proceed = false;
+                    break;
+                }
+                lastPassed = i;
+            }
+            if (proceed) {
+                log.add("handler");
+                for (int i = names.length - 1; i >= 0; i--) {
+                    log.add("post " + names[i]);
+                }
+            }
+            for (int i = lastPassed; i >= 0; i--) {
+                log.add("after " + names[i]);
+            }
+            System.out.println(String.join(", ", log));
+        }
+    }
+  options:
+  - pre A, pre B, after A
+  - pre A, pre B, handler, post B, post A, after B, after A
+  - pre A, pre B, after B, after A
+  - pre A, pre B, pre C, handler, post C, post B, post A
+  - pre A, pre B, handler, after A
+  answer: 0
+  explanation: preHandle runs for A, which returns true, and for B, which returns false. The loop stops, so C never runs and the handler is skipped. Only A's afterCompletion runs, because B returned false and does not get the callback. The trace is pre A, pre B, after A. The distractors show a run with the handler called, a run where B gets afterCompletion, and a run where C is reached.
+grader: quiz
+status: PUBLISHED

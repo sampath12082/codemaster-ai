@@ -1,0 +1,60 @@
+id: spring-13648-partner-call-hangs
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: A Partner Stall Freezes Request Threads
+skills:
+- resttemplate
+- error-handling
+- timeouts
+- maintenance-mode
+objectives:
+- A Partner Stall Freezes Request Threads
+statement: |
+  Partner calls to a pricing API sometimes hang for minutes, and request threads pile up until the service stops answering. The bean below creates the client. Find the defect and fix it. Assume the bean is used by a blocking controller.
+
+  ```java
+  @Configuration
+  public class PartnerClientConfig {
+      @Bean
+      RestTemplate partnerClient() {
+          return new RestTemplate();
+      }
+  }
+  ```
+examples:
+- input: The partner stops sending bytes after the headers
+  output: The call fails within the configured read timeout and the thread is released
+- input: The partner accepts the connection but never answers
+  output: The call fails within the configured timeouts, not after minutes
+reference_links:
+- https://docs.spring.io/spring-framework/reference/integration/rest-clients.html
+- https://docs.spring.io/spring-boot/reference/io/rest-client.html
+concepts:
+- SPRING_BOOT.rest-template
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the client has no connect or read timeout, so a socket that stops making progress keeps the request thread blocked. Under load the pool of request threads is used up by calls that never finish.
+  Fix: build the client from RestTemplateBuilder with bounded timeouts, and keep it as the bean.
+
+  @Configuration
+  public class PartnerClientConfig {
+      @Bean
+      RestTemplate partnerClient(RestTemplateBuilder builder) {
+          return builder
+                  .setConnectTimeout(Duration.ofSeconds(2))
+                  .setReadTimeout(Duration.ofSeconds(5))
+                  .build();
+      }
+  }
+
+  Test: a test partner that sleeps longer than the read timeout, with an assertion that the call fails within a bounded time. Prevent: a review rule that no RestTemplate is created with new outside configuration code.
+grader: manual-review
+status: PUBLISHED

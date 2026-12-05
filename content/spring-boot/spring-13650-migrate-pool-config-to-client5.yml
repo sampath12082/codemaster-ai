@@ -1,0 +1,48 @@
+id: spring-13650-migrate-pool-config-to-client5
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Move the Pool Configuration to HttpClient 5
+skills:
+- resttemplate
+- error-handling
+- timeouts
+- maintenance-mode
+objectives:
+- Move the Pool Configuration to HttpClient 5
+statement: A Boot 3.2 service still uses the HttpClient 4 pool configuration from its Boot 2.x days. The code imports org.apache.http classes and sets the timeouts through RequestConfig. Refactor it to the HttpClient 5 classes that Spring Framework 6 uses, keep the same pool size and timeouts, and give the timeout values names.
+examples:
+- input: Pool of 50 per route, 3 second timeouts
+  output: The same limits through HttpClient 5 classes
+reference_links:
+- https://docs.spring.io/spring-framework/reference/integration/rest-clients.html
+- https://docs.spring.io/spring-boot/reference/io/rest-client.html
+concepts:
+- SPRING_BOOT.rest-template
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  @Bean
+  RestTemplate restTemplate() {
+      PoolingHttpClientConnectionManager pool = PoolingHttpClientConnectionManagerBuilder.create()
+              .setMaxConnTotal(POOL_SIZE)
+              .setMaxConnPerRoute(POOL_SIZE)
+              .build();
+      RequestConfig config = RequestConfig.custom()
+              .setConnectTimeout(Timeout.ofSeconds(TIMEOUT_SECONDS))
+              .setResponseTimeout(Timeout.ofSeconds(TIMEOUT_SECONDS))
+              .build();
+      CloseableHttpClient client = HttpClients.custom()
+              .setConnectionManager(pool)
+              .setDefaultRequestConfig(config)
+              .build();
+      return new RestTemplate(new HttpComponentsClientHttpRequestFactory(client));
+  }
+
+  Notes: the imports move to org.apache.hc.client5.* and org.apache.hc.core5.util.Timeout. HttpClient 5 uses Timeout objects and separate connect and response timeouts, so the socket timeout of version 4 is not a one-to-one rename. The constants POOL_SIZE and TIMEOUT_SECONDS make the limits visible in review. Run a test that calls a stub server with a slow response and checks the failure time.
+grader: manual-review
+status: PUBLISHED

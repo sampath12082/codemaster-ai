@@ -1,0 +1,32 @@
+id: spring-13623-audit-interceptor-versus-filter
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Interceptor or Filter for an Audit Trail
+skills:
+- handler-interceptors
+- preHandle
+- afterCompletion
+- web-mvc-config
+objectives:
+- Interceptor or Filter for an Audit Trail
+statement: 'Interview scenario: the product owner wants an audit trail of which controller method handled each request, the user, and the method''s duration. A colleague wants to write it as a servlet filter. Explain whether you would use a filter, an interceptor or AOP, and what you would do about the duration of calls that fail.'
+examples:
+- input: 'Scenario: Interceptor or Filter for an Audit Trail'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-config/interceptors.html
+concepts:
+- SPRING_BOOT.handler-interceptors
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Recommendation: use a HandlerInterceptor. It runs after the DispatcherServlet has chosen the handler, so it knows the controller method, which a servlet filter cannot see. The interceptor records the start in preHandle and writes the entry in afterCompletion, so failed calls are recorded too, with the exception passed to the hook. A filter would see the path only, and an AOP aspect on controllers would miss framework steps. Failed calls: afterCompletion runs for them, so the record includes the status and the exception name. Caveats: the user comes from the security context, which is set before the interceptor runs for a Spring Security chain, so confirm it in a test. Measures: records per request, missing records found by sampling, and the overhead added to p95 latency. When not to use an interceptor: when the audit must cover requests rejected by a filter or the security chain, because those never reach the interceptor.
+grader: manual-review
+status: PUBLISHED
