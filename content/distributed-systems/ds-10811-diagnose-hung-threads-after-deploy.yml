@@ -1,0 +1,27 @@
+id: ds-10811-diagnose-hung-threads-after-deploy
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Blocked Request Threads After an Inventory Deploy
+skills:
+- resilience
+- isolation
+- bulkheads
+objectives:
+- Blocked Request Threads After an Inventory Deploy
+statement: On a Friday evening all 200 request threads of an order service are blocked. Thread dumps show most of them waiting on the inventory client. Inventory latency went from about 40 ms to about 9 seconds after an inventory deploy. Diagnose the immediate cause, the design gap, and the fix you would ship first and then later.
+examples:
+- input: 'Scenario: Blocked Request Threads After an Inventory Deploy'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://learn.microsoft.com/en-us/azure/architecture/patterns/bulkhead
+concepts:
+- DISTRIBUTED_SYSTEMS.bulkhead
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Immediate cause: inventory became slow, and the order service had no timeout or a very long one, so each request held a thread until the slow call ended. The shared pool emptied and unrelated endpoints timed out too. Evidence to check: thread dump states, per-dependency latency and in-flight graphs, the deploy timeline, and inventory's own pool and CPU. Immediate mitigation: lower the client timeout, serve cached stock levels for non-critical reads, and roll back the inventory change if it is confirmed as the cause. Design gap: no bulkhead for inventory and no fast failure when its compartment is full. Fix: a timeout on every outbound call, a bounded pool or semaphore per dependency that rejects when full, a circuit breaker as an extra layer, and alerts on in-flight count and queue depth. Postmortem action: a slow-dependency test in staging before deploys to shared services.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,27 @@
+id: ds-10809-review-shared-outbound-pool
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Reviewing a Shared Outbound Thread Pool
+skills:
+- resilience
+- isolation
+- bulkheads
+objectives:
+- Reviewing a Shared Outbound Thread Pool
+statement: Review this design. A service uses one shared pool of 200 threads for every outbound HTTP call, including a reporting feature that runs large exports on the same pool. Identify the risks, propose compartments and limits, name the metrics you would add, and state the trade-offs.
+examples:
+- input: 'Scenario: Reviewing a Shared Outbound Thread Pool'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://learn.microsoft.com/en-us/azure/architecture/patterns/bulkhead
+concepts:
+- DISTRIBUTED_SYSTEMS.bulkhead
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Risks: one slow dependency or one long export can occupy all 200 threads, which starves checkout and health checks. There is no per-dependency signal, so the failure is hard to attribute. Health probes can fail and trigger restarts that make things worse. Proposal: a separate pool or semaphore per dependency, sized from measured concurrency; a separate bounded pool for exports with a queue limit and rejection; health endpoints that do not wait for the shared pool. Metrics: active count, queue depth and rejections per compartment, latency per dependency. Trade-offs: more compartments mean more configuration and some idle capacity, and rejections are visible to users, so the rejection behaviour (fallback or a clear error) must be designed. Exports belong in an asynchronous job, which removes the pressure altogether.
+grader: manual-review
+status: PUBLISHED

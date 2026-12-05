@@ -1,0 +1,49 @@
+id: ds-10853-consecutive-failure-state
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Health State After a Run of Probes
+skills:
+- health-checks
+- readiness
+- liveness
+objectives:
+- Health State After a Run of Probes
+statement: 'A health monitor marks an instance DOWN after three consecutive failed probes, and UP again after any successful probe. It starts UP. The monitor records the first letter of the state after each probe in order, and then prints the trace and the final failure run length. Probes in order are: fail, fail, pass, fail, fail, fail, pass. What does it print?'
+reference_links:
+- https://learn.microsoft.com/en-us/azure/architecture/patterns/health-endpoint-monitoring
+concepts:
+- DISTRIBUTED_SYSTEMS.health-checks
+quiz:
+  snippet: |
+    public class Main {
+        public static void main(String[] args) {
+            boolean[] probes = {false, false, true, false, false, false, true};
+            int threshold = 3;
+            int consecutive = 0;
+            String state = "UP";
+            StringBuilder trace = new StringBuilder();
+            for (boolean ok : probes) {
+                consecutive = ok ? 0 : consecutive + 1;
+                if (consecutive >= threshold) {
+                    state = "DOWN";
+                } else if (ok) {
+                    state = "UP";
+                }
+                trace.append(state.charAt(0));
+            }
+            System.out.println(trace + " " + consecutive);
+        }
+    }
+  options:
+  - UUUUUDU 0
+  - UUUDDDU 0
+  - UUUUUUU 0
+  - UUUUUDD 3
+  answer: 0
+  explanation: Failures one and two do not reach the threshold, and the third consecutive failure marks the instance DOWN. The pass after that sets it back to UP and resets the run. Counting consecutive failures, not total failures, is what prevents a single bad probe from removing an instance. The trace shows only the DOWN state at the sixth probe.
+grader: quiz
+status: PUBLISHED

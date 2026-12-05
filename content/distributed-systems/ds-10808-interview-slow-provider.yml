@@ -1,0 +1,27 @@
+id: ds-10808-interview-slow-provider
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Isolating a Slow Payment Provider in an Interview
+skills:
+- resilience
+- isolation
+- bulkheads
+objectives:
+- Isolating a Slow Payment Provider in an Interview
+statement: 'In an interview you are told: a payment provider has become slow, all request threads are waiting on it, and search and login stop responding as well. Walk through how you would find the cause, isolate the provider, pick compartment sizes, and test the change. Say what you would not do.'
+examples:
+- input: 'Scenario: Isolating a Slow Payment Provider in an Interview'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://learn.microsoft.com/en-us/azure/architecture/patterns/bulkhead
+concepts:
+- DISTRIBUTED_SYSTEMS.bulkhead
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Clarify first: which calls share the pool, the request rate and latency for each provider, and the current timeout. Name the mechanism: one shared pool means one slow dependency holds every thread, so unrelated endpoints fail too. Immediate step: put a timeout on the provider call and cap its concurrency with its own pool or semaphore, so overflow fails fast with a clear error. Sizing: start from measured peak concurrency (requests per second times latency), add headroom, and keep the sum of compartments within the process limits. Test: a load test with the provider slowed down, checking that search and login keep their latency while checkout degrades; then a game day. Do not raise the shared pool size, because that only delays the failure and adds memory pressure; do not retry the slow provider aggressively; do not remove timeouts. Interview angle: state the trade-off between isolation and utilisation, since an idle compartment cannot lend capacity to a busy one unless you design for it.
+grader: manual-review
+status: PUBLISHED

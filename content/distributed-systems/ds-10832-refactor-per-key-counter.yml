@@ -1,0 +1,64 @@
+id: ds-10832-refactor-per-key-counter
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Refactor the Per-Key Counter
+skills:
+- rate-limiting
+- throttling
+- api-design
+objectives:
+- Refactor the Per-Key Counter
+statement: |
+  The method below admits each request while its key has used fewer than `limit` admissions. It works, but the null check and the repeated lookups are awkward and easy to get wrong. Refactor it so that the same inputs produce the same outputs, using one lookup per request and a default value for unseen keys. Return one boolean per request, in order.
+
+  ```
+  public boolean[] allowPerKey(int limit, String[] keys) {
+      Map<String, Integer> used = new HashMap<>();
+      boolean[] out = new boolean[keys.length];
+      for (int i = 0; i < keys.length; i++) {
+          if (used.get(keys[i]) == null) {
+              used.put(keys[i], 0);
+          }
+          if (used.get(keys[i]) < limit) {
+              used.put(keys[i], used.get(keys[i]) + 1);
+              out[i] = true;
+          }
+      }
+      return out;
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public boolean[] allowPerKey(int limit, String[] keys)
+signature: public boolean[] allowPerKey(int limit, String[] keys)
+examples:
+- input: limit = 2, keys = [a, b, a, a, b, b, b]
+  output: '[true, true, true, false, true, false, false]'
+reference_links:
+- https://learn.microsoft.com/en-us/azure/architecture/patterns/throttling
+- https://sre.google/sre-book/handling-overload/
+concepts:
+- DISTRIBUTED_SYSTEMS.rate-limiting
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public boolean[] allowPerKey(int limit, String[] keys) {
+      Map<String, Integer> used = new HashMap<>();
+      boolean[] out = new boolean[keys.length];
+      for (int i = 0; i < keys.length; i++) {
+          int count = used.getOrDefault(keys[i], 0);
+          if (count < limit) {
+              used.put(keys[i], count + 1);
+              out[i] = true;
+          }
+      }
+      return out;
+  }
+grader: manual-review
+status: PUBLISHED

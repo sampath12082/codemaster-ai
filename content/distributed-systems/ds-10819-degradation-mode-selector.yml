@@ -1,0 +1,69 @@
+id: ds-10819-degradation-mode-selector
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Select a Degradation Mode With Hysteresis
+skills:
+- resilience
+- graceful-degradation
+- fallbacks
+objectives:
+- Select a Degradation Mode With Hysteresis
+statement: |
+  A service runs in one of three modes: "full", "reduced" or "static". It starts in "full". For each observed load L, in order, apply at most one transition, using `limit`:
+
+  - In "full": if L is greater than limit, move to "reduced".
+  - In "reduced": if L is greater than twice the limit, move to "static"; otherwise, if L is at most limit divided by two (integer division), move back to "full"; otherwise stay.
+  - In "static": if L is at most limit, move to "reduced"; otherwise stay.
+
+  Return the mode after each observation, in order. Write the method so that a value in the middle band keeps the current mode, which is the hysteresis that stops the service from flapping.
+
+  Write the solution in Java, as a method with this signature:
+
+      public String[] modes(int limit, int[] loads)
+signature: public String[] modes(int limit, int[] loads)
+examples:
+- input: limit = 10, loads = [5, 12, 25, 18, 9, 4]
+  output: '[full, reduced, static, static, reduced, full]'
+reference_links:
+- https://sre.google/sre-book/handling-overload/
+- https://sre.google/sre-book/addressing-cascading-failures/
+concepts:
+- DISTRIBUTED_SYSTEMS.fallbacks-degradation
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public String[] modes(int limit, int[] loads) {
+      String[] out = new String[loads.length];
+      String mode = "full";
+      for (int i = 0; i < loads.length; i++) {
+          int load = loads[i];
+          switch (mode) {
+              case "full":
+                  if (load > limit) {
+                      mode = "reduced";
+                  }
+                  break;
+              case "reduced":
+                  if (load > 2 * limit) {
+                      mode = "static";
+                  } else if (load <= limit / 2) {
+                      mode = "full";
+                  }
+                  break;
+              default:
+                  if (load <= limit) {
+                      mode = "reduced";
+                  }
+                  break;
+          }
+          out[i] = mode;
+      }
+      return out;
+  }
+grader: manual-review
+status: PUBLISHED

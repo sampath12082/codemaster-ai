@@ -1,0 +1,69 @@
+id: ds-10807-refactor-shared-to-compartments
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace One Shared Counter With Compartments
+skills:
+- resilience
+- isolation
+- bulkheads
+objectives:
+- Replace One Shared Counter With Compartments
+statement: |
+  The method below admits calls with one shared counter and the first limit only. A busy dependency therefore takes the slots that every other dependency needs. Refactor it so that each call is checked against its own dependency's compartment: a call is admitted when fewer than limits[index] calls to that dependency were admitted before it. A call to an unknown dependency is rejected. Return one boolean per call, in order.
+
+  ```
+  public boolean[] admit(String[] deps, int[] limits, String[] calls) {
+      int shared = 0;
+      int limit = limits[0];
+      boolean[] out = new boolean[calls.length];
+      for (int i = 0; i < calls.length; i++) {
+          if (shared < limit) {
+              shared++;
+              out[i] = true;
+          }
+      }
+      return out;
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public boolean[] admit(String[] deps, int[] limits, String[] calls)
+signature: public boolean[] admit(String[] deps, int[] limits, String[] calls)
+examples:
+- input: deps = [pay, search], limits = [2, 1], calls = [pay, search, pay, search, pay]
+  output: '[true, true, true, false, false]'
+reference_links:
+- https://learn.microsoft.com/en-us/azure/architecture/patterns/bulkhead
+concepts:
+- DISTRIBUTED_SYSTEMS.bulkhead
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public boolean[] admit(String[] deps, int[] limits, String[] calls) {
+      Map<String, Integer> capacity = new HashMap<>();
+      Map<String, Integer> used = new HashMap<>();
+      for (int i = 0; i < deps.length; i++) {
+          capacity.put(deps[i], limits[i]);
+      }
+      boolean[] out = new boolean[calls.length];
+      for (int i = 0; i < calls.length; i++) {
+          String dep = calls[i];
+          if (!capacity.containsKey(dep)) {
+              continue;
+          }
+          int count = used.getOrDefault(dep, 0);
+          if (count < capacity.get(dep)) {
+              used.put(dep, count + 1);
+              out[i] = true;
+          }
+      }
+      return out;
+  }
+grader: manual-review
+status: PUBLISHED

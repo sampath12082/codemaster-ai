@@ -1,0 +1,45 @@
+id: ds-10804-semaphore-permits-after-release
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Permits After a Release
+skills:
+- resilience
+- isolation
+- bulkheads
+objectives:
+- Permits After a Release
+statement: A bulkhead is built on a semaphore with two permits. The program tries to take a permit three times, releases one permit, tries again, and then prints the log and the number of free permits. What does it print?
+reference_links:
+- https://learn.microsoft.com/en-us/azure/architecture/patterns/bulkhead
+concepts:
+- DISTRIBUTED_SYSTEMS.bulkhead
+quiz:
+  snippet: |
+    import java.util.concurrent.Semaphore;
+
+    public class Main {
+        public static void main(String[] args) {
+            Semaphore pool = new Semaphore(2);
+            StringBuilder log = new StringBuilder();
+            for (int i = 0; i < 3; i++) {
+                log.append(pool.tryAcquire() ? "T" : "F");
+            }
+            pool.release();
+            log.append(pool.tryAcquire() ? "T" : "F");
+            log.append(pool.availablePermits());
+            System.out.println(log);
+        }
+    }
+  options:
+  - TTFT0
+  - TTFT1
+  - TTTT0
+  - TFFT1
+  answer: 0
+  explanation: tryAcquire returns at once, so the third attempt fails without waiting. Releasing one permit allows exactly one more acquire, and availablePermits then reports 0. In a bulkhead, the fast false is the signal to reject or fall back, which is why it is better than blocking.
+grader: quiz
+status: PUBLISHED
