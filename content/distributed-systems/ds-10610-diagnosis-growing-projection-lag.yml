@@ -1,0 +1,28 @@
+id: ds-10610-diagnosis-growing-projection-lag
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Dashboard Counts Are Minutes Behind After a Spike
+skills:
+- cqrs
+- read-models
+- system-design
+objectives:
+- Dashboard Counts Are Minutes Behind After a Spike
+statement: After a traffic spike, sales dashboards show counts that are five to ten minutes behind the order service. The write path looks healthy and the database CPU is normal. The projector consumes one partition and its lag keeps growing. Diagnose the cause and state the fix and the alerts you would add.
+examples:
+- input: 'Scenario: Dashboard Counts Are Minutes Behind After a Spike'
+  output: A diagnosis with evidence to check, immediate relief, the fix and alerts
+reference_links:
+- https://martinfowler.com/bliki/CQRS.html
+- https://learn.microsoft.com/en-us/azure/architecture/patterns/cqrs
+concepts:
+- DISTRIBUTED_SYSTEMS.cqrs
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Likely cause: the projector is a single consumer for a partition that now receives most of the writes, or its per-event work (a synchronous call to a slow service) has grown. Check: consumer lag per partition, processing time per event, the number of events in flight, and errors that cause retries. Immediate relief: scale the consumers up to the partition count, batch the upserts, and move any synchronous enrichment out of the projector. Fix: choose a partition key that spreads load while keeping per-entity order, make the handler idempotent so retries are safe, and set a backpressure limit. Alerts: lag in seconds per projection with a threshold, rising lag over ten minutes, and retry or dead-letter counts. Recovery check: lag returns to the normal range and the dashboard matches a recount from the write model for a sample.
+grader: manual-review
+status: PUBLISHED
