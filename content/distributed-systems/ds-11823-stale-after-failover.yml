@@ -1,0 +1,28 @@
+id: ds-11823-stale-after-failover
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Stale Reads After a Regional Failover
+skills:
+- multi-region
+- failover
+- consistency
+objectives:
+- Stale Reads After a Regional Failover
+statement: After a regional failover, support reports that customers see an old shipping address, and two orders for the same item were accepted in different regions within a minute. Replication monitoring showed a lag of 30 to 90 seconds just before the failover. Diagnose the cause, the immediate mitigation, and the design fix.
+examples:
+- input: 'Scenario: Stale Reads After a Regional Failover'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://sre.google/sre-book/table-of-contents/
+- https://aws.amazon.com/builders-library/
+concepts:
+- DISTRIBUTED_SYSTEMS.multi-region
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Immediate cause: replication is asynchronous, so the new primary had not received the last writes from the failed region when it was promoted. Reads returned older values, and during the overlap both regions accepted writes for the same item. Evidence: the replication lag graph before failover, the write timestamps in each region for the affected orders, and the failover timeline showing when traffic moved and when the old region stopped. Mitigation: freeze writes on the affected records, reconcile duplicate orders with the customer and inventory teams, and give support the list of records to recheck. Design gap: promotion did not check replication position, and no rule defined which region owns a record during failover. Fixes: fence the old region so it cannot accept writes after promotion, check the replicated position before promoting, make inventory writes conditional on a version, and give each order a home region. Measure replication lag per region and the count of conflicting writes.
+grader: manual-review
+status: PUBLISHED

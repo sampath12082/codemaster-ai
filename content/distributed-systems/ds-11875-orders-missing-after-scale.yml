@@ -1,0 +1,28 @@
+id: ds-11875-orders-missing-after-scale
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Payments Without Shipments
+skills:
+- data-modelling
+- consistency
+- access-patterns
+objectives:
+- Payments Without Shipments
+statement: After a team moved order records to a document store, support finds orders whose payment was taken but which have no shipment record. The order and the shipment were written in two separate calls with no transaction. Diagnose the cause, the immediate actions and the fix.
+examples:
+- input: 'Scenario: Payments Without Shipments'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://en.wikipedia.org/wiki/NoSQL
+- https://en.wikipedia.org/wiki/Database_transaction
+concepts:
+- DISTRIBUTED_SYSTEMS.sql-vs-nosql
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the design relied on two writes that were not atomic. If the process fails between them, one record exists without the other. The relational version had hidden this inside one transaction. Evidence: the list of affected orders with both write timestamps, application logs showing failures between the calls, and retry logic that did not repeat the second write. Immediate actions: list the affected orders, create the missing shipment records from the order and payment data after checking stock, and tell the warehouse. Fix: write the order and its shipment as one document if the model allows it; otherwise write an outbox record in the same atomic write as the order, and have a consumer create shipments idempotently from it. Verify with a fault injection test that fails between the steps and checks the final state. Measure the count of paid orders without a shipment after ten minutes.
+grader: manual-review
+status: PUBLISHED

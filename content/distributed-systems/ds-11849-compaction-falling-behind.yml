@@ -1,0 +1,28 @@
+id: ds-11849-compaction-falling-behind
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Read Latency Climbs While Writes Stay Flat
+skills:
+- storage-engines
+- write-amplification
+- compaction
+objectives:
+- Read Latency Climbs While Writes Stay Flat
+statement: A key-value store that uses an LSM design shows read latency rising from 2 ms to 40 ms over a week. Write throughput is unchanged and disks are not full. The number of files a read must check has tripled. Diagnose the likely cause and the fix.
+examples:
+- input: 'Scenario: Read Latency Climbs While Writes Stay Flat'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://en.wikipedia.org/wiki/Log-structured_merge-tree
+- https://en.wikipedia.org/wiki/B-tree
+concepts:
+- DISTRIBUTED_SYSTEMS.lsm-vs-btree
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Likely cause: compaction is falling behind the flush rate, so the number of sorted files grows and each read checks more of them. That is read amplification. Evidence: the compaction backlog and pending bytes metric, files per level over time, disk time spent on compaction versus flushes, and whether data growth changed the size of each level. Also check the bloom filter hit rate, because a filter that stopped being rebuilt forces reads to disk. Immediate mitigation: add compaction threads or I/O budget, and if the store supports it, slow down client writes briefly. Fix: choose a compaction strategy suited to the workload, size the levels so the largest level can still be merged in time, and alert on pending compaction bytes rather than on latency alone. Verify: read latency and files per read return to baseline within a day. Do not fix this by disabling compaction, because the cost moves to every future read.
+grader: manual-review
+status: PUBLISHED

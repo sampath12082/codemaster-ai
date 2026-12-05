@@ -1,0 +1,28 @@
+id: ds-11847-write-heavy-metrics-interview
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Ingesting a Million Readings a Second
+skills:
+- storage-engines
+- write-amplification
+- compaction
+objectives:
+- Ingesting a Million Readings a Second
+statement: An interviewer asks how you would store a stream of one million sensor readings per second, almost all appends, with queries over recent time ranges. Compare an LSM-based store with a B-tree store, pick one, and say what you would monitor.
+examples:
+- input: 'Scenario: Ingesting a Million Readings a Second'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://en.wikipedia.org/wiki/Log-structured_merge-tree
+- https://en.wikipedia.org/wiki/B-tree
+concepts:
+- DISTRIBUTED_SYSTEMS.lsm-vs-btree
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Clarify: retention, query patterns, whether values are ever updated, and the read latency target. The workload is almost all appends. An LSM tree suits it: the memtable absorbs writes in memory, flushes produce sorted immutable files, and sequential disk writes can keep up with the rate. A B-tree would update pages in place, causing random writes and page splits at this rate. For recent-range reads, make the key start with a time bucket so that a query touches a few files; compaction should keep recent data in few files. Costs: compaction uses background I/O and CPU, and reads slow down when many files exist. Choose the B-tree when reads dominate or the workload is mostly point updates, and a relational B-tree engine when the data is small and transactional. Monitor write latency, flush and compaction backlog, files read per query, and space amplification. Production angle: when compaction falls behind, read latency rises first, so alert on the backlog.
+grader: manual-review
+status: PUBLISHED

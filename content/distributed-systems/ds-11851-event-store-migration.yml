@@ -1,0 +1,28 @@
+id: ds-11851-event-store-migration
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Moving an Analytics Ingest Path
+skills:
+- storage-engines
+- write-amplification
+- compaction
+objectives:
+- Moving an Analytics Ingest Path
+statement: A company ingests clickstream events into a relational database with a B-tree primary key. Insert latency now rises sharply at traffic peaks. Most queries are daily aggregates. Plan the migration to a different storage design, covering the choice, the data model, the cutover, the operational checks and the cost. Say what would stay in the relational database.
+examples:
+- input: 'Scenario: Moving an Analytics Ingest Path'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://en.wikipedia.org/wiki/Log-structured_merge-tree
+- https://en.wikipedia.org/wiki/B-tree
+concepts:
+- DISTRIBUTED_SYSTEMS.lsm-vs-btree
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Diagnosis: events arrive in time order but are keyed by random ids, so each insert touches a random B-tree page, the buffer pool churns during peaks, and inserts slow down. Choice: an LSM-based store or a columnar analytics store with batched loads. For daily aggregates a columnar store may serve better than either, so evaluate both on a sample of real queries. Data model: partition by day, with a key that starts with the event time and includes the event id, so write order matches key order. Cutover: dual-write behind a flag for two weeks, compare daily counts between the two systems, move readers first, then writers, and keep the old path as a rollback. Operations: monitor ingest lag, compaction or merge backlog, and daily count mismatches. Cost: the new store and the dual-write period, offset by fewer relational instances sized for peaks. Keep in the relational database: accounts and orders, which need transactions and joins. Measure insert p99 at peak, daily reconciliation, and cost per million events.
+grader: manual-review
+status: PUBLISHED
