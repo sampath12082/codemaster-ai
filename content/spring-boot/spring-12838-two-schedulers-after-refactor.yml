@@ -1,0 +1,35 @@
+id: spring-12838-two-schedulers-after-refactor
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Two Schedulers Run the Same Job After a Refactor
+skills:
+- configuration-classes
+- bean-methods
+- lite-mode
+objectives:
+- Two Schedulers Run the Same Job After a Refactor
+statement: After a refactor, a nightly job runs twice in each application instance. A @Component class with several @Bean methods was refactored so that one bean method calls another directly to reuse a scheduler. The class has no @Configuration annotation. Diagnose the cause, the fix, and the test that prevents a repeat.
+examples:
+- input: 'Scenario: Two Schedulers Run the Same Job After a Refactor'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/beans.html
+- https://docs.spring.io/spring-framework/reference/core/beans/classpath-scanning.html
+- https://docs.spring.io/spring-framework/reference/core/beans/java/configuration-annotation.html
+- https://docs.spring.io/spring-framework/reference/core/beans/factory-scopes.html
+- https://docs.spring.io/spring-framework/reference/core/beans/dependencies/factory-collaborators.html
+concepts:
+- SPRING_BOOT.java-config
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Immediate cause: the class is in lite mode because it is not annotated with @Configuration, so the direct call to the scheduler bean method creates a second scheduler instead of returning the bean. Each scheduler registers the job, so it runs twice. Evidence: a bean count of the scheduler type shows two instances, and the thread names in the job log show two schedulers. Fix: inject the scheduler as a method parameter, or move the methods to a @Configuration class. Prevention: a context test that counts beans of the scheduler type and expects one, a rule against calling @Bean methods directly, and a job lock so that a duplicate registration cannot run the job twice. Measures: duplicate job runs per night, and the number of beans of each scheduler type after startup.
+grader: manual-review
+status: PUBLISHED

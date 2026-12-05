@@ -1,0 +1,70 @@
+id: spring-12819-meta-annotation-model
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Stereotypes Built From Meta-Annotations
+skills:
+- stereotypes
+- component-scanning
+- layering
+objectives:
+- Stereotypes Built From Meta-Annotations
+statement: 'The program below is plain Java, not Spring. It models how stereotypes work: an annotation that is itself annotated with a component marker is reported as present on the component marker. Predict the two printed lines.'
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/beans.html
+- https://docs.spring.io/spring-framework/reference/core/beans/classpath-scanning.html
+- https://docs.spring.io/spring-framework/reference/core/beans/java/configuration-annotation.html
+- https://docs.spring.io/spring-framework/reference/core/beans/factory-scopes.html
+- https://docs.spring.io/spring-framework/reference/core/beans/dependencies/factory-collaborators.html
+concepts:
+- SPRING_BOOT.stereotype-annotations
+quiz:
+  snippet: |
+    import java.lang.annotation.Retention;
+    import java.lang.annotation.RetentionPolicy;
+
+    public class Main {
+        @Retention(RetentionPolicy.RUNTIME)
+        @interface Component {}
+
+        @Retention(RetentionPolicy.RUNTIME)
+        @Component
+        @interface Service {}
+
+        @Retention(RetentionPolicy.RUNTIME)
+        @interface Helper {}
+
+        @Service
+        static class QuestionService {}
+
+        static class PlainClass {}
+
+        public static void main(String[] args) {
+            System.out.println(Service.class.isAnnotationPresent(Component.class) + " " + Helper.class.isAnnotationPresent(Component.class));
+            System.out.println(QuestionService.class.isAnnotationPresent(Service.class) + " " + PlainClass.class.isAnnotationPresent(Service.class));
+        }
+    }
+  options:
+  - |
+    true false
+    true false
+  - |
+    false false
+    true false
+  - |
+    true true
+    true true
+  - |
+    true false
+    false false
+  answer: 0
+  explanation: 'Service is annotated with Component, so the first check on Service is true, while Helper is not a stereotype and gives false. QuestionService carries Service, so its check is true, and PlainClass carries no stereotype, so its check is false. Spring works the same way: @Service and @Repository are found by scanning because they carry @Component, which is why a meta-annotated class is still a component. Production angle: custom stereotypes built this way are found by scanning, but only inside the scanned packages.'
+grader: quiz
+status: PUBLISHED

@@ -1,0 +1,35 @@
+id: spring-12866-prototype-state-shared-between-customers
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Customers See Each Other's Calculations
+skills:
+- prototype-injection
+- object-provider
+- lookup-injection
+objectives:
+- Customers See Each Other's Calculations
+statement: A pricing service sometimes returns a quote that includes discounts from another customer. The service is a singleton. It holds a prototype calculator in a field, and the calculator collects the discounts for the current quote. The problem appears under load and never in tests. Diagnose the cause, the fix, and the test that prevents a repeat.
+examples:
+- input: 'Scenario: Customers See Each Other''s Calculations'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/beans.html
+- https://docs.spring.io/spring-framework/reference/core/beans/classpath-scanning.html
+- https://docs.spring.io/spring-framework/reference/core/beans/java/configuration-annotation.html
+- https://docs.spring.io/spring-framework/reference/core/beans/factory-scopes.html
+- https://docs.spring.io/spring-framework/reference/core/beans/dependencies/factory-collaborators.html
+concepts:
+- SPRING_BOOT.prototype-in-singleton
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Immediate cause: the calculator is injected once, so every request uses the same calculator object, and its discount list is shared between concurrent quotes. Evidence: the discounts in the wrong quote belong to a quote that ran at the same time, and the calculator is the same instance in logs with its identity hash. Fix now: obtain a new calculator per quote from a provider, or pass the discounts as method arguments and keep the calculator stateless. Test: a concurrency test that runs many quotes for different customers in parallel and checks that each quote contains only its own discounts, plus a test that the calculator is not a field of a singleton. Measures: quotes with foreign discounts (which should be zero), and the number of mutable singleton fields in the pricing package. Treat this as a data exposure incident and notify the affected customers.
+grader: manual-review
+status: PUBLISHED

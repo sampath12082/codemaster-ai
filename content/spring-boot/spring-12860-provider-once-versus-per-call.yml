@@ -1,0 +1,74 @@
+id: spring-12860-provider-once-versus-per-call
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Field Versus Provider Calls
+skills:
+- prototype-injection
+- object-provider
+- lookup-injection
+objectives:
+- Field Versus Provider Calls
+statement: The program below is plain Java, not Spring. It models a singleton whose prototype dependency is supplied once in its constructor, and a second value obtained by calling a supplier each time. Predict the printed line.
+reference_links:
+- https://docs.spring.io/spring-framework/reference/core/beans.html
+- https://docs.spring.io/spring-framework/reference/core/beans/classpath-scanning.html
+- https://docs.spring.io/spring-framework/reference/core/beans/java/configuration-annotation.html
+- https://docs.spring.io/spring-framework/reference/core/beans/factory-scopes.html
+- https://docs.spring.io/spring-framework/reference/core/beans/dependencies/factory-collaborators.html
+concepts:
+- SPRING_BOOT.prototype-in-singleton
+quiz:
+  snippet: |
+    import java.util.function.Supplier;
+
+    public class Main {
+        static int created = 0;
+
+        static class Prototype {
+            final int n;
+
+            Prototype() {
+                n = ++created;
+            }
+        }
+
+        static class Singleton {
+            private final Prototype injected;
+            private final Supplier<Prototype> provider;
+
+            Singleton(Supplier<Prototype> provider) {
+                this.provider = provider;
+                this.injected = provider.get();
+            }
+
+            int fieldOnce() {
+                return injected.n;
+            }
+
+            int viaProvider() {
+                return provider.get().n;
+            }
+        }
+
+        public static void main(String[] args) {
+            Singleton s = new Singleton(Prototype::new);
+            System.out.println(s.fieldOnce() + " " + s.fieldOnce() + " " + s.viaProvider() + " " + s.viaProvider());
+        }
+    }
+  options:
+  - 1 1 2 3
+  - 1 2 3 4
+  - 1 1 1 1
+  - 2 2 3 4
+  answer: 0
+  explanation: 'The constructor asks for one prototype, which gets n = 1, and the field keeps it, so fieldOnce returns 1 both times. Each call to viaProvider asks the supplier for a new prototype, giving 2 and then 3. The output shows the difference between injection and lookup that the bug depends on. Production angle: a test that calls the method twice and compares identities catches this in CI.'
+grader: quiz
+status: PUBLISHED
