@@ -1,0 +1,63 @@
+id: java-10008-refactor-route-table
+technology: JAVA
+versions:
+- '8'
+- '11'
+- '17'
+- '21'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace a Routing Chain With a Table
+skills:
+- design-patterns
+- mediator
+- coupling
+objectives:
+- Replace a Routing Chain With a Table
+statement: |
+  Refactor the method so the routing decisions come from one lookup table instead of an if chain. Keep every result the same, including the dead-letter result for unknown senders.
+
+  ```
+  public String route(String sender, String text) {
+      if (sender.equals("billing")) return "support:" + text;
+      if (sender.equals("support")) return "billing:" + text;
+      if (sender.equals("sales")) return "billing:" + text;
+      return "dead-letter:" + text;
+  }
+  ```
+signature: public String route(String sender, String text)
+examples:
+- input: '"billing", "refund"'
+  output: '"support:refund"'
+reference_links:
+- https://en.wikipedia.org/wiki/Mediator_pattern
+concepts:
+- JAVA.dp-mediator-pattern
+tests:
+- args: '"billing", "refund"'
+  expected: '"support:refund"'
+  hidden: false
+- args: '"support", "help"'
+  expected: '"billing:help"'
+  hidden: false
+- args: '"sales", "quote"'
+  expected: '"billing:quote"'
+  hidden: true
+- args: '"ops", "x"'
+  expected: '"dead-letter:x"'
+  hidden: true
+- args: '"", ""'
+  expected: '"dead-letter:"'
+  hidden: true
+reference_solution: |
+  public String route(String sender, String text) {
+      Map<String, String> targets = new HashMap<>();
+      targets.put("billing", "support");
+      targets.put("support", "billing");
+      targets.put("sales", "billing");
+      String target = targets.getOrDefault(sender, "dead-letter");
+      return target + ":" + text;
+  }
+grader: java-driver
+status: PUBLISHED
