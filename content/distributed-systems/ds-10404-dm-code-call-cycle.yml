@@ -1,0 +1,63 @@
+id: ds-10404-dm-code-call-cycle
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: CODE_COMPLETION
+difficulty: MEDIUM
+level: L3
+title: Detect a Cycle in Service Calls
+skills:
+- distributed-systems
+- service-boundaries
+- coupling
+objectives:
+- Detect a Cycle in Service Calls
+statement: |
+  Each entry in edges has the form "A->B", meaning service A calls service B synchronously. Return true when the call graph contains a cycle, which means a request can come back to a service it already called. Cycles are a common sign of a distributed monolith. Return false when there is no cycle.
+
+  Complete the body of the method. A private helper is allowed.
+
+  Write the solution in Java, as a method with this signature:
+
+      public boolean hasCycle(String[] edges)
+signature: public boolean hasCycle(String[] edges)
+examples:
+- input: edges = [A->B, B->C]
+  output: 'false'
+- input: edges = [A->B, B->A]
+  output: 'true'
+reference_links:
+- https://martinfowler.com/articles/microservices.html
+concepts:
+- DISTRIBUTED_SYSTEMS.distributed-monolith
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public boolean hasCycle(String[] edges) {
+      Map<String, List<String>> g = new HashMap<>();
+      for (String e : edges) {
+          String[] p = e.split("->");
+          g.computeIfAbsent(p[0].trim(), k -> new ArrayList<>()).add(p[1].trim());
+          g.computeIfAbsent(p[1].trim(), k -> new ArrayList<>());
+      }
+      Map<String, Integer> state = new HashMap<>();
+      for (String n : g.keySet()) {
+          if (dfs(n, g, state)) return true;
+      }
+      return false;
+  }
+
+  private boolean dfs(String n, Map<String, List<String>> g, Map<String, Integer> state) {
+      Integer s = state.get(n);
+      if (s != null && s == 1) return true;
+      if (s != null && s == 2) return false;
+      state.put(n, 1);
+      for (String m : g.get(n)) {
+          if (dfs(m, g, state)) return true;
+      }
+      state.put(n, 2);
+      return false;
+  }
+grader: manual-review
+status: PUBLISHED

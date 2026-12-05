@@ -1,0 +1,43 @@
+id: ds-10448-av-debug-shared-dto
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: One Response Class for Two Versions
+skills:
+- api-design
+- versioning
+- compatibility
+objectives:
+- One Response Class for Two Versions
+statement: |
+  The team added a version 2 endpoint and both versions use the same response class. The change renamed the field customerName to name in the class, and version 1 clients began failing.
+
+  ```
+  public class OrderResponse {
+      public String name;
+      public long totalCents;
+  }
+
+  public OrderResponse getV1(long id) { return mapper.toResponse(id); }
+  public OrderResponse getV2(long id) { return mapper.toResponse(id); }
+  ```
+
+  Find the problem and propose the fix.
+examples:
+- input: 'Scenario: One Response Class for Two Versions'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://semver.org/
+- https://learn.microsoft.com/en-us/azure/architecture/best-practices/api-design
+concepts:
+- DISTRIBUTED_SYSTEMS.api-versioning
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Problem: one response type serves two contract versions. Renaming a field in the shared class changes the version 1 wire format, so version 1 clients break even though that version was meant to stay frozen. The compiler cannot catch this, because the code still compiles.
+  Fix: give each published version its own response type or mapping layer, so version 1 keeps customerName and version 2 uses name. Add a contract test per version that checks the exact version 1 JSON. Use separate shapes whenever a version must stay frozen. Avoid shared DTOs across published versions unless every change is additive.
+  Production angle: alert on schema changes in responses for frozen versions. Interview angle: the wire format is the contract, not the class.
+grader: manual-review
+status: PUBLISHED

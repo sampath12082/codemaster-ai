@@ -1,0 +1,29 @@
+id: ds-10425-tw-diag-sticky-sessions
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Logouts After Scaling Out
+skills:
+- twelve-factor
+- cloud-native
+- configuration
+objectives:
+- Logouts After Scaling Out
+statement: After the team scaled a web service from two instances to twenty, users are logged out at random and uploaded files disappear after a deploy. Load balancers were set to sticky sessions to hide the problem. Diagnose the cause and the fix.
+examples:
+- input: 'Scenario: Logouts After Scaling Out'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://12factor.net/
+concepts:
+- DISTRIBUTED_SYSTEMS.twelve-factor
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Diagnosis: the service keeps session data and uploaded files on the local memory or disk of one instance. Sticky sessions hid the bug while two instances served traffic, because each user kept reaching the same instance. At twenty instances, load shifts, deploys replace instances and autoscaling moves users, so the state is lost. Random logouts fit in-memory sessions, and vanishing files fit local writes that die with the container.
+  Fix: move sessions to a shared store such as a database or cache with expiry, and move uploads to an object store with a durable reference in the database. Turn sticky sessions off after the change, since they hide load imbalance. Confirm with a test that restarts one instance during a session and checks that the user stays logged in.
+  Use this when the service has grown past one instance. Avoid sticky sessions as a permanent fix; they are only a temporary bridge. Production angle: track session loss and file-not-found errors per instance. Interview angle: explain why the symptom appeared only after scaling out.
+grader: manual-review
+status: PUBLISHED

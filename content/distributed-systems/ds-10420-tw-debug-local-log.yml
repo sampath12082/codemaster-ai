@@ -1,0 +1,42 @@
+id: ds-10420-tw-debug-local-log
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Audit Trail on the Local Disk
+skills:
+- twelve-factor
+- cloud-native
+- configuration
+objectives:
+- Audit Trail on the Local Disk
+statement: |
+  A reporter writes its audit trail to a file on the instance's disk. It works in development. In a container deployment with four replicas, audit lines go missing after each restart, and the disk fills on one node. Find the problems in this code and propose the change.
+
+  ```
+  public class AuditReporter {
+      private final String logPath = "/var/app/logs/audit.log";
+
+      public void record(String message) throws IOException {
+          try (FileWriter w = new FileWriter(logPath, true)) {
+              w.write(message + "\n");
+          }
+      }
+  }
+  ```
+examples:
+- input: 'Scenario: Audit Trail on the Local Disk'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://12factor.net/
+concepts:
+- DISTRIBUTED_SYSTEMS.twelve-factor
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Problems: the log path is hard-coded, so each environment needs a different build. The audit trail sits on the local disk of one instance, so a restart or replacement loses the lines there, and each replica holds only a partial trail. Nothing bounds the file size, so one busy node fills its disk. The write also runs inside the request path, so disk trouble slows requests.
+  Fix: write each event to stdout as a structured line and let the platform or a log agent ship it to a central store with retention. Read any destination from the environment. For audit records that must be durable, write them to a database or queue with acknowledgement, not to a file. Use a local file only on a single machine with a rotation policy.
+  Interview angle: separate debugging logs from audit records that carry legal weight. Production angle: alert on log delivery gaps, not only on disk use.
+grader: manual-review
+status: PUBLISHED

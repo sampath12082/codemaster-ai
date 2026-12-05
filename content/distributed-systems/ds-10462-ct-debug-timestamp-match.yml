@@ -1,0 +1,41 @@
+id: ds-10462-ct-debug-timestamp-match
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: A Contract That Fails One Run in Five
+skills:
+- testing
+- contracts
+- integration
+objectives:
+- A Contract That Fails One Run in Five
+statement: |
+  A consumer contract test fails about one run in five in CI. The provider response is correct. The test compares the whole body to an expected JSON string.
+
+  ```
+  @Test
+  void fetchesOrder() {
+      String body = client.get("/orders/42");
+      assertEquals("{\"id\":42,\"status\":\"paid\",\"createdAt\":\"2026-01-05T10:00:00Z\"}", body);
+  }
+  ```
+
+  Find the problem and propose the fix.
+examples:
+- input: 'Scenario: A Contract That Fails One Run in Five'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://martinfowler.com/articles/consumerDrivenContracts.html
+- https://docs.pact.io/
+concepts:
+- DISTRIBUTED_SYSTEMS.contract-testing
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Problem: the expected body is an exact string, so any field that varies between runs fails the match. Here the timestamp depends on when the fixture was created, and field order and whitespace must also match. The flakiness comes from the test, not the provider.
+  Fix: express the expectation as matchers on the fields the consumer uses: id equal to 42, status equal to paid, createdAt a timestamp in ISO 8601 format. Keep exact comparison for values that really are fixed, and use type or shape matchers for values that vary. Avoid exact full-body comparison in contracts, which turns every harmless addition into a failure.
+  Production angle: keep a log of flaky tests and treat intermittent failures as test defects first. Interview angle: explain how exact matching makes contracts brittle, and that a contract should check only what the consumer uses.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,29 @@
+id: ds-10412-dm-review-shared-db-chain
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Twelve Services, One Schema
+skills:
+- distributed-systems
+- service-boundaries
+- coupling
+objectives:
+- Twelve Services, One Schema
+statement: Review this proposed design. Twelve services each expose a REST API, and all of them connect to one shared PostgreSQL schema with the same credentials. The product page calls seven services in sequence, and each call waits for the previous one. No service has its own release pipeline; they deploy together every Friday. List the findings in priority order and recommend what to change first.
+examples:
+- input: 'Scenario: Twelve Services, One Schema'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://martinfowler.com/articles/microservices.html
+concepts:
+- DISTRIBUTED_SYSTEMS.distributed-monolith
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Findings, most severe first. (1) One shared schema and one credential: any service can change any table, so ownership, migrations and access control do not really exist. (2) A sequential chain of seven calls on the product page: latency adds up, and one slow service stalls the page. Independent calls should run in parallel, and non-critical data should be cached or fetched asynchronously. (3) A joint Friday deploy means the services are one release unit, so the split buys no operational benefit. (4) No stated owners, SLOs or contracts.
+  First changes: give each service its own schema and credentials, starting with the most-changed one; put a versioned API or events in front of shared data; add contract tests on the critical calls. Then cut the page chain: parallelise independent calls and set timeouts with fallbacks. Use this review as a checklist for any multi-service design. Avoid a full re-platform; move one owner at a time.
+  Production angle: record the page latency breakdown and release frequency before and after. Interview angle: explain why the joint Friday release is the decisive evidence.
+grader: manual-review
+status: PUBLISHED

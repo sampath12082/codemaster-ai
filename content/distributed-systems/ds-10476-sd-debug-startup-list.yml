@@ -1,0 +1,48 @@
+id: ds-10476-sd-debug-startup-list
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Endpoint List Read Once at Start-Up
+skills:
+- networking
+- service-discovery
+- load-balancing
+objectives:
+- Endpoint List Read Once at Start-Up
+statement: |
+  After a deploy replaces all payment instances, the order service returns errors for several minutes. The service looks up its endpoints once when it starts and keeps the list.
+
+  ```
+  public class PaymentClient {
+      private final List<String> endpoints;
+
+      public PaymentClient(Registry registry) {
+          this.endpoints = registry.lookup("payments");
+      }
+
+      public String send(String request) {
+          String target = endpoints.get(0);
+          return http.post(target, request);
+      }
+  }
+  ```
+
+  Find the problem and propose the fix.
+examples:
+- input: 'Scenario: Endpoint List Read Once at Start-Up'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://microservices.io/patterns/client-side-discovery.html
+- https://microservices.io/patterns/server-side-discovery.html
+concepts:
+- DISTRIBUTED_SYSTEMS.service-discovery
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Problem: the endpoint list is read once at start-up and never refreshed. After the instances are replaced, every address in the list points at a stopped instance, and the client always uses the first one, so there is no fallback either.
+  Fix: refresh the list on a short interval or subscribe to registry changes; choose among healthy endpoints and retry on a different address when a connection fails; set connect and read timeouts; and remove an instance from the registry before it stops. Use dynamic lookup whenever instances change. Avoid long-lived address lists in any client of a service that scales or deploys often.
+  Production angle: alert on connection errors by endpoint. Interview angle: separate the cache of the address list from the trust placed in each address.
+grader: manual-review
+status: PUBLISHED

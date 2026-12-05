@@ -1,0 +1,49 @@
+id: ds-10475-sd-op-stale-cache
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: A Cached Address Outlives a Change
+skills:
+- networking
+- service-discovery
+- load-balancing
+objectives:
+- A Cached Address Outlives a Change
+statement: A client caches a resolved address for 30 seconds. The registry changes the address at time 20. The program resolves the name at times 0, 25 and 40 and prints the three results. What is printed?
+reference_links:
+- https://microservices.io/patterns/client-side-discovery.html
+- https://microservices.io/patterns/server-side-discovery.html
+concepts:
+- DISTRIBUTED_SYSTEMS.service-discovery
+quiz:
+  snippet: |
+    public class Main {
+        static String resolved = "10.0.0.5";
+        static long resolvedAt = 0;
+        static final long TTL = 30;
+
+        static String resolve(long now) {
+            if (now - resolvedAt < TTL) {
+                return resolved;
+            }
+            resolvedAt = now;
+            resolved = now >= 20 ? "10.0.0.9" : "10.0.0.5";
+            return resolved;
+        }
+
+        public static void main(String[] args) {
+            System.out.println(resolve(0) + " " + resolve(25) + " " + resolve(40));
+        }
+    }
+  options:
+  - 10.0.0.5 10.0.0.5 10.0.0.9
+  - 10.0.0.5 10.0.0.9 10.0.0.9
+  - 10.0.0.9 10.0.0.9 10.0.0.9
+  - 10.0.0.5 10.0.0.5 10.0.0.5
+  answer: 0
+  explanation: At time 0 the cache is fresh and returns the old address. At time 25 the entry is still inside its 30-second TTL, so the old address is returned even though the registry changed at 20. At time 40 the TTL has expired, so the lookup refreshes and returns the new address. Clients can keep sending traffic to a dead instance for up to one TTL, which is why TTLs should match how often addresses change.
+grader: quiz
+status: PUBLISHED

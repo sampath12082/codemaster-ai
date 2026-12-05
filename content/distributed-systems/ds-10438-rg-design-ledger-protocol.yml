@@ -1,0 +1,30 @@
+id: ds-10438-rg-design-ledger-protocol
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Protocols for an Internal Ledger and a Partner
+skills:
+- api-design
+- rpc
+- http
+objectives:
+- Protocols for an Internal Ledger and a Partner
+statement: A ledger service handles about three thousand calls a second between internal services, with strict schemas and a need for streaming balance updates. A partner integration also needs read access to the same data from outside the company. Choose the protocol for each interface and justify it.
+examples:
+- input: 'Scenario: Protocols for an Internal Ledger and a Partner'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://grpc.io/docs/what-is-grpc/
+concepts:
+- DISTRIBUTED_SYSTEMS.rest-vs-grpc
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Decision: gRPC for the internal ledger interface, using server streaming for balance updates, with deadlines on every call and a strict proto schema under version control. A REST and JSON API for the partner interface, with a documented OpenAPI description, cacheable GET responses and access through the company edge.
+  Why: internal callers benefit from generated typed clients, binary payloads and streaming over HTTP/2. The partner needs a protocol that every language and firewall supports, with simple debugging and standard caching. Do not expose the internal gRPC interface to partners unless they accept generated clients and a gateway.
+  Trade-offs: two protocols mean two sets of tooling and two error mappings; map errors consistently and share the model where possible. Long-lived HTTP/2 connections need careful load balancing (see the uneven-load diagnosis in this unit). Use this split when callers differ in trust and language. Avoid it when both sets of callers are internal and the team is small.
+  Interview angle: separate the internal contract from the public one. Production angle: set deadlines and monitor stream health.
+grader: manual-review
+status: PUBLISHED

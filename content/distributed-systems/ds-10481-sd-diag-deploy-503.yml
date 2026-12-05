@@ -1,0 +1,30 @@
+id: ds-10481-sd-diag-deploy-503
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: 503s During Every Catalog Deploy
+skills:
+- networking
+- service-discovery
+- load-balancing
+objectives:
+- 503s During Every Catalog Deploy
+statement: During each deploy of the catalog service, users see 503 errors for about ninety seconds. Traffic goes through a load balancer that uses the registry. The old instances are terminated before the registry removes them, and the DNS record for the catalog service has a TTL of five minutes. Diagnose the cause and the fix.
+examples:
+- input: 'Scenario: 503s During Every Catalog Deploy'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://microservices.io/patterns/client-side-discovery.html
+- https://microservices.io/patterns/server-side-discovery.html
+concepts:
+- DISTRIBUTED_SYSTEMS.service-discovery
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Diagnosis: instances stop serving before the registry and the clients stop routing to them. The load balancer still holds old addresses, and DNS caches keep clients pointed at terminated instances for up to five minutes. The ninety seconds is the gap between shutdown and the next health check or cache refresh. Confirm by matching the 503 timestamps to termination events, and by comparing the registry removal time with the shutdown time.
+  Fix: deregister each instance before it stops, drain connections for a fixed period, and make the readiness check fail first so the load balancer stops sending new requests. Use a rolling deploy that keeps enough healthy instances. Lower the TTL for names that change often, after checking the extra load on DNS.
+  Use this fix when instances are replaced often. Production angle: alert on 503s during deploy windows. Interview angle: discovery is eventually consistent, so shutdown must allow for it.
+grader: manual-review
+status: PUBLISHED

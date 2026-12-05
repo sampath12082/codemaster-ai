@@ -1,0 +1,41 @@
+id: ds-10434-rg-debug-get-transfer
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: A Transfer Triggered by GET
+skills:
+- api-design
+- rpc
+- http
+objectives:
+- A Transfer Triggered by GET
+statement: |
+  A REST handler moves money between two accounts. A client retries after a timeout and the transfer happens twice. The handler is routed to GET so that it can be triggered from a link.
+
+  ```
+  // GET /transfers?from=A&to=B&cents=500
+  public String handleTransfer(String from, String to, long cents) {
+      ledger.debit(from, cents);
+      ledger.credit(to, cents);
+      return "ok";
+  }
+  ```
+
+  Find the bugs and propose the fix.
+examples:
+- input: 'Scenario: A Transfer Triggered by GET'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://grpc.io/docs/what-is-grpc/
+concepts:
+- DISTRIBUTED_SYSTEMS.rest-vs-grpc
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Bugs: a GET request changes state. HTTP defines GET as safe, so browsers, prefetchers, proxies and crawlers may repeat it, and a retry after a timeout repeats the money movement. The debit and credit are also not atomic: a failure between them leaves money missing.
+  Fix: use POST for the transfer with a client-chosen idempotency key. Record the key with the result in the same transaction as the ledger entries, and return the stored result when a key repeats. Debit and credit in one transaction. Use this for every endpoint that changes state. Avoid GET for side effects.
+  Production angle: alert on repeated idempotency keys and on debits without matching credits. Interview angle: explain safe and idempotent methods, and why a timeout does not prove that a request failed.
+grader: manual-review
+status: PUBLISHED

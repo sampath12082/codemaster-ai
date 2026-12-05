@@ -1,0 +1,29 @@
+id: ds-10439-rg-diag-uneven-grpc
+technology: DISTRIBUTED_SYSTEMS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Two Pods Carry All the gRPC Traffic
+skills:
+- api-design
+- rpc
+- http
+objectives:
+- Two Pods Carry All the gRPC Traffic
+statement: After the team placed a layer 4 load balancer in front of a gRPC service with six pods, two pods take nearly all of the traffic and their CPU is saturated. The other four are almost idle. Average latency has doubled. Diagnose the cause and fix it.
+examples:
+- input: 'Scenario: Two Pods Carry All the gRPC Traffic'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://grpc.io/docs/what-is-grpc/
+concepts:
+- DISTRIBUTED_SYSTEMS.rest-vs-grpc
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Diagnosis: gRPC runs over HTTP/2, which multiplexes many requests on one long-lived connection. A layer 4 balancer chooses a backend per TCP connection, not per request. A few clients hold a few connections, so their requests all land on two pods, and the idle pods receive nothing. Confirm with per-pod request counts and open-connection counts.
+  Fix: balance at layer 7, with a proxy or service mesh that understands gRPC and spreads individual requests, or use client-side load balancing with a resolver that lists all pod addresses. Also limit connection lifetime so connections rebalance after scaling. Adding more pods does not fix the skew.
+  Use the layer 7 fix when many clients make many short calls. Avoid assuming a load balancer that works for HTTP/1.1 will work for gRPC. Production angle: alert on per-pod request skew. Interview angle: explain why per-connection balancing fails for multiplexed protocols.
+grader: manual-review
+status: PUBLISHED
