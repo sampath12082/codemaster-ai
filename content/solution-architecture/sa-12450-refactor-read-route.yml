@@ -1,0 +1,75 @@
+id: sa-12450-refactor-read-route
+technology: SOLUTION_ARCHITECTURE
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Refactor the Read Route Choice
+skills:
+- consistency-models
+- partition-tolerance
+- quorums
+- idempotency
+- conflict-resolution
+objectives:
+- Refactor the Read Route Choice
+statement: |
+  The method below chooses where a read is served from. Refactor it so that every non-null input returns the same result as before, with a flat structure and the lag threshold written once. The rules are: STRONG reads go to the PRIMARY; BOUNDED reads go to a REPLICA when the lag is at most 1000 milliseconds, otherwise to the PRIMARY; EVENTUAL reads go to a REPLICA; any other level is REJECT.
+
+  ```
+  public String readRoute(String level, int lagMs) {
+      if (level.equals("STRONG")) {
+          return "PRIMARY";
+      } else {
+          if (level.equals("BOUNDED")) {
+              if (lagMs <= 1000) {
+                  return "REPLICA";
+              } else {
+                  return "PRIMARY";
+              }
+          } else {
+              if (level.equals("EVENTUAL")) {
+                  return "REPLICA";
+              } else {
+                  return "REJECT";
+              }
+          }
+      }
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public String readRoute(String level, int lagMs)
+signature: public String readRoute(String level, int lagMs)
+examples:
+- input: level = STRONG, lagMs = 0
+  output: PRIMARY
+- input: level = BOUNDED, lagMs = 1001
+  output: PRIMARY
+- input: level = SESSION, lagMs = 0
+  output: REJECT
+reference_links:
+- https://en.wikipedia.org/wiki/CAP_theorem
+- https://jepsen.io/consistency
+concepts:
+- SOLUTION_ARCHITECTURE.sa-consistency-choices
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public String readRoute(String level, int lagMs) {
+      switch (level) {
+          case "STRONG":
+              return "PRIMARY";
+          case "BOUNDED":
+              return lagMs <= 1000 ? "REPLICA" : "PRIMARY";
+          case "EVENTUAL":
+              return "REPLICA";
+          default:
+              return "REJECT";
+      }
+  }
+grader: manual-review
+status: PUBLISHED

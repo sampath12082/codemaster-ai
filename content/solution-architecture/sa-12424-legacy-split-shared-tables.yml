@@ -1,0 +1,43 @@
+id: sa-12424-legacy-split-shared-tables
+technology: SOLUTION_ARCHITECTURE
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Splitting a Monolith's Shared Tables
+skills:
+- data-ownership
+- service-boundaries
+- read-models
+- schema-evolution
+objectives:
+- Splitting a Monolith's Shared Tables
+statement: 'A monolith''s order, invoice and customer code all use one database. The company wants separate services with their own data within 18 months. Today, reporting reads all three areas directly. Choose the path for the data: keep a shared database through a transition period, or move each area to a private store at once. Explain the migration steps, the cost of each option, and the trigger that would tell you to change course.'
+examples:
+- input: 'Scenario: Splitting a Monolith''s Shared Tables'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://microservices.io/patterns/data/database-per-service.html
+- https://martinfowler.com/articles/microservices.html
+concepts:
+- SOLUTION_ARCHITECTURE.sa-data-ownership
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Recommendation: separate ownership in steps rather than all at once.
+
+  First, name an owner for each table group, in the code and in the database, and add a review check that blocks new cross-area writes.
+
+  Second, expose each area's data through an internal API or a view with a stable contract. Move reporting to those contracts, or to a reporting copy fed by change data capture or events.
+
+  Third, move one area at a time to its own store, starting with the area that has the fewest inbound reads. Keep the old tables as a read-only fallback, and switch writes over with an outbox so the events and the state change are never out of step.
+
+  Fourth, retire the shared tables and the grants that allowed cross-area reads.
+
+  Costs: the transition needs two paths to keep working, which doubles some effort for a while, and a query that reads the old table can be forgotten. Reporting lags by the time the event pipeline takes to catch up.
+
+  The immediate split looks faster on paper, but it breaks every cross-area query at once, forces transactions to become sagas before the team understands the flows, and is hard to roll back.
+
+  Trigger to change course: if a migrated area still receives writes from the monolith after two releases, the boundary is wrong. Merge the areas back or redraw the boundary before moving more data. Measure weekly cross-area query counts; they should reach zero before the shared schema is retired.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,40 @@
+id: sa-12452-inventory-strong-or-eventual
+technology: SOLUTION_ARCHITECTURE
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Strong or Eventual Consistency for Stock Counts
+skills:
+- consistency-models
+- partition-tolerance
+- quorums
+- idempotency
+- conflict-resolution
+objectives:
+- Strong or Eventual Consistency for Stock Counts
+statement: A retailer's stock count is shown on product pages, updated by warehouses, and decremented by orders. Overselling costs an expedited delivery per order plus a customer apology. Showing an item as out of stock when it is in stock costs a lost sale. The site runs in three regions. Choose the consistency for the decrement at checkout and for the count on product pages, state the cost of each option, name your assumptions, and name the signal that would change your choice.
+examples:
+- input: 'Scenario: Strong or Eventual Consistency for Stock Counts'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://en.wikipedia.org/wiki/CAP_theorem
+- https://jepsen.io/consistency
+concepts:
+- SOLUTION_ARCHITECTURE.sa-consistency-choices
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Recommendation: strong consistency for the decrement at checkout, and eventual consistency for the count on product pages.
+
+  For checkout, give each SKU's stock record a single owning region. The decrement is a conditional update that succeeds only while enough stock remains. Two orders cannot both take the last unit, which removes overselling at its source. Costs: customers far from the owning region pay a cross-region round trip at checkout, and an outage of the owning region blocks sales for its SKUs unless there is a planned failover.
+
+  For product pages, a count that is a few seconds old is acceptable, because the checkout check catches any conflict. Costs: the page can show availability that is wrong, so the wording must say that stock is confirmed at checkout.
+
+  Assumptions: the SKU counts are large enough that rare conflicts are cheap, the owning region for each SKU is stable, and the business accepts a short sales block during a region failover.
+
+  Alternative: a reservation model that holds stock for 10 minutes gives the customer a firmer promise, but abandoned carts lock stock. The hold length decides how much stock is locked at any time.
+
+  Signals to change the decision: if the oversell rate after the checkout check grows to where the cost exceeds a sales block, move the decrement to a stronger model. If cross-region latency at checkout breaks the page budget, move the owner closer to the customers. If one SKU becomes a hot seller, split its stock into buckets with separate owners.
+grader: manual-review
+status: PUBLISHED

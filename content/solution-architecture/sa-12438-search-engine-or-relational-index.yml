@@ -1,0 +1,37 @@
+id: sa-12438-search-engine-or-relational-index
+technology: SOLUTION_ARCHITECTURE
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: A Search Engine or the Relational Full-Text Index
+skills:
+- data-store-selection
+- access-patterns
+- operations-cost
+- derived-data
+objectives:
+- A Search Engine or the Relational Full-Text Index
+statement: 'A product team needs better product search: typo tolerance, synonyms and faceted filters. The catalogue has 300,000 products and about 40 updates a minute. The product runs on a relational database with full-text indexing, which handles simple queries well. Choose whether to add a dedicated search engine now, state the cost of each option, name your assumptions, and name the signal that would change your choice.'
+examples:
+- input: 'Scenario: A Search Engine or the Relational Full-Text Index'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://martinfowler.com/bliki/PolyglotPersistence.html
+- https://microservices.io/patterns/data/database-per-service.html
+concepts:
+- SOLUTION_ARCHITECTURE.sa-polyglot-persistence
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Recommendation: add a dedicated search engine now, because typo tolerance, synonyms and multi-facet ranking are what a search engine is built for. Tuning them inside the relational engine is slow to build and hard to explain. The scale is modest, so one managed search cluster is enough.
+
+  Costs: a second store kept in sync through the catalogue's change events, a backfill job, a reindex procedure, monitoring of index lag, the cluster's running cost, and people who can tune relevance.
+
+  Assumptions: the catalogue is the source of truth, the search index is derived and can lag by seconds, and a relevance owner will maintain the ranking rules.
+
+  Alternative: the relational full-text index costs less to start, has no sync path, and is always consistent with the catalogue. It struggles with relevance tuning and facet counts as the catalogue grows, so it is the right choice only if the acceptance tests pass with basic matching.
+
+  Signals to change the decision: if the search engine's index lag or running cost exceeds the value of the feature, or if the relational index meets the acceptance tests for two releases, remove the engine. The reverse signal: if search queries start to load the transactional database, move search traffic to a replica first.
+grader: manual-review
+status: PUBLISHED

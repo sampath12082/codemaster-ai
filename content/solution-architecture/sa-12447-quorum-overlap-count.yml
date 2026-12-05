@@ -1,0 +1,70 @@
+id: sa-12447-quorum-overlap-count
+technology: SOLUTION_ARCHITECTURE
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Counting Quorums That Miss Each Other
+skills:
+- consistency-models
+- partition-tolerance
+- quorums
+- idempotency
+- conflict-resolution
+objectives:
+- Counting Quorums That Miss Each Other
+statement: The program below lists every set of three replicas of which two are chosen, which stands for the replicas a write reaches when it waits for two of three, and the same for a read that waits for two of three. It counts the pairs of a write set and a read set that share no replica. What does it print?
+reference_links:
+- https://en.wikipedia.org/wiki/CAP_theorem
+- https://jepsen.io/consistency
+concepts:
+- SOLUTION_ARCHITECTURE.sa-consistency-choices
+quiz:
+  snippet: |
+    import java.util.*;
+
+    public class Main {
+        public static void main(String[] args) {
+            int n = 3, w = 2, r = 2;
+            List<Set<Integer>> writeSets = subsets(n, w);
+            List<Set<Integer>> readSets = subsets(n, r);
+            int disjoint = 0;
+            for (Set<Integer> ws : writeSets) {
+                for (Set<Integer> rs : readSets) {
+                    Set<Integer> both = new HashSet<>(ws);
+                    both.retainAll(rs);
+                    if (both.isEmpty()) {
+                        disjoint++;
+                    }
+                }
+            }
+            System.out.println("disjoint pairs: " + disjoint + " of " + (writeSets.size() * readSets.size()));
+        }
+
+        static List<Set<Integer>> subsets(int n, int k) {
+            List<Set<Integer>> out = new ArrayList<>();
+            for (int mask = 0; mask < (1 << n); mask++) {
+                if (Integer.bitCount(mask) != k) {
+                    continue;
+                }
+                Set<Integer> s = new TreeSet<>();
+                for (int i = 0; i < n; i++) {
+                    if ((mask & (1 << i)) != 0) {
+                        s.add(i);
+                    }
+                }
+                out.add(s);
+            }
+            return out;
+        }
+    }
+  options:
+  - 'disjoint pairs: 3 of 9'
+  - 'disjoint pairs: 0 of 9'
+  - 'disjoint pairs: 1 of 9'
+  - 'disjoint pairs: 9 of 9'
+  answer: 1
+  explanation: Two sets of two replicas out of three always share at least one replica, because two sets of size two cannot fit in a set of three without overlap. No pair is disjoint, so the count is 0 of 9. If w or r were 1, disjoint pairs would appear, which is the case the quorum rule forbids.
+grader: quiz
+status: PUBLISHED

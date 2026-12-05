@@ -1,0 +1,41 @@
+id: sa-12441-ride-platform-stores
+technology: SOLUTION_ARCHITECTURE
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Choosing Stores for a Ride Platform
+skills:
+- data-store-selection
+- access-patterns
+- operations-cost
+- derived-data
+objectives:
+- Choosing Stores for a Ride Platform
+statement: A ride-hailing platform in one country serves 2 million riders and 300,000 drivers. It needs trip records that are exact and auditable, driver locations updated every few seconds, fares that match what the rider and the driver saw, a search for nearby drivers, and analytics for city operations. The platform must keep working when one data store is out for 15 minutes. Describe the store for each need, the source of truth, how the stores stay in step, and how you would test the set before launch.
+examples:
+- input: 'Scenario: Choosing Stores for a Ride Platform'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://martinfowler.com/bliki/PolyglotPersistence.html
+- https://microservices.io/patterns/data/database-per-service.html
+concepts:
+- SOLUTION_ARCHITECTURE.sa-polyglot-persistence
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Clarify first: the peak rate of location updates, how old a driver's location may be for matching, the rules for fare disputes and trip record retention, and the regulator's requirements in the country.
+
+  Choices: trip records and fares live in a relational database with transactions. Each trip state change and fare must be exact and auditable, and the trip record is the source of truth. Driver locations live in a key-value or in-memory geospatial store with a short time-to-live, because only the latest position matters. Losing a few updates is acceptable. Nearby-driver search uses the location store's geospatial query, or a dedicated index fed from it. That index is derived data. City analytics uses a warehouse fed from trip events, so analysis never loads the trip database.
+
+  Fares: the fare is calculated by a pure function over a stored fare version, so the rider and the driver see the same number and a dispute can recalculate it.
+
+  Staying in step: the trip service publishes events with a version. Consumers are idempotent by trip id and version, and the warehouse is reconciled daily against trip records.
+
+  Outage: if the location store is out for 15 minutes, matching falls back to the last known positions within a short age limit, and new trips still start, because they depend on the trip database and not on the location store. If the trip database fails, no new trips start, and trips in progress continue on the device, with state changes queued to send later.
+
+  Testing: replay a week of production-like trip events into the warehouse and compare totals. Run failover drills that stop each store for 15 minutes and check matching and fare results. Load test location writes at peak rate with the time-to-live in place. Check that fares recalculated from the stored version match the amounts charged.
+
+  Trade-offs: four stores mean four operations sets, and location and trip state are eventually consistent, which matching logic must tolerate. This design assumes one country. A second country may change the residency and location retention rules.
+grader: manual-review
+status: PUBLISHED

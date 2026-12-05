@@ -1,0 +1,39 @@
+id: sa-12425-reports-disagree-with-owner
+technology: SOLUTION_ARCHITECTURE
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Reports Disagree With the Owning Service
+skills:
+- data-ownership
+- service-boundaries
+- read-models
+- schema-evolution
+objectives:
+- Reports Disagree With the Owning Service
+statement: The finance report shows 1,240 open invoices. The billing service's own API shows 1,198. The reporting read model is built from InvoiceOpened and InvoiceClosed events, and its consumer lag is normal at a few seconds. Last week the reporting service started a new consumer group to rebuild its model. Yesterday billing had a short outage and replayed its outbox. Diagnose the difference and explain how you would prove which number is right.
+examples:
+- input: 'Scenario: Reports Disagree With the Owning Service'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://microservices.io/patterns/data/database-per-service.html
+- https://martinfowler.com/articles/microservices.html
+concepts:
+- SOLUTION_ARCHITECTURE.sa-data-ownership
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Two causes fit the evidence, and the direction of the gap separates them. The report is higher than billing, by 42.
+
+  First cause: the outbox replay after the billing outage republished events that reporting had already applied. If reporting treats every OpenInvoice event as new and does not deduplicate by event id, the same invoice is counted twice.
+
+  Second cause: the new consumer group started from the latest offset, so it missed InvoiceClosed events published before the rebuild. Invoices closed then still count as open.
+
+  Proof: take a sample of invoices where the two counts disagree. For each, read its event history by invoice id and compare it with billing's current state. Count duplicates by event id and missing closes by invoice id. Compare the new consumer group's starting offset with the first offset of the rebuild.
+
+  Fix: make the reporting handler idempotent by event id, with the applied set persisted with the model. Rebuild from the topic's earliest retained offset, or from a snapshot billing publishes, not from the latest offset. Add a daily reconciliation that compares counts by status with billing's API and alerts when the difference is above a stated tolerance.
+
+  Ownership: billing's API is the source of truth for invoice state. Reporting's figure is derived and should show its as-of time, so users know how much to trust it.
+grader: manual-review
+status: PUBLISHED
