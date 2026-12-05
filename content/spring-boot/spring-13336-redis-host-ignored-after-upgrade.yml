@@ -1,0 +1,35 @@
+id: spring-13336-redis-host-ignored-after-upgrade
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Redis Host Ignored After the Upgrade
+skills:
+- upgrades
+- property-renames
+- migration
+- spring-boot-versions
+objectives:
+- Redis Host Ignored After the Upgrade
+statement: After an upgrade from Boot 2.7 to Boot 3.2, the service connects to localhost on the default port in production, although application.properties still has spring.redis.host=cache.internal. The startup log shows no error. Find the cause, the evidence you would collect and the fix. Say how the migrator and the environment endpoint help.
+examples:
+- input: Boot 3.2 with spring.redis.host in the file
+  output: Connection to localhost, no startup error
+- input: Boot 3.2 with spring.data.redis.host in the file
+  output: Connection to cache.internal
+reference_links:
+- https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-3.0-Migration-Guide
+- https://docs.spring.io/spring-boot/reference/features/external-config.html
+concepts:
+- SPRING_BOOT.configuration-changes-by-version
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: in Boot 3.x Redis settings are read from spring.data.redis. The old spring.redis.host key is not read, so the client uses its default host, localhost, and the startup log does not complain because nothing is missing from the application's point of view.
+  Evidence: the actuator environment endpoint shows whether spring.data.redis.host has a value and from which source; a grep of the configuration for spring.redis finds the old key; the migrator, added temporarily in a non-production environment, prints the rename.
+  Fix: rename the key to spring.data.redis.host, then add a test that starts the application and asserts the bound host. Guard: a CI check that fails on any key from the removed list, and a review step for every upgrade that reads the migration guide.
+grader: manual-review
+status: PUBLISHED

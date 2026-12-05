@@ -1,0 +1,36 @@
+id: spring-13306-value-annotation-ignores-camel-key
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Setting Ignored Because of the Key Spelling
+skills:
+- relaxed-binding
+- configuration-properties
+- environment-variables
+objectives:
+- Setting Ignored Because of the Key Spelling
+statement: 'A service reads its limit with @Value("${app.maxConnections:10}"). The application.yml file sets app: max-connections: 50. In the running service the limit is always 10, although a @ConfigurationProperties bean that reads the same file sees 50. Find the cause, fix the code, and show how a test proves the fix.'
+examples:
+- input: 'app.yml sets max-connections: 50 and the @Value placeholder uses app.maxConnections'
+  output: The service uses 10 in every run
+- input: The placeholder changed to ${app.max-connections:10}
+  output: The service uses 50 and the test asserts it
+reference_links:
+- https://docs.spring.io/spring-boot/reference/features/external-config.html
+concepts:
+- SPRING_BOOT.relaxed-binding
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the placeholder key app.maxConnections is looked up exactly as written. The file key is app.max-connections. @Value does not perform relaxed binding, so the lookup misses and the default 10 is used. The @ConfigurationProperties bean relaxes the names, so it sees 50 from the same file.
+  Fix: change the placeholder to ${app.max-connections:10}, or move the setting into a @ConfigurationProperties class and inject that class.
+  Proof: a @SpringBootTest with the property app.max-connections=50 asserts that the bean reports 50. The test fails before the change and passes after it.
+  Prevent: a review rule to use kebab-case in every placeholder, and a binding test for each properties class. Do not move a group of related settings into @Value, because that loses validation and grouping.
+grader: manual-review
+status: PUBLISHED

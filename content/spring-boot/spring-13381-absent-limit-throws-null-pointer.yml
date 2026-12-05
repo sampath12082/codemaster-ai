@@ -1,0 +1,45 @@
+id: spring-13381-absent-limit-throws-null-pointer
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Requests Without a Limit Fail With a Server Error
+skills:
+- request-params
+- query-strings
+- defaults
+- validation
+objectives:
+- Requests Without a Limit Fail With a Server Error
+statement: |
+  The endpoint below returns 500 whenever a client omits the limit parameter. Clients that send limit=10 get results. The logs show a NullPointerException on the line that computes the cap. Find the cause, fix the endpoint, and show the test that proves both the absent and the empty cases.
+
+  ```java
+  @GetMapping("/api/v1/items")
+  List<Item> items(@RequestParam(required = false) Integer limit) {
+      int cap = limit * 2;
+      return repository.firstN(cap);
+  }
+  ```
+examples:
+- input: GET /api/v1/items with no limit
+  output: 500 with a NullPointerException on the cap line
+- input: GET /api/v1/items?limit=
+  output: 500 as well, because the empty value also becomes null
+reference_links:
+- https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-methods/requestparam.html
+concepts:
+- SPRING_BOOT.request-params
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: with required = false and an Integer type, an absent parameter gives null, and an empty value also converts to null. The multiplication then throws.
+  Fix: give the parameter a default, @RequestParam(defaultValue = "20") int limit, so both cases give a number. Alternatively keep the Optional type and handle the empty case in one place.
+  Test: a MockMvc test for the absent case and the empty case, each expecting 200 and the default cap, and one with limit=10 expecting the doubled cap. Prevent: a review rule that a nullable parameter is never used in arithmetic without a check.
+grader: manual-review
+status: PUBLISHED

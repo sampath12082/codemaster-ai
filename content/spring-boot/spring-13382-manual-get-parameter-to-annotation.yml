@@ -1,0 +1,51 @@
+id: spring-13382-manual-get-parameter-to-annotation
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace Manual Parameter Reads
+skills:
+- request-params
+- query-strings
+- defaults
+- validation
+objectives:
+- Replace Manual Parameter Reads
+statement: |
+  The controller below reads its parameters with HttpServletRequest. Refactor it to use @RequestParam with the same names and defaults, so Spring handles the reading and the conversion, and the method no longer needs the request object.
+
+  ```java
+  @GetMapping("/api/v1/products")
+  List<Product> list(HttpServletRequest request) {
+      String q = request.getParameter("q");
+      if (q == null) {
+          q = "";
+      }
+      int page = Integer.parseInt(request.getParameter("page") == null ? "0" : request.getParameter("page"));
+      return products.search(q, page);
+  }
+  ```
+examples:
+- input: GET /api/v1/products?q=tea&page=2
+  output: The same result as before, with the parameters bound by Spring
+reference_links:
+- https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-methods/requestparam.html
+concepts:
+- SPRING_BOOT.request-params
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  @GetMapping("/api/v1/products")
+  List<Product> list(@RequestParam(name = "q", defaultValue = "") String q,
+                     @RequestParam(name = "page", defaultValue = "0") int page) {
+      return products.search(q, page);
+  }
+
+  Checks: the tests that passed before still pass, and a bad page value such as page=abc now gets 400 from Spring instead of a NumberFormatException. The change alters the error response for bad input, so tell the API consumers if they depend on the old response.
+grader: manual-review
+status: PUBLISHED

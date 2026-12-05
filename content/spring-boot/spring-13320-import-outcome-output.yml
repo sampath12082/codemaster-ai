@@ -1,0 +1,61 @@
+id: spring-13320-import-outcome-output
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Predict the Outcome of an Import List
+skills:
+- config-data
+- spring-config-import
+- config-trees
+- secrets
+objectives:
+- Predict the Outcome of an Import List
+statement: A simplified model walks a spring.config.import list in order. A location with the optional prefix is skipped when it is missing, and a location without the prefix stops the walk with a failure. The model prints one line with the outcome and the number of locations loaded. What does it print?
+reference_links:
+- https://docs.spring.io/spring-boot/reference/features/external-config.html
+concepts:
+- SPRING_BOOT.config-data-import
+quiz:
+  snippet: |
+    import java.util.*;
+
+    public class Main {
+        public static void main(String[] args) {
+            Set<String> present = Set.of("configtree:/etc/app-secrets/", "file:./config/shared.properties");
+            List<String> imports = List.of(
+                "optional:file:./config/local.properties",
+                "configtree:/etc/app-secrets/",
+                "file:./config/missing.properties",
+                "file:./config/shared.properties");
+            int loaded = 0;
+            String outcome = "complete";
+            for (String location : imports) {
+                boolean optional = location.startsWith("optional:");
+                String bare = optional ? location.substring("optional:".length()) : location;
+                if (present.contains(bare)) {
+                    loaded++;
+                } else if (!optional) {
+                    outcome = "failed at " + bare;
+                    break;
+                }
+            }
+            System.out.println(outcome + " loaded=" + loaded);
+        }
+    }
+  options:
+  - complete loaded=3
+  - failed at file:./config/missing.properties loaded=1
+  - failed at file:./config/local.properties loaded=0
+  - complete loaded=2
+  - failed at file:./config/missing.properties loaded=2
+  answer: 1
+  explanation: The optional local file is missing, so it is skipped. The config tree is present and counts as loaded. The third location has no optional prefix and is missing, so the walk stops there and the shared file is never reached. Only one location loaded before the stop. The model is a teaching aid for the rule, not Spring's loader.
+grader: quiz
+status: PUBLISHED

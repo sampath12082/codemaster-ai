@@ -1,0 +1,66 @@
+id: spring-13337-redis-key-shim-environment-post-processor
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: A Temporary Redis Key Shim
+skills:
+- upgrades
+- property-renames
+- migration
+- spring-boot-versions
+objectives:
+- A Temporary Redis Key Shim
+statement: Write an EnvironmentPostProcessor for Boot 3.x that copies spring.redis.host to spring.data.redis.host when the new key is not set. It logs one warning that names the old key. If the new key is set, it leaves the value alone. Register the class so Boot runs it, and make sure it runs after the application's own files are loaded.
+examples:
+- input: Only spring.redis.host is set
+  output: spring.data.redis.host gets the same value and one warning is logged
+- input: Both keys are set
+  output: No change and no warning
+reference_links:
+- https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-3.0-Migration-Guide
+- https://docs.spring.io/spring-boot/reference/features/external-config.html
+concepts:
+- SPRING_BOOT.configuration-changes-by-version
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  package com.codemaster.migration;
+
+  import java.util.HashMap;
+  import java.util.Map;
+  import org.apache.commons.logging.Log;
+  import org.apache.commons.logging.LogFactory;
+  import org.springframework.boot.EnvironmentPostProcessor;
+  import org.springframework.boot.SpringApplication;
+  import org.springframework.core.Ordered;
+  import org.springframework.core.env.ConfigurableEnvironment;
+  import org.springframework.core.env.MapPropertySource;
+
+  public class RedisKeyShim implements EnvironmentPostProcessor, Ordered {
+
+      private static final Log log = LogFactory.getLog(RedisKeyShim.class);
+
+      @Override
+      public void postProcessEnvironment(ConfigurableEnvironment environment, SpringApplication application) {
+          String legacy = environment.getProperty("spring.redis.host");
+          if (legacy != null && environment.getProperty("spring.data.redis.host") == null) {
+              Map<String, Object> values = new HashMap<>();
+              values.put("spring.data.redis.host", legacy);
+              environment.getPropertySources().addLast(new MapPropertySource("redis-key-shim", values));
+              log.warn("spring.redis.host is no longer read by Boot 3.x; copied it to spring.data.redis.host");
+          }
+      }
+
+      @Override
+      public int getOrder() {
+          return Ordered.LOWEST_PRECEDENCE;
+      }
+  }
+
+  Registration: list the class under the key org.springframework.boot.env.EnvironmentPostProcessor in META-INF/spring.factories. Ordering: the lowest precedence makes the post processor run after the config data post processor, so the application's own files are already in the environment. Remove the class and the registration once every service uses the new key.
+grader: manual-review
+status: PUBLISHED

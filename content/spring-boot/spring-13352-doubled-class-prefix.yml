@@ -1,0 +1,51 @@
+id: spring-13352-doubled-class-prefix
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: The Endpoint Is Mapped Twice Over
+skills:
+- request-mapping
+- http-methods
+- trailing-slash
+- routing
+objectives:
+- The Endpoint Is Mapped Twice Over
+statement: |
+  After adding a class-level prefix, GET /api/orders/42 returns 404. The startup log shows that the handler is mapped to /api/orders/api/orders/{id}. The controller is:
+
+  ```java
+  @RestController
+  @RequestMapping("/api/orders")
+  class OrderController {
+
+      @GetMapping("/api/orders/{id}")
+      Order get(@PathVariable long id) {
+          return orders.find(id);
+      }
+  }
+  ```
+
+  Find the cause, fix the controller and show a test that would have caught it.
+examples:
+- input: The class prefix /api/orders and the method path /api/orders/{id}
+  output: The handler is mapped to /api/orders/api/orders/{id}, so /api/orders/42 gets 404
+- input: The method path changed to /{id}
+  output: The handler is mapped to /api/orders/{id} and returns 200
+reference_links:
+- https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-requestmapping.html
+concepts:
+- SPRING_BOOT.request-mapping
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the class-level path is a prefix, and the method path repeats it. The two combine to /api/orders/api/orders/{id}.
+  Fix: change the method mapping to @GetMapping("/{id}").
+  Test: a MockMvc test performs GET /api/orders/42 and expects 200 with the order body. A second check reads the mappings endpoint in a staging run and compares each path with the list of approved routes. Prevent: a review rule that method paths never start with the class path.
+grader: manual-review
+status: PUBLISHED

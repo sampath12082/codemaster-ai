@@ -1,0 +1,32 @@
+id: spring-13372-encoded-slash-not-found
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Encoded Slashes Return 404 After a Proxy Change
+skills:
+- path-variables
+- type-conversion
+- uri-templates
+- routing
+objectives:
+- Encoded Slashes Return 404 After a Proxy Change
+statement: After a load balancer change, requests for /products/ABC%2F12 return 404 in production. The same requests worked before the change and still work in staging, which has no proxy in front. The route is /products/{sku}. Diagnose the cause, the evidence and the fix.
+examples:
+- input: 'Scenario: Encoded Slashes Return 404 After a Proxy Change'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-methods/pathvariable.html
+concepts:
+- SPRING_BOOT.path-variables
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the new proxy decodes %2F to a slash before it forwards the request, so the request reaches the application as /products/ABC/12. That has an extra segment, so /products/{sku} does not match and the response is 404. The container may also reject an encoded slash by default, which is a second reason to check. Evidence: the proxy access log shows the rewritten path, the application access log shows the path it received, and a direct request to the application in staging, bypassing the proxy, shows the difference. Fix now: configure the proxy to pass the encoded slash through, or encode the SKU differently for this client. Fix later: move the SKU to a query parameter or to a stable identifier, so the path has no slashes. Guard: a test through the proxy in staging with a SKU that contains a slash. Measures: 404 responses on product routes and their share of all requests.
+grader: manual-review
+status: PUBLISHED
