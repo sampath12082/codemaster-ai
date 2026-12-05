@@ -1,0 +1,40 @@
+id: sa-12236-one-handler-for-six-jobs
+technology: SOLUTION_ARCHITECTURE
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Splitting a handler that does six jobs
+skills:
+- serverless
+- cost-modelling
+- scaling
+objectives:
+- Splitting a handler that does six jobs
+statement: |
+  Refactor the handler below. It validates the order, prices it, reserves stock, sends an email, writes an audit record and updates a report, all in one synchronous call that often times out.
+
+  ```python
+  def handler(event, context):
+      order = validate(event)
+      total = price(order)
+      reserve(order)
+      send_email(order)
+      write_audit(order, total)
+      update_report(order, total)
+      return {"status": 200}
+  ```
+examples:
+- input: 'Scenario: Splitting a handler that does six jobs'
+  output: A short request path with validation and reservation, and an event that starts separate functions for email, audit and reporting
+reference_links:
+- https://martinfowler.com/articles/serverless.html
+- https://docs.aws.amazon.com/wellarchitected/latest/serverless-applications-lens/welcome.html
+concepts:
+- SOLUTION_ARCHITECTURE.sa-serverless-architecture
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Keep validation and the reservation in the request path, since the caller needs their result. Publish an OrderAccepted event with the data the rest needs, and let separate functions handle the email, the audit record and the report, each with its own retries and idempotency key. Pricing stays with the request if the response depends on it. The handler gets smaller, its timeout becomes predictable, and each job can scale or fail alone.
+grader: manual-review
+status: PUBLISHED

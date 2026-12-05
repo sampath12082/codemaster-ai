@@ -1,0 +1,28 @@
+id: sa-12206-split-order-status-race
+technology: SOLUTION_ARCHITECTURE
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Order shows paid with no payment after the split
+skills:
+- architecture-styles
+- modularity
+- trade-offs
+objectives:
+- Order shows paid with no payment after the split
+statement: After extracting payments into a service, some orders show as paid although the payment record is missing. The order service writes status "paid" before it calls payments, and a timeout from payments is treated as a failure and the order is set back to "pending". Explain the defect and propose the fix.
+examples:
+- input: 'Scenario: Order shows paid with no payment after the split'
+  output: The status is written before the outcome is known; fix with pending state, idempotency keys and reconciliation
+reference_links:
+- https://martinfowler.com/bliki/MonolithFirst.html
+- https://martinfowler.com/articles/microservices.html
+concepts:
+- SOLUTION_ARCHITECTURE.sa-monolith-modular-microservices
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  The order is marked paid before the remote result is known, and a timeout does not tell you whether the charge happened. The status must follow the confirmed outcome. Use a pending state, send an idempotency key with the charge, write the paid state only after a confirmed success, and reconcile unknown outcomes by querying payments by key. Add a test for the timeout-then-success case, and a dashboard for orders stuck in pending.
+grader: manual-review
+status: PUBLISHED

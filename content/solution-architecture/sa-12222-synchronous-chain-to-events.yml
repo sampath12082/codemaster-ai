@@ -1,0 +1,38 @@
+id: sa-12222-synchronous-chain-to-events
+technology: SOLUTION_ARCHITECTURE
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replacing a synchronous chain with events
+skills:
+- event-driven
+- messaging
+- consistency
+objectives:
+- Replacing a synchronous chain with events
+statement: |
+  Refactor the order flow below. Today the order service calls inventory, payment, and email in sequence, and a failure in email rolls the whole order back. Move the flow to publish an OrderPlaced fact, let the consumers react, and handle the failure cases.
+
+  ```python
+  class OrderService:
+      def place(self, order):
+          self.inventory.reserve(order)
+          self.payments.charge(order)
+          self.email.send_confirmation(order)
+          return "ok"
+  ```
+examples:
+- input: 'Scenario: Replacing a synchronous chain with events'
+  output: A placed order with an outbox event; inventory and payments react, email is a non-blocking consumer, with compensation events
+reference_links:
+- https://martinfowler.com/articles/201701-event-driven.html
+- https://martinfowler.com/eaaDev/EventSourcing.html
+concepts:
+- SOLUTION_ARCHITECTURE.sa-event-driven-architecture
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Store the order as placed with a pending status, publish OrderPlaced through an outbox so the write and the event are atomic, and let inventory and payments consume it. Email becomes a consumer that can fail without undoing the order. Compensation: if payment fails, payments publishes PaymentFailed and inventory releases the reservation. Keep the reservation and charge idempotent. Trade-off: the caller no longer gets one synchronous answer, so the order status must be readable and the user sees pending first.
+grader: manual-review
+status: PUBLISHED
