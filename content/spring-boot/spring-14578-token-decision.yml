@@ -1,0 +1,74 @@
+id: spring-14578-token-decision
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Flatten the Token Decision
+skills:
+- spring-security
+- oauth2
+- token-lifetime
+- refresh-token
+- revocation
+objectives:
+- Flatten the Token Decision
+statement: |
+  The method below decides what to do with an access token. It returns "reject" when the token is not signed correctly. It returns "expired" when the token is signed but expired. It returns "revoked" when it is signed, not expired and on the denylist. It returns "accept" otherwise. Rewrite the method with early returns so every input gives the same result as before. Keep the same signature.
+
+  ```
+  public String decide(boolean signed, boolean expired, boolean revoked) {
+      String result;
+      if (signed) {
+          if (expired) {
+              result = "expired";
+          } else {
+              if (revoked) {
+                  result = "revoked";
+              } else {
+                  result = "accept";
+              }
+          }
+      } else {
+          result = "reject";
+      }
+      return result;
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public String decide(boolean signed, boolean expired, boolean revoked)
+signature: public String decide(boolean signed, boolean expired, boolean revoked)
+examples:
+- input: true, false, false
+  output: accept
+- input: true, true, true
+  output: expired
+reference_links:
+- https://docs.spring.io/spring-security/reference/
+- https://docs.spring.io/spring-boot/reference/
+concepts:
+- SPRING_BOOT.token-lifetime
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public String decide(boolean signed, boolean expired, boolean revoked) {
+      // Check in order: signature first, then expiry, then the denylist.
+      if (!signed) {
+          return "reject";
+      }
+      if (expired) {
+          return "expired";
+      }
+      if (revoked) {
+          return "revoked";
+      }
+      return "accept";
+  }
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,32 @@
+id: spring-14583-nightly-batch-token-refresh
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: A Nightly Batch Job That Outlasts Its Access Token on Spring Boot 3.0
+skills:
+- spring-security
+- oauth2
+- token-lifetime
+- refresh-token
+- revocation
+objectives:
+- A Nightly Batch Job That Outlasts Its Access Token on Spring Boot 3.0
+statement: A nightly batch job on Spring Boot 3.0 calls an internal API for about two hours. Its access token lasts 15 minutes, so the job fails halfway through. The job runs without a user, so there is no login step. Plan how the job gets and renews its tokens.
+examples:
+- input: 'Scenario: A Nightly Batch Job That Outlasts Its Access Token on Spring Boot 3.0'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-security/reference/
+- https://docs.spring.io/spring-boot/reference/
+concepts:
+- SPRING_BOOT.token-lifetime
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Analysis: the job is a machine client, so it uses the client credentials grant rather than a user login. The fix is not a longer token, because a long token for a long-running job is a long window if it leaks. Plan: configure a client registration for the job with client credentials, and use an authorized client manager. Spring then requests a new access token shortly before the current one expires, so every call has a valid token. Add one retry on a 401 response, which fetches a new token once. Split the job into chunks with checkpoints, so a failure resumes from the last checkpoint. Trade-offs: the job depends on the identity server for each new token, which is a small call every 15 minutes. Success measures: the job completes with no token errors, and a forced expiry in a test run is handled. When not to split: if the job is one short step, the simpler plan is fine.
+grader: manual-review
+status: PUBLISHED

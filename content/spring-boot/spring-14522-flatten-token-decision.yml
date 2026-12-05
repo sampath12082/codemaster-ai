@@ -1,0 +1,76 @@
+id: spring-14522-flatten-token-decision
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Flatten the Token Decision
+skills:
+- spring-security
+- oauth2
+- resource-server
+- jwt
+- bearer-token
+objectives:
+- Flatten the Token Decision
+statement: |
+  The method below decides the response for a request. It returns "ALLOW" when the token is present, correctly signed, not expired and has the scope. It returns "401" when the token is missing, badly signed or expired. It returns "403" when the token is valid but has no scope. Rewrite it with early returns so every input gives the same result as before. Keep the same signature.
+
+  ```
+  public String decide(boolean hasToken, boolean signatureOk, boolean notExpired, boolean hasScope) {
+      String result;
+      if (hasToken) {
+          if (signatureOk) {
+              if (notExpired) {
+                  if (hasScope) {
+                      result = "ALLOW";
+                  } else {
+                      result = "403";
+                  }
+              } else {
+                  result = "401";
+              }
+          } else {
+              result = "401";
+          }
+      } else {
+          result = "401";
+      }
+      return result;
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public String decide(boolean hasToken, boolean signatureOk, boolean notExpired, boolean hasScope)
+signature: public String decide(boolean hasToken, boolean signatureOk, boolean notExpired, boolean hasScope)
+examples:
+- input: true, true, true, true
+  output: ALLOW
+- input: true, true, true, false
+  output: '403'
+reference_links:
+- https://docs.spring.io/spring-security/reference/
+- https://docs.spring.io/spring-boot/reference/
+concepts:
+- SPRING_BOOT.resource-server-jwt
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public String decide(boolean hasToken, boolean signatureOk, boolean notExpired, boolean hasScope) {
+      // Authentication failures come first: no token, bad signature, or expired token.
+      if (!hasToken || !signatureOk || !notExpired) {
+          return "401";
+      }
+      // The token is valid. A missing scope is an authorisation failure.
+      if (!hasScope) {
+          return "403";
+      }
+      return "ALLOW";
+  }
+grader: manual-review
+status: PUBLISHED
