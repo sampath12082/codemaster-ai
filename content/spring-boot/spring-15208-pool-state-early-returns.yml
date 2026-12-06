@@ -1,0 +1,78 @@
+id: spring-15208-pool-state-early-returns
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Simplify the Pool State Check
+skills:
+- spring-boot
+- connection-pool
+- hikaricp
+- diagnosis
+- database
+objectives:
+- The old code and the new code give the same results. Early returns make each rule readable on its own line, and they make it easy to add a new state later.
+statement: |
+  The method below says what state a connection pool is in. Rewrite it so it uses early returns and has no nested if blocks. Keep the same signature and give the same results.
+
+  Rules, from the method:
+  - "ok" when fewer connections are in use than the pool size.
+  - "full" when all connections are in use and nobody is waiting.
+  - "exhausted" when all connections are in use and some requests are waiting.
+
+  ```
+  public String poolState(int active, int max, int waiting) {
+      String state;
+      if (active < max) {
+          state = "ok";
+      } else {
+          if (waiting == 0) {
+              state = "full";
+          } else {
+              state = "exhausted";
+          }
+      }
+      return state;
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public String poolState(int active, int max, int waiting)
+signature: public String poolState(int active, int max, int waiting)
+examples:
+- input: 3, 10, 0
+  output: '"ok"'
+- input: 10, 10, 0
+  output: '"full"'
+- input: 10, 10, 4
+  output: '"exhausted"'
+reference_links:
+- https://docs.spring.io/spring-boot/reference/
+- https://docs.spring.io/spring-framework/reference/
+concepts:
+- SPRING_BOOT.diagnose-connection-exhaustion
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public String poolState(int active, int max, int waiting) {
+      // A free connection means the pool is fine.
+      if (active < max) {
+          return "ok";
+      }
+      // All connections are busy and nobody waits: the pool is full but coping.
+      if (waiting == 0) {
+          return "full";
+      }
+      // All connections are busy and requests wait: the pool is exhausted.
+      return "exhausted";
+  }
+grader: manual-review
+status: PUBLISHED

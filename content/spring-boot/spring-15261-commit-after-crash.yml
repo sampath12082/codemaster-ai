@@ -1,0 +1,52 @@
+id: spring-15261-commit-after-crash
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: The Offset After a Crash
+skills:
+- spring-boot
+- kafka
+- messaging
+- consumer
+- offsets
+objectives:
+- The Offset After a Crash
+statement: 'The program below handles four records with offsets 0 to 3. It commits after each record in the RECORD style: the committed value is the next offset to read. At offset 2 the program stops, as if the application crashed. What does it print?'
+reference_links:
+- https://docs.spring.io/spring-boot/reference/
+- https://docs.spring.io/spring-framework/reference/
+concepts:
+- SPRING_BOOT.kafka-listeners
+quiz:
+  snippet: |
+    import java.util.List;
+
+    public class Main {
+        public static void main(String[] args) {
+            List<Integer> records = List.of(0, 1, 2, 3);
+            long committed = -1;                  // nothing committed yet
+            for (int offset : records) {
+                if (offset == 2) {
+                    break;                        // the application crashes while it handles offset 2
+                }
+                committed = offset + 1;           // commit the next offset to read
+            }
+            System.out.println("committed=" + committed);
+        }
+    }
+  options:
+  - committed=-1
+  - committed=2
+  - committed=3
+  - committed=4
+  answer: 1
+  explanation: The program prints committed=2. Records 0 and 1 were handled, so the committed value is 2, the next offset to read. The crash happens while handling record 2, so it was not committed. After a restart, the consumer reads from offset 2 again. This is why a record can be handled twice after a crash, and why the handler should be safe to repeat.
+grader: quiz
+status: PUBLISHED

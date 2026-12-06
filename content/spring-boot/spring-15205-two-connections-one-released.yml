@@ -1,0 +1,60 @@
+id: spring-15205-two-connections-one-released
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Refused Requests When the Pool Is Empty
+skills:
+- spring-boot
+- connection-pool
+- hikaricp
+- diagnosis
+- database
+objectives:
+- Refused Requests When the Pool Is Empty
+statement: The program below models a pool with 2 connections using a Semaphore. A Semaphore with 2 permits works like a pool with 2 connections. tryAcquire() takes one permit if one is free, and returns false if none is free. It never waits. Read the code and decide what it prints.
+reference_links:
+- https://docs.spring.io/spring-boot/reference/
+- https://docs.spring.io/spring-framework/reference/
+concepts:
+- SPRING_BOOT.diagnose-connection-exhaustion
+quiz:
+  snippet: |
+    import java.util.concurrent.Semaphore;
+
+    public class Main {
+        public static void main(String[] args) {
+            // A pool with 2 connections. Each permit is one connection.
+            Semaphore pool = new Semaphore(2);
+            int served = 0;
+            int refused = 0;
+            for (int request = 1; request <= 3; request++) {
+                // Borrow a connection if one is free.
+                if (pool.tryAcquire()) {
+                    served++;
+                    if (request == 2) {
+                        // Request 2 finishes and gives its connection back.
+                        pool.release();
+                    }
+                } else {
+                    refused++;
+                }
+            }
+            System.out.println("served=" + served + " refused=" + refused);
+        }
+    }
+  options:
+  - served=2 refused=1
+  - served=3 refused=0
+  - served=1 refused=2
+  - served=0 refused=3
+  answer: 1
+  explanation: 'The program prints served=3 refused=0. Request 1 takes a connection, and request 2 takes the second one. Request 2 gives its connection back, so request 3 can take it. A learner who forgets the release step would print served=2 refused=1, which is the output of a pool that never gets connections back. Request 1 still holds its connection at the end, so it is a leak in a real application too, but the count here is what the pool allows. Use this rule: a connection that is never given back reduces the pool for every later request.'
+grader: quiz
+status: PUBLISHED

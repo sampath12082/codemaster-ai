@@ -1,0 +1,42 @@
+id: spring-15282-send-errors-and-duplicates-after-blip
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Send Errors and Duplicates After a Network Blip
+skills:
+- spring-boot
+- kafka
+- messaging
+- producer
+- delivery-guarantees
+objectives:
+- Send Errors and Duplicates After a Network Blip
+statement: A Spring Boot service publishes events to Kafka. After a short network problem, the logs show a burst of errors such as "Expiring records" and "Topic not present in metadata" for about 2 minutes. Afterwards, the consumers report that some events arrived twice. The producer does not read the send results, and its settings are the defaults.
+examples:
+- input: 'Scenario: Send Errors and Duplicates After a Network Blip'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-boot/reference/
+- https://docs.spring.io/spring-framework/reference/
+concepts:
+- SPRING_BOOT.kafka-producer
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Diagnosis: the producer timed out on some sends during the blip. It did not know whether the broker had stored those messages, so the retries may have stored them twice. Without idempotence, a retry can make a duplicate. The lost-looking events may not be lost, but the team cannot tell from the logs.
+
+  Steps: count the send failures in the logs and match them to the time of the network problem. Check the producer settings in use: acks, retries and enable.idempotence. Check the consumers for duplicates with the event ids, and count the duplicates per partition. Check the delivery timeout and the request timeout against the blip length.
+
+  Fix now: enable the idempotent producer and set acks to all, so retries do not store a second copy. Read the send result for every message, and log each failure with the event id. Stop the application from sending the same event again on its own timer.
+
+  Fix properly: make the consumers skip an event id they have already applied. Add an outbox table if the events must match database writes.
+
+  Measures: a network drill with a short cut produces no duplicates in the consumers, every failed send is logged with its event id, and the number of unexplained events falls to zero in a daily check.
+grader: manual-review
+status: PUBLISHED

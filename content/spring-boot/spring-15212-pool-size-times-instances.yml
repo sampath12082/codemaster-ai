@@ -1,0 +1,38 @@
+id: spring-15212-pool-size-times-instances
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Reviewing a Large Pool Setting Across Many Instances
+skills:
+- spring-boot
+- connection-pool
+- hikaricp
+- diagnosis
+- database
+objectives:
+- Reviewing a Large Pool Setting Across Many Instances
+statement: A team sets maximum-pool-size to 100 on each of 20 Spring Boot instances. The database accepts 300 connections in total. The team says the setting is safe because 100 is more than their peak. They ask for a review.
+examples:
+- input: 'Scenario: Reviewing a Large Pool Setting Across Many Instances'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-boot/reference/
+- https://docs.spring.io/spring-framework/reference/
+concepts:
+- SPRING_BOOT.diagnose-connection-exhaustion
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Review: the total is 20 times 100, which is 2000 possible connections. The database accepts 300, so the limit is hit as soon as more than three instances are busy. The result is slow requests and failed connections, which can look like a database problem.
+
+  Points to raise: the pool size is per instance, so the total grows with every new instance. The team should set the size from the total budget: the database limit minus a margin for admin work, divided by the number of instances. Connections held by slow calls need to be found and shortened, because a big pool only hides them.
+
+  Recommendation: set the pool to a value that fits the budget, for example 10 to 15 per instance, and add a timeout that fails fast. Add a dashboard that shows the total connections in use across all instances. When not to split the pool: a single instance with a small database load. Questions to ask: how many instances can run at the same time after autoscaling, and what limit does the database have for each user account?
+grader: manual-review
+status: PUBLISHED

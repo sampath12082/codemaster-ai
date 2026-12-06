@@ -1,0 +1,40 @@
+id: spring-15254-sequential-remote-calls-in-endpoint
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Reviewing an Endpoint That Calls Three Services in Turn
+skills:
+- spring-boot
+- performance
+- jpa
+- n-plus-one
+- diagnosis
+objectives:
+- Reviewing an Endpoint That Calls Three Services in Turn
+statement: 'A product page endpoint in a Spring Boot service calls three other web services one after another: a stock service, a price service and a review service. Each call takes about 400 ms, so the page takes about 1.2 seconds. The team wants to keep the design and asks for a review.'
+examples:
+- input: 'Scenario: Reviewing an Endpoint That Calls Three Services in Turn'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-boot/reference/
+- https://docs.spring.io/spring-framework/reference/
+concepts:
+- SPRING_BOOT.diagnose-slow-endpoint
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Review: the calls do not depend on each other, so the page waits for three slow replies that could be waited for together. The total time is the sum of the three calls, and each one adds to the wait.
+
+  Recommendation: start the three calls at the same time and wait for all of them, using a concurrency tool such as CompletableFuture. The page then takes about as long as the slowest call. Give each call a timeout, and decide what the page shows when one call fails, for example a price without a review. Add a short cache for the review data, since it changes less often.
+
+  When not to run them in parallel: when one call needs the result of another, or when the other service cannot take three calls at once. Parallel calls also use more threads, so check the thread pool size.
+
+  Questions to ask: which calls can fail without making the page useless, what is the timeout of each call, and how many requests per second will the other services receive?
+grader: manual-review
+status: PUBLISHED

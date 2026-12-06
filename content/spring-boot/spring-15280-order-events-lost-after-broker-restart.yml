@@ -1,0 +1,47 @@
+id: spring-15280-order-events-lost-after-broker-restart
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Order Events Go Missing After a Broker Restart
+skills:
+- spring-boot
+- kafka
+- messaging
+- producer
+- delivery-guarantees
+objectives:
+- Find why sends were lost and make them safe
+statement: |
+  An online shop publishes an event each time an order is placed. The order service sends the event with KafkaTemplate and does not read the send result. The producer uses the default acks setting of the Kafka client that the Spring Boot line brings. A broker was restarted during a busy hour, and the shipping team later found about 40 orders with no shipping event.
+
+  Terms: a broker is one Kafka server. A replica is a copy of a partition on another broker. A shipping event tells the warehouse to pack an order.
+
+  The team asks what happened and what to change.
+examples:
+- input: 'Scenario: Order Events Go Missing After a Broker Restart'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-boot/reference/
+- https://docs.spring.io/spring-framework/reference/
+concepts:
+- SPRING_BOOT.kafka-producer
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause to check: the producer did not read the result of each send, so a failed send was never seen. The acks setting in use may not have waited for all copies, so a message the leader had could be lost when it moved. The 40 orders match the messages that were in flight during the restart.
+
+  Check first: the logs of the producer for failed sends during the restart, the acks value the running client uses, the replication factor and min.insync.replicas of the topic, and whether the team ever read the send future.
+
+  Change: set acks to all, and set the topic to replication factor 3 with min.insync.replicas 2. Read the future for every send, and log or retry on a failure. For messages that must be kept whatever happens, write the event to a database table in the same transaction as the order, and let a job send the event from there. That is the outbox pattern, and it prevents an order from being saved without its event.
+
+  Do not start by raising the retries alone. Retries help only when the failure is seen. A send with no future to check does not retry on its own.
+
+  Measures: a drill that restarts a broker during load and finds no missing events, the count of failed sends per hour, and the count of orders without an event.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,47 @@
+id: spring-15265-duplicate-emails-after-restart
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Customers Get Two Order Emails After a Restart
+skills:
+- spring-boot
+- kafka
+- messaging
+- consumer
+- offsets
+objectives:
+- Make a listener safe to repeat after a restart
+statement: |
+  An order service has a Kafka listener. It reads an order-placed message, saves the order to a database, and sends a confirmation email. Customers report getting two confirmation emails after the service was restarted during a busy hour. The database has one order row for each. The listener uses the default ack mode.
+
+  Terms: an offset is the position of a message in its topic partition. A restart makes the consumer start reading again from its last committed offset.
+
+  The team asks why the emails were sent twice and what to change.
+examples:
+- input: 'Scenario: Customers Get Two Order Emails After a Restart'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-boot/reference/
+- https://docs.spring.io/spring-framework/reference/
+concepts:
+- SPRING_BOOT.kafka-listeners
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: in the default batch mode, the offsets for a whole poll are committed after the listener finishes the poll. If the service stopped after sending some emails but before the commit, the same messages were read again after the restart. The database save was protected by its own unique key, so only the email was sent twice.
+
+  Check first: the logs around the restart, to see which messages were handled before the stop. The consumer group's committed offset before and after the restart.
+
+  Change: make the email step safe to repeat. Store a record of each sent email with the order id, and skip the send when the record exists. Keep the database save idempotent too. Then decide the ack mode: manual acknowledgement after the email and the save, so the offset moves only when both are done.
+
+  Do not start by turning off retries. The duplicate comes from a safe design choice, the at-least-once delivery that Kafka gives. The handler must be safe to repeat.
+
+  Measures: duplicate email count after a restart drill, the lag of the consumer group, and the number of handled records per minute.
+grader: manual-review
+status: PUBLISHED

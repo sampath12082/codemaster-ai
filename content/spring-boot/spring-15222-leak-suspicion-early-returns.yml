@@ -1,0 +1,75 @@
+id: spring-15222-leak-suspicion-early-returns
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Simplify the Leak Check
+skills:
+- spring-boot
+- memory
+- heap
+- diagnosis
+- garbage-collection
+objectives:
+- The early returns read as a list of rules. Keep the check for a full collection first, so the later numbers are only compared when they can be trusted.
+statement: |
+  The method below says whether a heap measurement suggests a leak. Rewrite it so it uses early returns and has no nested if blocks. Keep the same signature and give the same results.
+
+  Rules, from the method:
+  - If the two measurements were not taken after a full garbage collection, return "measure after full gc".
+  - If the later measurement is higher than the earlier one, return "suspect leak".
+  - Otherwise return "normal".
+
+  ```
+  public String leakSuspicion(boolean afterFullGc, int usedMbEarlier, int usedMbLater) {
+      String result;
+      if (afterFullGc) {
+          if (usedMbLater > usedMbEarlier) {
+              result = "suspect leak";
+          } else {
+              result = "normal";
+          }
+      } else {
+          result = "measure after full gc";
+      }
+      return result;
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public String leakSuspicion(boolean afterFullGc, int usedMbEarlier, int usedMbLater)
+signature: public String leakSuspicion(boolean afterFullGc, int usedMbEarlier, int usedMbLater)
+examples:
+- input: true, 400, 650
+  output: '"suspect leak"'
+- input: false, 400, 650
+  output: '"measure after full gc"'
+reference_links:
+- https://docs.spring.io/spring-boot/reference/
+- https://docs.spring.io/spring-framework/reference/
+concepts:
+- SPRING_BOOT.diagnose-memory-leak
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public String leakSuspicion(boolean afterFullGc, int usedMbEarlier, int usedMbLater) {
+      // Without a full collection, the numbers do not show a leak yet.
+      if (!afterFullGc) {
+          return "measure after full gc";
+      }
+      // Memory that grows after full collections is the warning sign.
+      if (usedMbLater > usedMbEarlier) {
+          return "suspect leak";
+      }
+      return "normal";
+  }
+grader: manual-review
+status: PUBLISHED

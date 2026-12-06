@@ -1,0 +1,42 @@
+id: spring-15268-listener-calls-http-without-timeout
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Reviewing a Listener That Calls a Web Service With No Timeout
+skills:
+- spring-boot
+- kafka
+- messaging
+- consumer
+- offsets
+objectives:
+- Reviewing a Listener That Calls a Web Service With No Timeout
+statement: A Spring Boot service has a listener for order-placed messages. For each message, it calls a fraud-check web service and waits for the reply, then saves the order. The web client has no timeout. The team says the fraud service has been reliable for two years, and asks for a review.
+examples:
+- input: 'Scenario: Reviewing a Listener That Calls a Web Service With No Timeout'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-boot/reference/
+- https://docs.spring.io/spring-framework/reference/
+concepts:
+- SPRING_BOOT.kafka-listeners
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Review: the listener waits for a web call that has no time limit. When the fraud service is slow or stops answering, the listener thread is stuck, so the partition stops moving. The lag grows, and nothing in the logs shows the problem.
+
+  Recommendation: set a timeout on the web client, short enough to protect the partition, for example a few seconds. Decide what happens when the check times out: retry with a limit, or send the message to a retry topic, or hold the order for review. Do not let a failed check silently approve the order.
+
+  Also: add a metric or log line for the time the listener spends in the check, and an alert on the consumer lag. Keep the save idempotent, since a retry can repeat the message.
+
+  When the current design is acceptable: the check is local and fast, with its own timeout. When it is not: any remote call without a timeout.
+
+  Questions to ask: what is the fraud service's timeout, what should an order do when the check is unavailable, and how many messages can wait before the business is harmed?
+grader: manual-review
+status: PUBLISHED

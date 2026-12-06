@@ -1,0 +1,45 @@
+id: spring-15269-shop-stock-sync-listener
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: A Shop's Stock Sync Falls Behind During a Sale
+skills:
+- spring-boot
+- kafka
+- messaging
+- consumer
+- offsets
+objectives:
+- Raise consumer throughput by matching threads to partitions and batching writes
+statement: |
+  An online shop runs on Spring Boot 3.2. A listener reads stock-change messages from a topic with 12 partitions and runs 4 listener threads. During a flash sale, the stock on the web site is wrong for about 20 minutes, and buyers can order items that are sold out. The listener logs show it handles about 300 messages a second, but the sale produces about 900 a second. The database is not busy.
+
+  Terms: a flash sale is a short sale with many buyers at once. A stock change is a message that says how many items were added or removed.
+
+  The team asks what to change so the stock stays right during the sale.
+examples:
+- input: 'Scenario: A Shop''s Stock Sync Falls Behind During a Sale'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-boot/reference/
+- https://docs.spring.io/spring-framework/reference/
+concepts:
+- SPRING_BOOT.kafka-listeners
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  What happened: the listener handles fewer messages per second than the sale produces, so the lag grows and the stock on the site is behind. The concurrency of 4 is the cause of the low rate. The topic has 12 partitions, so 8 threads could read more partitions at once. The database is not the limit.
+
+  Plan. First, raise the listener concurrency to 12, which matches the partitions, after checking that the handler is safe to run in parallel. Second, make the handler faster: write the stock changes in batches instead of one at a time, and keep each write idempotent with the message id. Third, add an alert on the consumer lag, and a dashboard that shows the lag per partition.
+
+  Trade-offs: more threads use more database connections, so the pool size must cover them. A batched write must still keep the order of changes for one item. Also, for an item near zero, the site can show a stale count, so the shop may stop selling the last few items until the lag is clear.
+
+  Measures during the next sale: the consumer lag per partition, the processing rate in messages per second, and the number of oversold orders.
+grader: manual-review
+status: PUBLISHED

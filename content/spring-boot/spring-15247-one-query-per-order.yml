@@ -1,0 +1,62 @@
+id: spring-15247-one-query-per-order
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Counting the Queries of a Loop
+skills:
+- spring-boot
+- performance
+- jpa
+- n-plus-one
+- diagnosis
+objectives:
+- Counting the Queries of a Loop
+statement: The program below simulates a page. loadOrders is one query. loadCustomer is one query for each order. Each query adds one to the counter. The program prints each customer, then the number of queries. What does it print?
+reference_links:
+- https://docs.spring.io/spring-boot/reference/
+- https://docs.spring.io/spring-framework/reference/
+concepts:
+- SPRING_BOOT.diagnose-slow-endpoint
+quiz:
+  snippet: |
+    import java.util.List;
+
+    public class Main {
+        static int queries = 0;
+
+        // One query for the list of orders.
+        static List<String> loadOrders() {
+            queries++;
+            return List.of("o1", "o2", "o3");
+        }
+
+        // One query for the customer of one order.
+        static String loadCustomer(String order) {
+            queries++;
+            return "customer of " + order;
+        }
+
+        public static void main(String[] args) {
+            StringBuilder names = new StringBuilder();
+            for (String order : loadOrders()) {
+                names.append(loadCustomer(order)).append("; ");
+            }
+            System.out.println(names + "queries=" + queries);
+        }
+    }
+  options:
+  - customer of o1; customer of o2; customer of o3; queries=3
+  - customer of o1; customer of o2; customer of o3; queries=4
+  - queries=4
+  - customer of o1; customer of o2; customer of o3; queries=1
+  answer: 1
+  explanation: 'The program prints customer of o1; customer of o2; customer of o3; queries=4. There is one query for the order list and one for each of the three customers, which is four in total. A learner who counts only the customer queries would choose queries=3. This is the N+1 pattern in miniature: the cost grows with the number of orders, so a page of 500 orders runs 501 queries.'
+grader: quiz
+status: PUBLISHED

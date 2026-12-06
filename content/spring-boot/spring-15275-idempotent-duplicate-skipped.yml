@@ -1,0 +1,56 @@
+id: spring-15275-idempotent-duplicate-skipped
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: A Repeated Message Is Stored Once
+skills:
+- spring-boot
+- kafka
+- messaging
+- producer
+- delivery-guarantees
+objectives:
+- A Repeated Message Is Stored Once
+statement: The program below is a small model of an idempotent producer, not Kafka itself. Each message carries a sequence number. The broker keeps the sequence numbers it has stored, and it skips a message whose number it has already seen. The producer sends message 2 twice, because the first reply was lost. What does the program print?
+reference_links:
+- https://docs.spring.io/spring-boot/reference/
+- https://docs.spring.io/spring-framework/reference/
+concepts:
+- SPRING_BOOT.kafka-producer
+quiz:
+  snippet: |
+    import java.util.ArrayList;
+    import java.util.HashSet;
+    import java.util.List;
+    import java.util.Set;
+
+    public class Main {
+        public static void main(String[] args) {
+            List<String> broker = new ArrayList<>();
+            Set<Integer> seenSequence = new HashSet<>();   // numbers the broker has stored
+            int[] sends = {1, 2, 2};                       // message 2 is sent again
+            for (int seq : sends) {
+                // add returns false when the number was already there, so the copy is skipped.
+                if (seenSequence.add(seq)) {
+                    broker.add("msg" + seq);
+                }
+            }
+            System.out.println(broker + " count=" + broker.size());
+        }
+    }
+  options:
+  - '[msg1, msg2, msg2] count=3'
+  - '[msg1, msg2] count=2'
+  - '[msg1] count=1'
+  - '[msg1, msg2, msg2, msg2] count=4'
+  answer: 1
+  explanation: The program prints [msg1, msg2] count=2. The second copy of message 2 has a sequence number the broker has already seen, so it is skipped. The first answer is what a producer without idempotence would give. In real Kafka, the idempotent producer, which Spring Kafka enables with the property enable.idempotence, adds sequence numbers in the same way, so a retry after a lost reply does not store a second copy.
+grader: quiz
+status: PUBLISHED

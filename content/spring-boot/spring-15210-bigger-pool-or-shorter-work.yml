@@ -1,0 +1,42 @@
+id: spring-15210-bigger-pool-or-shorter-work
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Raise the Pool Size or Shorten the Work
+skills:
+- spring-boot
+- connection-pool
+- hikaricp
+- diagnosis
+- database
+objectives:
+- Raise the Pool Size or Shorten the Work
+statement: A Spring Boot service runs on 4 instances. Each instance has a HikariCP pool with the default size of 10. Under load, requests time out waiting for a connection. One option is to raise the pool size to 40 on each instance. Another option is to move a slow external call out of a database transaction and add a timeout to that call. The team must pick one, or both.
+examples:
+- input: 'Scenario: Raise the Pool Size or Shorten the Work'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-boot/reference/
+- https://docs.spring.io/spring-framework/reference/
+concepts:
+- SPRING_BOOT.diagnose-connection-exhaustion
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Recommendation: shorten the work first, then size the pool to match what the database can take.
+
+  The pool size on each instance adds up. Four instances with 40 connections each can open 160 connections to the database. Check the database limit for connections before you raise the size. A bigger pool does not make a slow call faster. It only lets more slow calls run at once, and the database may then slow down for every user.
+
+  When raising the pool is the right choice: the database has spare capacity, the queries are short, and the metrics show the pool is the only limit. When it is not right: the connections are held by slow calls, or the database is already near its limit.
+
+  Trade-offs: moving the external call out of the transaction needs care, because a failure after the commit must be handled. A timeout on the external call can cause retries, so retries need a limit.
+
+  Measures: the number of connections in use at peak, the pending wait time, the database connection count, and the error rate of the endpoint.
+grader: manual-review
+status: PUBLISHED

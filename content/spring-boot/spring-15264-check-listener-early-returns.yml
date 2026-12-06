@@ -1,0 +1,78 @@
+id: spring-15264-check-listener-early-returns
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Simplify the Listener Check
+skills:
+- spring-boot
+- kafka
+- messaging
+- consumer
+- offsets
+objectives:
+- The early returns keep each rule in the order the team reads it. Test the boundary where the partitions equal the concurrency, because that is the case that is easiest to get wrong.
+statement: |
+  The method below checks a listener setting. It takes the concurrency, which is the number of listener threads, and the number of partitions of the topic. Its rules are:
+  - "invalid" when concurrency is less than 1.
+  - "every thread has a partition" when the partitions are at least the concurrency.
+  - "some threads have no partition" in every other case.
+
+  Rewrite the method so it uses early returns and has no nested if blocks. Keep the same signature and give the same results.
+
+  ```
+  public String checkListener(int concurrency, int partitions) {
+      String result;
+      if (concurrency >= 1) {
+          if (partitions >= concurrency) {
+              result = "every thread has a partition";
+          } else {
+              result = "some threads have no partition";
+          }
+      } else {
+          result = "invalid";
+      }
+      return result;
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public String checkListener(int concurrency, int partitions)
+signature: public String checkListener(int concurrency, int partitions)
+examples:
+- input: 0, 4
+  output: '"invalid"'
+- input: 4, 4
+  output: '"every thread has a partition"'
+- input: 6, 4
+  output: '"some threads have no partition"'
+reference_links:
+- https://docs.spring.io/spring-boot/reference/
+- https://docs.spring.io/spring-framework/reference/
+concepts:
+- SPRING_BOOT.kafka-listeners
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public String checkListener(int concurrency, int partitions) {
+      // A listener needs at least one thread.
+      if (concurrency < 1) {
+          return "invalid";
+      }
+      // Enough partitions for every thread.
+      if (partitions >= concurrency) {
+          return "every thread has a partition";
+      }
+      // Some threads would sit idle.
+      return "some threads have no partition";
+  }
+grader: manual-review
+status: PUBLISHED
