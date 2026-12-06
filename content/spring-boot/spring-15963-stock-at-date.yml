@@ -1,0 +1,64 @@
+id: spring-15963-stock-at-date
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Replay Only the First Events
+skills:
+- spring-boot
+- event-sourcing
+- event-store
+- replay
+- projections
+objectives:
+- Replay Only the First Events
+statement: |
+  Write a method that rebuilds stock as it was after the first upTo events. This answers the question "what was the stock at that point?"
+
+  Each event is a text line with three parts separated by spaces: the kind, the item and the quantity. The kind is added or removed. Example: "added pen 2".
+
+  Rules:
+  1. Replay the events in order, from the first one.
+  2. Stop after upTo events. If upTo is larger than the list, use all the events. If upTo is zero or less, return an empty map.
+  3. An added event increases the item's count. A removed event decreases it.
+  4. Return a map from item name to count.
+
+  Example: events [added pen 2, added cup 1, removed pen 1] and upTo 2. The result is pen = 2 and cup = 1.
+
+  Write the solution in Java, as a method with this signature:
+
+      public Map<String, Integer> stockAt(List<String> events, int upTo)
+signature: public Map<String, Integer> stockAt(List<String> events, int upTo)
+examples:
+- input: events = [added pen 2, added cup 1, removed pen 1], upTo = 2
+  output: '{pen=2, cup=1}'
+- input: events = [added pen 2, added cup 1, removed pen 1], upTo = 3
+  output: '{pen=1, cup=1}'
+reference_links:
+- https://martinfowler.com/eaaDev/EventSourcing.html
+- https://docs.spring.io/spring-framework/reference/data-access/jdbc/core.html
+concepts:
+- SPRING_BOOT.event-sourcing
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public Map<String, Integer> stockAt(List<String> events, int upTo) {
+      Map<String, Integer> state = new HashMap<>();
+      // Use the smaller of upTo and the list size, so a large upTo is safe.
+      int limit = Math.min(upTo, events.size());
+      for (int i = 0; i < limit; i++) {
+          String[] parts = events.get(i).split(" ");
+          int quantity = Integer.parseInt(parts[2]);
+          if (parts[0].equals("removed")) {
+              quantity = -quantity;
+          }
+          state.merge(parts[1], quantity, Integer::sum);
+      }
+      return state;
+  }
+grader: manual-review
+status: PUBLISHED

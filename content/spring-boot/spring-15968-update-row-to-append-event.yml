@@ -1,0 +1,52 @@
+id: spring-15968-update-row-to-append-event
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace an Overwrite With an Appended Event
+skills:
+- spring-boot
+- event-sourcing
+- event-store
+- replay
+- projections
+objectives:
+- Replace an in-place overwrite with an appended event and a derived quantity
+statement: |
+  Before (Spring Boot 2.5 service, javax.persistence):
+
+      @Transactional
+      public void addStock(String item, int qty) {
+          StockRow row = stockRepo.findByItem(item);
+          row.setQuantity(row.getQuantity() + qty);   // the old value is lost
+      }
+
+  The code keeps only the current quantity, so the history of changes is lost. Refactor it to append a StockAdded event instead, and compute the quantity by replaying the events for the item. Show the new code in a few lines, and say what history you now keep.
+examples:
+- input: 'Scenario: Replace an Overwrite With an Appended Event'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://martinfowler.com/eaaDev/EventSourcing.html
+- https://docs.spring.io/spring-framework/reference/data-access/jdbc/core.html
+concepts:
+- SPRING_BOOT.event-sourcing
+reference_solution: |
+  Model answer:
+  Store a StockAdded event with the item, the quantity and the time. Do not change the old row. Compute the quantity by summing the stored events, or read it from a projection that is updated with each new event.
+
+      @Transactional
+      public void addStock(String item, int qty) {
+          eventRepo.save(new StoredEvent(item, "StockAdded", qty, Instant.now()));
+      }
+
+      public int quantity(String item) {
+          return eventRepo.findByItemOrderBySeqAsc(item).stream()
+              .mapToInt(StoredEvent::quantityChange).sum();
+      }
+
+  History kept: each addition, its time and its amount. The current quantity is derived, so an audit can see how it was reached. Mention a migration: the first event for each item can record the current quantity as an opening balance, so the new store starts from the value the old row had. Use javax.persistence annotations on the entity, because this is a 2.5 service.
+grader: manual-review
+status: PUBLISHED

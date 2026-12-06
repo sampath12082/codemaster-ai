@@ -1,0 +1,45 @@
+id: spring-15964-replay-takes-seconds
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: A Stock Page Takes Nine Seconds
+skills:
+- spring-boot
+- event-sourcing
+- event-store
+- replay
+- projections
+objectives:
+- Diagnose a read that replays a huge history on every request and fix it with a projection and snapshots
+statement: |
+  A page that shows one stock item now takes 9 seconds to load. Four years ago it took 20 milliseconds. The item has about 2 million events, and the Spring Boot service replays all of them on every request. No snapshots exist, and no projection is kept for the page.
+
+  Diagnose the problem and fix it. Say how you will test the fix and how you will prove it works in production.
+examples:
+- input: 'Scenario: A Stock Page Takes Nine Seconds'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://martinfowler.com/eaaDev/EventSourcing.html
+- https://docs.spring.io/spring-framework/reference/data-access/jdbc/core.html
+concepts:
+- SPRING_BOOT.event-sourcing
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Root cause: the cost of a read grows with the length of the history. Each request reads and replays every event, so the time grows with each new event.
+
+  Evidence: request traces that show most of the time in the event read and the replay loop. The count of events read per request. A graph of load time against the number of events for the item, which should show a straight rise.
+
+  Fix: keep a projection, a table that holds the current stock per item, updated from each new event. For the rare case of a full rebuild, take snapshots: save the state every 500 events with its version number. A read then loads the latest snapshot and replays only the newer events.
+
+  Test: build a history of 2 million events in a test, then assert that a read replays at most the events after the latest snapshot, and that the result matches a full replay. Check that a projection rebuilt from scratch matches the live table.
+
+  Production proof: compare load time before and after for the same items, track events read per request, and alert when a read replays more than a set number of events.
+grader: manual-review
+status: PUBLISHED

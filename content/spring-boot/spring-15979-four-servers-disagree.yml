@@ -1,0 +1,40 @@
+id: spring-15979-four-servers-disagree
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Four Servers, Four Different Answers
+skills:
+- spring-boot
+- redis
+- caching
+- cache-invalidation
+- ttl
+objectives:
+- Explain how to keep several servers from showing different cached prices after a change
+statement: |
+  Interviewer: "A product page runs on four application servers. Each server keeps a local in-memory cache. After a price change, some visitors still see the old price for an hour. How would you fix it? Explain the cache choice, the invalidation and the trade-offs."
+
+  Answer as you would in an interview.
+examples:
+- input: 'Scenario: Four Servers, Four Different Answers'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/integration/cache.html
+- https://redis.io/docs/latest/develop/use/keyspace/
+concepts:
+- SPRING_BOOT.distributed-cache
+reference_solution: |
+  Model answer: each server's local cache is separate, so an eviction on one server does not reach the others. Move the price cache to a shared Redis cache, so all four servers read and evict the same entries.
+
+  Invalidation: evict the price key after the change commits. If a local cache must stay for speed, add a short time to live to it, or publish an eviction message to every server, so each one drops its copy.
+
+  Trade-offs: a shared cache adds a network hop and a dependency on Redis, so keep a fallback to the database for when Redis is down. A short local time to live means more reads reach Redis. Monitor the age of the prices users see.
+grader: manual-review
+status: PUBLISHED

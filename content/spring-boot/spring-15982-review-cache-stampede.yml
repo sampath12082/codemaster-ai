@@ -1,0 +1,45 @@
+id: spring-15982-review-cache-stampede
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review a Cache Key That Expires Under Load
+skills:
+- spring-boot
+- redis
+- caching
+- cache-invalidation
+- ttl
+objectives:
+- Review a synchronised cache expiry and propose single-flight loading and early refresh
+statement: |
+  A team's home page cache key expires every 60 seconds. At that moment, about 3,000 requests miss the cache and call the database for the same data at once. The page slows for several seconds each minute.
+
+  Review the design. Name the risk, propose two fixes, and give the trade-off of each. Say what you would measure.
+examples:
+- input: 'Scenario: Review a Cache Key That Expires Under Load'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/integration/cache.html
+- https://redis.io/docs/latest/develop/use/keyspace/
+concepts:
+- SPRING_BOOT.distributed-cache
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Risk: a cache stampede, also called a thundering herd. Many requests miss at the same moment, so the database receives the same heavy query thousands of times. The slow queries hold connections, and the page slows for everyone.
+
+  Fix 1: a single flight lock per key. The first request that misses takes a lock and loads the value. Other requests wait briefly, or get the old value if it is still stored. Trade-off: waiting requests take longer, and the lock needs a time limit so it cannot stick.
+
+  Fix 2: refresh before expiry, or serve stale data while refreshing in the background. A request that finds the value near its expiry starts a refresh, and the old value is served until the new one is ready. Trade-off: the value can be a little old, and the refresh code must be safe to run concurrently.
+
+  Also spread the expiry: add a random few seconds to each time to live, so keys do not all expire together.
+
+  Measures: misses per second for the key, database queries for the same key per minute, p95 page time, and the number of waiting requests.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,44 @@
+id: spring-15965-snapshots-or-full-replay
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Snapshots, Full Replay or a Cached State
+skills:
+- spring-boot
+- event-sourcing
+- event-store
+- replay
+- projections
+objectives:
+- Choose between full replay, snapshots and a cached state, and explain how to decide with measurements
+statement: |
+  A Spring Boot 3.2 service loads an account's history on every request. Some histories hold 50,000 events. The team must choose between three options:
+
+  A. Keep full replay on each request.
+  B. Add snapshots, which save the state every so many events.
+  C. Cache the current state, and replay only when the cache is empty.
+
+  Choose one option, explain the trade-offs, and say how you would decide if the data changes over time.
+examples:
+- input: 'Scenario: Snapshots, Full Replay or a Cached State'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://martinfowler.com/eaaDev/EventSourcing.html
+- https://docs.spring.io/spring-framework/reference/data-access/jdbc/core.html
+concepts:
+- SPRING_BOOT.event-sourcing
+reference_solution: |
+  Model answer: choose B, with a projection for the common reads. Full replay (A) is simple and correct, but its cost grows with every event, so it fails for long histories. Caching (C) gives fast reads, but a cache can go stale, and a cold cache causes a long replay for the first user.
+
+  Snapshots (B) keep the replay short. Choose how often to take them from the measured replay time, for example every 500 events. Store the version with each snapshot, so a bad snapshot can be dropped and rebuilt from the events.
+
+  Decision rule: measure the events read per request and the replay time at the 95th percentile. If the histories stay short, keep A. If they grow, use B. Use C only for a read path that needs the lowest latency and can accept a short stale window.
+
+  Costs of B: snapshot code, a schema for snapshots, and a rebuild job when the event format changes.
+grader: manual-review
+status: PUBLISHED

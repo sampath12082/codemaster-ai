@@ -1,0 +1,41 @@
+id: spring-15940-review-outbox-relay-design
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review a Relay That Runs in Large Batches
+skills:
+- spring-boot
+- transactional-outbox
+- messaging
+- at-least-once
+- idempotency
+objectives:
+- Review an outbox relay that publishes large batches and propose batching, indexing and cleanup
+statement: |
+  A team asks you to review this design. The order service writes the order and an outbox row in one transaction. A relay runs every 5 seconds. It reads 10,000 unsent rows, publishes them all, then marks them sent in one update. The sent column has no index.
+
+  Write a short review. Cover the risks, the changes you would make, and what you would measure.
+examples:
+- input: 'Scenario: Review a Relay That Runs in Large Batches'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://microservices.io/patterns/data/transactional-outbox.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative.html
+concepts:
+- SPRING_BOOT.transactional-outbox
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Risks: a 10,000-row batch holds a long transaction, which blocks other writes and can cause timeouts. A crash in the middle of the batch sends many duplicates. The missing index makes each run scan the whole table, so the cost grows as the table grows. Old rows pile up, which slows every query on the table.
+
+  Changes: use small batches, for example 100 rows, and mark each row right after its send succeeds. Add an index on the sent flag and the id, so the relay reads only unsent rows in order. Archive or delete sent rows after a set time. If many order keys are published, run the relay in parallel per key, so each key still keeps its order.
+
+  Measures: the age of the oldest unsent row, the number of rows waiting, the rows published per run, the publish failure rate, the time each run takes, and the size of the outbox table.
+grader: manual-review
+status: PUBLISHED

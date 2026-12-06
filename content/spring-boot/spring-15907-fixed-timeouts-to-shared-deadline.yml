@@ -1,0 +1,54 @@
+id: spring-15907-fixed-timeouts-to-shared-deadline
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace Fixed Timeouts With a Shared Deadline
+skills:
+- spring-boot
+- timeouts
+- deadlines
+- distributed-systems
+- resilience
+objectives:
+- Refactor fixed per-call timeouts into a deadline that is shared by the whole request
+statement: |
+  Before (Spring Boot 2.5 service):
+
+      public Price price(String productId) {
+          return pricingClient.getPrice(productId, Duration.ofSeconds(2));
+      }
+
+      public Stock stock(String productId) {
+          return stockClient.getStock(productId, Duration.ofSeconds(2));
+      }
+
+  The caller of these methods has one request with one deadline. Refactor them so that both calls share that deadline. Each call should get only the time left. If no time is left, the method should fail before it makes a call. Show the new signatures and the body of one method, and explain what changed.
+examples:
+- input: 'Scenario: Replace Fixed Timeouts With a Shared Deadline'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/integration/rest-clients.html
+- https://grpc.io/docs/guides/deadlines/
+concepts:
+- SPRING_BOOT.deadline-propagation
+reference_solution: |
+  Model answer:
+  Pass the deadline into both methods, for example quote(String productId, Instant deadline). Add a small helper that returns the time left in milliseconds, and call it before each downstream call. If the result is zero or less, throw a clear timeout error before making the call. Otherwise pass the time left as the call's timeout, and cap it at the per-call maximum if you keep one.
+
+  Show one method:
+
+      public Price price(String productId, Instant deadline) {
+          long left = Duration.between(Instant.now(), deadline).toMillis();
+          if (left <= 0) {
+              throw new DeadlineExceededException("no time left for pricing");
+          }
+          return pricingClient.getPrice(productId, Duration.ofMillis(Math.min(left, 2000)));
+      }
+
+  Explain that the change moves the time budget from each method into the request, so the total time stays bounded. Mention that the controller that starts the request sets the deadline once, and that a missing deadline header needs a default value.
+grader: manual-review
+status: PUBLISHED

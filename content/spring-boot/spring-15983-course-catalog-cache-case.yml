@@ -1,0 +1,47 @@
+id: spring-15983-course-catalog-cache-case
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: A Course Catalog Under Heavy Traffic
+skills:
+- spring-boot
+- redis
+- caching
+- cache-invalidation
+- ttl
+objectives:
+- Design a Redis cache for a course catalog with keys, expiry, invalidation, stampede control and failure handling
+statement: |
+  A university publishes course pages to about 50,000 visitors an hour. Course data changes a few times a day, when staff update times and rooms. Today every visit reads the database. The stack is Spring Boot 3.5 with Redis.
+
+  Design the distributed cache. Cover the cache keys, the time to live, invalidation on update, the stampede risk, what happens when Redis is down, and what you monitor.
+examples:
+- input: 'Scenario: A Course Catalog Under Heavy Traffic'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/integration/cache.html
+- https://redis.io/docs/latest/develop/use/keyspace/
+concepts:
+- SPRING_BOOT.distributed-cache
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Keys: one key per course, named with a prefix such as course:, and a second key for the list of courses per term. Keys hold only the fields the page shows. The prefix lets the team invalidate a group of keys.
+
+  Time to live: 10 minutes on course pages, with a random extra of up to a minute to spread expiry. The list per term can have a longer time to live, such as 30 minutes, because it changes less often.
+
+  Invalidation: when staff save a change, the service evicts the course key and the term list after the database commit. A listener that runs after commit does this, so a reader cannot store the old value again.
+
+  Stampede: a single flight lock on each course key, so one request loads the course while the others wait briefly or serve the stored copy. Popular pages get an early refresh.
+
+  Redis down: the service calls Redis through a short timeout, and on failure it reads the database for that request. A circuit breaker stops the calls to Redis for a short time, so a broken cache does not slow every request. Serve the database read with a limit, so the fallback does not overload the database.
+
+  Monitoring: hit rate per cache, misses per second for the busiest keys, Redis memory and evictions, p95 page time, database reads per minute, and the number of stale-reads reported by staff.
+grader: manual-review
+status: PUBLISHED

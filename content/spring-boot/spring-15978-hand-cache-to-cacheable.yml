@@ -1,0 +1,55 @@
+id: spring-15978-hand-cache-to-cacheable
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace a Hand-Written Cache With @Cacheable
+skills:
+- spring-boot
+- redis
+- caching
+- cache-invalidation
+- ttl
+objectives:
+- Replace a per-instance hand-written map with a shared Redis cache managed by @Cacheable
+statement: |
+  Before (Spring Boot 2.7 controller):
+
+      private final Map<String, Catalog> local = new ConcurrentHashMap<>();
+
+      @GetMapping("/catalog/{id}")
+      public Catalog catalog(@PathVariable String id) {
+          return local.computeIfAbsent(id, catalogService::load);
+      }
+
+  The map lives in one application instance, so each instance keeps its own copy, and nothing ever expires. Refactor the code to use @Cacheable backed by Redis, with a time to live of 10 minutes. Show the changed method, the cache configuration in the properties file, and explain what you gained and what you must still do.
+examples:
+- input: 'Scenario: Replace a Hand-Written Cache With @Cacheable'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/integration/cache.html
+- https://redis.io/docs/latest/develop/use/keyspace/
+concepts:
+- SPRING_BOOT.distributed-cache
+reference_solution: |
+  Model answer:
+  Enable caching with @EnableCaching. Move the loading into the service, and mark it with @Cacheable.
+
+      @Cacheable(cacheNames = "catalog", key = "#id")
+      public Catalog load(String id) {
+          return catalogRepo.find(id);
+      }
+
+      @GetMapping("/catalog/{id}")
+      public Catalog catalog(@PathVariable String id) {
+          return catalogService.load(id);
+      }
+
+  Configure Redis in application.properties with spring.redis.host and spring.redis.port (Boot 2.x names), and set a 10 minute time to live for the cache in the cache manager configuration.
+
+  Gained: one shared cache for all instances, an expiry, and no hand-written map. Still to do: evict the key when the catalog changes (after the commit), handle Redis being down with a fallback to the database, and monitor hit rate. Keep values small, and check that the value type is serialisable.
+grader: manual-review
+status: PUBLISHED

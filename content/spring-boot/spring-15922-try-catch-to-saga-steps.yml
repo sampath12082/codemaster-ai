@@ -1,0 +1,50 @@
+id: spring-15922-try-catch-to-saga-steps
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Turn a Try-Catch Into Saga Steps
+skills:
+- spring-boot
+- saga
+- compensation
+- distributed-transactions
+- orchestration
+objectives:
+- Refactor a plain sequence of calls into a list of steps, each paired with its compensation
+statement: |
+  Before (Spring Boot 2.7 service):
+
+      public void placeOrder(Order order) {
+          stock.reserve(order);
+          payment.charge(order);      // if this throws, the stock stays reserved
+          shipping.create(order);
+      }
+
+  Refactor this so that each step has a matching compensating step, and a failure runs the compensations for the steps that finished. Show the new code, keep it short, and explain why it is safer.
+examples:
+- input: 'Scenario: Turn a Try-Catch Into Saga Steps'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://microservices.io/patterns/data/saga.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative.html
+concepts:
+- SPRING_BOOT.saga
+reference_solution: |
+  Model answer:
+  Define each step as a pair: an action and a compensation. Keep the steps in a list. A runner loops over the list, runs each action, and remembers the pairs that finished. If an action throws, the runner runs the compensations of the finished pairs in reverse order, and it logs each compensation.
+
+      public void placeOrder(Order order) {
+          List<SagaStep> steps = List.of(
+              new SagaStep("reserve", () -> stock.reserve(order), () -> stock.release(order)),
+              new SagaStep("charge", () -> payment.charge(order), () -> payment.refund(order)),
+              new SagaStep("ship", () -> shipping.create(order), () -> shipping.cancel(order)));
+          sagaRunner.run(order.id(), steps);
+      }
+
+  Why it is safer: the rule for undo sits next to each step, so a new step cannot forget its undo. The runner handles the reverse order in one place. Progress can be written to a table, so a restart can continue. Compensations must be idempotent, so a retry is safe.
+grader: manual-review
+status: PUBLISHED

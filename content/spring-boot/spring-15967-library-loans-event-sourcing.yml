@@ -1,0 +1,49 @@
+id: spring-15967-library-loans-event-sourcing
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Tracking Library Loans
+skills:
+- spring-boot
+- event-sourcing
+- event-store
+- replay
+- projections
+objectives:
+- Design an event-sourced loan system with an append-only store, a projection, snapshots and monitoring
+statement: |
+  A library lends books to members. A loan can be made, renewed, returned or marked lost. Staff ask for the full history of each book. They also need the current status of each book quickly, at the desk.
+
+  Design the change using event sourcing on Spring Boot 3.5. Cover the events, the store, the projection for the desk, snapshots, schema changes, failure cases and monitoring.
+examples:
+- input: 'Scenario: Tracking Library Loans'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://martinfowler.com/eaaDev/EventSourcing.html
+- https://docs.spring.io/spring-framework/reference/data-access/jdbc/core.html
+concepts:
+- SPRING_BOOT.event-sourcing
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Events: LoanMade, LoanRenewed, LoanReturned and BookMarkedLost. Each has the book id, the member id where it applies, the time and a schema version. Events are never edited.
+
+  Store: an append-only table with an aggregate id (the book), a sequence number, and a unique rule on the two. Each command reads the book's current sequence and appends the new events, so two desk clicks cannot both lend the same copy.
+
+  Projection: a current-status table with one row per book, updated from each new event. The desk reads this table, so it stays fast. A full rebuild can run in the background.
+
+  Snapshots: only for books with long histories, saved every few hundred events. A snapshot includes its sequence number.
+
+  Schema changes: each event type has a version. Old versions have an upcaster. A fixture test replays real old rows in every build.
+
+  Failure cases: the projection falls behind (the desk shows a note and the rebuild runs); a command loses a race (it retries, or tells staff that the copy changed); a wrong event was stored (a correcting event is added, never an edit).
+
+  Monitoring: events appended per minute, projection lag, the replay time at the 95th percentile, concurrency failures, and the count of books whose projection differs from a full replay in the nightly check.
+grader: manual-review
+status: PUBLISHED

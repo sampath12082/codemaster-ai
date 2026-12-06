@@ -1,0 +1,54 @@
+id: spring-15950-split-command-and-query
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Split a Service Into Command and Query Parts
+skills:
+- spring-boot
+- cqrs
+- read-model
+- write-model
+- eventual-consistency
+objectives:
+- Split a service that saves and reports in one call into a command and a query
+statement: |
+  Before (Spring Boot 2.5 service):
+
+      public OrderReport placeAndReport(NewOrder input) {
+          Order order = orderRepository.save(new Order(input));
+          List<Order> all = orderRepository.findAllWithCustomersAndItems();
+          return ReportBuilder.build(all, order);   // slow join over every order
+      }
+
+  The method saves an order and then builds a large report on the same call. Refactor it into a command part and a query part. The command returns only the new order id. The query reads from a view that is kept up to date. Show the two methods and explain the change in a few sentences.
+examples:
+- input: 'Scenario: Split a Service Into Command and Query Parts'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://martinfowler.com/bliki/CQRS.html
+- https://docs.spring.io/spring-framework/reference/web/webmvc.html
+concepts:
+- SPRING_BOOT.cqrs
+reference_solution: |
+  Model answer:
+  The command method validates the input, saves the order and returns its id. It does not build a report.
+
+      public UUID placeOrder(NewOrder input) {
+          Order order = orderRepository.save(new Order(input));
+          eventPublisher.publishEvent(new OrderPlaced(order.getId()));
+          return order.getId();
+      }
+
+  The query method reads a view that a listener keeps up to date.
+
+      public OrderReport reportFor(UUID orderId) {
+          return orderViewRepository.findById(orderId).orElseThrow();
+      }
+
+  Explain that the write path is now short and validates the rules, and that the read path uses a shape built for reports. The listener that updates the view runs after the commit. Note that the report can be a little behind right after the order is placed.
+grader: manual-review
+status: PUBLISHED

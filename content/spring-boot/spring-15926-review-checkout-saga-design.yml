@@ -1,0 +1,41 @@
+id: spring-15926-review-checkout-saga-design
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review a Saga Built on One Request
+skills:
+- spring-boot
+- saga
+- compensation
+- distributed-transactions
+- orchestration
+objectives:
+- Review a saga that runs inside one request and propose a persistent, resumable design
+statement: |
+  A team asks you to review this design. The order service calls stock, payment and shipping inside one HTTP request. If any call fails, the code calls each service's cancel endpoint, still inside the same request. The retries are unlimited, and no saga state is saved.
+
+  Write a short review. Cover the risks, the changes you would make, and what you would measure.
+examples:
+- input: 'Scenario: Review a Saga Built on One Request'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://microservices.io/patterns/data/saga.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative.html
+concepts:
+- SPRING_BOOT.saga
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Risks: the user waits for every call, so slow steps make the request slow. A crash in the middle loses the progress, and no one knows which steps finished. A cancel call that fails is lost, because nothing retries it. Unlimited retries add load to a service that is already struggling, which can turn a slow period into an outage.
+
+  Changes: save the saga state in a table, one row per step, before each call. Use an orchestrator that can resume from the stored state after a crash. Move the slow steps out of the user's request, so the request returns a pending state. Give each call an idempotency key. Retry with backoff and a fixed maximum, then escalate. Make each cancel a stored task that the orchestrator retries.
+
+  Measures: the number of sagas in each state, the age of the oldest saga that is not finished, the count of failed compensations, the time from order to confirmation, and retries per service.
+grader: manual-review
+status: PUBLISHED

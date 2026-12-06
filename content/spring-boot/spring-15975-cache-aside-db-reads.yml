@@ -1,0 +1,64 @@
+id: spring-15975-cache-aside-db-reads
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Count the Database Reads
+skills:
+- spring-boot
+- redis
+- caching
+- cache-invalidation
+- ttl
+objectives:
+- Count the Database Reads
+statement: A small program reads an item through a cache. The read method stores the loaded value. The program reads item 7, reads it again, removes it from the cache, reads it again, and then reads it one more time. It counts how many times it loaded from the database. Predict the line it prints.
+reference_links:
+- https://docs.spring.io/spring-framework/reference/integration/cache.html
+- https://redis.io/docs/latest/develop/use/keyspace/
+concepts:
+- SPRING_BOOT.distributed-cache
+quiz:
+  snippet: |
+    import java.util.*;
+
+    public class Main {
+        static Map<String, String> cache = new HashMap<>();
+        static int dbReads = 0;
+
+        static String loadFromDb(String id) {
+            dbReads++;
+            return "title-" + id;
+        }
+
+        static String read(String id) {
+            return cache.computeIfAbsent(id, Main::loadFromDb);
+        }
+
+        public static void main(String[] args) {
+            read("7");
+            read("7");
+            cache.remove("7");
+            read("7");
+            String value = read("7");
+            System.out.println("dbReads=" + dbReads + " value=" + value);
+        }
+    }
+  options:
+  - dbReads=2 value=title-7
+  - dbReads=1 value=title-7
+  - dbReads=3 value=title-7
+  - dbReads=2 value=null
+  answer: 0
+  explanation: |
+    The first read misses and loads, so dbReads is 1. The second read hits. The removal empties that entry. The third read misses and loads again, so dbReads is 2. The fourth read hits, and the loader is not called.
+
+    The value is title-7, so the line is dbReads=2 value=title-7. The second option forgets the reload after the removal. The third option counts one load too many. The fourth option assumes the value is missing, but the read stores it.
+grader: quiz
+status: PUBLISHED

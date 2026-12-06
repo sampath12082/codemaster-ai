@@ -1,0 +1,52 @@
+id: spring-15976-stale-price-after-update
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: A Stale Price After an Update
+skills:
+- spring-boot
+- redis
+- caching
+- cache-invalidation
+- ttl
+objectives:
+- Find an eviction that runs before the commit and lets a reader store the old price again
+statement: |
+  A Spring Boot 2.7 shop sometimes shows an old price for up to an hour after a price change. The service code is below.
+
+      @Service
+      public class PriceService {
+          @Cacheable(cacheNames = "prices", key = "#productId")
+          public Price price(String productId) {
+              return priceRepo.find(productId);
+          }
+
+          @Transactional
+          @CacheEvict(cacheNames = "prices", key = "#productId")
+          public void changePrice(String productId, Money newPrice) {
+              priceRepo.update(productId, newPrice);
+          }
+      }
+
+  Explain the bug and the fix. Describe the test you would write.
+examples:
+- input: 'Scenario: A Stale Price After an Update'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/integration/cache.html
+- https://redis.io/docs/latest/develop/use/keyspace/
+concepts:
+- SPRING_BOOT.distributed-cache
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Bug: the eviction runs inside the transaction, and it can happen before the new price is committed. A reader that asks for the price in that gap loads the old price from the database and stores it in the cache. When the commit finishes, the cache holds the old price, and it stays there until the time to live passes or the entry is evicted again.
+
+  Fix: evict after the commit, not before it. Use a transaction synchronisation that runs after commit, or a listener marked to run after commit, that evicts the key. Keep the time to live short as a backstop. Do not rely on the default eviction order alone.
+
+  Test: run a concurrent test. One thread starts a price change and pauses before the commit. Another thread reads the price. After the commit, assert that a new read returns the new price. Also assert that the cache entry is gone after the commit.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,45 @@
+id: spring-15927-travel-package-saga-case
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: A Travel Booking Moves to Sagas
+skills:
+- spring-boot
+- saga
+- compensation
+- distributed-transactions
+- orchestration
+objectives:
+- Design a travel booking saga with persistent state, compensations, failure handling and metrics
+statement: |
+  A small travel site sells package trips. One booking reserves a hotel room, a train seat and a tour ticket. Each reservation is made by a different service, with its own database. Today the code makes the three calls in one request and relies on a database transaction that no longer covers all three. Customers often see a trip that is only partly booked.
+
+  You are asked to redesign the booking on Spring Boot 3.5 with a saga. Describe the saga design, the state you store, the compensating steps, the failure cases you handle, what you leave out, and the metrics you track after launch.
+examples:
+- input: 'Scenario: A Travel Booking Moves to Sagas'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://microservices.io/patterns/data/saga.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative.html
+concepts:
+- SPRING_BOOT.saga
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Design: an orchestrator starts a saga when the customer confirms. It stores the saga and its steps in a table, with a status for each step. It books the hotel, the train seat and the tour ticket in that order, and it records each result before it moves on.
+
+  Compensations: a booked hotel room is released, a booked seat is cancelled, and a tour ticket is voided. Each compensation is stored as a task with its own retries. The orchestrator marks the booking as cancelled only when all compensations succeed.
+
+  Failure cases: a step times out (the orchestrator checks the other service before it retries, using the idempotency key); the orchestrator crashes (it resumes from the table); a compensation fails (it retries, then raises an alert for staff); the customer cancels during the saga (the cancel is queued until the current step ends).
+
+  What we leave out: refunds and fees are handled by the billing team, and the saga only triggers them. Email is sent after confirmation through an outbox.
+
+  Metrics: confirmed bookings per hour, saga duration, the number of sagas waiting on a compensation, the age of the oldest unfinished saga, and the rate of partly booked trips, which should fall to zero.
+grader: manual-review
+status: PUBLISHED

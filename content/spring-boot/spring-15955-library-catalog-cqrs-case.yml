@@ -1,0 +1,45 @@
+id: spring-15955-library-catalog-cqrs-case
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: A Library Catalog Search
+skills:
+- spring-boot
+- cqrs
+- read-model
+- write-model
+- eventual-consistency
+objectives:
+- Design a CQRS read model for a slow library search with commands, consistency rules and monitoring
+statement: |
+  A city library has a catalog of about 300,000 books. Staff add books, lend them and return them all day. Members search the catalog thousands of times a day. The search is slow, because it joins the loans and copies tables for each search.
+
+  Design the change using CQRS on Spring Boot 3.5. Cover the commands, the read model, consistency, the failure cases and what you would monitor.
+examples:
+- input: 'Scenario: A Library Catalog Search'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://martinfowler.com/bliki/CQRS.html
+- https://docs.spring.io/spring-framework/reference/web/webmvc.html
+concepts:
+- SPRING_BOOT.cqrs
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Commands: adding a book, adding a copy, lending a copy and returning a copy are commands. Each command checks its rules, such as "a copy cannot be lent twice", and writes to the write tables. A command returns a success or an error, and it never returns a search result.
+
+  Read model: a search table with one row per book, holding the title, author, subjects, number of copies and number available. It is shaped for search. A listener updates the row after each command commits. A search index can be added later if the search needs ranking.
+
+  Consistency: availability can lag by a few seconds. The member's own loan screen reads from the write side, so the member sees the truth at once. Searches show a note that availability may take a moment to update.
+
+  Failure cases: the listener fails (the change is recorded and retried, and a nightly job compares counts); the read model is wrong (rebuild it from the write tables); the write side is down (search keeps working, but loans stop).
+
+  Monitoring: listener lag, the number of rows that differ between the write tables and the read model in the nightly check, search time at p95, and the number of loans that fail a rule.
+grader: manual-review
+status: PUBLISHED

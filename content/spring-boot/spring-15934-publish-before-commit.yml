@@ -1,0 +1,48 @@
+id: spring-15934-publish-before-commit
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: The Broker Got a Message for a Missing Order
+skills:
+- spring-boot
+- transactional-outbox
+- messaging
+- at-least-once
+- idempotency
+objectives:
+- Find a publish that runs before the database commit and move it behind an outbox row
+statement: |
+  A Spring Boot 2.7 service sometimes sends OrderPlaced messages for orders that are not in the database. The code is below.
+
+      @Service
+      public class OrderService {
+          @Transactional
+          public void placeOrder(Order order) {
+              kafkaTemplate.send("orders", order.toJson());   // publish now
+              orderRepository.save(order);                    // saved at commit
+              auditRepository.save(new Audit("placed", order.getId()));
+          }
+      }
+
+  Explain the bug, then give the fix.
+examples:
+- input: 'Scenario: The Broker Got a Message for a Missing Order'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://microservices.io/patterns/data/transactional-outbox.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative.html
+concepts:
+- SPRING_BOOT.transactional-outbox
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Bug: the publish runs inside the transaction, before the commit. If the save, the audit write or the commit fails, the message has already left. A consumer can then act on an order that does not exist. A consumer may also read the message before the order is committed.
+
+  Fix: write an outbox row in the same database, inside the same transaction, after the order is saved. A relay reads the committed rows, publishes them, and marks them sent. The publish happens only after the commit, and a failed commit leaves no message. Consumers stay idempotent, because the relay may send a row twice after a crash.
+
+  Test: force an exception after the order is saved. Assert that no message is sent and that no outbox row remains. Then run the normal path and assert that the relay publishes exactly one message for the order.
+grader: manual-review
+status: PUBLISHED

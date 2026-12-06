@@ -1,0 +1,43 @@
+id: spring-15953-read-model-lag-grows
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Users Do Not See Their Own Changes
+skills:
+- spring-boot
+- cqrs
+- read-model
+- write-model
+- eventual-consistency
+objectives:
+- Diagnose a read model that falls behind because of one unreadable message, and fix it
+statement: |
+  After a user changes a product, a refresh of the product list still shows the old value for several minutes. The read model is updated by a consumer. The consumer stopped after it received a message it could not read, and the lag graph rises steadily since then.
+
+  Diagnose the problem and fix it. Also say what you tell the user while the fix is made.
+examples:
+- input: 'Scenario: Users Do Not See Their Own Changes'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://martinfowler.com/bliki/CQRS.html
+- https://docs.spring.io/spring-framework/reference/web/webmvc.html
+concepts:
+- SPRING_BOOT.cqrs
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Root cause: a poison message, which is a message the consumer cannot read. The consumer retries it, fails each time, and stops. Every later change waits behind it.
+
+  Evidence: the consumer lag metric rising, a deserialisation error in the logs with the message's offset, and the time the lag began. Check the broker to confirm the consumer's position is stuck at the bad message.
+
+  Fix: move the bad message to a dead-letter topic after a set number of tries, and raise an alert. Make the consumer able to read the message format it is sent, and handle unknown fields. Replay the dead-letter message after the fix. Rebuild the read model if some updates were lost.
+
+  For the user: the command response can carry the new value, so the user sees the change at once. Reads for a user's own recent change can use the write side for a short time. Tell the user that the list may lag, and that the team is repairing the update path.
+
+  Monitoring: alert on consumer lag above a set limit, and on any message sent to the dead-letter topic.
+grader: manual-review
+status: PUBLISHED
