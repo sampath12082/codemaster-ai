@@ -1,0 +1,73 @@
+id: spring-15336-cap-retry-delay
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Simplify the Capped Delay
+skills:
+- spring-boot
+- retry
+- backoff
+- dead-letter
+- messaging
+objectives:
+- Simplify the Capped Delay
+statement: |
+  The method below returns the delay to use for a retry. It works, but the nesting is hard to read. Rewrite it so it gives the same answer with flat, early-return structure. Keep the same signature.
+
+  ```
+  public long capDelay(long delay, long maxDelay, boolean retryEnabled) {
+      long result;
+      if (retryEnabled) {
+          if (delay > maxDelay) {
+              result = maxDelay;
+          } else {
+              result = delay;
+          }
+      } else {
+          result = 0;
+      }
+      return result;
+  }
+  ```
+
+  Rules: when retry is not enabled, return 0. When it is enabled and the delay is more than the cap, return the cap. Otherwise return the delay.
+
+  Write the solution in Java, as a method with this signature:
+
+      public long capDelay(long delay, long maxDelay, boolean retryEnabled)
+signature: public long capDelay(long delay, long maxDelay, boolean retryEnabled)
+examples:
+- input: 5000, 3000, true
+  output: 3000L
+- input: 1000, 3000, true
+  output: 1000L
+- input: 5000, 3000, false
+  output: 0L
+reference_links:
+- https://docs.spring.io/spring-amqp/reference/
+- https://docs.spring.io/spring-boot/reference/
+concepts:
+- SPRING_BOOT.listener-retry-dlq
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public long capDelay(long delay, long maxDelay, boolean retryEnabled) {
+      // With retry turned off there is no delay at all.
+      if (!retryEnabled) {
+          return 0;
+      }
+      // A delay above the cap is cut down to the cap.
+      if (delay > maxDelay) {
+          return maxDelay;
+      }
+      // Otherwise the delay is already within the cap.
+      return delay;
+  }
+grader: manual-review
+status: PUBLISHED

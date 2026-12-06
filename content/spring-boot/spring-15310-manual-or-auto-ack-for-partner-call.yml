@@ -1,0 +1,33 @@
+id: spring-15310-manual-or-auto-ack-for-partner-call
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Choosing an Ack Mode for a Call to a Partner
+skills:
+- spring-boot
+- spring-amqp
+- rabbitmq
+- messaging
+- listeners
+objectives:
+- Choosing an Ack Mode for a Call to a Partner
+statement: |
+  A Spring Boot 3.2 or 3.5 listener reads a message that asks an outside shipping company to create a delivery. The call to the partner's API can take a few seconds, and it sometimes fails with a temporary error. The team has to choose between the default AUTO acknowledgement mode and MANUAL mode.
+
+  Choose one mode and justify the choice. Explain what happens to the message in each failure case: the application crashes during the call, the partner returns a temporary error, and the partner returns a permanent error. Say when this choice would be wrong.
+examples:
+- input: 'Scenario: Choosing an Ack Mode for a Call to a Partner'
+  output: A reasoned answer that picks an ack mode, traces the three failure cases, and names the repeat-safety condition.
+reference_links:
+- https://docs.spring.io/spring-amqp/reference/
+- https://docs.spring.io/spring-boot/reference/
+concepts:
+- SPRING_BOOT.amqp-rabbit
+reference_solution: 'Model answer: AUTO is the better default here. The container acks only after the listener returns normally, so a crash during the call leaves the message unacked and it is redelivered. A temporary error is thrown as an exception, so the message is requeued or retried by the retry settings. A permanent error should be thrown as AmqpRejectAndDontRequeueException, so the message goes to the dead-letter queue. MANUAL mode is worth it only when the team needs to ack at an exact point the container cannot see, for example after a database commit that is separate from the listener. The choice is wrong when the partner call is not safe to repeat, because a redelivery then creates a second delivery at the partner; in that case the handler also needs an idempotency key sent to the partner.'
+grader: manual-review
+status: PUBLISHED

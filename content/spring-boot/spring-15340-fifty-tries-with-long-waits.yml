@@ -1,0 +1,33 @@
+id: spring-15340-fifty-tries-with-long-waits
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: A Retry Setting With Fifty Tries and Long Waits
+skills:
+- spring-boot
+- retry
+- backoff
+- dead-letter
+- messaging
+objectives:
+- A Retry Setting With Fifty Tries and Long Waits
+statement: |
+  A pull request sets the listener retry to 50 tries, with an initial interval of 10 seconds and a multiplier of 3, and no maximum interval. The author says that this makes the service reliable for any outage. The listener calls a payment-provider API that is sometimes slow.
+
+  Review the setting. List the risks, say what the reviewer should ask for, and give the change you would require before approval.
+examples:
+- input: 'Scenario: A Retry Setting With Fifty Tries and Long Waits'
+  output: A reasoned review that names the uncapped growth, the consumer hold, the repeat risk, and requires a cap, fewer tries, a dead-letter path and an idempotency key.
+reference_links:
+- https://docs.spring.io/spring-amqp/reference/
+- https://docs.spring.io/spring-boot/reference/
+concepts:
+- SPRING_BOOT.listener-retry-dlq
+reference_solution: 'Model answer: the waits grow without a cap. After about 6 tries the wait is more than a day, so one message can hold a consumer for days, and the queue behind it grows. The retry count is high enough to repeat a call to a payment provider many times, which is a risk if the call is not safe to repeat. The reviewer should ask for: a maximum interval of a few minutes; a small number of tries in the listener; a dead-letter queue for what fails after that; and an idempotency key on the provider call, so a repeat does not charge twice. Also ask for an alert on the dead-letter queue depth.'
+grader: manual-review
+status: PUBLISHED

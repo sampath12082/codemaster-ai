@@ -1,0 +1,33 @@
+id: spring-15324-where-to-store-processed-ids
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Where to Keep the Record of Handled Messages
+skills:
+- spring-boot
+- idempotency
+- deduplication
+- messaging
+- listeners
+objectives:
+- Where to Keep the Record of Handled Messages
+statement: |
+  A Spring Boot 3.0 or 3.2 service updates the status of an order when a message arrives. The team needs a record of which message IDs were handled. Two options are on the table: a row in the same database as the order, written in the same transaction as the status change, or a key in an in-memory cache with an expiry time of one day.
+
+  Choose one option and justify it. Explain what happens after a crash between the status change and the record, for each option. Say when the other option would be the better choice.
+examples:
+- input: 'Scenario: Where to Keep the Record of Handled Messages'
+  output: A reasoned answer that compares transactional and cache-based records on crash behaviour, picks one, and states when the other fits.
+reference_links:
+- https://docs.spring.io/spring-amqp/reference/
+- https://docs.spring.io/spring-boot/reference/
+concepts:
+- SPRING_BOOT.consumer-idempotency
+reference_solution: 'Model answer: the database row in the same transaction is the better choice for this work. The status change and the record either both commit or both roll back, so a crash cannot leave a changed order without a record. The in-memory cache loses its keys on restart and is not shared between instances, so a crash can cause a second status change, and a message older than one day can be processed again. The cache is a reasonable choice for work that is cheap to repeat, such as refreshing a read model, or when the only goal is to drop obvious repeats within a short window. Keep the row for the rows that must never repeat. Plan a cleanup job for old rows, so the table does not grow forever.'
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,33 @@
+id: spring-15326-singleton-map-of-seen-ids
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: A Map of Seen IDs in a Singleton Bean
+skills:
+- spring-boot
+- idempotency
+- deduplication
+- messaging
+- listeners
+objectives:
+- A Map of Seen IDs in a Singleton Bean
+statement: |
+  A pull request adds a @Component with a ConcurrentHashMap that holds every message ID the service has handled. The listener checks the map before doing the work. The author says it is fast and safe, and that it covers duplicates. The service runs as three instances behind a load balancer, and the map grows by about 50,000 IDs a day.
+
+  Review the design. List the risks, say what the reviewer should ask for, and give the change you would require before approval.
+examples:
+- input: 'Scenario: A Map of Seen IDs in a Singleton Bean'
+  output: A reasoned review that names the per-instance gap, the restart loss, the unbounded growth, and requires a shared unique-key store.
+reference_links:
+- https://docs.spring.io/spring-amqp/reference/
+- https://docs.spring.io/spring-boot/reference/
+concepts:
+- SPRING_BOOT.consumer-idempotency
+reference_solution: 'Model answer: the map is per instance. A duplicate that lands on another instance passes the check, so the design misses most duplicates once the service scales. The map is empty after each restart, so duplicates after a deploy are not caught. It also grows without limit, which is a memory risk over months. The reviewer should ask for a shared store with a unique key, such as a database table written in the same transaction as the work, plus a cleanup rule for old IDs. A concurrent map is still useful inside one instance as a short cache in front of the table, but it must not be the only record.'
+grader: manual-review
+status: PUBLISHED

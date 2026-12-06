@@ -1,0 +1,33 @@
+id: spring-15309-payment-confirmation-after-restart
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: A Confirmation Is Handled Twice After a Restart
+skills:
+- spring-boot
+- spring-amqp
+- rabbitmq
+- messaging
+- listeners
+objectives:
+- Explain why a restart can cause a repeated listener call and which fix stops the repeat.
+statement: |
+  A web shop sends a message to a queue each time a customer's payment is confirmed. A Spring Boot 3.0, 3.2 or 3.5 service with a @RabbitListener reads these messages. The service was restarted in the middle of a busy hour, and the team found that some customers got two thank-you emails. The team uses the default listener settings.
+
+  In an interview, explain why the duplicate happened and what the team should change first. Name the acknowledgement rule that causes it, and say what the listener must do to be safe when the same message comes twice.
+examples:
+- input: 'Scenario: A Confirmation Is Handled Twice After a Restart'
+  output: A reasoned answer that names at-least-once delivery, explains the missing ack, and proposes an idempotent handler before any tuning.
+reference_links:
+- https://docs.spring.io/spring-amqp/reference/
+- https://docs.spring.io/spring-boot/reference/
+concepts:
+- SPRING_BOOT.amqp-rabbit
+reference_solution: 'Model answer: the listener handled the message and sent the email, then the application stopped before the ack reached the broker. The broker saw no ack, so it redelivered the message after the restart. This is normal at-least-once delivery, not a bug in the queue. The first change is to make the handler safe to repeat: record the message ID in a store with a unique key, and skip the email when the ID is already there. The second change is to decide when the ack happens, relative to the email and the database write. Mention that only the first change stops the duplicate email; changing the ack mode alone does not.'
+grader: manual-review
+status: PUBLISHED

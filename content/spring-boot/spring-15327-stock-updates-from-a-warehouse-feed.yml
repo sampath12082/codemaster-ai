@@ -1,0 +1,33 @@
+id: spring-15327-stock-updates-from-a-warehouse-feed
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Applying Stock Updates Safely From a Message Feed
+skills:
+- spring-boot
+- idempotency
+- deduplication
+- messaging
+- listeners
+objectives:
+- Applying Stock Updates Safely From a Message Feed
+statement: |
+  A retail chain receives stock-count updates from its warehouses as messages. Each message says how many units of a product are on the shelf after a count. A Spring Boot 3.2 listener applies each update to the product's stock record. Updates from the same warehouse can arrive more than once after a network problem, and applying one twice would make the stock number wrong.
+
+  Design the listener. Explain how you spot a repeat, where the record lives, how the listener behaves when the database is down, and how old records are removed. Name one thing you would not do.
+examples:
+- input: 'Scenario: Applying Stock Updates Safely From a Message Feed'
+  output: A reasoned case study that uses a unique update ID, a same-transaction record, retry on database failure, cleanup after a retention window, and rejects a total-based key.
+reference_links:
+- https://docs.spring.io/spring-amqp/reference/
+- https://docs.spring.io/spring-boot/reference/
+concepts:
+- SPRING_BOOT.consumer-idempotency
+reference_solution: 'Model answer: each message carries a unique update ID from the warehouse. The listener writes the update ID into a processed-updates table with a unique key, in the same transaction as the stock change. A repeat fails the insert and is skipped. When the database is down, the listener throws, so the message is retried and nothing is half-written. Old rows are removed by a scheduled cleanup job after a retention period that is longer than the longest redelivery window. Do not use a stock total in the message as the key, because two counts can have the same total. Do not keep the IDs in memory, because a restart or a second instance would miss the repeat.'
+grader: manual-review
+status: PUBLISHED

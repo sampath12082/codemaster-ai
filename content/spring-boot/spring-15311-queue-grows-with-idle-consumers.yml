@@ -1,0 +1,33 @@
+id: spring-15311-queue-grows-with-idle-consumers
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: A Queue Grows While Consumers Look Idle
+skills:
+- spring-boot
+- spring-amqp
+- rabbitmq
+- messaging
+- listeners
+objectives:
+- A Queue Grows While Consumers Look Idle
+statement: |
+  A Spring Boot 3.0 service listens to a queue of order updates. The queue depth has grown from 200 to 40,000 messages over three hours. The management page shows that the consumers have 10 unacknowledged messages each, and that the number of consumers is equal to the concurrency setting. The application logs show one listener thread blocked for long periods on a slow HTTP call that has no timeout.
+
+  Describe what the team should check, in order, and what each finding would mean. Say which of these is a symptom and which is the cause.
+examples:
+- input: 'Scenario: A Queue Grows While Consumers Look Idle'
+  output: A reasoned answer that separates symptom from cause, checks the blocked thread and the missing timeout, and does not tune prefetch first.
+reference_links:
+- https://docs.spring.io/spring-amqp/reference/
+- https://docs.spring.io/spring-boot/reference/
+concepts:
+- SPRING_BOOT.amqp-rabbit
+reference_solution: 'Model answer: the queue depth is the symptom. The unacked count equal to the prefetch limit on each consumer shows the consumers hold messages and do not ack them. The blocked thread that waits on a slow call without a timeout is the likely cause, because the thread cannot ack or take new messages while it waits. Check first: the HTTP client timeout and the thread dump of the blocked thread. Second: how long one message takes, and whether the slow call is the same for every message. Third: whether the prefetch and concurrency settings matter; raising them first only adds more blocked threads. Fix: set a timeout on the call, move slow work off the listener thread if the business allows it, and alert on queue depth and on the age of the oldest message.'
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,49 @@
+id: spring-15305-prefetch-holds-unacked
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: How Many Messages One Consumer Holds
+skills:
+- spring-boot
+- spring-amqp
+- rabbitmq
+- messaging
+- listeners
+objectives:
+- How Many Messages One Consumer Holds
+statement: The program below is a small model of a consumer with a prefetch limit of 2. The broker sends a message only while the consumer holds fewer unacknowledged messages than the limit. The loop tries to send 5 messages, and the consumer never acknowledges any of them. What does the program print?
+reference_links:
+- https://docs.spring.io/spring-amqp/reference/
+- https://docs.spring.io/spring-boot/reference/
+concepts:
+- SPRING_BOOT.amqp-rabbit
+quiz:
+  snippet: |
+    public class Main {
+        public static void main(String[] args) {
+            int prefetch = 2;
+            int unacked = 0;
+            int delivered = 0;
+            for (int i = 1; i <= 5; i++) {
+                if (unacked < prefetch) {
+                    unacked++;
+                    delivered++;
+                }
+            }
+            System.out.println("delivered " + delivered + ", unacked " + unacked);
+        }
+    }
+  options:
+  - delivered 5, unacked 5
+  - delivered 2, unacked 2
+  - delivered 2, unacked 0
+  - delivered 0, unacked 2
+  answer: 1
+  explanation: 'The first two messages fit under the limit, so the consumer holds 2. The next three find unacked equal to the limit, so they are not sent. The program prints delivered 2, unacked 2. This is the broker''s rule in code: the limit caps what a consumer holds, and only an ack frees a slot. Use a prefetch limit to stop one consumer from taking all the messages. When not to lower it: if acks are slow for a reason outside the listener, a low limit only slows the work. Interview angle: ask what happens to held messages if the consumer crashes; they are redelivered.'
+grader: quiz
+status: PUBLISHED

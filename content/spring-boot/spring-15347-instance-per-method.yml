@@ -1,0 +1,56 @@
+id: spring-15347-instance-per-method
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Test Instances Versus the Shared Context
+skills:
+- spring-boot
+- testing
+- junit
+- spring-boot-test
+- integration-tests
+objectives:
+- Test Instances Versus the Shared Context
+statement: The program below is a model of a JUnit 5 test run. JUnit creates a new test class instance for each test method by default. The model counts those instances, and each test method reads its own instance number. The shared Spring context is not modelled. What does the program print?
+reference_links:
+- https://docs.spring.io/spring-boot/reference/testing/
+- https://docs.spring.io/spring-framework/reference/testing/
+concepts:
+- SPRING_BOOT.spring-boot-test
+quiz:
+  snippet: |
+    public class Main {
+        static int instances = 0;
+
+        static class TestClass {
+            final int number;
+            TestClass() {
+                instances++;
+                number = instances;
+            }
+        }
+
+        public static void main(String[] args) {
+            String[] methods = {"login", "logout", "search"};
+            String out = "";
+            for (String name : methods) {
+                TestClass t = new TestClass();
+                out += name + "=" + t.number + " ";
+            }
+            System.out.println(out.trim() + " total " + instances);
+        }
+    }
+  options:
+  - login=1 logout=1 search=1 total 1
+  - login=1 logout=2 search=3 total 3
+  - login=0 logout=0 search=0 total 0
+  - login=3 logout=3 search=3 total 3
+  answer: 1
+  explanation: 'Each method gets a new instance, so the counter goes up by one for each method. The program prints login=1 logout=2 search=3 total 3. The first option would need one shared instance, so every method would see the same number. The third option is wrong because the counter is raised before each number is read. The fourth option is wrong because each instance keeps its own number. The lesson for Spring tests: the test class object is new for every method, but a Spring context can be reused by many of them. Keep expensive setup in the context, not in a field of the test class.'
+grader: quiz
+status: PUBLISHED
