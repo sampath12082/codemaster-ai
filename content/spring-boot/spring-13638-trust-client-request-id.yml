@@ -1,0 +1,33 @@
+id: spring-13638-trust-client-request-id
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Accepting Client IDs as Authority
+skills:
+- correlation-id
+- mdc
+- request-logging
+- tracing
+objectives:
+- Accepting Client IDs as Authority
+statement: Review this design. A payments API reads the X-Request-ID header and uses it as the idempotency key for a payment, without validation. An idempotency key is a unique value that lets the server recognise a repeated request, so that the same payment is not charged twice. It also writes the value to the audit log unchanged, and the same header is forwarded to a bank partner. Identify the risks, the questions for the team and the changes you would require.
+examples:
+- input: 'Scenario: Accepting Client IDs as Authority'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://www.slf4j.org/api/org/slf4j/MDC.html
+- https://docs.spring.io/spring-boot/reference/features/logging.html
+concepts:
+- SPRING_BOOT.request-correlation-id
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Risks: a client can reuse or guess IDs, so two payments can share a key and one can be dropped as a duplicate, or a client can replay another's key. The unchecked value can contain line breaks or very long text, which forges log lines or fills storage. Forwarding it to the partner exposes internal details and may leak data. Require: keep the correlation ID separate from the idempotency key, and generate the idempotency key from a dedicated, authenticated header scoped to the client. Validate length and characters for the correlation ID, sanitise it before logging, and forward only a generated value to the partner. Measures: duplicate payment attempts, log lines with control characters, and keys that collide across clients.
+grader: manual-review
+status: PUBLISHED

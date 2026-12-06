@@ -1,0 +1,74 @@
+id: spring-13632-jakarta-correlation-filter
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: CODE_COMPLETION
+difficulty: MEDIUM
+level: L3
+title: Complete the Correlation ID Filter
+skills:
+- correlation-id
+- mdc
+- request-logging
+- tracing
+objectives:
+- Complete the Correlation ID Filter
+statement: |
+  Complete the filter for a Boot 3.x service. Read the X-Request-ID header. If it is missing, generate a random UUID. Put the value in MDC under the key requestId, set the same value as the X-Request-ID response header, continue the chain, and remove the key in a finally block. Use the jakarta.servlet types.
+
+  ```java
+  @Component
+  public class CorrelationIdFilter implements Filter {
+
+      static final String HEADER = "X-Request-ID";
+      static final String MDC_KEY = "requestId";
+
+      @Override
+      public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
+              throws IOException, ServletException {
+          // complete the body
+      }
+  }
+  ```
+examples:
+- input: A request with no X-Request-ID header
+  output: A new UUID is logged as requestId and returned in the response header
+- input: 'A request with X-Request-ID: order-42'
+  output: order-42 is used as requestId, and it is removed from MDC after the request
+reference_links:
+- https://www.slf4j.org/api/org/slf4j/MDC.html
+- https://docs.spring.io/spring-boot/reference/features/logging.html
+concepts:
+- SPRING_BOOT.request-correlation-id
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  @Component
+  public class CorrelationIdFilter implements Filter {
+
+      static final String HEADER = "X-Request-ID";
+      static final String MDC_KEY = "requestId";
+
+      @Override
+      public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
+              throws IOException, ServletException {
+          HttpServletRequest http = (HttpServletRequest) request;
+          HttpServletResponse out = (HttpServletResponse) response;
+          String id = http.getHeader(HEADER);
+          if (id == null || id.isBlank()) {
+              id = UUID.randomUUID().toString();
+          }
+          MDC.put(MDC_KEY, id);
+          try {
+              out.setHeader(HEADER, id);
+              chain.doFilter(request, response);
+          } finally {
+              MDC.remove(MDC_KEY);
+          }
+      }
+  }
+
+  Notes: a production version validates the incoming value as described in the safe-rules item before it is used, and generates a new ID when the check fails. The response header is set before the chain runs, so it is present on the response. The finally block removes the key on success and on error.
+grader: manual-review
+status: PUBLISHED

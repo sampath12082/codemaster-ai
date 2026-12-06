@@ -1,0 +1,35 @@
+id: spring-13625-thread-local-leak-in-interceptor
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Memory Grows and Requests Show Another User's Data
+skills:
+- handler-interceptors
+- preHandle
+- afterCompletion
+- web-mvc-config
+objectives:
+- Memory Grows and Requests Show Another User's Data
+statement: A service stores the current tenant in a ThreadLocal set in an interceptor's preHandle. After a few days, some requests show data for a different tenant, and heap use grows steadily. The interceptor has no afterCompletion method. Diagnose the problem, the evidence you would collect and the fix.
+examples:
+- input: 'Scenario: Memory Grows and Requests Show Another User''s Data'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-config/interceptors.html
+concepts:
+- SPRING_BOOT.handler-interceptors
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the ThreadLocal is set on a pooled servlet thread and never cleared. The next request that runs on the same thread can read the old value if its own preHandle does not set it, and each stored value keeps objects reachable, so the heap grows. Evidence: a heap histogram that shows many tenant objects, a thread dump that shows the thread pool at full size, and a test that makes two requests on one thread with a missing header.
+  Fix: clear the ThreadLocal in afterCompletion, which runs even when the handler throws, and make the tenant lookup fail closed when the value is missing. Replace the ThreadLocal with a request attribute where the code allows it.
+  Prevent: a test that asserts the ThreadLocal is empty after each request, a review rule that a set in preHandle has a matching clear in afterCompletion, and a monitor on heap growth after deploys.
+  Measures: the number of tenant objects in the heap after a load run, and cross-tenant reads found by a test.
+grader: manual-review
+status: PUBLISHED

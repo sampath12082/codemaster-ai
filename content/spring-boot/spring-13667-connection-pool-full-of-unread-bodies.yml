@@ -1,0 +1,36 @@
+id: spring-13667-connection-pool-full-of-unread-bodies
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Pool Timeouts From Unread Response Bodies
+skills:
+- webclient
+- reactive
+- non-blocking
+- timeouts
+objectives:
+- Pool Timeouts From Unread Response Bodies
+statement: A WebClient-based service reports connection acquisition timeouts after a release that added a call which reads only the status code with exchangeToMono and ignores the body on some paths. Memory is steady, but the connection count grows until the pool is full. Diagnose the cause, the evidence, and the fix.
+examples:
+- input: 'Scenario: Pool Timeouts From Unread Response Bodies'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/web/webflux-webclient.html
+- https://projectreactor.io/docs/core/release/reference/
+concepts:
+- SPRING_BOOT.web-client
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: on some paths the response body is never consumed or released, so the connection is not returned to the pool. The pool fills, and new calls wait for a connection until they time out.
+  Evidence: the pool metrics show active connections at the maximum and pending acquisitions rising, the thread dump shows calls waiting on the pool, and the code path that ignores the body is the only one whose connections are in use.
+  Fix: consume or release the body on every path, for example with bodyToMono(Void.class) for a status-only call, and use retrieve for the common case. Put the release in a shared helper so that the rule is in one place.
+  Prevent: a test that makes many calls on the no-body path and asserts the pool returns to idle, and a review rule for exchange-style calls. Measures: active and pending connections per host, acquisition timeouts, and the number of calls per status-only path.
+grader: manual-review
+status: PUBLISHED

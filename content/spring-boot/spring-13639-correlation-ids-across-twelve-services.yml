@@ -1,0 +1,33 @@
+id: spring-13639-correlation-ids-across-twelve-services
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Correlation IDs for Twelve Services and Two Queues
+skills:
+- correlation-id
+- mdc
+- request-logging
+- tracing
+objectives:
+- Correlation IDs for Twelve Services and Two Queues
+statement: 'A logistics company runs twelve Boot services, two Kafka topics and a batch job. Support needs to find every log line for a shipment from one identifier. The services use different logging patterns, two services are older Boot 2.5 applications, and the batch job runs on a schedule with no web request. Plan the change: the header and field names, the filter in each service, the producer and consumer changes, the batch job, the rollout and the verification.'
+examples:
+- input: 'Scenario: Correlation IDs for Twelve Services and Two Queues'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://www.slf4j.org/api/org/slf4j/MDC.html
+- https://docs.spring.io/spring-boot/reference/features/logging.html
+concepts:
+- SPRING_BOOT.request-correlation-id
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Plan: agree one header name (X-Request-ID) and one MDC key (requestId), and one log pattern with %X{requestId}, documented once and shared as a library. Each service gets the same filter from the shared library, with the javax version for the two Boot 2.5 services and the jakarta version for the rest, and the outbound client changes are added in the same wave. Queues: the producer writes the ID as a Kafka record header, and the consumer restores it into MDC and clears it in a finally block; a shipment that has no ID gets a new one at its first producer. Batch job: it generates one ID per run and per shipment it processes, and sets the MDC for each unit of work. Rollout: the library first, then the producers, then the consumers, then the job, with the older services last. Verification: a test that follows one shipment through a staging run and asserts the same ID in every service's output, plus a support check on a sample of real incidents. Measures: the share of log lines per service with the ID, the time to find all lines for a shipment, and the number of services still on the old pattern.
+grader: manual-review
+status: PUBLISHED

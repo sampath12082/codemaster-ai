@@ -1,0 +1,57 @@
+id: spring-13620-legacy-timing-interceptor
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Time Each Request With an Interceptor
+skills:
+- handler-interceptors
+- preHandle
+- afterCompletion
+- web-mvc-config
+objectives:
+- Time Each Request With an Interceptor
+statement: Write a timing interceptor for a Boot 2.5 or 2.7 service that uses the javax.servlet types. In preHandle, store the start time in a request attribute named startNanos and return true. In afterCompletion, read the attribute, compute the elapsed time in milliseconds, and log a line with the method, path and status. Remove nothing from the request. Handle the case where the attribute is missing, and register the interceptor for /api/**.
+examples:
+- input: GET /api/orders that returns 200 in 42 ms
+  output: A log line with GET, /api/orders, 200 and about 42 ms
+- input: A request where preHandle was never called
+  output: No exception, and no log line
+reference_links:
+- https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-config/interceptors.html
+concepts:
+- SPRING_BOOT.handler-interceptors
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  import javax.servlet.http.HttpServletRequest;
+  import javax.servlet.http.HttpServletResponse;
+  import org.springframework.web.servlet.HandlerInterceptor;
+  import org.slf4j.Logger;
+  import org.slf4j.LoggerFactory;
+
+  public class TimingInterceptor implements HandlerInterceptor {
+      private static final Logger log = LoggerFactory.getLogger(TimingInterceptor.class);
+
+      @Override
+      public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
+          request.setAttribute("startNanos", System.nanoTime());
+          return true;
+      }
+
+      @Override
+      public void afterCompletion(HttpServletRequest request, HttpServletResponse response, Object handler, Exception ex) {
+          Object start = request.getAttribute("startNanos");
+          if (start != null) {
+              long millis = (System.nanoTime() - (Long) start) / 1_000_000;
+              log.info("{} {} {} {} ms", request.getMethod(), request.getRequestURI(), response.getStatus(), millis);
+          }
+      }
+  }
+
+  Registration: registry.addInterceptor(new TimingInterceptor()).addPathPatterns("/api/**").
+  Notes: the attribute is stored on the request, not in a field, because interceptors are shared between requests. Without the null check, a request that failed before preHandle would throw inside afterCompletion and hide the original error. The code uses only Java 8 syntax, so it also runs on Boot 2.5 with Java 8.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,33 @@
+id: spring-13635-order-failure-across-three-services
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Following One Order Across Three Services
+skills:
+- correlation-id
+- mdc
+- request-logging
+- tracing
+objectives:
+- Following One Order Across Three Services
+statement: 'Interview scenario: a customer''s order fails. It passed through an API service, which called a pricing service with RestTemplate, and then published an event to a queue that an fulfilment service consumes. The logs in each service show different IDs. Explain how you would make one request ID appear in every log line, including the asynchronous consumer, and how you would verify it.'
+examples:
+- input: 'Scenario: Following One Order Across Three Services'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://www.slf4j.org/api/org/slf4j/MDC.html
+- https://docs.spring.io/spring-boot/reference/features/logging.html
+concepts:
+- SPRING_BOOT.request-correlation-id
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Approach: the API filter reads or creates the ID and puts it in MDC. Outbound calls copy the header onto each request: a ClientHttpRequestInterceptor for RestTemplate, or a filter on the WebClient builder. The event carries the ID as a message header, and the consumer reads it and puts it in MDC before handling, removing it in a finally block. Async work on a pool needs a TaskDecorator that copies the MDC. Verify: an integration test that sends one request and asserts that every service log captured in the test contains the same ID, plus a check that the consumer clears the ID after each message. Trade-offs: a correlation ID shows the request path but not timing, so for latency across services use distributed tracing. Measures: the share of log lines with the ID, and the share of messages that carry it.
+grader: manual-review
+status: PUBLISHED

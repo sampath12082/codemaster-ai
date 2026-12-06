@@ -1,0 +1,32 @@
+id: spring-13612-filter-loads-user-every-request
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: A Filter That Does Too Much on Every Request
+skills:
+- servlet-filters
+- filter-order
+- filter-registration
+objectives:
+- A Filter That Does Too Much on Every Request
+statement: Review this design. A servlet filter in an API service runs for every request, including static assets and the health check. For each request it loads the user row from the database, parses the full JSON body to read one field, and takes a global lock while it writes an access log line to a shared file. Identify the risks, the questions for the team, and the changes you would require.
+examples:
+- input: 'Scenario: A Filter That Does Too Much on Every Request'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-boot/reference/web/servlet.html
+- https://docs.spring.io/spring-framework/reference/web/webmvc/filters.html
+concepts:
+- SPRING_BOOT.servlet-filters
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Risks: the database load grows with every request, including the health probe, which can exhaust the connection pool when the probe runs often. Parsing the full body for one field costs memory and time, and reading the stream in a filter can break the controller unless the body is cached. The global lock serialises all requests, so latency rises with traffic. Require: limit the filter to /api/ paths with a registration pattern, exclude the health and static paths, and cache the user for a short period or use a token claim that needs no database call. Read the field with a streaming parser or move the check into the controller, and wrap the request if the body is needed twice. Replace the file write with an asynchronous appender. Measures: requests that reach the filter per path, database calls per request, p95 latency, and the lock wait time.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,62 @@
+id: spring-13621-interceptor-writes-then-continues
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: A 401 That Still Returns Data
+skills:
+- handler-interceptors
+- preHandle
+- afterCompletion
+- web-mvc-config
+objectives:
+- A 401 That Still Returns Data
+statement: |
+  An interceptor is meant to reject requests without the X-Api-Key header. Clients report that unauthenticated calls to /orders return a 401 but the response body also contains the order list. The interceptor is shown below. Assume a logger named log. Find the defect and fix it so that a rejected request never reaches the controller.
+
+  ```java
+  public class ApiKeyInterceptor implements HandlerInterceptor {
+      @Override
+      public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler)
+              throws Exception {
+          if (request.getHeader("X-Api-Key") == null) {
+              response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+              log.warn("missing key for {}", request.getRequestURI());
+          }
+          return true;
+      }
+  }
+  ```
+examples:
+- input: No X-Api-Key header on /orders
+  output: 401 and the controller does not run
+- input: A valid X-Api-Key header
+  output: The controller runs and the response is 200
+reference_links:
+- https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-config/interceptors.html
+concepts:
+- SPRING_BOOT.handler-interceptors
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the method sets the status and then returns true, so the handler still runs and writes the body. The status 401 and the body from the controller end up in the same response.
+  Fix: return false when the key is missing, after the response has been set, so that the chain stops.
+
+  public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler)
+          throws Exception {
+      if (request.getHeader("X-Api-Key") == null) {
+          log.warn("missing key for {}", request.getRequestURI());
+          response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+          return false;
+      }
+      return true;
+  }
+
+  Test: a MockMvc test for the missing header that asserts a 401 and an empty body, and one with a valid key. Note that the response is not committed here, so the status is taken as written. Prevent: a rule that a preHandle which writes a response must return false.
+grader: manual-review
+status: PUBLISHED

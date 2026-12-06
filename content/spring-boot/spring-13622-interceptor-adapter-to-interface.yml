@@ -1,0 +1,48 @@
+id: spring-13622-interceptor-adapter-to-interface
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Move a Config Off the Old Adapter Class
+skills:
+- handler-interceptors
+- preHandle
+- afterCompletion
+- web-mvc-config
+objectives:
+- Move a Config Off the Old Adapter Class
+statement: |
+  A Boot 2.7 service still extends WebMvcConfigurerAdapter to register its interceptors. That class is deprecated since Spring Framework 5.0, and new code should implement the interface instead. Refactor the configuration to implement WebMvcConfigurer and override only the method that is needed. Keep the same interceptor and path patterns.
+
+  ```java
+  @Configuration
+  public class WebConfig extends WebMvcConfigurerAdapter {
+      @Override
+      public void addInterceptors(InterceptorRegistry registry) {
+          registry.addInterceptor(new LocaleInterceptor()).addPathPatterns("/**");
+      }
+  }
+  ```
+examples:
+- input: A request to /catalog/items
+  output: LocaleInterceptor runs, as before
+reference_links:
+- https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-config/interceptors.html
+concepts:
+- SPRING_BOOT.handler-interceptors
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  @Configuration
+  public class WebConfig implements WebMvcConfigurer {
+      @Override
+      public void addInterceptors(InterceptorRegistry registry) {
+          registry.addInterceptor(new LocaleInterceptor()).addPathPatterns("/**");
+      }
+  }
+
+  Notes: WebMvcConfigurer has default methods, so a class implements only the methods it overrides. Keep the interceptor as a bean if it has dependencies, instead of new LocaleInterceptor(). Check that no other class in the project still extends the deprecated adapter, because a mix of the two makes the configuration order harder to follow.
+grader: manual-review
+status: PUBLISHED

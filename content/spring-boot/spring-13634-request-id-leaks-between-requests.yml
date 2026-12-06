@@ -1,0 +1,74 @@
+id: spring-13634-request-id-leaks-between-requests
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: The Previous Request's ID in the Log
+skills:
+- correlation-id
+- mdc
+- request-logging
+- tracing
+objectives:
+- The Previous Request's ID in the Log
+statement: |
+  After a deploy, support notices that log lines for a request show the request ID of a different, earlier request. The filter below is the only place that writes the ID. Assume the SLF4J MDC class is imported. Find the defect and fix it.
+
+  ```java
+  @Component
+  public class CorrelationIdFilter implements Filter {
+      @Override
+      public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
+              throws IOException, ServletException {
+          String id = ((HttpServletRequest) request).getHeader("X-Request-ID");
+          if (id == null) {
+              id = UUID.randomUUID().toString();
+          }
+          MDC.put("requestId", id);
+          chain.doFilter(request, response);
+          MDC.remove("requestId");
+      }
+  }
+  ```
+examples:
+- input: A request whose controller throws a RuntimeException
+  output: The requestId key is removed and the next request logs its own ID
+- input: Two requests on the same pooled thread
+  output: Each request logs only its own ID
+reference_links:
+- https://www.slf4j.org/api/org/slf4j/MDC.html
+- https://docs.spring.io/spring-boot/reference/features/logging.html
+concepts:
+- SPRING_BOOT.request-correlation-id
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: MDC.remove is after chain.doFilter, so when the controller throws, the remove never runs. The thread goes back to the pool with the old requestId still set, and the next request that uses that thread logs the old ID until it sets its own.
+  Fix: move the removal into a finally block.
+
+  @Component
+  public class CorrelationIdFilter implements Filter {
+      @Override
+      public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
+              throws IOException, ServletException {
+          String id = ((HttpServletRequest) request).getHeader("X-Request-ID");
+          if (id == null) {
+              id = UUID.randomUUID().toString();
+          }
+          MDC.put("requestId", id);
+          try {
+              chain.doFilter(request, response);
+          } finally {
+              MDC.remove("requestId");
+          }
+      }
+  }
+
+  Test: a MockMvc test whose controller throws, followed by a check that MDC.get("requestId") is null after the request. Prevent: a review rule that every MDC.put has a finally removal.
+grader: manual-review
+status: PUBLISHED

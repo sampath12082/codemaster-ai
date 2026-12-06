@@ -1,0 +1,33 @@
+id: spring-13666-webclient-for-streaming-partner-feed
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Streaming a Partner Feed Into the Service
+skills:
+- webclient
+- reactive
+- non-blocking
+- timeouts
+objectives:
+- Streaming a Partner Feed Into the Service
+statement: A partner pushes a continuous stream of price updates over Server-Sent Events, and the service must read it as it arrives and write each update to a database in small batches. The rest of the service is blocking Spring MVC code. Choose the client, state the trade-offs and say what would make you choose a different client.
+examples:
+- input: 'Scenario: Streaming a Partner Feed Into the Service'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/web/webflux-webclient.html
+- https://projectreactor.io/docs/core/release/reference/
+concepts:
+- SPRING_BOOT.web-client
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Decision: use WebClient for the stream, because it reads a response as a Flux and supports backpressure, so the service only takes as many updates as the database batch can absorb. RestClient and RestTemplate read the body as a whole, which does not fit a stream that never ends. Trade-offs: the stream code is reactive while the rest of the service is blocking, so isolate it in one component, bound the batch size and the buffer, and use a bounded scheduler for the database writes. Reconnect and resume with the partner's event ID. Change the choice if the stream is short and the partner sends a complete file, where a blocking client is simpler. Measures: lag between event and write, dropped or duplicated updates, and reconnects per day.
+grader: manual-review
+status: PUBLISHED

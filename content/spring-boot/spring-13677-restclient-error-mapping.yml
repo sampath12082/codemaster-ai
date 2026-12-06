@@ -1,0 +1,56 @@
+id: spring-13677-restclient-error-mapping
+technology: SPRING_BOOT
+versions:
+- '3.2'
+- '3.5'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Map Partner Errors to Domain Exceptions
+skills:
+- restclient
+- fluent-api
+- error-handling
+- builder
+objectives:
+- Map Partner Errors to Domain Exceptions
+statement: Write a method for a Boot 3.2 client that fetches an invoice by ID. A 404 returns Optional.empty. A 429 throws a RateLimited exception that carries the Retry-After header value when present. Any other 4xx or 5xx throws an InvoiceUnavailable exception with the status. Use RestClient with the injected builder and onStatus, and show the code.
+examples:
+- input: 404 for invoice 7
+  output: Optional.empty
+- input: '429 with Retry-After: 30'
+  output: RateLimited carrying 30
+- input: 503 for invoice 7
+  output: InvoiceUnavailable with status 503
+reference_links:
+- https://docs.spring.io/spring-framework/reference/integration/rest-clients.html#rest-restclient
+- https://docs.spring.io/spring-boot/reference/io/rest-client.html
+concepts:
+- SPRING_BOOT.rest-client
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  public Optional<Invoice> findInvoice(String id) {
+      try {
+          Invoice invoice = restClient.get()
+                  .uri("/invoices/{id}", id)
+                  .retrieve()
+                  .onStatus(HttpStatusCode::isError, (request, response) -> {
+                      int status = response.getStatusCode().value();
+                      if (status == 404) {
+                          throw new InvoiceNotFound(id);
+                      }
+                      if (status == 429) {
+                          throw new RateLimited(response.getHeaders().getFirst("Retry-After"));
+                      }
+                      throw new InvoiceUnavailable(id, status);
+                  })
+                  .body(Invoice.class);
+          return Optional.ofNullable(invoice);
+      } catch (InvoiceNotFound ex) {
+          return Optional.empty();
+      }
+  }
+
+  Notes: the status handler turns each error into a specific exception, and the catch maps the 404 case to Optional.empty. Exceptions thrown from the handler reach the caller unchanged, so the catch sees InvoiceNotFound. InvoiceNotFound must extend RuntimeException. Test each status with a stub server, including a 404 that must not reach the InvoiceUnavailable branch. Keep the mapping in one method so that every caller gets the same exceptions.
+grader: manual-review
+status: PUBLISHED

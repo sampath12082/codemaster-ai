@@ -1,0 +1,33 @@
+id: spring-13669-aggregator-from-resttemplate-to-webclient
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: An Aggregator Gateway Moves to WebClient
+skills:
+- webclient
+- reactive
+- non-blocking
+- timeouts
+objectives:
+- An Aggregator Gateway Moves to WebClient
+statement: 'A marketplace gateway in a Boot 2.7 service calls twelve partner and internal APIs with RestTemplate, in sequence, and the page latency is the sum of the calls. The company wants lower latency without rewriting the whole service, keeps the other endpoints blocking, and needs safe rollout. Plan the change: which calls move, the order, the timeouts and bulkheads, the testing and the measures.'
+examples:
+- input: 'Scenario: An Aggregator Gateway Moves to WebClient'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/web/webflux-webclient.html
+- https://projectreactor.io/docs/core/release/reference/
+concepts:
+- SPRING_BOOT.web-client
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Plan: move only the aggregation endpoint to WebClient, because it is the one that gains from parallel calls, and keep the rest on RestTemplate. Calls move in two steps: first the independent calls are run in parallel through Mono.zip with per-call timeouts, then the dependent calls follow after their inputs arrive. Each partner gets its own connector timeout and a concurrency limit, so that one slow partner cannot use all the connections. Testing: contract tests against recorded partner responses, a latency test with one partner slowed down, and a comparison of the page content before and after for the same inputs. Rollout: a feature flag per endpoint, a canary at a small share of traffic, and a rollback to the sequential code. Measures: page latency p95 and p99, error rate per partner, partner calls per page, and the number of endpoints still blocking.
+grader: manual-review
+status: PUBLISHED

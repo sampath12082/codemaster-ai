@@ -1,0 +1,57 @@
+id: spring-13607-legacy-max-body-filter
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Reject Oversized Requests With 413
+skills:
+- servlet-filters
+- filter-order
+- filter-registration
+objectives:
+- Reject Oversized Requests With 413
+statement: Write a javax filter for a Boot 2.5 or 2.7 service. The constructor takes maxBytes. For each request, if the Content-Length header is larger than maxBytes, respond with status 413 (Payload Too Large) and do not continue the chain. Otherwise continue the chain. Register the filter with a FilterRegistrationBean for /api/* and say why this check cannot cover chunked requests.
+examples:
+- input: Content-Length 2048 with maxBytes 1024
+  output: Status 413 and the chain does not run
+- input: Content-Length 512 with maxBytes 1024
+  output: The chain runs and the controller answers
+reference_links:
+- https://docs.spring.io/spring-boot/reference/web/servlet.html
+- https://docs.spring.io/spring-framework/reference/web/webmvc/filters.html
+concepts:
+- SPRING_BOOT.servlet-filters
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  import javax.servlet.*;
+  import javax.servlet.http.HttpServletRequest;
+  import javax.servlet.http.HttpServletResponse;
+  import java.io.IOException;
+
+  public class MaxBodyFilter implements Filter {
+      private final long maxBytes;
+
+      public MaxBodyFilter(long maxBytes) {
+          this.maxBytes = maxBytes;
+      }
+
+      @Override
+      public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
+              throws IOException, ServletException {
+          HttpServletRequest http = (HttpServletRequest) request;
+          HttpServletResponse resp = (HttpServletResponse) response;
+          if (http.getContentLengthLong() > maxBytes) {
+              resp.sendError(HttpServletResponse.SC_REQUEST_ENTITY_TOO_LARGE);
+              return;
+          }
+          chain.doFilter(request, response);
+      }
+  }
+
+  Registration: new FilterRegistrationBean<>(new MaxBodyFilter(1024)) with addUrlPatterns("/api/*").
+  Notes: a chunked request has no Content-Length, so getContentLengthLong returns -1 and the check lets it through. Enforce the real limit at the server or gateway, and keep this filter as an early, cheap check. Do not use it where the body size is decided by the content itself.
+grader: manual-review
+status: PUBLISHED

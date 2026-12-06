@@ -9,7 +9,7 @@ Target for every metric: 95%. Metrics below target are flagged INCOMPLETE.
 | Technology | Concepts | Question types | Difficulty | Versions | Coding challenges | Tagged items | Status |
 |---|---|---|---|---|---|---|---|
 | Java | 100.0% | 100.0% | 99.8% | 100.0% | 100.0% | 5736 / 5766 | COMPLETE |
-| Spring Boot | 96.0% | 95.1% | 94.7% | 95.5% | 95.0% | 2711 / 2721 | INCOMPLETE |
+| Spring Boot | 99.0% | 98.1% | 97.7% | 98.5% | 98.0% | 2795 / 2805 | COMPLETE |
 | AWS | 69.0% | 5.5% | 10.0% | 69.0% | 0.0% | 147 / 181 | INCOMPLETE |
 | Distributed systems | 100.0% | 100.0% | 98.9% | 100.0% | 100.0% | 1992 / 1992 | COMPLETE |
 | Solution architecture | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 448 / 448 | COMPLETE |
@@ -199,9 +199,9 @@ None.
 
 ## Spring Boot
 
-**Status: INCOMPLETE.** 1 of 5 metrics are below the 95% target.
+**Status: COMPLETE.** 0 of 5 metrics are below the 95% target.
 
-Published items: 2721. Tagged: 2711. Untagged: 10. Countable concepts: 200. Versions: 2.5, 2.7, 3.0, 3.2, 3.5.
+Published items: 2805. Tagged: 2795. Untagged: 10. Countable concepts: 200. Versions: 2.5, 2.7, 3.0, 3.2, 3.5.
 
 Untagged items are not counted, so every number below is a lower bound until they are tagged.
 
@@ -209,11 +209,11 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 | Metric | Achieved / possible | Value | Target | Status |
 |---|---|---|---|---|
-| Concept coverage | 192 / 200 | 96.0% | 95% | OK |
-| Question type coverage | 2663 / 2800 | 95.1% | 95% | OK |
-| Difficulty coverage | 1515 / 1600 | 94.7% | 95% | INCOMPLETE |
-| Version coverage | 864 / 905 | 95.5% | 95% | OK |
-| Coding challenge coverage | 190 / 200 | 95.0% | 95% | OK |
+| Concept coverage | 198 / 200 | 99.0% | 95% | OK |
+| Question type coverage | 2747 / 2800 | 98.1% | 95% | OK |
+| Difficulty coverage | 1563 / 1600 | 97.7% | 95% | OK |
+| Version coverage | 891 / 905 | 98.5% | 95% | OK |
+| Coding challenge coverage | 196 / 200 | 98.0% | 95% | OK |
 
 ### Coverage by domain
 
@@ -222,7 +222,7 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 | Domain | Concepts | Concept coverage | Question types | Difficulty | Status |
 |---|---|---|---|---|---|
 | Core container and dependency injection | 33 | 100.0% | 100.0% | 100.0% | OK |
-| Web and REST | 30 | 80.0% | 80.0% | 80.0% | INCOMPLETE |
+| Web and REST | 30 | 100.0% | 100.0% | 100.0% | OK |
 | Data access | 31 | 93.5% | 87.8% | 87.5% | INCOMPLETE |
 | Security | 30 | 100.0% | 100.0% | 97.5% | OK |
 | Observability and operations | 24 | 100.0% | 100.0% | 100.0% | OK |
@@ -237,58 +237,46 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 
 | Format | Items | Concepts with the format | Concepts without |
 |---|---|---|---|
-| MCQ | 198 | 192 | 8 |
-| MULTI_SELECT | 190 | 190 | 10 |
-| FILL_BLANK | 193 | 191 | 9 |
-| TRUE_FALSE | 201 | 190 | 10 |
-| OUTPUT_PREDICTION | 193 | 190 | 10 |
-| DEBUGGING | 192 | 190 | 10 |
-| CODE_COMPLETION | 191 | 190 | 10 |
-| CODING_CHALLENGE | 207 | 190 | 10 |
-| REFACTORING | 191 | 190 | 10 |
-| SCENARIO_INTERVIEW | 191 | 190 | 10 |
-| ARCHITECTURE_REVIEW | 191 | 190 | 10 |
-| DESIGN_DECISION | 191 | 190 | 10 |
-| PRODUCTION_DIAGNOSIS | 191 | 190 | 10 |
-| CASE_STUDY | 191 | 190 | 10 |
+| MCQ | 204 | 198 | 2 |
+| MULTI_SELECT | 196 | 196 | 4 |
+| FILL_BLANK | 199 | 197 | 3 |
+| TRUE_FALSE | 207 | 196 | 4 |
+| OUTPUT_PREDICTION | 199 | 196 | 4 |
+| DEBUGGING | 198 | 196 | 4 |
+| CODE_COMPLETION | 197 | 196 | 4 |
+| CODING_CHALLENGE | 213 | 196 | 4 |
+| REFACTORING | 197 | 196 | 4 |
+| SCENARIO_INTERVIEW | 197 | 196 | 4 |
+| ARCHITECTURE_REVIEW | 197 | 196 | 4 |
+| DESIGN_DECISION | 197 | 196 | 4 |
+| PRODUCTION_DIAGNOSIS | 197 | 196 | 4 |
+| CASE_STUDY | 197 | 196 | 4 |
 
 ### Difficulty levels (Level 3)
 
 | Level | Source | Items | Concepts with the level | Concepts without |
 |---|---|---|---|---|
-| L1 Beginner | not produced by the mapping | 193 | 182 | 18 |
-| L2 Basic | mapped from EASY | 391 | 191 | 9 |
-| L3 Intermediate | mapped from MEDIUM | 404 | 191 | 9 |
-| L4 Advanced | mapped from HARD | 398 | 191 | 9 |
-| L5 Senior Engineer | not produced by the mapping | 561 | 190 | 10 |
-| L6 Lead Engineer | not produced by the mapping | 191 | 190 | 10 |
-| L7 Architect | not produced by the mapping | 382 | 190 | 10 |
-| L8 Engineering Manager | not produced by the mapping | 191 | 190 | 10 |
+| L1 Beginner | not produced by the mapping | 199 | 188 | 12 |
+| L2 Basic | mapped from EASY | 403 | 197 | 3 |
+| L3 Intermediate | mapped from MEDIUM | 416 | 197 | 3 |
+| L4 Advanced | mapped from HARD | 410 | 197 | 3 |
+| L5 Senior Engineer | not produced by the mapping | 579 | 196 | 4 |
+| L6 Lead Engineer | not produced by the mapping | 197 | 196 | 4 |
+| L7 Architect | not produced by the mapping | 394 | 196 | 4 |
+| L8 Engineering Manager | not produced by the mapping | 197 | 196 | 4 |
 
 ### Versions
 
 | Version | Applicable concepts | Covered | Value |
 |---|---|---|---|
-| 2.5 | 167 | 159 | 95.2% |
-| 2.7 | 169 | 161 | 95.3% |
-| 3.0 | 176 | 167 | 94.9% |
-| 3.2 | 196 | 188 | 95.9% |
-| 3.5 | 197 | 189 | 95.9% |
+| 2.5 | 167 | 164 | 98.2% |
+| 2.7 | 169 | 166 | 98.2% |
+| 3.0 | 176 | 172 | 97.7% |
+| 3.2 | 196 | 194 | 99.0% |
+| 3.5 | 197 | 195 | 99.0% |
 
-### Missing concepts (8 of 200)
+### Missing concepts (2 of 200)
 
-
-**Web and REST > Filters and interceptors > Request pipeline**
-
-- `SPRING_BOOT.servlet-filters` Servlet filters and filter order [2.5, 2.7, 3.0, 3.2, 3.5]
-- `SPRING_BOOT.handler-interceptors` HandlerInterceptor pre-handle and after-completion hooks [2.5, 2.7, 3.0, 3.2, 3.5]
-- `SPRING_BOOT.request-correlation-id` Correlation IDs placed in MDC by a filter [2.5, 2.7, 3.0, 3.2, 3.5]
-
-**Web and REST > Outbound HTTP clients > Clients**
-
-- `SPRING_BOOT.rest-template` RestTemplate and its maintenance-mode status [2.5, 2.7, 3.0, 3.2, 3.5]
-- `SPRING_BOOT.web-client` WebClient for reactive and non-blocking calls [2.5, 2.7, 3.0, 3.2, 3.5]
-- `SPRING_BOOT.rest-client` RestClient fluent synchronous client [3.2, 3.5]
 
 **Data access > JPA and Hibernate > Fetching and performance**
 

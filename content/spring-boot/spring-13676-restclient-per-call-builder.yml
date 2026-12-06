@@ -1,0 +1,65 @@
+id: spring-13676-restclient-per-call-builder
+technology: SPRING_BOOT
+versions:
+- '3.2'
+- '3.5'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: RestClient Ignores the Application's Settings
+skills:
+- restclient
+- fluent-api
+- error-handling
+- builder
+objectives:
+- RestClient Ignores the Application's Settings
+statement: |
+  Since a release, calls from the order service to the shipping API ignore the connection timeout and the tracing header that the other services send. The client is built inside each method. Find the cause and fix it so that every call uses the application's builder.
+
+  ```java
+  @Service
+  public class ShippingService {
+
+      public ShippingQuote quote(String orderId) {
+          RestClient client = RestClient.create("https://shipping.internal");
+          return client.get()
+                  .uri("/quotes/{id}", orderId)
+                  .retrieve()
+                  .body(ShippingQuote.class);
+      }
+  }
+  ```
+examples:
+- input: quote("o-88") is called
+  output: A GET to /quotes/o-88 carries the tracing header and the timeouts set for the application
+reference_links:
+- https://docs.spring.io/spring-framework/reference/integration/rest-clients.html#rest-restclient
+- https://docs.spring.io/spring-boot/reference/io/rest-client.html
+concepts:
+- SPRING_BOOT.rest-client
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: RestClient.create builds a plain client that does not use the auto-configured RestClient.Builder. The customizers that set timeouts, interceptors for tracing and the application's converters are not applied, so each call gets the library defaults.
+  Fix: inject RestClient.Builder once, build the client in the constructor with the base URL, and reuse it.
+
+  @Service
+  public class ShippingService {
+
+      private final RestClient restClient;
+
+      public ShippingService(RestClient.Builder builder) {
+          this.restClient = builder.baseUrl("https://shipping.internal").build();
+      }
+
+      public ShippingQuote quote(String orderId) {
+          return restClient.get()
+                  .uri("/quotes/{id}", orderId)
+                  .retrieve()
+                  .body(ShippingQuote.class);
+      }
+  }
+
+  Test: a slice test that asserts the tracing header reaches a stub server, and a check that a RestClientCustomizer bean is applied. Prevent: a review rule that RestClient.create is used only in configuration code.
+grader: manual-review
+status: PUBLISHED

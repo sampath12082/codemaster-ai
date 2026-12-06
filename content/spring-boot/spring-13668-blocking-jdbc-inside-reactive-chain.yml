@@ -1,0 +1,33 @@
+id: spring-13668-blocking-jdbc-inside-reactive-chain
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Blocking Database Calls Inside a Reactive Chain
+skills:
+- webclient
+- reactive
+- non-blocking
+- timeouts
+objectives:
+- Blocking Database Calls Inside a Reactive Chain
+statement: Review this design. A WebClient-based aggregator endpoint calls a partner, and in a map operator it runs a JDBC query to look up a local mapping for each result. The team says the endpoint is fast because it is reactive. Identify the risks, the questions for the team and the changes you would require.
+examples:
+- input: 'Scenario: Blocking Database Calls Inside a Reactive Chain'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/web/webflux-webclient.html
+- https://projectreactor.io/docs/core/release/reference/
+concepts:
+- SPRING_BOOT.web-client
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Risks: JDBC blocks the thread. Inside a reactive chain the thread may be an event loop thread, which stalls every other request on it, and Reactor blocks some of these calls with an error. The per-item query multiplies database calls and can exhaust the connection pool. Require: move the lookup out of the chain, load the mapping once and cache it, or use a reactive database driver with a proper data access layer, and run any unavoidable blocking call on a bounded scheduler with subscribeOn. Test the endpoint under load with the database slowed down. Measures: database calls per request, event loop blocking warnings, and p99 latency with a slow database.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,43 @@
+id: spring-13664-onstatus-to-httpstatuscode
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Move an onStatus Handler to Framework 6
+skills:
+- webclient
+- reactive
+- non-blocking
+- timeouts
+objectives:
+- Move an onStatus Handler to Framework 6
+statement: A Boot 3.2 service still uses the onStatus predicate written for Spring Framework 5, with the HttpStatus method reference HttpStatus::is5xxServerError. Refactor the handler so that it compiles on Framework 6, where the predicate receives HttpStatusCode. Keep the same error, and extract the mapping into a named method so the rule can be tested alone.
+examples:
+- input: Partner returns 502 for SKU ABC
+  output: PricingUnavailable is emitted, as before
+reference_links:
+- https://docs.spring.io/spring-framework/reference/web/webflux-webclient.html
+- https://projectreactor.io/docs/core/release/reference/
+concepts:
+- SPRING_BOOT.web-client
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  public Mono<Price> priceFor(String sku) {
+      return webClient.get()
+              .uri("/prices/{sku}", sku)
+              .retrieve()
+              .onStatus(HttpStatusCode::is5xxServerError, response -> Mono.error(unavailable(sku)))
+              .bodyToMono(Price.class);
+  }
+
+  private static PricingUnavailable unavailable(String sku) {
+      return new PricingUnavailable(sku);
+  }
+
+  Notes: HttpStatusCode is in org.springframework.http, and its is5xxServerError method is the replacement for the HttpStatus method reference. Search the project for other onStatus calls and for HttpStatus::, since each one needs the same change. Test the predicate with a mock server that returns 502 and 503.
+grader: manual-review
+status: PUBLISHED
