@@ -1,0 +1,50 @@
+id: spring-16052-review-the-shop-design
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review the Shop Design
+skills:
+- ecommerce-design
+- service-layer
+- caching
+objectives:
+- Review a shop design and rank risks in secrets, data exposure, queries and observability.
+statement: |
+  A developer proposes this design for a Spring Boot online shop. Review it.
+
+  - REST controllers return JPA entities directly. Order entities have lazy-loaded line items, and the JSON serialiser loads them one by one for each order in a list.
+  - Product search uses a LIKE query on the description column, with no index and no paging.
+  - The main configuration file contains the payment provider's live secret key, and the file is committed to the repository.
+  - The team turned on open-in-view, and some pages load many related records in the view.
+  - There are no health checks, and no metrics for checkout.
+
+  List the main risks, rank them, and propose a better design for each. Say which problems come from Spring design and which come from shop safety.
+examples:
+- input: 'Scenario: Review the Shop Design'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+- https://docs.spring.io/spring-data/jpa/reference/jpa/query-methods.html
+- https://docs.spring.io/spring-boot/reference/web/error-handling.html
+- https://docs.spring.io/spring-framework/reference/core/beans/java/configuration-annotation.html
+concepts:
+- SPRING_BOOT.design-ecommerce
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Ranked risks:
+  1. Live secret key in the committed config: anyone with repository access can charge cards. Rotate the key now, move it to an environment variable or a secret store, and check the history.
+  2. Entities returned as JSON: data leaks and N+1 queries (one query per order for its lines). Use response DTOs and fetch joins or entity graphs for the lists shown.
+  3. Search with LIKE and no paging: slow and heavy on the database. Add paging (Slice or Page), an index, and a search index for text if needed.
+  4. Open-in-view left on: queries run while the page is rendered and hide slow code. Turn it off and load what the response needs in the service.
+  5. No health or checkout metrics: problems are found by customers. Add actuator health and checkout counters and timings.
+  Keep: a single deployable app for a small shop is a reasonable start.
+  Ask for: a load test for search and checkout, and a review of the logs for card data.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,41 @@
+id: spring-16050-where-the-cart-lives
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Where the Cart Lives
+skills:
+- ecommerce-design
+- service-layer
+- caching
+objectives:
+- Choose cart storage for a shared, load-balanced shop and explain what each option loses on restart.
+statement: |
+  Setting: a cart holds the items a shopper plans to buy before paying. The team must decide where the cart is stored. The three options are the HTTP session in the server's memory, rows in the main database, and a fast shared store such as Redis.
+
+  Give a recommendation for a Spring Boot shop that runs on three servers behind a load balancer, with about 50,000 carts a day. Explain the trade-offs of each option, when each is right, and what happens to a cart when one server restarts.
+examples:
+- input: 'Scenario: Where the Cart Lives'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+- https://docs.spring.io/spring-data/jpa/reference/jpa/query-methods.html
+- https://docs.spring.io/spring-boot/reference/web/error-handling.html
+- https://docs.spring.io/spring-framework/reference/core/beans/java/configuration-annotation.html
+concepts:
+- SPRING_BOOT.design-ecommerce
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  HTTP session in memory: simple, but a cart is lost when the server restarts or when the user lands on another server unless sessions are shared or sticky. Good for a single server only.
+  Database rows: durable and shared, simple to back up and query, and no extra system. Slower writes for each change, but 50,000 carts a day is small for a database. Good default.
+  Redis: very fast and shared, with expiry built in. Adds a new system to run, secure and monitor, and carts need a clear loss plan.
+  Recommendation: database rows with a cart table and a cart-item table, with a last-updated time and a cleanup job for old carts. It survives restarts and load balancing, and it needs no new system. Move to Redis later only if measurements show the database is the bottleneck.
+  Never store prices in the cart as the final price; recompute them at checkout.
+grader: manual-review
+status: PUBLISHED

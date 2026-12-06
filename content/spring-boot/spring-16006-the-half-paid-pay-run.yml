@@ -1,0 +1,57 @@
+id: spring-16006-the-half-paid-pay-run
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: The Half-Paid Pay Run
+skills:
+- payroll-design
+- service-layer
+- transactions
+objectives:
+- Find why a checked exception did not roll back a transaction and redesign the bank call.
+statement: |
+  The pay run is a Spring service method. Staff report that some people have a payslip for December, but no bank transfer, after the bank service failed for one person. The code is below.
+
+  ```java
+  @Service
+  public class PayRunService {
+      private final EmployeeRepository employees;
+      private final PayslipRepository payslips;
+      private final BankClient bank;
+
+      @Transactional
+      public void runMonth(String month) throws BankException {
+          for (Employee e : employees.findAll()) {
+              payslips.save(new Payslip(e.id(), month, e.netCents()));
+              bank.transfer(e.id(), e.netCents());   // throws BankException when the bank is down
+          }
+      }
+  }
+  ```
+
+  Find the cause. Explain why the payslips were kept, then give the fix. Say what you would change about where the bank call happens.
+examples:
+- input: 'Scenario: The Half-Paid Pay Run'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/rolling-back.html
+- https://docs.spring.io/spring-framework/reference/core/aop/proxying.html
+- https://docs.spring.io/spring-framework/reference/core/beans/java/configuration-annotation.html
+concepts:
+- SPRING_BOOT.design-payroll
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: BankException is a checked exception. By default Spring rolls back a @Transactional method only for unchecked exceptions (RuntimeException and Error). The exception passes out of the method as a checked exception, so Spring commits the payslips saved before the failure. That is why payslips exist without transfers.
+  Fix for the immediate bug: add rollbackFor = BankException.class to @Transactional, or wrap it in a RuntimeException.
+  Better design: the bank call should not be inside the database transaction at all. Save the payslips in one transaction, commit, then send transfers in a separate step (for example from a listener that runs after commit, or from a retry job that reads unpaid payslips). Then a bank outage does not hold database locks, and a failed transfer can be retried without redoing the payslips.
+  Test: a test where the bank throws, checking the payslip count after the call.
+grader: manual-review
+status: PUBLISHED

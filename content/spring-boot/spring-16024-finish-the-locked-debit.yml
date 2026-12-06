@@ -1,0 +1,65 @@
+id: spring-16024-finish-the-locked-debit
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: CODE_COMPLETION
+difficulty: MEDIUM
+level: L3
+title: Finish the Locked Debit
+skills:
+- banking-design
+- locking
+- repositories
+objectives:
+- Complete a locked debit method and explain why the lock comes before the balance check.
+statement: |
+  Complete the missing line in this Spring service. Assume the Account entity has a method debit(long cents) that subtracts the amount from its balance. The lock and the check are already written. Replace the TODO comment with one line that debits the account.
+
+  ```java
+  public interface AccountRepository extends JpaRepository<Account, Long> {
+      @Lock(LockModeType.PESSIMISTIC_WRITE)
+      @Query("select a from Account a where a.id = :id")
+      Optional<Account> findForUpdate(@Param("id") long id);
+  }
+
+  @Service
+  public class DebitService {
+      private final AccountRepository accounts;
+
+      public DebitService(AccountRepository accounts) {
+          this.accounts = accounts;
+      }
+
+      @Transactional
+      public void debit(long accountId, long cents) {
+          Account account = accounts.findForUpdate(accountId).orElseThrow();
+          if (account.balanceCents() < cents) {
+              throw new InsufficientFundsException(accountId);
+          }
+          // TODO: take the amount out of this account
+      }
+  }
+  ```
+
+  Explain in one sentence why the lock must be taken before the balance is read.
+examples:
+- input: 'Scenario: Finish the Locked Debit'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/rolling-back.html
+- https://docs.spring.io/spring-data/jpa/reference/jpa/locking.html
+- https://docs.spring.io/spring-framework/reference/core/aop/proxying.html
+concepts:
+- SPRING_BOOT.design-banking
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Missing line: account.debit(cents);
+  The lock is taken in findForUpdate. Another transfer that asks for the same row waits until this transaction ends. If the balance were read first, two transfers could both see enough money and both debit it.
+  Notes: the lock only works inside a transaction, which is why @Transactional is on debit. Keep the lock short. Do not call another bank while holding it.
+grader: manual-review
+status: PUBLISHED

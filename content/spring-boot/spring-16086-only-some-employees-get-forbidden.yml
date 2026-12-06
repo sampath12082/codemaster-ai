@@ -1,0 +1,62 @@
+id: spring-16086-only-some-employees-get-forbidden
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Only Some Employees Get Forbidden
+skills:
+- hrms-design
+- access-control
+- data-protection
+objectives:
+- Find why == on boxed Long values fails for large ids and move the rule into the service.
+statement: |
+  A bug report says that employees with a high id number get a 403 Forbidden error when they open their own leave page. Employees with small ids are fine. The controller method is below.
+
+  ```java
+  @RestController
+  class LeaveController {
+      private final UserRepository users;
+      private final LeaveService leaves;
+
+      LeaveController(UserRepository users, LeaveService leaves) {
+          this.users = users;
+          this.leaves = leaves;
+      }
+
+      @GetMapping("/employees/{employeeId}/leave")
+      public ResponseEntity<?> leave(@PathVariable Long employeeId, Principal principal) {
+          Long currentId = users.findByLogin(principal.getName()).getId();
+          if (currentId == employeeId) {   // both are Long objects
+              return ResponseEntity.ok(leaves.forEmployee(employeeId));
+          }
+          return ResponseEntity.status(403).build();
+      }
+  }
+  ```
+
+  Find the cause and give the fix. Then say where the rule "an employee may see their own leave" should really live.
+examples:
+- input: 'Scenario: Only Some Employees Get Forbidden'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-data/jpa/reference/jpa/query-methods.html
+- https://docs.spring.io/spring-security/reference/servlet/authorization/method-security.html
+- https://docs.spring.io/spring-security/reference/servlet/authorization/authorize-http-requests.html
+- https://docs.spring.io/spring-framework/reference/core/beans/java/configuration-annotation.html
+concepts:
+- SPRING_BOOT.design-hrms
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: both values are Long objects, so == compares object references, not numbers. Java keeps small Long values (about -128 to 127) in a cache, so two references to the same small value are the same object and == returns true. Larger values are separate objects, so == returns false even when the numbers match.
+  Fix: compare the values, for example Objects.equals(currentId, employeeId), or use long primitives for both sides.
+  Design: the rule belongs in the service, not in the controller. LeaveService.forEmployee should check that the current user is that employee, their manager, or an HR role, and throw an access error otherwise. The controller then only passes the user on.
+  Test: use an employee with an id above 1000 and assert the 200 response, next to a case for another employee.
+grader: manual-review
+status: PUBLISHED

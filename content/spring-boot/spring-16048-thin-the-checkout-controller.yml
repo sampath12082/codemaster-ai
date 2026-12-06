@@ -1,0 +1,59 @@
+id: spring-16048-thin-the-checkout-controller
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Thin the Checkout Controller
+skills:
+- ecommerce-design
+- service-layer
+- refactoring
+objectives:
+- Refactor a checkout endpoint into a thin controller, a transactional service and a response DTO.
+statement: |
+  A teammate wrote this checkout endpoint. It reads the cart, adds up the total using the browser's price, saves the order entity, charges the card, sends the e-mail, and returns the JPA entity as JSON.
+
+  ```java
+  @RestController
+  class CheckoutController {
+      @PostMapping("/checkout")
+      public Order checkout(@RequestBody Cart cart) {
+          double total = 0;
+          for (Item i : cart.items()) {
+              total += i.price() * i.qty();
+          }
+          Order order = orderRepo.save(new Order(cart.userId(), total));
+          paymentClient.charge(cart.userId(), total);
+          mailClient.send(cart.userId(), order.getId());
+          return order;
+      }
+  }
+  ```
+
+  Refactor it into a design with a thin controller, a service that owns the rule and the transaction, server-side pricing, a response DTO (a small class that holds only the fields the client needs), and the mail sent after commit. Show the key Java parts and explain each change.
+examples:
+- input: 'Scenario: Thin the Checkout Controller'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+- https://docs.spring.io/spring-data/jpa/reference/jpa/query-methods.html
+- https://docs.spring.io/spring-boot/reference/web/error-handling.html
+- https://docs.spring.io/spring-framework/reference/core/beans/java/configuration-annotation.html
+concepts:
+- SPRING_BOOT.design-ecommerce
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Controller: takes a request DTO, calls checkoutService.placeOrder(userId, lines), returns a response DTO with the order id and status. No pricing or database code.
+  Pricing: the service loads each product's price from the catalog and computes the total in cents (long or BigDecimal), never from the browser.
+  Transaction: placeOrder is @Transactional. It saves the order and reserves stock. The payment call is kept out of the database transaction, or uses a payment record with an idempotency key, so a retry does not charge twice.
+  Events: publish OrderPlaced inside the transaction; the mailer listens with AFTER_COMMIT.
+  Response: a DTO, not the entity, so internal fields and lazy relations are not serialised.
+  Why: each part can be tested alone, the price cannot be changed by the browser, and a failed payment does not leave a mail for an order that was not paid.
+grader: manual-review
+status: PUBLISHED

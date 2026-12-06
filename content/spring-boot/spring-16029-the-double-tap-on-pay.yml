@@ -1,0 +1,41 @@
+id: spring-16029-the-double-tap-on-pay
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: The Double Tap on Pay
+skills:
+- banking-design
+- transactions
+- data-integrity
+objectives:
+- Design idempotent payment requests and explain why a single transaction does not stop a double tap.
+statement: |
+  Interview setting: a customer taps Pay on a mobile banking app. The app does not get a reply in time, so it sends the same payment request again. The bank's Spring Boot API then creates two payments, and the customer pays twice.
+
+  Question for the candidate: how would you make sure one tap creates one payment? Explain why a database transaction alone does not solve it. Describe the header the client sends, where the key is stored, and what the server returns on the second request.
+examples:
+- input: 'Scenario: The Double Tap on Pay'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/rolling-back.html
+- https://docs.spring.io/spring-data/jpa/reference/jpa/locking.html
+- https://docs.spring.io/spring-framework/reference/core/aop/proxying.html
+concepts:
+- SPRING_BOOT.design-banking
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Why a transaction alone is not enough: each HTTP request is a separate transaction. The second request is a new request, so the database sees a new, valid payment, and nothing links it to the first one.
+  Design: the app creates a unique Idempotency-Key for each tap and sends it in a header. The server stores the key with the payment result in a table, with a unique constraint on the key (and customer).
+  Second request: the server finds the key, and returns the stored result (the same payment id and status) without moving money again. If the first request is still running, return 409 Conflict or wait for it, depending on the design.
+  Scope: the key is kept for a set time (for example 24 hours) and is tied to one customer and one amount, so a reused key with a different amount is rejected.
+  Tests: send the same request twice in a test, and check there is one payment row and one ledger entry.
+grader: manual-review
+status: PUBLISHED

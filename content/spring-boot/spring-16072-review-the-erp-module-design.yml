@@ -1,0 +1,50 @@
+id: spring-16072-review-the-erp-module-design
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review the ERP Module Design
+skills:
+- erp-design
+- modules
+- data-access
+objectives:
+- Review an ERP design and rank risks in secrets, scheduling, module boundaries and dependency cycles.
+statement: |
+  A developer proposes this design for a Spring Boot ERP. Review it.
+
+  - The inventory module calls the purchasing module's JPA repositories directly.
+  - There is one shared module called common that holds the entities of all other modules, so every module depends on it.
+  - Inventory and purchasing call each other in both directions, so neither can be built alone.
+  - Each module has its own nightly scheduler, and none of them uses a lock.
+  - The database connection password is in the main configuration file, in plain text, and the file is in the repository.
+
+  List the main risks, rank them, and propose a better design for each. Separate problems of Spring design from problems of data safety.
+examples:
+- input: 'Scenario: Review the ERP Module Design'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+- https://docs.spring.io/spring-data/jpa/reference/jpa/query-methods.html
+- https://docs.spring.io/spring-data/jpa/reference/jpa/entity-persistence.html
+- https://docs.spring.io/spring-framework/reference/core/aop/proxying.html
+concepts:
+- SPRING_BOOT.design-erp
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Ranked risks:
+  1. Plain-text password in the repository: anyone with access can read the database. Rotate it, move it to an environment variable or a secret store, and review the history.
+  2. Schedulers with no lock: the same nightly job runs on every server and may run twice. Add a lock (for example ShedLock) or run it on one instance.
+  3. Direct repository access across modules: no boundary, and changes in one module break another. Expose a public service interface per module and call that.
+  4. Circular dependency between inventory and purchasing: neither module can be tested or changed alone. Move the shared rule to one owner, and let the other module listen to events.
+  5. A common module with every entity: it becomes a single point of change. Keep entities inside their owning module, and share only small value types or events.
+  Keep: one deployable app for a small team is reasonable, once the boundaries are real.
+  Ask for: an ArchUnit-style test (a test that fails when one module imports another module's internal package) and a list of owned tables.
+grader: manual-review
+status: PUBLISHED

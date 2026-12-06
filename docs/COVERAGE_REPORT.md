@@ -9,7 +9,7 @@ Target for every metric: 95%. Metrics below target are flagged INCOMPLETE.
 | Technology | Concepts | Question types | Difficulty | Versions | Coding challenges | Tagged items | Status |
 |---|---|---|---|---|---|---|---|
 | Java | 100.0% | 100.0% | 99.8% | 100.0% | 100.0% | 5736 / 5766 | COMPLETE |
-| Spring Boot | 90.5% | 89.6% | 89.2% | 89.4% | 89.5% | 2549 / 2559 | INCOMPLETE |
+| Spring Boot | 93.0% | 92.1% | 91.7% | 92.2% | 92.0% | 2626 / 2636 | INCOMPLETE |
 | AWS | 69.0% | 5.5% | 10.0% | 69.0% | 0.0% | 147 / 181 | INCOMPLETE |
 | Distributed systems | 100.0% | 100.0% | 98.9% | 100.0% | 100.0% | 1992 / 1992 | COMPLETE |
 | Solution architecture | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 448 / 448 | COMPLETE |
@@ -201,7 +201,7 @@ None.
 
 **Status: INCOMPLETE.** 5 of 5 metrics are below the 95% target.
 
-Published items: 2559. Tagged: 2549. Untagged: 10. Countable concepts: 200. Versions: 2.5, 2.7, 3.0, 3.2, 3.5.
+Published items: 2636. Tagged: 2626. Untagged: 10. Countable concepts: 200. Versions: 2.5, 2.7, 3.0, 3.2, 3.5.
 
 Untagged items are not counted, so every number below is a lower bound until they are tagged.
 
@@ -209,11 +209,11 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 | Metric | Achieved / possible | Value | Target | Status |
 |---|---|---|---|---|
-| Concept coverage | 181 / 200 | 90.5% | 95% | INCOMPLETE |
-| Question type coverage | 2509 / 2800 | 89.6% | 95% | INCOMPLETE |
-| Difficulty coverage | 1427 / 1600 | 89.2% | 95% | INCOMPLETE |
-| Version coverage | 809 / 905 | 89.4% | 95% | INCOMPLETE |
-| Coding challenge coverage | 179 / 200 | 89.5% | 95% | INCOMPLETE |
+| Concept coverage | 186 / 200 | 93.0% | 95% | INCOMPLETE |
+| Question type coverage | 2579 / 2800 | 92.1% | 95% | INCOMPLETE |
+| Difficulty coverage | 1467 / 1600 | 91.7% | 95% | INCOMPLETE |
+| Version coverage | 834 / 905 | 92.2% | 95% | INCOMPLETE |
+| Coding challenge coverage | 184 / 200 | 92.0% | 95% | INCOMPLETE |
 
 ### Coverage by domain
 
@@ -230,52 +230,52 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 | Testing | 9 | 100.0% | 100.0% | 100.0% | OK |
 | Performance and startup | 5 | 100.0% | 100.0% | 100.0% | OK |
 | Migration and versions | 5 | 100.0% | 100.0% | 100.0% | OK |
-| Architecture | 25 | 80.0% | 80.0% | 80.0% | INCOMPLETE |
+| Architecture | 25 | 100.0% | 100.0% | 100.0% | OK |
 | Design principles in Spring | 3 | 100.0% | 100.0% | 100.0% | OK |
 
 ### Question formats (Level 2)
 
 | Format | Items | Concepts with the format | Concepts without |
 |---|---|---|---|
-| MCQ | 185 | 181 | 19 |
-| MULTI_SELECT | 179 | 179 | 21 |
-| FILL_BLANK | 182 | 180 | 20 |
-| TRUE_FALSE | 184 | 179 | 21 |
-| OUTPUT_PREDICTION | 182 | 179 | 21 |
-| DEBUGGING | 181 | 179 | 21 |
-| CODE_COMPLETION | 180 | 179 | 21 |
-| CODING_CHALLENGE | 196 | 179 | 21 |
-| REFACTORING | 180 | 179 | 21 |
-| SCENARIO_INTERVIEW | 180 | 179 | 21 |
-| ARCHITECTURE_REVIEW | 180 | 179 | 21 |
-| DESIGN_DECISION | 180 | 179 | 21 |
-| PRODUCTION_DIAGNOSIS | 180 | 179 | 21 |
-| CASE_STUDY | 180 | 179 | 21 |
+| MCQ | 191 | 186 | 14 |
+| MULTI_SELECT | 184 | 184 | 16 |
+| FILL_BLANK | 187 | 185 | 15 |
+| TRUE_FALSE | 195 | 184 | 16 |
+| OUTPUT_PREDICTION | 187 | 184 | 16 |
+| DEBUGGING | 186 | 184 | 16 |
+| CODE_COMPLETION | 185 | 184 | 16 |
+| CODING_CHALLENGE | 201 | 184 | 16 |
+| REFACTORING | 185 | 184 | 16 |
+| SCENARIO_INTERVIEW | 185 | 184 | 16 |
+| ARCHITECTURE_REVIEW | 185 | 184 | 16 |
+| DESIGN_DECISION | 185 | 184 | 16 |
+| PRODUCTION_DIAGNOSIS | 185 | 184 | 16 |
+| CASE_STUDY | 185 | 184 | 16 |
 
 ### Difficulty levels (Level 3)
 
 | Level | Source | Items | Concepts with the level | Concepts without |
 |---|---|---|---|---|
-| L1 Beginner | not produced by the mapping | 176 | 171 | 29 |
-| L2 Basic | mapped from EASY | 367 | 180 | 20 |
-| L3 Intermediate | mapped from MEDIUM | 382 | 180 | 20 |
-| L4 Advanced | mapped from HARD | 376 | 180 | 20 |
-| L5 Senior Engineer | not produced by the mapping | 528 | 179 | 21 |
-| L6 Lead Engineer | not produced by the mapping | 180 | 179 | 21 |
-| L7 Architect | not produced by the mapping | 360 | 179 | 21 |
-| L8 Engineering Manager | not produced by the mapping | 180 | 179 | 21 |
+| L1 Beginner | not produced by the mapping | 187 | 176 | 24 |
+| L2 Basic | mapped from EASY | 378 | 185 | 15 |
+| L3 Intermediate | mapped from MEDIUM | 392 | 185 | 15 |
+| L4 Advanced | mapped from HARD | 386 | 185 | 15 |
+| L5 Senior Engineer | not produced by the mapping | 543 | 184 | 16 |
+| L6 Lead Engineer | not produced by the mapping | 185 | 184 | 16 |
+| L7 Architect | not produced by the mapping | 370 | 184 | 16 |
+| L8 Engineering Manager | not produced by the mapping | 185 | 184 | 16 |
 
 ### Versions
 
 | Version | Applicable concepts | Covered | Value |
 |---|---|---|---|
-| 2.5 | 167 | 148 | 88.6% |
-| 2.7 | 169 | 150 | 88.8% |
-| 3.0 | 176 | 156 | 88.6% |
-| 3.2 | 196 | 177 | 90.3% |
-| 3.5 | 197 | 178 | 90.4% |
+| 2.5 | 167 | 153 | 91.6% |
+| 2.7 | 169 | 155 | 91.7% |
+| 3.0 | 176 | 161 | 91.5% |
+| 3.2 | 196 | 182 | 92.9% |
+| 3.5 | 197 | 183 | 92.9% |
 
-### Missing concepts (19 of 200)
+### Missing concepts (14 of 200)
 
 
 **Web and REST > Filters and interceptors > Request pipeline**
@@ -309,14 +309,6 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 
 - `SPRING_BOOT.kafka-listeners` @KafkaListener consumers and offset commit modes [2.5, 2.7, 3.0, 3.2, 3.5]
 - `SPRING_BOOT.kafka-producer` KafkaTemplate and delivery guarantees (acks) [2.5, 2.7, 3.0, 3.2, 3.5]
-
-**Architecture > Reference systems > System design scenarios**
-
-- `SPRING_BOOT.design-payroll` Design a payroll system with Spring Boot services [2.5, 2.7, 3.0, 3.2, 3.5]
-- `SPRING_BOOT.design-banking` Design a banking system with Spring Boot services [2.5, 2.7, 3.0, 3.2, 3.5]
-- `SPRING_BOOT.design-ecommerce` Design an e-commerce platform with Spring Boot services [2.5, 2.7, 3.0, 3.2, 3.5]
-- `SPRING_BOOT.design-erp` Design an ERP system with Spring Boot services [2.5, 2.7, 3.0, 3.2, 3.5]
-- `SPRING_BOOT.design-hrms` Design an HRMS system with Spring Boot services [2.5, 2.7, 3.0, 3.2, 3.5]
 
 ### Untagged published items
 

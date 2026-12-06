@@ -1,0 +1,45 @@
+id: spring-16013-from-monthly-batch-to-on-demand-pay
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: From Monthly Batch to On-Demand Pay
+skills:
+- payroll-design
+- service-layer
+- transactions
+objectives:
+- Design a payroll system end to end with transactions, retries, idempotency, tests and a safe migration.
+statement: |
+  Case setting: a company pays 4,000 staff once a month with a Spring Boot batch that runs for two hours. Managers now want to pay a new starter on the same day they join, and to see the result in a web page within a minute. The current code has one big service class, a scheduled job, and a bank call inside a database transaction.
+
+  Design the new payroll system with Spring Boot services. Cover: the service boundaries, which work is done in a database transaction, how the bank call is made and retried, how a pay run stays safe if it runs twice, how the team tests it, how to measure it in production, and how to move from the old batch without paying anyone twice. Explain each technology choice in plain words, and say what you would not do.
+examples:
+- input: 'Scenario: From Monthly Batch to On-Demand Pay'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/rolling-back.html
+- https://docs.spring.io/spring-framework/reference/core/aop/proxying.html
+- https://docs.spring.io/spring-framework/reference/core/beans/java/configuration-annotation.html
+concepts:
+- SPRING_BOOT.design-payroll
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Boundaries: a Payroll service for pay runs and payslips, a Tax service for rules with effective dates, an Employee service for staff data, and a Bank adapter for transfers. Each is a Spring bean behind an interface, so tests can replace the bank with a fake.
+  Transactions: one @Transactional method per payslip batch in the Payroll service, short and with no network calls. The bank transfer runs after commit through an event (@TransactionalEventListener with AFTER_COMMIT) or an outbox table written in the same transaction and read by a relay.
+  Retries: the bank adapter retries with a limit and a delay. Each transfer uses an idempotency key (employee and pay run id), so a retry does not pay twice.
+  Double runs: a unique constraint on (employee, pay run), plus a check in the service.
+  Scheduling: the monthly batch still uses @Scheduled, with a lock (for example ShedLock) so only one server runs it.
+  Testing: unit tests for tax rules, @SpringBootTest with a real database in a container for the save path, and a fake bank for the transfer path.
+  Measures: pay run duration, failed transfers, retries, and duplicate-key errors, with alerts.
+  Migration: run the new pay run in shadow mode for one month, compare each payslip with the old batch, then switch. Do not pay from both systems in the same month.
+  Not to do: put all 4,000 transfers in one transaction; use double for money; put rules in controllers.
+grader: manual-review
+status: PUBLISHED

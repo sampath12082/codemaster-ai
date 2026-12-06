@@ -1,0 +1,41 @@
+id: spring-16031-balances-off-after-a-cache-change
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Balances Off After a Cache Change
+skills:
+- banking-design
+- transactions
+- data-integrity
+objectives:
+- Diagnose stale cached balances after writes and choose an eviction or no-cache design.
+statement: |
+  Incident setting: customers see a balance that is different from their transaction list, but only in the mobile app. The web app shows the right number. The team added caching last week. The account balance read method has the annotation @Cacheable("balances"). Transfers write the account table, but the transfer method has no cache eviction. The cache expires after 30 minutes.
+
+  Diagnose the cause, state what evidence you would collect, give an immediate fix, and a design change that stops this kind of problem.
+examples:
+- input: 'Scenario: Balances Off After a Cache Change'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/rolling-back.html
+- https://docs.spring.io/spring-data/jpa/reference/jpa/locking.html
+- https://docs.spring.io/spring-framework/reference/core/aop/proxying.html
+concepts:
+- SPRING_BOOT.design-banking
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the balance read is cached, and the write path does not remove the old value. After a transfer, reads return the old balance until the cache entry expires. The web app may read directly without the cache, which explains why it looks right.
+  Evidence: compare the cached value with the database value for one account; cache hit and miss metrics; the timestamp of the last transfer against the cache entry time; which endpoints use the cache.
+  Immediate fix: evict the balances entry for affected accounts, or clear the cache, and tell customers the balance will refresh.
+  Design fix: use @CacheEvict on the transfer write path (evict after the transaction commits, not before), or do not cache money balances at all. For a bank, a fresh read from the ledger is usually better than a cached balance.
+  Measure: a daily check that cached and stored balances match for a sample of accounts, and an alert on mismatches.
+grader: manual-review
+status: PUBLISHED

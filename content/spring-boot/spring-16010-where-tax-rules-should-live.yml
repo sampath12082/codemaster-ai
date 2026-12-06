@@ -1,0 +1,40 @@
+id: spring-16010-where-tax-rules-should-live
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Where Tax Rules Should Live
+skills:
+- payroll-design
+- service-layer
+- transactions
+objectives:
+- Choose where changing business rules live and justify the choice with trade-offs.
+statement: |
+  Setting: tax rules are the percentages a company must take from pay. They change every year, and sometimes a rule starts in the middle of a year. The team asks: should the rules be Java code, a settings file, or a database table that the finance team can edit through an admin screen?
+
+  Give your recommendation for a Spring Boot payroll service. Explain the trade-offs, when each option is right, and when it is wrong. Say how a pay run from last year is recalculated the same way later.
+examples:
+- input: 'Scenario: Where Tax Rules Should Live'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/rolling-back.html
+- https://docs.spring.io/spring-framework/reference/core/aop/proxying.html
+- https://docs.spring.io/spring-framework/reference/core/beans/java/configuration-annotation.html
+concepts:
+- SPRING_BOOT.design-payroll
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Option 1, Java code: safest for logic that needs tests, but every change needs a release. Good for a fixed rule, bad for yearly changes.
+  Option 2, application settings (@ConfigurationProperties bound and validated): good for a few values that change rarely. Changes need a restart and a deploy path, and they cannot hold a start date per rule.
+  Option 3, database table with effective-from and effective-to dates: right when rules change often and need history. Needs an admin screen, validation, and an audit log. Recalculating an old run uses the rule that was valid on that date, so the numbers match.
+  Recommendation: a database table of rules with effective dates, read through a small service that is unit tested, with a seed migration (Flyway or Liquibase) for the current rules. Keep the calculation code pure, so it is easy to test. Not recommended: a settings file, because it cannot show which rule applied to an old payslip.
+grader: manual-review
+status: PUBLISHED

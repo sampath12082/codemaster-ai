@@ -1,0 +1,58 @@
+id: spring-16066-the-update-that-never-saved
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: The Update That Never Saved
+skills:
+- erp-design
+- modules
+- data-access
+objectives:
+- Find why a write inside a readOnly transaction is silently not saved and separate the read from the write.
+statement: |
+  A user says that the "last reported" date on a supplier does not change after a report runs. The data is not saved, and no error appears. The service method is below.
+
+  ```java
+  @Service
+  public class SupplierReportService {
+      private final SupplierRepository suppliers;
+
+      public SupplierReportService(SupplierRepository suppliers) {
+          this.suppliers = suppliers;
+      }
+
+      @Transactional(readOnly = true)
+      public String runReport(long supplierId) {
+          Supplier s = suppliers.findById(supplierId).orElseThrow();
+          s.setLastReportedAt(Instant.now());   // the change the user expects to be saved
+          return "Report for " + s.getName();
+      }
+  }
+  ```
+
+  Find the cause and give the fix. Explain what readOnly = true tells Spring about this transaction.
+examples:
+- input: 'Scenario: The Update That Never Saved'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+- https://docs.spring.io/spring-data/jpa/reference/jpa/query-methods.html
+- https://docs.spring.io/spring-data/jpa/reference/jpa/entity-persistence.html
+- https://docs.spring.io/spring-framework/reference/core/aop/proxying.html
+concepts:
+- SPRING_BOOT.design-erp
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the method is marked readOnly = true, which tells Spring that the transaction only reads. Spring sets the Hibernate flush mode to manual for read-only transactions, so the changed entity is not written when the transaction commits. No error is raised, because nothing tries to write.
+  Fix: split the method. Keep the report read-only, and move the timestamp update into a separate method with a plain @Transactional, called from the service through another bean, or update it with an explicit repository update query in a write transaction.
+  Also: some database drivers set a connection to read-only, which can make writes fail loudly. Do not rely on readOnly for security.
+  Test: run the method, then reload the supplier in a new transaction and check the timestamp.
+grader: manual-review
+status: PUBLISHED

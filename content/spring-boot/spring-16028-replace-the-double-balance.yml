@@ -1,0 +1,55 @@
+id: spring-16028-replace-the-double-balance
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace the Double Balance
+skills:
+- banking-design
+- refactoring
+- locking
+objectives:
+- Refactor a double-based transfer into cents, a checked balance, a lock and a named exception.
+statement: |
+  This transfer code works in a demo, but it is not safe for real money. It stores money as a double. It has no lock, and it checks for a negative balance only after the change is made.
+
+  ```java
+  @Transactional
+  public void transfer(Long from, Long to, double amount) {
+      Account a = repo.findById(from).get();
+      Account b = repo.findById(to).get();
+      a.setBalance(a.getBalance() - amount);
+      b.setBalance(b.getBalance() + amount);
+      if (a.getBalance() < 0) {
+          throw new RuntimeException("no money");
+      }
+  }
+  ```
+
+  Refactor it. Use whole cents (long). Check the balance before the change. Lock the source account. Use a clear exception type with a clear message. Show the new method and the repository method you need.
+examples:
+- input: 'Scenario: Replace the Double Balance'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/rolling-back.html
+- https://docs.spring.io/spring-data/jpa/reference/jpa/locking.html
+- https://docs.spring.io/spring-framework/reference/core/aop/proxying.html
+concepts:
+- SPRING_BOOT.design-banking
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Money: change amount to long cents, and the balance fields to long cents. Keep a unit in the name, for example amountCents.
+  Check first: if a.balanceCents() < amountCents, throw InsufficientFundsException before any change. Checking after the change means the rollback has to undo it.
+  Lock: a repository method with @Lock(LockModeType.PESSIMISTIC_WRITE) and @Query, used for the source account. Lock the two accounts in a fixed order (for example smaller id first) so two opposite transfers cannot wait for each other forever.
+  Debit and credit: a.debit(amountCents) and b.credit(amountCents), with each rule inside the entity.
+  Exception: a named checked or unchecked exception such as InsufficientFundsException, which the controller maps to a clear 422 response.
+  Ledger: also write a ledger entry for each side.
+grader: manual-review
+status: PUBLISHED
