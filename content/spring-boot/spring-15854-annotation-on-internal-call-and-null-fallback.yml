@@ -1,0 +1,38 @@
+id: spring-15854-annotation-on-internal-call-and-null-fallback
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Reviewing Breaker Code on Boot 3.5
+skills:
+- spring-boot
+- resilience4j
+- circuit-breaker
+- fault-tolerance
+- microservices
+objectives:
+- Reviewing Breaker Code on Boot 3.5
+statement: A Spring Boot 3.5 service has a public method getPrice that calls the pricing API. It is annotated with @CircuitBreaker and a fallback method that returns null. Inside the same class, another method calls getPrice directly. The team says the breaker protects the whole service. Review this code.
+examples:
+- input: 'Scenario: Reviewing Breaker Code on Boot 3.5'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://resilience4j.readme.io/docs/circuitbreaker
+- https://docs.spring.io/spring-boot/reference/
+concepts:
+- SPRING_BOOT.circuit-breaker
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Finding 1: the internal call from the same class does not go through the Spring proxy, so the breaker is skipped. Move the call to another bean, or call it through the proxy.
+  Finding 2: the fallback returns null. Callers that do not check for null will fail with a NullPointerException, which hides the real cause. Return a clear value, such as the last known price with a timestamp, or throw a specific exception that the caller handles.
+  Finding 3: the claim that the breaker protects the whole service is wrong. It protects only calls that go through the proxy and only the calls to pricing.
+  Recommendation: move the remote call into a small client bean, keep the breaker on that bean, and write a fallback that returns a typed result. Add a test that calls the method from another bean and checks the fallback.
+  Good parts: the fallback exists, and the breaker name is specific.
+grader: manual-review
+status: PUBLISHED

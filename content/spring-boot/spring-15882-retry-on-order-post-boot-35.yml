@@ -1,0 +1,40 @@
+id: spring-15882-retry-on-order-post-boot-35
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Reviewing a Retry on an Order Create Call on Boot 3.5
+skills:
+- spring-boot
+- resilience4j
+- retry
+- backoff
+- jitter
+- fault-tolerance
+objectives:
+- Reviewing a Retry on an Order Create Call on Boot 3.5
+statement: A Spring Boot 3.5 service has a method that posts a new order to an external order API. It is annotated with @Retry, with 10 attempts and no wait, and no idempotency key is sent. The team says the retry makes the service more reliable. Review this design.
+examples:
+- input: 'Scenario: Reviewing a Retry on an Order Create Call on Boot 3.5'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://resilience4j.readme.io/docs/retry
+- https://docs.spring.io/spring-boot/reference/
+concepts:
+- SPRING_BOOT.retry-backoff
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Finding 1: a post with no idempotency key can create several orders after a timeout. The retry is not safe here.
+  Finding 2: 10 attempts with no wait sends a burst of calls to a struggling service, which can make the outage longer.
+  Finding 3: the retry hides failures unless each attempt is logged and the final failure is reported.
+  Recommendation: send an idempotency key, built from a stable order id. Use 3 attempts with exponential backoff and jitter. Retry only on connection errors and 503. Report the final error to the caller, and keep the order in a pending state until the result is known.
+  Good parts: the team wants more reliability, and a retry is a reasonable tool once the call is safe.
+  Test: a stub that succeeds but times out on the first attempt, and a check that exactly one order exists.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,71 @@
+id: spring-15861-semaphore-permits-output
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Which Calls Get a Permit
+skills:
+- spring-boot
+- resilience4j
+- bulkhead
+- thread-pools
+- fault-tolerance
+objectives:
+- Which Calls Get a Permit
+statement: What does this plain Java program print? It models a semaphore bulkhead with 2 permits. Three calls try to get a permit, then one permit is given back, and one more call tries.
+reference_links:
+- https://resilience4j.readme.io/docs/bulkhead
+- https://docs.spring.io/spring-boot/reference/
+concepts:
+- SPRING_BOOT.bulkhead
+quiz:
+  snippet: |
+    import java.util.concurrent.Semaphore;
+
+    public class Main {
+        public static void main(String[] args) {
+            Semaphore permits = new Semaphore(2);
+            for (int call = 1; call <= 3; call++) {
+                boolean got = permits.tryAcquire();
+                System.out.println("call " + call + " got permit: " + got);
+            }
+            permits.release();
+            System.out.println("after release: " + permits.tryAcquire());
+        }
+    }
+  options:
+  - |
+    call 1 got permit: true
+    call 2 got permit: true
+    call 3 got permit: false
+    after release: true
+  - |
+    call 1 got permit: true
+    call 2 got permit: true
+    call 3 got permit: true
+    after release: true
+  - |
+    call 1 got permit: true
+    call 2 got permit: true
+    call 3 got permit: false
+    after release: false
+  - |
+    call 1 got permit: false
+    call 2 got permit: true
+    call 3 got permit: true
+    after release: true
+  answer: 0
+  explanation: |
+    The semaphore starts with 2 permits. Calls 1 and 2 each take one, so the count reaches 0. Call 3 finds no permit, and tryAcquire returns false without waiting.
+
+    release gives one permit back, so the count is 1 again. The last tryAcquire gets it and returns true.
+
+    The second option is wrong because the semaphore has only 2 permits. The third option is wrong because a permit was returned. The fourth option is wrong because call 1 gets a permit when the count is 2.
+grader: quiz
+status: PUBLISHED

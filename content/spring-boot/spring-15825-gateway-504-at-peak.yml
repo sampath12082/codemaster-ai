@@ -1,0 +1,39 @@
+id: spring-15825-gateway-504-at-peak
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Gateway Returns 504 Only During Peak Hours
+skills:
+- spring-boot
+- spring-cloud-gateway
+- api-gateway
+- routing
+- microservices
+objectives:
+- Gateway Returns 504 Only During Peak Hours
+statement: During the lunch peak, the gateway returns 504 Gateway Timeout for about one in ten requests to the order service. The order service's own logs show most of those requests finishing in under a second. The team has no changes in the last week. The on-call engineer asks where to look first.
+examples:
+- input: 'Scenario: Gateway Returns 504 Only During Peak Hours'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-cloud-gateway/reference/
+- https://docs.spring.io/spring-boot/reference/
+concepts:
+- SPRING_BOOT.api-gateway
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Look at the timeouts in order: the gateway's response timeout for the route, the client timeout in the gateway's HTTP pool, and the connect timeout. A slow connection or a full connection pool at peak gives 504 even when the service is fast.
+  Check the pool: a connection pool that is too small makes requests wait for a free connection. Check the active and pending connection metrics.
+  Check the service: thread pool queue length and database pool wait time at peak. The fast logs may only cover the work inside the service, not the time spent queued before it.
+  Check the network: DNS or service discovery lookups that fail and retry at peak.
+  Fix options: raise the pool size with a load test, set a clear timeout per route, add a circuit breaker filter so a slow service fails fast, and add a capacity alert.
+  Do not: raise every timeout to a large value. It hides the slow part and holds threads longer.
+grader: manual-review
+status: PUBLISHED

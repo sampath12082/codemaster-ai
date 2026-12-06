@@ -1,0 +1,38 @@
+id: spring-15866-semaphore-or-thread-pool
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Semaphore or Thread-Pool Bulkhead for Outside Calls
+skills:
+- spring-boot
+- resilience4j
+- bulkhead
+- thread-pools
+- fault-tolerance
+objectives:
+- Semaphore or Thread-Pool Bulkhead for Outside Calls
+statement: A team's Spring Boot 3.2 service calls three outside APIs. Two are blocking calls made in normal service methods. One returns a CompletableFuture and runs asynchronously. The team asks whether to use a semaphore bulkhead or a thread-pool bulkhead for each. Choose and explain the trade-offs.
+examples:
+- input: 'Scenario: Semaphore or Thread-Pool Bulkhead for Outside Calls'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://resilience4j.readme.io/docs/bulkhead
+- https://docs.spring.io/spring-boot/reference/
+concepts:
+- SPRING_BOOT.bulkhead
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Recommended: use a semaphore bulkhead for the two blocking calls, and a thread-pool bulkhead for the async one.
+  Why: a semaphore bulkhead adds no threads. The blocking calls already use the request thread, so a semaphore is enough to limit them. A thread-pool bulkhead gives the async call its own threads and queue, so a slow call cannot block the request threads.
+  Trade-offs: a thread-pool bulkhead uses more memory, needs tuning for core size, maximum size and queue size, and adds a queue wait that counts toward timeouts. A semaphore bulkhead can reject calls when all permits are used, with no queue.
+  When not to use either: a fast call that never waits, where a limit adds noise.
+  Measure: permits in use, queue length, rejected calls and wait time for each bulkhead.
+grader: manual-review
+status: PUBLISHED

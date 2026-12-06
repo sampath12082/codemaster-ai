@@ -1,0 +1,39 @@
+id: spring-15839-calls-to-terminating-pod
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Errors Only During Scale-Down
+skills:
+- spring-boot
+- spring-cloud
+- service-discovery
+- eureka
+- kubernetes
+objectives:
+- Errors Only During Scale-Down
+statement: During a scale-down at night, the order service logs a burst of connection reset errors for about 30 seconds. The payments service logs a clean shutdown for every pod. The payments service uses Eureka, and its instances are removed after the heartbeat expires. The team asks why the errors happen only while pods stop.
+examples:
+- input: 'Scenario: Errors Only During Scale-Down'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-cloud-netflix/reference/
+- https://docs.spring.io/spring-cloud-kubernetes/reference/
+- https://docs.spring.io/spring-boot/reference/
+concepts:
+- SPRING_BOOT.service-discovery
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: a stopping pod keeps receiving calls for a short time. Eureka removes an instance only after its heartbeat expires, so callers still have it in their list. The pod closes its connections while requests are on the way.
+  Fix: on shutdown, deregister the instance first, wait for a short drain period, then stop. In Spring Boot, enable graceful shutdown so in-flight requests finish. Keep the heartbeat and eviction values in step with the drain time.
+  Client side: retry an idempotent call once when the error is connection reset or connection refused, and let the load balancer skip the failed instance.
+  Check: look at the timeline of pod deletion events against the error times, and at the Eureka registry changes.
+  Measure: error count during a scripted scale-down in staging, before and after.
+grader: manual-review
+status: PUBLISHED

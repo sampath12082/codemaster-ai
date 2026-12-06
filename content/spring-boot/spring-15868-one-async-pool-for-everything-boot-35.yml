@@ -1,0 +1,39 @@
+id: spring-15868-one-async-pool-for-everything-boot-35
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Reviewing One Thread Pool for All Outside Calls on Boot 3.5
+skills:
+- spring-boot
+- resilience4j
+- bulkhead
+- thread-pools
+- fault-tolerance
+objectives:
+- Reviewing One Thread Pool for All Outside Calls on Boot 3.5
+statement: A Spring Boot 3.5 service sends all outside calls through one @Async thread pool with 20 threads. Payments, shipping and reviews all use it. The team says the pool protects the service, because it caps the number of threads. Review this design.
+examples:
+- input: 'Scenario: Reviewing One Thread Pool for All Outside Calls on Boot 3.5'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://resilience4j.readme.io/docs/bulkhead
+- https://docs.spring.io/spring-boot/reference/
+concepts:
+- SPRING_BOOT.bulkhead
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Finding 1: one pool is a shared resource. A slow reviews service can fill all 20 threads, so payments and shipping calls wait or fail, which is the failure a bulkhead is meant to stop.
+  Finding 2: the cap protects the app's memory, but it does not protect each dependency. The claim that the pool protects the service is only partly true.
+  Finding 3: the queue for the async pool is probably unbounded by default, so calls can wait with no limit.
+  Recommendation: one bulkhead per dependency, each with a size that matches its traffic. Set a bounded queue, and reject calls that cannot start in time. Keep payments as the most protected.
+  Good parts: the team caps threads, which is the right instinct.
+  Test: slow the reviews stub, then check that payments calls still succeed.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,39 @@
+id: spring-15879-shipping-created-twice
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Two Shipments Created After a Timeout
+skills:
+- spring-boot
+- resilience4j
+- retry
+- backoff
+- jitter
+- fault-tolerance
+objectives:
+- Two Shipments Created After a Timeout
+statement: An order service calls a shipping API to create a shipment. The call times out after 3 seconds, so the order service retries it with a 2 second wait. Customers now receive two shipments for one order. The interviewer asks how this happened and how you would stop it.
+examples:
+- input: 'Scenario: Two Shipments Created After a Timeout'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://resilience4j.readme.io/docs/retry
+- https://docs.spring.io/spring-boot/reference/
+concepts:
+- SPRING_BOOT.retry-backoff
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: a timeout does not say whether the first request worked. The shipping service may have created the shipment and then been slow to reply. The retry was then a second create, not a repeat of a read.
+  Fix: send an idempotency key with the create request, made from the order id. The shipping API stores the key and returns the same shipment for a repeat. Check that the shipping API really supports this before relying on it.
+  Also: retry only errors that show nothing was done, such as a connection refused. For a timeout on a create, look up the order's shipment first, then decide.
+  Check: a test that makes the stub create the shipment and then time out, and confirms one shipment exists after the retry.
+  Do not: remove the retry. That only moves the failure to the customer.
+grader: manual-review
+status: PUBLISHED

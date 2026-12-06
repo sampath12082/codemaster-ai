@@ -1,0 +1,38 @@
+id: spring-15809-receipt-sent-twice
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Receipt Email Sent Twice After a Retry
+skills:
+- spring-boot
+- spring-events
+- event-driven-architecture
+- transactions
+- messaging
+objectives:
+- Receipt Email Sent Twice After a Retry
+statement: An online shop publishes an OrderPlaced event after each order is saved. A listener sends the customer a receipt email. The message broker can deliver the same event twice after a network timeout, and some customers now get two receipts. In an interview you are asked how you would stop the duplicate emails, and how you would explain the cause to the team.
+examples:
+- input: 'Scenario: Receipt Email Sent Twice After a Retry'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction.html
+- https://docs.spring.io/spring-boot/reference/
+concepts:
+- SPRING_BOOT.event-driven-architecture
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the broker gives at-least-once delivery. A consumer can see the same event more than once, for example when it does not confirm the first copy in time.
+  Fix: make the listener idempotent. Store the event id in a processed_events table with a unique key. In the same database transaction, insert the id and the receipt record. If the insert fails on the unique key, the event was handled before, so skip the email. Doing both in one transaction means a crash cannot leave a receipt marked as sent but not recorded.
+  Explain it to the team: events can repeat, so a handler must be safe to run twice. Retries are normal, not a bug.
+  Trade-off: the table grows and needs cleaning. Keep it for as long as duplicates can arrive.
+  Do not say: "@TransactionalEventListener fixes this". It only runs after the local commit. It does not stop a broker from sending the same message again.
+grader: manual-review
+status: PUBLISHED

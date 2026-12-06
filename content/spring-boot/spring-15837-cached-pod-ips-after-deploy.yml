@@ -1,0 +1,39 @@
+id: spring-15837-cached-pod-ips-after-deploy
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Calls Fail After a Rolling Deploy
+skills:
+- spring-boot
+- spring-cloud
+- service-discovery
+- eureka
+- kubernetes
+objectives:
+- Calls Fail After a Rolling Deploy
+statement: A Spring Boot service on Kubernetes calls a payments service by its pod IP address. The IP is read once at start-up and stored in a field. After a rolling deploy replaces the payments pods, the order service gets connection refused errors until it restarts. The interviewer asks what caused this and how you would fix it.
+examples:
+- input: 'Scenario: Calls Fail After a Rolling Deploy'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-cloud-netflix/reference/
+- https://docs.spring.io/spring-cloud-kubernetes/reference/
+- https://docs.spring.io/spring-boot/reference/
+concepts:
+- SPRING_BOOT.service-discovery
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: pod IPs change when pods are replaced. The order service keeps the old IP, so calls go to a pod that no longer exists.
+  Fix: call the Service name, for example http://payments.shop.svc.cluster.local:8080, so the cluster updates the target. Let the client resolve the name on each new connection, and set a sensible connection lifetime in the HTTP pool so old connections are closed.
+  Also: add retries for connection refused on idempotent calls, and make sure the payments pods are only marked ready after they can serve requests.
+  Check: after the fix, run a rolling deploy in staging while calls run, and count errors.
+  Do not: fix it by restarting the order service on each deploy. That hides the design problem.
+grader: manual-review
+status: PUBLISHED

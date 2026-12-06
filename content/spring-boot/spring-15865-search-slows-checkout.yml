@@ -1,0 +1,38 @@
+id: spring-15865-search-slows-checkout
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Search Slowness Takes Down Checkout
+skills:
+- spring-boot
+- resilience4j
+- bulkhead
+- thread-pools
+- fault-tolerance
+objectives:
+- Search Slowness Takes Down Checkout
+statement: An online shop's product page calls a search service and a checkout service through one shared pool of 50 HTTP connections. One afternoon the search service slows down badly. The connection pool fills with search calls, and checkout requests start failing even though the checkout service is healthy. The interviewer asks what caused this and how you would prevent it.
+examples:
+- input: 'Scenario: Search Slowness Takes Down Checkout'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://resilience4j.readme.io/docs/bulkhead
+- https://docs.spring.io/spring-boot/reference/
+concepts:
+- SPRING_BOOT.bulkhead
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: one shared pool has no limit per dependency. Slow search calls hold all 50 connections, so checkout calls cannot get one.
+  Fix: give each dependency its own bulkhead. Search gets, for example, 20 connections, checkout gets 30. Use a semaphore bulkhead for a blocking call, or a thread-pool bulkhead when the calls run async.
+  Add timeouts so a slow call gives up and frees its slot. Add a fallback for search, such as a plain list of popular products.
+  Prevention and check: load test search with a stub that is slow, and confirm checkout still succeeds. Alert when a bulkhead rejects calls.
+  Do not: add more connections to the shared pool. That only delays the same failure.
+grader: manual-review
+status: PUBLISHED

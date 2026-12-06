@@ -1,0 +1,38 @@
+id: spring-15867-queue-timeouts-after-pool-added
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Timeouts Rise After a Thread-Pool Bulkhead Was Added
+skills:
+- spring-boot
+- resilience4j
+- bulkhead
+- thread-pools
+- fault-tolerance
+objectives:
+- Timeouts Rise After a Thread-Pool Bulkhead Was Added
+statement: A week after a team added a thread-pool bulkhead to the pricing client, the order service shows more timeouts at peak. The pricing service's latency is the same as before. The bulkhead's queue capacity is set to 500. The team asks what to check first.
+examples:
+- input: 'Scenario: Timeouts Rise After a Thread-Pool Bulkhead Was Added'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://resilience4j.readme.io/docs/bulkhead
+- https://docs.spring.io/spring-boot/reference/
+concepts:
+- SPRING_BOOT.bulkhead
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Check the queue: a queue of 500 lets many calls wait for a long time. Time in the queue counts toward the caller's timeout, so calls time out before they reach the pricing service. The pricing latency looks normal because the slow part is in the queue.
+  Check the metrics: queue length, queue wait time, and calls rejected by the bulkhead, at peak.
+  Check the config: the core and maximum pool sizes, and whether the queue is too big for the timeout. A large queue hides overload instead of showing it.
+  Fix: make the queue small, so overload shows up as fast rejections. Size the pool from measured concurrency. Set the caller timeout above the normal wait plus call time, and add a fallback for rejected calls.
+  Measure: timeout count and rejected count per minute, before and after the change.
+grader: manual-review
+status: PUBLISHED

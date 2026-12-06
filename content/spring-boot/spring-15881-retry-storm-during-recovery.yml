@@ -1,0 +1,39 @@
+id: spring-15881-retry-storm-during-recovery
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Traffic Jumps Tenfold While a Service Recovers
+skills:
+- spring-boot
+- resilience4j
+- retry
+- backoff
+- jitter
+- fault-tolerance
+objectives:
+- Traffic Jumps Tenfold While a Service Recovers
+statement: A payments service had a short outage. When it came back, its traffic went up about ten times for several minutes, and it fell over again. Its clients all use retries with a fixed 1 second wait and up to 3 attempts, and the client gateway also retries each call 3 times. The team asks what happened and what to change.
+examples:
+- input: 'Scenario: Traffic Jumps Tenfold While a Service Recovers'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://resilience4j.readme.io/docs/retry
+- https://docs.spring.io/spring-boot/reference/
+concepts:
+- SPRING_BOOT.retry-backoff
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: a retry storm. Each request is tried 3 times by the client and 3 times by the gateway, so one call becomes up to 9 calls. Fixed waits mean all clients retry at the same moments, so the load comes back in waves.
+  Fix: retry at one layer only. Use exponential backoff with jitter, so retries spread out. Add a retry budget, which limits retries to a share of normal traffic. Add a circuit breaker so the callers stop sending while the service is recovering.
+  Check: count calls per request at each layer during an outage drill.
+  Measure: request rate, retry rate and error rate during recovery, with an alert on a jump in retries.
+  Do not: raise the timeouts or the attempt count to ride out the outage. That adds more load.
+grader: manual-review
+status: PUBLISHED
