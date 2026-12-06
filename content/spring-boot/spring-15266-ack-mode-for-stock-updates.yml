@@ -1,0 +1,40 @@
+id: spring-15266-ack-mode-for-stock-updates
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Choose an Ack Mode for Stock Updates
+skills:
+- spring-boot
+- kafka
+- messaging
+- consumer
+- offsets
+objectives:
+- Choose an Ack Mode for Stock Updates
+statement: A Spring Boot warehouse service listens to a topic of stock-change messages. Each message says that some items were received or shipped. The listener writes the new stock counts to a database. A lost message means a wrong stock count. A repeated message means a count that is off by the same amount twice. The team must choose the ack mode.
+examples:
+- input: 'Scenario: Choose an Ack Mode for Stock Updates'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-boot/reference/
+- https://docs.spring.io/spring-framework/reference/
+concepts:
+- SPRING_BOOT.kafka-listeners
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Recommendation: use manual acknowledgement, and call acknowledge only after the database write has committed. Make the write idempotent too, by storing the id of each message that was applied. Then a repeated message is detected and skipped.
+
+  When batch mode is enough: the handler is quick, it can be repeated safely, and a few repeats do no harm. When manual mode is right: each message changes a value and the work must finish before the offset moves. When record mode is right: each record is slow or the batch is large, and the team wants less repeated work after a crash, at the cost of more commits.
+
+  Trade-offs: manual mode needs a clear rule for when to acknowledge, and a listener that forgets the call repeats records forever. Record mode commits more often, which adds load on the broker.
+
+  Measures: the number of duplicate stock changes found by a reconciliation job, the consumer lag, and the commit rate.
+grader: manual-review
+status: PUBLISHED

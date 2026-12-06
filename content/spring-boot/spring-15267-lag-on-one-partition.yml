@@ -1,0 +1,43 @@
+id: spring-15267-lag-on-one-partition
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Consumer Lag Grows on One Partition
+skills:
+- spring-boot
+- kafka
+- messaging
+- consumer
+- offsets
+objectives:
+- Consumer Lag Grows on One Partition
+statement: |
+  A Spring Boot service runs 6 listener threads on a topic with 6 partitions. The consumer lag, which is how far the consumer is behind the newest message, has grown on one partition only, from a few messages to about 40000 over an hour. The other partitions have no lag. The logs show no errors. The listener's CPU use is low.
+
+  Terms: lag is the number of messages not yet handled. A partition's lag is measured on that partition only.
+examples:
+- input: 'Scenario: Consumer Lag Grows on One Partition'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-boot/reference/
+- https://docs.spring.io/spring-framework/reference/
+concepts:
+- SPRING_BOOT.kafka-listeners
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Diagnosis: one thread is stuck, or it is handling messages very slowly. The other five partitions keep up, so the problem is not the whole service. The low CPU means the thread waits, most likely on a slow or stuck call, such as a database lock or a web call without a timeout. The logs show no errors because a waiting call has not failed.
+
+  Steps: take a thread dump of the application and find the listener thread for that partition. Check what it waits on. Look at the messages at the current offset of that partition for one that is very large or that causes a loop of retries. Check the consumer group's partition assignment, to see which instance owns the partition.
+
+  Fix now: find the call that waits, and add a timeout to it. If one message is the cause, move it to a separate topic, so the rest of the partition keeps flowing, and fix its handler. Restart only after the thread dump is saved.
+
+  Measures: the lag on each partition returns to a few messages, all partitions are handled at a similar rate, and an alert fires when one partition's lag rises for five minutes.
+grader: manual-review
+status: PUBLISHED

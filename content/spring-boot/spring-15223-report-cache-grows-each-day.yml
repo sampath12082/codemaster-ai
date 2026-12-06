@@ -1,0 +1,47 @@
+id: spring-15223-report-cache-grows-each-day
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: A Service Needs a Restart Every Few Days
+skills:
+- spring-boot
+- memory
+- heap
+- diagnosis
+- garbage-collection
+objectives:
+- Find a growing cache behind a restart cycle
+statement: |
+  A Spring Boot service that builds reports runs well for about two days after a restart. Then the heap use climbs steadily, the garbage collector runs more often, and responses slow down. A restart fixes it for another two days. The code keeps a cache of finished reports in a field of a singleton bean. The cache has no size limit and no expiry time.
+
+  Terms: a singleton bean is an object that Spring creates once and shares with all requests. The heap is the memory area where Java objects live.
+
+  The team asks what to check first and what to change.
+examples:
+- input: 'Scenario: A Service Needs a Restart Every Few Days'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-boot/reference/
+- https://docs.spring.io/spring-framework/reference/
+concepts:
+- SPRING_BOOT.diagnose-memory-leak
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the report cache is a field of a singleton bean, so it lives as long as the application. It has no limit, so every new report adds to it, and the garbage collector cannot free a report that the cache still refers to. The growth matches the restart cycle.
+
+  Check first: the heap-use metric jvm.memory.used with the heap area tag, measured after each collection, to confirm the trend. A heap dump taken on a busy day, opened in a memory analysis tool, to see the largest group of objects and what holds them.
+
+  Change: give the cache a size limit and an expiry time, for example a cache library that removes old entries. Store the reports in a database or on disk if they must be kept, and keep only recent ones in memory. Add an alert when the heap after collection rises over several days.
+
+  Do not start by raising the heap size. It moves the restart further away and does not stop the growth.
+
+  Measures: the heap after each collection stays flat over a week, the collection count stays steady, and the restarts stop.
+grader: manual-review
+status: PUBLISHED

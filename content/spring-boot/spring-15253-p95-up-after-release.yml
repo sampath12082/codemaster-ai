@@ -1,0 +1,43 @@
+id: spring-15253-p95-up-after-release
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: The 95th Percentile Rises After a Release
+skills:
+- spring-boot
+- performance
+- jpa
+- n-plus-one
+- diagnosis
+objectives:
+- The 95th Percentile Rises After a Release
+statement: |
+  A Spring Boot service was released on Monday. Since then the 95th percentile response time of the search endpoint has risen from 300 ms to 2.5 seconds. The average looks fine. The database CPU is normal. The release changed the search result to show the product image link and the seller's rating, which are loaded with extra queries.
+
+  Terms: the 95th percentile is the response time that 95 out of 100 requests beat. The average can hide a slow group of requests.
+examples:
+- input: 'Scenario: The 95th Percentile Rises After a Release'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-boot/reference/
+- https://docs.spring.io/spring-framework/reference/
+concepts:
+- SPRING_BOOT.diagnose-slow-endpoint
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Diagnosis: the extra data is loaded per result row, which is N+1 again. The average hides the problem because most requests are still fast, but the requests with many results are slow. The database CPU is normal because each query is quick, but there are many of them.
+
+  Steps: read the http.server.requests timer for the search uri at the 95th percentile, and compare with the previous week. Enable SQL logging for one search with many results and count the statements. Check which of the new fields causes the extra queries.
+
+  Fix now: roll back the release if the change is blocking users, or turn off the seller rating for big result pages. Fix properly: load the image and rating in the same query as the results, using a projection that reads only what the page needs. Cap the results per page.
+
+  Measures: the 95th percentile returns to near 300 ms, the statements per search are constant as the result count changes, and the release has a test that counts statements.
+grader: manual-review
+status: PUBLISHED

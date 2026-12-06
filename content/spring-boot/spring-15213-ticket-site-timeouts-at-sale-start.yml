@@ -1,0 +1,47 @@
+id: spring-15213-ticket-site-timeouts-at-sale-start
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Timeouts When a Ticket Sale Opens
+skills:
+- spring-boot
+- connection-pool
+- hikaricp
+- diagnosis
+- database
+objectives:
+- Explain a pool timeout caused by a long transaction and split it
+statement: |
+  A ticket site runs on Spring Boot 3.2 with 6 instances. When a popular concert sale opens, the seat-hold endpoint times out for most buyers. The endpoint checks that a seat is free, writes a hold row, and then calls a payment-provider web service to reserve a card. The whole method runs inside one database transaction. Each instance has the default pool of 10 connections.
+
+  Terms: a seat hold is a short reservation that keeps a seat for one buyer. A payment provider is the company that charges cards.
+
+  Before the sale, the payment provider usually answered in 200 ms. During the sale it answers in 4 seconds. The team must explain the failure and propose a fix.
+examples:
+- input: 'Scenario: Timeouts When a Ticket Sale Opens'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-boot/reference/
+- https://docs.spring.io/spring-framework/reference/
+concepts:
+- SPRING_BOOT.diagnose-connection-exhaustion
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  What happened: each seat-hold request keeps a connection for the whole method, including the 4-second payment call. With 6 instances and 10 connections each, the site can hold 60 connections at once. At 60 requests in flight, every new request waits for a connection, and after 30 seconds it fails with a pool timeout. The payment provider was slow, which made each hold last longer, so fewer requests could run at a time.
+
+  How to confirm: the pending metric on the instances rises during the sale. The active count stays at the pool size. A leak detection log shows the payment call inside the transaction.
+
+  Fix in two steps. First, split the method. Check the seat and write the hold in a short transaction, commit it, then call the payment provider outside the transaction. If the payment fails, release the hold in a second short transaction. Second, set a timeout on the payment call so a slow reply fails within a few seconds.
+
+  Why not raise the pool: the database would then take more connections that are busy waiting for the payment provider, and the whole site slows down.
+
+  Measures during the next sale: the peak active count on the instances, the pending count, the number of pool timeouts, and the time from a buyer clicking to a seat being held.
+grader: manual-review
+status: PUBLISHED

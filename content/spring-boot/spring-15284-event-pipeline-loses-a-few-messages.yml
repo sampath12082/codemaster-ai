@@ -1,0 +1,47 @@
+id: spring-15284-event-pipeline-loses-a-few-messages
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: An Event Pipeline Loses a Few Messages Each Week
+skills:
+- spring-boot
+- kafka
+- messaging
+- producer
+- delivery-guarantees
+objectives:
+- Protect Kafka data with replication and checked sends
+statement: |
+  A ticket booking site on Spring Boot 3.5 publishes booking events to Kafka. Each event tells the email service to send a confirmation. About 3 confirmations a week are missing. The producer uses KafkaTemplate with the default settings, and the send results are logged only when the code happens to read them. The site has 3 brokers, and the topic has replication factor 1.
+
+  Terms: a replication factor is the number of copies of each partition. A confirmation email tells a buyer that a booking is made.
+
+  The team asks you to find the cause and to propose a fix that keeps the cost reasonable.
+examples:
+- input: 'Scenario: An Event Pipeline Loses a Few Messages Each Week'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-boot/reference/
+- https://docs.spring.io/spring-framework/reference/
+concepts:
+- SPRING_BOOT.kafka-producer
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  What is happening: with replication factor 1, each partition has one copy. If the broker holding that copy fails, the messages on it are gone. The send results are not checked, so the failures are not seen. The missing emails match the broker failures in the logs.
+
+  How to confirm: check the topic's replication factor and the broker log for failovers. Count the events published against the events consumed, per day, to match the missing ones. Check whether the producer's settings include acks=all.
+
+  Fix in order. First, set the replication factor to 3 and min.insync.replicas to 2 on the topic. This is the change that protects the copies. Second, set acks to all in the producer, and enable the idempotent producer. Third, read every send result, and log each failure with the booking id, then retry the failed sends from a job. Fourth, have the email service skip a booking id it has already sent.
+
+  Trade-offs: three copies need more disk and network, and a broker failure now blocks writes if fewer than two copies are in sync. The cost is a little more storage, which is small next to the email loss.
+
+  Measures: the count of published events against consumed events each day, the number of failed sends, and the number of missing confirmations per week, which should be zero.
+grader: manual-review
+status: PUBLISHED

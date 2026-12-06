@@ -1,0 +1,47 @@
+id: spring-15237-instance-not-ready-in-time
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: A New Instance Is Stopped Before It Is Ready
+skills:
+- spring-boot
+- startup
+- bean-lifecycle
+- diagnosis
+- performance
+objectives:
+- Find the startup step that slowed a release and move it off the start path
+statement: |
+  A Spring Boot service runs in a container platform. The platform starts a new instance and expects it to report ready within 60 seconds. Since the last release, new instances take about 90 seconds to start. The platform stops them and starts again, so during a deploy the service has fewer running instances than it needs.
+
+  Terms: a container platform runs copies of an application and restarts copies that fail a readiness check. Readiness means the instance is ready to serve requests.
+
+  The team asks what to check first and what to change.
+examples:
+- input: 'Scenario: A New Instance Is Stopped Before It Is Ready'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-boot/reference/
+- https://docs.spring.io/spring-framework/reference/
+concepts:
+- SPRING_BOOT.diagnose-slow-startup
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause to check: the release added work at startup. It might be a data load, a call to a remote service, or a bean that now does more work when created.
+
+  Check first: enable the startup endpoint for one instance, record the startup steps, and sort them by duration. Read the longest steps and the code behind them. Compare with the previous release.
+
+  Change: move a slow load out of the startup path. For example, start with an empty cache and fill it in the background, or load the data on first use. Make remote calls at startup short and time limited, and do not let one slow call block the whole start. If the team cannot fix the cause soon, raise the readiness time limit as a short-term step, and say so in the release notes.
+
+  Do not start by adding more instances. A slow start still delays every new instance.
+
+  Measures: the startup time of each release, the time to ready on the platform, and the number of restarts during a deploy.
+grader: manual-review
+status: PUBLISHED

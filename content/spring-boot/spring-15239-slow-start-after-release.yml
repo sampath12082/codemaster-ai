@@ -1,0 +1,42 @@
+id: spring-15239-slow-start-after-release
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Slow Start After a Release
+skills:
+- spring-boot
+- startup
+- bean-lifecycle
+- diagnosis
+- performance
+objectives:
+- Slow Start After a Release
+statement: A Spring Boot API that used to start in 25 seconds now takes about 4 minutes after a release. Its CPU is low during the start, and the logs show a long pause with no errors. The health check fails until the start is complete, so the platform restarts the instance. The release added a feature that reads the exchange rates from a partner web service at startup.
+examples:
+- input: 'Scenario: Slow Start After a Release'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-boot/reference/
+- https://docs.spring.io/spring-framework/reference/
+concepts:
+- SPRING_BOOT.diagnose-slow-startup
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Diagnosis: the start waits for a remote call that is slow or has no timeout. The low CPU means the app is waiting, not working. The logs show no error because the call has not failed; it is still waiting. The partner service was probably slow, or a timeout was not set.
+
+  Steps: take a thread dump during the pause. Look for a thread waiting on a socket read inside the new feature's code. Enable the startup endpoint on one instance to confirm the step takes most of the time. Check the partner service's status and response time.
+
+  Fix now: move the exchange rate load off the start path. Start the app, and load the rates in the background, with an empty or stale value used until the load finishes. Add a timeout on the partner call, and a fallback when it fails.
+
+  Fix properly: add a timeout to every remote call made at startup, and add a test that checks the startup with the partner service down.
+
+  Measures: the start time returns to about 25 seconds, no instance is restarted during a deploy, and the partner call has a timeout that is tested.
+grader: manual-review
+status: PUBLISHED

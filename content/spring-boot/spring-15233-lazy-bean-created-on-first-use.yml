@@ -1,0 +1,73 @@
+id: spring-15233-lazy-bean-created-on-first-use
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: When Lazy Beans Are Created
+skills:
+- spring-boot
+- startup
+- bean-lifecycle
+- diagnosis
+- performance
+objectives:
+- When Lazy Beans Are Created
+statement: The program below has two eager objects, created at once, and one lazy object, created on its first use. Each creation adds a line to a log. The program then calls getLazy twice. Read the code and decide what it prints.
+reference_links:
+- https://docs.spring.io/spring-boot/reference/
+- https://docs.spring.io/spring-framework/reference/
+concepts:
+- SPRING_BOOT.diagnose-slow-startup
+quiz:
+  snippet: |
+    import java.util.ArrayList;
+    import java.util.List;
+
+    public class Main {
+        static List<String> log = new ArrayList<>();
+
+        static class Bean {
+            final String name;
+
+            Bean(String name) {
+                this.name = name;
+                log.add("created " + name);
+            }
+        }
+
+        static Bean lazyBean;
+
+        // A lazy bean is created the first time it is asked for.
+        static Bean getLazy() {
+            if (lazyBean == null) {
+                lazyBean = new Bean("lazy");
+            }
+            return lazyBean;
+        }
+
+        public static void main(String[] args) {
+            // Eager beans are created at startup.
+            new Bean("eager-1");
+            new Bean("eager-2");
+            log.add("started");
+            // The lazy bean is created here, on first use.
+            getLazy();
+            getLazy();
+            System.out.println(log);
+        }
+    }
+  options:
+  - '[created eager-1, created eager-2, started]'
+  - '[created eager-1, created eager-2, started, created lazy]'
+  - '[created lazy, created eager-1, created eager-2, started]'
+  - '[created eager-1, created eager-2, created lazy, created lazy, started]'
+  answer: 1
+  explanation: 'The program prints [created eager-1, created eager-2, started, created lazy]. The two eager objects are created before the started line. The lazy object is created on the first call to getLazy, after the started line. The second call finds it already made and creates nothing. This is the same effect as lazy initialization in Spring: the setup cost moves to the first use. The first request is slower, and the later ones are not.'
+grader: quiz
+status: PUBLISHED

@@ -1,0 +1,47 @@
+id: spring-15255-product-page-slow-after-catalogue-growth
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: A Product Page Slows as the Catalogue Grows
+skills:
+- spring-boot
+- performance
+- jpa
+- n-plus-one
+- diagnosis
+objectives:
+- Fix N+1 queries and cap a growing list on a product page
+statement: |
+  A shop on Spring Boot 3.2 shows a product page with the product, its variants, the stock per variant and the related products. The page was fast when the shop had 2000 products. Now it has 80000, and the page takes 3 seconds. The code loads the product, then loops over its variants, and for each variant it loads the stock. For each related product it loads the full product again. The shop has a cache for product images only.
+
+  Terms: a variant is one version of a product, such as a size or colour. Related products are products shown as suggestions.
+
+  The team asks for the cause and a plan that keeps the page fast as the catalogue grows.
+examples:
+- input: 'Scenario: A Product Page Slows as the Catalogue Grows'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-boot/reference/
+- https://docs.spring.io/spring-framework/reference/
+concepts:
+- SPRING_BOOT.diagnose-slow-endpoint
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  What happened: the page makes one query for each variant's stock and one full load for each related product. The number of queries depends on the variants and suggestions, so it is not large for one product. But the related-products list grows with the catalogue, and the page loads many full products each time. The cache for images does not help with these queries.
+
+  How to confirm: enable SQL logging for one page request, and count the statements. Check the timer for the product uri. Compare the count for a product with many variants and one with few.
+
+  Fix in order. First, load the variant stock in one query with a join or a batch fetch. Second, load the related products as a small projection with only the name, image link and price, in one query. Third, limit the related list to a fixed number such as 8, so the page never loads a long list. Fourth, cache the rendered suggestions for a short time, since they change slowly.
+
+  Trade-offs: the projection needs its own query, and the cache can show a price that is a few minutes old. Both need a test that checks the page still shows the right stock.
+
+  Measures: the statements per product page, the 95th percentile time for the page, and the page time for the biggest products.
+grader: manual-review
+status: PUBLISHED

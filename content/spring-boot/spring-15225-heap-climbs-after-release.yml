@@ -1,0 +1,40 @@
+id: spring-15225-heap-climbs-after-release
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Heap Climbs After Each Release
+skills:
+- spring-boot
+- memory
+- heap
+- diagnosis
+- garbage-collection
+objectives:
+- Heap Climbs After Each Release
+statement: 'A Spring Boot API is deployed twice a week. Since the last release, the heap after each full collection rises by about 50 MB per day. Errors are not logged yet. The on-call engineer sees the heap line on the dashboard climb until it hits the limit, and then the service slows and then fails with java.lang.OutOfMemoryError: Java heap space. The release added a feature that records each search query in a static map for analytics.'
+examples:
+- input: 'Scenario: Heap Climbs After Each Release'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-boot/reference/
+- https://docs.spring.io/spring-framework/reference/
+concepts:
+- SPRING_BOOT.diagnose-memory-leak
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Diagnosis: a memory leak, caused by the new static map that stores each search query and never removes any. The rising heap after full collections shows that the objects are still referenced, so the collector cannot free them. The OutOfMemoryError is the end of the growth, not the cause.
+
+  Steps: first, a short-term fix: restart the affected instances, and keep the deploy log and the metric window for the investigation. Then take a heap dump on one instance when the heap is high, and open it in a memory analysis tool to find the largest group of objects. Compare with a dump from before the release if one exists. Read the code of the release for any static collection or listener that grows with each request.
+
+  Fix: remove the static map or give it a limit and an expiry time, or send the analytics events to a queue or a database table. Add a test that runs many searches and checks that the heap stays flat.
+
+  Measures: the heap after each collection is flat in the next two releases, the analytics data still arrives, and no OutOfMemoryError appears in the logs for a week.
+grader: manual-review
+status: PUBLISHED

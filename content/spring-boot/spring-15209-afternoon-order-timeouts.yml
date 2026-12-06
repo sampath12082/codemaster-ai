@@ -1,0 +1,49 @@
+id: spring-15209-afternoon-order-timeouts
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Order Saves Time Out Every Afternoon
+skills:
+- spring-boot
+- connection-pool
+- hikaricp
+- diagnosis
+- database
+objectives:
+- Diagnose a pool timeout and fix the long transaction
+statement: |
+  An order service has an endpoint that saves a new order. Between 2 and 4 pm, requests take about 30 seconds and then fail. The logs show: "Connection is not available, request timed out after 30000ms." The database CPU and memory look normal.
+
+  The code starts a database transaction, saves the order, calls a shipping web service and waits for its reply, and then commits.
+
+  Terms: a transaction is a set of database steps that are saved together or not at all. The shipping web service is a separate system that the code calls over HTTP.
+
+  The team asks what to check first and what to change.
+examples:
+- input: 'Scenario: Order Saves Time Out Every Afternoon'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-boot/reference/
+- https://docs.spring.io/spring-framework/reference/
+concepts:
+- SPRING_BOOT.diagnose-connection-exhaustion
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the transaction holds a pooled connection for the whole time of the shipping call. In the afternoon the shipping service slows down, so each connection is held for longer. The pool runs out, and new requests wait for 30 seconds and then fail.
+
+  Check first: the metrics hikaricp.connections.active and hikaricp.connections.pending in the actuator metrics endpoint during the slow window. Turn on leak detection for a short time with a threshold such as 20 seconds, so the logs show where a connection was taken. Look at the timing of the shipping call inside the transaction.
+
+  Change: move the shipping call outside the transaction. Save the order and commit first. Then send the shipping request, or record it in an outbox table and send it from a separate job. Add a timeout to the HTTP client, so a slow shipping service cannot hold a connection for long.
+
+  Do not start by raising the pool size. A bigger pool holds more connections for the same long calls, and it can overload the database.
+
+  Measures: the pending count returns to zero in the afternoon, the peak active count drops, and the timeout errors stop.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,47 @@
+id: spring-15227-reports-service-memory-drift
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Memory Drift in a Reporting Service
+skills:
+- spring-boot
+- memory
+- heap
+- diagnosis
+- garbage-collection
+objectives:
+- Find two growing collections and fix them in order
+statement: |
+  A reporting service on Spring Boot 3.0 generates monthly sales reports for a shop. It has 3 instances. The team noticed that every instance needs a restart about once a week. The heap after each collection rises slowly. The service builds each report in memory, stores the finished report in a cache, and sends a notification when a report is ready. The notification code adds a listener to a shared event publisher for each report and never removes it.
+
+  Terms: a listener is an object that is told when an event happens. A shared event publisher is an object that sends events to all listeners it knows about.
+
+  The team asks you to find the leak and to propose a fix that the team can ship safely.
+examples:
+- input: 'Scenario: Memory Drift in a Reporting Service'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-boot/reference/
+- https://docs.spring.io/spring-framework/reference/
+concepts:
+- SPRING_BOOT.diagnose-memory-leak
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  What is happening: there are two growing collections. The first is the report cache, which has no limit. The second is the listener list on the shared publisher. Each listener holds a reference to the report it belongs to, so a report that was already sent still stays in memory. Together they explain the slow rise and the weekly restart.
+
+  How to confirm: take a heap dump on an instance a few days after a restart, and look for the largest groups of objects. A count of listeners on the publisher that grows with each report confirms the second one. The cache size metric confirms the first.
+
+  Fix in order. First, remove each listener after its notification is sent, or use a notification that does not need a listener at all. Second, give the report cache a size limit and an expiry time, and store finished reports in the database or in files. Third, add a test that generates many reports and checks that the listener count and the heap after collection stay flat.
+
+  Trade-offs: the cache may need a database read for old reports, which is slower but safe. Removing listeners needs care so a notification is not lost when the work fails in the middle.
+
+  Measures: the listener count, the cache size, the heap after each collection over two weeks, and the number of restarts.
+grader: manual-review
+status: PUBLISHED

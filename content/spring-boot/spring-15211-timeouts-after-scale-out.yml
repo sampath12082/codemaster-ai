@@ -1,0 +1,40 @@
+id: spring-15211-timeouts-after-scale-out
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Timeouts After Adding More Instances
+skills:
+- spring-boot
+- connection-pool
+- hikaricp
+- diagnosis
+- database
+objectives:
+- Timeouts After Adding More Instances
+statement: A Spring Boot API ran well on 2 instances. The team scaled it to 4 instances with the same pool size of 10 on each. Now the health checks pass, but about 5 percent of requests fail after 30 seconds with a connection timeout. The database server shows 38 client connections, and its limit is 40. The application logs show no other errors.
+examples:
+- input: 'Scenario: Timeouts After Adding More Instances'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-boot/reference/
+- https://docs.spring.io/spring-framework/reference/
+concepts:
+- SPRING_BOOT.diagnose-connection-exhaustion
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Diagnosis: the total number of connections has grown with the instances. Four instances with 10 each can open 40 connections, which is the database limit. The database has little room left for admin tools, migrations and other services, so any short spike of requests fills the pool. The logs show only the timeout because nothing else fails.
+
+  Steps: read hikaricp.connections.pending and hikaricp.connections.active on all four instances. Check the database connection count and its limit. Take a thread dump on one instance during a timeout and look for threads waiting in the pool's getConnection call. Look for a slow query or a long transaction that holds connections.
+
+  Fix now: reduce the pool size on each instance so the total stays well under the database limit, and use a connection pool in front of the database if the team runs many instances. Fix the cause: find the long-held connections and shorten them.
+
+  Measures: the total connection count stays below the database limit with margin, the pending count stays at zero during peak, and the error rate falls below the agreed target.
+grader: manual-review
+status: PUBLISHED

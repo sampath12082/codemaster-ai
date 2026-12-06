@@ -1,0 +1,40 @@
+id: spring-15240-load-everything-at-startup
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Reviewing a Startup That Loads All Products
+skills:
+- spring-boot
+- startup
+- bean-lifecycle
+- diagnosis
+- performance
+objectives:
+- Reviewing a Startup That Loads All Products
+statement: A Spring Boot product service loads every product, with its prices and images links, into an in-memory cache at startup. There are about 2 million products. The team says the cache makes every product page fast, and they want the startup step kept as it is. They ask for a review.
+examples:
+- input: 'Scenario: Reviewing a Startup That Loads All Products'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-boot/reference/
+- https://docs.spring.io/spring-framework/reference/
+concepts:
+- SPRING_BOOT.diagnose-slow-startup
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Review: the startup step reads about 2 million rows before the service accepts traffic. The start time grows with the catalogue, and it will grow again as the catalogue grows. The memory use is high, and a restart needs the same load again. The platform may stop an instance that is not ready in time.
+
+  Points to raise: the cache is fast, but it does not need to hold everything. Most traffic goes to a small set of popular products. Recommendation: load only the popular products at startup, or none at all, and fill the cache on first request with a size limit and an expiry time. Let the database answer the rest. Make the load a background job, so the instance can report ready before the load ends.
+
+  When loading everything is acceptable: the data is small, fixed, and read on almost every request. When it is not: the data grows without limit or the start must be quick.
+
+  Questions to ask: how many products are read each day, how fast must a product page be, and how long can a product price be stale?
+grader: manual-review
+status: PUBLISHED

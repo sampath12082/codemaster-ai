@@ -1,0 +1,47 @@
+id: spring-15251-order-history-slow-for-big-accounts
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Order History Is Slow for Some Customers
+skills:
+- spring-boot
+- performance
+- jpa
+- n-plus-one
+- diagnosis
+objectives:
+- Find an N+1 query pattern and fix it with fetching and paging
+statement: |
+  A Spring Boot web shop has an endpoint that shows a customer's order history. Most customers get a response in 200 ms. Customers with a few thousand orders wait about 8 seconds, and the wait happens on every visit. The endpoint reads the customer, then the orders, and then for each order it reads the product names one by one.
+
+  Terms: a product name is stored in a separate table, so each order item needs its own read unless the code loads them together. An order history is the list of past orders for one customer.
+
+  The team asks how to find the cause and what to change.
+examples:
+- input: 'Scenario: Order History Is Slow for Some Customers'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-boot/reference/
+- https://docs.spring.io/spring-framework/reference/
+concepts:
+- SPRING_BOOT.diagnose-slow-endpoint
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the N+1 pattern. The code reads the list of orders in one query, then reads the product of each order item in a separate query. A customer with 3000 orders makes thousands of queries, while a customer with 10 orders makes a few.
+
+  Check first: enable SQL logging for one request for a big account, and count the statements. Read the http.server.requests timer for that uri, split by customer group if the team has the data.
+
+  Change: load the orders and their products together, with join fetch or an entity graph, in one query. Also limit the page: show the latest 20 orders and load more on request. Pagination keeps the work small even for a big account.
+
+  Do not start by adding a cache. A cache hides the query count but the first visit is still slow, and the cache must be kept right when orders change.
+
+  Measures: the number of statements per request for a big account, the endpoint response time at the 95th percentile, and the response time for the smallest accounts, which should not get worse.
+grader: manual-review
+status: PUBLISHED

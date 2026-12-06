@@ -1,0 +1,60 @@
+id: spring-15219-static-list-keeps-everything
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Memory Kept by a Static List
+skills:
+- spring-boot
+- memory
+- heap
+- diagnosis
+- garbage-collection
+objectives:
+- Memory Kept by a Static List
+statement: The program below has a static list. A static field belongs to the whole program, not to one request. Each call to handleRequest adds an array to the list, and the list never removes anything. The program calls handleRequest 4 times, with 1024 bytes each. What does it print?
+reference_links:
+- https://docs.spring.io/spring-boot/reference/
+- https://docs.spring.io/spring-framework/reference/
+concepts:
+- SPRING_BOOT.diagnose-memory-leak
+quiz:
+  snippet: |
+    import java.util.ArrayList;
+    import java.util.List;
+
+    public class Main {
+        // A static list lives as long as the program does.
+        static final List<byte[]> CACHE = new ArrayList<>();
+
+        static void handleRequest(int size) {
+            // Keep the data of every request forever.
+            CACHE.add(new byte[size]);
+        }
+
+        public static void main(String[] args) {
+            for (int i = 0; i < 4; i++) {
+                handleRequest(1024);
+            }
+            int total = 0;
+            for (byte[] data : CACHE) {
+                total += data.length;
+            }
+            System.out.println("cached=" + CACHE.size() + " bytes=" + total);
+        }
+    }
+  options:
+  - cached=0 bytes=0
+  - cached=1 bytes=1024
+  - cached=4 bytes=4096
+  - cached=4 bytes=1024
+  answer: 2
+  explanation: The program prints cached=4 bytes=4096. The list gets one array per call, so it holds 4 arrays of 1024 bytes each, which is 4096 bytes in total. None of them can be freed, because the static list still refers to each one. In a real service the same pattern grows until the heap is full and the program fails with an OutOfMemoryError. The fix is to remove entries when they are no longer needed, or to use a cache with a size limit.
+grader: quiz
+status: PUBLISHED

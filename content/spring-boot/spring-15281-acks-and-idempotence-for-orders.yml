@@ -1,0 +1,40 @@
+id: spring-15281-acks-and-idempotence-for-orders
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Choose Acks and Idempotence for Order Events
+skills:
+- spring-boot
+- kafka
+- messaging
+- producer
+- delivery-guarantees
+objectives:
+- Choose Acks and Idempotence for Order Events
+statement: A Spring Boot shop publishes order-placed events to a Kafka topic. Downstream services use them to send emails, update the warehouse, and build reports. Losing an event means an order with no shipment. A duplicate event means a duplicate email. The team must choose the acks setting and decide whether to enable the idempotent producer.
+examples:
+- input: 'Scenario: Choose Acks and Idempotence for Order Events'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-boot/reference/
+- https://docs.spring.io/spring-framework/reference/
+concepts:
+- SPRING_BOOT.kafka-producer
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Recommendation: set acks to all, enable the idempotent producer, and set the topic to replication factor 3 with min.insync.replicas 2. Make the consumers safe to repeat, so a duplicate does not cause a second email or a second shipment.
+
+  When acks=1 is enough: the events are not important if one is lost, for example page-view counts. When acks=0 is acceptable: the data is a rough metric sent very often, and the team accepts loss. When not to use either: order events, payments and anything that must match a database row.
+
+  Trade-offs: acks=all waits for more copies, so the send takes longer and needs more brokers to be healthy. If too few brokers are up, sends fail rather than being lost. The idempotent producer needs a small amount of extra work on the broker, and it protects only the producer's own retries, not a duplicate sent by the application twice.
+
+  Measures: the count of orders with no event in a daily reconciliation, the duplicate event count seen by consumers, the send latency at the 99th percentile, and the failed send count.
+grader: manual-review
+status: PUBLISHED
