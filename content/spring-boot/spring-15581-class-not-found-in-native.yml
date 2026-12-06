@@ -1,0 +1,41 @@
+id: spring-15581-class-not-found-in-native
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: ClassNotFoundException Only in the Native Build
+skills:
+- spring-boot
+- graalvm
+- native-image
+- startup
+- build
+objectives:
+- ClassNotFoundException Only in the Native Build
+statement: |
+  A Spring Boot 3.2 service works as a normal jar. Its native image starts, but when a request reads a JSON document, the service fails with ClassNotFoundException for a class in a library. The class name is read from a setting, so the code loads it by name at run time.
+
+  Terms: JSON is a text format for data. A library here is a jar that the service uses to read JSON.
+examples:
+- input: 'Scenario: ClassNotFoundException Only in the Native Build'
+  output: A reasoned answer that identifies the reflective load by name, records the use with the tracing agent or native tests, adds a hint, and adds a native test
+reference_links:
+- https://docs.spring.io/spring-boot/reference/
+- https://docs.spring.io/spring-framework/reference/
+concepts:
+- SPRING_BOOT.native-image
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Diagnosis: the native build does not know that the class is needed. The code loads the class by a name that comes from a setting, so the build cannot see the link. The jar works because the JVM can search for classes at run time. The native image is a closed world, so the class is missing from the executable.
+
+  Steps: check the logs for the class name. Find where the name is read, and see whether the class is used only by reflection. Run the tests in native mode, or run the application with the tracing agent to record the reflective uses, and check the list it writes.
+
+  Fix: register the class with a runtime hint, using a registrar or the binding annotation, so the native build includes it. Keep the list of hints small, and add a native test that reads a sample JSON document.
+
+  Measures: the native test passes, the sample request works in staging, and the hint is listed in the code review with its reason.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,43 @@
+id: spring-15510-scan-or-explicit-library-config
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Scanning a Library or Declaring Its Beans
+skills:
+- spring-boot
+- component-scan
+- classpath
+- startup
+- bean-discovery
+objectives:
+- Scanning a Library or Declaring Its Beans
+statement: |
+  A team builds a shared library of security helpers. Twelve Spring Boot applications use it, and each one needs the helper beans. The team asks: should each application scan the library's package, or should the library declare its own configuration that the applications pick up?
+
+  Terms: auto-configuration is a configuration class that Boot loads only when certain conditions are true. @ConditionalOnMissingBean means the bean is created only when the application has not already defined one.
+examples:
+- input: 'Scenario: Scanning a Library or Declaring Its Beans'
+  output: A reasoned answer that recommends auto-configuration for the shared library, explains the scan-root fragility, and names when scanning is the better choice
+reference_links:
+- https://docs.spring.io/spring-boot/reference/
+- https://docs.spring.io/spring-framework/reference/
+concepts:
+- SPRING_BOOT.classpath-scanning
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Recommendation: the library declares an auto-configuration class and registers it in the Boot file for auto-configuration. Boot 2.x reads the list in META-INF/spring.factories. Boot 3.x reads META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports. Put the helper beans behind @ConditionalOnMissingBean, so that an application can replace one of them.
+
+  Why not scanning: each application would need the library package in its scan roots. Every application must then keep that package name in its own configuration. A change to the package name breaks all twelve. Scanning also brings in every class in the package, even the ones an application does not use.
+
+  When scanning is better: code that lives inside one application, owned by the same team, where the package is already in the scan root.
+
+  Trade-offs: auto-configuration is more setup for the library team, and the conditions need tests. Measures: each application gets the helper beans with no code change, and a test in one application shows the beans are present.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,83 @@
+id: spring-15518-handle-request-user
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: CODE_COMPLETION
+difficulty: MEDIUM
+level: L3
+title: Set and Read the Request User
+skills:
+- spring-boot
+- memory-leak
+- thread-local
+- request-scope
+- caching
+objectives:
+- Set and Read the Request User
+statement: |
+  Complete the method below. It simulates one request. The current user is kept in a ThreadLocal slot, which is a per-thread box, and the slot is a field of the class.
+
+  The rules:
+  - If the user name is empty, return "anonymous".
+  - Otherwise return "hello " followed by the name.
+  - Before the method ends, the slot must be cleared with remove(), so that the next request on the same thread does not see this user.
+
+  The parts marked TODO are missing. The field and the method signature are already written.
+
+  Example: "Ada" gives "hello Ada". An empty name gives "anonymous".
+
+  ```
+  private final ThreadLocal<String> currentUser = new ThreadLocal<>();
+
+  public String handleRequest(String user) {
+      currentUser.set(user);
+      try {
+          String name = currentUser.get();
+          // TODO: return "anonymous" when name is empty, otherwise return "hello " + name.
+      } finally {
+          // TODO: clear the slot with remove().
+      }
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public String handleRequest(String user)
+signature: public String handleRequest(String user)
+examples:
+- input: '"Ada"'
+  output: '"hello Ada"'
+- input: '""'
+  output: '"anonymous"'
+reference_links:
+- https://docs.spring.io/spring-boot/reference/
+- https://docs.spring.io/spring-framework/reference/
+concepts:
+- SPRING_BOOT.request-scoped-leaks
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  private final ThreadLocal<String> currentUser = new ThreadLocal<>();
+
+  public String handleRequest(String user) {
+      // Store the user for this request on the current thread.
+      currentUser.set(user);
+      try {
+          String name = currentUser.get();
+          // An empty name means nobody is logged in.
+          if (name.isEmpty()) {
+              return "anonymous";
+          }
+          return "hello " + name;
+      } finally {
+          // Clear the slot, so the next request on this thread does not see this user.
+          currentUser.remove();
+      }
+  }
+grader: manual-review
+status: PUBLISHED

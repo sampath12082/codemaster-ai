@@ -1,0 +1,41 @@
+id: spring-15511-bean-name-clash-after-upgrade
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: A Bean Name Clash After a Library Upgrade
+skills:
+- spring-boot
+- component-scan
+- classpath
+- startup
+- bean-discovery
+objectives:
+- A Bean Name Clash After a Library Upgrade
+statement: |
+  After a library upgrade, a Spring Boot service fails at startup. The error says two beans have the same name. The new library version added a class named ReportService in a package such as com.company.reports. The application also has its own class named ReportService in the package com.company.app. The application's main class sits in com.company.app, and the library package is under com.company.
+
+  Terms: a bean name is the name Spring uses to find a bean. By default, it is the class name with the first letter in lower case.
+examples:
+- input: 'Scenario: A Bean Name Clash After a Library Upgrade'
+  output: A reasoned answer that reads the full error, finds which scan root picks up the library class, renames or relocates one bean, and adds a startup test
+reference_links:
+- https://docs.spring.io/spring-boot/reference/
+- https://docs.spring.io/spring-framework/reference/
+concepts:
+- SPRING_BOOT.classpath-scanning
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Diagnosis: the scan root is com.company.app, so it should not see com.company.reports. Check which root is used: the main class may have a scanBasePackages value, or the library may have a class marked with @Component in a sub-package that the root covers. Read the full error, which lists both class names and both locations. Run the application with the debug logs on, or print the scanned packages, to see which class is found.
+
+  Fix: rename one bean with a clear name, such as @Component("reportServiceCore"), or move the library class out of the scan roots. Do not use spring.main.allow-bean-definition-overriding as the main fix. It hides the clash and can make a wrong bean win.
+
+  Prevention: keep library packages outside the application scan roots, and deliver library beans through auto-configuration with @ConditionalOnMissingBean. Add a startup test to the build, so a clash fails in CI and not in production. Measures: the service starts in the test environment, and the bean list shows one ReportService for each role.
+grader: manual-review
+status: PUBLISHED

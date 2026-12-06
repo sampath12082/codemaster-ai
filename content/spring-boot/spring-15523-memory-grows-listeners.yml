@@ -1,0 +1,41 @@
+id: spring-15523-memory-grows-listeners
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Memory Grows Slowly on a Web Service
+skills:
+- spring-boot
+- memory-leak
+- thread-local
+- request-scope
+- caching
+objectives:
+- Memory Grows Slowly on a Web Service
+statement: |
+  A Spring Boot web service runs for days, and its memory use grows a little after each day. The team finds a filter that adds a listener to a shared event bean for every request, so that the bean can notify the request later. The listener is never removed. A heap dump, which is a snapshot of the memory, shows many listener objects, and each one holds data from an old request.
+
+  Terms: a singleton bean is one object that Spring shares across all requests. A heap dump is a file that shows what is in memory.
+examples:
+- input: 'Scenario: Memory Grows Slowly on a Web Service'
+  output: A reasoned answer that finds the listener added per request on a singleton, removes it in finally, and measures that the listener count and heap stay flat
+reference_links:
+- https://docs.spring.io/spring-boot/reference/
+- https://docs.spring.io/spring-framework/reference/
+concepts:
+- SPRING_BOOT.request-scoped-leaks
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Analysis: the shared bean keeps a reference to every listener. Each listener holds request data, so the memory is never freed, and the growth is steady. This is a classic leak, and it is not caused by the traffic alone.
+
+  Plan: find the place where the listener is added, and check for a matching remove. Change the code so that the filter removes the listener in a finally block after the request. If the notification is only needed during the request, use a request-scoped object or a plain method call. Add a test that counts the listeners before and after a request, and check that the count returns to its starting value.
+
+  Trade-offs: a removal step adds code that must run in every path, so keep it in one place. Measures: the listener count stays flat across many requests in a load test, and the heap after a long run is close to the heap at the start.
+grader: manual-review
+status: PUBLISHED

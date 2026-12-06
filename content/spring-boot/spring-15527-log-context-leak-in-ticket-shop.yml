@@ -1,0 +1,43 @@
+id: spring-15527-log-context-leak-in-ticket-shop
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Wrong Order Ids in the Logs of a Ticket Shop
+skills:
+- spring-boot
+- memory-leak
+- thread-local
+- request-scope
+- caching
+objectives:
+- Wrong Order Ids in the Logs of a Ticket Shop
+statement: |
+  A ticket shop runs on Spring Boot and writes logs for each request. Each log line should carry the order id of the request that wrote it. After a busy weekend, the support team finds log lines that show order ids from other requests. The code puts the order id into the MDC, which is a per-thread map that the logger adds to each line. A filter sets the value, and the code clears it only when the request ends normally.
+
+  Terms: MDC stands for Mapped Diagnostic Context. It is a per-thread map of extra fields that the log output can show.
+examples:
+- input: 'Scenario: Wrong Order Ids in the Logs of a Ticket Shop'
+  output: A reasoned answer that explains the MDC as a reused ThreadLocal, moves cleanup into finally, tests a failing request followed by a normal one, and checks async copies
+reference_links:
+- https://docs.spring.io/spring-boot/reference/
+- https://docs.spring.io/spring-framework/reference/
+concepts:
+- SPRING_BOOT.request-scoped-leaks
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Analysis: the MDC is a ThreadLocal map, so it has the same reuse problem as any ThreadLocal. When a request fails with an error, the cleanup is skipped, and the next request on the thread inherits the old order id. Under busy load, the same threads serve more requests, so the wrong ids show up more often.
+
+  Plan: move the MDC cleanup into a finally block in the filter, so it runs after success and after failure. Add a test that sends a failing request and then a normal one on the same thread, and checks that the second log line has no order id from the first. Check the other places that set the MDC, such as async tasks, and copy the context with a TaskDecorator.
+
+  Trade-offs: the cleanup must run in every path, so keep it in one filter and do not repeat it. Rollout: deploy the fix to one instance first and compare the log lines with a known test request.
+
+  Success measures: no log line in a week of production logs shows an order id that does not match its request, and the test passes in the build.
+grader: manual-review
+status: PUBLISHED

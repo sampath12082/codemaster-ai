@@ -1,0 +1,79 @@
+id: spring-15520-anonymous-sees-previous-user
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Find Why an Anonymous Request Sees a User
+skills:
+- spring-boot
+- memory-leak
+- thread-local
+- request-scope
+- caching
+objectives:
+- 'Before: the slot is set for a logged-in request and never cleared, so the next anonymous request reads the old value. After: remove() runs in a finally block at the end of each request. The fix is one line in the right place, and the finally block makes it run even if an error happens.'
+statement: |
+  The method below simulates one server thread that handles a list of requests, one after another. Each entry in the array is the user name for that request. An empty text means an anonymous request, and an anonymous request should see "none".
+
+  The method has a bug. After a logged-in request, the next anonymous request still sees the earlier user. Find the defect and fix it. Keep the same method name and parameters. Return the value each request saw, joined with commas.
+
+  Example: {"alice", "", "bob", ""} should give "alice,none,bob,none". The buggy code gives "alice,alice,bob,bob".
+
+  ```
+  public String seenByEachRequest(String[] users) {
+      ThreadLocal<String> slot = new ThreadLocal<>();
+      List<String> seen = new ArrayList<>();
+      for (String user : users) {
+          if (!user.isEmpty()) {
+              slot.set(user);
+          }
+          String value = slot.get();
+          seen.add(value == null ? "none" : value);
+      }
+      return String.join(",", seen);
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public String seenByEachRequest(String[] users)
+signature: public String seenByEachRequest(String[] users)
+examples:
+- input: new String[]{"alice", "", "bob", ""}
+  output: '"alice,none,bob,none"'
+- input: new String[]{}
+  output: '""'
+reference_links:
+- https://docs.spring.io/spring-boot/reference/
+- https://docs.spring.io/spring-framework/reference/
+concepts:
+- SPRING_BOOT.request-scoped-leaks
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public String seenByEachRequest(String[] users) {
+      ThreadLocal<String> slot = new ThreadLocal<>();
+      List<String> seen = new ArrayList<>();
+      for (String user : users) {
+          if (!user.isEmpty()) {
+              slot.set(user);
+          }
+          try {
+              String value = slot.get();
+              seen.add(value == null ? "none" : value);
+          } finally {
+              // The request is over, so clear the slot before the next request on this thread.
+              slot.remove();
+          }
+      }
+      return String.join(",", seen);
+  }
+grader: manual-review
+status: PUBLISHED

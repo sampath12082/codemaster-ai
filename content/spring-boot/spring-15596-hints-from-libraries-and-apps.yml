@@ -1,0 +1,39 @@
+id: spring-15596-hints-from-libraries-and-apps
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Hints From a Library and the Application
+skills:
+- spring-boot
+- native-image
+- reflection
+- runtime-hints
+- aot
+objectives:
+- Hints From a Library and the Application
+statement: |
+  A platform team ships a shared library with its own RuntimeHintsRegistrar, registered through the aot.factories file. Two application teams also add hints for the same classes in their own configuration. The native builds work, but the executables are larger than expected, and an application team reports a hint that refers to a class the library removed last year.
+
+  Terms: aot.factories is a file in META-INF/spring that lists the registrars that Spring loads at build time.
+examples:
+- input: 'Scenario: Hints From a Library and the Application'
+  output: A reasoned answer that gives each hint one owner, removes the duplicate and stale hints, keeps hints narrow, and adds a check for missing classes
+reference_links:
+- https://docs.spring.io/spring-boot/reference/
+- https://docs.spring.io/spring-framework/reference/
+concepts:
+- SPRING_BOOT.runtime-hints
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Review: the duplicate hints are the cause of the size problem, and the stale hint can break a native build when the class is gone. The fix is a clear owner for each hint.
+
+  Recommendation: the library owns the hints for its own classes, and the applications do not repeat them. Applications add hints only for their own reflection. Keep the hints narrow: name the classes and member categories, not whole packages. The library team runs its own native test, and each application runs a native test that covers its use of the library. Remove the stale hint, and add a build check that fails when a hint names a class that does not exist.
+
+  Risks: a library that is not tested natively can leave gaps for the applications. Benefits: one owner for each hint, a smaller executable, and fewer surprises after an upgrade. Questions to ask: which classes are used by reflection in the library, and who reviews the library's hints?
+grader: manual-review
+status: PUBLISHED

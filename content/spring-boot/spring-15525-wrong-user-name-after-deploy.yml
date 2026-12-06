@@ -1,0 +1,43 @@
+id: spring-15525-wrong-user-name-after-deploy
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Users See Another User's Name
+skills:
+- spring-boot
+- memory-leak
+- thread-local
+- request-scope
+- caching
+objectives:
+- Users See Another User's Name
+statement: |
+  After a deploy, some users report that the page header shows another person's name. The problem comes and goes. The service runs on a pool of server threads. A filter sets the user name in a ThreadLocal, and the filter has no finally block. Requests with no login skip the set, and they do not clear the value either.
+
+  Terms: a server thread pool is a group of threads that handle requests one after another.
+examples:
+- input: 'Scenario: Users See Another User''s Name'
+  output: A reasoned answer that identifies the reused thread and the missing cleanup, reproduces it with two sequential requests, fixes it with finally, and adds a test
+reference_links:
+- https://docs.spring.io/spring-boot/reference/
+- https://docs.spring.io/spring-framework/reference/
+concepts:
+- SPRING_BOOT.request-scoped-leaks
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Diagnosis: the value stays on a reused thread. A request that has no login reads the value left by the earlier request on that thread. The problem looks random because it depends on which thread takes which request.
+
+  Steps: search the code for ThreadLocal set calls and check that each one has a remove() in finally. Check any static fields that hold a user. Reproduce it with two requests in a row on a single thread in a test. Read the logs for the user id and the request id, and see which request set the name.
+
+  Fix: add remove() in a finally block in the filter, so every request clears the value, whether it had a login or not. Remove any static field that holds a user. Measures: the test with two requests in a row shows no leaked name, and the bug reports stop after the deploy.
+
+  Prevention: a code review rule for every ThreadLocal, and a test for the anonymous request after a logged-in one.
+grader: manual-review
+status: PUBLISHED
