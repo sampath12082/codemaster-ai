@@ -1,0 +1,39 @@
+id: spring-15767-shipping-shows-old-address
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Shipping Uses an Old Address After a Customer Changes It on Spring Boot 3.0
+skills:
+- spring-boot
+- domain-driven-design
+- bounded-contexts
+- context-map
+- architecture
+objectives:
+- Shipping Uses an Old Address After a Customer Changes It on Spring Boot 3.0
+statement: |
+  A Spring Boot 3.0 shop has a customer service and a shipping service. The shipping service keeps its own copy of the customer's address, which it fills when an order is placed. Customers now report that they changed their address before ordering, and the parcel still goes to the old address. The customer service logs show the change was saved. The shipping service has no error logs.
+
+  Explain the likely cause, how to confirm it, and the fix.
+examples:
+- input: 'Scenario: Shipping Uses an Old Address After a Customer Changes It on Spring Boot 3.0'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-boot/reference/
+- https://docs.spring.io/spring-framework/reference/
+concepts:
+- SPRING_BOOT.ddd-strategic
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  The likely cause is that the shipping context copied the address once, and it has no update path. Its model follows the customer model with no link to changes. The customer service did the right thing by saving the new address. The shipping service never learned about it, so its copy is stale.
+
+  To confirm, the team should compare the address in the customer table, the address in the shipping table and the address on the order, and look for an event or call that should have updated shipping. If there is none, the design has no way to keep the copy current. They can also check when the shipping copy was last written.
+
+  The fix depends on the rule. For a parcel, the shipping context should take the address from the order, which was copied at checkout and should be treated as the order's own data. For the rest, the customer service should publish an address-changed event, and shipping should update its copy through an anti-corruption mapping. The answer should say that the fix needs a test: change the address, place an order, and check the parcel address. A good answer also says the team should decide who owns the address for each step.
+grader: manual-review
+status: PUBLISHED

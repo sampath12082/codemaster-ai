@@ -1,0 +1,39 @@
+id: spring-15753-lost-update-on-order-lines
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Order Lines Lost When Two Requests Change the Same Order on Spring Boot 3.2
+skills:
+- spring-boot
+- domain-driven-design
+- aggregates
+- value-objects
+- entities
+objectives:
+- Order Lines Lost When Two Requests Change the Same Order on Spring Boot 3.2
+statement: |
+  A Spring Boot 3.2 shop uses JPA for its Order aggregate. Two customers in a shared cart edit the same order at nearly the same time. After the edits, one customer's added item is missing, and the total does not include it. Logs show both requests loaded the order, changed it, and saved it, with no error. The Order entity has no version field.
+
+  Explain the cause, how to confirm it, and the fix.
+examples:
+- input: 'Scenario: Order Lines Lost When Two Requests Change the Same Order on Spring Boot 3.2'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-data/jpa/reference/
+- https://docs.spring.io/spring-boot/reference/
+concepts:
+- SPRING_BOOT.ddd-tactical
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  The cause is a lost update. Both requests read the same version of the order. Each one changed its copy and saved it. The second save overwrote the first, so the first change disappeared. Without a version field, JPA has no way to notice that the row changed since it was read.
+
+  To confirm, the team can look at the database audit or the logs for two saves of the same order within a short time, and write an integration test that loads the same order twice, changes both copies, and saves them. Without a fix, the second save succeeds. The test should fail.
+
+  The fix is an optimistic lock. Add a field annotated with jakarta.persistence.Version to the Order entity. Each save then checks the version, and the second save fails with an optimistic locking exception. The application should catch it and ask the customer to reload the cart. The team should also check that the total is recalculated from the lines inside the same transaction. A good answer notes that a pessimistic lock is another choice, but it blocks other readers and is harder to scale.
+grader: manual-review
+status: PUBLISHED

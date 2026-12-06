@@ -1,0 +1,71 @@
+id: spring-15705-event-reaches-every-listener
+technology: SPRING_BOOT
+versions:
+- '3.2'
+- '3.5'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Events Reach Every Listener
+skills:
+- spring-boot
+- spring-modulith
+- modular-monolith
+- architecture
+- module-boundaries
+objectives:
+- Events Reach Every Listener
+statement: |
+  This plain Java sketch copies the idea behind module events. One module publishes an event. Each module that listens gets the event, in the order the listeners were added. In Spring Modulith the listeners would be methods marked with @ApplicationModuleListener, but this sketch uses no Spring so it runs as a plain program.
+
+  What does the program print?
+reference_links:
+- https://docs.spring.io/spring-modulith/reference/
+- https://docs.spring.io/spring-boot/reference/
+concepts:
+- SPRING_BOOT.modular-monolith
+quiz:
+  snippet: |
+    import java.util.ArrayList;
+    import java.util.List;
+    import java.util.function.Consumer;
+
+    public class Main {
+        static final List<Consumer<String>> listeners = new ArrayList<>();
+
+        static void publish(String event) {
+            for (Consumer<String> listener : listeners) {
+                listener.accept(event);
+            }
+        }
+
+        public static void main(String[] args) {
+            listeners.add(e -> System.out.println("billing got " + e));
+            listeners.add(e -> System.out.println("shipping got " + e));
+            publish("OrderPlaced");
+            System.out.println("done");
+        }
+    }
+  options:
+  - |
+    done
+    billing got OrderPlaced
+    shipping got OrderPlaced
+  - |
+    billing got OrderPlaced
+    shipping got OrderPlaced
+    done
+  - |
+    shipping got OrderPlaced
+    billing got OrderPlaced
+    done
+  - |
+    billing got OrderPlaced
+    done
+  answer: 1
+  explanation: |
+    publish runs the listeners in the order they were added. Billing was added first, so it prints first. Shipping prints next. The last line, done, is printed after publish returns, so it comes last.
+
+    The first option is wrong because done is printed after publish, not before. The third option reverses the order of the listeners, which the loop does not do. The fourth option misses the shipping listener. In Spring Modulith, use an event when the publishing module should not know which modules react. Do not use an event when the caller needs an answer straight away.
+grader: quiz
+status: PUBLISHED

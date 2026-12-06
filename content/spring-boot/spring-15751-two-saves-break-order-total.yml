@@ -1,0 +1,39 @@
+id: spring-15751-two-saves-break-order-total
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: The Order Total Does Not Match the Lines on Spring Boot 3.0
+skills:
+- spring-boot
+- domain-driven-design
+- aggregates
+- value-objects
+- entities
+objectives:
+- The Order Total Does Not Match the Lines on Spring Boot 3.0
+statement: |
+  A Spring Boot 3.0 shop stores an Order with its order lines in one aggregate. The order total is a field that the code updates. A developer added a feature where a separate service saves the order lines and the total in two separate calls to the repository. Most of the time the total is correct, but sometimes a customer is charged for a total that does not match the lines after a crash between the two calls.
+
+  Explain why this happens, how the team should change the save so the total and the lines stay in step, and what the team should test.
+examples:
+- input: 'Scenario: The Order Total Does Not Match the Lines on Spring Boot 3.0'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-data/jpa/reference/
+- https://docs.spring.io/spring-boot/reference/
+concepts:
+- SPRING_BOOT.ddd-tactical
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A strong answer names the cause. The order and its lines belong to one aggregate, and the rule that the total equals the sum of the lines must hold at every commit. Two separate saves create a moment where the lines are saved and the total is old, or the reverse. A crash between them leaves the aggregate broken, and no database rule stops it.
+
+  The fix is to change the aggregate through its root only. The root method adds the line and recalculates the total in memory. Then the repository saves the whole aggregate in one transaction. A JPA save of the root, with the lines mapped as part of it, does both writes together. The total can also be computed from the lines each time, so it cannot drift.
+
+  The team should test three things: that adding a line changes the total, that a failed save changes neither the total nor the lines, and that a total never differs from the sum of the lines after a reload from the database. A good answer keeps the rule in plain Java, so the test is fast.
+grader: manual-review
+status: PUBLISHED
