@@ -1,0 +1,40 @@
+id: spring-15812-listener-calls-payment-api-in-transaction
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Reviewing a Listener That Calls a Payment API Inside a Transaction
+skills:
+- spring-boot
+- spring-events
+- event-driven-architecture
+- transactions
+- messaging
+objectives:
+- Reviewing a Listener That Calls a Payment API Inside a Transaction
+statement: A Spring Boot 3.5 service has a method that saves an order inside @Transactional. Right after the save it publishes an event. A plain @EventListener method calls an external payment API and waits for the result. If the payment API is slow, the order save is slow. If the payment API fails, the order is rolled back. The team asks you to review this design before release.
+examples:
+- input: 'Scenario: Reviewing a Listener That Calls a Payment API Inside a Transaction'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction.html
+- https://docs.spring.io/spring-boot/reference/
+concepts:
+- SPRING_BOOT.event-driven-architecture
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Findings:
+  1. The listener runs in the publisher's transaction, so the database transaction stays open while the slow payment call runs. This holds locks and reduces throughput.
+  2. A failed payment rolls back the order save. That may be the intent, but it couples two systems and hides the real reason from the customer.
+  3. The payment call is not idempotent unless a key is sent, so a retry after a timeout can charge the customer twice.
+  Recommendation: move the payment call to @TransactionalEventListener with phase AFTER_COMMIT, or to an outbox-driven worker. Send an idempotency key. Keep the order in a pending state until the payment result arrives.
+  Good parts to keep: the publisher does not know the listener, and the event is a clear past-tense name.
+  Test: a test that makes the payment API time out, and a test that checks the order is not lost when the listener fails.
+grader: manual-review
+status: PUBLISHED

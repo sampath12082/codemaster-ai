@@ -1,0 +1,68 @@
+id: spring-15805-listener-order-output
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: What the Listener Loop Prints
+skills:
+- spring-boot
+- spring-events
+- event-driven-architecture
+- transactions
+- messaging
+objectives:
+- What the Listener Loop Prints
+statement: What does this plain Java program print? Explain why the output comes in that order. This is the same shape as a publisher that calls each listener one after another on the same thread.
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction.html
+- https://docs.spring.io/spring-boot/reference/
+concepts:
+- SPRING_BOOT.event-driven-architecture
+quiz:
+  snippet: |
+    import java.util.ArrayList;
+    import java.util.List;
+    import java.util.function.Consumer;
+
+    public class Main {
+        public static void main(String[] args) {
+            List<Consumer<String>> listeners = new ArrayList<>();
+            listeners.add(e -> System.out.println("billing got " + e));
+            listeners.add(e -> System.out.println("mail got " + e));
+            for (Consumer<String> listener : listeners) {
+                listener.accept("OrderPlaced");
+            }
+            System.out.println("publish done");
+        }
+    }
+  options:
+  - |
+    billing got OrderPlaced
+    mail got OrderPlaced
+    publish done
+  - |
+    mail got OrderPlaced
+    billing got OrderPlaced
+    publish done
+  - |
+    billing got OrderPlaced
+    mail got OrderPlaced
+  - |
+    publish done
+    billing got OrderPlaced
+    mail got OrderPlaced
+  answer: 0
+  explanation: |
+    The loop calls the listeners in the order they were added. Each call prints one line. The last line is printed after the loop ends, so "publish done" comes last.
+
+    The second option is wrong because the list keeps insertion order, so billing is first. The third option misses the last line. The fourth option prints the last line first, which would need code to run before the loop.
+
+    In Spring, a publisher works in a similar way for a simple case: listeners run one after another on the calling thread. When you have several listeners and the order matters, mark them with @Order. Without @Order, do not depend on the order.
+grader: quiz
+status: PUBLISHED

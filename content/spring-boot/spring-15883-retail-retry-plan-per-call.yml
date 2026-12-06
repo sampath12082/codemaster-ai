@@ -1,0 +1,39 @@
+id: spring-15883-retail-retry-plan-per-call
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: A Retry Plan for Each Call in a Checkout Flow
+skills:
+- spring-boot
+- resilience4j
+- retry
+- backoff
+- jitter
+- fault-tolerance
+objectives:
+- A Retry Plan for Each Call in a Checkout Flow
+statement: 'A retail site''s checkout calls three services in order: it reserves stock, charges the card, and sends a confirmation email. Each step can time out. A repeated card charge would be a serious problem, a repeated stock reservation is harmless if the system matches it to the same order, and a repeated email is annoying but not harmful. The team wants one retry plan for the whole checkout. Describe the plan for each step, the settings, and the trade-offs.'
+examples:
+- input: 'Scenario: A Retry Plan for Each Call in a Checkout Flow'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://resilience4j.readme.io/docs/retry
+- https://docs.spring.io/spring-boot/reference/
+concepts:
+- SPRING_BOOT.retry-backoff
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Plan differs per call. Stock reserve: retry with backoff and jitter, 3 attempts, safe because the reserve is keyed by order id. Card charge: send an idempotency key from the order id, retry only on connection errors, and check the payment status for the order after any timeout before a second attempt. Confirmation email: retry with backoff, 3 attempts, and accept duplicates, or skip the send if the order already has a sent flag.
+  Settings: each call has its own timeout and its own attempt count. Use a short overall deadline for the checkout request so the customer is not left waiting.
+  Steps: (1) list the calls and mark each one safe or unsafe to repeat; (2) add keys and status lookups; (3) add retries per call; (4) run failure drills that time out each step.
+  Trade-offs: more code per call, and more config. The checkout may fail with a clear message instead of retrying forever.
+  Measure: retry rate per step, duplicate charges (should be zero), and checkout success rate.
+grader: manual-review
+status: PUBLISHED

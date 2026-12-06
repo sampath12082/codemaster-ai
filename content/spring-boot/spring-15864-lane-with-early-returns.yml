@@ -1,0 +1,71 @@
+id: spring-15864-lane-with-early-returns
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Simplify the Lane Choice
+skills:
+- spring-boot
+- resilience4j
+- bulkhead
+- thread-pools
+- fault-tolerance
+objectives:
+- Simplify the Lane Choice
+statement: |
+  The method below picks a lane for a call. A priority call may use the reserved lane. A normal call uses the shared lane. A call with no free slots is rejected. The method works, but it nests the checks. Refactor it so each rule is checked once, with early returns. The result must not change.
+
+  Before:
+      public String laneFor(boolean isPriority, int freeSlots) {
+          String lane;
+          if (freeSlots > 0) {
+              if (isPriority) {
+                  lane = "reserved";
+              } else {
+                  lane = "shared";
+              }
+          } else {
+              lane = "reject";
+          }
+          return lane;
+      }
+
+  Write the refactored method in plain Java.
+
+  Write the solution in Java, as a method with this signature:
+
+      public String laneFor(boolean isPriority, int freeSlots)
+signature: public String laneFor(boolean isPriority, int freeSlots)
+examples:
+- input: true, 2
+  output: '"reserved"'
+- input: false, 0
+  output: '"reject"'
+reference_links:
+- https://resilience4j.readme.io/docs/bulkhead
+- https://docs.spring.io/spring-boot/reference/
+concepts:
+- SPRING_BOOT.bulkhead
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public String laneFor(boolean isPriority, int freeSlots) {
+      // No free slot at all: reject, whatever the priority.
+      if (freeSlots <= 0) {
+          return "reject";
+      }
+      // A slot is free. Priority calls take the reserved lane.
+      if (isPriority) {
+          return "reserved";
+      }
+      return "shared";
+  }
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,38 @@
+id: spring-15813-moving-events-out-of-the-monolith
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Moving From In-Process Events to a Broker Across Teams
+skills:
+- spring-boot
+- spring-events
+- event-driven-architecture
+- transactions
+- messaging
+objectives:
+- Moving From In-Process Events to a Broker Across Teams
+statement: A retail company has one Spring Boot 3.0 application that handles orders, stock and billing as modules inside one process. Billing is now needed by a separate team that runs its own service on another network. The current design uses Spring's in-process events. The company wants billing events to reach the other team reliably, and it wants the order flow to keep working while the change is made. Describe the design, the migration steps, and the trade-offs.
+examples:
+- input: 'Scenario: Moving From In-Process Events to a Broker Across Teams'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction.html
+- https://docs.spring.io/spring-boot/reference/
+concepts:
+- SPRING_BOOT.event-driven-architecture
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Keep the in-process events for steps that stay in the monolith. For billing events that the other team needs, write an outbox row in the same transaction as the order change. A relay reads the outbox and publishes to a broker topic, for example PaymentTaken, and marks rows as sent.
+  Migration: (1) add the outbox table and write rows next to the existing events, with no consumers changed; (2) run the relay in shadow mode and compare counts; (3) move the other team's consumer to the broker; (4) remove the old listener once counts match for a week.
+  Consumers must be idempotent, because the relay can send a row twice after a crash. Use the event id as the key.
+  Trade-offs: the broker adds operations work and a new failure point. Ordering is per topic partition, so events for one order must share a key. Schema changes need versioned event names.
+  Rollback: keep the old listener and switch with a feature flag until the new path is proven.
+grader: manual-review
+status: PUBLISHED

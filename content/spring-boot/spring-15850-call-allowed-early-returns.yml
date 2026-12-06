@@ -1,0 +1,78 @@
+id: spring-15850-call-allowed-early-returns
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Simplify the Call Gate
+skills:
+- spring-boot
+- resilience4j
+- circuit-breaker
+- fault-tolerance
+- microservices
+objectives:
+- Simplify the Call Gate
+statement: |
+  The method below decides whether a call may be sent. It works, but it nests the checks. Refactor it to use early returns, so each case is checked once and returns at once. The result must not change.
+
+  Rules:
+  - "closed": calls are allowed.
+  - "open": calls are not allowed.
+  - "half-open": calls are allowed only while the trial calls used are below the trial limit.
+
+  Before:
+      public boolean callAllowed(String state, int trialCallsUsed, int trialLimit) {
+          if (state.equals("closed")) {
+              return true;
+          } else {
+              if (state.equals("half-open")) {
+                  if (trialCallsUsed < trialLimit) {
+                      return true;
+                  } else {
+                      return false;
+                  }
+              } else {
+                  return false;
+              }
+          }
+      }
+
+  Write the refactored method in plain Java.
+
+  Write the solution in Java, as a method with this signature:
+
+      public boolean callAllowed(String state, int trialCallsUsed, int trialLimit)
+signature: public boolean callAllowed(String state, int trialCallsUsed, int trialLimit)
+examples:
+- input: '"closed", 0, 3'
+  output: 'true'
+- input: '"open", 0, 3'
+  output: 'false'
+reference_links:
+- https://resilience4j.readme.io/docs/circuitbreaker
+- https://docs.spring.io/spring-boot/reference/
+concepts:
+- SPRING_BOOT.circuit-breaker
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public boolean callAllowed(String state, int trialCallsUsed, int trialLimit) {
+      if (state.equals("closed")) {
+          return true;
+      }
+      if (state.equals("half-open")) {
+          // Trial calls are limited. Once the limit is used up, reject.
+          return trialCallsUsed < trialLimit;
+      }
+      // Any other state, such as "open", rejects calls.
+      return false;
+  }
+grader: manual-review
+status: PUBLISHED

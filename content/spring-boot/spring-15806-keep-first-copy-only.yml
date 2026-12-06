@@ -1,0 +1,73 @@
+id: spring-15806-keep-first-copy-only
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Fix the Duplicate Filter
+skills:
+- spring-boot
+- spring-events
+- event-driven-architecture
+- transactions
+- messaging
+objectives:
+- Fix the Duplicate Filter
+statement: |
+  The method below should return the incoming ids that are not in seen. If an id appears twice in incoming, it should appear only once in the result, in the first position where it appears. The method has a bug: it returns a repeated id twice.
+
+  Buggy code:
+      public List<String> newIdsOnly(List<String> seen, List<String> incoming) {
+          List<String> result = new ArrayList<>();
+          for (String id : incoming) {
+              if (!seen.contains(id)) {
+                  result.add(id);
+              }
+          }
+          return result;
+      }
+
+  Write the fixed method. Keep the same name and inputs.
+
+  Example: seen is [a, b] and incoming is [b, c, c, d]. The result is [c, d]. The buggy method returns [c, c, d].
+
+  Write only plain Java.
+
+  Write the solution in Java, as a method with this signature:
+
+      public List<String> newIdsOnly(List<String> seen, List<String> incoming)
+signature: public List<String> newIdsOnly(List<String> seen, List<String> incoming)
+examples:
+- input: List.of("a", "b"), List.of("b", "c", "c", "d")
+  output: List.of("c", "d")
+- input: List.of("a"), List.of("a", "a")
+  output: List.of()
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction.html
+- https://docs.spring.io/spring-boot/reference/
+concepts:
+- SPRING_BOOT.event-driven-architecture
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public List<String> newIdsOnly(List<String> seen, List<String> incoming) {
+      // The bug: seen is checked, but the ids added to the result are not
+      // remembered. A later copy of the same id passes the check again.
+      // The fix is to remember each id as soon as it is kept.
+      Set<String> known = new HashSet<>(seen);
+      List<String> result = new ArrayList<>();
+      for (String id : incoming) {
+          if (known.add(id)) {
+              result.add(id);
+          }
+      }
+      return result;
+  }
+grader: manual-review
+status: PUBLISHED

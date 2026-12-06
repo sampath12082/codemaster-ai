@@ -1,0 +1,38 @@
+id: spring-15811-async-listener-fails-silently
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Confirmation Emails Stop After a Deploy
+skills:
+- spring-boot
+- spring-events
+- event-driven-architecture
+- transactions
+- messaging
+objectives:
+- Confirmation Emails Stop After a Deploy
+statement: After a release, customers stop receiving order confirmation emails. The orders are saved and the database looks correct. The listener for confirmations is marked @Async and returns void. The application logs show no error for the listener. The team asks what to check first and how to stop this from happening silently again.
+examples:
+- input: 'Scenario: Confirmation Emails Stop After a Deploy'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction.html
+- https://docs.spring.io/spring-boot/reference/
+concepts:
+- SPRING_BOOT.event-driven-architecture
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Check first: whether the listener method throws. With @Async on a void method, an exception is sent to the async uncaught-exception handler, not to the publisher. If no handler is set, the log may show it only as a default line, or it may be missed. Look for "SimpleAsyncUncaughtExceptionHandler" or similar lines in the logs around the deploy time.
+  Check the config: @EnableAsync must be on a configuration class. Check the thread pool and the queue size. A full queue with a rejection policy can drop tasks.
+  Check the release diff: a change to the email client, a new required setting, or an added field that is null can make the listener fail for every order.
+  Fix: set an AsyncUncaughtExceptionHandler that logs the event id and sends an alert. For important work, return CompletableFuture, or store the event in an outbox or dead letter table so a retry can run it.
+  Measure: count events published and events handled per minute, and alert when the gap grows.
+grader: manual-review
+status: PUBLISHED
