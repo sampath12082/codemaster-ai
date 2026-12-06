@@ -1,0 +1,58 @@
+id: spring-15476-admin-rule-with-user-role
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: A Rule That Needs the Admin Role
+skills:
+- spring-boot
+- testing
+- spring-security
+- security-test
+- access-control
+objectives:
+- A Rule That Needs the Admin Role
+statement: On Spring Boot 3.2, method security is enabled. The delete method below has the rule @PreAuthorize("hasRole('ADMIN')"). The test runs as a user with the role USER, and it sends the request with a valid CSRF token. What does the test report?
+reference_links:
+- https://docs.spring.io/spring-security/reference/servlet/test/index.html
+concepts:
+- SPRING_BOOT.security-testing
+quiz:
+  snippet: |
+    @RestController
+    class UserAdminController {
+
+        @DeleteMapping("/admin/users/{id}")
+        @PreAuthorize("hasRole('ADMIN')")
+        ResponseEntity<Void> delete(@PathVariable long id) {
+            return ResponseEntity.noContent().build();
+        }
+    }
+
+    @SpringBootTest
+    @AutoConfigureMockMvc
+    class UserAdminControllerTest {
+
+        @Autowired
+        MockMvc mvc;
+
+        @Test
+        @WithMockUser(roles = "USER")
+        void userCannotDelete() throws Exception {
+            mvc.perform(delete("/admin/users/5").with(csrf()))
+               .andExpect(status().isForbidden());
+        }
+    }
+  options:
+  - The test passes, because the user has ROLE_USER and the rule needs ROLE_ADMIN, so access is denied with 403
+  - The test fails, because the request has no CSRF token
+  - The test fails, because @WithMockUser cannot be used with a DELETE request
+  - The test passes with status 200, because the method ignores the rule
+  answer: 0
+  explanation: 'The first option is correct. The request carries a CSRF token, so that check passes. The rule asks for ROLE_ADMIN, the user has ROLE_USER only, and the method security check denies access. The application maps that denial to 403 Forbidden, which the test expects. The second option is wrong: the test adds csrf(). The third option is wrong: @WithMockUser works for any HTTP method. The fourth option is wrong: a denied call does not run the method, and the rule is enforced when method security is enabled. A test like this proves that a plain user cannot delete accounts.'
+grader: quiz
+status: PUBLISHED

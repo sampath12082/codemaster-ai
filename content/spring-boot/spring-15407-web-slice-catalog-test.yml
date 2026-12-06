@@ -1,0 +1,72 @@
+id: spring-15407-web-slice-catalog-test
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Write a Web Slice Test for a Catalog Endpoint
+skills:
+- spring-boot
+- testing
+- test-slices
+- webmvc-test
+- datajpa-test
+objectives:
+- Write a Web Slice Test for a Catalog Endpoint
+statement: |
+  Write a test class named CatalogControllerTest for the controller below. Use @WebMvcTest for CatalogController only. Replace CatalogService with a mock whose titles() method returns the list "Java" and "Spring". Then check that GET /catalog/titles returns status 200 and the JSON array ["Java", "Spring"].
+
+      @RestController
+      @RequestMapping("/catalog")
+      public class CatalogController {
+          private final CatalogService service;
+
+          public CatalogController(CatalogService service) {
+              this.service = service;
+          }
+
+          @GetMapping("/titles")
+          public List<String> titles() {
+              return service.titles();
+          }
+      }
+
+      public interface CatalogService {
+          List<String> titles();
+      }
+
+  Hints: a slice needs a fake for every service the controller uses. The mock is set up with when(...).thenReturn(...).
+examples:
+- input: GET /catalog/titles, with the mock returning [Java, Spring]
+  output: 200 and the JSON array ["Java", "Spring"]
+reference_links:
+- https://docs.spring.io/spring-boot/reference/testing/index.html
+concepts:
+- SPRING_BOOT.test-slices
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  @WebMvcTest(CatalogController.class)
+      class CatalogControllerTest {
+
+          @Autowired
+          private MockMvc mockMvc;
+
+          @MockBean
+          private CatalogService service;
+
+          @Test
+          void returnsTitles() throws Exception {
+              when(service.titles()).thenReturn(List.of("Java", "Spring"));
+              mockMvc.perform(get("/catalog/titles"))
+                     .andExpect(status().isOk())
+                     .andExpect(jsonPath("$[0]").value("Java"))
+                     .andExpect(jsonPath("$[1]").value("Spring"));
+          }
+      }
+
+  The when() import comes from org.mockito.Mockito. On Spring Boot 3.4 and later, @MockBean is deprecated. @MockitoBean from Spring Framework 6.2 does the same job. This version of the test works on the Boot 3.0 and 3.2 lines, which are the ones where @MockBean is the normal choice.
+grader: manual-review
+status: PUBLISHED

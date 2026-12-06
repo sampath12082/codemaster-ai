@@ -1,0 +1,57 @@
+id: spring-15405-slice-fake-collaborator
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: A Fake Replaces the Missing Service
+skills:
+- spring-boot
+- testing
+- test-slices
+- webmvc-test
+- datajpa-test
+objectives:
+- Read a constructor-injected fake and predict the printed text.
+statement: In a Spring Boot 3.2 web slice test, PriceService is not loaded, so the test gives ProductController a fake PriceService instead. The Java program below does the same thing without Spring. It has no external packages. What does it print?
+reference_links:
+- https://docs.spring.io/spring-boot/reference/testing/index.html
+concepts:
+- SPRING_BOOT.test-slices
+quiz:
+  snippet: |
+    interface PriceService {
+        int priceOf(String sku);
+    }
+
+    class ProductController {
+        private final PriceService prices;
+
+        ProductController(PriceService prices) {
+            this.prices = prices;
+        }
+
+        String show(String sku) {
+            return sku + "=" + prices.priceOf(sku);
+        }
+    }
+
+    public class Main {
+        public static void main(String[] args) {
+            PriceService fake = sku -> 42;
+            ProductController controller = new ProductController(fake);
+            System.out.println(controller.show("A1"));
+        }
+    }
+  options:
+  - A1=42
+  - A1=null
+  - '42'
+  - A1=0
+  answer: 0
+  explanation: 'The output is A1=42. The fake returns 42 for every SKU, and show() joins the SKU, an equals sign and the price. The test does the same thing with a @MockBean: the controller receives a stand-in that returns fixed values, so the test does not depend on a real price service. The second option would need a null price, which the fake never returns. The third option leaves out the SKU. The fourth option uses 0, but the fake returns 42.'
+grader: quiz
+status: PUBLISHED

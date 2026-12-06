@@ -9,7 +9,7 @@ Target for every metric: 95%. Metrics below target are flagged INCOMPLETE.
 | Technology | Concepts | Question types | Difficulty | Versions | Coding challenges | Tagged items | Status |
 |---|---|---|---|---|---|---|---|
 | Java | 100.0% | 100.0% | 99.8% | 100.0% | 100.0% | 5736 / 5766 | COMPLETE |
-| Spring Boot | 73.0% | 71.6% | 71.2% | 72.2% | 71.5% | 2030 / 2040 | INCOMPLETE |
+| Spring Boot | 76.0% | 74.6% | 74.2% | 74.6% | 74.5% | 2115 / 2125 | INCOMPLETE |
 | AWS | 69.0% | 5.5% | 10.0% | 69.0% | 0.0% | 147 / 181 | INCOMPLETE |
 | Distributed systems | 100.0% | 100.0% | 98.9% | 100.0% | 100.0% | 1992 / 1992 | COMPLETE |
 | Solution architecture | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 448 / 448 | COMPLETE |
@@ -201,7 +201,7 @@ None.
 
 **Status: INCOMPLETE.** 5 of 5 metrics are below the 95% target.
 
-Published items: 2040. Tagged: 2030. Untagged: 10. Countable concepts: 200. Versions: 2.5, 2.7, 3.0, 3.2, 3.5.
+Published items: 2125. Tagged: 2115. Untagged: 10. Countable concepts: 200. Versions: 2.5, 2.7, 3.0, 3.2, 3.5.
 
 Untagged items are not counted, so every number below is a lower bound until they are tagged.
 
@@ -209,11 +209,11 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 | Metric | Achieved / possible | Value | Target | Status |
 |---|---|---|---|---|
-| Concept coverage | 146 / 200 | 73.0% | 95% | INCOMPLETE |
-| Question type coverage | 2006 / 2800 | 71.6% | 95% | INCOMPLETE |
-| Difficulty coverage | 1140 / 1600 | 71.2% | 95% | INCOMPLETE |
-| Version coverage | 653 / 905 | 72.2% | 95% | INCOMPLETE |
-| Coding challenge coverage | 143 / 200 | 71.5% | 95% | INCOMPLETE |
+| Concept coverage | 152 / 200 | 76.0% | 95% | INCOMPLETE |
+| Question type coverage | 2090 / 2800 | 74.6% | 95% | INCOMPLETE |
+| Difficulty coverage | 1188 / 1600 | 74.2% | 95% | INCOMPLETE |
+| Version coverage | 675 / 905 | 74.6% | 95% | INCOMPLETE |
+| Coding challenge coverage | 149 / 200 | 74.5% | 95% | INCOMPLETE |
 
 ### Coverage by domain
 
@@ -227,7 +227,7 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 | Security | 30 | 100.0% | 100.0% | 97.5% | OK |
 | Observability and operations | 24 | 83.3% | 83.3% | 83.3% | INCOMPLETE |
 | Messaging and integration | 5 | 60.0% | 60.0% | 60.0% | INCOMPLETE |
-| Testing | 9 | 33.3% | 33.3% | 33.3% | INCOMPLETE |
+| Testing | 9 | 100.0% | 100.0% | 100.0% | OK |
 | Performance and startup | 5 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
 | Migration and versions | 5 | 20.0% | 1.4% | 2.5% | INCOMPLETE |
 | Architecture | 25 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
@@ -237,45 +237,45 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 
 | Format | Items | Concepts with the format | Concepts without |
 |---|---|---|---|
-| MCQ | 149 | 146 | 54 |
-| MULTI_SELECT | 142 | 143 | 57 |
-| FILL_BLANK | 145 | 144 | 56 |
-| TRUE_FALSE | 147 | 143 | 57 |
-| OUTPUT_PREDICTION | 144 | 143 | 57 |
-| DEBUGGING | 143 | 143 | 57 |
-| CODE_COMPLETION | 143 | 143 | 57 |
-| CODING_CHALLENGE | 159 | 143 | 57 |
-| REFACTORING | 143 | 143 | 57 |
-| SCENARIO_INTERVIEW | 143 | 143 | 57 |
-| ARCHITECTURE_REVIEW | 143 | 143 | 57 |
-| DESIGN_DECISION | 143 | 143 | 57 |
-| PRODUCTION_DIAGNOSIS | 143 | 143 | 57 |
-| CASE_STUDY | 143 | 143 | 57 |
+| MCQ | 155 | 152 | 48 |
+| MULTI_SELECT | 148 | 149 | 51 |
+| FILL_BLANK | 151 | 150 | 50 |
+| TRUE_FALSE | 153 | 149 | 51 |
+| OUTPUT_PREDICTION | 151 | 149 | 51 |
+| DEBUGGING | 149 | 149 | 51 |
+| CODE_COMPLETION | 149 | 149 | 51 |
+| CODING_CHALLENGE | 165 | 149 | 51 |
+| REFACTORING | 149 | 149 | 51 |
+| SCENARIO_INTERVIEW | 149 | 149 | 51 |
+| ARCHITECTURE_REVIEW | 149 | 149 | 51 |
+| DESIGN_DECISION | 149 | 149 | 51 |
+| PRODUCTION_DIAGNOSIS | 149 | 149 | 51 |
+| CASE_STUDY | 149 | 149 | 51 |
 
 ### Difficulty levels (Level 3)
 
 | Level | Source | Items | Concepts with the level | Concepts without |
 |---|---|---|---|---|
-| L1 Beginner | not produced by the mapping | 139 | 135 | 65 |
-| L2 Basic | mapped from EASY | 294 | 145 | 55 |
-| L3 Intermediate | mapped from MEDIUM | 308 | 144 | 56 |
-| L4 Advanced | mapped from HARD | 300 | 144 | 56 |
-| L5 Senior Engineer | not produced by the mapping | 417 | 143 | 57 |
-| L6 Lead Engineer | not produced by the mapping | 143 | 143 | 57 |
-| L7 Architect | not produced by the mapping | 286 | 143 | 57 |
-| L8 Engineering Manager | not produced by the mapping | 143 | 143 | 57 |
+| L1 Beginner | not produced by the mapping | 145 | 141 | 59 |
+| L2 Basic | mapped from EASY | 306 | 151 | 49 |
+| L3 Intermediate | mapped from MEDIUM | 320 | 150 | 50 |
+| L4 Advanced | mapped from HARD | 313 | 150 | 50 |
+| L5 Senior Engineer | not produced by the mapping | 435 | 149 | 51 |
+| L6 Lead Engineer | not produced by the mapping | 149 | 149 | 51 |
+| L7 Architect | not produced by the mapping | 298 | 149 | 51 |
+| L8 Engineering Manager | not produced by the mapping | 149 | 149 | 51 |
 
 ### Versions
 
 | Version | Applicable concepts | Covered | Value |
 |---|---|---|---|
-| 2.5 | 167 | 121 | 72.5% |
-| 2.7 | 169 | 122 | 72.2% |
-| 3.0 | 176 | 123 | 69.9% |
-| 3.2 | 196 | 143 | 73.0% |
-| 3.5 | 197 | 144 | 73.1% |
+| 2.5 | 167 | 125 | 74.9% |
+| 2.7 | 169 | 126 | 74.6% |
+| 3.0 | 176 | 127 | 72.2% |
+| 3.2 | 196 | 148 | 75.5% |
+| 3.5 | 197 | 149 | 75.6% |
 
-### Missing concepts (54 of 200)
+### Missing concepts (48 of 200)
 
 
 **Web and REST > Filters and interceptors > Request pipeline**
@@ -309,18 +309,6 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 
 - `SPRING_BOOT.kafka-listeners` @KafkaListener consumers and offset commit modes [2.5, 2.7, 3.0, 3.2, 3.5]
 - `SPRING_BOOT.kafka-producer` KafkaTemplate and delivery guarantees (acks) [2.5, 2.7, 3.0, 3.2, 3.5]
-
-**Testing > Application tests > Slices and web tests**
-
-- `SPRING_BOOT.test-slices` Test slices: @WebMvcTest, @DataJpaTest and @JsonTest [2.5, 2.7, 3.0, 3.2, 3.5]
-- `SPRING_BOOT.mockmvc` MockMvc requests and expectations [2.5, 2.7, 3.0, 3.2, 3.5]
-
-**Testing > Application tests > Mocks and infrastructure**
-
-- `SPRING_BOOT.mockbean` @MockBean for replacing beans (Boot 2.x to 3.2) [2.5, 2.7, 3.0, 3.2]
-- `SPRING_BOOT.mockitobean` @MockitoBean (Spring Framework 6.2, Boot 3.4 and later) [3.5]
-- `SPRING_BOOT.testcontainers` Testcontainers and @ServiceConnection [3.2, 3.5]
-- `SPRING_BOOT.security-testing` spring-security-test helpers for authenticated requests [2.5, 2.7, 3.0, 3.2, 3.5]
 
 **Performance and startup > Startup > Startup cost**
 

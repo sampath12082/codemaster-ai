@@ -1,0 +1,55 @@
+id: spring-15420-status-created-not-ok
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: A Created Response Is Not an OK Response
+skills:
+- spring-boot
+- testing
+- mockmvc
+- jsonpath
+- http-status
+objectives:
+- A Created Response Is Not an OK Response
+statement: The test below uses MockMvc in Spring Boot 3.0 or later. The controller creates a task and returns the status 201 Created. The test expects the status 200 OK. No security is set up in this small example. What happens when the test runs?
+reference_links:
+- https://docs.spring.io/spring-boot/reference/testing/index.html
+concepts:
+- SPRING_BOOT.mockmvc
+quiz:
+  snippet: |
+    @RestController
+    class TaskController {
+
+        @PostMapping("/tasks")
+        ResponseEntity<Void> create() {
+            return ResponseEntity.status(HttpStatus.CREATED).build();
+        }
+    }
+
+    @WebMvcTest(TaskController.class)
+    class TaskControllerTest {
+
+        @Autowired
+        MockMvc mvc;
+
+        @Test
+        void createsTask() throws Exception {
+            mvc.perform(post("/tasks"))
+               .andExpect(status().isOk());
+        }
+    }
+  options:
+  - The test passes, because both 200 and 201 mean success
+  - The test fails, because the response status is 201 and the check expects 200
+  - The test fails with 404, because the URL /tasks does not exist
+  - The test fails, because MockMvc cannot send a POST request
+  answer: 1
+  explanation: 'The second option is correct. The controller returns 201, and the check asks for 200, so the status matcher reports the mismatch and the test fails. The first option is wrong: the matcher compares exact numbers, so 201 is not 200. The third option is wrong: the mapping for POST /tasks exists in the controller. The fourth option is wrong: MockMvc sends POST requests as easily as GET requests. Fix the test to expect isCreated(), or fix the controller if 200 was the intended contract. Check the API contract before you choose.'
+grader: quiz
+status: PUBLISHED

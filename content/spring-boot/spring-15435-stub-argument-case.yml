@@ -1,0 +1,48 @@
+id: spring-15435-stub-argument-case
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: The Stub Never Matches the Call
+skills:
+- spring-boot
+- testing
+- mockbean
+- mockito
+- application-context
+objectives:
+- The Stub Never Matches the Call
+statement: |
+  This test fails. The test expects the count to be 4.
+
+      @MockBean
+      StockRepository stock;
+
+      @Test
+      void reportsFourTools() {
+          when(stock.countByCategory("tools")).thenReturn(4);
+          assertThat(service.toolCount()).isEqualTo(4);
+      }
+
+  The method toolCount() in the service calls stock.countByCategory("Tools"), with a capital T. The result is 0. Find the cause, and write the fix in two ways.
+examples:
+- input: toolCount() calls countByCategory("Tools") and the stub uses "tools"
+  output: The stub never matches, so the test gets 0
+reference_links:
+- https://docs.spring.io/spring-boot/reference/testing/index.html
+concepts:
+- SPRING_BOOT.mockbean
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: Mockito matches the argument exactly. The stub is for the text "tools", but the service asks for "Tools". No stub matches, so the mock returns its default, 0. The test is correct in its expectation, and the code path is correct in its call, but the two disagree on the text.
+
+  Fix one: make the stub match the call the service makes, so the stub uses "Tools".
+
+  Fix two: agree on one spelling in the code, for example by lower-casing the category in the service before the call, and keep the stub as "tools".
+
+  Choose the fix that matches the contract. Use an argument matcher such as eq("tools") only when the intent is exact. Add a test that fails when the call changes, so the mismatch is caught early.
+grader: manual-review
+status: PUBLISHED

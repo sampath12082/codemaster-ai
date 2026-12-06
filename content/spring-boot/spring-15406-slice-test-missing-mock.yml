@@ -1,0 +1,60 @@
+id: spring-15406-slice-test-missing-mock
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: The Test Fails Because the Service Is Missing
+skills:
+- spring-boot
+- testing
+- test-slices
+- webmvc-test
+- datajpa-test
+objectives:
+- The Test Fails Because the Service Is Missing
+statement: |
+  This test fails with the message: NoSuchBeanDefinitionException: No qualifying bean of type 'UserService' available. The test should check that GET /users/1 returns 200.
+
+      @WebMvcTest(UserController.class)
+      class UserControllerTest {
+
+          @Autowired
+          private MockMvc mockMvc;
+
+          @Test
+          void getUserReturnsOk() throws Exception {
+              mockMvc.perform(get("/users/1"))
+                     .andExpect(status().isOk());
+          }
+      }
+
+  UserController gets a UserService through its constructor. Find the cause, and write the fix.
+examples:
+- input: NoSuchBeanDefinitionException for UserService in a @WebMvcTest
+  output: Add a @MockBean for UserService and stub the method the controller calls
+reference_links:
+- https://docs.spring.io/spring-boot/reference/testing/index.html
+concepts:
+- SPRING_BOOT.test-slices
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: @WebMvcTest loads UserController but not UserService, which is a service bean. The controller cannot be built, so the context fails.
+
+  Fix: give the slice a fake UserService with @MockBean, then stub the method the controller calls:
+
+      @MockBean
+      private UserService userService;
+
+      @Test
+      void getUserReturnsOk() throws Exception {
+          when(userService.findName(1L)).thenReturn("Ada");
+          mockMvc.perform(get("/users/1")).andExpect(status().isOk());
+      }
+
+  Do not fix this by changing the class to @SpringBootTest. That would start the whole application for a single controller check. The fix keeps the test in the slice. Stubbing the fake matters too, because an unstubbed mock returns null, and the response may not match what the test expects.
+grader: manual-review
+status: PUBLISHED

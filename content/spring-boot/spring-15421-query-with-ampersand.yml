@@ -1,0 +1,52 @@
+id: spring-15421-query-with-ampersand
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: The Search Request Returns 404
+skills:
+- spring-boot
+- testing
+- mockmvc
+- jsonpath
+- http-status
+objectives:
+- The Search Request Returns 404
+statement: |
+  This test fails with 404 Not Found. The controller has a method mapped to GET /orders with two request parameters, page and size. The test is meant to check the first page with 20 rows.
+
+      @Test
+      void firstPageOfOrders() throws Exception {
+          mockMvc.perform(get("/orders&page=0&size=20"))
+                 .andExpect(status().isOk());
+      }
+
+  Find the defect in the test, and write the fixed request line.
+examples:
+- input: GET /orders&page=0&size=20
+  output: 404 Not Found, because the whole text is read as the path
+reference_links:
+- https://docs.spring.io/spring-boot/reference/testing/index.html
+concepts:
+- SPRING_BOOT.mockmvc
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the query string must start with a question mark. The text /orders&page=0&size=20 is read as a path, so MockMvc looks for a URL with the whole text as the path. No mapping matches that path, so the answer is 404. The ampersand is correct only after the question mark.
+
+  Fix: use the question mark, or set the parameters on the request builder:
+
+      mockMvc.perform(get("/orders?page=0&size=20"))
+             .andExpect(status().isOk());
+
+  or
+
+      mockMvc.perform(get("/orders").param("page", "0").param("size", "20"))
+             .andExpect(status().isOk());
+
+  Both forms send the same parameters. The builder form is safer when a value needs escaping. Keep the status check, so the test still fails if the mapping breaks.
+grader: manual-review
+status: PUBLISHED

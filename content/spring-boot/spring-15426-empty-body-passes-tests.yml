@@ -1,0 +1,36 @@
+id: spring-15426-empty-body-passes-tests
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: A Report Endpoint Returns an Empty Body in Production
+skills:
+- spring-boot
+- testing
+- mockmvc
+- jsonpath
+- http-status
+objectives:
+- A Report Endpoint Returns an Empty Body in Production
+statement: |
+  Setting: a Spring Boot 3.2 service has a /reports endpoint. After a release, some clients receive status 200 with an empty body, and they show a blank page. The MockMvc tests for the endpoint all check only andExpect(status().isOk()). The tests pass in the build every time.
+
+  Explain how the empty body reached production, and what you would change in the tests.
+examples:
+- input: 'Scenario: A Report Endpoint Returns an Empty Body in Production'
+  output: A reasoned answer that names the trade-offs, the evidence and the next step
+reference_links:
+- https://docs.spring.io/spring-boot/reference/testing/index.html
+concepts:
+- SPRING_BOOT.mockmvc
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Diagnosis: the tests check the status only. A controller can return 200 with no body, and the status check still passes. The bug was invisible to the tests, not to the users. Find the cause in the controller: the method probably returns a value that serialises to nothing, or a branch returns ResponseEntity.ok().build() with no body. Check the failing branch with a log line for the response size.
+
+  Test change: add a body check for each success case. Use content().string(not(emptyString())) for a non-empty body, or jsonPath("$.rows").isArray() for a JSON shape. Add a test for the branch that returned no data, and decide whether it should be 204 No Content instead. Measure: each success test asserts a body, and the release check fails on an empty body.
+grader: manual-review
+status: PUBLISHED
