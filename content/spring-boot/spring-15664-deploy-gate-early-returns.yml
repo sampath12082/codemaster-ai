@@ -1,0 +1,83 @@
+id: spring-15664-deploy-gate-early-returns
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Flatten the Release Check
+skills:
+- architecture
+- monolith
+- modules
+- deployment
+- boundaries
+objectives:
+- Flatten the Release Check
+statement: |
+  The method below says whether a monolith build may be released. It takes three inputs: whether the tests passed, whether a reviewer approved the change, and whether the change is a hotfix. The rules are:
+  - If the tests did not pass, the answer is "blocked".
+  - If the change is a hotfix, the answer is "release now".
+  - If no reviewer approved, the answer is "blocked".
+  - Otherwise the answer is "release".
+
+  The method uses nested if blocks. Rewrite it with early returns and no nested if blocks. Keep the same signature and results.
+
+  ```java
+  public String releaseDecision(boolean testsPassed, boolean approved, boolean hotfix) {
+      if (testsPassed) {
+          if (hotfix) {
+              return "release now";
+          } else {
+              if (approved) {
+                  return "release";
+              } else {
+                  return "blocked";
+              }
+          }
+      } else {
+          return "blocked";
+      }
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public String releaseDecision(boolean testsPassed, boolean approved, boolean hotfix)
+signature: public String releaseDecision(boolean testsPassed, boolean approved, boolean hotfix)
+examples:
+- input: false, true, true
+  output: '"blocked"'
+- input: true, true, false
+  output: '"release"'
+reference_links:
+- https://docs.spring.io/spring-boot/reference/
+- https://martinfowler.com/bliki/MonolithFirst.html
+- https://docs.spring.io/spring-framework/reference/
+concepts:
+- SPRING_BOOT.monolith-architecture
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public String releaseDecision(boolean testsPassed, boolean approved, boolean hotfix) {
+      // Failing tests block every release, including hotfixes.
+      if (!testsPassed) {
+          return "blocked";
+      }
+      // A hotfix goes out at once once the tests pass.
+      if (hotfix) {
+          return "release now";
+      }
+      // A normal change needs an approval.
+      if (!approved) {
+          return "blocked";
+      }
+      return "release";
+  }
+grader: manual-review
+status: PUBLISHED

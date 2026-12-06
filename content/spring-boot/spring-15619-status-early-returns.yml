@@ -1,0 +1,86 @@
+id: spring-15619-status-early-returns
+technology: SPRING_BOOT
+versions:
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Flatten the Access Check
+skills:
+- spring-security
+- security-filter-chain
+- lambda-dsl
+- migration
+- authorization
+objectives:
+- Flatten the Access Check
+statement: |
+  The method below says what a visitor sees for a path. It takes three inputs: whether the visitor is logged in, whether the visitor is an admin, and the path. The rules are:
+  - A path that starts with "/public/" is always "allow".
+  - A visitor who is not logged in gets "login required".
+  - A path that starts with "/admin/" is "allow" for an admin, and "forbidden" for anyone else.
+  - Any other path is "allow".
+
+  The method uses nested if blocks. Rewrite it with early returns and no nested if blocks. Keep the same signature and the same results.
+
+  ```java
+  public String status(boolean loggedIn, boolean isAdmin, String path) {
+      if (!path.startsWith("/public/")) {
+          if (loggedIn) {
+              if (path.startsWith("/admin/")) {
+                  if (isAdmin) {
+                      return "allow";
+                  } else {
+                      return "forbidden";
+                  }
+              } else {
+                  return "allow";
+              }
+          } else {
+              return "login required";
+          }
+      } else {
+          return "allow";
+      }
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public String status(boolean loggedIn, boolean isAdmin, String path)
+signature: public String status(boolean loggedIn, boolean isAdmin, String path)
+examples:
+- input: false, false, "/public/a.css"
+  output: '"allow"'
+- input: true, false, "/admin/x"
+  output: '"forbidden"'
+reference_links:
+- https://docs.spring.io/spring-security/reference/
+- https://docs.spring.io/spring-security/reference/6.0/migration/index.html
+- https://docs.spring.io/spring-boot/reference/
+concepts:
+- SPRING_BOOT.security-6-dsl
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public String status(boolean loggedIn, boolean isAdmin, String path) {
+      // Public pages are open to everyone, so they are checked first.
+      if (path.startsWith("/public/")) {
+          return "allow";
+      }
+      // Everything else needs a logged-in visitor.
+      if (!loggedIn) {
+          return "login required";
+      }
+      // Admin pages need the admin flag. Other pages are open to any logged-in visitor.
+      if (path.startsWith("/admin/") && !isAdmin) {
+          return "forbidden";
+      }
+      return "allow";
+  }
+grader: manual-review
+status: PUBLISHED

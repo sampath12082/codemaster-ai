@@ -9,7 +9,7 @@ Target for every metric: 95%. Metrics below target are flagged INCOMPLETE.
 | Technology | Concepts | Question types | Difficulty | Versions | Coding challenges | Tagged items | Status |
 |---|---|---|---|---|---|---|---|
 | Java | 100.0% | 100.0% | 99.8% | 100.0% | 100.0% | 5736 / 5766 | COMPLETE |
-| Spring Boot | 79.0% | 77.6% | 77.2% | 77.2% | 77.5% | 2213 / 2223 | INCOMPLETE |
+| Spring Boot | 81.5% | 80.6% | 80.2% | 79.8% | 80.5% | 2297 / 2307 | INCOMPLETE |
 | AWS | 69.0% | 5.5% | 10.0% | 69.0% | 0.0% | 147 / 181 | INCOMPLETE |
 | Distributed systems | 100.0% | 100.0% | 98.9% | 100.0% | 100.0% | 1992 / 1992 | COMPLETE |
 | Solution architecture | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 448 / 448 | COMPLETE |
@@ -201,7 +201,7 @@ None.
 
 **Status: INCOMPLETE.** 5 of 5 metrics are below the 95% target.
 
-Published items: 2223. Tagged: 2213. Untagged: 10. Countable concepts: 200. Versions: 2.5, 2.7, 3.0, 3.2, 3.5.
+Published items: 2307. Tagged: 2297. Untagged: 10. Countable concepts: 200. Versions: 2.5, 2.7, 3.0, 3.2, 3.5.
 
 Untagged items are not counted, so every number below is a lower bound until they are tagged.
 
@@ -209,11 +209,11 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 | Metric | Achieved / possible | Value | Target | Status |
 |---|---|---|---|---|
-| Concept coverage | 158 / 200 | 79.0% | 95% | INCOMPLETE |
-| Question type coverage | 2174 / 2800 | 77.6% | 95% | INCOMPLETE |
-| Difficulty coverage | 1236 / 1600 | 77.2% | 95% | INCOMPLETE |
-| Version coverage | 699 / 905 | 77.2% | 95% | INCOMPLETE |
-| Coding challenge coverage | 155 / 200 | 77.5% | 95% | INCOMPLETE |
+| Concept coverage | 163 / 200 | 81.5% | 95% | INCOMPLETE |
+| Question type coverage | 2257 / 2800 | 80.6% | 95% | INCOMPLETE |
+| Difficulty coverage | 1283 / 1600 | 80.2% | 95% | INCOMPLETE |
+| Version coverage | 722 / 905 | 79.8% | 95% | INCOMPLETE |
+| Coding challenge coverage | 161 / 200 | 80.5% | 95% | INCOMPLETE |
 
 ### Coverage by domain
 
@@ -229,53 +229,53 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 | Messaging and integration | 5 | 60.0% | 60.0% | 60.0% | INCOMPLETE |
 | Testing | 9 | 100.0% | 100.0% | 100.0% | OK |
 | Performance and startup | 5 | 100.0% | 100.0% | 100.0% | OK |
-| Migration and versions | 5 | 40.0% | 21.4% | 22.5% | INCOMPLETE |
-| Architecture | 25 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
+| Migration and versions | 5 | 100.0% | 100.0% | 100.0% | OK |
+| Architecture | 25 | 8.0% | 8.0% | 8.0% | INCOMPLETE |
 | Design principles in Spring | 3 | 100.0% | 100.0% | 100.0% | OK |
 
 ### Question formats (Level 2)
 
 | Format | Items | Concepts with the format | Concepts without |
 |---|---|---|---|
-| MCQ | 162 | 158 | 42 |
-| MULTI_SELECT | 155 | 155 | 45 |
-| FILL_BLANK | 158 | 156 | 44 |
-| TRUE_FALSE | 160 | 155 | 45 |
-| OUTPUT_PREDICTION | 158 | 155 | 45 |
-| DEBUGGING | 156 | 155 | 45 |
-| CODE_COMPLETION | 156 | 155 | 45 |
-| CODING_CHALLENGE | 172 | 155 | 45 |
-| REFACTORING | 156 | 155 | 45 |
-| SCENARIO_INTERVIEW | 156 | 155 | 45 |
-| ARCHITECTURE_REVIEW | 156 | 155 | 45 |
-| DESIGN_DECISION | 156 | 155 | 45 |
-| PRODUCTION_DIAGNOSIS | 156 | 155 | 45 |
-| CASE_STUDY | 156 | 155 | 45 |
+| MCQ | 167 | 163 | 37 |
+| MULTI_SELECT | 161 | 161 | 39 |
+| FILL_BLANK | 164 | 162 | 38 |
+| TRUE_FALSE | 166 | 161 | 39 |
+| OUTPUT_PREDICTION | 164 | 161 | 39 |
+| DEBUGGING | 163 | 161 | 39 |
+| CODE_COMPLETION | 162 | 161 | 39 |
+| CODING_CHALLENGE | 178 | 161 | 39 |
+| REFACTORING | 162 | 161 | 39 |
+| SCENARIO_INTERVIEW | 162 | 161 | 39 |
+| ARCHITECTURE_REVIEW | 162 | 161 | 39 |
+| DESIGN_DECISION | 162 | 161 | 39 |
+| PRODUCTION_DIAGNOSIS | 162 | 161 | 39 |
+| CASE_STUDY | 162 | 161 | 39 |
 
 ### Difficulty levels (Level 3)
 
 | Level | Source | Items | Concepts with the level | Concepts without |
 |---|---|---|---|---|
-| L1 Beginner | not produced by the mapping | 152 | 147 | 53 |
-| L2 Basic | mapped from EASY | 320 | 157 | 43 |
-| L3 Intermediate | mapped from MEDIUM | 334 | 156 | 44 |
-| L4 Advanced | mapped from HARD | 327 | 156 | 44 |
-| L5 Senior Engineer | not produced by the mapping | 456 | 155 | 45 |
-| L6 Lead Engineer | not produced by the mapping | 156 | 155 | 45 |
-| L7 Architect | not produced by the mapping | 312 | 155 | 45 |
-| L8 Engineering Manager | not produced by the mapping | 156 | 155 | 45 |
+| L1 Beginner | not produced by the mapping | 158 | 153 | 47 |
+| L2 Basic | mapped from EASY | 331 | 162 | 38 |
+| L3 Intermediate | mapped from MEDIUM | 346 | 162 | 38 |
+| L4 Advanced | mapped from HARD | 340 | 162 | 38 |
+| L5 Senior Engineer | not produced by the mapping | 474 | 161 | 39 |
+| L6 Lead Engineer | not produced by the mapping | 162 | 161 | 39 |
+| L7 Architect | not produced by the mapping | 324 | 161 | 39 |
+| L8 Engineering Manager | not produced by the mapping | 162 | 161 | 39 |
 
 ### Versions
 
 | Version | Applicable concepts | Covered | Value |
 |---|---|---|---|
-| 2.5 | 167 | 128 | 76.6% |
-| 2.7 | 169 | 129 | 76.3% |
-| 3.0 | 176 | 133 | 75.6% |
-| 3.2 | 196 | 154 | 78.6% |
-| 3.5 | 197 | 155 | 78.7% |
+| 2.5 | 167 | 131 | 78.4% |
+| 2.7 | 169 | 133 | 78.7% |
+| 3.0 | 176 | 139 | 79.0% |
+| 3.2 | 196 | 159 | 81.1% |
+| 3.5 | 197 | 160 | 81.2% |
 
-### Missing concepts (42 of 200)
+### Missing concepts (37 of 200)
 
 
 **Web and REST > Filters and interceptors > Request pipeline**
@@ -310,16 +310,8 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 - `SPRING_BOOT.kafka-listeners` @KafkaListener consumers and offset commit modes [2.5, 2.7, 3.0, 3.2, 3.5]
 - `SPRING_BOOT.kafka-producer` KafkaTemplate and delivery guarantees (acks) [2.5, 2.7, 3.0, 3.2, 3.5]
 
-**Migration and versions > Boot 2.x to 3.x > Platform changes**
-
-- `SPRING_BOOT.java-17-baseline` Java 17 as the baseline for Boot 3 [3.0, 3.2, 3.5]
-- `SPRING_BOOT.migration-2-to-3` Migrating a Boot 2.x application to 3.x [3.0, 3.2, 3.5]
-- `SPRING_BOOT.support-lifecycle` Choosing a supported Boot line and its support windows [2.5, 2.7, 3.0, 3.2, 3.5]
-
 **Architecture > Architectural styles > Structure**
 
-- `SPRING_BOOT.monolith-architecture` Monolith architecture and when it fits [2.5, 2.7, 3.0, 3.2, 3.5]
-- `SPRING_BOOT.layered-architecture` Layered architecture and its leaks [2.5, 2.7, 3.0, 3.2, 3.5]
 - `SPRING_BOOT.modular-monolith` Modular monolith boundaries and enforcement (Spring Modulith) [3.2, 3.5]
 - `SPRING_BOOT.hexagonal-architecture` Hexagonal (ports and adapters) architecture [2.5, 2.7, 3.0, 3.2, 3.5]
 - `SPRING_BOOT.clean-architecture` Clean architecture and the dependency rule [2.5, 2.7, 3.0, 3.2, 3.5]

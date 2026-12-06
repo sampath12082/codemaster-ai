@@ -1,0 +1,67 @@
+id: spring-15675-entity-leak-output
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: What the Client Can See
+skills:
+- architecture
+- layers
+- controllers
+- services
+- repositories
+- boundaries
+objectives:
+- What the Client Can See
+statement: What does this program print? The view class copies only the name from the entity. The entity still holds the password hash. Read the code and choose the output.
+reference_links:
+- https://docs.spring.io/spring-boot/reference/
+- https://docs.spring.io/spring-framework/reference/
+- https://www.archunit.org/userguide/html/000_Index.html
+concepts:
+- SPRING_BOOT.layered-architecture
+quiz:
+  snippet: |
+    public class Main {
+        static class UserEntity {
+            final String name;
+            final String passwordHash;
+            UserEntity(String name, String passwordHash) {
+                this.name = name;
+                this.passwordHash = passwordHash;
+            }
+        }
+        static class UserView {
+            final String name;
+            UserView(UserEntity user) { this.name = user.name; }
+        }
+        public static void main(String[] args) {
+            UserEntity user = new UserEntity("asha", "x9f2");
+            UserView view = new UserView(user);
+            System.out.println(view.name);
+            System.out.println(user.passwordHash);
+        }
+    }
+  options:
+  - |
+    asha
+    x9f2
+  - |
+    asha
+    null
+  - |
+    x9f2
+    asha
+  - |
+    UserView
+    x9f2
+  answer: 0
+  explanation: 'The output is asha on the first line and x9f2 on the second. The view copies only the name, but the entity still holds the hash, and the program can read it. The second option is wrong, because the hash is set in the constructor and is not null. The third option is wrong, because the order of the lines follows the code. The fourth option is wrong, because the code prints the field value, not the class name. The lesson: copying the wanted fields into a response object is a good habit, because the entity can still hold data that must not leave the service. Do not rely on the view to hide data from code that reads the entity.'
+grader: quiz
+status: PUBLISHED
