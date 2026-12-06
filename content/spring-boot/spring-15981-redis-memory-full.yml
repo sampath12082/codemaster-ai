@@ -1,0 +1,41 @@
+id: spring-15981-redis-memory-full
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Redis Memory Is Full
+skills:
+- spring-boot
+- redis
+- caching
+- cache-invalidation
+- ttl
+objectives:
+- Diagnose a Redis memory problem caused by missing expiries and oversized values
+statement: |
+  A Spring Boot 3.5 service uses Redis for caching. Last night the Redis memory use reached its limit. Evictions rose sharply, and some reads became slow. The team finds that many cache keys have no expiry, and some values are JSON documents of about 2 MB each.
+
+  Diagnose the problem and fix it. Name the metrics you would check first.
+examples:
+- input: 'Scenario: Redis Memory Is Full'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/integration/cache.html
+- https://redis.io/docs/latest/develop/use/keyspace/
+concepts:
+- SPRING_BOOT.distributed-cache
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Root cause: keys with no time to live stay forever, so the memory fills with copies that are never removed. The large values make it worse, because a few keys use a large share of the memory. When Redis is full, it evicts keys, and the reads that lose their keys go back to the database and become slow.
+
+  Metrics to check: used memory against the limit, the eviction count, the number of keys with no time to live, the size of the largest keys, the hit rate, and the number of keys per cache name.
+
+  Fix: set a time to live on every cache write. Shrink the values: cache only the fields the page needs, and split a 2 MB document into smaller parts. Set a memory policy that evicts keys with a time to live first. Give large content a separate store if it must be cached.
+
+  Prevention: a code review rule that every cache entry has an expiry, a test that fails when a cache write has no time to live, and an alert on memory use at 70 per cent.
+grader: manual-review
+status: PUBLISHED

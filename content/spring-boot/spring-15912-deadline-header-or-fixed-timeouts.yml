@@ -1,0 +1,46 @@
+id: spring-15912-deadline-header-or-fixed-timeouts
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: A Deadline Header or Fixed Timeouts
+skills:
+- spring-boot
+- timeouts
+- deadlines
+- distributed-systems
+- resilience
+objectives:
+- Choose between fixed per-call timeouts and a propagated deadline, and justify the choice
+statement: |
+  A team runs ten services on Spring Boot 3.0. Some calls are slow, and users sometimes wait too long. Two options are on the table:
+
+  A. Every service keeps a fixed timeout for each call it makes.
+  B. The edge service sets a deadline in a header, and every service uses the time left.
+
+  Choose one option for user-facing requests and justify it. Say when you would keep fixed timeouts for other work, and name the costs of the option you choose.
+examples:
+- input: 'Scenario: A Deadline Header or Fixed Timeouts'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/integration/rest-clients.html
+- https://grpc.io/docs/guides/deadlines/
+concepts:
+- SPRING_BOOT.deadline-propagation
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Choose B for user-facing request chains. Fixed timeouts give each hop its own clock, so the total time for the chain is the sum of the hops and can run far past what the user will wait. A deadline gives the whole chain one end time.
+
+  Costs of B: every client must copy the header, so a client that drops it breaks the chain. Services need a default deadline when the header is missing. The clocks must agree. Each team must learn to read the time left before a call.
+
+  Keep fixed timeouts for background jobs and batch work, where no user waits and the work has no end time. Keep a fixed maximum per call too, as a safety limit.
+
+  Decision record: state that the edge sets the deadline, that every outbound client adds the header through a shared interceptor, and that a missing header gets a default value that the team reviews every quarter.
+grader: manual-review
+status: PUBLISHED

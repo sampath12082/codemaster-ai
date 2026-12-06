@@ -1,0 +1,56 @@
+id: spring-15948-read-model-never-updated
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: The Read Model Is Never Updated
+skills:
+- spring-boot
+- cqrs
+- read-model
+- write-model
+- eventual-consistency
+objectives:
+- Find a read model that is loaded once and never updated from events, and fix the update path
+statement: |
+  A Spring Boot 2.7 product list is wrong after prices change. Customers see the old price until the application restarts. The code is below.
+
+      @Service
+      public class ProductListService {
+          private final List<ProductView> views;
+
+          public ProductListService(ProductRepository repo) {
+              this.views = repo.findAllForList();   // read once at start-up
+          }
+
+          @EventListener
+          public void onPriceChanged(PriceChanged e) {
+              log.info("price changed for {}", e.productId());
+          }
+
+          public List<ProductView> list() {
+              return views;
+          }
+      }
+
+  Find the bug and explain the fix.
+examples:
+- input: 'Scenario: The Read Model Is Never Updated'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://martinfowler.com/bliki/CQRS.html
+- https://docs.spring.io/spring-framework/reference/web/webmvc.html
+concepts:
+- SPRING_BOOT.cqrs
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Bug: the event handler logs the change but never updates the read model. The list reads a copy that was loaded once, so it never changes until restart.
+
+  Fix: in the handler, find the view for the product and replace its price with the new one. Store the views in a structure that is safe for concurrent reads and writes, such as a ConcurrentHashMap keyed by product id. Keep the handler small. If the update can fail, record the failure and retry it, so the read model does not quietly drift.
+
+  Test: publish a PriceChanged event in a test, then call list() and assert that the new price is shown. Add a second test for an event about an unknown product, and assert that the list does not change.
+grader: manual-review
+status: PUBLISHED

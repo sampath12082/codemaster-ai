@@ -1,0 +1,41 @@
+id: spring-15966-review-event-store-schema
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review an Event Store Table
+skills:
+- spring-boot
+- event-sourcing
+- event-store
+- replay
+- projections
+objectives:
+- Review an event store table for missing sequence and version controls and propose fixes
+statement: |
+  A team on Spring Boot 3.5 designs an event store table with these columns: id, aggregate_id, event_type, payload (JSON text), and created_at. There is no version column. There is no unique rule on aggregate_id together with a sequence number.
+
+  Write a short review. Cover the risks, the changes you would make, and the checks you would add.
+examples:
+- input: 'Scenario: Review an Event Store Table'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://martinfowler.com/eaaDev/EventSourcing.html
+- https://docs.spring.io/spring-framework/reference/data-access/jdbc/core.html
+concepts:
+- SPRING_BOOT.event-sourcing
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Risks: two writers can add events for the same account at the same time, and both events get stored, which breaks the order. Without a version or a sequence number, the code cannot detect a lost update. The payload has no schema version, so a later change to the event format breaks replay. The created_at column can give different orders on different servers, so it cannot order events.
+
+  Changes: add a sequence number per aggregate, and a unique rule on aggregate_id and sequence. The writer reads the current sequence, appends the new events with the next numbers, and fails if the rule is broken, so the caller can retry. Add a schema version column for each event type, with a registry of readers for each version. Use a database sequence or a stored counter for the order, not the clock.
+
+  Checks: a concurrency test where two writers append to one account, and the test expects one to fail and retry. A replay test with fixtures of each old schema version.
+grader: manual-review
+status: PUBLISHED

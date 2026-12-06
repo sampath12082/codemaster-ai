@@ -1,0 +1,43 @@
+id: spring-15911-cinema-seat-booking-deadline
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Booking Seats Under a Hard Limit
+skills:
+- spring-boot
+- timeouts
+- deadlines
+- distributed-systems
+- resilience
+objectives:
+- Design a booking flow that keeps a hard response limit, prevents double sales and keeps email off the critical path
+statement: |
+  A cinema app lets people book seats for a film. A booking calls three services: a seat service that holds the seats, a payment service and an email service. The app must answer within 4 seconds, and no seat may be sold twice.
+
+  Design the booking flow on Spring Boot 3.5. Explain how the deadline moves through the calls, which step holds the seats and for how long, what happens when payment is slow, and why email is not on the critical path. Also explain what you do when the seat service is down.
+examples:
+- input: 'Scenario: Booking Seats Under a Hard Limit'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/integration/rest-clients.html
+- https://grpc.io/docs/guides/deadlines/
+concepts:
+- SPRING_BOOT.deadline-propagation
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Design: the app sets a 4-second deadline when the booking request arrives and sends it in a header. The seat service places a hold with an expiry time, for example 5 minutes, so a seat is reserved but not sold until payment completes. A hold makes the first request win and stops double sales.
+
+  Payment runs with the time left and carries an idempotency key, so a retry for the same booking does not charge twice. If payment takes too long, the booking returns a pending state, and a background job finishes or releases the hold. The user is not kept waiting past the deadline.
+
+  Email is not on the critical path. The booking writes a message to an outbox in the same database transaction as the booking, and a relay sends the email later. The user does not wait for email, and a slow email service does not slow the booking.
+
+  If the seat service is down, the booking fails fast with a clear message, and no payment starts. Metrics to track: booking success rate, time from request to confirmation, number of holds that expired, duplicate payment attempts, and calls that started with no time left.
+grader: manual-review
+status: PUBLISHED

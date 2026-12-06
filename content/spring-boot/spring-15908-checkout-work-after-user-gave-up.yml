@@ -1,0 +1,43 @@
+id: spring-15908-checkout-work-after-user-gave-up
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Work Continues After the User Gives Up
+skills:
+- spring-boot
+- timeouts
+- deadlines
+- distributed-systems
+- resilience
+objectives:
+- Diagnose downstream work that continues after the caller has timed out, and fix it with a propagated deadline
+statement: |
+  A shop's checkout returns a timeout error to users after 3 seconds. The checkout service runs on Spring Boot 3.2 and calls three services in a row: inventory, payment and shipping. Each call has its own 5-second read timeout. The request does not carry a deadline.
+
+  Logs show that payment and shipping still finish their work after the user has already seen the error. Support has found two customers who were charged twice after they retried.
+
+  Diagnose the problem. Name the evidence you would check, the fix, and how you would confirm the fix in production.
+examples:
+- input: 'Scenario: Work Continues After the User Gives Up'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/integration/rest-clients.html
+- https://grpc.io/docs/guides/deadlines/
+concepts:
+- SPRING_BOOT.deadline-propagation
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Root cause: no deadline travels with the request. Each hop uses a 5-second timeout, which is longer than the 3-second limit the user sees. The checkout service gives up at 3 seconds, but the downstream services keep working, so payment and shipping do work nobody is waiting for.
+
+  Evidence to check: request ids and timestamps in each service's logs, showing when the user's request ended and when each downstream call finished. Trace spans, to see the time each hop took and whether work continued after the caller left. Compare the configured timeouts with the user limit. Check the payment logs for duplicate charges with the same order id.
+
+  Fix: set one absolute deadline when the request enters the system and send it in a header. Every hop reads the time left and never starts a call with no time left. Use the time left as the timeout for RestClient calls. Make the payment step idempotent, so a user's retry or a repeated call does not charge twice. Cancel downstream work when the caller has gone, where the client library allows it.
+
+  Confirmation: a load test with a slow payment stub. Alert on any downstream call that starts after its deadline. Chart work that finishes after the caller gave up, and confirm it falls to near zero.
+grader: manual-review
+status: PUBLISHED

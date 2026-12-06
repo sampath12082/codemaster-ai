@@ -1,0 +1,57 @@
+id: spring-15936-publish-inline-to-outbox
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Move the Publish Into an Outbox
+skills:
+- spring-boot
+- transactional-outbox
+- messaging
+- at-least-once
+- idempotency
+objectives:
+- Replace a publish that runs inside the request with an outbox row and a scheduled relay
+statement: |
+  Before (Spring Boot 2.5 service, javax.persistence):
+
+      @Transactional
+      public void placeOrder(Order order) {
+          orderRepository.save(order);
+          kafkaTemplate.send("orders", order.toJson());
+      }
+
+  Refactor this into an outbox. Show the outbox entity, the change to placeOrder, and a scheduled relay that publishes unsent rows and marks them sent. Keep the code short and explain the change in two or three sentences.
+examples:
+- input: 'Scenario: Move the Publish Into an Outbox'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://microservices.io/patterns/data/transactional-outbox.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative.html
+concepts:
+- SPRING_BOOT.transactional-outbox
+reference_solution: |
+  Model answer:
+  Add an OutboxRow entity with an id, a topic, a payload, a created time and a sent flag. Mark it with javax.persistence annotations, because this is a 2.5 service.
+
+      @Transactional
+      public void placeOrder(Order order) {
+          orderRepository.save(order);
+          outboxRepository.save(new OutboxRow("orders", order.toJson()));
+      }
+
+      @Scheduled(fixedDelay = 2000)
+      @Transactional
+      public void relay() {
+          for (OutboxRow row : outboxRepository.findTop100BySentFalseOrderByIdAsc()) {
+              kafkaTemplate.send(row.getTopic(), row.getPayload()).get();
+              row.markSent();
+          }
+      }
+
+  Explain: the order and the outbox row now commit together, so a rollback removes both. The relay sends the message after the commit. If the send fails, the row stays unsent and is retried. A crash after the send and before the commit causes a duplicate, so consumers must be idempotent. Enable scheduling with @EnableScheduling.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,44 @@
+id: spring-15910-slow-dependency-holds-request
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: One Slow Service Holds Up Every Request
+skills:
+- spring-boot
+- timeouts
+- deadlines
+- distributed-systems
+- resilience
+objectives:
+- Explain how deadlines, isolation and degradation keep one slow service from holding up a whole page
+statement: |
+  Interviewer: "Our product page calls five services. When one of them slows down, the whole page slows down and the server runs out of threads. How would you stop one slow service from holding up the whole request? Walk me through the design, the Spring Boot settings, and how you would test it."
+
+  Answer the way you would in an interview. Keep it to a few minutes of speaking.
+examples:
+- input: 'Scenario: One Slow Service Holds Up Every Request'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/integration/rest-clients.html
+- https://grpc.io/docs/guides/deadlines/
+concepts:
+- SPRING_BOOT.deadline-propagation
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A strong answer has four parts.
+
+  1. Deadline: set one deadline for the page when the request arrives. Each downstream call gets only the time left, so no call can run past the page limit.
+  2. Isolation: limit how many concurrent calls each dependency may use, so one slow service cannot take all the threads. A separate thread pool or a concurrency limit per dependency does this. Resilience4j is a common library for this with Spring Boot.
+  3. Degrade: decide which parts are optional. If reviews are slow, show the page without them, and show a short message in place of the section.
+  4. Test: inject a slow stub for one service and check that the page still returns within the limit, that the optional section is missing, and that the thread pool does not fill up. Check the same with two slow services.
+
+  Mention the trade-off: a degraded page can confuse users, so the team must agree which parts are optional.
+grader: manual-review
+status: PUBLISHED

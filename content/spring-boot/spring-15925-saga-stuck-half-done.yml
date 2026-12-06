@@ -1,0 +1,43 @@
+id: spring-15925-saga-stuck-half-done
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Orders Stuck Half Done
+skills:
+- spring-boot
+- saga
+- compensation
+- distributed-transactions
+- orchestration
+objectives:
+- Diagnose a compensation that silently skips its transaction because of self-invocation, and fix it
+statement: |
+  Each night, support finds orders with stock reserved but no payment and no stock release. The compensating method releaseStock is annotated with @Transactional. A retry job calls it from another method in the same class. The job logs no errors, and the releases never appear in the database.
+
+  Diagnose the problem. Name the evidence you would check, and give the fix.
+examples:
+- input: 'Scenario: Orders Stuck Half Done'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://microservices.io/patterns/data/saga.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative.html
+concepts:
+- SPRING_BOOT.saga
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Root cause: self-invocation. Spring applies @Transactional through a proxy, which wraps the bean when another bean calls it. When a method in the same class calls releaseStock directly, the call skips the proxy, so the annotation has no effect. The job still runs, but without the transaction and any other advice that the annotation brings.
+
+  Evidence: the SQL log for the job shows no transaction boundaries around the release. A test that calls releaseStock from another bean behaves differently from the job. Check the saga table: the compensation rows show the attempts, but the status never changes. Look at the code path, to confirm the call is inside the same class.
+
+  Fix: move the compensation into its own bean and call it through the injected reference, so the proxy applies. Store each compensation attempt with a status and a count of tries. Make the release idempotent. Add an alert when an order stays in a half-done state for longer than the agreed time.
+
+  Prevention: a code review rule that compensations live in their own bean, and a test that fails if the status of a compensation is not updated.
+grader: manual-review
+status: PUBLISHED

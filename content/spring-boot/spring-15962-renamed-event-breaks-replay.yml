@@ -1,0 +1,53 @@
+id: spring-15962-renamed-event-breaks-replay
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: A Renamed Event Breaks Replay
+skills:
+- spring-boot
+- event-sourcing
+- event-store
+- replay
+- projections
+objectives:
+- Find the cause of a replay failure after an event rename and fix it with an upcaster and a fixture test
+statement: |
+  A Spring Boot 3.2 service keeps stock as events. Last week the team renamed the event ItemAdded to StockAdded in the code. Old rows in the event store still say ItemAdded. Since the deploy, pages for older items fail. The replay code is below.
+
+      public Stock replay(List<StoredEvent> events) {
+          Stock stock = new Stock();
+          for (StoredEvent e : events) {
+              switch (e.type()) {
+                  case "StockAdded" -> stock.add(e.payload());
+                  case "StockRemoved" -> stock.remove(e.payload());
+                  default -> throw new IllegalStateException("unknown event " + e.type());
+              }
+          }
+          return stock;
+      }
+
+  Find the cause, then explain the fix and the test that prevents it next time.
+examples:
+- input: 'Scenario: A Renamed Event Breaks Replay'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://martinfowler.com/eaaDev/EventSourcing.html
+- https://docs.spring.io/spring-framework/reference/data-access/jdbc/core.html
+concepts:
+- SPRING_BOOT.event-sourcing
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the stored rows still have the old type name. The replay code does not know ItemAdded, so its default branch throws and the whole replay fails. The data was never changed, only the code.
+
+  Fix: never rename a stored type. If a rename is needed, add an upcaster: a small function that reads an old row and turns it into the new type when it is loaded. Map ItemAdded to StockAdded in that function, and keep the mapping for as long as old rows exist.
+
+  Test: keep a fixture of real old rows, with their old type names, in the test resources. Replay them in a test and assert the expected stock. Add this test to the build so that a rename that breaks old rows fails before the deploy.
+
+  Prevention: add a version to each stored event, so the code can tell how to read it.
+grader: manual-review
+status: PUBLISHED

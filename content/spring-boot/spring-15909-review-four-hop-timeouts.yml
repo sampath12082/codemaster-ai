@@ -1,0 +1,46 @@
+id: spring-15909-review-four-hop-timeouts
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review a Chain of Fixed Timeouts
+skills:
+- spring-boot
+- timeouts
+- deadlines
+- distributed-systems
+- resilience
+objectives:
+- Review a chain of fixed timeouts and propose a deadline-based design with measures
+statement: |
+  A team asks you to review this design. Every service runs on Spring Boot 3.5.
+
+  - The mobile app calls the API gateway with a 3-second timeout.
+  - The gateway calls the order service with a 5-second timeout.
+  - The order service calls inventory with a 5-second timeout, then calls payment with a 5-second timeout.
+  - Retries are set to three attempts in every client.
+
+  Write a short review. Cover the risks you see, the changes you would make, and what you would measure after the change.
+examples:
+- input: 'Scenario: Review a Chain of Fixed Timeouts'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/integration/rest-clients.html
+- https://grpc.io/docs/guides/deadlines/
+concepts:
+- SPRING_BOOT.deadline-propagation
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Risks: the gateway gives up at 3 seconds, but the order service may keep working for up to 5 seconds. The order service calls inventory and then payment in sequence, so the worst case adds up to far more than the user's limit. Three attempts in every client multiply the load on a slow service, so a slow period becomes an overload.
+
+  Changes: the gateway sets an absolute deadline and sends it in a header. Every service reads the time left, caps its own timeouts at that value, and refuses to start a call when no time is left. Retries run only while time remains and use a short backoff. Calls that change state, such as payment, carry an idempotency key. Where inventory and payment do not depend on each other, run them in parallel within the same deadline.
+
+  Measures: p99 latency for each hop, the number of calls that start with no time left, the number of requests where downstream work continues after the gateway has timed out, retry counts per service, and the user-facing error rate by reason.
+grader: manual-review
+status: PUBLISHED
