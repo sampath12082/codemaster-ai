@@ -1,0 +1,64 @@
+id: spring-15410-slice-collaborator-count
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: How Many Calls Reach the Fake
+skills:
+- spring-boot
+- testing
+- test-slices
+- webmvc-test
+- datajpa-test
+objectives:
+- Predict the result of a fake that counts its calls.
+statement: A test gives a controller a fake repository. The fake counts how many times it is asked for a name. The controller asks for two names in one request. The Java program below runs this without Spring. What does it print?
+reference_links:
+- https://docs.spring.io/spring-boot/reference/testing/index.html
+concepts:
+- SPRING_BOOT.test-slices
+quiz:
+  snippet: |
+    import java.util.concurrent.atomic.AtomicInteger;
+
+    interface NameRepository {
+        String nameOf(int id);
+    }
+
+    class UserController {
+        private final NameRepository names;
+
+        UserController(NameRepository names) {
+            this.names = names;
+        }
+
+        String page() {
+            return names.nameOf(1) + " and " + names.nameOf(2);
+        }
+    }
+
+    public class Main {
+        public static void main(String[] args) {
+            AtomicInteger calls = new AtomicInteger();
+            NameRepository fake = id -> {
+                calls.incrementAndGet();
+                return "user" + id;
+            };
+            UserController controller = new UserController(fake);
+            String page = controller.page();
+            System.out.println(page + " / calls=" + calls.get());
+        }
+    }
+  options:
+  - user1 and user2 / calls=2
+  - user1 and user2 / calls=0
+  - user2 and user1 / calls=2
+  - user1 and user2 / calls=1
+  answer: 0
+  explanation: The output is user1 and user2 / calls=2. page() asks for id 1 first, then id 2, and joins the two names. The fake counts each call, so the count is 2. The second option is wrong because the counter increments on every call. The third option swaps the order, but page() calls id 1 first. The fourth option counts only one call, but page() makes two. A test like this checks how many times a collaborator is used, which a plain fake can do without starting Spring.
+grader: quiz
+status: PUBLISHED

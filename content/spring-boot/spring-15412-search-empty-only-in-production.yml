@@ -1,0 +1,39 @@
+id: spring-15412-search-empty-only-in-production
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Search Returns Nothing Only in Production
+skills:
+- spring-boot
+- testing
+- test-slices
+- webmvc-test
+- datajpa-test
+objectives:
+- Search Returns Nothing Only in Production
+statement: |
+  Setting: a Spring Boot 3.5 service passes all tests in its build. In production, a search endpoint returns an empty list for a query that should find rows. The repository test uses @DataJpaTest. The query is a native SQL statement that calls a function available only in the production PostgreSQL database.
+
+  Explain how you would find the cause, and what test you would add so the build catches it next time.
+examples:
+- input: 'Scenario: Search Returns Nothing Only in Production'
+  output: A reasoned answer that names the trade-offs, the evidence and the next step
+reference_links:
+- https://docs.spring.io/spring-boot/reference/testing/index.html
+concepts:
+- SPRING_BOOT.test-slices
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Step 1: confirm the difference. The test log shows the DataSource URL. An embedded H2 URL means the test ran on the embedded database, not PostgreSQL.
+  Step 2: reproduce the query on the real database. Start PostgreSQL in a Testcontainers container, or set @AutoConfigureTestDatabase(replace = Replace.NONE) and point at a test database.
+  Step 3: fix the query or the test setup. If the SQL uses a function that only PostgreSQL has, the embedded database cannot match the production result.
+  Step 4: add a regression test that runs the query on the real database and asserts the expected rows.
+
+  Explain the reasoning: a slice test is only as close to production as its database. The slice made the test fast, but it also hid the difference. Do not assume a passing build means the query works on the production database.
+grader: manual-review
+status: PUBLISHED

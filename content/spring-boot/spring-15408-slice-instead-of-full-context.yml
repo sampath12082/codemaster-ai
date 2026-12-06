@@ -1,0 +1,59 @@
+id: spring-15408-slice-instead-of-full-context
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace a Full Context With a Web Slice
+skills:
+- spring-boot
+- testing
+- test-slices
+- webmvc-test
+- datajpa-test
+objectives:
+- Replace a Full Context With a Web Slice
+statement: |
+  The test below works, but it is slow. It starts the whole application to check one endpoint. Refactor it so that it uses a web slice, and keep the same check.
+
+      @SpringBootTest
+      @AutoConfigureMockMvc
+      class HealthControllerTest {
+
+          @Autowired
+          MockMvc mockMvc;
+
+          @Test
+          void healthIsUp() throws Exception {
+              mockMvc.perform(get("/health")).andExpect(status().isOk());
+          }
+      }
+
+  HealthController has no service dependency in this example.
+examples:
+- input: The same GET /health check, with a shorter start-up
+  output: Same result, and the test starts only the web layer
+reference_links:
+- https://docs.spring.io/spring-boot/reference/testing/index.html
+concepts:
+- SPRING_BOOT.test-slices
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  @WebMvcTest(HealthController.class)
+      class HealthControllerTest {
+
+          @Autowired
+          MockMvc mockMvc;
+
+          @Test
+          void healthIsUp() throws Exception {
+              mockMvc.perform(get("/health")).andExpect(status().isOk());
+          }
+      }
+
+  Two changes. The class-level annotation becomes @WebMvcTest with the controller named, so only the web layer starts. The @AutoConfigureMockMvc line is removed, because @WebMvcTest already sets up MockMvc. The test body is unchanged, so the check still covers the same endpoint. If HealthController had a service, you would add a @MockBean for it. Keep @SpringBootTest for a test that really needs the full application.
+grader: manual-review
+status: PUBLISHED

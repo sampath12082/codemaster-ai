@@ -1,0 +1,53 @@
+id: spring-15423-shared-request-helper
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Move a Repeated Request Into One Helper
+skills:
+- spring-boot
+- testing
+- mockmvc
+- jsonpath
+- http-status
+objectives:
+- Move a Repeated Request Into One Helper
+statement: |
+  The five tests below each build the same POST request, with the same JSON content type and the same body shape. Refactor them so the request is built in one private helper method, and each test calls the helper. Each test keeps its own status check. Keep the same behaviour.
+
+      @Test
+      void a() throws Exception {
+          mockMvc.perform(post("/users").contentType(MediaType.APPLICATION_JSON).content("{\"name\":\"Ada\"}"))
+                 .andExpect(status().isCreated());
+      }
+      // and four more tests with the same request and different status checks
+
+  Write the helper and show one test that calls it.
+examples:
+- input: Five tests that repeat one POST request
+  output: One helper, and each test states only its own check
+reference_links:
+- https://docs.spring.io/spring-boot/reference/testing/index.html
+concepts:
+- SPRING_BOOT.mockmvc
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  private ResultActions postUser(String name) throws Exception {
+      // One place builds the request, so a change to the JSON or the path happens once.
+      return mockMvc.perform(post("/users")
+              .contentType(MediaType.APPLICATION_JSON)
+              .content("{\"name\":\"" + name + "\"}"));
+  }
+
+  @Test
+  void createsUser() throws Exception {
+      postUser("Ada").andExpect(status().isCreated());
+  }
+
+  Each test now states only what is unique to it: the name it posts and the status it expects. The helper returns ResultActions, which is the same type that perform returns, so the checks still chain with andExpect. Keep the helper in the test class, not in production code. Name it after what the request does, so the test reads clearly.
+grader: manual-review
+status: PUBLISHED

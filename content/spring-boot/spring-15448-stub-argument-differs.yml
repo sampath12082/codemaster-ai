@@ -1,0 +1,50 @@
+id: spring-15448-stub-argument-differs
+technology: SPRING_BOOT
+versions:
+- '3.5'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: A Stub That Does Not Match the Call
+skills:
+- spring-boot
+- testing
+- mockitobean
+- bean-override
+- mockito
+objectives:
+- A Stub That Does Not Match the Call
+statement: On Spring Boot 3.5, a test uses @MockitoBean for a PriceService. The PriceService interface has the method int priceOf(String item). The controller passes the item name from the URL to priceOf without changing it. The test below is run with the default settings. What happens?
+reference_links:
+- https://docs.spring.io/spring-framework/reference/testing/index.html
+concepts:
+- SPRING_BOOT.mockitobean
+quiz:
+  snippet: |
+    @SpringBootTest
+    @AutoConfigureMockMvc
+    class PriceApiTest {
+
+        @MockitoBean
+        PriceService prices;
+
+        @Autowired
+        MockMvc mvc;
+
+        @Test
+        void returnsPrice() throws Exception {
+            when(prices.priceOf("pen")).thenReturn(3);
+            mvc.perform(get("/prices/PEN"))
+               .andExpect(status().isOk())
+               .andExpect(jsonPath("$.price").value(3));
+        }
+    }
+  options:
+  - The test passes, because Mockito ignores the case of strings
+  - The test fails, because the stub matches "pen" but the call uses "PEN", so the mock returns 0
+  - The test fails at startup, because @MockitoBean cannot be used with @AutoConfigureMockMvc
+  - The test passes, because the controller lower-cases the path value before the call
+  answer: 1
+  explanation: 'The second option is correct. Mockito matches arguments exactly, so the stub for "pen" does not match the call with "PEN". The unstubbed mock returns its default, 0 for an int, and the JSON price is 0, not 3. The first option is wrong: Mockito does not ignore case. The third option is wrong: the two annotations can be used together. The fourth option is wrong because the statement says the controller passes the value without change. Keep the stub and the request on the same value, and check the test when a call changes case.'
+grader: quiz
+status: PUBLISHED

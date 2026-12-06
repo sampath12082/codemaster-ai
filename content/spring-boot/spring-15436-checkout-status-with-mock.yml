@@ -1,0 +1,72 @@
+id: spring-15436-checkout-status-with-mock
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Write a Checkout Test With a Mocked Payment Client
+skills:
+- spring-boot
+- testing
+- mockbean
+- mockito
+- application-context
+objectives:
+- Write a Checkout Test With a Mocked Payment Client
+statement: |
+  Write a test class for the checkout controller below. Use @WebMvcTest(CheckoutController.class). Replace PaymentClient with a @MockBean, and stub charge(...) to return the text "OK". The test sends POST /checkout with the JSON body {"amount": 10} and checks that the status is 200 and the JSON field $.status is "OK". Use the Boot 3.2 style.
+
+      @RestController
+      @RequestMapping("/checkout")
+      public class CheckoutController {
+          private final PaymentClient payments;
+
+          public CheckoutController(PaymentClient payments) {
+              this.payments = payments;
+          }
+
+          @PostMapping
+          public Map<String, String> pay(@RequestBody Map<String, Integer> body) {
+              return Map.of("status", payments.charge(body.get("amount")));
+          }
+      }
+
+      public interface PaymentClient {
+          String charge(int amount);
+      }
+
+  Hints: the stub must use the same argument the controller passes, which is 10. Send the JSON with a content type.
+examples:
+- input: 'POST /checkout with {"amount": 10}, and charge(10) stubbed to OK'
+  output: 200 and $.status equal to OK
+reference_links:
+- https://docs.spring.io/spring-boot/reference/testing/index.html
+concepts:
+- SPRING_BOOT.mockbean
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  @WebMvcTest(CheckoutController.class)
+  class CheckoutControllerTest {
+
+      @Autowired
+      MockMvc mockMvc;
+
+      @MockBean
+      PaymentClient payments;
+
+      @Test
+      void returnsOkWhenChargeSucceeds() throws Exception {
+          when(payments.charge(10)).thenReturn("OK");
+          mockMvc.perform(post("/checkout")
+                  .contentType(MediaType.APPLICATION_JSON)
+                  .content("{\"amount\": 10}"))
+                 .andExpect(status().isOk())
+                 .andExpect(jsonPath("$.status").value("OK"));
+      }
+  }
+
+  The stub uses the same amount as the request, so the mock matches. The when import comes from org.mockito.Mockito. The test does not start the real payment client, which is the point of the mock.
+grader: manual-review
+status: PUBLISHED

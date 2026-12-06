@@ -1,0 +1,46 @@
+id: spring-15463-hard-coded-port
+technology: SPRING_BOOT
+versions:
+- '3.2'
+- '3.5'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: The URL Ignores the Mapped Port
+skills:
+- spring-boot
+- testing
+- testcontainers
+- service-connection
+- docker
+objectives:
+- The URL Ignores the Mapped Port
+statement: |
+  The method below should build the JDBC URL from the mapped port of a Testcontainers container. The tests fail, because the URL always points to port 5432 and the container is on a random port.
+
+      public String jdbcUrl(String host, int mappedPort, String database) {
+          return "jdbc:postgresql://" + host + ":5432/" + database;
+      }
+
+  Find the defect and write the fixed method. Keep the same signature.
+examples:
+- input: jdbcUrl("localhost", 49153, "app")
+  output: jdbc:postgresql://localhost:49153/app
+reference_links:
+- https://java.testcontainers.org/
+- https://docs.spring.io/spring-boot/reference/testing/testcontainers.html
+concepts:
+- SPRING_BOOT.testcontainers
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the method ignores the parameter mappedPort and writes the fixed port 5432. The container does not listen on 5432 on the host, so the connection fails.
+
+  Fix:
+
+      public String jdbcUrl(String host, int mappedPort, String database) {
+          return "jdbc:postgresql://" + host + ":" + mappedPort + "/" + database;
+      }
+
+  Lesson: never assume a fixed host port for a container. Read the mapped port from the container, or let @ServiceConnection do it for you.
+grader: manual-review
+status: PUBLISHED
