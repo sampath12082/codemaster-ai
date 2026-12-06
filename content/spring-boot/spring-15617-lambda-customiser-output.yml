@@ -1,0 +1,59 @@
+id: spring-15617-lambda-customiser-output
+technology: SPRING_BOOT
+versions:
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: What a Lambda Configuration Changes
+skills:
+- spring-security
+- security-filter-chain
+- lambda-dsl
+- migration
+- authorization
+objectives:
+- What a Lambda Configuration Changes
+statement: What does this program print? The program is a small stand-in for the Spring Security lambda style. A lambda such as csrf -> csrf.disable() is a short unnamed function. The method csrf() passes an object to that function, so the function can change it. Read the code and choose the output.
+reference_links:
+- https://docs.spring.io/spring-security/reference/
+- https://docs.spring.io/spring-security/reference/6.0/migration/index.html
+- https://docs.spring.io/spring-boot/reference/
+concepts:
+- SPRING_BOOT.security-6-dsl
+quiz:
+  snippet: |
+    import java.util.function.Consumer;
+
+    public class Main {
+        static class Http {
+            final StringBuilder log = new StringBuilder();
+            Http csrf(Consumer<Csrf> customiser) {
+                Csrf c = new Csrf();
+                customiser.accept(c);
+                log.append("csrf enabled=").append(c.enabled).append("; ");
+                return this;
+            }
+        }
+        static class Csrf {
+            boolean enabled = true;
+            void disable() { enabled = false; }
+        }
+        public static void main(String[] args) {
+            Http http = new Http();
+            http.csrf(csrf -> csrf.disable());
+            System.out.println(http.log.toString().trim());
+        }
+    }
+  options:
+  - csrf enabled=false;
+  - csrf enabled=true;
+  - csrf enabled=false
+  - csrf enabled=false; csrf enabled=false;
+  answer: 0
+  explanation: 'The output is csrf enabled=false; . The lambda runs inside csrf(), receives the Csrf object, and calls disable(), which sets enabled to false. The log then records false. The second option is wrong, because the lambda ran before the log line was written. The third option is wrong because trim() removes spaces at the ends but not the semicolon. The fourth option is wrong, because the method runs once and writes one line. The same shape is used in Spring Security 6: http.csrf(csrf -> csrf.disable()). Use the lambda style for every setting. Do not chain old style calls with and() in new code, because the lambda style is what the Spring Security 6 guide shows.'
+grader: quiz
+status: PUBLISHED
