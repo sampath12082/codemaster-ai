@@ -1,0 +1,63 @@
+id: spring-15522-clean-up-in-finally
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Move the Cleanup Into a finally Block
+skills:
+- spring-boot
+- memory-leak
+- thread-local
+- request-scope
+- caching
+objectives:
+- 'Before: set, read, remove, return. If the read throws, the remove is skipped. After: the read is inside try, and remove is in finally. For normal input the results match. The gain is for failing requests, where the value would otherwise stay on the thread.'
+statement: |
+  The method below sets a ThreadLocal value, reads it, and then clears it. The clear call is at the end of the method. If the read fails, the clear call never runs, and the value stays on the thread. Rewrite the method so that the clear call always runs, using try and finally. The result must stay the same, and the signature must not change.
+
+  Result rule: the method returns the upper-case value, then "/", then what the slot holds after the call. After a correct cleanup the slot holds nothing, so the second part is "null".
+
+  ```
+  public String readUser(ThreadLocal<String> slot, String user) {
+      slot.set(user);
+      String value = slot.get().toUpperCase();
+      slot.remove();
+      return value + "/" + slot.get();
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public String readUser(ThreadLocal<String> slot, String user)
+signature: public String readUser(ThreadLocal<String> slot, String user)
+examples:
+- input: new ThreadLocal<String>(), "amy"
+  output: '"AMY/null"'
+reference_links:
+- https://docs.spring.io/spring-boot/reference/
+- https://docs.spring.io/spring-framework/reference/
+concepts:
+- SPRING_BOOT.request-scoped-leaks
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public String readUser(ThreadLocal<String> slot, String user) {
+      slot.set(user);
+      String value;
+      try {
+          value = slot.get().toUpperCase();
+      } finally {
+          // The clear runs even when the read above throws an error.
+          slot.remove();
+      }
+      return value + "/" + slot.get();
+  }
+grader: manual-review
+status: PUBLISHED

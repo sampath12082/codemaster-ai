@@ -1,0 +1,39 @@
+id: spring-15593-binding-missing-native-test
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: A Native Test Fails on JSON Binding
+skills:
+- spring-boot
+- native-image
+- reflection
+- runtime-hints
+- aot
+objectives:
+- A Native Test Fails on JSON Binding
+statement: |
+  A team's Spring Boot 3.5 service passes all its JVM tests. Its native test fails in one place: the JSON code cannot create an order object, and the error says a constructor is missing. The order class is a simple data class that the controller returns to the client.
+
+  Terms: JSON binding turns text from a request into objects, and objects into text for a response. A constructor is the code that creates an object.
+examples:
+- input: 'Scenario: A Native Test Fails on JSON Binding'
+  output: A reasoned answer that identifies the reflective constructor call as the cause, adds a binding hint for the class, adds a native JSON test, and checks sibling classes
+reference_links:
+- https://docs.spring.io/spring-boot/reference/
+- https://docs.spring.io/spring-framework/reference/
+concepts:
+- SPRING_BOOT.runtime-hints
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Analysis: the JSON library creates the order object with reflection, so the native build must keep its constructor. The JVM tests pass because the JVM can find the constructor at run time. The fault is a missing reflection hint, not a bug in the order class.
+
+  Plan: add the order class to the binding hints, using the binding annotation on the class or a registrar that lists it. Run the native test again, and add a test that reads a sample JSON order. Check the other data classes in the same package, because they may fail next. Measures: the native test passes, the sample order round-trips, and the list of binding classes is reviewed for each release.
+
+  Trade-offs: each binding class adds to the executable size. A hint per class is clearer than a whole-package hint. Keep the binding list small and near the code that uses it.
+grader: manual-review
+status: PUBLISHED

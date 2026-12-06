@@ -1,0 +1,41 @@
+id: spring-15595-nosuchmethod-after-upgrade
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: NoSuchMethodException After a Library Upgrade
+skills:
+- spring-boot
+- native-image
+- reflection
+- runtime-hints
+- aot
+objectives:
+- NoSuchMethodException After a Library Upgrade
+statement: |
+  A Spring Boot 3.5 service was built as a native image and deployed last week, and it worked. This morning a library was upgraded, and the native image now logs NoSuchMethodException for a method of a plugin class. The same code works on the JVM.
+
+  Terms: a plugin class is a class that the application loads to add a feature. A method lookup by name is a reflection call.
+examples:
+- input: 'Scenario: NoSuchMethodException After a Library Upgrade'
+  output: A reasoned answer that compares the library versions, checks the hints against the new method, uses the tracing agent or native tests, updates or rolls back, and adds a pipeline check
+reference_links:
+- https://docs.spring.io/spring-boot/reference/
+- https://docs.spring.io/spring-framework/reference/
+concepts:
+- SPRING_BOOT.runtime-hints
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Diagnosis: the upgraded library may have changed or renamed the method, or the hints for the plugin class were written for the old version. The JVM run hides the issue, because the JVM looks up the method when it needs it and finds the new version. The native image uses the list of methods fixed at build time.
+
+  Steps: compare the method in the old and new versions of the library, and check the release notes. Find the hint that names the plugin class, and see whether it lists the method. Run the native build with the tracing agent, or run the native tests, to see which lookups are made now.
+
+  Fix: update the hint for the new method, or let the library's own reachability metadata cover it. Roll back the library if the new version is not needed this week. Measures: the native test covers the plugin method, and the error is gone in staging.
+
+  Prevention: a native test in the pipeline for every library upgrade, and a rule that a library upgrade includes a check of its hints.
+grader: manual-review
+status: PUBLISHED

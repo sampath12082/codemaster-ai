@@ -1,0 +1,39 @@
+id: spring-15553-validation-silently-off
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Bad Input Passes After the Boot 3.2 Upgrade
+skills:
+- spring-boot
+- jakarta
+- javax
+- migration
+- imports
+objectives:
+- Bad Input Passes After the Boot 3.2 Upgrade
+statement: |
+  After the upgrade to Boot 3.2, a service accepts requests that it used to reject. A request with an empty customer name gets a 200 response. Before the upgrade, the same request got a 400 response. The logs show no errors. The controller still has the @Valid annotation on the request body, and the entity has @NotBlank on its name field.
+
+  Terms: a 400 response means the request was not valid. A 200 response means the request was accepted.
+examples:
+- input: 'Scenario: Bad Input Passes After the Boot 3.2 Upgrade'
+  output: A reasoned answer that finds the javax validation import silently ignored by Boot 3, adds a 400 test, changes the imports to jakarta, removes the old jar, and adds a build check
+reference_links:
+- https://docs.spring.io/spring-boot/reference/
+- https://docs.spring.io/spring-framework/reference/
+concepts:
+- SPRING_BOOT.jakarta-namespace
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Diagnosis: the validation check is not running. The most likely cause is that the @Valid annotation on the controller came from the javax package, and a leftover javax.validation jar let the code compile. Spring Boot 3 checks only the jakarta annotations, so the javax one does nothing. Check the imports on the controller and the entity. Check the dependency tree for an old validation jar.
+
+  Steps: write a test that posts an empty name and expects a 400, and run it to see the failure. Search the source for javax.validation, and change each import to jakarta.validation. Remove any leftover javax.validation dependency. Confirm that the starter for validation is on the classpath.
+
+  Measures: the test now passes, the empty name gets a 400 in staging, and no javax.validation import remains in the source. Prevention: a build check that fails when a javax Jakarta EE import appears.
+grader: manual-review
+status: PUBLISHED

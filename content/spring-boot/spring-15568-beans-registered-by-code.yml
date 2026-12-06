@@ -1,0 +1,39 @@
+id: spring-15568-beans-registered-by-code
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Beans Registered by Code at Startup
+skills:
+- spring-boot
+- aot
+- build-time
+- startup
+- generated-code
+objectives:
+- Beans Registered by Code at Startup
+statement: |
+  A Spring Boot 3.2 service registers a set of beans from a list in a database. It does this with a small loop at startup that calls the bean registry directly, so the bean names come from data and are not known until the program runs. The team enables AOT processing, and the native build later fails to find some of those beans.
+
+  Terms: a bean registry is the part of Spring where beans are recorded. The AOT step reads the beans it can see at build time.
+examples:
+- input: 'Scenario: Beans Registered by Code at Startup'
+  output: A reasoned answer that explains AOT cannot see runtime registrations, moves fixed beans to declared configuration, keeps the dynamic part small, and adds a test
+reference_links:
+- https://docs.spring.io/spring-boot/reference/
+- https://docs.spring.io/spring-framework/reference/
+concepts:
+- SPRING_BOOT.aot-processing
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Review: the AOT step can only generate code for beans that it sees at build time. Beans that are registered by a loop over runtime data are hidden from it, so the generated code does not include them. This is a design limit, not a bug in the native build.
+
+  Recommendation: where the set of beans is fixed in code, declare them with @Bean methods or component classes, so the AOT step can see them. Where the set really comes from data, keep the runtime registration only for those beans, and write a test that checks each expected bean is present in the AOT build. Document the limit for the team.
+
+  Risks: a fixed list is less flexible, and the runtime part can still fail in a native image unless it has hints. Benefits: the AOT and native builds show the same beans, and a missing bean is found in the build. Questions to ask: how often does the list change, and who owns the list?
+grader: manual-review
+status: PUBLISHED

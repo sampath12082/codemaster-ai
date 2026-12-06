@@ -1,0 +1,43 @@
+id: spring-15513-internal-tools-startup
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Cutting Startup Time for Twenty-Five Internal Tools
+skills:
+- spring-boot
+- component-scan
+- classpath
+- startup
+- bean-discovery
+objectives:
+- Cutting Startup Time for Twenty-Five Internal Tools
+statement: |
+  A company runs 25 internal Spring Boot tools in containers. Each tool takes about 60 seconds to start. After every deploy, the containers restart in a batch, and the on-call engineers complain that recovery is slow. All the tools share the parent package com.acme, and each tool has a main class in its own package under it.
+
+  Terms: a container is a sealed package that runs one application. The on-call engineers are the people who fix production problems outside office hours.
+examples:
+- input: 'Scenario: Cutting Startup Time for Twenty-Five Internal Tools'
+  output: A reasoned answer that names the shared scan root as the cost, narrows each tool's scan, moves shared beans to auto-configuration, and measures startup time per tool
+reference_links:
+- https://docs.spring.io/spring-boot/reference/
+- https://docs.spring.io/spring-framework/reference/
+concepts:
+- SPRING_BOOT.classpath-scanning
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Analysis: each tool scans com.acme, so each one reads the class files of all 25 tools, not just its own. The shared scan root is the likely cost, and it repeats 25 times at every deploy. Lazy initialisation would not fix it. spring.main.lazy-initialization delays bean creation, but the scan still runs first.
+
+  Plan: measure startup per tool, and find which ones are slow. Narrow each tool's scan root to its own package. Move the shared code into a common module, and give it auto-configuration, so each tool gets the shared beans on purpose. Keep the shared module's beans in one place, so that a new tool gets them by adding a dependency.
+
+  Trade-offs: each tool needs a dependency on the shared module, and the team must check the bean list when a tool is changed. Rollout: change one tool first, measure its startup time and bean list, then do the rest in batches.
+
+  Success measures: startup time under 25 seconds per tool, no bean missing in any tool's test suite, and the same bean list before and after the change.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,50 @@
+id: spring-15519-threadlocal-on-reused-thread
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: A Value Left on a Reused Thread
+skills:
+- spring-boot
+- memory-leak
+- thread-local
+- request-scope
+- caching
+objectives:
+- A Value Left on a Reused Thread
+statement: The program below uses a pool with one thread, so the same thread runs both tasks. The first task stores "alice" in a ThreadLocal. The second task reads the value, but it never sets anything. What does the program print, and why?
+reference_links:
+- https://docs.spring.io/spring-boot/reference/
+- https://docs.spring.io/spring-framework/reference/
+concepts:
+- SPRING_BOOT.request-scoped-leaks
+quiz:
+  snippet: |
+    import java.util.concurrent.*;
+
+    public class Main {
+        static final ThreadLocal<String> USER = new ThreadLocal<>();
+
+        public static void main(String[] args) throws Exception {
+            ExecutorService pool = Executors.newFixedThreadPool(1);
+            pool.submit(() -> USER.set("alice")).get();
+            String second = pool.submit(() -> String.valueOf(USER.get())).get();
+            System.out.println("second request sees " + second);
+            pool.shutdown();
+        }
+    }
+  options:
+  - second request sees null
+  - second request sees alice
+  - second request sees an empty text
+  - The program never finishes
+  answer: 1
+  explanation: The program prints second request sees alice. The pool has only one thread, so the second task runs on the same thread as the first. The value was never removed, so the thread still holds alice. A web server works in the same way, because it reuses its threads for many requests. Option 1 is the answer you get only if the first task called remove(). Option 3 is wrong because the text is not empty. Option 4 is wrong because get() waits for each task and both finish. Fix it by calling USER.remove() at the end of the first task.
+grader: quiz
+status: PUBLISHED

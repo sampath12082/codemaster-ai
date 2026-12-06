@@ -1,0 +1,41 @@
+id: spring-15526-request-objects-into-async-work
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Passing Request Objects to Background Work
+skills:
+- spring-boot
+- memory-leak
+- thread-local
+- request-scope
+- caching
+objectives:
+- Passing Request Objects to Background Work
+statement: |
+  A Spring Boot service accepts an upload and starts background work with @Async. A developer passes the HTTP request object into the background method, so the background code can read a header. The background code reads the request later, after the upload response was sent.
+
+  Terms: @Async runs a method on a separate thread. The HTTP request object is valid only while the request is being handled.
+examples:
+- input: 'Scenario: Passing Request Objects to Background Work'
+  output: A reasoned answer that rejects passing the request object, copies plain values as parameters, uses a TaskDecorator for logging context, and names the ThreadLocal inheritance limit
+reference_links:
+- https://docs.spring.io/spring-boot/reference/
+- https://docs.spring.io/spring-framework/reference/
+concepts:
+- SPRING_BOOT.request-scoped-leaks
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Review: the request object is not safe to use after the request ends. Its data may be cleared or reused, and the background thread does not have the request context. Spring's RequestContextHolder keeps the request in a ThreadLocal, and a background thread does not inherit it by default. So the header can be missing, and the object can also keep the whole request in memory until the job ends.
+
+  Recommendation: read the header in the controller, copy the plain value, and pass the value as a parameter to the @Async method. For logging context, use a TaskDecorator that copies the needed fields to the background thread and clears them at the end.
+
+  Risks: a large value passed as a parameter uses memory. Keep the copied data small. Questions to ask: which values does the job need, and does the job need to run after the response is sent?
+grader: manual-review
+status: PUBLISHED

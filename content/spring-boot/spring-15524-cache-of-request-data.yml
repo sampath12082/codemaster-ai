@@ -1,0 +1,41 @@
+id: spring-15524-cache-of-request-data
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: What a Shared Cache Should Hold
+skills:
+- spring-boot
+- memory-leak
+- thread-local
+- request-scope
+- caching
+objectives:
+- What a Shared Cache Should Hold
+statement: |
+  A team wants to cache each logged-in user's profile in a shared cache bean, keyed by user id, so that the service does not reload it on every request. Some developers suggest storing the request object as well, so that the cache can read the headers later.
+
+  Terms: a cache keeps a copy of a value so that the next read is faster. A request object is the object the web server creates for one HTTP call. It is valid only during that call.
+examples:
+- input: 'Scenario: What a Shared Cache Should Hold'
+  output: A reasoned answer that caches plain copied data only, sets a size limit and an expiry, keeps request objects out, and states the staleness trade-off
+reference_links:
+- https://docs.spring.io/spring-boot/reference/
+- https://docs.spring.io/spring-framework/reference/
+concepts:
+- SPRING_BOOT.request-scoped-leaks
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Recommendation: cache only plain data, such as the user's id, name and role, in a copy that does not point at any request or session object. Set a maximum size and an expiry time, so the cache cannot grow without limit. In Spring Boot, the Caffeine cache provider supports both, through the setting spring.cache.caffeine.spec. Keep the request object out of the cache. If a request value is needed, read it in the controller and pass the plain value down.
+
+  When it is fine to keep more: a small, fixed set of values with no user data. When not to cache: values that change often and must be right at every read.
+
+  Trade-offs: a cache with an expiry can serve a value that is a few minutes old. Measures: the cache size stays under its limit in a load test, the hit rate is recorded, and a profile change shows up within the agreed delay.
+grader: manual-review
+status: PUBLISHED
