@@ -1,0 +1,39 @@
+id: spring-15781-cascading-timeouts-no-limit
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Checkout Threads Stuck Behind a Slow Inventory Service on Spring Boot 3.2
+skills:
+- spring-boot
+- microservices
+- service-boundaries
+- distributed-systems
+- architecture
+objectives:
+- Checkout Threads Stuck Behind a Slow Inventory Service on Spring Boot 3.2
+statement: |
+  A Spring Boot 3.2 checkout service calls an inventory service with RestClient. The client was created with no connect or read timeout. One day the inventory service slows down for ten minutes. Checkout requests pile up, all the request threads wait on inventory, and the checkout service stops answering even for customers who only browse. Its own CPU is low, and the inventory service recovers after ten minutes.
+
+  Explain the cause, how to confirm it from the signs, and the fix.
+examples:
+- input: 'Scenario: Checkout Threads Stuck Behind a Slow Inventory Service on Spring Boot 3.2'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-boot/reference/
+- https://docs.spring.io/spring-cloud/docs/current/reference/html/
+concepts:
+- SPRING_BOOT.microservices-architecture
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  The cause is a cascading failure. With no timeout, each call waits as long as the inventory service takes. Threads are held for that whole time, the pool runs out, and the checkout service stops serving other requests too. The slow dependency spreads its slowness upward.
+
+  To confirm, the team can read the thread dump during the outage and see many request threads waiting in the inventory client, check the client's timeout settings in the configuration, and compare the time the calls took with the time the outage lasted. Low CPU on the checkout service is a sign that it was waiting, not working.
+
+  The fix has layers. Set a connect timeout and a read timeout on the client, so a call fails in a known time. Add a limit on the number of calls allowed to inventory at once, a bulkhead, so the other requests still get threads. Add a circuit breaker, so after repeated failures the calls stop for a short time and return a fallback, such as an "availability unknown" message. Browsing should use a cached answer. The team should test the outage on purpose in a staging environment.
+grader: manual-review
+status: PUBLISHED

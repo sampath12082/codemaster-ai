@@ -1,0 +1,39 @@
+id: spring-15779-checkout-spans-three-services
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: A Checkout That Spans Three Services Fails Half the Time on Spring Boot 3.0
+skills:
+- spring-boot
+- microservices
+- service-boundaries
+- distributed-systems
+- architecture
+objectives:
+- A Checkout That Spans Three Services Fails Half the Time on Spring Boot 3.0
+statement: |
+  A Spring Boot 3.0 shop split its checkout into three services: stock, payment and orders. The checkout endpoint calls each service in turn. About one checkout in ten fails with a payment charged but no order created. A developer proposes one database transaction across the three services, so that every call rolls back together.
+
+  Explain why the failures happen, why the proposal is weak, and what the team should build instead.
+examples:
+- input: 'Scenario: A Checkout That Spans Three Services Fails Half the Time on Spring Boot 3.0'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-boot/reference/
+- https://docs.spring.io/spring-cloud/docs/current/reference/html/
+concepts:
+- SPRING_BOOT.microservices-architecture
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A strong answer names the cause. Each call is a separate network step. The payment can succeed and the order call can time out or fail after that. No shared transaction covers the three services, so the state splits. The order service may never hear about a payment that went through.
+
+  The proposal is weak because a distributed transaction across the three services needs a coordinator, and that adds more failure points and locks. It also couples the services tightly, which removes the benefit of splitting them.
+
+  The better design is a saga. The orders service records the checkout as pending first. It then asks stock to reserve, asks payment to charge, and marks the order confirmed. If a later step fails, a compensating action releases the stock or refunds the payment. Each call has a timeout and a retry rule for temporary errors, and the payment call uses an idempotency key, so a retry never charges twice. A good answer also tests the failures on purpose and shows a dashboard of pending orders that never finish.
+grader: manual-review
+status: PUBLISHED

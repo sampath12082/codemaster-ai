@@ -9,7 +9,7 @@ Target for every metric: 95%. Metrics below target are flagged INCOMPLETE.
 | Technology | Concepts | Question types | Difficulty | Versions | Coding challenges | Tagged items | Status |
 |---|---|---|---|---|---|---|---|
 | Java | 100.0% | 100.0% | 99.8% | 100.0% | 100.0% | 5736 / 5766 | COMPLETE |
-| Spring Boot | 81.5% | 80.6% | 80.2% | 79.8% | 80.5% | 2297 / 2307 | INCOMPLETE |
+| Spring Boot | 84.5% | 83.6% | 83.2% | 82.8% | 83.5% | 2381 / 2391 | INCOMPLETE |
 | AWS | 69.0% | 5.5% | 10.0% | 69.0% | 0.0% | 147 / 181 | INCOMPLETE |
 | Distributed systems | 100.0% | 100.0% | 98.9% | 100.0% | 100.0% | 1992 / 1992 | COMPLETE |
 | Solution architecture | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 448 / 448 | COMPLETE |
@@ -201,7 +201,7 @@ None.
 
 **Status: INCOMPLETE.** 5 of 5 metrics are below the 95% target.
 
-Published items: 2307. Tagged: 2297. Untagged: 10. Countable concepts: 200. Versions: 2.5, 2.7, 3.0, 3.2, 3.5.
+Published items: 2391. Tagged: 2381. Untagged: 10. Countable concepts: 200. Versions: 2.5, 2.7, 3.0, 3.2, 3.5.
 
 Untagged items are not counted, so every number below is a lower bound until they are tagged.
 
@@ -209,11 +209,11 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 | Metric | Achieved / possible | Value | Target | Status |
 |---|---|---|---|---|
-| Concept coverage | 163 / 200 | 81.5% | 95% | INCOMPLETE |
-| Question type coverage | 2257 / 2800 | 80.6% | 95% | INCOMPLETE |
-| Difficulty coverage | 1283 / 1600 | 80.2% | 95% | INCOMPLETE |
-| Version coverage | 722 / 905 | 79.8% | 95% | INCOMPLETE |
-| Coding challenge coverage | 161 / 200 | 80.5% | 95% | INCOMPLETE |
+| Concept coverage | 169 / 200 | 84.5% | 95% | INCOMPLETE |
+| Question type coverage | 2341 / 2800 | 83.6% | 95% | INCOMPLETE |
+| Difficulty coverage | 1331 / 1600 | 83.2% | 95% | INCOMPLETE |
+| Version coverage | 749 / 905 | 82.8% | 95% | INCOMPLETE |
+| Coding challenge coverage | 167 / 200 | 83.5% | 95% | INCOMPLETE |
 
 ### Coverage by domain
 
@@ -230,52 +230,52 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 | Testing | 9 | 100.0% | 100.0% | 100.0% | OK |
 | Performance and startup | 5 | 100.0% | 100.0% | 100.0% | OK |
 | Migration and versions | 5 | 100.0% | 100.0% | 100.0% | OK |
-| Architecture | 25 | 8.0% | 8.0% | 8.0% | INCOMPLETE |
+| Architecture | 25 | 32.0% | 32.0% | 32.0% | INCOMPLETE |
 | Design principles in Spring | 3 | 100.0% | 100.0% | 100.0% | OK |
 
 ### Question formats (Level 2)
 
 | Format | Items | Concepts with the format | Concepts without |
 |---|---|---|---|
-| MCQ | 167 | 163 | 37 |
-| MULTI_SELECT | 161 | 161 | 39 |
-| FILL_BLANK | 164 | 162 | 38 |
-| TRUE_FALSE | 166 | 161 | 39 |
-| OUTPUT_PREDICTION | 164 | 161 | 39 |
-| DEBUGGING | 163 | 161 | 39 |
-| CODE_COMPLETION | 162 | 161 | 39 |
-| CODING_CHALLENGE | 178 | 161 | 39 |
-| REFACTORING | 162 | 161 | 39 |
-| SCENARIO_INTERVIEW | 162 | 161 | 39 |
-| ARCHITECTURE_REVIEW | 162 | 161 | 39 |
-| DESIGN_DECISION | 162 | 161 | 39 |
-| PRODUCTION_DIAGNOSIS | 162 | 161 | 39 |
-| CASE_STUDY | 162 | 161 | 39 |
+| MCQ | 173 | 169 | 31 |
+| MULTI_SELECT | 167 | 167 | 33 |
+| FILL_BLANK | 170 | 168 | 32 |
+| TRUE_FALSE | 172 | 167 | 33 |
+| OUTPUT_PREDICTION | 170 | 167 | 33 |
+| DEBUGGING | 169 | 167 | 33 |
+| CODE_COMPLETION | 168 | 167 | 33 |
+| CODING_CHALLENGE | 184 | 167 | 33 |
+| REFACTORING | 168 | 167 | 33 |
+| SCENARIO_INTERVIEW | 168 | 167 | 33 |
+| ARCHITECTURE_REVIEW | 168 | 167 | 33 |
+| DESIGN_DECISION | 168 | 167 | 33 |
+| PRODUCTION_DIAGNOSIS | 168 | 167 | 33 |
+| CASE_STUDY | 168 | 167 | 33 |
 
 ### Difficulty levels (Level 3)
 
 | Level | Source | Items | Concepts with the level | Concepts without |
 |---|---|---|---|---|
-| L1 Beginner | not produced by the mapping | 158 | 153 | 47 |
-| L2 Basic | mapped from EASY | 331 | 162 | 38 |
-| L3 Intermediate | mapped from MEDIUM | 346 | 162 | 38 |
-| L4 Advanced | mapped from HARD | 340 | 162 | 38 |
-| L5 Senior Engineer | not produced by the mapping | 474 | 161 | 39 |
-| L6 Lead Engineer | not produced by the mapping | 162 | 161 | 39 |
-| L7 Architect | not produced by the mapping | 324 | 161 | 39 |
-| L8 Engineering Manager | not produced by the mapping | 162 | 161 | 39 |
+| L1 Beginner | not produced by the mapping | 164 | 159 | 41 |
+| L2 Basic | mapped from EASY | 343 | 168 | 32 |
+| L3 Intermediate | mapped from MEDIUM | 358 | 168 | 32 |
+| L4 Advanced | mapped from HARD | 352 | 168 | 32 |
+| L5 Senior Engineer | not produced by the mapping | 492 | 167 | 33 |
+| L6 Lead Engineer | not produced by the mapping | 168 | 167 | 33 |
+| L7 Architect | not produced by the mapping | 336 | 167 | 33 |
+| L8 Engineering Manager | not produced by the mapping | 168 | 167 | 33 |
 
 ### Versions
 
 | Version | Applicable concepts | Covered | Value |
 |---|---|---|---|
-| 2.5 | 167 | 131 | 78.4% |
-| 2.7 | 169 | 133 | 78.7% |
-| 3.0 | 176 | 139 | 79.0% |
-| 3.2 | 196 | 159 | 81.1% |
-| 3.5 | 197 | 160 | 81.2% |
+| 2.5 | 167 | 136 | 81.4% |
+| 2.7 | 169 | 138 | 81.7% |
+| 3.0 | 176 | 144 | 81.8% |
+| 3.2 | 196 | 165 | 84.2% |
+| 3.5 | 197 | 166 | 84.3% |
 
-### Missing concepts (37 of 200)
+### Missing concepts (31 of 200)
 
 
 **Web and REST > Filters and interceptors > Request pipeline**
@@ -312,12 +312,6 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 
 **Architecture > Architectural styles > Structure**
 
-- `SPRING_BOOT.modular-monolith` Modular monolith boundaries and enforcement (Spring Modulith) [3.2, 3.5]
-- `SPRING_BOOT.hexagonal-architecture` Hexagonal (ports and adapters) architecture [2.5, 2.7, 3.0, 3.2, 3.5]
-- `SPRING_BOOT.clean-architecture` Clean architecture and the dependency rule [2.5, 2.7, 3.0, 3.2, 3.5]
-- `SPRING_BOOT.ddd-tactical` DDD tactical patterns: aggregates, entities and value objects [2.5, 2.7, 3.0, 3.2, 3.5]
-- `SPRING_BOOT.ddd-strategic` DDD strategic design: bounded contexts and context maps [2.5, 2.7, 3.0, 3.2, 3.5]
-- `SPRING_BOOT.microservices-architecture` Microservices decomposition and trade-offs [2.5, 2.7, 3.0, 3.2, 3.5]
 - `SPRING_BOOT.event-driven-architecture` Event-driven architecture: events versus commands [2.5, 2.7, 3.0, 3.2, 3.5]
 
 **Architecture > Distributed patterns > Resilience**

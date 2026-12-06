@@ -1,0 +1,60 @@
+id: spring-15775-saga-compensates-on-failure
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: A Saga Undoes Its First Step
+skills:
+- spring-boot
+- microservices
+- service-boundaries
+- distributed-systems
+- architecture
+objectives:
+- A Saga Undoes Its First Step
+statement: |
+  This plain Java sketch copies a small saga. Step one reserves stock and writes a log line. Step two, a payment, fails with the message "payment down". The catch block then runs the compensating action, which releases the stock, and writes a log line with the error message.
+
+  The program prints the list of log lines. What does it print?
+reference_links:
+- https://docs.spring.io/spring-boot/reference/
+- https://docs.spring.io/spring-cloud/docs/current/reference/html/
+concepts:
+- SPRING_BOOT.microservices-architecture
+quiz:
+  snippet: |
+    import java.util.ArrayList;
+    import java.util.List;
+
+    public class Main {
+        public static void main(String[] args) {
+            List<String> log = new ArrayList<>();
+            boolean reserved = false;
+            try {
+                reserved = true;
+                log.add("reserved stock");
+                throw new RuntimeException("payment down");
+            } catch (RuntimeException e) {
+                if (reserved) {
+                    log.add("released stock");
+                }
+                log.add("failed: " + e.getMessage());
+            }
+            System.out.println(log);
+        }
+    }
+  options:
+  - '[failed: payment down, reserved stock, released stock]'
+  - '[reserved stock, failed: payment down]'
+  - '[reserved stock, released stock, failed: payment down]'
+  - '[released stock]'
+  answer: 2
+  explanation: |
+    The first step adds reserved stock to the log. The payment then throws, so the catch block runs. It adds released stock because the first step succeeded, and then it adds the failure line. The list is printed in the order the lines were added.
+
+    The first option is wrong because the lines are added in time order, not sorted. The second option is wrong because the compensation is missing. The fourth option is wrong because the first line is also in the log. In a real saga, the compensating action is a call to the stock service, and it can fail too, so it needs its own retry plan.
+grader: quiz
+status: PUBLISHED

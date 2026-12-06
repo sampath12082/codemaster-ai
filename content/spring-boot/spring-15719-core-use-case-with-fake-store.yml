@@ -1,0 +1,72 @@
+id: spring-15719-core-use-case-with-fake-store
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: A Use Case With a Fake Store
+skills:
+- spring-boot
+- hexagonal-architecture
+- ports-and-adapters
+- architecture
+- dependency-direction
+objectives:
+- A Use Case With a Fake Store
+statement: |
+  This plain Java sketch shows the hexagonal idea without Spring. The interface OrderStore is an outbound port. MemoryStore is a fake adapter, used in tests. PlaceOrder is a use case in the core. It saves two rows each time it runs.
+
+  The main method runs the use case twice, then prints the number of rows. What does the program print?
+reference_links:
+- https://docs.spring.io/spring-boot/reference/
+- https://docs.spring.io/spring-framework/reference/
+concepts:
+- SPRING_BOOT.hexagonal-architecture
+quiz:
+  snippet: |
+    import java.util.ArrayList;
+    import java.util.List;
+
+    public class Main {
+        interface OrderStore {
+            void save(String orderId);
+            int count();
+        }
+
+        static class MemoryStore implements OrderStore {
+            private final List<String> rows = new ArrayList<>();
+            public void save(String orderId) { rows.add(orderId); }
+            public int count() { return rows.size(); }
+        }
+
+        static class PlaceOrder {
+            private final OrderStore store;
+            PlaceOrder(OrderStore store) { this.store = store; }
+            void run(String id) {
+                store.save(id);
+                store.save(id + "-receipt");
+            }
+        }
+
+        public static void main(String[] args) {
+            MemoryStore store = new MemoryStore();
+            PlaceOrder useCase = new PlaceOrder(store);
+            useCase.run("A1");
+            useCase.run("B2");
+            System.out.println("rows=" + store.count());
+        }
+    }
+  options:
+  - rows=2
+  - rows=3
+  - rows=4
+  - rows=0
+  answer: 2
+  explanation: |
+    Each call to run saves two rows: the order and its receipt. Two calls save four rows, so the program prints rows=4. The use case never looked at MemoryStore's internals. It only used the OrderStore port.
+
+    rows=2 is what you get after one run, so it is wrong here. rows=3 would need one call to save three rows, which run does not do. rows=0 would mean the use case never reached the port. In a real project, a JPA adapter would replace MemoryStore without changing PlaceOrder. Use the fake when you want fast tests. Do not use it as the only test, because it cannot show SQL errors.
+grader: quiz
+status: PUBLISHED
