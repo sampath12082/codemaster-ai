@@ -1,0 +1,55 @@
+id: spring-15334-dead-letter-args
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Fix the Dead-Letter Queue Arguments
+skills:
+- spring-boot
+- retry
+- backoff
+- dead-letter
+- messaging
+objectives:
+- The defect is the key name. The correct key is x-dead-letter-exchange, with no s at the end. The broker only reads the exact name, so a misspelt key is silently ignored and rejected messages are dropped instead of parked.
+statement: |
+  The method below should return the arguments for a queue that sends rejected messages to a dead-letter exchange. The map must hold two keys: "x-dead-letter-exchange" with the exchange name, and "x-dead-letter-routing-key" with the routing key. The method has a typo in one key, so the queue would not dead-letter at all. Find the defect, fix it, and keep the same signature.
+
+  ```
+  public Map<String, Object> deadLetterArgs(String exchange, String routingKey) {
+      Map<String, Object> args = new HashMap<>();
+      args.put("x-dead-letter-exchanges", exchange);
+      args.put("x-dead-letter-routing-key", routingKey);
+      return args;
+  }
+  ```
+
+  Write the solution in Java, as a method with this signature:
+
+      public Map<String, Object> deadLetterArgs(String exchange, String routingKey)
+signature: public Map<String, Object> deadLetterArgs(String exchange, String routingKey)
+examples:
+- input: '"dlx", "orders.dead"'
+  output: Map.of("x-dead-letter-exchange", "dlx", "x-dead-letter-routing-key", "orders.dead")
+reference_links:
+- https://docs.spring.io/spring-amqp/reference/
+- https://docs.spring.io/spring-boot/reference/
+concepts:
+- SPRING_BOOT.listener-retry-dlq
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public Map<String, Object> deadLetterArgs(String exchange, String routingKey) {
+      Map<String, Object> args = new HashMap<>();
+      // The key name must be exactly x-dead-letter-exchange, or the broker ignores it.
+      args.put("x-dead-letter-exchange", exchange);
+      args.put("x-dead-letter-routing-key", routingKey);
+      return args;
+  }
+grader: manual-review
+status: PUBLISHED

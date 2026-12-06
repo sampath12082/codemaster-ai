@@ -1,0 +1,33 @@
+id: spring-15325-duplicates-after-deploy
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Duplicate Emails Appear Only During Deploys
+skills:
+- spring-boot
+- idempotency
+- deduplication
+- messaging
+- listeners
+objectives:
+- Duplicate Emails Appear Only During Deploys
+statement: |
+  A Spring Boot 3.5 service sends one email per order. Customers report duplicate emails, but only in the 20 minutes after each deploy. The logs show that the application shut down while some messages were in progress, and the broker shows the redelivered flag on messages that came back. The email send and the record write are in two separate steps with no shared transaction.
+
+  Describe the steps you would take to confirm the cause, and say what the fix is. Explain why the deploy is the trigger but not the cause.
+examples:
+- input: 'Scenario: Duplicate Emails Appear Only During Deploys'
+  output: A reasoned diagnosis that links the deploy to unacked messages, finds the send-then-record gap, and proposes a unique-key fix plus a graceful shutdown.
+reference_links:
+- https://docs.spring.io/spring-amqp/reference/
+- https://docs.spring.io/spring-boot/reference/
+concepts:
+- SPRING_BOOT.consumer-idempotency
+reference_solution: 'Model answer: the deploy is the trigger. A graceful shutdown that does not wait for in-flight messages leaves them unacked, so the broker resends them to the new instance. The cause is the gap between the email send and the record write: a stop between them means the record is missing, and the redelivered message sends the email again. Confirm it by checking the redelivered flag on the duplicate messages, by comparing the order IDs in both emails, and by checking whether the shutdown took place mid-handler. The fix: make the send and the record one step, for example by writing the record first with a unique key and sending the email only when the insert succeeds. Also set the shutdown to wait for in-flight handlers to finish.'
+grader: manual-review
+status: PUBLISHED

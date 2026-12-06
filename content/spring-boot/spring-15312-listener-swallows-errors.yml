@@ -1,0 +1,33 @@
+id: spring-15312-listener-swallows-errors
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: A Listener That Hides Every Failure
+skills:
+- spring-boot
+- spring-amqp
+- rabbitmq
+- messaging
+- listeners
+objectives:
+- A Listener That Hides Every Failure
+statement: |
+  A pull request adds a @RabbitListener for a Spring Boot 3.5 service. The method wraps its whole body in a try block. The catch block logs the exception and returns normally, so the container always acks the message. The team says this makes the service reliable because no message is ever stuck on the queue.
+
+  Review the design. List the risks, say what the reviewer should ask for, and give the change you would require before approval.
+examples:
+- input: 'Scenario: A Listener That Hides Every Failure'
+  output: A reasoned review that names the lost-message risk, the missing retry and dead-letter path, and the required change.
+reference_links:
+- https://docs.spring.io/spring-amqp/reference/
+- https://docs.spring.io/spring-boot/reference/
+concepts:
+- SPRING_BOOT.amqp-rabbit
+reference_solution: 'Model answer: the design hides failures from the container. Because the method returns normally, the container acks, the broker deletes the message, and the failure exists only in a log line. There is no retry and no dead-letter queue, so a temporary error loses the message for good. The reviewer should ask for: the exception to be rethrown for temporary errors so the retry settings apply; AmqpRejectAndDontRequeueException for permanent errors so they go to a dead-letter queue; and a metric or alert for dead-lettered messages. A catch block that logs and continues is fine only for errors the team has decided to drop on purpose, and then the drop should be counted.'
+grader: manual-review
+status: PUBLISHED

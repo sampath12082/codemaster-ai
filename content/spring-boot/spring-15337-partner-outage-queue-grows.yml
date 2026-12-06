@@ -1,0 +1,33 @@
+id: spring-15337-partner-outage-queue-grows
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: The Queue Grows During a Partner Outage
+skills:
+- spring-boot
+- retry
+- backoff
+- dead-letter
+- messaging
+objectives:
+- The Queue Grows During a Partner Outage
+statement: |
+  An order-status listener in a Spring Boot 3.0 service calls a partner's API. When a call fails, the listener retries with a 30-second wait between tries, inside the listener, and it allows 5 tries. During a partner outage, the queue grows by thousands of messages, and the team sees only one or two consumers busy.
+
+  Explain why the queue grows so fast. Then say what the team should change first, and what they should not change.
+examples:
+- input: 'Scenario: The Queue Grows During a Partner Outage'
+  output: A reasoned answer that explains the consumer blocking, moves the wait off the consumer, and warns against adding consumers.
+reference_links:
+- https://docs.spring.io/spring-amqp/reference/
+- https://docs.spring.io/spring-boot/reference/
+concepts:
+- SPRING_BOOT.listener-retry-dlq
+reference_solution: 'Model answer: each failed message holds its consumer for the whole retry run. With 5 tries and 30 seconds between them, one message can hold a consumer for about two minutes, and the consumers are stuck on the same failing calls. The waiting messages pile up behind them. The first change is to stop waiting inside the listener: send the failed message to a retry queue with a delay, or to a dead-letter queue, and free the consumer. The second change is a circuit breaker or a pause on the partner calls during an outage. Do not just add more consumers: they would also block on the same failing calls and load the partner more.'
+grader: manual-review
+status: PUBLISHED

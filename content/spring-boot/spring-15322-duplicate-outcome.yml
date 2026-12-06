@@ -1,0 +1,73 @@
+id: spring-15322-duplicate-outcome
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Simplify the Duplicate Outcome Label
+skills:
+- spring-boot
+- idempotency
+- deduplication
+- messaging
+- listeners
+objectives:
+- Simplify the Duplicate Outcome Label
+statement: |
+  The method below returns what a listener should do with a message. It works, but the nesting is hard to follow. Rewrite it so it gives the same answer with flat, early-return structure. Keep the same signature.
+
+  ```
+  public String outcome(boolean alreadySeen, boolean succeeded) {
+      String result;
+      if (alreadySeen) {
+          result = "skip";
+      } else {
+          if (succeeded) {
+              result = "done";
+          } else {
+              result = "retry";
+          }
+      }
+      return result;
+  }
+  ```
+
+  Rules: if the ID was already seen, return "skip". If it was not seen and the work succeeded, return "done". If it was not seen and the work failed, return "retry".
+
+  Write the solution in Java, as a method with this signature:
+
+      public String outcome(boolean alreadySeen, boolean succeeded)
+signature: public String outcome(boolean alreadySeen, boolean succeeded)
+examples:
+- input: true, true
+  output: '"skip"'
+- input: false, true
+  output: '"done"'
+- input: false, false
+  output: '"retry"'
+reference_links:
+- https://docs.spring.io/spring-amqp/reference/
+- https://docs.spring.io/spring-boot/reference/
+concepts:
+- SPRING_BOOT.consumer-idempotency
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  public String outcome(boolean alreadySeen, boolean succeeded) {
+      // A repeat is skipped whatever happened the first time.
+      if (alreadySeen) {
+          return "skip";
+      }
+      // A new message that worked is done.
+      if (succeeded) {
+          return "done";
+      }
+      // A new message that failed is retried.
+      return "retry";
+  }
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,33 @@
+id: spring-15323-seat-booked-twice
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: A Seat Is Booked Twice After a Timeout
+skills:
+- spring-boot
+- idempotency
+- deduplication
+- messaging
+- listeners
+objectives:
+- A Seat Is Booked Twice After a Timeout
+statement: |
+  An event app has a listener that reads a message each time a user asks for a seat. The listener calls a seat service and then acks the message. Last week the seat service was slow, the listener timed out, and the message came back. The same user ended up with two bookings for one seat request. The team runs three instances of a Spring Boot 3.5 service.
+
+  Explain why the second booking happened and what the team should change. Say where the processed request IDs should live, and why a Java field in the listener is not enough.
+examples:
+- input: 'Scenario: A Seat Is Booked Twice After a Timeout'
+  output: A reasoned answer that explains the redelivery, names the per-instance memory problem, and puts a unique key in the same transaction as the booking.
+reference_links:
+- https://docs.spring.io/spring-amqp/reference/
+- https://docs.spring.io/spring-boot/reference/
+concepts:
+- SPRING_BOOT.consumer-idempotency
+reference_solution: 'Model answer: the first call reached the seat service and succeeded, but the ack did not reach the broker in time, so the message was delivered again. This is at-least-once delivery, and the listener had no check for a repeat. Each instance also has its own memory, so a field in the listener would not see a request handled by another instance, and a restart would clear it. The fix: store the request ID in the database with a unique key in the same transaction as the booking, and skip the booking when the insert fails for that key. Mention that the seat service should also take the request ID, so a repeat call there is safe too.'
+grader: manual-review
+status: PUBLISHED

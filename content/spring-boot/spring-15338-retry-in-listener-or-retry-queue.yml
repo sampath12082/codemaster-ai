@@ -1,0 +1,33 @@
+id: spring-15338-retry-in-listener-or-retry-queue
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Retry Inside the Listener or Through a Delay Queue
+skills:
+- spring-boot
+- retry
+- backoff
+- dead-letter
+- messaging
+objectives:
+- Retry Inside the Listener or Through a Delay Queue
+statement: |
+  A Spring Boot 3.2 service sends delivery updates to a partner company. Most failures are short network blips that clear within a few seconds. Some failures last hours when the partner is down. The team considers two options: stateless retry inside the listener with a short wait, or a retry queue with a longer delay for each failed message.
+
+  Choose one option, or a combination, and justify it. Say what happens to the consumer and the queue in each option during a partner outage. Say when your choice would be wrong.
+examples:
+- input: 'Scenario: Retry Inside the Listener or Through a Delay Queue'
+  output: A reasoned answer that combines short in-listener retry with a delayed retry path, and compares the consumer and queue behaviour in an outage.
+reference_links:
+- https://docs.spring.io/spring-amqp/reference/
+- https://docs.spring.io/spring-boot/reference/
+concepts:
+- SPRING_BOOT.listener-retry-dlq
+reference_solution: 'Model answer: use short in-listener retry for the blips, with a small total wait so the consumer is held only for seconds, and send anything that still fails to a retry queue with a longer delay. The in-listener wait is cheap and simple, but it holds the consumer; during a multi-hour outage this blocks the consumers and grows the queue. The delay queue frees the consumer at once, so the other messages keep moving, but it needs more setup: a delay exchange or a retry queue, and a way to stop the messages from looping forever. Pick the combination when the failures come in both sizes. The choice would be wrong if the team has no monitoring of the retry queue, because the messages then wait unseen.'
+grader: manual-review
+status: PUBLISHED
