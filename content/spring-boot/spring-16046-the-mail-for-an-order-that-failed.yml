@@ -1,0 +1,71 @@
+id: spring-16046-the-mail-for-an-order-that-failed
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: The Mail for an Order That Failed
+skills:
+- ecommerce-design
+- service-layer
+- caching
+objectives:
+- Find why a listener ran inside a transaction that later rolled back and fix the event timing.
+statement: |
+  Customers say they received a confirmation e-mail for an order that does not exist in the shop. The order was refused because stock ran out. The code below places an order.
+
+  ```java
+  @Service
+  public class OrderService {
+      private final OrderRepository orders;
+      private final StockService stock;
+      private final ApplicationEventPublisher events;
+
+      public OrderService(OrderRepository orders, StockService stock, ApplicationEventPublisher events) {
+          this.orders = orders;
+          this.stock = stock;
+          this.events = events;
+      }
+
+      @Transactional
+      public void place(Order order) {
+          orders.save(order);
+          events.publishEvent(new OrderPlaced(order.id()));
+          stock.reserve(order);   // throws OutOfStockException (a RuntimeException) when stock is gone
+      }
+  }
+
+  @Component
+  class Mailer {
+      @EventListener
+      public void onOrderPlaced(OrderPlaced event) {
+          smtp.send(event.orderId());
+      }
+  }
+  ```
+
+  Find the cause and give the fix. Say which two changes you would make.
+examples:
+- input: 'Scenario: The Mail for an Order That Failed'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+- https://docs.spring.io/spring-data/jpa/reference/jpa/query-methods.html
+- https://docs.spring.io/spring-boot/reference/web/error-handling.html
+- https://docs.spring.io/spring-framework/reference/core/beans/java/configuration-annotation.html
+concepts:
+- SPRING_BOOT.design-ecommerce
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: @EventListener runs at the moment the event is published, which is inside the open transaction. The mail is sent before reserve throws. The exception then rolls back the order, but the mail has already left.
+  Fix 1: change the listener to @TransactionalEventListener(phase = AFTER_COMMIT), so it runs only after the order is saved.
+  Fix 2: reserve the stock before publishing the event, so a refusal happens before any side effect.
+  Extra: if the mail server is down after commit, the order still exists. Record the failed mail and retry it, instead of failing the order.
+  Test: place an order with no stock, and check that no mail was sent and no order row exists.
+grader: manual-review
+status: PUBLISHED

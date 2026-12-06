@@ -1,0 +1,41 @@
+id: spring-16051-checkout-slows-under-load
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Checkout Slows Under Load
+skills:
+- ecommerce-design
+- service-layer
+- caching
+objectives:
+- Diagnose connection-pool exhaustion caused by a network call inside a transaction and fix the design.
+statement: |
+  Incident setting: during a sale the checkout endpoint becomes slow, then errors. Thread dumps show many request threads waiting for a database connection. The connection pool is set to 10. The checkout method is marked @Transactional and calls the payment provider over the network inside the method, with a timeout of 8 seconds. Each checkout holds a connection during that call.
+
+  Diagnose the cause, state the evidence you would collect, give an immediate fix for the sale, and a design change for later.
+examples:
+- input: 'Scenario: Checkout Slows Under Load'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+- https://docs.spring.io/spring-data/jpa/reference/jpa/query-methods.html
+- https://docs.spring.io/spring-boot/reference/web/error-handling.html
+- https://docs.spring.io/spring-framework/reference/core/beans/java/configuration-annotation.html
+concepts:
+- SPRING_BOOT.design-ecommerce
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: a database connection is held for the whole checkout, including the 8-second payment call. With 10 connections, ten slow payments block everyone else, including browsing that needs the same pool. The threads queue up and time out.
+  Evidence: thread dump with threads waiting on the pool; pool metrics (active connections at max, pending waits); payment provider latency; the transaction duration per method; the timing of the errors against the sale start.
+  Immediate fix: reduce the payment timeout, add a clear error for shoppers, scale the pool carefully (more connections only if the database can take them), and pause the checkout queue if needed.
+  Design fix: keep the transaction short. Save the order as PENDING, leave the transaction, call the payment provider with an idempotency key, then update the order in a second short transaction. Use a retry or a status check for unknown results.
+  Measure: connection wait time, transaction time per method, and a dashboard for payment latency, with an alert.
+grader: manual-review
+status: PUBLISHED

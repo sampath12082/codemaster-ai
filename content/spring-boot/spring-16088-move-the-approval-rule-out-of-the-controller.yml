@@ -1,0 +1,55 @@
+id: spring-16088-move-the-approval-rule-out-of-the-controller
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Move the Approval Rule Out of the Controller
+skills:
+- hrms-design
+- service-layer
+- refactoring
+objectives:
+- Refactor an approval endpoint into a thin controller, an enum status and a service that owns the rule.
+statement: |
+  A teammate wrote this approval endpoint. It reads the request, checks in the controller that the caller is the manager, changes the status, saves the request, and returns the entity as JSON.
+
+  ```java
+  @PostMapping("/leave/{id}/approve")
+  public LeaveRequest approve(@PathVariable long id, Principal p) {
+      LeaveRequest r = leaveRepo.findById(id).orElseThrow();
+      Employee caller = employeeRepo.findByLogin(p.getName());
+      if (r.getEmployee().getManager().getId() == caller.getId()) {
+          r.setStatus("APPROVED");
+          leaveRepo.save(r);
+      }
+      return r;
+  }
+  ```
+
+  Refactor it. Use a service method that owns the rule and the status change. Use an enum for the status, a clear error when the caller is not the manager, and a response DTO instead of the entity. Show the controller and the service method in Java.
+examples:
+- input: 'Scenario: Move the Approval Rule Out of the Controller'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-data/jpa/reference/jpa/query-methods.html
+- https://docs.spring.io/spring-security/reference/servlet/authorization/method-security.html
+- https://docs.spring.io/spring-security/reference/servlet/authorization/authorize-http-requests.html
+- https://docs.spring.io/spring-framework/reference/core/beans/java/configuration-annotation.html
+concepts:
+- SPRING_BOOT.design-hrms
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Controller: takes the request id and the caller name, calls leaveService.approve(id, callerLogin), and returns a response DTO (id, status) with 200 OK. No rule and no repository calls.
+  Service: @Service method approve that loads the request, checks that the caller is the direct manager, and refuses a request that is already decided (not PENDING). It calls r.approve() on the entity, which moves the status from PENDING to APPROVED, and it is @Transactional.
+  Enum: LeaveStatus with PENDING, APPROVED and REJECTED, stored as a string column with @Enumerated(EnumType.STRING), so reordering the enum does not change the stored values.
+  Errors: a named exception such as NotYourTeamException mapped to 403, and AlreadyDecidedException mapped to 409.
+  Note: == on Long ids is also replaced with Objects.equals or a primitive comparison.
+  Why: the service is testable without HTTP, and the rule runs for every caller, including any future scheduled reminder.
+grader: manual-review
+status: PUBLISHED

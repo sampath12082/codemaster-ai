@@ -1,0 +1,42 @@
+id: spring-16049-flash-sale-with-fifty-items
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Flash Sale With Fifty Items
+skills:
+- ecommerce-design
+- service-layer
+- caching
+objectives:
+- Stop overselling under heavy parallel demand with a conditional database update and a short transaction.
+statement: |
+  Interview setting: a shop runs a flash sale. Fifty units of a headphone are for sale. In the first minute, about 10,000 shoppers press Buy at once. The current code reads the stock number, checks it in Java, and then writes the new number.
+
+  Question for the candidate: what goes wrong, and how would you design the stock and checkout so the shop never sells more than fifty and the site stays responsive? Explain the database update you would use, what happens to shoppers who lose, and how you would test it before the sale.
+examples:
+- input: 'Scenario: Flash Sale With Fifty Items'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+- https://docs.spring.io/spring-data/jpa/reference/jpa/query-methods.html
+- https://docs.spring.io/spring-boot/reference/web/error-handling.html
+- https://docs.spring.io/spring-framework/reference/core/beans/java/configuration-annotation.html
+concepts:
+- SPRING_BOOT.design-ecommerce
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  What goes wrong: read-check-write in Java lets many requests read 50 and each write 49, so the shop oversells. This is a race condition.
+  Database fix: one conditional update, for example UPDATE stock SET qty = qty - 1 WHERE item_id = ? AND qty >= 1. Check the number of updated rows. If it is 0, the item is sold out. The database does the check and the change in one step.
+  Alternatives: a stock reservation with an expiry time (for example 10 minutes to pay), so unpaid carts release stock; optimistic locking with @Version and retries for lower traffic.
+  Responsiveness: cache the product page, use a queue or a waiting room for checkout, rate-limit the buy endpoint, and keep the checkout transaction short with no slow calls inside it.
+  Losers: a clear sold-out message, and no charge.
+  Testing: a load test with many parallel buy requests against a real database, asserting the sold count is never above 50, and a rehearsal with the real traffic pattern.
+grader: manual-review
+status: PUBLISHED

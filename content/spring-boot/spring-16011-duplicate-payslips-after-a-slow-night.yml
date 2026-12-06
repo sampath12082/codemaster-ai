@@ -1,0 +1,41 @@
+id: spring-16011-duplicate-payslips-after-a-slow-night
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Duplicate Payslips After a Slow Night
+skills:
+- payroll-design
+- service-layer
+- transactions
+objectives:
+- Diagnose duplicate payments caused by retries on a non-idempotent endpoint and propose fixes.
+statement: |
+  Incident setting: on the first night of the month, some staff get two payslips with the same month. The payroll API is a Spring Boot POST endpoint that creates a pay run. Logs show the first request ran for 40 seconds and then returned a timeout error to the caller. The caller's HTTP client retried the same POST, and a second run started while the first was still writing.
+
+  Diagnose the cause, state the evidence you would collect, give an immediate fix for tonight, and a design change so this cannot happen again.
+examples:
+- input: 'Scenario: Duplicate Payslips After a Slow Night'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/rolling-back.html
+- https://docs.spring.io/spring-framework/reference/core/aop/proxying.html
+- https://docs.spring.io/spring-framework/reference/core/beans/java/configuration-annotation.html
+concepts:
+- SPRING_BOOT.design-payroll
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the endpoint is not idempotent. A retry after a timeout creates a second pay run, and the first run did not stop. The timeout is shorter than the work, so the client retries while the server still works.
+  Evidence: request logs with the same client request id twice; timestamps showing the first run still writing after the timeout; payslip rows with the same employee and month and different created times; the client's retry policy.
+  Immediate fix: stop the scheduler and the retry for this month; delete the duplicate payslip rows by hand after a check; pay staff the difference after finance confirms.
+  Design fix: an Idempotency-Key header stored with the run, so a retry returns the existing run; a unique constraint on (employee, month); run the pay in a background job that returns 202 Accepted at once; set the client timeout longer than the expected run, or do not retry POSTs without a key.
+  Measure: duplicate count per month, retry count, and run duration with an alert.
+grader: manual-review
+status: PUBLISHED

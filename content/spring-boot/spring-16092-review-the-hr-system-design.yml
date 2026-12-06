@@ -1,0 +1,52 @@
+id: spring-16092-review-the-hr-system-design
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review the HR System Design
+skills:
+- hrms-design
+- access-control
+- data-protection
+objectives:
+- Review an HR design and rank risks in passwords, file access, data exposure, audit and sessions.
+statement: |
+  A developer proposes this design for a Spring Boot HR system. Review it.
+
+  - One EmployeeController serves all roles, with if-else checks on a role string in each method.
+  - Employee responses include the national ID number and the bank account number for every caller.
+  - Uploaded contracts are saved in the web application's public folder, with the employee's name as the file name.
+  - Passwords are stored as MD5 hashes.
+  - The app runs on three servers. Sessions are kept in each server's memory, and the load balancer does not keep a user on one server.
+  - There is no change log for salary or role updates.
+
+  List the main risks, rank them, and propose a better design for each. Separate the problems of Spring design from the problems of personal data safety.
+examples:
+- input: 'Scenario: Review the HR System Design'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-data/jpa/reference/jpa/query-methods.html
+- https://docs.spring.io/spring-security/reference/servlet/authorization/method-security.html
+- https://docs.spring.io/spring-security/reference/servlet/authorization/authorize-http-requests.html
+- https://docs.spring.io/spring-framework/reference/core/beans/java/configuration-annotation.html
+concepts:
+- SPRING_BOOT.design-hrms
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Ranked risks:
+  1. MD5 password hashes: weak and easy to crack. Use a password encoder built for passwords (for example BCryptPasswordEncoder from Spring Security) and reset passwords on migration.
+  2. Public folder with names from users: anyone can read contracts by URL. Store files in private storage, with access by role, and random file names.
+  3. National ID and bank number in every response: data exposure. Use one DTO per use case and only send fields a role needs.
+  4. No change log for salaries and roles: no way to answer who changed what. Add an audit table written in the same transaction.
+  5. Sessions in server memory with no sticky sessions: users are logged out or lose work. Store sessions in a shared store, or use stateless tokens with care.
+  6. One controller with role strings: many checks, easy to miss one. Split by use case and check the rule in the service.
+  Keep: a single deployable app is a sound start for a company of this size.
+  Ask for: a security test list per role and a data map showing which fields are personal.
+grader: manual-review
+status: PUBLISHED

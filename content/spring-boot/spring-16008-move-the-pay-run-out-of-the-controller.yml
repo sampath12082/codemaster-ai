@@ -1,0 +1,56 @@
+id: spring-16008-move-the-pay-run-out-of-the-controller
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Move the Pay Run Out of the Controller
+skills:
+- payroll-design
+- service-layer
+- refactoring
+objectives:
+- Refactor a transactional controller into a thin controller and a service that owns the transaction.
+statement: |
+  A teammate wrote this controller. It reads employees, works out pay, saves payslips and calls the bank, all in one method marked @Transactional.
+
+  ```java
+  @RestController
+  class PayRunController {
+      @PostMapping("/pay-runs/{month}")
+      @Transactional
+      public void run(@PathVariable String month) {
+          for (Employee e : employeeRepo.findAll()) {
+              int net = e.grossCents() - e.grossCents() * 20 / 100;
+              payslipRepo.save(new Payslip(e.id(), month, net));
+              bankClient.transfer(e.id(), net);
+          }
+      }
+  }
+  ```
+
+  Refactor it. Show the new controller and the new service in Java. The controller should only handle HTTP. The service should own the rule and the transaction. Keep the bank call out of the database transaction. Mention where the tax rule now lives.
+examples:
+- input: 'Scenario: Move the Pay Run Out of the Controller'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/rolling-back.html
+- https://docs.spring.io/spring-framework/reference/core/aop/proxying.html
+- https://docs.spring.io/spring-framework/reference/core/beans/java/configuration-annotation.html
+concepts:
+- SPRING_BOOT.design-payroll
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Controller: a thin class that takes the month, calls payRunService.runMonth(month), and returns 202 Accepted. No business rules and no @Transactional here, because the controller is not the transaction boundary.
+  Service: @Service class with constructor-injected repositories and a TaxRules bean. runMonth loads employees, calls a pure method net = taxRules.netCents(gross), and saves payslips inside a @Transactional method.
+  Bank: moved out of the transaction, for example a listener on a PayslipsSaved event with @TransactionalEventListener(phase = AFTER_COMMIT), or a retry job that picks up unpaid payslips.
+  Tax rule: a separate, unit-tested class or configuration value, not a magic number inside the loop.
+  Why: the controller can be tested without a database, the rule can be tested without Spring, and bank failures do not hold database locks.
+grader: manual-review
+status: PUBLISHED

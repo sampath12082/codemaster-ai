@@ -1,0 +1,62 @@
+id: spring-16026-the-transfer-that-half-worked
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: The Transfer That Half-Worked
+skills:
+- banking-design
+- transactions
+- data-integrity
+objectives:
+- Find why @Transactional does not apply to a private method or to a self-call and fix it.
+statement: |
+  A customer reports that money left account A, but account B did not receive it. The bug happens when the second save fails. The code is below. The method transfer has no annotation. The method moveMoney has @Transactional.
+
+  ```java
+  @Service
+  public class TransferService {
+      private final AccountRepository accounts;
+
+      public TransferService(AccountRepository accounts) {
+          this.accounts = accounts;
+      }
+
+      public void transfer(long from, long to, long cents) {
+          moveMoney(from, to, cents);
+      }
+
+      @Transactional
+      private void moveMoney(long from, long to, long cents) {
+          accounts.findById(from).orElseThrow().debit(cents);
+          accounts.findById(to).orElseThrow().credit(cents);   // fails for an unknown account
+      }
+  }
+  ```
+
+  Find the two reasons the rollback does not happen. Give the fix. Explain the rule that a Spring proxy applies to a method.
+examples:
+- input: 'Scenario: The Transfer That Half-Worked'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/rolling-back.html
+- https://docs.spring.io/spring-data/jpa/reference/jpa/locking.html
+- https://docs.spring.io/spring-framework/reference/core/aop/proxying.html
+concepts:
+- SPRING_BOOT.design-banking
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Reason 1: @Transactional is on a private method. Spring's default proxy approach cannot intercept private methods, so the annotation is ignored and no transaction starts.
+  Reason 2: transfer calls moveMoney through this, which is a call inside the same class. Even if moveMoney were public, a self-call skips the proxy, so no transaction starts.
+  Fix: move the movement into another Spring bean (for example a LedgerMover) with a public @Transactional method, and call it from TransferService. Then the call goes through the proxy, and the debit rolls back when the credit fails.
+  Rule: Spring applies @Transactional through a proxy to public methods, when the call comes from outside the bean.
+  Test: a test where the destination account is unknown, checking that the source balance is unchanged afterwards.
+grader: manual-review
+status: PUBLISHED

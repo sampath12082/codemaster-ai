@@ -1,0 +1,56 @@
+id: spring-16045-order-state-walk
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Where the Order Ends Up
+skills:
+- ecommerce-design
+- service-layer
+- caching
+objectives:
+- Trace a state change through a switch expression over an enum and read the ordinal.
+statement: This plain Java code models the status of an order. Each call to next moves the order one step forward, and SHIPPED stays SHIPPED. What does the program print?
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+- https://docs.spring.io/spring-data/jpa/reference/jpa/query-methods.html
+- https://docs.spring.io/spring-boot/reference/web/error-handling.html
+- https://docs.spring.io/spring-framework/reference/core/beans/java/configuration-annotation.html
+concepts:
+- SPRING_BOOT.design-ecommerce
+quiz:
+  snippet: |
+    public class Main {
+        enum OrderState { PLACED, PAID, SHIPPED }
+
+        static OrderState next(OrderState s) {
+            return switch (s) {
+                case PLACED -> OrderState.PAID;
+                case PAID -> OrderState.SHIPPED;
+                case SHIPPED -> OrderState.SHIPPED;
+            };
+        }
+
+        public static void main(String[] args) {
+            OrderState s = OrderState.PLACED;
+            s = next(s);
+            s = next(s);
+            s = next(s);
+            System.out.println(s + " " + s.ordinal());
+        }
+    }
+  options:
+  - PAID 1
+  - SHIPPED 2
+  - SHIPPED 1
+  - PLACED 0
+  answer: 1
+  explanation: The first next call moves PLACED to PAID. The second moves PAID to SHIPPED. The third sees SHIPPED and keeps it. So s is SHIPPED, and its ordinal (its position in the enum, starting at 0) is 2. The output is "SHIPPED 2". In a Spring app the status is often stored as the enum name in a column. The switch lists every state, so the compiler warns when a new state is added and the transition is missing.
+grader: quiz
+status: PUBLISHED

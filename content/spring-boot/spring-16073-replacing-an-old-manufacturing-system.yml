@@ -1,0 +1,45 @@
+id: spring-16073-replacing-an-old-manufacturing-system
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Replacing an Old Manufacturing System
+skills:
+- erp-design
+- modules
+- data-access
+objectives:
+- Plan an ERP rewrite with module boundaries, data ownership, a checked migration, a parallel run and rollback.
+statement: |
+  Case setting: a manufacturer runs an old system for stock, purchase orders and supplier invoices. It is slow and only one person understands it. Management wants a Spring Boot ERP that covers these three areas, reads the old data once, and runs side by side for one quarter before the old system is switched off. A supplier invoice is a bill from a supplier that the company must pay.
+
+  Design the new ERP. Cover the module boundaries and their public interfaces, the data ownership for each table, the migration plan (import, checks, parallel run, cut-over and rollback), how the team keeps stock and invoices correct during the parallel run, the scheduled jobs and their locks, the audit trail, the tests, and the production measures. Explain each Spring choice in plain words, and say what you would not do.
+examples:
+- input: 'Scenario: Replacing an Old Manufacturing System'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+- https://docs.spring.io/spring-data/jpa/reference/jpa/query-methods.html
+- https://docs.spring.io/spring-data/jpa/reference/jpa/entity-persistence.html
+- https://docs.spring.io/spring-framework/reference/core/aop/proxying.html
+concepts:
+- SPRING_BOOT.design-erp
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Modules: inventory, purchasing and invoicing, each with a public service interface. Shared master data (suppliers, products) is owned by one module, purchasing for suppliers and inventory for products, and the others call its service.
+  Data ownership: a table list per module; no module writes another's tables.
+  Migration: an import job reads the old export in chunks with a progress table. Checks compare counts and totals per supplier and per product, and a reconciliation report lists differences. Run the new system in parallel for a quarter: enter real orders in both systems, compare daily, and fix differences before the cut-over. Keep a written rollback plan with a point of no return.
+  Consistency: during the parallel run, the old system stays the source for payments. Invoice matching checks the purchase order and receipt in the new system only after the cut-over, or through a reconciliation report.
+  Jobs: nightly stock snapshot and invoice reminders, each with a lock so one server runs it, and restart points for long jobs.
+  Audit: JPA auditing for created and changed fields, plus an audit table for approvals and deletions.
+  Tests: module unit tests, a test that fails if a module reads another module's internal package, integration tests with a real database, and an import test on a copy of the old data.
+  Production measures: report run time, job duration, reconciliation differences, invoice match rate, and errors per module, with alerts and owners.
+  Not to do: copy the old data without checks, run the two systems as one shared database writer, or switch off the old system before the reconciliation is clean.
+grader: manual-review
+status: PUBLISHED

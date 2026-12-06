@@ -1,0 +1,42 @@
+id: spring-16069-month-end-ledger-run
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Month-End Ledger Run
+skills:
+- erp-design
+- modules
+- data-access
+objectives:
+- Design a long batch job with short chunk transactions, restart points, a lock and progress monitoring.
+statement: |
+  Interview setting: at month end, a Spring Boot ERP must process about two million ledger rows. It calculates a closing value for each account and writes a summary row. Users keep working all night, and the job must not block them. The first attempt ran as one big transaction and was killed after an hour, which rolled back everything.
+
+  Question for the candidate: how would you design this job? Explain how you split the work, how you make it restartable after a failure, how you stop two runs from overlapping, and how you watch its progress.
+examples:
+- input: 'Scenario: Month-End Ledger Run'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+- https://docs.spring.io/spring-data/jpa/reference/jpa/query-methods.html
+- https://docs.spring.io/spring-data/jpa/reference/jpa/entity-persistence.html
+- https://docs.spring.io/spring-framework/reference/core/aop/proxying.html
+concepts:
+- SPRING_BOOT.design-erp
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Split: process rows in chunks (for example 1,000 at a time) in short transactions. Each chunk commits on its own, so a failure loses one chunk, not the whole night.
+  Restart: save progress (the last processed id or the last closing date) in a job table. On restart, the job resumes from that point. Each summary row has a unique key (account and period), so a repeated chunk does not double the totals.
+  No overlap: a lock row or a distributed lock (for example ShedLock) so only one run is active. A running job can be seen and cancelled from an admin page.
+  Users: run the job at a quiet time, with indexes on the ledger columns it reads, and keep the reads of the summary short.
+  Tools: Spring Batch is a good fit when the team needs restart and step tracking built in. A simple chunked loop with a progress table is enough for a small team.
+  Watch: rows per minute, chunk failures, the last committed id, and an alert when progress stops.
+grader: manual-review
+status: PUBLISHED

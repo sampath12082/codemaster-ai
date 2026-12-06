@@ -1,0 +1,45 @@
+id: spring-16033-a-digital-bank-backend
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: A Digital Bank Backend
+skills:
+- banking-design
+- transactions
+- data-integrity
+objectives:
+- Design a digital bank backend with a ledger, idempotent callbacks, a safe nightly job and sensitive-data rules.
+statement: |
+  Case setting: a small bank is building a digital backend with Spring Boot. It must support accounts, transfers between customers, card payments that arrive as callbacks from a card partner, monthly statements, and a nightly job that adds interest to savings accounts. A bank account is a record of money that a customer can move. A callback is a message the partner sends to the bank when a payment happens.
+
+  Design the backend. Cover the modules and their boundaries, how a transfer is recorded in the ledger, how an idempotent transfer or callback is handled, how the nightly interest job avoids running twice, how sensitive data stays out of logs, how the team tests the money rules, and how the bank measures health in production. Explain each Spring choice in plain words, and say what you would not do.
+examples:
+- input: 'Scenario: A Digital Bank Backend'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/rolling-back.html
+- https://docs.spring.io/spring-data/jpa/reference/jpa/locking.html
+- https://docs.spring.io/spring-framework/reference/core/aop/proxying.html
+concepts:
+- SPRING_BOOT.design-banking
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Modules: accounts, ledger, transfers, cards (partner callbacks), statements and interest. Each is a package with a public service interface. Other modules call the interface, never the tables.
+  Ledger: an append-only table. A transfer writes two entries in one @Transactional service method. Balances are checked under a pessimistic lock on the source account.
+  Idempotency: transfers take an Idempotency-Key header. Partner callbacks carry the partner's event id, stored with a unique constraint. A duplicate callback returns the stored result.
+  Nightly interest: a @Scheduled method with a database lock (for example ShedLock) so one server runs it. Each account's interest is one ledger entry with a unique key per account and date, so a re-run skips the accounts already done.
+  Callbacks and outside calls: store the callback first, then process it after commit (@TransactionalEventListener) or through an outbox. Never call the partner inside the money transaction.
+  Sensitive data: mask account and card numbers in logs and responses; keep the full number only in the encrypted column.
+  Testing: unit tests for interest and rounding rules; integration tests with a real database in a container; contract tests for the callback format; a test that runs two transfers at the same time.
+  Health: actuator health and metrics for transfer failures, callback lag, and interest job duration; alerts on balance and ledger mismatches.
+  Not to do: use double for money, log card numbers, call the partner inside a transaction, or let statements read balances from a cache.
+grader: manual-review
+status: PUBLISHED

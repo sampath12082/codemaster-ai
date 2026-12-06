@@ -1,0 +1,53 @@
+id: spring-16068-stop-the-query-per-order
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Stop the Query Per Order
+skills:
+- erp-design
+- data-access
+- refactoring
+objectives:
+- Refactor an N+1 query loop into one projection or join-fetch query and measure it.
+statement: |
+  A teammate wrote this method for a purchase report. It loads every purchase order, then asks the database for the lines of each order in a loop. For 5,000 orders, that is 5,001 queries.
+
+  ```java
+  public List<String> report(LocalDate from) {
+      List<String> lines = new ArrayList<>();
+      for (PurchaseOrder po : orderRepo.findByDateAfter(from)) {
+          for (OrderLine line : lineRepo.findByOrderId(po.getId())) {
+              lines.add(po.getNumber() + " " + line.getProductName() + " " + line.getQuantity());
+          }
+      }
+      return lines;
+  }
+  ```
+
+  Refactor it so that the report uses one query for the data it needs. Show the repository method you would write, using a join fetch in JPQL or a projection (an interface or record that holds only the needed columns). Explain what you measured or would measure to show the change helped.
+examples:
+- input: 'Scenario: Stop the Query Per Order'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+- https://docs.spring.io/spring-data/jpa/reference/jpa/query-methods.html
+- https://docs.spring.io/spring-data/jpa/reference/jpa/entity-persistence.html
+- https://docs.spring.io/spring-framework/reference/core/aop/proxying.html
+concepts:
+- SPRING_BOOT.design-erp
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Fix: one repository query that returns the rows the report needs. For example, a projection interface with getNumber(), getProductName(), getQuantity(), written as a JPQL join: select po.number as number, l.productName as productName, l.quantity as quantity from PurchaseOrder po join po.lines l where po.date > :from.
+  Or, if entities are needed: select distinct po from PurchaseOrder po join fetch po.lines where po.date > :from.
+  Why: the loop caused one query per order (the N+1 pattern). The new version makes one trip to the database.
+  Also: the method is read-only, so mark it @Transactional(readOnly = true) and keep the report code in the service, not the controller.
+  Measure: query count (from Hibernate statistics or a SQL log in a test) and the total time, before and after, on a copy of realistic data.
+grader: manual-review
+status: PUBLISHED

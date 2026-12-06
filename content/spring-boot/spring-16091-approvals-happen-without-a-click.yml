@@ -1,0 +1,41 @@
+id: spring-16091-approvals-happen-without-a-click
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Approvals Happen Without a Click
+skills:
+- hrms-design
+- access-control
+- data-protection
+objectives:
+- Diagnose state changes triggered by GET links in e-mail and move approval to a confirmed POST.
+statement: |
+  Incident setting: managers say some leave requests were approved without them doing anything. The approval e-mail has a link such as /leave/42/approve?token=abc. The approve endpoint is a GET request, and it changes the status when called. Logs show the approval times match the time mail security scanners open links in new e-mails.
+
+  Diagnose the cause. Name the evidence you would collect, give the fix for today, and the design change that stops it.
+examples:
+- input: 'Scenario: Approvals Happen Without a Click'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-data/jpa/reference/jpa/query-methods.html
+- https://docs.spring.io/spring-security/reference/servlet/authorization/method-security.html
+- https://docs.spring.io/spring-security/reference/servlet/authorization/authorize-http-requests.html
+- https://docs.spring.io/spring-framework/reference/core/beans/java/configuration-annotation.html
+concepts:
+- SPRING_BOOT.design-hrms
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: a GET request changes data. Mail security scanners and link previewers open every link in an e-mail, so they call the approve URL and approve the request without a human.
+  Evidence: web server logs showing GET requests from scanner or preview user agents just after each e-mail; the approval audit with no user session; the timing of the e-mail send against the approval time; the user agents and IP ranges of the scanner.
+  Fix for today: disable the GET approval, and ask managers to approve in the app; check the requests that were already approved and tell managers.
+  Design fix: changes use POST (or PUT) with a session, and the approval page shows the request before the button. Tokens are one-time, expire quickly, and are checked against the user. The e-mail only links to the page, and never changes the status. Add CSRF protection for the form, as the framework provides.
+  Measure: approvals per hour split by user agent, and an alert on approvals with no session.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,56 @@
+id: spring-16004-finish-the-payslip-guard
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: CODE_COMPLETION
+difficulty: MEDIUM
+level: L3
+title: Finish the Payslip Guard
+skills:
+- payroll-design
+- repositories
+objectives:
+- Complete a Spring service method that saves a payslip and explain why a database constraint is also needed.
+statement: |
+  Complete the missing line in this Spring service. The method must save a payslip only if this employee has not already been paid for the given month. The guard is already written. Replace the TODO comment with the one line that saves the new payslip.
+
+  ```java
+  @Service
+  public class PayRunService {
+      private final PayslipRepository payslips;
+
+      public PayRunService(PayslipRepository payslips) {
+          this.payslips = payslips;
+      }
+
+      @Transactional
+      public void payOne(long employeeId, String month) {
+          if (payslips.existsByEmployeeIdAndMonth(employeeId, month)) {
+              return; // already paid for this month
+          }
+          // TODO: save a new Payslip for this employee and month
+      }
+  }
+  ```
+
+  Write the single line and say why the guard alone is not enough when two requests run at the same time.
+examples:
+- input: 'Scenario: Finish the Payslip Guard'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/rolling-back.html
+- https://docs.spring.io/spring-framework/reference/core/aop/proxying.html
+- https://docs.spring.io/spring-framework/reference/core/beans/java/configuration-annotation.html
+concepts:
+- SPRING_BOOT.design-payroll
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Missing line: payslips.save(new Payslip(employeeId, month));
+  The existsBy check reads first and saves second, so two parallel calls can both pass the check. Add a unique constraint on (employee_id, month) in the database, so the second insert fails. Catch the constraint error and treat it as already paid. Spring Data derives existsByEmployeeIdAndMonth from the method name, which is why the name matters.
+grader: manual-review
+status: PUBLISHED

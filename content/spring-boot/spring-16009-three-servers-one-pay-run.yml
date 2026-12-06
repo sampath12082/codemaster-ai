@@ -1,0 +1,41 @@
+id: spring-16009-three-servers-one-pay-run
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Three Servers, One Pay Run
+skills:
+- payroll-design
+- service-layer
+- transactions
+objectives:
+- Explain why @Scheduled runs on every instance and choose a lock or single-instance design.
+statement: |
+  Interview setting: the payroll app runs on three servers behind a load balancer. A Spring @Scheduled method starts the monthly pay run at 06:00 on the first day of each month. After the last release, every server started the pay run, and staff were paid three times.
+
+  Question for the candidate: why did this happen, and how would you change the design? Explain in plain language what @Scheduled does and does not do across several servers. Give two fixes and say when you would pick each one.
+examples:
+- input: 'Scenario: Three Servers, One Pay Run'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/rolling-back.html
+- https://docs.spring.io/spring-framework/reference/core/aop/proxying.html
+- https://docs.spring.io/spring-framework/reference/core/beans/java/configuration-annotation.html
+concepts:
+- SPRING_BOOT.design-payroll
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Why: @Scheduled runs on every application instance. Spring has no built-in way to say "only one instance runs this", so each server fires the job at 06:00.
+  Fix 1: run the scheduled method only on one instance, for example with a configuration flag set on one server. Simple, but a manual step that can be forgotten.
+  Fix 2: a distributed lock, for example ShedLock, which stores a lock row in the shared database. Each server tries to take the lock and only the winner runs the job.
+  Safety net for both: an idempotent pay run that uses a unique key per employee and month, so a second run is skipped even if a lock fails.
+  Pick fix 2 when several servers must run the job and no one should remember a flag. Pick fix 1 only for a small team with one scheduler machine.
+grader: manual-review
+status: PUBLISHED

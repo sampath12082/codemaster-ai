@@ -1,0 +1,47 @@
+id: spring-16093-an-hrms-for-a-growing-company
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: An HRMS for a Growing Company
+skills:
+- hrms-design
+- access-control
+- data-protection
+objectives:
+- Design an HRMS for a growing company with role-based access, safe approvals, protected documents and a single monthly export.
+statement: |
+  Case setting: a company grows from 150 to 1,200 staff in two years. It runs leave requests and approvals in spreadsheets and e-mail. It wants a Spring Boot HRMS with staff records, leave requests with manager approval, an org chart, document upload, and a monthly export of approved leave and pay changes to the company's payroll system. Staff personal data is protected by law, so access and audit matter.
+
+  Design the HRMS. Cover the modules and their boundaries, how roles and team access work in the service layer, how approvals stay correct when two people act at once, how the org chart avoids loops, how documents and sensitive fields are protected, how the monthly export runs once and only once, how the spreadsheets are moved in, how the team tests the rules, and what it measures in production. Explain each technology choice in plain words, and say what you would not do.
+examples:
+- input: 'Scenario: An HRMS for a Growing Company'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-data/jpa/reference/jpa/query-methods.html
+- https://docs.spring.io/spring-security/reference/servlet/authorization/method-security.html
+- https://docs.spring.io/spring-security/reference/servlet/authorization/authorize-http-requests.html
+- https://docs.spring.io/spring-framework/reference/core/beans/java/configuration-annotation.html
+concepts:
+- SPRING_BOOT.design-hrms
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Modules: people (staff records and the org chart), leave (requests and approvals), documents, access (roles and team scope), and export (payroll handoff). Each module exposes a service interface.
+  Access: roles plus team scope, checked in every service method with method security and a check on the manager relation. Separate DTOs per use case, so managers never receive pay or national IDs.
+  Approvals: a status enum with allowed moves only (PENDING to APPROVED or REJECTED). The update uses a version field (@Version) or a conditional update, so two managers acting together cannot both succeed.
+  Org chart: manager_id links, with a loop check in the service before each manager change.
+  Documents: private object storage with a key in the database; downloads checked by role and logged.
+  Export: a monthly job with a lock and a unique key per period, writing an export file and a status row. A rerun finds the existing export and does nothing.
+  Import: spreadsheets are loaded by a one-time import job with a validation report; rows that fail are listed, not silently dropped.
+  Audit: an audit table for salary, role and personal data changes, written in the same transaction as the change.
+  Testing: tests for each role and each endpoint, loop and approval rules, the export twice, and the import with bad rows.
+  Production: health checks, approval latency, failed logins, export duration and status, and audit write failures, with alerts.
+  Not to do: approve through a GET link, keep national IDs in logs, let the export run on every server, or import without a report.
+grader: manual-review
+status: PUBLISHED

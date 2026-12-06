@@ -1,0 +1,40 @@
+id: spring-16090-where-employee-documents-are-kept
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Where Employee Documents Are Kept
+skills:
+- hrms-design
+- access-control
+- data-protection
+objectives:
+- Choose where sensitive files live, with trade-offs for backup, size and access checks.
+statement: |
+  Setting: staff upload documents such as contracts, ID scans and certificates. The files can be large, and some are sensitive. The team asks whether to store each file as binary data inside the database, or to store it in an object storage service (a service that keeps files under a key) and keep only the key and the file details in the database.
+
+  Recommend one option for a Spring Boot HRMS with about 3,000 staff. Explain the trade-offs for backups, size, access checks, and cost. Say when the other option would be right.
+examples:
+- input: 'Scenario: Where Employee Documents Are Kept'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-data/jpa/reference/jpa/query-methods.html
+- https://docs.spring.io/spring-security/reference/servlet/authorization/method-security.html
+- https://docs.spring.io/spring-security/reference/servlet/authorization/authorize-http-requests.html
+- https://docs.spring.io/spring-framework/reference/core/beans/java/configuration-annotation.html
+concepts:
+- SPRING_BOOT.design-hrms
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Option 1, database binary column: one backup covers everything, access goes through the same service, and transactions are simple. But large files make the database slow, backups large, and memory use higher when files are read.
+  Option 2, object storage with a key in the database: keeps the database small and scales well. Needs care: the file must be private by default, access is given by short-lived links or by the service streaming the file after a role check, and deleting a record must also delete the file.
+  Recommendation for 3,000 staff: store the file in private object storage, the database holds the key, the owner, the type, and a checksum. The service checks the role before it gives access, and every download is logged. Encrypt at rest. A small team can start with a private file folder on a secured server, with the same rules, and move later.
+  When option 1 is right: very few small files, strict need for one backup, and no object storage available.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,41 @@
+id: spring-16071-month-end-report-runs-out-of-memory
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Month-End Report Runs Out of Memory
+skills:
+- erp-design
+- modules
+- data-access
+objectives:
+- Diagnose memory growth from full entities and N+1 queries in a long report, and redesign the read path.
+statement: |
+  Incident setting: the month-end stock report started failing last week. It now runs for almost three hours, users see timeouts, and the server logs show OutOfMemoryError near the end. The method is marked @Transactional with no read-only flag. It loads every stock row as a full entity, then loops over the rows and calls the repository once for each product's supplier.
+
+  Diagnose the cause. List the evidence you would collect, give an immediate fix that lets the report finish this month, and a design change so the report stays fast as the data grows.
+examples:
+- input: 'Scenario: Month-End Report Runs Out of Memory'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+- https://docs.spring.io/spring-data/jpa/reference/jpa/query-methods.html
+- https://docs.spring.io/spring-data/jpa/reference/jpa/entity-persistence.html
+- https://docs.spring.io/spring-framework/reference/core/aop/proxying.html
+concepts:
+- SPRING_BOOT.design-erp
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: every stock row is loaded as a full entity into memory, so the heap fills up as the data grows. The loop calls the repository once per product, which adds one query per row (N+1). The write-capable transaction also keeps every loaded entity in the session, so memory grows until the end of the run.
+  Evidence: heap dump showing a large count of one entity class; GC logs showing the heap near its limit; query count per report run; the number of rows in the table against the growth over months; timing of each step.
+  Immediate fix: raise the heap only as a short-term step, run the report at night on a copy or outside peak, and clear the session in chunks if the code is kept.
+  Design fix: use a read-only method, a projection that returns only the needed columns, a join fetch for suppliers, and paging or streaming in chunks with clear() between chunks. Write the summary to a table in a separate step, if the result must be stored.
+  Measure: heap after the run, query count, rows per second, and an alert on run time against the last month.
+grader: manual-review
+status: PUBLISHED

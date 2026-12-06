@@ -1,0 +1,50 @@
+id: spring-16032-review-the-banking-transfer-design
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review the Banking Transfer Design
+skills:
+- banking-design
+- transactions
+- data-integrity
+objectives:
+- Review a banking design and rank risks in data safety, transactions and Spring design.
+statement: |
+  A developer proposes this design for a Spring Boot banking backend. Review it.
+
+  - A controller method marked @Transactional calls a fraud check over the network, with a 30-second timeout, before it moves the money.
+  - Account balances are stored as double. The Account entity has no version field.
+  - The request log prints the full card number so support can search for it.
+  - A shared utility class has static methods for money, and each method rounds with Math.round.
+  - Each transfer updates the account rows, and no ledger table is written.
+
+  List the main risks, rank them by how much harm they could cause, and propose a fix for each. Separate the Spring design problems from the banking safety problems.
+examples:
+- input: 'Scenario: Review the Banking Transfer Design'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+- https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/rolling-back.html
+- https://docs.spring.io/spring-data/jpa/reference/jpa/locking.html
+- https://docs.spring.io/spring-framework/reference/core/aop/proxying.html
+concepts:
+- SPRING_BOOT.design-banking
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Ranked risks:
+  1. Full card numbers in logs: data exposure and a compliance problem. Mask the number (last four digits only) and never log secrets.
+  2. A network call with a 30-second timeout inside a transaction: locks held for a long time, and a rollback cannot undo calls already made. Move the fraud check before the transaction, or make it an asynchronous decision with a clear state.
+  3. No ledger: there is no history to audit, so a balance cannot be checked. Add an append-only ledger written in the same transaction.
+  4. Double balances with Math.round: rounding errors and wrong totals. Use BigDecimal or long cents with explicit rounding rules.
+  5. No version field: two updates can overwrite each other. Add @Version, or a pessimistic lock on the write path.
+  Keep: a single deployable app with clear modules is a reasonable start for a small team.
+  Ask for: an idempotency key on the transfer endpoint, and tests for the failed-credit case.
+grader: manual-review
+status: PUBLISHED
