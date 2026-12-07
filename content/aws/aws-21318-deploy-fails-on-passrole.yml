@@ -1,0 +1,47 @@
+id: aws-21318-deploy-fails-on-passrole
+technology: AWS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Deploy Fails on PassRole
+skills:
+- iam
+- passrole
+- ecs
+- troubleshooting
+objectives:
+- Find the missing PassRole permission from an error and scope it down.
+statement: |
+  A team deploys an ECS service with a script that runs as the IAM user deployer in account 111122223333. The script registers a task definition that names this execution role:
+
+  arn:aws:iam::111122223333:role/app-task-execution
+
+  The call fails with this message:
+  "User: arn:aws:iam::111122223333:user/deployer is not authorized to perform: iam:PassRole on resource: arn:aws:iam::111122223333:role/app-task-execution"
+
+  The deployer's policy already allows ecs:RegisterTaskDefinition and ecs:UpdateService.
+
+  Explain the cause, then write the statement to add to the deployer's policy. Limit it to that one role, and to the case where ECS tasks use the role.
+examples:
+- input: 'Scenario: Deploy Fails on PassRole'
+  output: The cause (missing iam:PassRole on the execution role) and a statement limited by resource and iam:PassedToService
+reference_links:
+- https://docs.aws.amazon.com/lambda/latest/dg/lambda-intro-execution-role.html
+- https://docs.aws.amazon.com/lambda/latest/dg/lambda-permissions.html
+- https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_execution_IAM_role.html
+- https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task-iam-roles.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_passrole.html
+concepts:
+- AWS.iam-execution-roles
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: passing a role to a service is its own permission, iam:PassRole. The deployer can call ECS but may not pass the execution role to it. The error names the missing action, so that is the place to look.
+
+  Statement to add:
+  {"Effect":"Allow","Action":"iam:PassRole","Resource":"arn:aws:iam::111122223333:role/app-task-execution","Condition":{"StringEquals":{"iam:PassedToService":"ecs-tasks.amazonaws.com"}}}
+
+  Why: the Resource limits the pass to this one role, and the iam:PassedToService condition limits it to ECS tasks. Do not use "*" for PassRole, because that lets the deployer pass any role to any service.
+grader: manual-review
+status: PUBLISHED

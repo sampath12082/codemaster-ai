@@ -1,0 +1,56 @@
+id: aws-21355-nacl-blocks-reply
+technology: AWS
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: The Reply Is Blocked by the Subnet
+skills:
+- security-groups
+- network-acl
+- vpc
+- firewall
+objectives:
+- Predict whether a reply is blocked by an outbound network ACL rule that allows only one port.
+statement: |
+  A web server sits in a public subnet. Its security group allows inbound TCP port 443 from anywhere. The subnet's network ACL allows the inbound request. The ACL's outbound rules are shown in the code block.
+
+  A client connects to the web server on port 443 from its own port 52514. The server tries to reply to the client on port 52514.
+
+  Does the reply reach the client?
+reference_links:
+- https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html
+- https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.html
+- https://docs.aws.amazon.com/vpc/latest/userguide/security-group-connection-tracking.html
+- https://docs.aws.amazon.com/vpc/latest/userguide/security-group-rules-reference.html
+- https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-ec2-securitygroup.html
+- https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-ec2-networkaclentry.html
+concepts:
+- AWS.security-groups-nacls
+quiz:
+  snippet: |
+    Subnet network ACL, outbound rules, checked in order:
+      100  allow  tcp  destination port 443  to 0.0.0.0/0
+      *    deny   all
+
+    Security group on the web server:
+      inbound: allow tcp 443 from 0.0.0.0/0
+      outbound: default, all allowed
+
+    Inbound request: allowed by the network ACL and the security group
+    Reply: from the web server to the client, destination port 52514
+  options:
+  - Blocked, because the network ACL outbound rule allows only destination port 443 and the reply goes to port 52514
+  - Allowed, because the security group tracks the connection and lets the reply out
+  - Blocked, because a security group cannot allow traffic to 0.0.0.0/0
+  - Allowed, because the request was allowed inbound
+  answer: 0
+  explanation: |
+    Blocked. The network ACL checks the reply on its way out. The reply's destination port is 52514. Rule 100 allows only destination port 443, so it does not match. The next line is the * deny all rule, so the reply is dropped.
+
+    Why the other options are wrong: the security group does track the connection, but the network ACL still checks traffic that leaves the subnet, so the security group cannot override it. A security group can allow traffic to 0.0.0.0/0, so that reason is false. An allowed request does not allow its reply through a stateless network ACL.
+
+    Fix: add an outbound rule that allows TCP to the high ports, such as 1024 to 65535, to 0.0.0.0/0.
+grader: quiz
+status: PUBLISHED

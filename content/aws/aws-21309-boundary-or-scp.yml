@@ -1,0 +1,46 @@
+id: aws-21309-boundary-or-scp
+technology: AWS
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Permissions Boundary or Service Control Policy
+skills:
+- iam
+- organizations
+- permissions-boundary
+- scp
+objectives:
+- Permissions Boundary or Service Control Policy
+statement: |
+  A company has 30 AWS accounts in one AWS Organizations group. The platform team has two goals.
+
+  1. No account may ever turn off AWS CloudTrail logging.
+  2. App teams may create their own IAM roles, but those roles must never be able to do more than an approved list of services.
+
+  Decide which control to use for each goal, and why. Name one situation where the control you chose does not help.
+
+  Write a short design decision with the trade-offs.
+examples:
+- input: 'Scenario: 30 accounts, a rule that CloudTrail is never switched off, and app teams that create their own roles.'
+  output: Goal 1 uses a service control policy (SCP) that denies cloudtrail:StopLogging. Goal 2 uses a permissions boundary that the team must attach to roles it creates. The answer names the trade-offs and one case an SCP does not cover.
+reference_links:
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_boundaries.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_evaluation-logic.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-policy-generation.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_access-advisor.html
+concepts:
+- AWS.iam-least-privilege
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Decision:
+  - Goal 1: attach a service control policy (SCP) at the organization root or at the right organizational unit. The SCP denies cloudtrail:StopLogging and cloudtrail:DeleteTrail. An SCP sets the most that any IAM user or role in a member account can do, so the rule holds even for admins in that account.
+  - Goal 2: a permissions boundary on each role the app teams create. Enforce it with a condition on the iam:CreateRole action, using the iam:PermissionsBoundary key, so a role cannot be created without the boundary.
+
+  Trade-offs: an SCP is central and hard to bypass, but it cannot be tailored per role. A boundary is per role and lets teams work, but a team could create a role without it unless the create action is restricted.
+
+  Where the control does not help: an SCP does not apply to the management account of the organization, so that account needs its own protection, such as limited admin access and its own alerts. An SCP also grants no access. It only limits what can be granted.
+grader: manual-review
+status: PUBLISHED

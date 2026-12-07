@@ -1,0 +1,45 @@
+id: aws-21305-a-role-that-can-do-too-much
+technology: AWS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: A Role That Can Do Too Much
+skills:
+- iam
+- dynamodb
+- least-privilege
+objectives:
+- Find over-broad actions and resources in a policy and narrow them.
+statement: |
+  A job only reads items from one DynamoDB table, named orders, in account 111122223333 in the eu-west-1 Region. Its team wrote this identity policy:
+
+  ```json
+  {"Version":"2012-10-17","Statement":[{"Effect":"Allow","Action":"dynamodb:*","Resource":"*"}]}
+  ```
+
+  Find the two problems with this policy. Then write a fixed policy that lets the job read items from the orders table and nothing else. Use only the actions GetItem and Query.
+examples:
+- input: 'Scenario: A Role That Can Do Too Much'
+  output: Two problems named (action too broad, resource too broad) and a policy with GetItem and Query on the orders table ARN
+reference_links:
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_boundaries.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_evaluation-logic.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-policy-generation.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_access-advisor.html
+concepts:
+- AWS.iam-least-privilege
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Problems:
+  1. Action dynamodb:* allows every table action, including writes and deletes and table changes. The job needs two read actions only.
+  2. Resource "*" covers every table in the account, not only orders.
+
+  Fixed policy:
+  {"Version":"2012-10-17","Statement":[{"Effect":"Allow","Action":["dynamodb:GetItem","dynamodb:Query"],"Resource":"arn:aws:dynamodb:eu-west-1:111122223333:table/orders"}]}
+
+  If the job also queries a global secondary index, add that index's ARN, which ends in /index/<index-name>. Do not add the wildcard back to fix a permission error. Read the error to find the one action that was refused.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,46 @@
+id: aws-21324-review-function-roles
+technology: AWS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review Roles for a Serverless App
+skills:
+- iam
+- lambda
+- architecture-review
+objectives:
+- Review Roles for a Serverless App
+statement: |
+  A team runs 15 Lambda functions for an order-intake app. All 15 functions share one execution role. The role has permission to read and write one DynamoDB table, send messages to two SQS queues, read secrets, and write logs. Each function uses only two or three of these.
+
+  Write an architecture review of this setup. Include:
+  - Three findings, with the most serious first
+  - The changes you would make, in the order you would make them
+  - Two measures that show the change worked
+
+  Keep the review under 300 words.
+examples:
+- input: 'Scenario: 15 functions share one execution role with six kinds of access, and each uses two or three.'
+  output: A review with ordered findings (shared blast radius, unused permissions, no check on change), a first step that splits roles by function group, and measures such as unused permissions removed and denied calls after the change.
+reference_links:
+- https://docs.aws.amazon.com/lambda/latest/dg/lambda-intro-execution-role.html
+- https://docs.aws.amazon.com/lambda/latest/dg/lambda-permissions.html
+- https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_execution_IAM_role.html
+- https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task-iam-roles.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_passrole.html
+concepts:
+- AWS.iam-execution-roles
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Findings, most serious first:
+  1. One role for 15 functions. A bug or compromise in one function can use every permission in the role.
+  2. Unused permissions. Each function has access it does not use, such as secret reads it never makes.
+  3. No review on change. Nothing checks the role when a function gets a new permission.
+
+  Changes, in order: first, use last-accessed data to see what each function really calls. Second, split the role into roles per function, or per group with identical needs, and keep the trust policy for lambda.amazonaws.com. Third, add a review step, such as a template check or an alarm on new permissions.
+
+  Measures: the number of unused permissions removed per release. The number of AccessDenied errors after each split, which should return to zero within a week.
+grader: manual-review
+status: PUBLISHED

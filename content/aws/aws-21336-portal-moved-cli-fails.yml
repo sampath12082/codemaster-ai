@@ -1,0 +1,49 @@
+id: aws-21336-portal-moved-cli-fails
+technology: AWS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: CLI Fails After a Portal Address Change
+skills:
+- aws-cli
+- sso
+- troubleshooting
+objectives:
+- CLI Fails After a Portal Address Change
+statement: |
+  A company moved its IAM Identity Center access portal to a new address, after a change to its identity provider. People can sign in to the new portal and see their accounts. But the AWS CLI fails with an expired or invalid session. A new login with the old profile does not fix it.
+
+  The CLI config file has this block, which was set up a year ago:
+  ```ini
+  [sso-session example-sso]
+  sso_start_url = https://old-example-org.awsapps.com/start
+  sso_region = eu-west-1
+  ```
+
+  Explain the likely cause, how you would confirm it, and the fix. Keep the answer under 250 words.
+examples:
+- input: 'Scenario: the portal address changed, people can sign in to the new portal, but CLI logins keep failing with the old start URL.'
+  output: The cause is the old sso_start_url in the sso-session block. The answer confirms it by comparing the start URL with the portal address, then updates the value and runs a new login with the session name.
+reference_links:
+- https://docs.aws.amazon.com/singlesignon/latest/userguide/what-is.html
+- https://docs.aws.amazon.com/singlesignon/latest/userguide/permissionsetsconcept.html
+- https://docs.aws.amazon.com/singlesignon/latest/userguide/howtogetcredentials.html
+- https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sso.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html
+concepts:
+- AWS.iam-identity-center
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Likely cause: the CLI still sends the sign-in to the old start URL in the sso-session block. The new portal is a different address, so the old session cannot be refreshed.
+
+  How to confirm:
+  - Compare the sso_start_url in the config file with the current access portal address in the admin console.
+  - Check that the sign-in works in the browser at the new address. If it does, the identity source is fine and the problem is the config.
+
+  Fix: change sso_start_url to the new address, keeping the same sso-session name. Then run aws sso login --sso-session example-sso. The profiles that use this session do not need any other change.
+
+  Prevention: keep the start URL in one shared config file, and test the CLI after any change to the identity provider.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,47 @@
+id: aws-21363-review-open-ssh
+technology: AWS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review Open SSH on 40 Servers
+skills:
+- security-groups
+- network-acl
+- architecture-review
+objectives:
+- Review Open SSH on 40 Servers
+statement: |
+  A company runs 40 Linux servers in one VPC, in a single subnet. Each server's security group allows SSH (TCP port 22) from 0.0.0.0/0. The subnet's network ACL allows all traffic in both directions. Engineers log in with shared keys copied between laptops. There is no bastion host and no logging of who logs in.
+
+  Write an architecture review of this setup. Include:
+  - Three findings, ordered by risk
+  - The changes you would make first, and why that order
+  - Two measures that show the work is working
+
+  Keep the review under 300 words.
+examples:
+- input: 'Scenario: 40 servers with SSH open to the internet, a network ACL that allows everything, and shared keys.'
+  output: A review with ordered findings (SSH open to the internet, allow-all network ACL, shared keys without logging), a first step that closes port 22 from the internet and moves to a managed session tool, and measures such as the count of rules open to 0.0.0.0/0 on port 22.
+reference_links:
+- https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html
+- https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.html
+- https://docs.aws.amazon.com/vpc/latest/userguide/security-group-connection-tracking.html
+- https://docs.aws.amazon.com/vpc/latest/userguide/security-group-rules-reference.html
+- https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-ec2-securitygroup.html
+- https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-ec2-networkaclentry.html
+concepts:
+- AWS.security-groups-nacls
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Findings, most serious first:
+  1. SSH open to the whole internet on 40 servers. Anyone who finds the address can try to log in, and a weak key or password is enough to get in.
+  2. A network ACL that allows all traffic. It adds no protection, so the security group is the only control.
+  3. Shared keys with no record of who logs in. A leaked key cannot be traced, and removing one person's access means changing the key for everyone.
+
+  First changes: remove the SSH rule from 0.0.0.0/0 in the security groups, then use AWS Systems Manager Session Manager for shell access, which needs no inbound port 22 and records sessions. Then replace the network ACL with rules for the real traffic, and give each engineer their own identity.
+
+  Measures: the count of security group rules that allow port 22 from 0.0.0.0/0 (target zero). The count of logins that do not come from a named identity (target zero). An AWS Config rule that flags open SSH can report the first measure each day.
+grader: manual-review
+status: PUBLISHED

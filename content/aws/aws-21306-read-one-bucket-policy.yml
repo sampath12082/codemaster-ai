@@ -1,0 +1,67 @@
+id: aws-21306-read-one-bucket-policy
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Write a Read-Only Bucket Policy
+skills:
+- iam
+- s3
+- least-privilege
+objectives:
+- Write a Read-Only Bucket Policy
+statement: |
+  Write the identity policy for a role. The role may read objects in one S3 bucket, and it may list only the keys that start with daily/.
+
+  Use this bucket name: team-reports-111122223333.
+
+  Requirements:
+  - Use two statements.
+  - Statement 1 allows s3:GetObject on the objects in the bucket. Use the object ARN, which ends in /*.
+  - Statement 2 allows s3:ListBucket on the bucket itself. Use the bucket ARN, with no /*. Add a Condition with StringLike on the key s3:prefix, with the value daily/*.
+  - Do not use s3:* and do not use a Resource of "*".
+  - Use Version "2012-10-17".
+
+  Task: write the JSON policy only.
+examples:
+- input: Bucket team-reports-111122223333. The role reads objects and lists only keys that start with daily/.
+  output: 'A JSON policy with two statements: s3:GetObject on arn:aws:s3:::team-reports-111122223333/*, and s3:ListBucket on arn:aws:s3:::team-reports-111122223333 with StringLike s3:prefix daily/*.'
+- input: A version that uses s3:* in one statement to keep it short.
+  output: Not accepted. The task asks for the two named actions, not every S3 action.
+reference_links:
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_boundaries.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_evaluation-logic.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-policy-generation.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_access-advisor.html
+concepts:
+- AWS.iam-least-privilege
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  {
+    "Version": "2012-10-17",
+    "Statement": [
+      {
+        "Sid": "ReadObjects",
+        "Effect": "Allow",
+        "Action": "s3:GetObject",
+        "Resource": "arn:aws:s3:::team-reports-111122223333/*"
+      },
+      {
+        "Sid": "ListDailyPrefix",
+        "Effect": "Allow",
+        "Action": "s3:ListBucket",
+        "Resource": "arn:aws:s3:::team-reports-111122223333",
+        "Condition": {
+          "StringLike": {
+            "s3:prefix": "daily/*"
+          }
+        }
+      }
+    ]
+  }
+  Why: GetObject acts on objects, so its Resource is the object path. ListBucket acts on the bucket itself, so its Resource is the bucket ARN. The s3:prefix condition limits which keys can be listed.
+grader: manual-review
+status: PUBLISHED

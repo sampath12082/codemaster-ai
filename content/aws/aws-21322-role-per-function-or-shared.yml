@@ -1,0 +1,42 @@
+id: aws-21322-role-per-function-or-shared
+technology: AWS
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: One Role Per Function, or One Shared Role
+skills:
+- iam
+- lambda
+- design
+objectives:
+- One Role Per Function, or One Shared Role
+statement: |
+  A team has 20 Lambda functions in one account. Most of them need to read from one S3 bucket. Some need to write to a queue. A few need nothing except logging. The team is tempted to use one shared role for all of them, because it is less work to set up.
+
+  Decide whether to use one shared role or one role per function, or a mix. Explain the trade-offs, including how a shared role affects the damage a bug can cause, and how you would keep the setup manageable.
+
+  Keep the answer under 300 words.
+examples:
+- input: 'Scenario: 20 functions with three different needs, and a team that wants one shared role.'
+  output: 'A mix: a role for each group that has the same needs, not one shared role for all. The answer names the blast radius of a shared role, the extra work of many roles, and how infrastructure as code keeps many roles manageable.'
+reference_links:
+- https://docs.aws.amazon.com/lambda/latest/dg/lambda-intro-execution-role.html
+- https://docs.aws.amazon.com/lambda/latest/dg/lambda-permissions.html
+- https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_execution_IAM_role.html
+- https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task-iam-roles.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_passrole.html
+concepts:
+- AWS.iam-execution-roles
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Decision: use one role per function, or one role per group of functions that need exactly the same permissions. Do not use one shared role for all 20.
+
+  Trade-off: a shared role is quick to create, but every function gets the sum of all the needs. If one function is compromised or has a bug that calls the queue, every function's permissions are in play. This is called a large blast radius. Separate roles keep the damage small.
+
+  The cost is more roles to manage. Keep this manageable by defining the roles in the same template as the functions, using one naming pattern, and reviewing the roles when a function changes.
+
+  When a shared role is fine: a set of tiny functions that all do exactly the same thing, owned by one team, with the same permissions. Even then, write the decision down.
+grader: manual-review
+status: PUBLISHED

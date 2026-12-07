@@ -1,0 +1,47 @@
+id: aws-21317-no-policy-default-deny
+technology: AWS
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: A Role With a Trust Policy Only
+skills:
+- iam
+- execution-role
+- lambda
+- ecs
+objectives:
+- Predict the result of a call when the execution role has a trust policy but no permissions.
+statement: |
+  A Lambda function named report-export runs with the execution role report-export-role. The role has a trust policy that lets Lambda assume it. No permissions policy is attached to the role. The function calls S3 to write one file.
+
+  What is the result of the call?
+reference_links:
+- https://docs.aws.amazon.com/lambda/latest/dg/lambda-intro-execution-role.html
+- https://docs.aws.amazon.com/lambda/latest/dg/lambda-permissions.html
+- https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_execution_IAM_role.html
+- https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task-iam-roles.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_passrole.html
+concepts:
+- AWS.iam-execution-roles
+quiz:
+  snippet: |
+    Role: report-export-role
+    Trust policy: Principal service lambda.amazonaws.com may assume the role
+    Permissions policies attached to the role: none
+    Request, made by the function running as report-export-role:
+      Action: s3:PutObject
+      Resource: arn:aws:s3:::exports-111122223333/a.csv
+  options:
+  - Denied, because no permissions policy on the role allows s3:PutObject, and IAM denies by default
+  - Allowed, because the function is running inside Lambda
+  - Allowed, because the trust policy lets Lambda use the role
+  - Denied, because a function cannot call S3 at all
+  answer: 0
+  explanation: |
+    Denied. IAM denies any action that no policy allows. The role has a trust policy, but a trust policy only says who may assume the role. It does not say what the role may do. There is no permissions policy, so nothing allows s3:PutObject.
+
+    Why the other options are wrong: running inside Lambda gives no permissions by itself. The trust policy is about who may use the role, not about what the role can do. A function can call S3 when a permissions policy allows the call. Give the role a policy that allows only PutObject on the exports prefix, and nothing more.
+grader: quiz
+status: PUBLISHED

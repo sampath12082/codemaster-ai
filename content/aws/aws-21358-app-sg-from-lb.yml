@@ -1,0 +1,56 @@
+id: aws-21358-app-sg-from-lb
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Write a Security Group for the App Tier
+skills:
+- cloudformation
+- security-groups
+- load-balancing
+objectives:
+- Write a Security Group for the App Tier
+statement: |
+  Write one CloudFormation resource named AppSg. It is a security group for the app tier of a web service. It must accept traffic only from the load balancer's security group.
+
+  Requirements:
+  - Type: AWS::EC2::SecurityGroup
+  - GroupDescription: "App tier, reachable only from the load balancer"
+  - VpcId: use !Ref VpcId, a parameter that already exists.
+  - One inbound rule: TCP, FromPort 8080, ToPort 8080, and the source is the security group named LbSg. Use !Ref LbSg in SourceSecurityGroupId.
+  - No inbound rule that uses a CIDR block, and no rule that allows 0.0.0.0/0.
+  - Do not add any other inbound rule.
+
+  Task: write the resource block only.
+examples:
+- input: VpcId parameter, load balancer group LbSg, app port 8080.
+  output: 'An AWS::EC2::SecurityGroup named AppSg with the description, VpcId !Ref VpcId, and one SecurityGroupIngress entry: tcp, 8080 to 8080, SourceSecurityGroupId !Ref LbSg.'
+- input: Allow 0.0.0.0/0 on port 8080 because the load balancer's address can change.
+  output: Not accepted. The load balancer's security group is the source, so the rule does not need a public range.
+reference_links:
+- https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html
+- https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.html
+- https://docs.aws.amazon.com/vpc/latest/userguide/security-group-connection-tracking.html
+- https://docs.aws.amazon.com/vpc/latest/userguide/security-group-rules-reference.html
+- https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-ec2-securitygroup.html
+- https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-ec2-networkaclentry.html
+concepts:
+- AWS.security-groups-nacls
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  AppSg:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: App tier, reachable only from the load balancer
+      VpcId: !Ref VpcId
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 8080
+          ToPort: 8080
+          SourceSecurityGroupId: !Ref LbSg
+
+  Why: the one rule allows TCP 8080 from members of LbSg only. Nothing else can reach the app. Because the source is a security group, the rule still works when the load balancer's addresses change.
+grader: manual-review
+status: PUBLISHED

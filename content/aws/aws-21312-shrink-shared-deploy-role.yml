@@ -1,0 +1,47 @@
+id: aws-21312-shrink-shared-deploy-role
+technology: AWS
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Moving a Shared Deploy Role to Least Privilege
+skills:
+- iam
+- least-privilege
+- migration
+objectives:
+- Moving a Shared Deploy Role to Least Privilege
+statement: |
+  A software company has 12 engineers and one CI pipeline. All of them use one IAM role named deploy-admin. The role has broad access in the production account. The security team wants the role split into smaller roles over the next quarter, with no outage.
+
+  The company runs its services on Amazon EC2, stores build artifacts in Amazon S3, and uses AWS Lambda for a few small jobs. Nobody has a list of the actions the pipeline really uses.
+
+  Write a plan that covers:
+  1. How you would learn which permissions are really used.
+  2. The order in which you would split the roles.
+  3. How you would roll out each change safely.
+  4. How you would measure success after 90 days.
+
+  Keep the plan under 500 words.
+examples:
+- input: 'Scenario: one shared deploy-admin role used by 12 people and one pipeline, to be split with no outage in a quarter.'
+  output: A plan that learns real use from activity logs, splits roles by pipeline stage and by service, rolls out in a test account first, keeps the old role until the new ones have run, and measures admin roles and human use.
+reference_links:
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_boundaries.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_evaluation-logic.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-policy-generation.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_access-advisor.html
+concepts:
+- AWS.iam-least-privilege
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  1. Learn real use: turn on or read CloudTrail logs for the role over several weeks. Use last-accessed data and IAM Access Analyzer policy generation, which builds a draft policy from the logged activity. Compare the draft with the team's list of needs.
+  2. Split order: start with the CI pipeline, because it is one clear user. Make one role for build, one for deploy and one for rollback. Then make roles per service for EC2, S3 and Lambda. Move humans last.
+  3. Safe rollout: test each new role in a non-production account first. Change the pipeline to use the new role while the old one still exists. Keep deploy-admin for about a week after the last pipeline move, and watch for AccessDenied errors in logs. Remove the old role only when no errors remain.
+  4. Measures after 90 days: the number of roles with admin-level access (target: none for the pipeline), the number of AccessDenied errors per week after each change, and the number of human uses of the shared role (target: zero).
+
+  Risks to name: a missed permission can stop a deploy, so each split needs a rollback path.
+grader: manual-review
+status: PUBLISHED

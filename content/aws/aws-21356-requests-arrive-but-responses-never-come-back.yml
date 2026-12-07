@@ -1,0 +1,46 @@
+id: aws-21356-requests-arrive-but-responses-never-come-back
+technology: AWS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Requests Arrive but Responses Never Come Back
+skills:
+- network-acl
+- security-groups
+- troubleshooting
+objectives:
+- Find why replies are blocked by a stateless network ACL, and fix the outbound rule.
+statement: |
+  A public web server is in a subnet with this network ACL:
+
+  Inbound rules: 100 allow tcp 443 from 0.0.0.0/0; * deny all.
+  Outbound rules: 100 allow tcp destination port 443 to 0.0.0.0/0; * deny all.
+
+  Its security group allows inbound TCP 443 from anywhere, and all outbound traffic.
+
+  Clients say they connect, but the page never loads. The server logs show requests arriving and replies being sent.
+
+  Find the cause. Then write the outbound network ACL rule that fixes it, and say which port range it covers and why.
+examples:
+- input: 'Scenario: Requests Arrive but Responses Never Come Back'
+  output: The cause (outbound ACL allows only port 443, but the reply goes to a high port), and an outbound rule for TCP 1024 to 65535 to 0.0.0.0/0
+reference_links:
+- https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html
+- https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.html
+- https://docs.aws.amazon.com/vpc/latest/userguide/security-group-connection-tracking.html
+- https://docs.aws.amazon.com/vpc/latest/userguide/security-group-rules-reference.html
+- https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-ec2-securitygroup.html
+- https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-ec2-networkaclentry.html
+concepts:
+- AWS.security-groups-nacls
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the network ACL is stateless. The request uses destination port 443, which the inbound rule allows. The reply goes from port 443 back to the client's own high port, for example 52514. On the way out, the destination port is that high port, and the outbound rule allows only destination port 443. So the reply is dropped by the outbound deny. The logs show the server sent the reply, because the drop happens after it leaves the server.
+
+  Fix: add an outbound rule, for example 110 allow tcp destination ports 1024 to 65535 to 0.0.0.0/0. The range covers the client ports that replies use. Keep rule * deny all at the end.
+
+  Do not add an inbound rule for the high ports to fix this. Replies are outbound. Do not switch the security group to a broad rule, because the security group was not the cause.
+grader: manual-review
+status: PUBLISHED

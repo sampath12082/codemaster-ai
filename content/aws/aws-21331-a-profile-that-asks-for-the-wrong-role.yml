@@ -1,0 +1,51 @@
+id: aws-21331-a-profile-that-asks-for-the-wrong-role
+technology: AWS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: A Profile That Asks for the Wrong Role
+skills:
+- aws-cli
+- sso
+- troubleshooting
+objectives:
+- Match a CLI profile error to the permission set that is really assigned.
+statement: |
+  A developer has this profile in the AWS CLI config file:
+
+  ```ini
+  [profile dev-admin]
+  sso_session = example-sso
+  sso_account_id = 111122223333
+  sso_role_name = AdminAccess
+  region = eu-west-1
+  ```
+
+  The developer runs aws sso login --sso-session example-sso. The login works. Then the developer runs aws s3 ls --profile dev-admin. The CLI reports that it cannot get credentials for the role AdminAccess in account 111122223333.
+
+  The admin's records show that this person has only ReadOnlyAccess for that account.
+
+  Find the cause. Then give two fixes: one that changes the profile, and one that changes the assignment. Say which one you would pick, and why.
+examples:
+- input: 'Scenario: A Profile That Asks for the Wrong Role'
+  output: The cause (AdminAccess not assigned), fix 1 (change sso_role_name), fix 2 (assign AdminAccess), and the reason to pick fix 1
+reference_links:
+- https://docs.aws.amazon.com/singlesignon/latest/userguide/what-is.html
+- https://docs.aws.amazon.com/singlesignon/latest/userguide/permissionsetsconcept.html
+- https://docs.aws.amazon.com/singlesignon/latest/userguide/howtogetcredentials.html
+- https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sso.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html
+concepts:
+- AWS.iam-identity-center
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the login step worked, which only proves the person can sign in. The profile asks for AdminAccess, but no permission set named AdminAccess is assigned to this person for account 111122223333. The CLI cannot get credentials for a role that was never assigned.
+
+  Fix 1, change the profile: set sso_role_name to ReadOnlyAccess, which is the permission set the person really has.
+  Fix 2, change the assignment: an admin assigns AdminAccess to this person or group for that account, if the job really needs it.
+
+  Pick fix 1 first. It matches what the person was approved to use, and it keeps admin rights off the profile. Only pick fix 2 after a review that shows the job needs admin rights.
+grader: manual-review
+status: PUBLISHED
