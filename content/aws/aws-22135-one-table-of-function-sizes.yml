@@ -1,0 +1,63 @@
+id: aws-22135-one-table-of-function-sizes
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: One Table of Function Sizes
+skills:
+- lambda
+- boto3
+- refactoring
+- sizing
+objectives:
+- Replace repeated boto3 calls with one table of function sizes and one loop.
+statement: |
+  Refactor the Python deploy script below. It sets the memory and timeout of three functions. Keep the behaviour the same, so each function gets the same values as before.
+
+  Before:
+  ```python
+  import boto3
+
+  lam = boto3.client("lambda")
+  lam.update_function_configuration(FunctionName="thumbnail-api", MemorySize=1024, Timeout=30)
+  lam.update_function_configuration(FunctionName="web-api", MemorySize=1024, Timeout=30)
+  lam.update_function_configuration(FunctionName="print-api", MemorySize=2048, Timeout=60)
+  ```
+
+  Your task:
+  1. Put the three sizes in one list of tuples, one tuple for each function.
+  2. Use one loop to make the update call.
+  3. Give the client one name, and keep the values in the same order.
+
+  Show the full refactored script.
+examples:
+- input: 'Scenario: One Table of Function Sizes'
+  output: The same three update calls with the same memory and timeout values, produced from one list.
+reference_links:
+- https://docs.aws.amazon.com/lambda/latest/dg/configuration-memory.html
+- https://docs.aws.amazon.com/lambda/latest/dg/configuration-timeout.html
+- https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html
+- https://docs.aws.amazon.com/lambda/latest/dg/monitoring-metrics.html
+concepts:
+- AWS.lambda-sizing
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  import boto3
+
+  lam = boto3.client("lambda")
+
+  # Each entry: function name, memory in MB, timeout in seconds.
+  SIZES = [
+      ("thumbnail-api", 1024, 30),
+      ("web-api", 1024, 30),
+      ("print-api", 2048, 60),
+  ]
+
+  for name, memory_mb, timeout_s in SIZES:
+      lam.update_function_configuration(FunctionName=name, MemorySize=memory_mb, Timeout=timeout_s)
+
+  Checks: the same three calls with the same values. A new function now needs one new line in the list. A weak answer keeps three separate calls, or changes a value.
+grader: manual-review
+status: PUBLISHED

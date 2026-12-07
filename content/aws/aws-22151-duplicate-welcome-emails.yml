@@ -1,0 +1,40 @@
+id: aws-22151-duplicate-welcome-emails
+technology: AWS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Customers Get the Welcome Email Twice
+skills:
+- lambda
+- sqs
+- visibility-timeout
+- idempotency
+objectives:
+- Diagnose duplicate processing from visibility timeout settings and make the handler idempotent.
+statement: |
+  Customers report that they receive the welcome email twice. The email is sent by a Lambda function that reads an SQS standard queue. The function's timeout is 60 seconds. The queue's visibility timeout is 30 seconds.
+
+  The logs show the same messageId processed twice, about 35 seconds apart. Both runs finished without an error. The function sends the email, then writes a row to a log table. Under load, the email step takes about 40 seconds for some messages.
+
+  Find the most likely cause. Then say what you would change, and how you would test the fix. Write about 200 words.
+examples:
+- input: 'Scenario: Customers Get the Welcome Email Twice'
+  output: The cause (visibility timeout shorter than processing), the change (at least six times the function timeout and an idempotent send) and the test (slow test messages and a duplicate count).
+reference_links:
+- https://docs.aws.amazon.com/lambda/latest/dg/invocation-eventsourcemapping.html
+- https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html
+- https://docs.aws.amazon.com/lambda/latest/dg/with-kinesis.html
+- https://docs.aws.amazon.com/lambda/latest/dg/with-ddb.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html
+concepts:
+- AWS.lambda-event-sources
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the visibility timeout (30 seconds) is shorter than the time the function needs for some messages (up to 40 seconds, and the timeout allows 60). When the 30 seconds pass, the message becomes visible again, and another invocation takes it while the first is still running. Both runs then send the email.
+  Change: raise the queue's visibility timeout to at least six times the function timeout, which is 360 seconds for a 60-second function. Also make the email send idempotent: record each messageId before sending, or use a unique key that the email service can check, so a second run does nothing. A standard queue can deliver a duplicate even when timing is right, so the idempotent step is needed anyway.
+  Test: send a batch with artificially slow messages to a test queue, and check that each messageId is sent once. Watch the count of duplicate sends per day after the change.
+  Weak answers say "use FIFO" without the timeout, or raise the function timeout, which makes the window longer but does not fix the duplicate.
+grader: manual-review
+status: PUBLISHED

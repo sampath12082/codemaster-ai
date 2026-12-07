@@ -1,0 +1,43 @@
+id: aws-22150-stream-or-queue-for-table-changes
+technology: AWS
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Stream or Queue for Table Changes
+skills:
+- lambda
+- event-source-mapping
+- sqs
+- streams
+objectives:
+- Choose between a single stream consumer and a fan-out through a queue for several owners.
+statement: |
+  A team stores customer profiles in a DynamoDB table. When a profile changes, three things must happen: a search index must update, a welcome email may be sent for a new profile, and an audit log must record the change. Two teams will own these three jobs.
+
+  Two designs are on the table:
+  Design A: turn on a DynamoDB stream for the table, and attach a Lambda function to the stream. The function does all three jobs.
+  Design B: attach a Lambda function to the stream, and let that function publish one message per change to an SQS queue. Three worker functions read the queue, one for each job.
+
+  Choose a design and explain why. Say when the other design would be better. Write about 250 words.
+examples:
+- input: 'Scenario: Stream or Queue for Table Changes'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/lambda/latest/dg/invocation-eventsourcemapping.html
+- https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html
+- https://docs.aws.amazon.com/lambda/latest/dg/with-kinesis.html
+- https://docs.aws.amazon.com/lambda/latest/dg/with-ddb.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html
+concepts:
+- AWS.lambda-event-sources
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A strong answer chooses Design B. Two teams own the three jobs, and each job can fail on its own. A queue gives each job its own retries, its own dead-letter queue and its own rate limit. One slow job, such as the email step, does not hold up the search index.
+  Design A is simpler and is the better choice for one job with one owner. When one function does everything, one failure can block the stream for all three jobs, because a failing batch is retried in order. Design A is fine for a small audit log.
+  Design B adds cost and moving parts: a second queue, more functions and more monitoring. Its risk is delay between the change and the jobs, which the business must accept.
+  Check: each job has its own queue-age alarm and its own failure count. The stream function must also handle failures, for example by sending bad records to a failure destination.
+  Weak answers ignore the two owners, or forget that a stream batch is retried in order.
+grader: manual-review
+status: PUBLISHED

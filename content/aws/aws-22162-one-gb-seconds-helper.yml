@@ -1,0 +1,71 @@
+id: aws-22162-one-gb-seconds-helper
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: One Helper for GB-Seconds
+skills:
+- lambda
+- pricing
+- refactoring
+- python
+objectives:
+- Remove a repeated GB-seconds formula by moving it into one helper with a single rate.
+statement: |
+  Refactor the Python cost script below. It repeats the same GB-seconds calculation in three functions. Keep the output the same. The rate in the script is an example value for this exercise, not a real price.
+
+  Before:
+  ```python
+  RATE = 0.00001   # example value per GB-second, not a real price
+
+  def daily_cost(calls, memory_mb, avg_ms):
+      return round(calls * (memory_mb / 1024) * (avg_ms / 1000) * RATE, 6)
+
+  def weekly_cost(calls, memory_mb, avg_ms):
+      return round(calls * 7 * (memory_mb / 1024) * (avg_ms / 1000) * RATE, 6)
+
+  def monthly_cost(calls, memory_mb, avg_ms):
+      return round(calls * 30 * (memory_mb / 1024) * (avg_ms / 1000) * RATE, 6)
+  ```
+
+  Your task:
+  1. Write one helper named gb_seconds that takes calls, memory_mb and avg_ms, and returns the total GB-seconds for those calls.
+  2. Rewrite the three functions so each one calls the helper. Give each one a number of days to multiply by: 1, 7 and 30.
+  3. Keep the rate and the rounding in one place.
+
+  Show the full refactored script.
+examples:
+- input: 'Scenario: One Helper for GB-Seconds'
+  output: The same three cost results from one gb_seconds helper and one rate, with the day counts passed in.
+reference_links:
+- https://docs.aws.amazon.com/lambda/latest/dg/configuration-memory.html
+- https://docs.aws.amazon.com/lambda/latest/dg/monitoring-metrics.html
+- https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html
+- https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html
+concepts:
+- AWS.lambda-pricing
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  RATE = 0.00001   # example value per GB-second, not a real price
+
+  def gb_seconds(calls, memory_mb, avg_ms):
+      # Total GB-seconds: memory in GB, times run time in seconds, times the number of calls.
+      return calls * (memory_mb / 1024) * (avg_ms / 1000)
+
+  def cost_for_days(calls_per_day, memory_mb, avg_ms, days):
+      return round(gb_seconds(calls_per_day * days, memory_mb, avg_ms) * RATE, 6)
+
+  def daily_cost(calls, memory_mb, avg_ms):
+      return cost_for_days(calls, memory_mb, avg_ms, 1)
+
+  def weekly_cost(calls, memory_mb, avg_ms):
+      return cost_for_days(calls, memory_mb, avg_ms, 7)
+
+  def monthly_cost(calls, memory_mb, avg_ms):
+      return cost_for_days(calls, memory_mb, avg_ms, 30)
+
+  Checks: the three public functions give the same results as before. The unit conversion and the rate are each written once. A weak answer keeps the same formula in each function, or moves only the rounding.
+grader: manual-review
+status: PUBLISHED

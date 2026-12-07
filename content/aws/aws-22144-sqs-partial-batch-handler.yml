@@ -1,0 +1,62 @@
+id: aws-22144-sqs-partial-batch-handler
+technology: AWS
+versions:
+- CURRENT
+type: CODE_COMPLETION
+difficulty: MEDIUM
+level: L3
+title: Reporting Only the Failed Messages
+skills:
+- lambda
+- sqs
+- partial-batch
+- python
+objectives:
+- Write the partial batch response for an SQS-triggered Lambda handler.
+statement: |
+  Complete the Python Lambda handler below. It reads an SQS batch. Each message body is JSON. If one message fails, only that message must be retried.
+
+  Fill in the two lines marked TODO. The first TODO goes inside the except block. The second TODO goes at the end of the handler, and it must return the failure list in the shape that Lambda expects for a partial batch response.
+
+  ```python
+  import json
+
+  def process(body):
+      # Your business work goes here. Raise an error if it fails.
+      json.loads(body)
+
+  def handler(event, context):
+      failures = []
+      for record in event["Records"]:
+          try:
+              process(record["body"])
+          except Exception:
+              # TODO: add this message to failures, using its messageId
+              pass
+      # TODO: return the failures in the shape Lambda expects
+  ```
+
+  Then write one sentence that says what the event source mapping also needs for this to work.
+examples:
+- input: 'Scenario: Reporting Only the Failed Messages'
+  output: Append each failed messageId as itemIdentifier, return batchItemFailures, and note the ReportBatchItemFailures setting.
+reference_links:
+- https://docs.aws.amazon.com/lambda/latest/dg/invocation-eventsourcemapping.html
+- https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html
+- https://docs.aws.amazon.com/lambda/latest/dg/with-kinesis.html
+- https://docs.aws.amazon.com/lambda/latest/dg/with-ddb.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html
+concepts:
+- AWS.lambda-event-sources
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  First TODO, inside except:
+              failures.append({"itemIdentifier": record["messageId"]})
+
+  Second TODO, at the end of handler:
+      return {"batchItemFailures": failures}
+
+  Sentence: the event source mapping must have partial batch responses turned on, with the function response type ReportBatchItemFailures, or Lambda ignores the returned list and retries the whole batch.
+  Check: the key name batchItemFailures and the itemIdentifier field must be exact. A weak answer returns the whole batch as failed, or returns the IDs as a plain list.
+grader: manual-review
+status: PUBLISHED

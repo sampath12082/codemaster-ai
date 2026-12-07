@@ -1,0 +1,43 @@
+id: aws-22126-review-shared-region-limit
+technology: AWS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review Limits Shared by Three Functions
+skills:
+- lambda
+- concurrency
+- capacity
+- design-review
+objectives:
+- Review shared concurrency across functions and choose safe reserved values from measured peaks.
+statement: |
+  A team has three Lambda functions in one account and one Region. For this exercise, the account's concurrency limit in that Region is 1,000. The three functions are:
+  - report-api: reserved concurrency of 900. It builds large reports, and runs rarely, except on Monday mornings.
+  - signup-api: no reserved concurrency. It handles new users, and it is busy during the day.
+  - search-api: no reserved concurrency. It handles customer searches, and it is the busiest of the three.
+
+  At 10 a.m., on a day with a busy sign-up campaign, search calls start to fail with throttling errors. Report calls are not running at that time.
+
+  Review the design. Say what you would change, and why. Name the setting and the value you would start with, and say how you would confirm the new value is safe. Write about 250 words.
+examples:
+- input: 'Scenario: Review Limits Shared by Three Functions'
+  output: Lower the oversized reserve on report-api, base the value on measured peaks, and confirm with per-function metrics and a load test.
+reference_links:
+- https://docs.aws.amazon.com/lambda/latest/dg/lambda-concurrency.html
+- https://docs.aws.amazon.com/lambda/latest/dg/configuration-concurrency.html
+- https://docs.aws.amazon.com/lambda/latest/dg/provisioned-concurrency.html
+- https://docs.aws.amazon.com/lambda/latest/dg/invocation-scaling.html
+- https://docs.aws.amazon.com/servicequotas/latest/userguide/intro.html
+concepts:
+- AWS.lambda-concurrency
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the reserved 900 on report-api takes most of the shared pool. Only 100 is left for signup-api and search-api together, and both are busy at 10 a.m. Report calls are idle, so that reserve is wasted most of the time.
+  Change: lower the reserved concurrency for report-api to a value based on its measured peak, for example 100 or the Monday peak plus a margin. Give the reserve to the function that must never fail, and leave busy functions unreserved only when the shared pool is large enough. Check the concurrency docs for the minimum unreserved amount Lambda keeps for functions without a setting.
+  Confirm: use the ConcurrentExecutions and Throttles metrics per function for two busy weeks. Test a Monday-style report run and a sign-up campaign in staging, with the new values.
+  Weak answers only say "raise the account limit", which is a valid request but does not fix the design.
+grader: manual-review
+status: PUBLISHED

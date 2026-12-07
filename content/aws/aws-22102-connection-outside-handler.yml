@@ -1,0 +1,42 @@
+id: aws-22102-connection-outside-handler
+technology: AWS
+versions:
+- CURRENT
+type: MCQ
+difficulty: EASY
+level: L2
+title: Where to Open a Database Connection
+skills:
+- lambda
+- serverless
+- cold-start
+- init-phase
+objectives:
+- Choose the place for a connection so that warm requests reuse it.
+statement: Your function opens a database connection. Opening it takes about 200 milliseconds. Where should the connection code go, so that most requests skip that cost?
+reference_links:
+- https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtime-environment.html
+- https://docs.aws.amazon.com/lambda/latest/dg/best-practices.html
+- https://docs.aws.amazon.com/lambda/latest/dg/python-handler.html
+- https://docs.aws.amazon.com/lambda/latest/dg/provisioned-concurrency.html
+concepts:
+- AWS.lambda-execution-environment
+quiz:
+  options:
+  - At module level, outside the handler, so later requests in the same environment reuse the connection
+  - Inside the handler, so every request opens its own new connection
+  - Inside a retry loop in the handler that tries the connection three times
+  - In the event payload, so the caller opens the connection before it calls the function
+  answer: 0
+  explanation: |
+    The right answer is module level. Code at module level runs once in the init phase. The next request that reaches the same environment reuses the open connection, so it pays no 200 ms cost.
+
+    The option that opens a new connection inside the handler is wrong. It pays 200 ms on every request, which is the slow pattern this question is about.
+
+    The option with a retry loop is wrong. A retry loop only helps when a connection fails. It still runs on every request, so it does not save time.
+
+    The option that puts the connection in the event payload is wrong. A caller cannot hand a live connection to a function inside a JSON payload. The payload is plain data.
+
+    Use module-level setup for clients, connections and configuration. Do not use it for data that must be fresh for each request. Production angle: each busy environment holds its own connection, so 100 busy environments can open 100 connections. A connection pool such as RDS Proxy can help with that.
+grader: quiz
+status: PUBLISHED

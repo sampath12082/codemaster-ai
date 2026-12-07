@@ -1,0 +1,49 @@
+id: aws-22113-photo-resize-service-three-years
+technology: AWS
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: A Photo Resize Service Over Three Years
+skills:
+- lambda
+- case-study
+- cold-start
+- architecture
+objectives:
+- Review a serverless service over several years and choose the next tuning steps.
+statement: |
+  A small media company runs a photo service. When a customer uploads a photo, a Lambda function creates three sizes: thumbnail, web and print. The company has run this function for three years.
+
+  Year one: the first version loaded its image library and a settings file on every request. Most users saw one slow upload per visit.
+  Year two: the team moved the library and the settings to module level. Upload times improved, but a rarely used format still made a few uploads very slow, because its code loaded a large extra library.
+  Year three: traffic grew, and at busy times users saw delays. The team tested provisioned concurrency on the alias for two hours each day. Costs rose, and the delays moved to the morning when the test ended.
+
+  Write a short case review for the company's leadership. Cover:
+  - what each change fixed and what it did not fix,
+  - what the team should have measured in year one,
+  - the three changes you would make next, in order, and why,
+  - when the company should stop tuning this function and look at a different design.
+
+  Write about 350 words.
+examples:
+- input: 'Scenario: A Photo Resize Service Over Three Years'
+  output: 'A short review: what each change fixed, what to measure, the next three changes in order, and when to redesign.'
+reference_links:
+- https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtime-environment.html
+- https://docs.aws.amazon.com/lambda/latest/dg/best-practices.html
+- https://docs.aws.amazon.com/lambda/latest/dg/python-handler.html
+- https://docs.aws.amazon.com/lambda/latest/dg/provisioned-concurrency.html
+concepts:
+- AWS.lambda-execution-environment
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Year one: the per-request load was the main cost. The team should have measured Init Duration and per-request time, so the cost would have been visible from the start.
+  Year two: module-level setup fixed the common path. It did not fix the rare format, because its extra library still loaded in init for every new environment. Lazy loading for that path would have helped.
+  Year three: provisioned concurrency for two hours a day hid cold starts in that window only. It cost money while idle, and it moved the problem to the morning. The team should have measured the peak and scheduled capacity to match it, or changed the design.
+  Next changes, in order: first, lazy-load the rare format's library. Second, measure Init Duration and the 95th percentile latency by format, and set alarms. Third, decide on scheduled provisioned concurrency for the known peak only, with a cost check.
+  Stop tuning and redesign when: the work per upload is heavy and long (for example, video), when a container image or a separate worker fits better, or when a queue would smooth the peaks. Lambda is a good fit for short, bursty image work. It is a poor fit for long jobs that need a lot of memory for minutes.
+  Weak answers only list tools, without tying each change to a measured cause.
+grader: manual-review
+status: PUBLISHED

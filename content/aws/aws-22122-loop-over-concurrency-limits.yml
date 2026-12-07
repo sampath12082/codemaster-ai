@@ -1,0 +1,61 @@
+id: aws-22122-loop-over-concurrency-limits
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Set Many Limits With One Loop
+skills:
+- lambda
+- aws-cli
+- bash
+- refactoring
+objectives:
+- Replace repeated CLI calls with one loop over a list of functions and limits.
+statement: |
+  Refactor the Bash script below. It repeats the same command for three functions. Keep the behaviour the same, so each function gets the same limit as before.
+
+  Before:
+  ```bash
+  #!/bin/bash
+  set -euo pipefail
+  aws lambda put-function-concurrency --function-name orders-api --reserved-concurrent-executions 50
+  aws lambda put-function-concurrency --function-name invoice-api --reserved-concurrent-executions 20
+  aws lambda put-function-concurrency --function-name report-api --reserved-concurrent-executions 10
+  ```
+
+  Your task:
+  1. Put each function name and its limit on one line of a list.
+  2. Use one loop that runs the same command for each line.
+  3. Keep the quoting safe, so a name is never split into two words.
+
+  Show the full refactored script.
+examples:
+- input: 'Scenario: Set Many Limits With One Loop'
+  output: The same three put-function-concurrency calls, produced by one loop over a list.
+reference_links:
+- https://docs.aws.amazon.com/lambda/latest/dg/lambda-concurrency.html
+- https://docs.aws.amazon.com/lambda/latest/dg/configuration-concurrency.html
+- https://docs.aws.amazon.com/lambda/latest/dg/provisioned-concurrency.html
+- https://docs.aws.amazon.com/lambda/latest/dg/invocation-scaling.html
+- https://docs.aws.amazon.com/servicequotas/latest/userguide/intro.html
+concepts:
+- AWS.lambda-concurrency
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  #!/bin/bash
+  set -euo pipefail
+
+  # One line per function: the name, a space, then its reserved limit.
+  while read -r name limit; do
+    aws lambda put-function-concurrency --function-name "$name" --reserved-concurrent-executions "$limit"
+  done <<'LIST'
+  orders-api 50
+  invoice-api 20
+  report-api 10
+  LIST
+
+  Checks: the same three calls are made with the same values. A new function now needs one new line, not a new command. The quoted "$name" and "$limit" stop words from splitting. A weak answer keeps three copies of the command, or adds a loop that changes the values.
+grader: manual-review
+status: PUBLISHED

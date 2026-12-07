@@ -1,0 +1,50 @@
+id: aws-22153-order-pipeline-three-years
+technology: AWS
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: An Order Pipeline Over Three Years
+skills:
+- lambda
+- sqs
+- pipeline
+- case-study
+objectives:
+- Review an order pipeline over several years and choose the next reliability steps.
+statement: |
+  A small online shop started with one Lambda function that handled each order directly from the web checkout. The checkout waited for the whole order process, including the stock update and the receipt email.
+
+  Year one: the function sometimes timed out during sales. Customers saw an error, but many orders had been saved already, so the team saw duplicate orders in the database.
+  Year two: the team put an SQS standard queue between the checkout and the order process. The checkout now returned at once. Duplicate orders still appeared, because the process was not safe to repeat, and some messages were processed twice when the timeout was short.
+  Year three: the team changed the visibility timeout, made each step safe to repeat with an order ID check, and added a dead-letter queue. They also started a daily report of messages that reached the dead-letter queue.
+
+  Write a short case review for the operations manager. Cover:
+  - what each change fixed and what it did not fix,
+  - what the team should have measured in year one,
+  - the next two changes you would make, in order, and why,
+  - when this design should use a stream instead of a queue.
+
+  Write about 350 words.
+examples:
+- input: 'Scenario: An Order Pipeline Over Three Years'
+  output: 'A short review: what each change fixed, what was missing, the next two changes and when a stream fits better than a queue.'
+reference_links:
+- https://docs.aws.amazon.com/lambda/latest/dg/invocation-eventsourcemapping.html
+- https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html
+- https://docs.aws.amazon.com/lambda/latest/dg/with-kinesis.html
+- https://docs.aws.amazon.com/lambda/latest/dg/with-ddb.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html
+concepts:
+- AWS.lambda-event-sources
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Year one: the checkout waited for the whole process, so timeouts became customer errors, and retries created duplicate orders. The team should have measured the function's Duration, its timeouts and the duplicate count from the start.
+  Year two: the queue made the checkout fast, which was the right change. It did not make the process safe to repeat, and a short visibility timeout caused duplicates. The team should have set the queue's visibility timeout from the function timeout at the same time as the queue.
+  Year three: the visibility timeout, idempotent steps and the dead-letter queue fixed the duplicates and the lost work. The daily report makes the failures visible, which is a good habit.
+  Next two changes: first, alarms on queue age and on the dead-letter queue count, so problems are seen in minutes. Second, a per-step idempotency check that is tested with repeated messages, so each step is proven safe.
+  Stream instead of queue: use a stream when many consumers must read the same ordered changes, and when replaying history is useful. Keep the queue for a single set of work items that each need one successful run.
+  Weak answers praise the queue without the visibility timeout or the repeat-safe steps.
+grader: manual-review
+status: PUBLISHED

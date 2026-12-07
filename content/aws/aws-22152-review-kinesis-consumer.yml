@@ -1,0 +1,41 @@
+id: aws-22152-review-kinesis-consumer
+technology: AWS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review a Kinesis Consumer With Weak Failure Handling
+skills:
+- lambda
+- kinesis
+- streams
+- design-review
+objectives:
+- Review a stream consumer's failure handling and throughput settings under growing traffic.
+statement: |
+  A team reviews a Lambda consumer for a Kinesis stream of sensor readings. The consumer writes each reading to a database, one row at a time, inside a loop. The event source mapping has one batch per shard, and the default settings for retries and bisect. Errors are written to the log. Nothing else happens on failure. The team says: "It works, and we have had no problems in six months."
+
+  The stream now carries three times the traffic it had six months ago. The database writes are the slowest part.
+
+  Review the consumer. Say what you would change first, and why. Name the event source settings you would review. Write about 250 words.
+examples:
+- input: 'Scenario: Review a Kinesis Consumer With Weak Failure Handling'
+  output: Handle failures per record with a failure destination, make writes repeat-safe, review retry, bisect, record age and parallelization, and watch IteratorAge.
+reference_links:
+- https://docs.aws.amazon.com/lambda/latest/dg/invocation-eventsourcemapping.html
+- https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html
+- https://docs.aws.amazon.com/lambda/latest/dg/with-kinesis.html
+- https://docs.aws.amazon.com/lambda/latest/dg/with-ddb.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html
+concepts:
+- AWS.lambda-event-sources
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A strong answer says the six months of calm do not show the design is safe. Traffic has tripled, and the database is the slow part, so the risk of a timeout or a failed batch has grown.
+  First change: handle failures per record. Catch the error for each reading, and send the bad ones to a failure destination, so one bad reading does not block its shard. Make the database write safe to repeat, for example with a key on the reading ID, since a batch can be retried.
+  Settings to review: the retry limit, bisect on function error (so a failing batch is split to find the bad record), the maximum record age (so an old record does not block the shard forever), and the parallelization factor per shard, which can raise the throughput of one shard when the database can take more writes. Check each setting against the database's real limits.
+  Also: write rows in batches where the database allows it, and watch IteratorAge as the main measure of lag.
+  Weak answers praise the calm period, or only ask for more memory.
+grader: manual-review
+status: PUBLISHED

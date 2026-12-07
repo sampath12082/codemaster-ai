@@ -1,0 +1,48 @@
+id: aws-22149-order-status-messages-order
+technology: AWS
+versions:
+- CURRENT
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Order Status Messages That Must Stay in Order
+skills:
+- lambda
+- sqs
+- fifo
+- ordering
+- scenario
+objectives:
+- Choose a FIFO or standard queue and design message groups and duplicate handling for ordered updates.
+statement: |
+  A shop sends order updates to a customer messages service. Each order goes through three updates: placed, packed and shipped. For one order, the updates must be applied in that order, so a customer never sees shipped before packed. Each update should be handled once, but a repeat is acceptable if the handler can detect it.
+
+  The shop has about 50 orders a minute on a normal day, and about 500 a minute on a sale day. Each order has a unique order ID. The service writes each update to a database and sends a message to the customer.
+
+  Explain whether the team should use a standard SQS queue or a FIFO queue, and how the Lambda function should handle the messages. Cover:
+  - the queue type, and why,
+  - what you would use as the message group ID, and why,
+  - how the function avoids doing the same work twice,
+  - what you would measure to know that the order is kept.
+
+  Keep the answer to about 300 words.
+examples:
+- input: 'Scenario: Order Status Messages That Must Stay in Order'
+  output: A FIFO queue with the order ID as message group ID, idempotent updates, a check of the FIFO rate limits, and measures for order and duplicates.
+reference_links:
+- https://docs.aws.amazon.com/lambda/latest/dg/invocation-eventsourcemapping.html
+- https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html
+- https://docs.aws.amazon.com/lambda/latest/dg/with-kinesis.html
+- https://docs.aws.amazon.com/lambda/latest/dg/with-ddb.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html
+concepts:
+- AWS.lambda-event-sources
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A strong answer picks a FIFO queue, because the updates for one order must stay in order. It uses the order ID as the message group ID. Messages in one group are delivered in order, and different orders can be processed in parallel, so the shop does not wait on one busy order.
+  The sale-day rate of 500 a minute is about 8 a second. The answer should check it against the FIFO throughput limits in the current docs, and say that high-throughput mode exists if needed. It should not assume a number without checking.
+  Duplicates: a FIFO queue has a deduplication ID for sends. The function should still keep a record of each update ID it has processed, and skip an update it has already applied, because a retry can repeat work. Writing with a condition, so a second write is refused, is another option.
+  Measure: the order of updates per order ID, checked by a test that counts out-of-order writes; the age of the oldest message; the number of failed and retried messages; and the count of duplicate skips.
+  Weak answers choose a standard queue and rely on timestamps, or say that FIFO removes all duplicates without any design.
+grader: manual-review
+status: PUBLISHED

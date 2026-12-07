@@ -1,0 +1,64 @@
+id: aws-22108-move-setup-out-of-handler
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Move Setup Out of the Handler
+skills:
+- lambda
+- refactoring
+- boto3
+- init-phase
+objectives:
+- Refactor a handler so that setup code runs once per environment and not per request.
+statement: |
+  Refactor the Python Lambda handler below. Keep its behaviour the same. The handler currently reads the environment variable and builds the table object on every call.
+
+  Before:
+  ```python
+  import os
+  import boto3
+
+  def handler(event, context):
+      table_name = os.environ["TABLE_NAME"]
+      table = boto3.resource("dynamodb").Table(table_name)
+      item = table.get_item(Key={"pk": event["id"]}).get("Item")
+      return item
+  ```
+
+  Your task:
+  1. Move the environment read and the table object to module level.
+  2. Keep the handler for the per-request work only.
+  3. In one sentence, say what the second request in the same environment no longer does.
+
+  Show the full refactored file.
+examples:
+- input: 'Scenario: Move Setup Out of the Handler'
+  output: The same handler behaviour, with the environment read and the table object created at module level.
+reference_links:
+- https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtime-environment.html
+- https://docs.aws.amazon.com/lambda/latest/dg/best-practices.html
+- https://docs.aws.amazon.com/lambda/latest/dg/python-handler.html
+- https://docs.aws.amazon.com/lambda/latest/dg/provisioned-concurrency.html
+concepts:
+- AWS.lambda-execution-environment
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  import os
+  import boto3
+
+  # Init phase: runs once per execution environment.
+  TABLE_NAME = os.environ["TABLE_NAME"]
+  table = boto3.resource("dynamodb").Table(TABLE_NAME)
+
+  def handler(event, context):
+      # Per-request work only.
+      item = table.get_item(Key={"pk": event["id"]}).get("Item")
+      return item
+
+  Sentence: the second request no longer reads the environment variable and no longer builds the boto3 resource and the table object, because those ran once in the init phase.
+  Checks: the output of the handler is the same as before. A weak answer only renames variables or adds comments.
+grader: manual-review
+status: PUBLISHED

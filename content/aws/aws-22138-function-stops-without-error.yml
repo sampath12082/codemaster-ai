@@ -1,0 +1,43 @@
+id: aws-22138-function-stops-without-error
+technology: AWS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Function Stops With No Error in the Code
+skills:
+- lambda
+- memory
+- logs
+- production
+objectives:
+- Diagnose a function that stops without an error by reading the memory figures in the REPORT line.
+statement: |
+  A Lambda function builds small PDF invoices from order data. Since a change last week, about one call in twenty stops part way through. The function's own code shows no exception, and the caller receives an error with no details.
+
+  The log for one failed call ends with a REPORT line like this:
+
+  REPORT RequestId: 9d1c... Duration: 1840.22 ms Billed Duration: 1841 ms Memory Size: 256 MB Max Memory Used: 256 MB
+
+  Last week's change added a font file and an image to each invoice. The function was not changed in any other way. The memory is still 256 MB.
+
+  Find the most likely cause. Then say what you would change, and how you would test the change. Write about 200 words.
+examples:
+- input: 'Scenario: Function Stops With No Error in the Code'
+  output: The cause (memory exhausted), the change (more memory and a smaller footprint) and the test (largest real invoices and the Max Memory Used figure).
+reference_links:
+- https://docs.aws.amazon.com/lambda/latest/dg/configuration-memory.html
+- https://docs.aws.amazon.com/lambda/latest/dg/configuration-timeout.html
+- https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html
+- https://docs.aws.amazon.com/lambda/latest/dg/monitoring-metrics.html
+concepts:
+- AWS.lambda-sizing
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: Max Memory Used equals Memory Size, and the function stops without an error from its own code. That pattern points to the function running out of memory. The new font and image added to memory use, and some invoices push the total over 256 MB.
+  Change: raise the memory setting, for example to 512 MB, and measure again. Consider also reducing the size of the image and loading the font once, outside the handler, so it does not load on each call.
+  Test: run the largest real invoices at the new setting. Check that Max Memory Used stays clearly below Memory Size, and that no call stops. Watch the error count after the release.
+  Weak answers blame the database or the timeout, because the REPORT line shows neither a timeout nor a wait. A good answer uses the Max Memory Used figure.
+grader: manual-review
+status: PUBLISHED

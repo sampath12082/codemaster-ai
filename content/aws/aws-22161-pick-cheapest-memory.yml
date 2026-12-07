@@ -1,0 +1,69 @@
+id: aws-22161-pick-cheapest-memory
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Pick the Cheapest Memory Setting
+skills:
+- lambda
+- pricing
+- python
+- memory
+objectives:
+- Write a small Python function that picks the cheapest memory setting from measured runs.
+statement: |
+  Write a Python function named pick_cheapest_memory. It takes one argument, runs. Each item in runs is a dictionary with two keys: memory_mb, a whole number of megabytes, and avg_ms, a whole number of milliseconds for the average run time at that setting.
+
+  The function returns the memory_mb of the cheapest setting, using this rule:
+  - For each run, the duration cost is GB-seconds per call. GB-seconds per call equals memory_mb times avg_ms, divided by 1,024,000.
+  - The cheapest setting has the lowest GB-seconds per call.
+  - If two settings tie, return the smaller memory_mb.
+  - If runs is empty, return None.
+
+  Constraints:
+  - Use only plain Python. Do not import any library.
+  - Compare the numbers with the product memory_mb times avg_ms, so you do not need floating point maths.
+  - Write only the function.
+
+  Worked examples:
+  - runs = [{"memory_mb": 128, "avg_ms": 900}, {"memory_mb": 512, "avg_ms": 300}, {"memory_mb": 1024, "avg_ms": 200}] returns 128. The products are 115200, 153600 and 204800, and 115200 is the smallest.
+  - runs = [] returns None.
+  - runs = [{"memory_mb": 512, "avg_ms": 400}, {"memory_mb": 256, "avg_ms": 800}] returns 256. Both products are 204800, which is a tie, so the smaller memory wins.
+
+  Hints:
+  - Return None first when the list is empty.
+  - Keep the best memory and the best product as you loop.
+  - When the product is equal, compare the memory sizes.
+examples:
+- input: 'Scenario: Pick the Cheapest Memory Setting'
+  output: The memory size with the lowest memory times run time, the smaller size on a tie, and None for an empty list.
+reference_links:
+- https://docs.aws.amazon.com/lambda/latest/dg/configuration-memory.html
+- https://docs.aws.amazon.com/lambda/latest/dg/monitoring-metrics.html
+- https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html
+- https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html
+concepts:
+- AWS.lambda-pricing
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  def pick_cheapest_memory(runs: list[dict]) -> int | None:
+      # GB-seconds per call = memory_mb * avg_ms / 1,024,000.
+      # Comparing the product memory_mb * avg_ms gives the same order, with whole numbers only.
+      if not runs:
+          return None
+      best_memory = None
+      best_product = None
+      for run in runs:
+          product = run["memory_mb"] * run["avg_ms"]
+          memory = run["memory_mb"]
+          # Take this run if it is cheaper, or if it ties and uses less memory.
+          if best_product is None or product < best_product or (product == best_product and memory < best_memory):
+              best_product = product
+              best_memory = memory
+      return best_memory
+
+  Checks: the three worked examples give 128, None and 256. A weak answer loses the tie rule, or divides by floats and then compares them with ==.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,75 @@
+id: aws-22148-shared-kinesis-decoder
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: One Decoder for Two Kinesis Handlers
+skills:
+- lambda
+- kinesis
+- refactoring
+- python
+objectives:
+- Move duplicated Kinesis record decoding into one shared helper used by two handlers.
+statement: |
+  Refactor the two Python handlers below. Both decode Kinesis records the same way. Keep the behaviour the same. Move the shared decoding into one helper.
+
+  Before:
+  ```python
+  import base64
+  import json
+
+  def handle_orders(event, context):
+      for record in event["Records"]:
+          raw = base64.b64decode(record["kinesis"]["data"]).decode("utf-8")
+          order = json.loads(raw)
+          save_order(order)
+
+  def handle_refunds(event, context):
+      for record in event["Records"]:
+          raw = base64.b64decode(record["kinesis"]["data"]).decode("utf-8")
+          refund = json.loads(raw)
+          save_refund(refund)
+  ```
+
+  Your task:
+  1. Write one helper function named payloads that takes the event and yields each decoded, parsed record.
+  2. Rewrite both handlers to use the helper. Keep save_order and save_refund as they are.
+  3. Keep the decoding steps in the helper only.
+
+  Show the full refactored code.
+examples:
+- input: 'Scenario: One Decoder for Two Kinesis Handlers'
+  output: The same two handlers, each with the decoding done once in a shared payloads helper.
+reference_links:
+- https://docs.aws.amazon.com/lambda/latest/dg/invocation-eventsourcemapping.html
+- https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html
+- https://docs.aws.amazon.com/lambda/latest/dg/with-kinesis.html
+- https://docs.aws.amazon.com/lambda/latest/dg/with-ddb.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html
+concepts:
+- AWS.lambda-event-sources
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  import base64
+  import json
+
+  def payloads(event):
+      # Kinesis data arrives base64-encoded in each record. Decode it, then parse the JSON.
+      for record in event["Records"]:
+          raw = base64.b64decode(record["kinesis"]["data"]).decode("utf-8")
+          yield json.loads(raw)
+
+  def handle_orders(event, context):
+      for order in payloads(event):
+          save_order(order)
+
+  def handle_refunds(event, context):
+      for refund in payloads(event):
+          save_refund(refund)
+
+  Checks: the decoding exists once. Both handlers behave as before. The helper is a generator, so it reads one record at a time. A weak answer moves only one line, and keeps the base64 step in both handlers.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,55 @@
+id: aws-22106-client-rebuilt-per-request
+technology: AWS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Every Request Is Slow Even When Warm
+skills:
+- lambda
+- boto3
+- dynamodb
+- performance
+objectives:
+- Find a per-request setup cost that makes warm calls slow, and move it out of the handler.
+statement: |
+  A Python Lambda function reads one item from DynamoDB. The logs show that every call takes about 180 ms more than the table call itself. This happens on the second and third calls in the same environment too, so the cold start is not the cause. The table is fast, and the code is short:
+
+  ```python
+  import boto3
+
+  def handler(event, context):
+      # Created on every call
+      dynamodb = boto3.resource("dynamodb")
+      table = dynamodb.Table("orders")
+      item = table.get_item(Key={"pk": event["id"]}).get("Item")
+      return {"found": item is not None}
+  ```
+
+  Find the most likely cause. Then write the fix in two or three sentences, and show the lines that change.
+examples:
+- input: 'Scenario: Every Request Is Slow Even When Warm'
+  output: The cause (the client is built in the handler) and the two lines moved to module level.
+reference_links:
+- https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtime-environment.html
+- https://docs.aws.amazon.com/lambda/latest/dg/best-practices.html
+- https://docs.aws.amazon.com/lambda/latest/dg/python-handler.html
+- https://docs.aws.amazon.com/lambda/latest/dg/provisioned-concurrency.html
+concepts:
+- AWS.lambda-execution-environment
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the boto3 resource and the table object are built inside the handler. Each call repeats that setup, so warm requests still pay the cost. A learner who blames the table or the network has missed the point.
+  Fix: move the two lines that build dynamodb and table to module level, outside the handler. The handler keeps only the get_item call.
+  Corrected top of file:
+  dynamodb = boto3.resource("dynamodb")
+  table = dynamodb.Table("orders")
+
+  def handler(event, context):
+      item = table.get_item(Key={"pk": event["id"]}).get("Item")
+      return {"found": item is not None}
+
+  Check: a good answer says why warm calls are still slow, not only that the code is "inefficient". It also notes that the module-level objects are shared by requests in the same environment, which is safe here because they hold no per-request data.
+grader: manual-review
+status: PUBLISHED

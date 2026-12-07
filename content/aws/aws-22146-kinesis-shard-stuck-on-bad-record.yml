@@ -1,0 +1,41 @@
+id: aws-22146-kinesis-shard-stuck-on-bad-record
+technology: AWS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Kinesis Consumer Stuck on One Record
+skills:
+- lambda
+- kinesis
+- streams
+- debugging
+objectives:
+- Diagnose a stream shard blocked by one bad record and name the settings that unblock it.
+statement: |
+  A Kinesis stream feeds a Lambda function. The function's IteratorAge metric has risen to about six hours, and it keeps rising. The function's error count is high. Every error has the same text: "JSON parse error at position 0". The error comes from one malformed record, which is stuck in one shard.
+
+  The event source mapping uses its default settings. It has no retry limit, no bisect on error, and no failure destination. The team restarts the function each morning, and the same record fails again.
+
+  Find the most likely cause. Then name the three event source settings that would stop one bad record from holding up its shard, and say what the code change should be. Write about 200 words.
+examples:
+- input: 'Scenario: Kinesis Consumer Stuck on One Record'
+  output: The cause (one record retried with no limit), the settings (retry limit, bisect, failure destination, record age) and the code fix.
+reference_links:
+- https://docs.aws.amazon.com/lambda/latest/dg/invocation-eventsourcemapping.html
+- https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html
+- https://docs.aws.amazon.com/lambda/latest/dg/with-kinesis.html
+- https://docs.aws.amazon.com/lambda/latest/dg/with-ddb.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html
+concepts:
+- AWS.lambda-event-sources
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the function fails on one record, and Lambda keeps retrying the same batch. With the default settings, Lambda does not move on from that record. The shard stops, so IteratorAge grows. A restart does not help, because the record is still in the shard.
+  Settings to name: MaximumRetryAttempts (the CLI flag is --maximum-retry-attempts), BisectBatchOnFunctionError (--bisect-batch-on-function-error), and a failure destination (--destination-config with OnFailure). MaximumRecordAgeInSeconds (--maximum-record-age-in-seconds) also limits how long a record can block the shard.
+  Code change: parse each record in a try block, and send the bad one to a failure destination or log it, then carry on with the rest of the batch. Fix the producer too, so malformed records stop arriving.
+  Check: after the change, IteratorAge falls, and the failed record appears in the failure destination.
+  Weak answers say "increase the timeout" or "restart the function", which do not move the stuck record.
+grader: manual-review
+status: PUBLISHED

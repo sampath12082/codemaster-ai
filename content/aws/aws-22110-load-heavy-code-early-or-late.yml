@@ -1,0 +1,43 @@
+id: aws-22110-load-heavy-code-early-or-late
+technology: AWS
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Load Heavy Code Early or Late
+skills:
+- lambda
+- serverless
+- cold-start
+- init-phase
+objectives:
+- Choose between eager, lazy and provisioned loading of heavy code for a peak workload.
+statement: |
+  A reporting team runs a Lambda function that builds PDF reports. Building a PDF needs a large library, about 60 MB, and a template file. Most hours of the day have no requests. At 9 a.m., many managers ask for reports at the same time, and they wait for each one.
+
+  Choose one of these options and explain your choice:
+  Option 1: load the library and the template at module level, so the init phase does the work.
+  Option 2: load them only when a request first needs them, and keep them for later requests in the same environment.
+  Option 3: use Option 1, and turn on provisioned concurrency for a published alias, with enough environments for the 9 a.m. peak.
+
+  Write about 250 words. Say when your choice is right, and when it would be wrong.
+examples:
+- input: 'Scenario: Load Heavy Code Early or Late'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtime-environment.html
+- https://docs.aws.amazon.com/lambda/latest/dg/best-practices.html
+- https://docs.aws.amazon.com/lambda/latest/dg/python-handler.html
+- https://docs.aws.amazon.com/lambda/latest/dg/provisioned-concurrency.html
+concepts:
+- AWS.lambda-execution-environment
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A strong answer picks Option 1 for the base design and Option 3 for the morning peak, and gives the reason.
+  Option 1 is the default. The library loads once per environment, and later requests are fast. Option 2 alone is weaker here. Each new environment still pays the load on its first request, so the 9 a.m. burst would still wait. Lazy loading helps most when many requests never need the library.
+  Option 3 fixes the peak, because the environments are ready before requests arrive. Provisioned concurrency is billed while configured, so scheduled scaling for the morning window is a good refinement. Do not keep it on all day for a function with no traffic at night.
+  Wrong choice: Option 2 for a team with a predictable morning peak and strict wait times. Wrong choice: Option 3 for a team with low, steady traffic that a plain Option 1 meets, because the always-on cost has no benefit.
+  A good answer also says how to check: compare Init Duration and the first-request latency before and after.
+grader: manual-review
+status: PUBLISHED

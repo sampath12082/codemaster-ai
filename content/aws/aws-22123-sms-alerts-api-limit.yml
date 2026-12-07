@@ -1,0 +1,47 @@
+id: aws-22123-sms-alerts-api-limit
+technology: AWS
+versions:
+- CURRENT
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Sending Weather Alerts Through a Limited SMS API
+skills:
+- lambda
+- concurrency
+- queues
+- scenario
+objectives:
+- Plan how a function that calls a rate-limited service keeps its calls under the limit.
+statement: |
+  A weather alert app sends text messages through a third-party SMS service. The SMS service accepts 50 requests at a time. When a storm warning starts, many users sign up in a few minutes. The sign-up path runs a Lambda function, and that function calls the SMS service for each new user.
+
+  During the last storm, the function scaled to several hundred copies. The SMS service then returned errors for most of the calls.
+
+  Explain how you would protect the SMS service. Cover these points:
+  - which Lambda setting you would change first, and what value you would start with,
+  - what happens to sign-ups above the limit, for a direct caller and for a queue,
+  - what you would do with a failed SMS call,
+  - how you would check the new setup during the next storm.
+
+  Keep the answer to about 300 words.
+examples:
+- input: 'Scenario: Sending Weather Alerts Through a Limited SMS API'
+  output: 'A plan: a reserved limit at or below the SMS limit, a queue for the overflow, retries with dead-letter handling, and burst testing.'
+reference_links:
+- https://docs.aws.amazon.com/lambda/latest/dg/lambda-concurrency.html
+- https://docs.aws.amazon.com/lambda/latest/dg/configuration-concurrency.html
+- https://docs.aws.amazon.com/lambda/latest/dg/provisioned-concurrency.html
+- https://docs.aws.amazon.com/lambda/latest/dg/invocation-scaling.html
+- https://docs.aws.amazon.com/servicequotas/latest/userguide/intro.html
+concepts:
+- AWS.lambda-concurrency
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A strong answer sets reserved concurrency on the function that calls the SMS service. The start value should be at or below the SMS limit, for example 50, unless the SMS service accepts more calls per second than a single copy makes. Say that the limit must be checked against the SMS service's own limit, not guessed.
+  Above the limit: a direct caller gets a throttling error and must retry. A better design puts a queue between the sign-up and the SMS call. The queue holds the messages, and Lambda reads them at the rate the reserved limit allows. Nothing is lost.
+  Failed SMS calls: retry with a delay, use a dead-letter queue after a few attempts, and log each failure with the user id. Make the send idempotent, so a retry does not text a user twice.
+  Check: watch the Throttles and Errors metrics, and the queue age, during a test burst. Run a planned test before the next storm. Set an alarm on queue age.
+  Weak answers raise the limit to fix the errors, which makes the SMS service fail faster.
+grader: manual-review
+status: PUBLISHED

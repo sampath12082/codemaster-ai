@@ -1,0 +1,50 @@
+id: aws-22127-notifications-concurrency-three-years
+technology: AWS
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Notification Service Concurrency Over Three Years
+skills:
+- lambda
+- concurrency
+- case-study
+- queues
+objectives:
+- Review a concurrency design over several years and choose the next steps for a rate-limited dependency.
+statement: |
+  A company sends account notifications through a Lambda function. The function calls an email provider and writes a log entry for each send. The provider accepts a fixed number of sends per second, which the company must respect.
+
+  Year one: the function had no concurrency settings. During a big promotion, the function scaled faster than the provider's limit allowed, and the provider rejected many sends. Customers received their emails late.
+  Year two: the team set reserved concurrency on the function. The provider stopped rejecting sends, but a few sends failed with throttling errors during bursts, and those sends were lost.
+  Year three: the team added a queue between the event source and the function. It also set reserved concurrency to a value tested against the provider's limit. Bursts now build up in the queue for a few minutes.
+
+  Write a short case review for the engineering manager. Cover:
+  - what each change fixed and what it did not fix,
+  - what the team should have measured in year one,
+  - the next two changes you would make, in order, and why,
+  - when a queue is the wrong tool for this kind of traffic.
+
+  Write about 350 words.
+examples:
+- input: 'Scenario: Notification Service Concurrency Over Three Years'
+  output: 'A short review: what each change fixed, what was missing, the next two changes, and when a queue is the wrong tool.'
+reference_links:
+- https://docs.aws.amazon.com/lambda/latest/dg/lambda-concurrency.html
+- https://docs.aws.amazon.com/lambda/latest/dg/configuration-concurrency.html
+- https://docs.aws.amazon.com/lambda/latest/dg/provisioned-concurrency.html
+- https://docs.aws.amazon.com/lambda/latest/dg/invocation-scaling.html
+- https://docs.aws.amazon.com/servicequotas/latest/userguide/intro.html
+concepts:
+- AWS.lambda-concurrency
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Year one: no cap meant the function could run faster than the provider's limit, so the provider rejected sends. The team should have measured the provider's limit and the function's peak concurrency from the start.
+  Year two: the reserved cap stopped the rejections, but it did not stop the loss. A throttled synchronous call is an error that the caller must retry, and the retry logic did not exist. The team should have added retries or a queue at the same time.
+  Year three: the queue keeps the messages, and the reserved value matches the provider's limit. Bursts now wait in the queue, which is the right result for emails. The trade-off is delay, which the business must accept.
+  Next changes, in order: first, set an alarm on queue age, so a long backlog is seen quickly. Second, add a dead-letter queue and a retry rule for sends the provider rejects, and make each send idempotent so a retry does not send twice.
+  A queue is the wrong tool when the user must get an answer at once, for example a live check during sign-in. In that case use a cap and a clear error with retry guidance, and keep the work small.
+  Weak answers only say "add a queue" without the limit, the retry plan, or the cases where delay is not acceptable.
+grader: manual-review
+status: PUBLISHED

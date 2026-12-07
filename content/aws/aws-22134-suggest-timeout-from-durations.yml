@@ -1,0 +1,64 @@
+id: aws-22134-suggest-timeout-from-durations
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Suggest a Timeout From Measured Durations
+skills:
+- lambda
+- timeout
+- python
+- sizing
+objectives:
+- Write a small Python function that turns measured run times into a safe timeout.
+statement: |
+  Write a Python function named suggest_timeout. It takes one argument, durations_ms, which is a list of whole numbers. Each number is how long one past call ran, in milliseconds.
+
+  The function returns a whole number of seconds for the timeout, using this rule:
+  1. If the list is empty, return 3.
+  2. Take the largest duration in the list.
+  3. Round it up to whole seconds. For example, 1200 ms becomes 2 seconds and 2500 ms becomes 3 seconds.
+  4. Add 10 seconds of margin.
+  5. Never return more than 1800. Never return less than 3.
+
+  Constraints:
+  - Use only plain Python. Do not import any library.
+  - Write only the function.
+
+  Worked examples:
+  - [1200, 2500] gives 13. The largest is 2500 ms, which rounds up to 3 seconds, plus 10 is 13.
+  - [] gives 3.
+  - [1799000] gives 1800. The largest rounds up to 1799 seconds, plus 10 is 1809, and the cap makes it 1800.
+
+  Hints:
+  - Use max() on the list, after you check for an empty list.
+  - To round up to whole seconds, add 999 before you divide by 1000, using integer division.
+  - Use min() and max() to apply the cap and the floor.
+examples:
+- input: 'Scenario: Suggest a Timeout From Measured Durations'
+  output: 'A whole number of seconds: the longest run rounded up, plus 10, kept between 3 and 1800.'
+reference_links:
+- https://docs.aws.amazon.com/lambda/latest/dg/configuration-memory.html
+- https://docs.aws.amazon.com/lambda/latest/dg/configuration-timeout.html
+- https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html
+- https://docs.aws.amazon.com/lambda/latest/dg/monitoring-metrics.html
+concepts:
+- AWS.lambda-sizing
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  def suggest_timeout(durations_ms: list[int]) -> int:
+      # The rule: the longest past run, rounded up to whole seconds, plus 10 seconds, kept between 3 and 1800.
+      if not durations_ms:
+          return 3
+      longest_ms = max(durations_ms)
+      # Round up to whole seconds with integer maths: adding 999 before dividing by 1000 rounds up.
+      longest_seconds = (longest_ms + 999) // 1000
+      suggestion = longest_seconds + 10
+      # Keep the value inside the allowed range for a Lambda timeout.
+      return min(1800, max(3, suggestion))
+
+  Checks: [1200, 2500] gives 13. [] gives 3. [1799000] gives 1800. A weak answer forgets the empty list, or forgets the 1800 cap.
+grader: manual-review
+status: PUBLISHED

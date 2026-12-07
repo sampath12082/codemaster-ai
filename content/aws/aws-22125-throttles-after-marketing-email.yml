@@ -1,0 +1,40 @@
+id: aws-22125-throttles-after-marketing-email
+technology: AWS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Throttling for Two Minutes After an Email
+skills:
+- lambda
+- throttling
+- scaling
+- production
+objectives:
+- Diagnose a short burst of throttling from metrics and choose a fix that handles the scaling rate.
+statement: |
+  At 9:00 a.m., a marketing email goes out with a link to a sign-up page. For about two minutes, about 3 in 10 calls to the sign-up function fail with HTTP 429 errors. Then the errors stop by 9:03.
+
+  The account uses about 40% of its concurrency limit in that Region. The sign-up function has no reserved concurrency. Its Throttles metric rises at 9:00 and falls by 9:03. The function's own code shows no errors when it runs.
+
+  Find the most likely cause. Then say what you would change, and how you would test the fix before the next email. Write about 250 words.
+examples:
+- input: 'Scenario: Throttling for Two Minutes After an Email'
+  output: The cause (a burst faster than scaling, not the account limit), a queue or scheduled provisioned concurrency, and a burst test.
+reference_links:
+- https://docs.aws.amazon.com/lambda/latest/dg/lambda-concurrency.html
+- https://docs.aws.amazon.com/lambda/latest/dg/configuration-concurrency.html
+- https://docs.aws.amazon.com/lambda/latest/dg/provisioned-concurrency.html
+- https://docs.aws.amazon.com/lambda/latest/dg/invocation-scaling.html
+- https://docs.aws.amazon.com/servicequotas/latest/userguide/intro.html
+concepts:
+- AWS.lambda-concurrency
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the account is not at its limit, and the function has no cap, so the reserved setting is not the cause. The burst is faster than Lambda can add new environments for the function. Lambda scales up over time, so calls above the number of ready environments are throttled for a short while. This matches the two-minute pattern and the 9:03 recovery.
+  Change: put a queue, such as SQS, between the sign-up form and the function. The form sends a message and gets an answer at once, and the function reads the queue at a steady rate. Or, if the sign-up must be synchronous, use provisioned concurrency on the alias, sized for the known email peak, and schedule it just before the email goes out.
+  Test: send a test burst of the same size to a staging alias, and watch the Throttles and Duration metrics. Check that the queue age stays low, and that no sign-ups are lost.
+  Weak answers blame the account limit, which the 40% figure rules out, or raise reserved concurrency, which would not speed up the scaling.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,49 @@
+id: aws-22163-small-shop-monthly-bill
+technology: AWS
+versions:
+- CURRENT
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: A Small Shop Sees a Rising Lambda Bill
+skills:
+- lambda
+- pricing
+- cost
+- scenario
+objectives:
+- Plan a cost review for a small set of Lambda functions, covering a scheduled job and provisioned concurrency.
+statement: |
+  A small online shop runs three things on Lambda:
+  - a scheduled job that runs every 5 minutes. Each run uses 2 GB of memory and takes about 3 seconds.
+  - a checkout API. Its alias has provisioned concurrency that the team turned on last month, to make checkout feel fast.
+  - an image thumbnail function that runs when a product photo is uploaded.
+
+  The monthly Lambda bill has doubled in two months. Most of the rise came from the new provisioned concurrency and the scheduled job. The checkout traffic is not much higher.
+
+  Explain how you would bring the bill down, without making checkout slower. Cover these points:
+  - how you would work out the cost of the scheduled job, using GB-seconds,
+  - what you would check about the provisioned concurrency, and how you would decide whether to keep it,
+  - which change you would make first, and why,
+  - how you would show the team which part of the bill is which.
+
+  Keep the answer to about 300 words.
+examples:
+- input: 'Scenario: A Small Shop Sees a Rising Lambda Bill'
+  output: Work out the scheduled job's GB-seconds (288 runs a day at 6 GB-seconds each), check and schedule provisioned concurrency, measure the job, and split the bill by tag.
+reference_links:
+- https://docs.aws.amazon.com/lambda/latest/dg/configuration-memory.html
+- https://docs.aws.amazon.com/lambda/latest/dg/monitoring-metrics.html
+- https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html
+- https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html
+concepts:
+- AWS.lambda-pricing
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A strong answer works out the scheduled job first. Every 5 minutes is 288 runs a day. Each run uses 2 GB for 3 seconds, which is 6 GB-seconds. So the job uses 288 times 6, which is 1,728 GB-seconds a day. The answer should say that this is a steady, predictable cost, and that the rate per GB-second is the thing to check in the pricing page.
+  Provisioned concurrency: it is billed while it is set, even when no checkout arrives. Check whether checkout needs it at all hours, or only at peak times. Consider scheduling it for the busy hours only, or using plain on-demand calls if the checkout meets its target without it.
+  First change: the scheduled job is the easiest to check. Confirm that it must run every 5 minutes, and whether it can use less memory after a measurement, or run less often.
+  Show the parts: tag each function, and use cost allocation tags so the bill can be split by function. Add a monthly view with the GB-seconds per function next to the total.
+  Weak answers only say "turn off provisioned concurrency", which may slow checkout. A good answer keeps checkout fast and checks the reason for each cost first.
+grader: manual-review
+status: PUBLISHED
