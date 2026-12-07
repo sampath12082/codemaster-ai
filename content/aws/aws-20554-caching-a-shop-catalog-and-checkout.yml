@@ -1,0 +1,58 @@
+id: aws-20554-caching-a-shop-catalog-and-checkout
+technology: AWS
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Caching a shop catalog and checkout
+skills:
+- caching
+- elasticache
+- cache-aside
+- cloudfront
+objectives:
+- Design caching per part of a shop, keeping the source of truth for stock uncached.
+statement: |
+  An online shop has two million visitors a day. Product images, product pages and the catalog are
+  read far more often than they change. Prices and stock change several times a day. Checkout must
+  always show the true stock level, and an order must never be sold twice. The shop runs on AWS.
+
+  Describe a caching design for each part of the shop. Say what is cached, where, for how long, and
+  what is never cached. Explain how you would test that the design does not sell stock that does not
+  exist. Write the answer in your own words.
+examples:
+- input: 'Scenario: two million visitors, stock that changes, and checkout that must not oversell'
+  output: A case answer that caches the static and catalog parts, keeps stock and checkout out of the cache, and tests for overselling
+reference_links:
+- https://docs.aws.amazon.com/AmazonElastiCache/latest/red-ug/WhatIs.html
+- https://docs.aws.amazon.com/AmazonElastiCache/latest/red-ug/Strategies.html
+- https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Expiration.html
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/DAX.html
+- https://docs.aws.amazon.com/wellarchitected/latest/performance-efficiency-pillar/welcome.html
+concepts:
+- AWS.scale-caching
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Design by part:
+
+  1. Images and static files: CloudFront, with long cache times and file names that change with each
+     version. These are safe to keep for a long time.
+  2. Product pages and the catalog: a shared cache, such as ElastiCache, or CloudFront for the page
+     itself when the page is the same for every visitor. Use an expiry of a few minutes, and delete
+     the cached entry when a product changes, so updates show quickly.
+  3. Prices: cached with a short expiry, and updated at once when an editor changes a price. A small
+     delay is fine when a price is only shown, but the cart must check the current price before
+     payment.
+  4. Stock and checkout: never served from a cache. The database is the source of truth. The checkout
+     step reserves stock with a conditional update, so two buyers cannot take the last item. A stock
+     count shown on a product page may be a little old, and the page must say so, or check at
+     checkout.
+  5. Testing: run a load test with a burst of buyers for one popular item. Check that the number of
+     sold items never exceeds the stock. Change a price and stock during the test, and check the
+     cart and checkout use the new values. Confirm that a cache flush does not change any order.
+
+  A reviewer should check that stock and checkout bypass the cache, that prices are re-checked before
+  payment, that caches are removed on change, and that the test covers a burst on one item.
+grader: manual-review
+status: PUBLISHED

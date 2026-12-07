@@ -1,0 +1,56 @@
+id: aws-20564-a-product-site-where-the-database-cpu-is-high
+technology: AWS
+versions:
+- CURRENT
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: A product site where the database CPU is high
+skills:
+- read-replicas
+- dynamodb
+- partition-keys
+- sharding
+objectives:
+- Plan how to relieve a read-heavy database before buying a bigger one.
+statement: |
+  An online shop's main database runs at 90 percent CPU. Most of the work is product page reads.
+  Writes are small: a few orders a minute, and some stock updates. Traffic grows each month, and the
+  team wants to avoid buying a much bigger database each time.
+
+  Explain the steps you would take. Say what you would check first, which changes you would make to
+  the reads, and where the writes would stay. Write the answer in your own words.
+examples:
+- input: 'Scenario: 90 percent database CPU caused mostly by product page reads'
+  output: A model answer that tunes queries, moves product reads to replicas and caches, keeps writes on the primary
+reference_links:
+- https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.html
+- https://docs.aws.amazon.com/AmazonAurora/latest/UserGuide/Aurora.Overview.Endpoints.html
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-partition-key-design.html
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-partition-key-sharding.html
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.ReadConsistency.html
+concepts:
+- AWS.scale-databases
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Check first: find the slowest and most frequent queries, and whether product pages run the same
+  query again and again. Adding an index or fixing a query can cut the load before any scaling.
+
+  Changes:
+
+  1. Send product page reads to read replicas, so the main database only handles writes and the
+     reads that must be current. Accept that a replica can be a little behind, and show product
+     details, not stock levels, from a replica.
+  2. Cache the product pages in ElastiCache with a short expiry, so popular pages are served from
+     memory and not from the database at all.
+  3. Keep stock and orders on the main database, because they must be correct. Orders are writes,
+     and writes stay on the primary.
+  4. Plan for growth: if writes ever become the limit, look at sharding by customer or by region,
+     which is a bigger design change, and only then at a bigger instance.
+
+  Measure: the database CPU and read count after each step, the replica lag, and the cache hit rate.
+
+  A reviewer should check the first step (find the queries), the split of reads and writes, the caution
+  about stale stock, and a clear order of changes before a bigger instance.
+grader: manual-review
+status: PUBLISHED

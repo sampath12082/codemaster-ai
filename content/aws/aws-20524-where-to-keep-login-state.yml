@@ -1,0 +1,51 @@
+id: aws-20524-where-to-keep-login-state
+technology: AWS
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Where to keep login state
+skills:
+- stateless-services
+- auto-scaling
+- load-balancing
+- session-state
+objectives:
+- Compare client-held and server-held login state for scaled apps.
+statement: |
+  A web app needs to know who is logged in on every request. It runs on many copies behind a load
+  balancer. Choose one of two designs:
+
+  A. Keep the login state in a signed token that the browser stores and sends on each request.
+  B. Keep the login state on the server, in a shared store such as DynamoDB, and send the browser
+     only a random session id.
+
+  Decide which you would use, and explain the trade-offs. Say how you would sign out a user in
+  each design. Write the decision in your own words.
+examples:
+- input: 'Scenario: login state for a web app on many copies'
+  output: A reasoned answer that compares sign-out speed, lookups and storage, and makes a choice
+reference_links:
+- https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-target-tracking.html
+- https://docs.aws.amazon.com/autoscaling/ec2/userguide/auto-scaling-groups.html
+- https://docs.aws.amazon.com/elasticloadbalancing/latest/application/sticky-sessions.html
+- https://docs.aws.amazon.com/lambda/latest/dg/lambda-concurrency.html
+- https://docs.aws.amazon.com/wellarchitected/latest/performance-efficiency-pillar/welcome.html
+concepts:
+- AWS.scale-stateless-services
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Decision: this depends on how fast sign-out must take effect. A short, signed token needs no
+  lookup, so every copy can check it alone. That is fast and scales well. But the token stays valid
+  until it expires, unless you add a deny list, and a deny list is a shared store again.
+
+  A shared session store lets you end a session at once, by deleting its item. Every request costs
+  a read, and the store must be kept available. The session id itself reveals nothing, so the
+  stored data must stay on the server.
+
+  A reviewer should check that the answer names the sign-out problem for the token design, the
+  extra read for the store design, and a clear choice with its reason. A design that keeps the
+  token short and rotates it is also a valid answer if the reasons are given.
+grader: manual-review
+status: PUBLISHED

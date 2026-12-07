@@ -1,0 +1,63 @@
+id: aws-20504-create-a-dynamodb-client-with-timeouts
+technology: AWS
+versions:
+- CURRENT
+type: CODE_COMPLETION
+difficulty: MEDIUM
+level: L3
+title: Create a DynamoDB client with timeouts
+skills:
+- timeouts
+- circuit-breaking
+- retries
+- lambda
+- api-gateway
+objectives:
+- Write the client settings that cap waiting and retries.
+statement: |
+  The function below should return a boto3 DynamoDB client. Complete it so that:
+
+  - the client waits at most 2 seconds to connect,
+  - the client waits at most 5 seconds for each reply,
+  - a failed call is retried at most 2 times (two retries after the first try).
+
+  Keep the function name and the parameter. Use the botocore Config class.
+
+      import boto3
+      from botocore.config import Config
+
+      def make_dynamodb_client(region):
+          # TODO: build a Config with the three limits above, then return the client.
+          ...
+examples:
+- input: make_dynamodb_client('eu-west-1')
+  output: A boto3 DynamoDB client whose config has connect_timeout=2, read_timeout=5 and 2 retry attempts
+reference_links:
+- https://docs.aws.amazon.com/lambda/latest/dg/configuration-function-common.html
+- https://docs.aws.amazon.com/apigateway/latest/developerguide/limits.html
+- https://docs.aws.amazon.com/step-functions/latest/dg/concepts-error-handling.html
+- https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/client-config.html
+- https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/welcome.html
+concepts:
+- AWS.reliability-timeouts
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  import boto3
+  from botocore.config import Config
+
+  def make_dynamodb_client(region):
+      # connect_timeout: seconds to wait for the connection to open.
+      # read_timeout: seconds to wait for each reply.
+      # max_attempts: botocore counts retries after the first try, so 2 means the first
+      # try plus up to two retries.
+      config = Config(
+          connect_timeout=2,
+          read_timeout=5,
+          retries={"max_attempts": 2, "mode": "standard"},
+      )
+      return boto3.client("dynamodb", region_name=region, config=config)
+
+  A reviewer should check that the timeouts are set in the Config object, that the retry
+  count is 2, and that the region is passed through.
+grader: manual-review
+status: PUBLISHED

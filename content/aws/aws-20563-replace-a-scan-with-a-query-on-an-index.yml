@@ -1,0 +1,57 @@
+id: aws-20563-replace-a-scan-with-a-query-on-an-index
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace a scan with a query on an index
+skills:
+- read-replicas
+- dynamodb
+- partition-keys
+- sharding
+objectives:
+- Replace a full scan with a query on a key-based index.
+statement: |
+  The function below finds customers in one country by scanning the whole table. The table is
+  large, so every call reads every item.
+
+      from boto3.dynamodb.conditions import Attr
+
+      def customers_in(table, country):
+          result = table.scan(FilterExpression=Attr("country").eq(country))
+          return result["Items"]
+
+  The table has a global secondary index named country-index. Its partition key is country. Rewrite
+  the function to use a query on that index. Keep the function name and the result. Explain why the
+  new version reads less data.
+examples:
+- input: customers_in(table, 'IN') on a table with many countries
+  output: The same list of customers in India, read through the index instead of a full scan
+reference_links:
+- https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.html
+- https://docs.aws.amazon.com/AmazonAurora/latest/UserGuide/Aurora.Overview.Endpoints.html
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-partition-key-design.html
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-partition-key-sharding.html
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.ReadConsistency.html
+concepts:
+- AWS.scale-databases
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  from boto3.dynamodb.conditions import Key
+
+  def customers_in(table, country):
+      # A query on the index reads only the items whose country matches.
+      # A scan has to read every item in the table, and then filter them.
+      result = table.query(
+          IndexName="country-index",
+          KeyConditionExpression=Key("country").eq(country),
+      )
+      return result["Items"]
+
+  Explanation to check: the query uses the index partition key, so DynamoDB reads only the matching
+  items. The scan read the whole table first and filtered afterwards, which costs far more. A large
+  result also has pages, so a full version would loop on LastEvaluatedKey.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,60 @@
+id: aws-20567-replicas-and-connections-that-overwhelm-the-database
+technology: AWS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Replicas and connections that overwhelm the database
+skills:
+- read-replicas
+- dynamodb
+- partition-keys
+- sharding
+objectives:
+- Review a database connection design that breaks at scale.
+statement: |
+  Review this design. A web tier runs 40 instances. Each instance opens 50 connections to an RDS for
+  PostgreSQL instance, so the database receives up to 2,000 connections at a peak. The database has
+  three read replicas. The application sends a read to a replica only for product pages. All other
+  reads and all writes go to the primary. During a traffic spike, the primary runs out of connections,
+  and the replicas show idle CPU.
+
+  Say what is wrong. Describe the changes you would make, and explain why each one helps. Write the
+  review in your own words.
+examples:
+- input: Connections at the primary exhausted during a spike, while replicas sit idle
+  output: A review that names the connection limit, adds a pooler, reduces per-instance pools and uses replicas for suitable reads
+reference_links:
+- https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.html
+- https://docs.aws.amazon.com/AmazonAurora/latest/UserGuide/Aurora.Overview.Endpoints.html
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-partition-key-design.html
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-partition-key-sharding.html
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.ReadConsistency.html
+concepts:
+- AWS.scale-databases
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  What is wrong: connections, not queries, are the limit. Each instance holds its own pool of 50
+  connections, so the total grows with the number of instances. At a spike the primary cannot accept
+  more connections, and new requests fail, even when the CPU is low. The replicas are idle because
+  only product pages use them.
+
+  Changes:
+
+  1. Put a connection pooler in front of the database, such as Amazon RDS Proxy. The pooler keeps a
+     smaller set of connections open to the database and shares them across the instances.
+  2. Reduce the pool size per instance, so that the total stays well below the database's limit at
+     the largest scale, and check the limit for the instance class.
+  3. Send more read traffic to the replicas where the data can be a little behind, such as catalog
+     and history pages. Keep reads that need the latest value on the primary.
+  4. Set a timeout and a clear error for a request that cannot get a connection, so the web tier
+     fails fast instead of queuing forever.
+
+  Measure: the connection count against the instance count, the connection wait time, and the replica
+  CPU after the change.
+
+  A reviewer should check that the answer names connections as the limit, uses a pooler, and moves
+  suitable reads to replicas.
+grader: manual-review
+status: PUBLISHED

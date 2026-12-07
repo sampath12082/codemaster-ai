@@ -1,0 +1,60 @@
+id: aws-20522-move-login-sessions-out-of-memory
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Move login sessions out of memory
+skills:
+- stateless-services
+- auto-scaling
+- load-balancing
+- session-state
+objectives:
+- Replace per-copy memory with a shared store, without changing the functions' results.
+statement: |
+  The code below keeps login sessions in a dictionary in the memory of one server. The web tier
+  now runs several copies, so a login made on one copy is missing on the others.
+
+      sessions = {}
+
+      def login(user_id, token):
+          sessions[token] = {"user": user_id}
+
+      def current_user(token):
+          session = sessions.get(token)
+          return session["user"] if session else None
+
+  Rewrite the module so that sessions are kept in a DynamoDB table named Sessions, keyed by
+  token. Keep the two function names and what they return.
+examples:
+- input: login('u-42', 'tok-1') then current_user('tok-1')
+  output: '''u-42'', now found by any copy of the app'
+reference_links:
+- https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-target-tracking.html
+- https://docs.aws.amazon.com/autoscaling/ec2/userguide/auto-scaling-groups.html
+- https://docs.aws.amazon.com/elasticloadbalancing/latest/application/sticky-sessions.html
+- https://docs.aws.amazon.com/lambda/latest/dg/lambda-concurrency.html
+- https://docs.aws.amazon.com/wellarchitected/latest/performance-efficiency-pillar/welcome.html
+concepts:
+- AWS.scale-stateless-services
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  import boto3
+
+  # One table object, created when the module loads and reused by every call.
+  sessions_table = boto3.resource("dynamodb", region_name="eu-west-1").Table("Sessions")
+
+  def login(user_id, token):
+      # Store the session in the shared table, keyed by the token.
+      sessions_table.put_item(Item={"token": token, "user": user_id})
+
+  def current_user(token):
+      item = sessions_table.get_item(Key={"token": token}).get("Item")
+      return item["user"] if item else None
+
+  Changes to check: the dictionary is gone, the table is shared by every copy, and the functions
+  return the same values as before.
+grader: manual-review
+status: PUBLISHED

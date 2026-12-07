@@ -1,0 +1,60 @@
+id: aws-20548-set-cache-headers-for-three-kinds-of-response
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Set cache headers for three kinds of response
+skills:
+- caching
+- elasticache
+- cache-aside
+- cloudfront
+objectives:
+- Write Cache-Control values that match how fresh each response must be.
+statement: |
+  Write a Python function cache_control_for(kind) that returns the Cache-Control header value for a
+  response. CloudFront can read this header from your origin, and it uses the value to decide how
+  long to keep the response.
+
+  The rules:
+
+  - "image": a file whose name changes when its content changes. Return
+    "public, max-age=31536000, immutable".
+  - "product": a catalog page that may be up to 5 minutes old. Return "public, max-age=300".
+  - "account": a page private to one user. Return "private, no-store".
+  - Any other kind: raise ValueError with the message "unknown kind: " followed by the kind.
+
+  Example: cache_control_for("product") returns "public, max-age=300".
+examples:
+- input: cache_control_for("product")
+  output: '"public, max-age=300"'
+reference_links:
+- https://docs.aws.amazon.com/AmazonElastiCache/latest/red-ug/WhatIs.html
+- https://docs.aws.amazon.com/AmazonElastiCache/latest/red-ug/Strategies.html
+- https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Expiration.html
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/DAX.html
+- https://docs.aws.amazon.com/wellarchitected/latest/performance-efficiency-pillar/welcome.html
+concepts:
+- AWS.scale-caching
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  HEADERS = {
+      # A versioned file never changes, so it can be kept for one year.
+      "image": "public, max-age=31536000, immutable",
+      # A catalog page may be a few minutes old, so keep it for 5 minutes.
+      "product": "public, max-age=300",
+      # A private page must not be stored by shared caches.
+      "account": "private, no-store",
+  }
+
+  def cache_control_for(kind):
+      if kind not in HEADERS:
+          raise ValueError(f"unknown kind: {kind}")
+      return HEADERS[kind]
+
+  A reviewer should check the three header values exactly, and that an unknown kind raises an error
+  rather than returning a default.
+grader: manual-review
+status: PUBLISHED

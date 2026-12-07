@@ -1,0 +1,46 @@
+id: aws-20560-replica-lag-after-a-write
+technology: AWS
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: What a replica shows before it catches up
+skills:
+- read-replicas
+- dynamodb
+- partition-keys
+- sharding
+objectives:
+- Predict what a replica shows before replication catches up.
+statement: |
+  The script below models a main database and a read replica. Both start with stock 5. A sale
+  changes the stock on the main database to 4. Replication has not run yet, so the replica is not
+  updated. What does the script print?
+reference_links:
+- https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.html
+- https://docs.aws.amazon.com/AmazonAurora/latest/UserGuide/Aurora.Overview.Endpoints.html
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-partition-key-design.html
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-partition-key-sharding.html
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.ReadConsistency.html
+concepts:
+- AWS.scale-databases
+quiz:
+  snippet: |
+    primary = {"stock": 5}
+    replica = {"stock": 5}
+    primary["stock"] = 4
+    print("primary", primary["stock"], "replica", replica["stock"])
+  options:
+  - primary 4 replica 4
+  - primary 4 replica 5
+  - primary 5 replica 5
+  - primary 5 replica 4
+  answer: 1
+  explanation: |
+    The write changes the main database, so primary shows 4. The script does not copy the change to
+    the replica, which is exactly the delay that asynchronous replication has. So the replica still
+    shows 5. The script prints "primary 4 replica 5". A read sent to the replica right after the sale
+    would show 5, which is old data. Use the main database for reads that must see the latest write.
+grader: quiz
+status: PUBLISHED

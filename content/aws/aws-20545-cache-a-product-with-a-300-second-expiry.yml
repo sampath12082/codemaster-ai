@@ -1,0 +1,75 @@
+id: aws-20545-cache-a-product-with-a-300-second-expiry
+technology: AWS
+versions:
+- CURRENT
+type: CODE_COMPLETION
+difficulty: MEDIUM
+level: L3
+title: Cache a product with a 300-second expiry
+skills:
+- caching
+- elasticache
+- cache-aside
+- cloudfront
+objectives:
+- Write the cache-aside read path with an expiry.
+statement: |
+  The code below uses an ElastiCache for Redis cache through the redis Python client. Complete the
+  get_product function with the cache-aside pattern. The value must expire after 300 seconds.
+
+      import json
+      import redis
+
+      cache = redis.Redis(host="my-cache.example.cache.amazonaws.com", port=6379)
+      PRICE_TTL_SECONDS = 300
+
+      def load_product_from_db(product_id):
+          # Stands in for a real database read.
+          return {"id": product_id, "price": 9.5}
+
+      def get_product(product_id):
+          key = f"product:{product_id}"
+          # TODO 1: read the key from the cache. On a hit, return the decoded JSON.
+          # TODO 2: on a miss, load the product from the database, store it as JSON with
+          #         a 300-second expiry, and return it.
+          ...
+
+  Keep the function name and its parameter.
+examples:
+- input: get_product(7) on the first call, then again within a minute
+  output: The first call reads the database and stores the value; the second call is served from the cache
+reference_links:
+- https://docs.aws.amazon.com/AmazonElastiCache/latest/red-ug/WhatIs.html
+- https://docs.aws.amazon.com/AmazonElastiCache/latest/red-ug/Strategies.html
+- https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Expiration.html
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/DAX.html
+- https://docs.aws.amazon.com/wellarchitected/latest/performance-efficiency-pillar/welcome.html
+concepts:
+- AWS.scale-caching
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  import json
+  import redis
+
+  cache = redis.Redis(host="my-cache.example.cache.amazonaws.com", port=6379)
+  PRICE_TTL_SECONDS = 300
+
+  def load_product_from_db(product_id):
+      # Stands in for a real database read.
+      return {"id": product_id, "price": 9.5}
+
+  def get_product(product_id):
+      key = f"product:{product_id}"
+      # On a hit, the cache returns the stored bytes. json.loads reads them.
+      cached = cache.get(key)
+      if cached is not None:
+          return json.loads(cached)
+      # On a miss, read the database, store the value with an expiry, and return it.
+      product = load_product_from_db(product_id)
+      cache.set(key, json.dumps(product), ex=PRICE_TTL_SECONDS)
+      return product
+
+  A reviewer should check that the cache is read first, that the database is read only on a miss,
+  and that the stored value has an expiry of 300 seconds.
+grader: manual-review
+status: PUBLISHED

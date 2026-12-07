@@ -1,0 +1,62 @@
+id: aws-20507-read-one-order-with-a-short-timeout
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Read one order with a short timeout
+skills:
+- timeouts
+- circuit-breaking
+- retries
+- lambda
+- api-gateway
+objectives:
+- Write a read that sets its own timeouts and retry count.
+statement: |
+  Write a Python function get_order(table_name, order_id) that reads one item from a DynamoDB
+  table with boto3.
+
+  Rules:
+
+  - Use a boto3 DynamoDB resource with connect_timeout 1, read_timeout 2 and 2 retry attempts.
+  - The key attribute is called orderId.
+  - Return the item as a dict when it exists, and None when it does not.
+  - If the call fails (timeout or AWS error), let the error go up to the caller. Do not
+    return None for a failed call.
+  - Do not write your own retry loop. The SDK does the retries.
+
+  Example: get_order("Orders", "A-100") returns {"orderId": "A-100", "total": "42"} when that
+  item exists. get_order("Orders", "missing") returns None.
+examples:
+- input: get_order('Orders', 'A-100') when the item exists
+  output: '{"orderId": "A-100", "total": "42"}'
+reference_links:
+- https://docs.aws.amazon.com/lambda/latest/dg/configuration-function-common.html
+- https://docs.aws.amazon.com/apigateway/latest/developerguide/limits.html
+- https://docs.aws.amazon.com/step-functions/latest/dg/concepts-error-handling.html
+- https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/client-config.html
+- https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/welcome.html
+concepts:
+- AWS.reliability-timeouts
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  import boto3
+  from botocore.config import Config
+
+  # Short waits and at most 2 retry attempts. The SDK handles the retries.
+  CONFIG = Config(connect_timeout=1, read_timeout=2, retries={"max_attempts": 2})
+  dynamodb = boto3.resource("dynamodb", region_name="eu-west-1", config=CONFIG)
+
+  def get_order(table_name, order_id):
+      table = dynamodb.Table(table_name)
+      # If the call fails, the error is not caught here, so the caller can see it.
+      response = table.get_item(Key={"orderId": order_id})
+      # DynamoDB leaves out the "Item" key when no item has this key.
+      return response.get("Item")
+
+  Points to check: the timeouts and retry count are set on the config, the function does not
+  catch the error, and a missing item gives None.
+grader: manual-review
+status: PUBLISHED

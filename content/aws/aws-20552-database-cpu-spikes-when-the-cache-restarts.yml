@@ -1,0 +1,56 @@
+id: aws-20552-database-cpu-spikes-when-the-cache-restarts
+technology: AWS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Database CPU spikes when the cache restarts
+skills:
+- caching
+- elasticache
+- cache-aside
+- cloudfront
+objectives:
+- Diagnose a database spike caused by an emptied cache.
+statement: |
+  After a cache node restarts for maintenance, the database CPU jumps to 100 percent for about
+  five minutes. Then it recovers. The traffic has not changed. All product pages were cached with
+  the same expiry, 300 seconds, and the restart emptied the cache at once.
+
+  Diagnose the problem. Say what you would change to stop the spike, and how you would check the
+  change. Write the answer in your own words.
+examples:
+- input: Database CPU at 100 percent for five minutes after each cache restart
+  output: A diagnosis of a cache stampede, with spread expiries, cache warm-up and a measured check
+reference_links:
+- https://docs.aws.amazon.com/AmazonElastiCache/latest/red-ug/WhatIs.html
+- https://docs.aws.amazon.com/AmazonElastiCache/latest/red-ug/Strategies.html
+- https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Expiration.html
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/DAX.html
+- https://docs.aws.amazon.com/wellarchitected/latest/performance-efficiency-pillar/welcome.html
+concepts:
+- AWS.scale-caching
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Diagnosis: a cache stampede, also called a thundering herd. When the cache is empty, every request
+  is a miss, so every request goes to the database at once. Many keys also share one expiry time, so
+  they all expire together, which makes the problem happen again every 300 seconds.
+
+  Changes:
+
+  1. Spread the expiry times. Add a random amount, such as up to 60 seconds, to each TTL, so keys
+     do not all expire at the same moment.
+  2. Warm the cache before traffic returns after a restart. Load the most popular product pages
+     first.
+  3. Stop many requests from reloading the same key at once. Let one request rebuild the value
+     while the others wait briefly or get the previous value. A lock with a short expiry can do it.
+  4. Add a rate limit or a queue on the database reads during the warm-up.
+
+  Check: the database read count and CPU during the next maintenance window, the cache hit rate
+  as it refills, and the number of keys that expire in the same minute.
+
+  A reviewer should check that the answer names the stampede, fixes the shared expiry, and proposes a
+  measure that shows the spike has gone.
+grader: manual-review
+status: PUBLISHED

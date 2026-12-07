@@ -1,0 +1,71 @@
+id: aws-20531-complete-a-queue-worker-loop
+technology: AWS
+versions:
+- CURRENT
+type: CODE_COMPLETION
+difficulty: MEDIUM
+level: L3
+title: Complete a queue worker loop
+skills:
+- sqs
+- queue-leveling
+- auto-scaling
+- backpressure
+objectives:
+- Write a queue worker that deletes only after success.
+statement: |
+  The worker below reads orders from an SQS queue and passes each one to a function. Complete the
+  three TODO steps.
+
+      import boto3
+
+      sqs = boto3.client("sqs", region_name="eu-west-1")
+      QUEUE_URL = "https://sqs.eu-west-1.amazonaws.com/111122223333/orders"
+
+      def run_worker(handle_order):
+          while True:
+              # TODO 1: receive up to 10 messages. Wait up to 20 seconds for them (long polling).
+              # TODO 2: for each message, call handle_order with the message body.
+              # TODO 3: after handle_order works, delete that message from the queue.
+              ...
+
+  Use the receive_message and delete_message calls. Keep the function names and the queue URL.
+examples:
+- input: run_worker(print) when the queue holds two messages
+  output: Each message body is printed, then deleted from the queue
+reference_links:
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html
+- https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html
+- https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-using-sqs-queue.html
+concepts:
+- AWS.scale-queue-leveling
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  import boto3
+
+  sqs = boto3.client("sqs", region_name="eu-west-1")
+  QUEUE_URL = "https://sqs.eu-west-1.amazonaws.com/111122223333/orders"
+
+  def run_worker(handle_order):
+      while True:
+          # Long polling: wait up to 20 seconds for messages, and take at most 10 at a time.
+          response = sqs.receive_message(
+              QueueUrl=QUEUE_URL,
+              MaxNumberOfMessages=10,
+              WaitTimeSeconds=20,
+          )
+          for message in response.get("Messages", []):
+              handle_order(message["Body"])
+              # Delete only after the work succeeds. If the worker stops first, the message
+              # becomes visible again after the visibility timeout and is retried.
+              sqs.delete_message(
+                  QueueUrl=QUEUE_URL,
+                  ReceiptHandle=message["ReceiptHandle"],
+              )
+
+  A reviewer should check that receive uses long polling, that delete comes after the work,
+  and that a message is not deleted when the work fails.
+grader: manual-review
+status: PUBLISHED

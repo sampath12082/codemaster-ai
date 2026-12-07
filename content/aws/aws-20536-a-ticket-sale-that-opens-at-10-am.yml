@@ -1,0 +1,56 @@
+id: aws-20536-a-ticket-sale-that-opens-at-10-am
+technology: AWS
+versions:
+- CURRENT
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: A ticket sale that opens at 10 am
+skills:
+- sqs
+- queue-leveling
+- auto-scaling
+- backpressure
+objectives:
+- Level a sudden sale with a queue and a capped set of workers.
+statement: |
+  A concert ticket site opens sales at 10:00. About 50,000 people press Buy within the first
+  minute. The payment service can process about 200 orders a minute. Today the web page calls the
+  payment service directly, so the payment service fails under the first burst, and many buyers
+  see errors.
+
+  Describe how you would use a queue to level the load. Say what the buyer sees, how you would
+  stop the queue from growing without limit, and how you would tell the team the sale is healthy.
+  Write the answer in your own words.
+examples:
+- input: 'Scenario: 50,000 buyers in the first minute, and 200 payments a minute'
+  output: A model answer that uses a queue, caps the workers, expires unpaid holds and watches queue age
+reference_links:
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html
+- https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html
+- https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-using-sqs-queue.html
+concepts:
+- AWS.scale-queue-leveling
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Plan:
+
+  1. Put each purchase request on a queue, and return at once with a reservation id and the state
+     "waiting for payment". The buyer sees a clear waiting message, not an error.
+  2. Run payment workers that read from the queue. The number of workers is set so that together
+     they take about 200 orders a minute, and no more. A cap on the number of concurrent workers
+     keeps the payment service within its limit.
+  3. Stop the queue from growing forever: set a limit on how long a seat hold lasts. An order that
+     is not paid in time releases its seats, and its message is dropped or sent to a dead-letter
+     queue for review.
+  4. Watch the health: the number of messages waiting, the age of the oldest message, and the
+     payment error rate. Alert when the oldest message is older than the promised wait.
+  5. Tell the team the sale is healthy when the backlog falls, the oldest message age stays under
+     the promise, and the error rate stays low.
+
+  A reviewer should check the reservation response, the worker cap that protects the payment
+  service, the expiry of unpaid orders, and the metrics that show a healthy sale.
+grader: manual-review
+status: PUBLISHED

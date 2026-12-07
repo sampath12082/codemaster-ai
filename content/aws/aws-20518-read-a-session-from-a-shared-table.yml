@@ -1,0 +1,61 @@
+id: aws-20518-read-a-session-from-a-shared-table
+technology: AWS
+versions:
+- CURRENT
+type: CODE_COMPLETION
+difficulty: MEDIUM
+level: L3
+title: Read a session from a shared table
+skills:
+- stateless-services
+- auto-scaling
+- load-balancing
+- session-state
+objectives:
+- Read session state from a shared store instead of local memory.
+statement: |
+  The code below should read a user's session from a DynamoDB table, so that any copy of the
+  app can serve the user. Complete the function.
+
+      import boto3
+
+      dynamodb = boto3.resource("dynamodb", region_name="eu-west-1")
+      sessions = dynamodb.Table("Sessions")
+
+      def get_session(session_id):
+          # TODO: read the item whose sessionId key is session_id.
+          # Return the item as a dict. If there is no item, return an empty dict.
+          ...
+
+  Keep the table and the function name as they are.
+examples:
+- input: get_session('abc-123') when the session exists
+  output: '{"sessionId": "abc-123", "user": "u-42"}'
+reference_links:
+- https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-target-tracking.html
+- https://docs.aws.amazon.com/autoscaling/ec2/userguide/auto-scaling-groups.html
+- https://docs.aws.amazon.com/elasticloadbalancing/latest/application/sticky-sessions.html
+- https://docs.aws.amazon.com/lambda/latest/dg/lambda-concurrency.html
+- https://docs.aws.amazon.com/wellarchitected/latest/performance-efficiency-pillar/welcome.html
+concepts:
+- AWS.scale-stateless-services
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  import boto3
+
+  dynamodb = boto3.resource("dynamodb", region_name="eu-west-1")
+  sessions = dynamodb.Table("Sessions")
+
+  def get_session(session_id):
+      # Read from the shared table, not from a dict in this copy's memory.
+      response = sessions.get_item(Key={"sessionId": session_id})
+      # DynamoDB leaves out "Item" when no item has this key.
+      item = response.get("Item")
+      if item is None:
+          return {}
+      return item
+
+  A reviewer should check that the read uses the shared table with the sessionId key, and that a
+  missing session gives an empty dict.
+grader: manual-review
+status: PUBLISHED

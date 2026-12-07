@@ -1,0 +1,55 @@
+id: aws-20510-share-the-time-budget-across-a-checkout-chain
+technology: AWS
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Share the time budget across a checkout chain
+skills:
+- timeouts
+- circuit-breaking
+- retries
+- lambda
+- api-gateway
+objectives:
+- Decide how to share one time budget across steps that can fail.
+statement: |
+  A checkout API must answer the browser within 30 seconds. It first calls an inventory service
+  to hold the stock, then calls a payment service. Each call can time out and each can be
+  retried. Decide how you would share the 30 seconds between the steps, and when the system
+  should stop retrying and report a failure. Name the trade-offs of a long timeout and of a
+  very short one. Write the decision in your own words.
+examples:
+- input: 'Scenario: the checkout must answer within 30 seconds'
+  output: A reasoned answer that shares the budget, limits retries and names both trade-offs
+reference_links:
+- https://docs.aws.amazon.com/lambda/latest/dg/configuration-function-common.html
+- https://docs.aws.amazon.com/apigateway/latest/developerguide/limits.html
+- https://docs.aws.amazon.com/step-functions/latest/dg/concepts-error-handling.html
+- https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/client-config.html
+- https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/welcome.html
+concepts:
+- AWS.reliability-timeouts
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Decision: give each step a fixed share of the budget, and stop retrying before the whole
+  budget is used up. For example, the inventory call gets 5 seconds with one retry, and the
+  payment call gets 15 seconds with one retry. The rest is a margin for the response.
+
+  Trade-offs:
+
+  - A long timeout waits for slow answers, so fewer requests fail. But the browser user waits,
+    and threads and connections stay busy for longer.
+  - A very short timeout fails fast and frees resources. But a healthy service that is a little
+    slow will look broken, and the failures cause extra retries and extra load.
+  - Retries help with a single lost reply, but they multiply the load on a service that is
+    already struggling.
+
+  Also say how the payment step stays safe under retry. A retried payment must carry an
+  idempotency key, so the provider does not charge twice. Explain that choice in one sentence.
+
+  A reviewer should check that the shares add up to less than 30 seconds, that retries stop
+  before the budget runs out, and that the answer names trade-offs on both sides.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,56 @@
+id: aws-20539-a-queue-that-does-not-protect-anything
+technology: AWS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: A queue that does not protect anything
+skills:
+- sqs
+- queue-leveling
+- auto-scaling
+- backpressure
+objectives:
+- Review a queue design for timeouts, retries and retention.
+statement: |
+  Review this design. The web app puts each order on an SQS queue. A consumer reads the queue and
+  sends a confirmation email, then deletes the message. The consumer takes about 90 seconds for each
+  message, because the email service is slow. The queue's visibility timeout is 30 seconds. The
+  queue has no dead-letter queue, and messages are kept for 4 days, the default.
+
+  Say what is wrong. Describe the changes you would make, and say why each one matters for load
+  leveling. Write the review in your own words.
+examples:
+- input: A queue with a 30-second visibility timeout and a 90-second job
+  output: A review that fixes the visibility timeout, adds a dead-letter queue, sets retention and scales on backlog
+reference_links:
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html
+- https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html
+- https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-using-sqs-queue.html
+concepts:
+- AWS.scale-queue-leveling
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  What is wrong:
+
+  - The visibility timeout is 30 seconds, but each message takes 90 seconds. After 30 seconds the
+    message becomes visible again, another consumer picks it up, and the email is sent twice.
+    Set the visibility timeout above the longest normal processing time, for example 300 seconds.
+  - There is no dead-letter queue. A message that always fails loops forever, uses capacity, and
+    hides the real problem. Add a dead-letter queue with a maximum receive count, such as 5.
+  - The retention of 4 days is the default. If the consumer is down for a weekend, the backlog can
+    expire. Set retention to the longest outage you want to survive, up to 14 days, and alarm on
+    the age of the oldest message.
+  - The consumer is slow because it waits for the email service. Move the email step to its own
+    queue, or give the email call a timeout, so one slow dependency does not hold up the whole
+    queue.
+  - Nothing scales the consumers. Add a scaling policy based on the number of waiting messages per
+    consumer, so the queue leveling works.
+
+  A reviewer should check the visibility timeout reasoning, the dead-letter queue, the retention
+  choice and the scaling metric.
+grader: manual-review
+status: PUBLISHED

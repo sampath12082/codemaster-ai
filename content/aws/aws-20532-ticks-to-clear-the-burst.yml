@@ -1,0 +1,51 @@
+id: aws-20532-ticks-to-clear-the-burst
+technology: AWS
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: How many ticks clear the burst
+skills:
+- sqs
+- queue-leveling
+- auto-scaling
+- backpressure
+objectives:
+- Predict how long a worker takes to clear a burst at a fixed rate.
+statement: |
+  Five orders arrive in the queue at once. The worker takes two orders on each tick. The script
+  counts the ticks until the queue is empty. What does it print?
+reference_links:
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html
+- https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html
+- https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-using-sqs-queue.html
+concepts:
+- AWS.scale-queue-leveling
+quiz:
+  snippet: |
+    from collections import deque
+
+    orders = deque(f"order-{i}" for i in range(1, 6))   # 5 orders arrive at once
+    ticks = 0
+    while orders:
+        ticks += 1
+        for _ in range(2):              # the worker takes 2 orders per tick
+            if orders:
+                orders.popleft()
+    print("ticks:", ticks)
+  options:
+  - 'ticks: 2'
+  - 'ticks: 3'
+  - 'ticks: 5'
+  - 'ticks: 0'
+  answer: 1
+  explanation: |
+    Tick 1 takes orders 1 and 2. Tick 2 takes orders 3 and 4. Tick 3 takes order 5, and the queue is
+    empty. So the script prints "ticks: 3". The queue held all five orders while the worker took
+    them two at a time. A faster worker would finish in fewer ticks. A bigger queue would not change
+    how many orders the worker can take per tick.
+grader: quiz
+status: PUBLISHED

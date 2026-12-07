@@ -1,0 +1,60 @@
+id: aws-20527-scaling-a-local-news-site-for-an-election-night
+technology: AWS
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Scaling a local news site for an election night
+skills:
+- stateless-services
+- auto-scaling
+- load-balancing
+- session-state
+objectives:
+- Plan an autoscaled web tier for a sharp, planned traffic spike.
+statement: |
+  A local news site serves articles, lets readers post comments, and lets reporters upload photos.
+  Normal traffic is steady. On election night traffic can rise to about ten times normal for a
+  few hours. The site runs on EC2 instances behind a load balancer. Its sessions and photo uploads
+  are kept on each instance.
+
+  Describe how you would make the web tier scale out and back in safely for that night. Cover the
+  state that must move, the scaling policy, what happens to comments and photos during a scale-in,
+  and how you would test before the night. Write the answer in your own words.
+examples:
+- input: 'Scenario: election night traffic at ten times normal'
+  output: A case answer that moves sessions and uploads out of instances, sets scaling limits, protects scale-in and tests both directions
+reference_links:
+- https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-target-tracking.html
+- https://docs.aws.amazon.com/autoscaling/ec2/userguide/auto-scaling-groups.html
+- https://docs.aws.amazon.com/elasticloadbalancing/latest/application/sticky-sessions.html
+- https://docs.aws.amazon.com/lambda/latest/dg/lambda-concurrency.html
+- https://docs.aws.amazon.com/wellarchitected/latest/performance-efficiency-pillar/welcome.html
+concepts:
+- AWS.scale-stateless-services
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Context: the site must stay fast for readers. A comment or photo that is accepted must not be
+  lost when an instance is removed.
+
+  1. State: move sessions to a shared store, and move photo uploads to S3. Comments are written to a
+     shared database rather than to the instance, so any copy can store one.
+  2. Scaling policy: use an Auto Scaling group with a target tracking policy on request count per
+     target or on average CPU. Set a minimum that covers normal traffic, so the site never starts
+     cold, and a maximum that the budget allows. Start the night with extra capacity, so the first
+     surge does not wait for new instances.
+  3. Scale-in: allow the load balancer's deregistration delay to finish requests already in progress,
+     so an upload that has started is finished before its instance is removed.
+  4. Uploads in progress: when an upload to S3 is interrupted, the reporter sees an error and can
+     retry. Nothing is kept only on the instance.
+  5. Reads: article pages change rarely, so put a cache in front of the database for them. This takes
+     load off the database, which cannot scale as easily as the web tier.
+  6. Testing: run a load test that goes from normal to ten times normal and back. Check for logouts,
+     lost comments, failed uploads and the time new instances take to serve traffic. Repeat the test
+     with an instance removed during the peak, to check scale-in.
+
+  A reviewer should check the three state moves, the scaling choice and its limits, the scale-in
+  protection for uploads, and the test that covers both scale-out and scale-in.
+grader: manual-review
+status: PUBLISHED

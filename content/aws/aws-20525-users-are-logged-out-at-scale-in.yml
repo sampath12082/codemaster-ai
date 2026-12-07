@@ -1,0 +1,55 @@
+id: aws-20525-users-are-logged-out-at-scale-in
+technology: AWS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Users are logged out at scale-in
+skills:
+- stateless-services
+- auto-scaling
+- load-balancing
+- session-state
+objectives:
+- Diagnose logouts caused by scale-in of stateful instances.
+statement: |
+  Since the team turned on automatic scaling, support receives reports that users are logged out
+  at random times. The reports come at about the same time as scale-in events, when the group
+  removes an instance. Logs on the remaining instances show session lookups that return nothing
+  for users who were active a minute earlier.
+
+  Diagnose the problem. Say what you would check first, and what you would change. Write the
+  answer in your own words.
+examples:
+- input: Logouts that line up with scale-in events on an Auto Scaling group
+  output: A diagnosis that links logouts to in-memory sessions at scale-in, with a fix and a test
+reference_links:
+- https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-target-tracking.html
+- https://docs.aws.amazon.com/autoscaling/ec2/userguide/auto-scaling-groups.html
+- https://docs.aws.amazon.com/elasticloadbalancing/latest/application/sticky-sessions.html
+- https://docs.aws.amazon.com/lambda/latest/dg/lambda-concurrency.html
+- https://docs.aws.amazon.com/wellarchitected/latest/performance-efficiency-pillar/welcome.html
+concepts:
+- AWS.scale-stateless-services
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Diagnosis: sessions are held in the memory of each instance. When scale-in removes an instance,
+  its sessions go with it. Users who were on that instance are logged out, and the remaining
+  instances have no record of them.
+
+  Check first: confirm the timing by lining up the scale-in events in the Auto Scaling activity
+  history with the session errors in the logs. Check whether sticky sessions are on, because they
+  make the loss more likely to hit the same users.
+
+  Change, in order:
+
+  1. Move sessions into a shared store, so an instance can be removed without losing them.
+  2. Turn on connection draining through the target group's deregistration delay, so requests in
+     progress finish before an instance is removed.
+  3. Retest scale-in in a staging group, and confirm no user is logged out.
+
+  A reviewer should check that the answer ties the logouts to instance removal, names the
+  in-memory sessions as the cause, and proposes a test of scale-in.
+grader: manual-review
+status: PUBLISHED

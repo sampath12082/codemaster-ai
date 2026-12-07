@@ -1,0 +1,53 @@
+id: aws-20566-throttled-on-one-key-while-the-table-is-quiet
+technology: AWS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Throttled on one key while the table is quiet
+skills:
+- read-replicas
+- dynamodb
+- partition-keys
+- sharding
+objectives:
+- Diagnose throttling caused by one hot partition key.
+statement: |
+  A DynamoDB table is provisioned and uses well under its total capacity. Yet the application gets
+  ProvisionedThroughputExceededException errors for one customer's items, and only for those. The
+  partition key is customerId. One large customer sends about half of all the writes.
+
+  Diagnose the problem. Say what you would change, and what you would check. Write the answer in your
+  own words.
+examples:
+- input: Throttle errors for one customer, while total table capacity is mostly unused
+  output: A diagnosis of a hot partition, a write-sharding fix, and a measure with Contributor Insights
+reference_links:
+- https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.html
+- https://docs.aws.amazon.com/AmazonAurora/latest/UserGuide/Aurora.Overview.Endpoints.html
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-partition-key-design.html
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-partition-key-sharding.html
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.ReadConsistency.html
+concepts:
+- AWS.scale-databases
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Diagnosis: a hot partition. Each item goes to a partition chosen by its partition key. One customer's
+  writes all share one key, so they all go to the same partition. That partition has its own limit,
+  and it is reached long before the table's total capacity is used. The table as a whole is quiet,
+  which is why the total metric looks fine.
+
+  Change: spread the large customer's writes over several partition keys. For example, use the
+  composite key customerId#suffix with a random suffix from 0 to 9, as a write-sharding pattern. Reads
+  for that customer then query each suffix and merge the results. Consider on-demand capacity mode if
+  the traffic is hard to predict, but it does not remove the hot-partition limit by itself.
+
+  Check: the most-accessed and most-throttled keys in CloudWatch Contributor Insights for the table,
+  and the throttle count after the change. The throttle count should fall, and the write traffic should
+  spread across the suffixes.
+
+  A reviewer should check that the answer names the hot partition, explains why the table total hides
+  it, and proposes a key change with a way to measure it.
+grader: manual-review
+status: PUBLISHED

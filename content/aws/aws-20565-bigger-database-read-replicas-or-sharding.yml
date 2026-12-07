@@ -1,0 +1,57 @@
+id: aws-20565-bigger-database-read-replicas-or-sharding
+technology: AWS
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Bigger database, read replicas or sharding
+skills:
+- read-replicas
+- dynamodb
+- partition-keys
+- sharding
+objectives:
+- Choose between scaling up, read replicas and sharding.
+statement: |
+  A booking app's relational database is near its limit. The load has two parts: many reads of
+  schedules, and a steady stream of writes for bookings. The writes now need more capacity than one
+  instance can give. The team must choose one of three paths:
+
+  A. A bigger database instance.
+  B. Read replicas for the reads, with the writes kept on one primary.
+  C. Sharding, which splits bookings across several databases by a key such as region.
+
+  Decide which path, or which order of paths, you would take. Name the trade-offs of each. Write the
+  decision in your own words.
+examples:
+- input: 'Scenario: a booking database near its limit, with heavy reads and steady writes'
+  output: A reasoned answer that starts with replicas, names the ceiling of a bigger instance and the cost of sharding
+reference_links:
+- https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.html
+- https://docs.aws.amazon.com/AmazonAurora/latest/UserGuide/Aurora.Overview.Endpoints.html
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-partition-key-design.html
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-partition-key-sharding.html
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.ReadConsistency.html
+concepts:
+- AWS.scale-databases
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Decision: start with B, then move to C only if writes are the limit. A is the quickest change, but
+  it is limited by the largest instance size and by cost, so it does not solve growth for good.
+
+  Trade-offs:
+
+  - Bigger instance (A): simple, with no change to the application. Costs rise quickly, a bigger size
+    has a fixed ceiling, and a single instance is still a single point of failure.
+  - Read replicas (B): good when reads dominate. The application must send reads to the right
+    endpoint, and accept that replicas can be behind. Writes still go to one primary, so they are not
+    scaled.
+  - Sharding (C): the only path that spreads writes across many databases. It needs a shard key, code
+    to route each request, and care for queries that cross shards. Moving data later is hard, so the
+    shard key must be chosen carefully.
+
+  A reviewer should check that the answer orders the paths by effort and limit, ties the choice to
+  whether reads or writes are the problem, and names the cost of sharding.
+grader: manual-review
+status: PUBLISHED

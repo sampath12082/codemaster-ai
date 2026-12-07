@@ -1,0 +1,59 @@
+id: aws-20512-retries-stacked-on-retries
+technology: AWS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Retries stacked on retries
+skills:
+- timeouts
+- circuit-breaking
+- retries
+- lambda
+- api-gateway
+objectives:
+- Review stacked retries and timeouts across several layers.
+statement: |
+  Review this design. A browser app calls an API. The API calls an AWS Lambda function. The
+  function calls a backend service with the AWS SDK. The SDK retries 3 times. The function code
+  also wraps the call in its own loop with 3 tries. The browser app retries a failed request
+  3 times too. Each try may wait up to 10 seconds.
+
+  Say what is wrong with this design. Describe a better layout of retries and timeouts, and say
+  where each limit should sit.
+examples:
+- input: 'Scenario: a browser, an API, a Lambda function and a backend, each retrying'
+  output: A review that counts the stacked retries, keeps them in one layer and sets timeouts at each layer
+reference_links:
+- https://docs.aws.amazon.com/lambda/latest/dg/configuration-function-common.html
+- https://docs.aws.amazon.com/apigateway/latest/developerguide/limits.html
+- https://docs.aws.amazon.com/step-functions/latest/dg/concepts-error-handling.html
+- https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/client-config.html
+- https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/welcome.html
+concepts:
+- AWS.reliability-timeouts
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  What is wrong: the retries are stacked. Each layer retries the layer below it, so one user
+  action can reach the backend many times. Here that is 3 browser tries times 3 function tries
+  times 3 SDK tries, which is 27 calls to the backend. Each call may wait 10 seconds, so the
+  user can wait far longer than the browser expects, and the backend gets flooded at the very
+  time it is slow.
+
+  A better layout:
+
+  - Keep retries in one place only. The SDK retries are a good place, with a small number such
+    as 2, and a short timeout on each try.
+  - Remove the extra loop in the function, and do not retry in the browser for the same call.
+  - Set the timeouts so the layers fit: the SDK's total wait is less than the function timeout,
+    and the function timeout is less than the API's limit.
+  - Use a wait between retries that grows and includes some random variation, so many clients
+    do not retry at the same moment.
+  - Only retry calls that are safe to repeat. A payment or order write needs an idempotency key
+    first.
+
+  A reviewer should check that the answer counts the stacked attempts, moves the retries to one
+  layer, and places a timeout at each layer.
+grader: manual-review
+status: PUBLISHED

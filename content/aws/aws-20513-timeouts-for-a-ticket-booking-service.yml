@@ -1,0 +1,64 @@
+id: aws-20513-timeouts-for-a-ticket-booking-service
+technology: AWS
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Timeouts for a ticket booking service
+skills:
+- timeouts
+- circuit-breaking
+- retries
+- lambda
+- api-gateway
+objectives:
+- Design timeouts, retries and fallbacks for a multi-step purchase.
+statement: |
+  A concert ticket website lets fans hold seats. A booking request first calls a seat-hold
+  service. It then calls a payment service. It then sends a confirmation through a queue. Last
+  month a slowdown at the payment provider tied up the booking servers for about 10 minutes.
+  Pages spun for users, and some users were charged for seats they did not get.
+
+  Describe the timeouts, retry rules and fallbacks you would add to each step. Explain how you
+  would decide the values. Explain how you would test the design before the next big sale. Write
+  the answer in your own words.
+examples:
+- input: 'Scenario: a payment slowdown tied up the booking servers for 10 minutes'
+  output: A case answer that sets step timeouts, uses idempotency keys, adds a circuit breaker and tests with a slow provider
+reference_links:
+- https://docs.aws.amazon.com/lambda/latest/dg/configuration-function-common.html
+- https://docs.aws.amazon.com/apigateway/latest/developerguide/limits.html
+- https://docs.aws.amazon.com/step-functions/latest/dg/concepts-error-handling.html
+- https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/client-config.html
+- https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/welcome.html
+concepts:
+- AWS.reliability-timeouts
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Context to state first: a seat hold is a short reservation that stops other buyers taking the
+  same seat for a few minutes. Holding and paying are two steps, so a failure in the middle must
+  be undone or finished later.
+
+  1. Seat hold: a short timeout, for example 2 seconds, and no retry storm. If the hold fails,
+     the user is told the seat is not available right now. Use a time-limited hold, so a
+     failed request releases its seats on its own.
+  2. Payment: an explicit read timeout, for example 10 seconds, with at most one retry. Every
+     payment request carries an idempotency key, so a retry cannot charge the card twice. If
+     the outcome is unknown after the timeout, mark the booking as pending and check the
+     provider's status with a background job. Do not release the seat or charge again blindly.
+  3. Confirmation message: send it through a queue, so the booking does not wait for email.
+     The queue absorbs a burst after the sale.
+  4. Circuit breaker: when the payment provider fails most calls over a short window, stop
+     sending new payments for a short period. Show users a clear wait message. Try again with a
+     few test calls, and resume when they succeed.
+  5. Setting the values: start from the provider's normal response time, add a margin, and
+     keep the total of all steps below the page's wait limit. Adjust after a load test.
+  6. Testing: run a load test with a fake slow payment service that waits 30 seconds. Check that
+     no booking is charged twice, no seat is held longer than the hold window, and the page
+     shows a clear message within the wait limit. Also test a sale with many buyers at once.
+
+  A reviewer should check the idempotency key, the pending state for unknown outcomes, the
+  circuit breaker rules, and the test plan with the slow provider.
+grader: manual-review
+status: PUBLISHED
