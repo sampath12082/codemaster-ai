@@ -1,0 +1,38 @@
+id: aws-22436-unused-volumes-keep-growing
+technology: AWS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Unused Volumes Keep Growing
+skills:
+- ec2
+- ebs
+- instance-lifecycle
+objectives:
+- Diagnose a growing set of leftover root volumes and fix the template and cleanup.
+statement: |
+  A cost review finds about 300 EBS volumes that are not attached to any instance. Their names say "root" and they come from servers that were replaced over the last six months. Each volume is between 30 and 50 GB. The launch template that builds the servers has this root setting, copied from an older template:
+
+  "DeleteOnTermination": false
+
+  Diagnose the cause. Name the first two checks you would make, and the changes you would make to the template and to the cleanup process.
+examples:
+- input: 'Scenario: Unused Volumes Keep Growing'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/preserving-volumes-on-termination.html
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/terminating-instances.html
+- https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_ModifyInstanceAttribute.html
+concepts:
+- AWS.ec2-root-volume-termination
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the launch template sets the root volume's DeleteOnTermination to false. When a server was terminated, its root volume was kept. Each replacement left one more volume, and nothing removed them.
+  First checks: 1) List volumes with status available, and their creation dates and tags, to confirm they came from the template. 2) Check the template version history, to see when the flag changed and which versions are still in use by the auto scaling group.
+  Changes: set the flag to true in the template and create a new version. Confirm that the group now uses that version. Then decide on the existing volumes: take snapshots of any that are needed, and delete the rest after a review.
+  Process: add a scheduled check that reports available volumes older than a set time, and an alarm when the count goes above a limit. Add a tag rule in the template so new volumes are tagged with the fleet name.
+  Production note: deleting volumes is permanent. Confirm each batch, and keep the snapshots until the team agrees.
+grader: manual-review
+status: PUBLISHED

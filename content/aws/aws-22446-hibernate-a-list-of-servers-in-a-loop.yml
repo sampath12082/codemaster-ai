@@ -1,0 +1,53 @@
+id: aws-22446-hibernate-a-list-of-servers-in-a-loop
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Hibernate a List of Servers in a Loop
+skills:
+- ec2
+- hibernation
+- instance-lifecycle
+objectives:
+- Refactor a repeated stop script into a loop with one list and a built-in wait.
+statement: |
+  A maintenance script hibernates three servers. It repeats the same stop line three times, and it checks each state with a sleep loop that polls every 30 seconds. The script is below.
+
+  ```bash
+  #!/bin/bash
+  aws ec2 stop-instances --region us-east-1 --instance-ids i-0aaaaaaaaaaaaaaa1 --hibernate
+  sleep 30
+  aws ec2 stop-instances --region us-east-1 --instance-ids i-0bbbbbbbbbbbbbbb2 --hibernate
+  sleep 30
+  aws ec2 stop-instances --region us-east-1 --instance-ids i-0ccccccccccccccc3 --hibernate
+  sleep 30
+  ```
+
+  Refactor it so the ids are kept in one list, the stop call is in one loop, and the wait uses the built-in wait command instead of sleep. Keep the hibernate flag. Explain in one sentence why one list is easier to maintain.
+examples:
+- input: 'Scenario: Hibernate a List of Servers in a Loop'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/Hibernate.html
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/Stop_Start.html
+- https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_StopInstances.html
+concepts:
+- AWS.ec2-hibernation
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  #!/bin/bash
+  set -e
+  REGION="us-east-1"
+  IDS=(i-0aaaaaaaaaaaaaaa1 i-0bbbbbbbbbbbbbbb2 i-0ccccccccccccccc3)
+
+  # Hibernate every server in the list, then wait for all of them to stop.
+  for id in "${IDS[@]}"; do
+    aws ec2 stop-instances --region "$REGION" --instance-ids "$id" --hibernate
+  done
+
+  aws ec2 wait instance-stopped --region "$REGION" --instance-ids "${IDS[@]}"
+  Why: one list means a new server is added in one place, and the stop and wait logic stays the same for all of them.
+grader: manual-review
+status: PUBLISHED

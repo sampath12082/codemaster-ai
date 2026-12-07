@@ -1,0 +1,57 @@
+id: aws-22433-use-the-real-root-device-name
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Use the Real Root Device Name
+skills:
+- ec2
+- ebs
+- instance-lifecycle
+objectives:
+- Refactor a boto3 function so it reads the root device name instead of guessing it.
+statement: |
+  A boto3 script turns off Delete on termination for the root volume. It guesses the device name, and it calls describe twice. The function is below.
+
+  ```python
+  import boto3
+
+  def keep_root(instance_id):
+      ec2 = boto3.client("ec2", region_name="us-east-1")
+      ec2.describe_instances(InstanceIds=[instance_id])
+      ec2.modify_instance_attribute(
+          InstanceId=instance_id,
+          BlockDeviceMappings=[{"DeviceName": "/dev/xvda", "Ebs": {"DeleteOnTermination": False}}],
+      )
+      resp = ec2.describe_instances(InstanceIds=[instance_id])
+      print(resp["Reservations"][0]["Instances"][0]["RootDeviceName"])
+  ```
+
+  Refactor the function so it reads the root device name from one describe call, uses that name in the change, and does not print. Keep the same region and the same flag setting. Explain in one sentence why reading the name is safer than guessing it.
+examples:
+- input: 'Scenario: Use the Real Root Device Name'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/preserving-volumes-on-termination.html
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/terminating-instances.html
+- https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_ModifyInstanceAttribute.html
+concepts:
+- AWS.ec2-root-volume-termination
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  import boto3
+
+  def keep_root(instance_id):
+      # Read the real root device name once, then change only that mapping.
+      ec2 = boto3.client("ec2", region_name="us-east-1")
+      resp = ec2.describe_instances(InstanceIds=[instance_id])
+      root_name = resp["Reservations"][0]["Instances"][0]["RootDeviceName"]
+      ec2.modify_instance_attribute(
+          InstanceId=instance_id,
+          BlockDeviceMappings=[{"DeviceName": root_name, "Ebs": {"DeleteOnTermination": False}}],
+      )
+  Why: AMIs use different root device names. A guessed name can fail, or it can name a different disk, so reading the name from the instance is the safe choice.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,38 @@
+id: aws-22431-the-data-volume-vanished-after-replacement
+technology: AWS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: The Data Volume Vanished After Replacement
+skills:
+- ec2
+- ebs
+- instance-lifecycle
+objectives:
+- Explain why a data volume was deleted and fix the flag and the replacement process.
+statement: |
+  A team replaces a database server by terminating it and launching a new one from a launch template. The app data was on a second volume, /dev/sdf, which the team thought would stay. After the replacement, the data volume is gone. The launch template has this block device mapping:
+
+  [{"DeviceName": "/dev/sdf", "Ebs": {"VolumeSize": 200, "DeleteOnTermination": true}}]
+
+  Explain why the data volume was deleted. Then say what you would change in the template and in the process, so the data survives the next replacement.
+examples:
+- input: 'Scenario: The Data Volume Vanished After Replacement'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/preserving-volumes-on-termination.html
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/terminating-instances.html
+- https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_ModifyInstanceAttribute.html
+concepts:
+- AWS.ec2-root-volume-termination
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the volume's DeleteOnTermination is true. When the instance was terminated, EC2 deleted that volume with it. The team assumed the data volume would stay, but the setting in the template decided that.
+  Fix in the template: set DeleteOnTermination to false for the data volume, and check the setting after the next launch.
+  Fix in the process: do not depend on a volume that is tied to one instance for data that must last. Take a snapshot before the replacement, and keep the snapshot. Move the data to a service that outlives the server if the database design allows it, such as a replicated database with backups.
+  Confirm: describe-instances and describe-volumes show the flag. Run a test replacement in a non-production group and check that the volume is still there, and that a restored copy matches the data.
+  Caution: a flag set to false leaves a volume behind when it is not used. Add a process to find and delete unused volumes after you confirm the data was moved.
+grader: manual-review
+status: PUBLISHED

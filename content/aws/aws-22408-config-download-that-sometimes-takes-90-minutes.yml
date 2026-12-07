@@ -1,0 +1,37 @@
+id: aws-22408-config-download-that-sometimes-takes-90-minutes
+technology: AWS
+versions:
+- CURRENT
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Config Download That Sometimes Takes 90 Minutes
+skills:
+- auto-scaling
+- lifecycle-hooks
+- instance-setup
+objectives:
+- Design a launch hook for a slow download, with heartbeats and a clear failure result.
+statement: |
+  An online shop runs a group of web servers. A new server must download a large config bundle before it can take traffic. Most of the time the download takes five minutes. On a bad day, the storage service is slow and it takes about 90 minutes. The team sets a launch lifecycle hook with the default heartbeat timeout.
+
+  Interviewer question: how would you use the lifecycle hook here, and what would you change so the slow days do not replace servers?
+
+  Answer in your own words. Cover the timeout, how the script sends heartbeats, what result to use on failure, and how you would test the change.
+examples:
+- input: 'Scenario: Config Download That Sometimes Takes 90 Minutes'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/autoscaling/ec2/userguide/lifecycle-hooks.html
+- https://docs.aws.amazon.com/autoscaling/ec2/APIReference/API_PutLifecycleHook.html
+- https://docs.aws.amazon.com/autoscaling/ec2/APIReference/API_CompleteLifecycleAction.html
+concepts:
+- AWS.ec2-lifecycle-hooks
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  The default heartbeat timeout is one hour. A 90 minute download passes it, so the default result (ABANDON) would replace servers that were still working.
+  Changes: 1) Set HeartbeatTimeout to a value above the realistic worst case, for example 7200 seconds if that is inside the allowed range in the API reference. 2) Have the download script call RecordLifecycleActionHeartbeat every few minutes while it works. Each heartbeat resets the timer, so a healthy download keeps the instance waiting. 3) End the hook with CONTINUE only after the bundle checksum passes. On a real failure, end with ABANDON so the server is replaced. 4) Add a retry limit to the download, so a broken download does not wait forever.
+  Testing: simulate a slow download in a test group with a short timeout, and check that heartbeats keep it alive. Then check that a corrupt bundle ends in ABANDON.
+  Interview point: a long timeout alone is not enough. Heartbeats show the work is still alive, and the retry limit stops a stuck job.
+grader: manual-review
+status: PUBLISHED

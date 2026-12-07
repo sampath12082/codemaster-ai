@@ -1,0 +1,37 @@
+id: aws-22412-encoder-fleet-with-drain-on-scale-in
+technology: AWS
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Encoder Fleet With Drain on Scale-In
+skills:
+- auto-scaling
+- lifecycle-hooks
+- instance-setup
+objectives:
+- Plan lifecycle hooks for a long-running worker fleet, with drain, heartbeats and failure handling.
+statement: |
+  A video company runs a fleet of encoder servers in an Auto Scaling group. Each encoder takes a job, turns a raw video into web formats, and writes the output to object storage. A job can run from 5 minutes to 3 hours. When the fleet scales in, the company must not stop a server in the middle of a job, and it must not lose output.
+
+  The company asks for a plan that uses lifecycle hooks. Write a short case study answer. Describe the launch hook, the termination hook, the timeouts and heartbeats, how a failed job is handled, and the production checks you would add. Explain the one place you would not use a hook.
+examples:
+- input: 'Scenario: Encoder Fleet With Drain on Scale-In'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/autoscaling/ec2/userguide/lifecycle-hooks.html
+- https://docs.aws.amazon.com/autoscaling/ec2/APIReference/API_PutLifecycleHook.html
+- https://docs.aws.amazon.com/autoscaling/ec2/APIReference/API_CompleteLifecycleAction.html
+concepts:
+- AWS.ec2-lifecycle-hooks
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Launch hook: the new encoder pulls its tools and a config file. It sends a heartbeat while it works, and ends the hook with CONTINUE when a test encode passes. A failed test ends with ABANDON, so the group replaces it.
+  Termination hook: when the group chooses an encoder to remove, the hook puts it into Terminating:Wait. The drain script stops taking new jobs and waits for the current job. Jobs can run up to 3 hours, so the heartbeat timeout must be set above that, and the script must send heartbeats while it waits. Use RecordLifecycleActionHeartbeat every few minutes.
+  Failed jobs: write progress to a queue or a state table. If the job cannot finish, put it back so another encoder picks it up. Output is written to object storage only after a complete encode, so a partial file is never published.
+  Limits of the hook: a hook cannot make a long job finish faster, and it cannot save a server that is killed by a hardware fault. Use checkpoints for those cases.
+  Where not to use a hook: for a scale-in that must end in a fixed short time for a cost reason, for example a schedule that must remove servers at 2 a.m. In that case a scale-in policy with shorter jobs, or a checkpoint design, fits better.
+  Production checks: alarm on instances in Terminating:Wait past a limit, on jobs older than the expected maximum, and on hook timeouts (ABANDON results). Test the drain with a long job before each release.
+grader: manual-review
+status: PUBLISHED

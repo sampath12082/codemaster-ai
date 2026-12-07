@@ -1,0 +1,43 @@
+id: aws-22444-the-cache-is-cold-after-every-restart
+technology: AWS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: The Cache Is Cold After Every Restart
+skills:
+- ec2
+- hibernation
+- instance-lifecycle
+objectives:
+- Find why a stop loses the cache and fix the stop call and the launch check.
+statement: |
+  A team stops their cache server each evening to save money, and starts it each morning. They believe the cache stays warm, because they stop the server with hibernation. Each morning the cache is empty, and the first hour of traffic is slow. The script used each evening is below.
+
+  ```bash
+  #!/bin/bash
+  set -e
+  ID="$1"
+  aws ec2 stop-instances --region us-east-1 --instance-ids "$ID"
+  aws ec2 wait instance-stopped --region us-east-1 --instance-ids "$ID"
+  ```
+
+  The team checks that the instance type is r5.large and that the root volume is encrypted. Find the cause and fix the script. Say how you would confirm that the next restart keeps the cache.
+examples:
+- input: 'Scenario: The Cache Is Cold After Every Restart'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/Hibernate.html
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/Stop_Start.html
+- https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_StopInstances.html
+concepts:
+- AWS.ec2-hibernation
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the script calls stop-instances without the --hibernate flag. A normal stop does not save RAM, so the cache is lost on every stop. The team's belief about hibernation came from the setting, but the script never asks for it.
+  Fix: add --hibernate to the stop call: aws ec2 stop-instances --region us-east-1 --instance-ids "$ID" --hibernate. Keep the wait line, so the script does not move on early.
+  Also check: describe-instances should show that hibernation was configured at launch. If it was not, the instance must be launched again with the setting, because it cannot be turned on later.
+  Confirm: after the change, run one evening cycle in a test instance, write a value into the cache, hibernate, start, and check the value is still there. Check the start time as well, to see the gain.
+grader: manual-review
+status: PUBLISHED

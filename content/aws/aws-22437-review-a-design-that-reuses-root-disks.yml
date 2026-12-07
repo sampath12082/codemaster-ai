@@ -1,0 +1,35 @@
+id: aws-22437-review-a-design-that-reuses-root-disks
+technology: AWS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review a Design That Reuses Root Disks
+skills:
+- ec2
+- ebs
+- instance-lifecycle
+objectives:
+- Review a design that reuses root disks, covering boot, data reuse and cost.
+statement: |
+  A platform team proposes this design for a stateful job runner. When a runner is terminated, its root disk stays (the flag is off). A new runner starts, finds an available root disk with the right tag, and attaches it as its root. The team says this makes restarts faster, because the packages are already on the disk.
+
+  Review the design. Name the strengths, the risks, and the changes you would ask for. Say how you would test it.
+examples:
+- input: 'Scenario: Review a Design That Reuses Root Disks'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/preserving-volumes-on-termination.html
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/terminating-instances.html
+- https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_ModifyInstanceAttribute.html
+concepts:
+- AWS.ec2-root-volume-termination
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Strengths: reusing a disk with packages already installed can speed up a start, and the team has a clear goal.
+  Risks: 1) A root disk cannot simply be attached as a new root. The root device must match the AMI and the boot setup, so the plan may not work as drawn. 2) Old disks can hold stale packages, old secrets, or logs. Reusing them spreads that risk to new runners. 3) Cost: every kept disk costs money, and the pool grows unless it is capped. 4) Tagging and matching the right disk is a new failure point. A wrong match can start a runner on a disk meant for another job.
+  Changes: use a baked image with the packages instead of reusing disks. Keep the root disk on termination. If data must survive, put it on a separate volume or in a service that outlives the runner. Cap the pool and clean up disks older than a set age.
+  Tests: start a runner from a baked image and time it. Check that a terminated runner leaves no disk behind, and that a second runner does not read the first job's data.
+grader: manual-review
+status: PUBLISHED

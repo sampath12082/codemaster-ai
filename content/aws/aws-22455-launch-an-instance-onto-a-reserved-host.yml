@@ -1,0 +1,47 @@
+id: aws-22455-launch-an-instance-onto-a-reserved-host
+technology: AWS
+versions:
+- CURRENT
+type: CODE_COMPLETION
+difficulty: MEDIUM
+level: L3
+title: Launch an Instance Onto a Reserved Host
+skills:
+- ec2
+- dedicated-hosts
+- cli
+objectives:
+- Write a run-instances call that places an instance on a named Dedicated Host.
+statement: |
+  A team wants one m5.large instance to run on a Dedicated Host they reserve for this purpose. The script below reserves the host and saves its id. Complete the line marked TODO, so one instance is launched onto that exact host, and its id is printed.
+
+  ```bash
+  #!/bin/bash
+  # Reserves one Dedicated Host for m5.large and launches one instance onto it.
+  set -e
+  REGION="us-east-1"
+  AZ="us-east-1a"
+  AMI_ID="ami-0123456789abcdef0"   # example id, use your own AMI
+
+  HOST_ID=$(aws ec2 allocate-hosts --region "$REGION" --availability-zone "$AZ" --instance-type m5.large --quantity 1 --query "HostIds[0]" --output text)
+
+  # TODO: launch one m5.large onto $HOST_ID and print its instance id
+  ```
+
+  Write the missing command. Then say in one sentence what the tenancy and the host id in the placement tell EC2.
+examples:
+- input: 'Scenario: Launch an Instance Onto a Reserved Host'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/dedicated-hosts-overview.html
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/dedicated-instance.html
+- https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_AllocateHosts.html
+concepts:
+- AWS.ec2-dedicated-hosts
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Missing line: aws ec2 run-instances --region "$REGION" --image-id "$AMI_ID" --instance-type m5.large --count 1 --placement "Tenancy=host,HostId=$HOST_ID" --query "Instances[0].InstanceId" --output text
+  One sentence: the tenancy host tells EC2 to use a Dedicated Host, and the host id names the exact host to use, so the launch fails instead of landing on other hardware if the host is full.
+  Note: allocate-hosts does not start any instance. The host is billed from allocation, so release it when the team no longer needs it.
+grader: manual-review
+status: PUBLISHED

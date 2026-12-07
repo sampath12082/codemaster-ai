@@ -1,0 +1,52 @@
+id: aws-22416-launch-brokers-into-partition-groups
+technology: AWS
+versions:
+- CURRENT
+type: CODE_COMPLETION
+difficulty: MEDIUM
+level: L3
+title: Launch Brokers Into Partition Groups
+skills:
+- ec2
+- placement-groups
+- cli
+objectives:
+- Write a run-instances call that places a server in a chosen partition.
+statement: |
+  A team runs three Kafka brokers. Each broker must land in a different partition of a partition placement group, so one rack failure does not take out every broker. The script below creates the group, then loops over partitions 1 to 3. Complete the line inside the loop that launches one broker into partition $i.
+
+  ```bash
+  #!/bin/bash
+  # Creates a partition group and launches one broker in each partition.
+  set -e
+  REGION="us-east-1"
+  GROUP="kafka-part"
+  AMI_ID="ami-0123456789abcdef0"   # example id, use your own AMI
+  INSTANCE_TYPE="m5.large"
+
+  aws ec2 create-placement-group --region "$REGION" --group-name "$GROUP" --strategy partition --partition-count 3
+
+  for i in 1 2 3; do
+    # TODO: launch one broker into partition $i of the group
+    :
+  done
+  ```
+
+  Write the missing command. Then say in one sentence why the partition number is set per broker.
+examples:
+- input: 'Scenario: Launch Brokers Into Partition Groups'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/placement-groups.html
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/placement-strategies.html
+- https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_CreatePlacementGroup.html
+concepts:
+- AWS.ec2-placement-groups
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Missing line: aws ec2 run-instances --region "$REGION" --image-id "$AMI_ID" --instance-type "$INSTANCE_TYPE" --count 1 --placement "GroupName=$GROUP,PartitionNumber=$i"
+  The --placement value names the group and the partition. Each loop run puts one broker in its own partition.
+  One sentence: setting the partition number per broker is what spreads the brokers across partitions, so one rack failure does not stop all three.
+  Note: the group must be created with a partition strategy and a partition count before the launch lines run, as this script does. Also check that the instance type and the zone support the group. Other settings (subnet, key, security groups) are left out for brevity.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,53 @@
+id: aws-22407-complete-the-hook-after-setup-not-before
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Complete the Hook After Setup, Not Before
+skills:
+- auto-scaling
+- lifecycle-hooks
+- instance-setup
+objectives:
+- Reorder a setup script so the lifecycle hook is ended once, after setup, with a result that matches the outcome.
+statement: |
+  A setup script works, but it has a bug in its order. It ends the hook first and then runs the setup. That lets the instance go into service before the app is ready. The script is below.
+
+  ```bash
+  #!/bin/bash
+  ID="$1"
+  aws autoscaling complete-lifecycle-action --auto-scaling-group-name web-asg --lifecycle-hook-name app-ready --instance-id "$ID" --lifecycle-action-result CONTINUE
+  /opt/app/install.sh
+  /opt/app/start.sh
+  ```
+
+  Refactor it so that the setup runs first, the hook is ended once, and the result depends on whether the setup worked. Keep the same group name and hook name. Explain in two sentences why the order matters.
+examples:
+- input: 'Scenario: Complete the Hook After Setup, Not Before'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/autoscaling/ec2/userguide/lifecycle-hooks.html
+- https://docs.aws.amazon.com/autoscaling/ec2/APIReference/API_PutLifecycleHook.html
+- https://docs.aws.amazon.com/autoscaling/ec2/APIReference/API_CompleteLifecycleAction.html
+concepts:
+- AWS.ec2-lifecycle-hooks
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  #!/bin/bash
+  # Runs setup first, then ends the hook once with the right result.
+  ASG_NAME="web-asg"
+  HOOK_NAME="app-ready"
+  INSTANCE_ID="$1"
+
+  RESULT="ABANDON"
+  if /opt/app/install.sh && /opt/app/start.sh; then
+    RESULT="CONTINUE"
+  fi
+
+  # End the hook one time, after setup. ABANDON when setup failed.
+  aws autoscaling complete-lifecycle-action --auto-scaling-group-name "$ASG_NAME" --lifecycle-hook-name "$HOOK_NAME" --instance-id "$INSTANCE_ID" --lifecycle-action-result "$RESULT"
+  Why the order matters: a hook that is ended early puts the instance into service before the app runs, so the load balancer can send it traffic too soon. The result must come from the setup, so the completion call has to come last.
+grader: manual-review
+status: PUBLISHED

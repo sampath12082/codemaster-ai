@@ -1,0 +1,35 @@
+id: aws-22411-review-a-lambda-driven-hook-design
+technology: AWS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review a Lambda-Driven Hook Design
+skills:
+- auto-scaling
+- lifecycle-hooks
+- instance-setup
+objectives:
+- Review a queue and function design for a lifecycle hook, covering time limits and retries.
+statement: |
+  A team wants a launch hook. The design: the hook sends a notification to an SQS queue. A Lambda function reads the queue, runs the setup for the instance, and then calls complete-lifecycle-action. The setup takes between 2 and 20 minutes. The team wants a review before they build it.
+
+  Review the design. Name the strengths, the risks, and the changes you would ask for. Say how you would test retries and duplicate messages.
+examples:
+- input: 'Scenario: Review a Lambda-Driven Hook Design'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/autoscaling/ec2/userguide/lifecycle-hooks.html
+- https://docs.aws.amazon.com/autoscaling/ec2/APIReference/API_PutLifecycleHook.html
+- https://docs.aws.amazon.com/autoscaling/ec2/APIReference/API_CompleteLifecycleAction.html
+concepts:
+- AWS.ec2-lifecycle-hooks
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Strengths: the queue decouples the group from the setup work, and the hook keeps the instance out of service until the Lambda reports back.
+  Risks: 1) A Lambda function has a maximum run time (15 minutes), and the setup can take 20. The job can be cut off before it finishes. Move long setup to a worker that is not time limited, or split the setup into steps. 2) Messages can be delivered more than once. The completion call must be safe to repeat, and the setup must be idempotent (running it twice does no harm). 3) If the Lambda fails before the complete call, the hook waits until the heartbeat timeout. The team needs heartbeats or a timeout that covers the real maximum. 4) The Lambda role needs permission to call the complete action on that group only. 5) A dead-letter queue is needed for messages that keep failing, with an alarm.
+  Changes to ask for: set the hook timeout above the worst case, send heartbeats from the worker, use an idempotency key (for example the instance id and hook name) in the setup, and add a dead-letter queue.
+  Tests: send the same message twice and check that the second run does nothing. Force a failure mid-setup and check that the hook ends with ABANDON or that the job resumes. Test a 20 minute run.
+grader: manual-review
+status: PUBLISHED

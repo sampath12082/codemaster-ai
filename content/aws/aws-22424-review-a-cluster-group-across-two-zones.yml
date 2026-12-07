@@ -1,0 +1,35 @@
+id: aws-22424-review-a-cluster-group-across-two-zones
+technology: AWS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review a Cluster Group Across Two Zones
+skills:
+- ec2
+- placement-groups
+- availability
+objectives:
+- Review a cluster group used in an auto scaling design across zones.
+statement: |
+  A team runs a simulation service on 20 instances. They chose a cluster placement group for low latency. They also created two subnets in two zones and put the auto scaling group across both zones, so the service stays up if one zone fails. The design was reviewed by a colleague who did not raise a concern.
+
+  Review the design. Name what works, what is wrong, and the changes you would ask for. Say how you would test the zone failure case.
+examples:
+- input: 'Scenario: Review a Cluster Group Across Two Zones'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/placement-groups.html
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/placement-strategies.html
+- https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_CreatePlacementGroup.html
+concepts:
+- AWS.ec2-placement-groups
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  What works: a cluster group gives the low latency the simulation needs, and the team has thought about failover.
+  What is wrong: a cluster group is in one Availability Zone. An auto scaling group across two zones cannot put all instances into a cluster group in both zones, so launches in the second zone will fail or the design will not work as drawn. The zone failure goal is also not met, because the cluster group is tied to one zone.
+  Changes: 1) Choose one zone for the cluster group and make the simulation restart in that zone if it fails. 2) Keep a copy of the job state (checkpoints) in a service that spans zones, so a restart can resume. 3) If zone-level availability is the real goal, the simulation may need a different placement, such as spread groups for control parts, or a design that does not need a single low latency group.
+  Tests: simulate a zone failure in a test account and check the restart time and the checkpoint restore. Check the group placement after each launch.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,41 @@
+id: aws-22410-scale-in-takes-an-hour-per-instance
+technology: AWS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Scale-In Takes an Hour per Instance
+skills:
+- auto-scaling
+- lifecycle-hooks
+- instance-setup
+objectives:
+- Diagnose a termination hook that never completes and fix the completion path.
+statement: |
+  A group of background workers scales in at night. Each instance has a termination lifecycle hook. The hook is meant to drain jobs before the instance stops. Since last week, each scale-in step takes about an hour per instance, and the group shows many instances in the Terminating:Wait state. The team sees these log lines on a few instances:
+
+  drain: waiting for 12 jobs
+  drain: job 7741 failed to report, retrying
+  drain: exit 1 (queue client timeout)
+
+  The hook default heartbeat timeout is one hour. Nothing calls complete-lifecycle-action in the error path.
+
+  Diagnose the cause. Explain the likely chain of events, the first two checks you would make, and the change you would make to the hook script and its settings.
+examples:
+- input: 'Scenario: Scale-In Takes an Hour per Instance'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/autoscaling/ec2/userguide/lifecycle-hooks.html
+- https://docs.aws.amazon.com/autoscaling/ec2/APIReference/API_PutLifecycleHook.html
+- https://docs.aws.amazon.com/autoscaling/ec2/APIReference/API_CompleteLifecycleAction.html
+concepts:
+- AWS.ec2-lifecycle-hooks
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Likely chain: the drain script hits a queue client timeout and exits 1. Because it exits without calling complete-lifecycle-action, the hook stays in Terminating:Wait. Nothing ends the wait until the one-hour heartbeat timeout passes, and then the default result applies. The group therefore takes about an hour per instance.
+  First checks: 1) Use aws autoscaling describe-auto-scaling-instances and the group's activity history to confirm which instances are in Terminating:Wait and how long they have been there. 2) Check the drain script log for the timeout and the queue client settings, such as the connection timeout and retry count.
+  Changes: wrap the drain in a trap on EXIT, so complete-lifecycle-action runs on success and on failure. Set the result to CONTINUE after a clean drain. After a failure, move the unfinished jobs back to the queue, then end the hook with CONTINUE so the instance can stop. Review the heartbeat timeout, and send heartbeats while a real drain runs. Do not just shorten the timeout, because the timeout hides the missing completion call.
+  Production note: alarm on instances in Terminating:Wait longer than a set number of minutes.
+grader: manual-review
+status: PUBLISHED

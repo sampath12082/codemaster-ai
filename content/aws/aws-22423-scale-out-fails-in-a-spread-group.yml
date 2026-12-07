@@ -1,0 +1,35 @@
+id: aws-22423-scale-out-fails-in-a-spread-group
+technology: AWS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Scale-Out Fails in a Spread Group
+skills:
+- ec2
+- placement-groups
+- availability
+objectives:
+- Diagnose a scale-out refused by a spread group cap and fix the zone layout.
+statement: |
+  A web tier uses a spread placement group with its instances in one zone. Traffic rises, and the auto scaling group tries to add an instance. The new launch fails with a placement error, and the group stays at the same count. The group already has seven running instances in that zone. The team had planned to add two more web servers at the peak.
+
+  Diagnose the problem. Explain the cause, the first checks you would make, and the fix you would suggest. Say what you would do if the team still needs more capacity in that zone.
+examples:
+- input: 'Scenario: Scale-Out Fails in a Spread Group'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/placement-groups.html
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/placement-strategies.html
+- https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_CreatePlacementGroup.html
+concepts:
+- AWS.ec2-placement-groups
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: a spread placement group allows seven running instances per Availability Zone. The group is full in that zone, so the new launch is refused. The scaling policy did not know the cap, so it kept trying.
+  First checks: 1) Count the running instances in the group by zone, with describe-instances filtered by the group name. 2) Check the auto scaling activity history for the placement error and the zone. 3) Confirm the group's strategy is spread, not cluster or partition.
+  Fix: spread the web tier across zones. A spread group can span zones, and the limit is per zone, so seven in each of three zones gives 21 instances. Set the auto scaling group to use more than one subnet in different zones.
+  If more in one zone is still needed: split the tier into two groups, or use a partition group if the instances do not need to be on separate hardware each. Plan the cap into the capacity forecast, and alarm when the group is near seven in a zone.
+grader: manual-review
+status: PUBLISHED

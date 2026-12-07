@@ -1,0 +1,51 @@
+id: aws-22403-finish-the-launch-hook-from-a-setup-script
+technology: AWS
+versions:
+- CURRENT
+type: CODE_COMPLETION
+difficulty: MEDIUM
+level: L3
+title: Finish the Launch Hook From a Setup Script
+skills:
+- auto-scaling
+- lifecycle-hooks
+- cli
+objectives:
+- Write the CompleteLifecycleAction call that ends a launch hook with the right result.
+statement: |
+  A setup script runs on each new instance during a launch hook. It takes the instance id as its first argument. The script below runs the setup and picks a result. Complete the last line, so the hook is ended with the chosen result.
+
+  ```bash
+  #!/bin/bash
+  # Usage: ./hook.sh <instance-id>
+  ASG_NAME="web-asg"
+  HOOK_NAME="app-ready"
+  INSTANCE_ID="$1"
+
+  if /opt/app/configure.sh; then
+    RESULT="CONTINUE"
+  else
+    RESULT="ABANDON"
+  fi
+
+  # TODO: end the lifecycle hook with $RESULT for this instance
+  ```
+
+  Write the missing command. Then say in one sentence what happens to the instance when the result is ABANDON during a launch.
+examples:
+- input: 'Scenario: Finish the Launch Hook From a Setup Script'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/autoscaling/ec2/userguide/lifecycle-hooks.html
+- https://docs.aws.amazon.com/autoscaling/ec2/APIReference/API_PutLifecycleHook.html
+- https://docs.aws.amazon.com/autoscaling/ec2/APIReference/API_CompleteLifecycleAction.html
+concepts:
+- AWS.ec2-lifecycle-hooks
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Missing line: aws autoscaling complete-lifecycle-action --auto-scaling-group-name "$ASG_NAME" --lifecycle-hook-name "$HOOK_NAME" --instance-id "$INSTANCE_ID" --lifecycle-action-result "$RESULT"
+  The command names the group, the hook and the instance, and passes the result. Auto Scaling then moves the instance on.
+  One sentence: with ABANDON during a launch, the instance is terminated and Auto Scaling starts a replacement.
+  Common mistake: a script that exits early on a failure never reaches this line, so the hook waits until the timeout. Handle the failure branch in the same script, as this one does.
+grader: manual-review
+status: PUBLISHED

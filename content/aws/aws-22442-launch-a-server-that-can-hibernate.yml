@@ -1,0 +1,48 @@
+id: aws-22442-launch-a-server-that-can-hibernate
+technology: AWS
+versions:
+- CURRENT
+type: CODE_COMPLETION
+difficulty: MEDIUM
+level: L3
+title: Launch a Server That Can Hibernate
+skills:
+- ec2
+- hibernation
+- cli
+objectives:
+- Write a run-instances call that turns hibernation on and sets an encrypted root.
+statement: |
+  A team needs a server that can hibernate to keep a warm cache. The script below sets the values and has one missing step. Complete the line marked TODO, so the instance is launched with hibernation turned on and an encrypted 64 GB root volume.
+
+  ```bash
+  #!/bin/bash
+  # Launches one server that can be hibernated later.
+  set -e
+  REGION="us-east-1"
+  AMI_ID="ami-0123456789abcdef0"   # example id, use your own AMI
+  INSTANCE_TYPE="r5.large"
+  ROOT_SIZE_GB=64                  # must hold the RAM plus the OS
+  ROOT_DEVICE="/dev/xvda"          # the device name depends on the AMI
+
+  # TODO: run one instance with hibernation on, and print its id
+  ```
+
+  Write the missing command. Then say in one sentence why the root device name must come from the AMI.
+examples:
+- input: 'Scenario: Launch a Server That Can Hibernate'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/Hibernate.html
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/Stop_Start.html
+- https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_StopInstances.html
+concepts:
+- AWS.ec2-hibernation
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Missing line: aws ec2 run-instances --region "$REGION" --image-id "$AMI_ID" --instance-type "$INSTANCE_TYPE" --count 1 --hibernation-options Configured=true --block-device-mappings "[{\"DeviceName\":\"$ROOT_DEVICE\",\"Ebs\":{\"VolumeSize\":$ROOT_SIZE_GB,\"Encrypted\":true}}]" --query "Instances[0].InstanceId" --output text
+  The hibernation option is set at launch. The block device mapping gives the root an encrypted volume of the chosen size.
+  One sentence: the root device name must match the one the AMI uses, because a wrong name either fails or adds a second disk and leaves the real root unencrypted.
+  Check: describe-instances should show the hibernation option as configured, and the root volume as encrypted.
+grader: manual-review
+status: PUBLISHED

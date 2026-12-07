@@ -1,0 +1,45 @@
+id: aws-22418-cluster-launch-keeps-failing-at-the-fifth-instance
+technology: AWS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Cluster Launch Keeps Failing at the Fifth Instance
+skills:
+- ec2
+- placement-groups
+- availability
+objectives:
+- Fix a cluster group launch that is requested one instance at a time.
+statement: |
+  A research team needs five instances in one cluster placement group so they can talk with low latency. Their script launches one instance per call in a loop, all into the same group and the same Availability Zone. The first four start. The fifth call fails with an insufficient capacity error. The script is below.
+
+  ```bash
+  #!/bin/bash
+  set -e
+  for n in 1 2 3 4 5; do
+    aws ec2 run-instances --region us-east-1 --image-id ami-0123456789abcdef0 \
+      --instance-type c5.9xlarge --count 1 --placement "GroupName=hpc-cluster" \
+      --subnet-id subnet-0123456789abcdef0
+  done
+  ```
+
+  Find the likely cause. Say what you would change, and what you would do if the same error comes back after the change.
+examples:
+- input: 'Scenario: Cluster Launch Keeps Failing at the Fifth Instance'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/placement-groups.html
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/placement-strategies.html
+- https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_CreatePlacementGroup.html
+concepts:
+- AWS.ec2-placement-groups
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Likely cause: the instances are requested one at a time. Each call asks EC2 for a single slot in the group, so the group is filled piece by piece and the last request may not find enough capacity of that type in that zone. A cluster group is also in one zone, so there is no other zone to try.
+  Change: send one run-instances call with --count 5 and the same placement, so all five are requested together. Use one subnet in the zone that the group is in.
+  If the error returns: try another instance type that the team can also use, or launch at a different time. Check the capacity guidance in the EC2 placement docs. Do not split the group across zones, because a cluster group cannot span zones.
+  Also: make the script fail clearly. The set -e flag stops on the first error, so the team sees the failure. Add a check that all five instances are running before the job starts.
+grader: manual-review
+status: PUBLISHED

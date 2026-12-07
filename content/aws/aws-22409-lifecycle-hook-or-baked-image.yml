@@ -1,0 +1,36 @@
+id: aws-22409-lifecycle-hook-or-baked-image
+technology: AWS
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Lifecycle Hook or Baked Image
+skills:
+- auto-scaling
+- lifecycle-hooks
+- instance-setup
+objectives:
+- Pick between a launch hook and a baked image, with reasons and costs.
+statement: |
+  A team runs a group of API servers. Each server needs a small agent and a config file. Today the team installs the agent with user data at boot, which takes about 40 seconds. They are thinking of two options: (a) a launch lifecycle hook that runs a longer setup and waits for a health check before the server is in service, or (b) building a new machine image with the agent and config already in it, and keeping user data for the few values that change per launch.
+
+  Write a short design decision. State the choice, the reasons, the costs, and when you would choose the other option.
+examples:
+- input: 'Scenario: Lifecycle Hook or Baked Image'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/autoscaling/ec2/userguide/lifecycle-hooks.html
+- https://docs.aws.amazon.com/autoscaling/ec2/APIReference/API_PutLifecycleHook.html
+- https://docs.aws.amazon.com/autoscaling/ec2/APIReference/API_CompleteLifecycleAction.html
+concepts:
+- AWS.ec2-lifecycle-hooks
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Decision: start with a baked image for the stable parts (the agent and the base config). Keep user data for the small per-launch values, such as the environment name. Add a lifecycle hook only if a real check must finish before traffic, for example a health check that can take minutes.
+  Why: a baked image removes most boot work, so launches are faster and more repeatable. A hook adds a wait, a timeout to tune, and a script that must always call completion. The team already has a 40 second boot, which is short, so a hook for that alone adds risk.
+  Costs: a baked image needs a build pipeline and an image update each time the agent changes. Old images must be tracked and retired.
+  When to choose the hook: the setup depends on another system that is slow or varies a lot, and must succeed before traffic. Do not choose a hook just to avoid building an image.
+  Production angle: whichever option you pick, add a health check on the load balancer, so a broken server stops getting traffic even if the hook passed.
+grader: manual-review
+status: PUBLISHED

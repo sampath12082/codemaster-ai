@@ -1,0 +1,36 @@
+id: aws-22435-keep-the-root-disk-or-snapshot-it
+technology: AWS
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Keep the Root Disk or Snapshot It
+skills:
+- ec2
+- ebs
+- instance-lifecycle
+objectives:
+- Choose between keeping a root disk and snapshotting it before removal, with costs.
+statement: |
+  A company runs a set of image processing servers. A job sometimes fails in a way that needs a look at the disk after the server is gone. The team is choosing between two options for failed servers: (a) turn off Delete on termination for the root volume on every server, so the disk stays after termination, or (b) keep the default, and have a termination step take a snapshot of the root volume before the server is removed, for failed servers only.
+
+  Write a short design decision. State the choice, the reasons, the costs and risks, and when you would choose the other option.
+examples:
+- input: 'Scenario: Keep the Root Disk or Snapshot It'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/preserving-volumes-on-termination.html
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/terminating-instances.html
+- https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_ModifyInstanceAttribute.html
+concepts:
+- AWS.ec2-root-volume-termination
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Decision: option (b). Keep the default delete, and take a snapshot of the root volume before removing a failed server.
+  Why: a snapshot is a copy you can restore to a new volume, and it can be kept for a set time with a policy. A kept root volume with the flag off stays attached to nothing, keeps costing money, and is easy to forget. Option (b) also limits the snapshots to failed servers.
+  Costs and risks: the snapshot step must run before the server is removed, so it needs a lifecycle hook or a check in the removal job. Snapshots cost money too, so set a retention time.
+  When to choose option (a): a small set of servers where the team wants the live disk, and a clear cleanup rule is in place. Even then, use a tag and a cleanup check.
+  Production angle: test the failure path, and confirm you can restore a snapshot and start a server from it.
+grader: manual-review
+status: PUBLISHED
