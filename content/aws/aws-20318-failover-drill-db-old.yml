@@ -1,0 +1,40 @@
+id: aws-20318-failover-drill-db-old
+technology: AWS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Failover Drill Fails to Connect
+skills:
+- disaster-recovery
+- rto
+- rpo
+- backup
+- pilot-light
+objectives:
+- Find why a pilot light drill fails, from stale data and stale images.
+statement: |
+  A team runs a failover drill for a pilot light setup. It turns off the main Region on purpose, then starts the DR stack. The application in the DR Region cannot read orders. The logs show an error about an old database schema. The facts are:
+  - The DR database was restored last Tuesday from a snapshot copy. Nobody has restored it since.
+  - The DR application servers use a machine image (AMI) built three months ago.
+  - The runbook says: "Start the application servers. Then change DNS."
+  - The DR drill has not been run in the last two years.
+
+  List the most likely causes, in order. Then list what the runbook must add to make the next drill pass.
+examples:
+- input: 'Scenario: Failover Drill Fails to Connect'
+  output: Ordered likely causes and runbook changes.
+reference_links:
+- https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html
+- https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/disaster-recovery-dr.html
+- https://docs.aws.amazon.com/aws-backup/latest/devguide/cross-region-backup.html
+concepts:
+- AWS.dr-strategies
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Causes: (1) the database copy is out of date compared with the schema the new app expects, because nobody refreshed or migrated it; (2) the machine image is old, so the app code does not match the schema; (3) the runbook has no step to check the data or to run schema migrations; (4) the drill has not been tested, so no one knew these gaps.
+  Runbook additions: a scheduled copy of the latest snapshot to the DR Region, with a check of its age against the RPO; an image build from the same pipeline as production, with a version tag; a step that checks the schema version before the app starts; a step that compares the time of the last data copy with the RPO; a rule to run the drill on a schedule and record the real RTO and RPO.
+  Good answers focus on the stale data and the stale image, and they do not blame the DNS change alone.
+grader: manual-review
+status: PUBLISHED

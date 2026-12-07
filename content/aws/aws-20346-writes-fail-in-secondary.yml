@@ -1,0 +1,37 @@
+id: aws-20346-writes-fail-in-secondary
+technology: AWS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Writes Fail in the Secondary Region
+skills:
+- aurora
+- global-database
+- failover
+- replication-lag
+objectives:
+- Find why writes fail on a secondary cluster and choose a quick and a lasting fix.
+statement: |
+  The app in eu-west-1 is set to use the reader endpoint of the secondary Aurora cluster for all its database work. Reads work. Every insert and update fails with a read-only error. The team says the app worked before the Region was added. Write forwarding is off on the secondary cluster. The app code also sends writes through the same connection.
+
+  Find the most likely cause. Then list two fixes, one quick and one lasting.
+examples:
+- input: 'Scenario: Writes Fail in the Secondary Region'
+  output: The cause (read-only secondary), a quick fix and a lasting fix.
+reference_links:
+- https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-global-database.html
+- https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-global-database-disaster-recovery.html
+- https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-global-database-write-forwarding.html
+- https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Concepts.AuroraHighAvailability.html
+concepts:
+- AWS.aurora-global-database
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the secondary cluster is read-only, and write forwarding is off. The reader endpoint does not accept writes unless forwarding is on, and the app sends writes there.
+  Quick fix: send the writes to the primary cluster endpoint in us-east-1, or turn on write forwarding for the secondary cluster and check the write path with a test insert.
+  Lasting fix: split the app's connections. Writes use a writer path that is known to be correct in each Region, and reads use the local reader endpoint. Add a test that fails if a write is sent to a read-only connection.
+  Good answers name the read-only state first, and they do not suggest only retrying the writes.
+grader: manual-review
+status: PUBLISHED

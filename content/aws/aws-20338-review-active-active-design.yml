@@ -1,0 +1,42 @@
+id: aws-20338-review-active-active-design
+technology: AWS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review a Three-Region Active-Active Design
+skills:
+- multi-region
+- active-active
+- replication
+- conflicts
+objectives:
+- Review a three-Region write design for conflicts, delay, failover and capacity.
+statement: |
+  A team proposes this design for its checkout service.
+  - Writes are accepted in three Regions.
+  - No conflict rule is written down. The team says conflicts are unlikely.
+  - Replication delay between the Regions is not measured.
+  - Failover is a manual DNS change with a time to live (TTL) of 300 seconds.
+  - Health checks look only at the web servers, not at the database.
+  - Each Region runs at 60 percent of its capacity, so a failover adds no load.
+
+  Review the design. List the findings in order of impact. For each finding, say what the team should change.
+examples:
+- input: 'Scenario: Review a Three-Region Active-Active Design'
+  output: Ranked findings and changes for the design.
+reference_links:
+- https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/disaster-recovery-dr.html
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/globaltables_HowItWorks.html
+- https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy.html
+- https://docs.aws.amazon.com/global-accelerator/latest/dg/what-is-global-accelerator.html
+concepts:
+- AWS.multi-region-active-active
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Findings: (1) no conflict rule for writes in three places, so data can be silently overwritten; (2) replication delay is not measured, so the team cannot tell whether a customer's latest write is visible in another Region; (3) the failover is slow and manual, with a 300-second TTL that clients may cache for longer; (4) health checks miss the database, so a Region can look healthy while checkouts fail; (5) the capacity claim is wrong for a failure. If one Region fails, the other two must carry its load, which needs more than 60 percent in each Region if the Regions are equal.
+  Changes: write the conflict rule for each type of data, and avoid writes to the same item in several Regions where possible; measure replication delay and alert on it; automate the traffic change with a health check that tests the checkout path; size each Region for a failover; test the failover in a drill.
+  Good reviews separate facts from guesses and use the numbers.
+grader: manual-review
+status: PUBLISHED

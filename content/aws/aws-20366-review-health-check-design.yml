@@ -1,0 +1,37 @@
+id: aws-20366-review-health-check-design
+technology: AWS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review a Health Check That Always Passes
+skills:
+- route-53
+- failover
+- health-checks
+- dns-ttl
+objectives:
+- Review a health check design that misses real failures and propose a deeper check.
+statement: |
+  A team's failover pair uses a health check on /health. The endpoint returns HTTP 200 when the web process is running. It does not check the database or any other dependency. During a test, the database was stopped, and the health check kept passing. Users saw errors for 40 minutes, and no failover happened.
+
+  Review the health check design. List the findings in order of impact. Propose a better health check and say what you would not check.
+examples:
+- input: 'Scenario: Review a Health Check That Always Passes'
+  output: Ranked findings, a better health check design, and what not to check.
+reference_links:
+- https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover.html
+- https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover-determining-health-of-endpoints.html
+- https://docs.aws.amazon.com/r53recovery/latest/dg/what-is-route53-recovery.html
+- https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/disaster-recovery-dr.html
+concepts:
+- AWS.multi-region-failover
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Findings: (1) the health check tests only that the web process runs, so it cannot see a database failure; (2) the failover therefore never fires for the failure users feel; (3) the test did not cover the database path, so the gap stayed hidden; (4) there is no alert on user errors, so the gap was found by users or by a drill.
+  Better check: a separate path, such as /health/deep, that performs a simple read from the database and checks a required dependency. Keep the check light, so it does not overload the database. Set a sensible threshold, so a single slow reply does not cause a switch.
+  Do not check: every internal service, or third-party systems that the Region does not control. A failover caused by a third-party outage can make the situation worse.
+  Good answers balance a deep check with the risk of false failovers.
+grader: manual-review
+status: PUBLISHED

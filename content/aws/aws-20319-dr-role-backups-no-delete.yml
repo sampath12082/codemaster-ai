@@ -1,0 +1,64 @@
+id: aws-20319-dr-role-backups-no-delete
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: A DR Role That Can Read Backups But Not Delete Them
+skills:
+- iam
+- s3
+- backup
+- disaster-recovery
+objectives:
+- Write an IAM policy that allows restore reads and explicitly denies deletes of backups.
+statement: |
+  Write one IAM identity-based policy, as JSON, for a role named dr-restore-role in account 111122223333. The role restores data from a backup bucket. The bucket is named orders-backups-111122223333.
+
+  The policy must:
+  1. Allow listing the bucket, with the s3:ListBucket action on the bucket ARN.
+  2. Allow reading objects, with the s3:GetObject action on the objects in the bucket.
+  3. Deny deleting objects, with an explicit Deny for s3:DeleteObject and s3:DeleteObjectVersion on the objects in the bucket.
+
+  Use the bucket ARN arn:aws:s3:::orders-backups-111122223333 and the object ARN arn:aws:s3:::orders-backups-111122223333/*. Do not use a wildcard in an action name. Output only the JSON document.
+
+  Worked example of the rule: the Deny on delete must still win if another statement allows delete. Explicit Deny always wins in IAM.
+examples:
+- input: 'Scenario: A DR Role That Can Read Backups But Not Delete Them'
+  output: A valid IAM policy JSON with an Allow list, an Allow read and an explicit Deny on delete.
+reference_links:
+- https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html
+- https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/disaster-recovery-dr.html
+- https://docs.aws.amazon.com/aws-backup/latest/devguide/cross-region-backup.html
+concepts:
+- AWS.dr-strategies
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  {
+    "Version": "2012-10-17",
+    "Statement": [
+      {
+        "Sid": "ListBackupBucket",
+        "Effect": "Allow",
+        "Action": "s3:ListBucket",
+        "Resource": "arn:aws:s3:::orders-backups-111122223333"
+      },
+      {
+        "Sid": "ReadBackups",
+        "Effect": "Allow",
+        "Action": "s3:GetObject",
+        "Resource": "arn:aws:s3:::orders-backups-111122223333/*"
+      },
+      {
+        "Sid": "DenyDeletingBackups",
+        "Effect": "Deny",
+        "Action": ["s3:DeleteObject", "s3:DeleteObjectVersion"],
+        "Resource": "arn:aws:s3:::orders-backups-111122223333/*"
+      }
+    ]
+  }
+
+  Checks: the bucket ARN is used for ListBucket, and the /* object ARN is used for GetObject and the Deny. The Deny is explicit, so it wins over any Allow for delete that the role might get elsewhere. This policy does not replace a bucket policy or Object Lock; a backup owner may also use those.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,59 @@
+id: aws-20334-one-write-path
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Two Copy-Paste Writers Become One
+skills:
+- dynamodb
+- multi-region
+- sdk
+objectives:
+- Refactor copy-paste region writers into one loop over a list of Regions.
+statement: |
+  The Python code below saves an order to two DynamoDB tables, one in us-east-1 and one in eu-west-1. Both functions repeat the same steps.
+
+  ```python
+  import boto3
+
+  def save_order_us(order):
+      table = boto3.resource("dynamodb", region_name="us-east-1").Table("orders")
+      table.put_item(Item=order)
+      print("saved in us-east-1")
+
+  def save_order_eu(order):
+      table = boto3.resource("dynamodb", region_name="eu-west-1").Table("orders")
+      table.put_item(Item=order)
+      print("saved in eu-west-1")
+  ```
+
+  Refactor the code into one function, save_order(order, regions), where regions is a list such as ["us-east-1", "eu-west-1"]. The function must save the order to each Region in the list and print one line for each Region, as "saved in <region>". Keep the table name in one place. Write the refactored code.
+examples:
+- input: 'Scenario: Two Copy-Paste Writers Become One'
+  output: One save_order function with a loop over Regions and the same printed lines.
+reference_links:
+- https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/disaster-recovery-dr.html
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/globaltables_HowItWorks.html
+- https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy.html
+- https://docs.aws.amazon.com/global-accelerator/latest/dg/what-is-global-accelerator.html
+concepts:
+- AWS.multi-region-active-active
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  import boto3
+
+  TABLE_NAME = "orders"
+
+  def save_order(order: dict, regions: list[str]) -> None:
+      # Save one order to the orders table in each Region in the list.
+      for region in regions:
+          table = boto3.resource("dynamodb", region_name=region).Table(TABLE_NAME)
+          table.put_item(Item=order)
+          print("saved in " + region)
+
+  Why: one function and one loop replace the copies. The table name is in one constant. A new Region is added to the list, not in new code.
+  Accept equivalent code that creates the resource once outside the loop, if the reviewer finds it clear.
+grader: manual-review
+status: PUBLISHED

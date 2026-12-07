@@ -1,0 +1,64 @@
+id: aws-20348-parameterised-status-script
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Repeated Names in a Status Script
+skills:
+- aurora
+- global-database
+- scripting
+objectives:
+- Refactor a status script so names and Region are stored once.
+statement: |
+  The bash script below checks the status of the global cluster orders-global. It repeats the names and the Region on each line. A typo in one line would check the wrong thing.
+
+  ```bash
+  #!/bin/bash
+  set -euo pipefail
+  aws rds describe-global-clusters --region us-east-1 --global-cluster-identifier orders-global
+  echo "primary checked: orders-global in us-east-1"
+  aws rds describe-global-clusters --region us-east-1 --global-cluster-identifier orders-global --output table
+  echo "table printed for orders-global in us-east-1"
+  ```
+
+  Rewrite the script so that:
+  1. The global cluster name and the Region are stored once, in variables.
+  2. A single shell function runs the describe command and prints the message.
+  3. The output is the same: the same two AWS CLI calls and the same two messages.
+
+  Write the refactored script.
+examples:
+- input: 'Scenario: Repeated Names in a Status Script'
+  output: A script with variables for the names and one reusable function, with the same two calls.
+reference_links:
+- https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-global-database.html
+- https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-global-database-disaster-recovery.html
+- https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-global-database-write-forwarding.html
+- https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Concepts.AuroraHighAvailability.html
+concepts:
+- AWS.aurora-global-database
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  #!/bin/bash
+  set -euo pipefail
+
+  GLOBAL_ID="orders-global"
+  REGION="us-east-1"
+
+  describe_global() {
+    # Run the describe call with the stored names, then print a message.
+    local output_format="$1"
+    aws rds describe-global-clusters --region "$REGION" \
+      --global-cluster-identifier "$GLOBAL_ID" --output "$output_format"
+    echo "$2 checked: $GLOBAL_ID in $REGION"
+  }
+
+  describe_global json "primary"
+  describe_global table "table printed for"
+
+  Why: names are in one place, and a typo cannot make the two calls point at different clusters. The function keeps the call in one place. A reviewer may accept a version without a function, if the names are stored once.
+grader: manual-review
+status: PUBLISHED

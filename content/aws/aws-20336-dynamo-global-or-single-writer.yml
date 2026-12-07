@@ -1,0 +1,41 @@
+id: aws-20336-dynamo-global-or-single-writer
+technology: AWS
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Multi-Active Tables or One Writer Region
+skills:
+- multi-region
+- active-active
+- replication
+- conflicts
+objectives:
+- Choose between multi-active writes and a single writer with local reads.
+statement: |
+  A company runs an order status service. Customers in two continents check order status. The service must keep working if one Region fails. Each order has a status, such as paid, shipped or delivered. Writes come from the warehouse system in the main Region. Reads come from everywhere.
+
+  Two designs are on the table:
+  - Option A: a DynamoDB global table, with writes allowed in each Region.
+  - Option B: one writable primary database in the main Region, with read copies in the other Region. Writes from the other Region go to the main Region.
+
+  Choose one. Explain it in plain words, with the trade-offs for writes, reads and failure.
+examples:
+- input: 'Scenario: Multi-Active Tables or One Writer Region'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/disaster-recovery-dr.html
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/globaltables_HowItWorks.html
+- https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy.html
+- https://docs.aws.amazon.com/global-accelerator/latest/dg/what-is-global-accelerator.html
+concepts:
+- AWS.multi-region-active-active
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A good answer picks Option B if writes come only from one warehouse system in the main Region, because the write path stays simple and there is no conflict to resolve. Reads from the other Region are local. The trade-off is that writes from the other Region get extra delay, and the primary becomes the place to fail over.
+  Option A fits if writes must happen in both Regions and the team accepts last-writer-wins. Since statuses move forward (paid, shipped, delivered), a conflict may pick an older status, which is a real risk.
+  Say when to change: if writes come from both Regions, or if the failover time must be seconds with no manual step.
+  Weak answers pick one option without reading the write pattern.
+grader: manual-review
+status: PUBLISHED

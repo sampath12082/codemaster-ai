@@ -1,0 +1,43 @@
+id: aws-20317-worst-case-loss-from-backups
+technology: AWS
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Does a Daily Backup Meet the RPO
+skills:
+- disaster-recovery
+- rto
+- rpo
+- backup
+- pilot-light
+objectives:
+- Work out the worst-case data loss for backups taken on a schedule and compare it with an RPO.
+statement: A recovery point objective (RPO) is the most data a team can afford to lose, measured in time. A daily backup takes one backup every 1440 minutes (24 hours). In the worst case, the main Region fails just before the next backup. Then all the work since the last backup is lost. The script below checks the worst case against the RPO target. What does the script print?
+reference_links:
+- https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html
+- https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/disaster-recovery-dr.html
+- https://docs.aws.amazon.com/aws-backup/latest/devguide/cross-region-backup.html
+concepts:
+- AWS.dr-strategies
+quiz:
+  snippet: |
+    rpo_target_minutes = 5
+    backup_interval_minutes = 24 * 60
+    # Work written after the last backup is lost if the main Region fails.
+    # In the worst case, the failure happens just before the next backup,
+    # so the lost work is the whole backup interval.
+    worst_case_loss_minutes = backup_interval_minutes
+    meets_rpo = worst_case_loss_minutes <= rpo_target_minutes
+    print("worst case loss: " + str(worst_case_loss_minutes) + " minutes")
+    print("meets RPO: " + str(meets_rpo))
+  options:
+  - 'worst case loss: 5 minutes | meets RPO: True'
+  - 'worst case loss: 1440 minutes | meets RPO: False'
+  - 'worst case loss: 1440 minutes | meets RPO: True'
+  - 'worst case loss: 0 minutes | meets RPO: True'
+  answer: 1
+  explanation: 'The script prints two lines: "worst case loss: 1440 minutes" and "meets RPO: False". The worst-case loss equals the backup interval, which is 1440 minutes. The target is 5 minutes, and 1440 is larger than 5, so the check is False. Option 0 is wrong because it uses the RPO target as the loss. Option 2 is wrong because it says the target is met, which is false here. Option 3 is wrong because a daily backup does not give zero loss. To meet a five-minute RPO, the data needs continuous replication, not only daily snapshots.'
+grader: quiz
+status: PUBLISHED

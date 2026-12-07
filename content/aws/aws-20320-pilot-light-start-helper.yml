@@ -1,0 +1,66 @@
+id: aws-20320-pilot-light-start-helper
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Repeated Region Code in a Recovery Script
+skills:
+- disaster-recovery
+- ec2
+- sdk
+objectives:
+- Refactor repeated recovery code into one helper that takes the Region and ids.
+statement: |
+  The Python script below starts two groups of servers in the DR Region us-west-2. Each function creates its own EC2 client and repeats the same steps.
+
+  ```python
+  import boto3
+
+  def start_web_servers():
+      ec2 = boto3.client("ec2", region_name="us-west-2")
+      ec2.start_instances(InstanceIds=["i-0web1", "i-0web2"])
+      print("started web servers")
+
+  def start_worker_servers():
+      ec2 = boto3.client("ec2", region_name="us-west-2")
+      ec2.start_instances(InstanceIds=["i-0wrk1", "i-0wrk2"])
+      print("started worker servers")
+  ```
+
+  Refactor the script so that:
+  1. One helper function starts any list of instance ids in a given Region.
+  2. The Region name appears in only one place in the code.
+  3. The two groups are started by calling the helper with a label and a list of ids.
+  4. The printed messages stay the same.
+
+  Write the refactored script.
+examples:
+- input: 'Scenario: Repeated Region Code in a Recovery Script'
+  output: A short refactored script with one helper and the same printed output.
+reference_links:
+- https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html
+- https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/disaster-recovery-dr.html
+- https://docs.aws.amazon.com/aws-backup/latest/devguide/cross-region-backup.html
+concepts:
+- AWS.dr-strategies
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  import boto3
+
+  DR_REGION = "us-west-2"
+
+  def start_instances_in_region(region: str, label: str, instance_ids: list[str]) -> None:
+      # One helper starts any group of instances in the given Region.
+      ec2 = boto3.client("ec2", region_name=region)
+      ec2.start_instances(InstanceIds=instance_ids)
+      print("started " + label)
+
+  start_instances_in_region(DR_REGION, "web servers", ["i-0web1", "i-0web2"])
+  start_instances_in_region(DR_REGION, "worker servers", ["i-0wrk1", "i-0wrk2"])
+
+  Why: the Region name is in one variable, so a change is made once. The helper removes the repeated client code. The printed text matches the original.
+  Accept an equivalent design, such as a loop over a dictionary of groups.
+grader: manual-review
+status: PUBLISHED

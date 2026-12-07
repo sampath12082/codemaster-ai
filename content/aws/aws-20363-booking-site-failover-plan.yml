@@ -1,0 +1,38 @@
+id: aws-20363-booking-site-failover-plan
+technology: AWS
+versions:
+- CURRENT
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Failover Plan for a Booking Site
+skills:
+- route-53
+- failover
+- health-checks
+- dns-ttl
+objectives:
+- Plan failover routing, health checks and a timed test against a recovery goal.
+statement: |
+  A booking site has its web servers in us-east-1 behind a load balancer. Its database is an Aurora Global Database, with a secondary cluster in eu-west-1. The goal is to send users to eu-west-1 within 5 minutes after a Region failure. The team uses Route 53 for the site name.
+
+  Describe the routing setup and the health check you would use. Explain the expected failover time, using the TTL and the health check interval. Name the test you would run before the goal is met.
+examples:
+- input: 'Scenario: Failover Plan for a Booking Site'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover.html
+- https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover-determining-health-of-endpoints.html
+- https://docs.aws.amazon.com/r53recovery/latest/dg/what-is-route53-recovery.html
+- https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/disaster-recovery-dr.html
+concepts:
+- AWS.multi-region-failover
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Routing: a failover pair for the site name. The PRIMARY record points to us-east-1, and the SECONDARY points to eu-west-1. Set a short TTL, such as 60 seconds, so caches expire quickly.
+  Health check: an HTTPS check on a path that tests the web tier and the database, not only the load balancer. Use a 30-second or 10-second interval and a threshold of 3. The check must be attached to the PRIMARY.
+  Expected time: detection of about interval times threshold, plus the TTL for caches. With a 30-second interval and a threshold of 3, that is about 90 seconds in a simple model, which is inside 5 minutes. The database promotion step adds its own time, which must be measured.
+  Test: a planned failover drill in a quiet period, with a timed run from the start of the simulated failure to the first successful user request in eu-west-1.
+  Weak answers forget the database promotion, or they set no health check.
+grader: manual-review
+status: PUBLISHED
