@@ -1,0 +1,55 @@
+id: aws-21206-deny-changes-to-an-audit-trail
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Deny Changes to an Audit Trail
+skills:
+- scp
+- cloudtrail
+- aws-cli
+objectives:
+- Write a deny-only SCP for audit trail changes and attach it with the AWS CLI.
+statement: |
+  Write one SCP as JSON, and the two AWS CLI commands that create it and attach it to an OU.
+
+  Input: the OU ID is ou-ab12-11112222. The policy name is deny-trail-changes.
+  Expected result: in every account under that OU, calls to cloudtrail:StopLogging and cloudtrail:DeleteTrail are denied. Other CloudTrail calls, such as cloudtrail:LookupEvents, are not changed.
+
+  Constraints:
+  1. Use an explicit Deny. Do not add any Allow statement.
+  2. Use Resource "*".
+  3. Use the aws organizations create-policy command with --type SERVICE_CONTROL_POLICY and --content file://.
+  4. Use aws organizations attach-policy with the policy ID that create-policy returns, and the OU ID as the target.
+  5. Use a placeholder for the policy ID, such as p-examplepolicy1.
+examples:
+- input: 'Scenario: Deny Changes to an Audit Trail'
+  output: Valid SCP JSON with one explicit Deny and two CLI commands with the OU ID and a policy ID placeholder
+reference_links:
+- https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html
+- https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps_evaluation.html
+- https://docs.aws.amazon.com/organizations/latest/userguide/orgs_introduction.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html
+concepts:
+- AWS.organizations-scps
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  deny-trail-changes.json:
+  {
+    "Version": "2012-10-17",
+    "Statement": [{
+      "Sid": "DenyTrailChanges",
+      "Effect": "Deny",
+      "Action": ["cloudtrail:StopLogging", "cloudtrail:DeleteTrail"],
+      "Resource": "*"
+    }]
+  }
+  Commands:
+  aws organizations create-policy --type SERVICE_CONTROL_POLICY --name deny-trail-changes --description "Stops changes to audit trails" --content file://deny-trail-changes.json
+  # The command returns a PolicySummary with an Id such as p-examplepolicy1.
+  aws organizations attach-policy --policy-id p-examplepolicy1 --target-id ou-ab12-11112222
+  Notes: the statement has no Allow, so it does not grant anything. It also does not stop the management account, which SCPs do not restrict. Test in a sandbox OU before you attach the policy to a production OU.
+grader: manual-review
+status: PUBLISHED

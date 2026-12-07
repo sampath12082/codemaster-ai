@@ -1,0 +1,62 @@
+id: aws-21247-prefix-limited-read-policy
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Prefix-Limited Read Policy
+skills:
+- iam
+- least-privilege
+- s3-prefix
+objectives:
+- Write an identity policy that limits reads and listing to one prefix, and test each result.
+statement: |
+  Write one identity policy in JSON for a role named reports-reader. The policy must do two things in the bucket example-reports-111122223333:
+  1. Allow s3:GetObject on objects under the prefix reports/2026/.
+  2. Allow s3:ListBucket only when the request asks for the prefix reports/2026/.
+
+  Input: the role and bucket names above.
+  Expected result:
+  - Allowed: GetObject on reports/2026/march.csv.
+  - Allowed: ListBucket with the prefix reports/2026/.
+  - Denied: PutObject on any key.
+  - Denied: GetObject on finance/2025.csv.
+  - Denied: ListBucket with no prefix.
+
+  Constraints: use two statements. Use a StringLike condition on the s3:prefix key for ListBucket. Do not use a wildcard Action. Do not add a Deny. Use the ARNs with the bucket name in full.
+examples:
+- input: 'Scenario: Prefix-Limited Read Policy'
+  output: One identity policy with a GetObject statement on the prefix and a ListBucket statement with a StringLike prefix condition
+reference_links:
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_identity-vs-resource.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_boundaries.html
+concepts:
+- AWS.iam-policy-evaluation
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  {
+    "Version": "2012-10-17",
+    "Statement": [
+      {
+        "Sid": "ReadReportsPrefixObjects",
+        "Effect": "Allow",
+        "Action": "s3:GetObject",
+        "Resource": "arn:aws:s3:::example-reports-111122223333/reports/2026/*"
+      },
+      {
+        "Sid": "ListReportsPrefixOnly",
+        "Effect": "Allow",
+        "Action": "s3:ListBucket",
+        "Resource": "arn:aws:s3:::example-reports-111122223333",
+        "Condition": {"StringLike": {"s3:prefix": ["reports/2026/*"]}}
+      }
+    ]
+  }
+  Why each denied case is denied: no statement allows PutObject, so it is an implicit deny. GetObject on finance/ matches no Resource. ListBucket with no prefix does not satisfy the condition.
+  Check with the IAM policy simulator, one call at a time, and read each result.
+grader: manual-review
+status: PUBLISHED

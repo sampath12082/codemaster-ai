@@ -1,0 +1,38 @@
+id: aws-21264-the-nightly-job-that-fails-after-an-hour
+technology: AWS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: The Nightly Job That Fails After an Hour
+skills:
+- iam
+- sts
+- roles
+- trust-policy
+objectives:
+- Trace a long job's ExpiredToken errors to session length and role chaining, then fix refresh.
+statement: |
+  Incident setting: a nightly data job runs for about two hours. It starts by assuming a role with the session length of one hour. The first hour works. After that, every call fails with ExpiredToken. The job is run from a scheduler and then assumes a second role that the first one chains to. The team says the job ran fine last month.
+
+  Diagnose the cause. Name the evidence you would collect, in order. Give the fix for tonight, and the change that stops a repeat.
+examples:
+- input: 'Scenario: The Nightly Job That Fails After an Hour'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles.html
+- https://docs.aws.amazon.com/STS/latest/APIReference/API_AssumeRole.html
+- https://docs.aws.amazon.com/STS/latest/APIReference/API_AssumeRoleWithWebIdentity.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_create_for-user_externalid.html
+concepts:
+- AWS.iam-roles-sts
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Likely cause: the credentials last only as long as the session. The job's session ends after an hour, and the job keeps using the old credentials. The job also assumes a second role from a role session. Role chaining limits the session length, so the second role's session is short too. This may be why it broke now, if the chain was added recently.
+  Evidence, in order: the error text and the time of the first ExpiredToken. The session duration set on the call and the role's maximum session duration. The CloudTrail AssumeRole events for the two calls, with their session names and times. Whether the job refreshes its credentials, or has a fixed set. Compare last month's job configuration with the current one.
+  Fix tonight: run the job in parts, each part with its own assume call, or set the job to refresh credentials before they expire, using the SDK's credential provider that assumes the role again.
+  Stop a repeat: test with the real job length in staging. Use a credential provider that refreshes, not one set of static values. Record the session duration in the job's configuration with a comment.
+  Do not: raise the role's maximum to a large value without a reason, because that widens the window for stolen credentials.
+grader: manual-review
+status: PUBLISHED

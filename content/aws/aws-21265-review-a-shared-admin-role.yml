@@ -1,0 +1,46 @@
+id: aws-21265-review-a-shared-admin-role
+technology: AWS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review a Shared Admin Role
+skills:
+- iam
+- sts
+- roles
+- trust-policy
+objectives:
+- Review a shared admin role and rank risks in trust scope, rights, session length and traceability.
+statement: |
+  A developer proposes this design for a company with 30 AWS accounts.
+
+  1. One role named org-admin exists in every account. Its trust policy names the whole organization, with no conditions.
+  2. The role has AdministratorAccess in every account.
+  3. The maximum session duration is set to 12 hours, so people do not have to sign in often.
+  4. Engineers share the role's name in tickets and use it for all tasks, including deploys.
+  5. CloudTrail is on, but nobody reads the AssumeRole events.
+
+  List the main risks, rank them from most to least serious, and propose a fix for each. Say which part of the design you would keep.
+examples:
+- input: 'Scenario: Review a Shared Admin Role'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles.html
+- https://docs.aws.amazon.com/STS/latest/APIReference/API_AssumeRole.html
+- https://docs.aws.amazon.com/STS/latest/APIReference/API_AssumeRoleWithWebIdentity.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_create_for-user_externalid.html
+concepts:
+- AWS.iam-roles-sts
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Ranked risks:
+  1. A trust policy for the whole organization with admin rights in every account. Any principal in any account that can assume it gets full control everywhere. Fix: name specific principals or groups, and use one admin role per purpose.
+  2. AdministratorAccess everywhere. One stolen session takes the whole estate. Fix: least-privilege roles per task, with a permissions boundary for the roles teams can create.
+  3. A 12-hour session. A stolen credential works for a long time. Fix: a short session, such as one hour, with sign-in through the identity service.
+  4. Shared use with no personal identity in the session. Actions cannot be traced to a person. Fix: require a session name that identifies the person, and use separate roles for deploys.
+  5. AssumeRole events not read. Misuse is not seen. Fix: alerts on AssumeRole from unexpected principals, and a review.
+  Keep: one role per account for admins is a sound idea, as long as the trust and the rights are narrowed.
+grader: manual-review
+status: PUBLISHED

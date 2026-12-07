@@ -1,0 +1,37 @@
+id: aws-21210-the-pipeline-that-lost-runinstances
+technology: AWS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: The Pipeline That Lost RunInstances
+skills:
+- organizations
+- scp
+- governance
+objectives:
+- Trace an AccessDenied to a newly attached explicit SCP deny and fix it safely.
+statement: |
+  Incident setting: at 9 a.m., a deploy pipeline in a member account starts to fail with AccessDenied on ec2:RunInstances. Nothing in the pipeline or its role has changed. At 8:55 a platform engineer attached a new SCP to the Workloads OU. The SCP is a Deny for ec2:* in every Region except eu-west-1, with no exemption. The pipeline deploys to us-east-1.
+
+  Diagnose the cause. Name the evidence you would collect. Give the fix for now, and one process change that stops this from happening again.
+examples:
+- input: 'Scenario: The Pipeline That Lost RunInstances'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html
+- https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps_evaluation.html
+- https://docs.aws.amazon.com/organizations/latest/userguide/orgs_introduction.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html
+concepts:
+- AWS.organizations-scps
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the new SCP denies ec2:* outside eu-west-1. The pipeline deploys to us-east-1, so every EC2 launch is refused. The role's identity policy is not the problem, because an SCP Deny overrides any Allow.
+  Evidence: the CloudTrail event for the failed call, whose error text names a service control policy with an explicit deny. The attachment time in AWS Organizations, which should match 8:55. The SCP text and its target OU. Then check the account's other failures, to see if they match.
+  Fix now: detach the SCP from the Workloads OU, or change it to exempt the approved Regions, after a review. Then rerun the pipeline.
+  Process change: test every SCP in a sandbox OU first, and require a second reviewer and a pipeline run that covers each Region in use. Keep a change record of attachment times.
+  Do not: fix it by adding Allow statements in the pipeline role, because an SCP Deny cannot be overridden that way.
+grader: manual-review
+status: PUBLISHED

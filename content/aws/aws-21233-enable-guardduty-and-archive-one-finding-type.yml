@@ -1,0 +1,44 @@
+id: aws-21233-enable-guardduty-and-archive-one-finding-type
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Enable GuardDuty and Archive One Finding Type
+skills:
+- guardduty
+- aws-cli
+- suppression
+objectives:
+- Write CLI steps that enable GuardDuty and archive one finding type with a filter.
+statement: |
+  Write the AWS CLI commands that do three things in the eu-west-1 Region.
+  1. Turn on GuardDuty in the Region. The command must create a detector and enable it.
+  2. Find the detector ID and keep it in a shell variable. Do not type the ID by hand.
+  3. Create a filter named archive-ssh-brute-force. The filter archives findings whose type is UnauthorizedAccess:EC2/SSHBruteForce. Keep the finding criteria in a file called criteria.json.
+
+  Input: Region eu-west-1, filter name archive-ssh-brute-force.
+  Expected result: from now on, matching findings are archived. Other findings stay active.
+  Constraints: use the --region option on every command. Do not use the console. Show criteria.json too.
+examples:
+- input: 'Scenario: Enable GuardDuty and Archive One Finding Type'
+  output: Three CLI commands with --region, a detector ID variable, and a criteria JSON for the filter
+reference_links:
+- https://docs.aws.amazon.com/guardduty/latest/ug/what-is-guardduty.html
+- https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_findings.html
+- https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_suppression-rules.html
+- https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_findings_cloudwatch.html
+concepts:
+- AWS.guardduty-detection
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  criteria.json:
+  {"Criterion": {"type": {"Eq": ["UnauthorizedAccess:EC2/SSHBruteForce"]}}}
+  Commands:
+  aws guardduty create-detector --enable --region eu-west-1
+  DETECTOR_ID=$(aws guardduty list-detectors --region eu-west-1 --query 'DetectorIds[0]' --output text)
+  aws guardduty create-filter --region eu-west-1 --detector-id "$DETECTOR_ID" --name archive-ssh-brute-force --action ARCHIVE --finding-criteria file://criteria.json
+  Notes: create-detector fails if a detector already exists in that Region. In that case, skip step 1 and keep step 2. Archiving hides findings from the active list but keeps them. Review filters often, because a broad filter can hide real attacks.
+grader: manual-review
+status: PUBLISHED

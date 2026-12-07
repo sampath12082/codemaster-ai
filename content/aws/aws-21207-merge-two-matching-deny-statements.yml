@@ -1,0 +1,44 @@
+id: aws-21207-merge-two-matching-deny-statements
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Merge Two Matching Deny Statements
+skills:
+- scp
+- refactoring
+- json-policy
+objectives:
+- Merge two SCP deny statements that share the same condition, without changing behaviour.
+statement: |
+  A teammate wrote this SCP. It has two statements. Both deny for the same Region condition, and the only difference is the action.
+
+  {"Version":"2012-10-17","Statement":[
+   {"Sid":"DenyBucketDelete","Effect":"Deny","Action":"s3:DeleteBucket","Resource":"*",
+    "Condition":{"StringNotEquals":{"aws:RequestedRegion":["eu-west-1","us-east-1"]}}},
+   {"Sid":"DenyInstanceLaunch","Effect":"Deny","Action":"ec2:RunInstances","Resource":"*",
+    "Condition":{"StringNotEquals":{"aws:RequestedRegion":["eu-west-1","us-east-1"]}}}]}
+
+  Refactor the policy so it has one statement with both actions. Keep the same behaviour. Then answer in two sentences: when is it safe to merge two statements like this, and when is it not?
+examples:
+- input: 'Scenario: Merge Two Matching Deny Statements'
+  output: One Deny statement with both actions in a list, and the same condition
+reference_links:
+- https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html
+- https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps_evaluation.html
+- https://docs.aws.amazon.com/organizations/latest/userguide/orgs_introduction.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html
+concepts:
+- AWS.organizations-scps
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  {"Version":"2012-10-17","Statement":[
+   {"Sid":"DenyOutsideApprovedRegionsForRiskyActions","Effect":"Deny",
+    "Action":["s3:DeleteBucket","ec2:RunInstances"],"Resource":"*",
+    "Condition":{"StringNotEquals":{"aws:RequestedRegion":["eu-west-1","us-east-1"]}}}]}
+  Behaviour is the same: each action is still denied outside the two Regions.
+  Safe to merge when Effect, Resource and Condition are the same, and only the action differs. Not safe when a statement has a different condition, Resource or Effect, because merging would change who or what is denied. Keep Sid names meaningful so a reviewer can read the intent.
+grader: manual-review
+status: PUBLISHED

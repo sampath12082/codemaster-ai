@@ -1,0 +1,50 @@
+id: aws-21205-why-the-region-scp-does-nothing
+technology: AWS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Why the Region SCP Does Nothing
+skills:
+- organizations
+- scp
+- governance
+objectives:
+- Find why an SCP fails to create, does not take effect, and does not touch the management account.
+statement: |
+  A platform team wrote an SCP to stop member accounts from using Regions they do not approve. The team says it has no effect. This is the file they wrote (deny-regions.json):
+
+  {
+    "Version": "2012-10-17",
+    "Statement": [{
+      "Effect": "Deny",
+      "Principal": "*",
+      "Action": "*",
+      "Resource": "*",
+      "Condition": {"StringNotEquals": {"aws:RequestedRegion": ["eu-west-1"]}}
+    }]
+  }
+
+  The team ran aws organizations create-policy --type SERVICE_CONTROL_POLICY with this file. The command returned an error. Later they found a second problem: an administrator in the management account can still start an instance in us-east-1.
+
+  Find each problem. For each one, say the fix. Also say what the team should expect for IAM and STS calls after the fix, and why.
+examples:
+- input: 'Scenario: Why the Region SCP Does Nothing'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html
+- https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps_evaluation.html
+- https://docs.aws.amazon.com/organizations/latest/userguide/orgs_introduction.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html
+concepts:
+- AWS.organizations-scps
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Problem 1: the Principal element is not allowed in an SCP. An SCP applies to the accounts it is attached to, so it has no principal. create-policy rejects the document. Fix: remove the Principal line.
+  Problem 2: the Deny is too broad. Action "*" with a Region condition also blocks global services such as IAM, Organizations and STS, which may report a Region outside the approved list. Fix: use NotAction for IAM, Organizations and STS, and check the approved list with the team.
+  Problem 3: the SCP is created but never attached to the Sandbox OU, so it has no effect. Fix: run aws organizations attach-policy with the policy ID and the OU ID.
+  Problem 4: SCPs never restrict the management account. An administrator there is outside this guardrail. Fix: keep workloads out of the management account, and use identity or other controls for the people who manage the organization.
+  Expect after the fix: IAM, Organizations and STS calls keep working for accounts in the OU. Calls to other Regions for other services are denied, and an SCP-level Deny is visible in the CloudTrail error text.
+grader: manual-review
+status: PUBLISHED

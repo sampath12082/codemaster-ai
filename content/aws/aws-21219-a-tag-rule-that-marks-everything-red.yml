@@ -1,0 +1,41 @@
+id: aws-21219-a-tag-rule-that-marks-everything-red
+technology: AWS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: A Tag Rule That Marks Everything Red
+skills:
+- aws-config
+- compliance
+- conformance-packs
+objectives:
+- Find why a required-tags Config rule marks all resources non-compliant and why a Region is missing.
+statement: |
+  A team created a Config rule to check that EC2 instances have an Owner tag. The rule uses the managed rule REQUIRED_TAGS. The team set this as the rule input:
+
+  {"tag1Key": "owner"}
+
+  The rule scope is set to AWS::EC2::Volume. The team checks the dashboard. Every instance in eu-west-1 is missing from the report. Every instance in us-east-1 shows NON_COMPLIANT, even though each one has a tag named Owner.
+
+  Find the problems. For each one, say the fix. Also say how you would confirm the result after the fix.
+examples:
+- input: 'Scenario: A Tag Rule That Marks Everything Red'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/config/latest/developerguide/what-is-config.html
+- https://docs.aws.amazon.com/config/latest/developerguide/evaluate-config.html
+- https://docs.aws.amazon.com/config/latest/developerguide/managed-rules-by-aws-config.html
+- https://docs.aws.amazon.com/config/latest/developerguide/conformance-packs.html
+- https://docs.aws.amazon.com/config/latest/developerguide/remediation.html
+concepts:
+- AWS.config-conformance
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Problem 1: tag keys are case sensitive. The input says owner, but the tag is Owner. Fix: set tag1Key to Owner. Confirm by running the query for NON_COMPLIANT resources again and checking the count drops.
+  Problem 2: the scope lists AWS::EC2::Volume only, so instances are never checked. Fix: include AWS::EC2::Instance in ComplianceResourceTypes.
+  Problem 3: AWS Config is a Regional service. If the recorder is off in eu-west-1, instances there are never recorded, so they do not appear in the report. Fix: turn on the recorder in eu-west-1 and create the rule there too. Confirm with describe-configuration-recorder-status in that Region.
+  Note: the rule input is a parameter, so a wrong key is not an error, it just fails the check. Compare the rule's input with real tag names before you deploy.
+grader: manual-review
+status: PUBLISHED
