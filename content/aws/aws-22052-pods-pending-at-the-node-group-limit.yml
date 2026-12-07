@@ -1,0 +1,39 @@
+id: aws-22052-pods-pending-at-the-node-group-limit
+technology: AWS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Pods Pending at the Node Group Limit
+skills:
+- eks
+- kubernetes
+- node-groups
+- control-plane
+objectives:
+- Diagnose pods stuck in Pending because the node group is at its size limit.
+statement: |
+  A new release adds replicas, and about 30 pods stay in the Pending state. Their events say "0/3 nodes are available: insufficient cpu". The node group has a maximum size of 3, and it already runs 3 nodes at full CPU. Existing pods keep running.
+
+  Explain why the new pods cannot start. Say what you would check, and name two ways to fix it that do not involve the release.
+examples:
+- input: 'Scenario: Pods Pending at the Node Group Limit'
+  output: A reasoned diagnosis of the node group maximum, the requests check and two fixes
+reference_links:
+- https://docs.aws.amazon.com/eks/latest/userguide/what-is-eks.html
+- https://docs.aws.amazon.com/eks/latest/userguide/managed-node-groups.html
+- https://docs.aws.amazon.com/eks/latest/userguide/fargate.html
+- https://docs.aws.amazon.com/eks/latest/userguide/update-cluster.html
+- https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html
+- https://docs.aws.amazon.com/eks/latest/userguide/eks-add-ons.html
+concepts:
+- AWS.eks-control-plane
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Why: the scheduler cannot place the new pods, because no node has enough free CPU for their requests. The node group cannot add a node, because it is already at its maximum size of 3. The control plane is not the problem, since it is running and has reported the events.
+  What to check: the CPU and memory requests in the new release, the free CPU on the nodes, and the node group's maximum size. Also check whether the autoscaling setup for the cluster can see the pending pods.
+  Fixes: raise the node group's maximum size, so that new nodes can join, and confirm that the cluster autoscaling can add them. Or add a second node group with a different instance type for the extra capacity. A third option is to lower the CPU requests in the release, but only if the requests are larger than the app needs.
+  Reviewer notes: full credit needs the maximum size as the limit, a check of the requests, and two fixes. An answer that restarts the control plane is wrong.
+grader: manual-review
+status: PUBLISHED

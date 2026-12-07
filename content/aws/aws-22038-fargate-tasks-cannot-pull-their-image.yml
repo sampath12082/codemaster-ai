@@ -1,0 +1,39 @@
+id: aws-22038-fargate-tasks-cannot-pull-their-image
+technology: AWS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Fargate Tasks Cannot Pull Their Image
+skills:
+- fargate
+- ec2
+- launch-types
+- containers
+objectives:
+- Diagnose a Fargate image pull failure in a private subnet and fix the network path.
+statement: |
+  A team moved a service from EC2 to Fargate. The tasks in a private subnet stop before they start, and the service events say "CannotPullContainerError". The image is in an Amazon ECR repository in the same Region. The subnet has no route to the internet, no NAT gateway, and no VPC endpoints.
+
+  Explain why the tasks cannot start. Say what you would check first, and what you would add to fix it without giving the tasks public IP addresses.
+examples:
+- input: 'Scenario: Fargate Tasks Cannot Pull Their Image'
+  output: A reasoned diagnosis with route and security group checks, and an endpoint or NAT fix
+reference_links:
+- https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html
+- https://docs.aws.amazon.com/AmazonECS/latest/developerguide/launch_types.html
+- https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_definition_parameters.html
+- https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task-networking.html
+- https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ECS_instances.html
+- https://docs.aws.amazon.com/AmazonECR/latest/userguide/vpc-endpoints.html
+concepts:
+- AWS.fargate-versus-ec2
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Why it fails: to pull an image, a Fargate task must reach ECR. ECR serves the image layers from Amazon S3. In a private subnet with no route out, neither can be reached, so the pull times out and the task stops.
+  What to check first: the route table of the subnet, whether a NAT gateway exists in a public subnet for it, and whether the task's security group allows outbound traffic on HTTPS. Confirm by looking at the stopped task's reason and the subnet's routes.
+  Fix without public IPs: create interface VPC endpoints for ECR (the API and the Docker registry endpoints) and a gateway VPC endpoint for S3 in the VPC. The tasks then reach ECR and S3 privately. A NAT gateway is the other option, and it also lets the tasks reach other internet hosts.
+  Reviewer notes: full credit needs the reason (no path to ECR or S3), a check of routes and security groups, and the endpoints or NAT as a fix that avoids public IPs. An answer that assigns public IPs to the tasks solves the symptom but adds exposure, so it is weaker.
+grader: manual-review
+status: PUBLISHED

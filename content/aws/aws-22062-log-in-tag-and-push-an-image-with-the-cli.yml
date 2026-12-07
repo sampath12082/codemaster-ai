@@ -1,0 +1,63 @@
+id: aws-22062-log-in-tag-and-push-an-image-with-the-cli
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Log In, Tag and Push an Image With the CLI
+skills:
+- ecr
+- container-images
+- image-scanning
+- lifecycle
+objectives:
+- Write the CLI and docker steps that log in to ECR and push a tagged image.
+statement: |
+  Write the shell commands that push a local image to ECR. Use these values:
+
+    Region: eu-west-1
+    Account: 111122223333
+    Repository: orders-api
+    Local image: orders-api:local
+    Tag to push: 2.4.0
+
+  The steps are: log in to ECR with a short-lived password, tag the local image with the full repository address and the tag, and push it.
+
+  Constraints: the password must not be typed into the command or saved in a file. Use the AWS CLI and Docker only.
+
+  Example result: the push prints a digest line that starts with "2.4.0: digest: sha256:".
+examples:
+- input: 'Scenario: Log In, Tag and Push an Image With the CLI'
+  output: 'Three steps: log in with a piped password, tag with the full address, push. Prints a digest line.'
+reference_links:
+- https://docs.aws.amazon.com/AmazonECR/latest/userguide/what-is-ecr.html
+- https://docs.aws.amazon.com/AmazonECR/latest/userguide/image-tag-mutability.html
+- https://docs.aws.amazon.com/AmazonECR/latest/userguide/image-scanning.html
+- https://docs.aws.amazon.com/AmazonECR/latest/userguide/LifecyclePolicies.html
+- https://docs.aws.amazon.com/AmazonECR/latest/userguide/Registry_Authentication.html
+- https://docs.aws.amazon.com/AmazonECR/latest/userguide/repository-policies.html
+concepts:
+- AWS.ecr-images
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+
+      REGION=eu-west-1
+      ACCOUNT=111122223333
+      REPO=orders-api
+      TAG=2.4.0
+      REGISTRY="$ACCOUNT.dkr.ecr.$REGION.amazonaws.com"
+
+      # 1. Log in. The password comes from the AWS CLI and is passed straight to docker, so it is not saved.
+      aws ecr get-login-password --region "$REGION"       | docker login --username AWS --password-stdin "$REGISTRY"
+
+      # 2. Tag the local image with the full repository address and the release tag.
+      docker tag orders-api:local "$REGISTRY/$REPO:$TAG"
+
+      # 3. Push the tagged image.
+      docker push "$REGISTRY/$REPO:$TAG"
+
+  Why this order works: docker must be logged in before the push, and the tag must include the registry address before docker can send it there.
+  Reviewer notes: full credit needs the three steps in order, the password passed through a pipe, and the full registry address in the tag. An answer that types a password into the command is wrong.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,65 @@
+id: aws-22034-start-one-fargate-task-with-boto3
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Start One Fargate Task With boto3
+skills:
+- fargate
+- ec2
+- launch-types
+- containers
+objectives:
+- Write a boto3 function that starts a Fargate task with a network configuration and handles a failed start.
+statement: |
+  Write a Python function named run_report. It takes three arguments: an ECS client named ecs, a list of subnet IDs named subnet_ids, and a list of security group IDs named security_group_ids. It starts one task from the task definition nightly-report in the cluster reports, on Fargate, with no public IP address.
+
+  The function returns the ARN of the task that started. If ECS reports a failure, the function raises a RuntimeError that contains the failure reason.
+
+  Example:
+  run_report(ecs, ["subnet-0a1b2c3d"], ["sg-0a1b2c3d"]) returns "arn:aws:ecs:eu-west-1:111122223333:task/reports/0123456789abcdef".
+
+  Constraints: use only the ecs client's run_task method. Do not create a client inside the function.
+examples:
+- input: 'Scenario: Start One Fargate Task With boto3'
+  output: Returns the task ARN for a started task. Raises RuntimeError with the reason when ECS reports a failure.
+reference_links:
+- https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html
+- https://docs.aws.amazon.com/AmazonECS/latest/developerguide/launch_types.html
+- https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_definition_parameters.html
+- https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task-networking.html
+- https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ECS_instances.html
+- https://docs.aws.amazon.com/AmazonECR/latest/userguide/vpc-endpoints.html
+concepts:
+- AWS.fargate-versus-ec2
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+
+      def run_report(ecs, subnet_ids, security_group_ids):
+          # Start one nightly-report task on Fargate, in the given private subnets.
+          response = ecs.run_task(
+              cluster="reports",
+              taskDefinition="nightly-report",
+              count=1,
+              launchType="FARGATE",
+              networkConfiguration={
+                  "awsvpcConfiguration": {
+                      "subnets": subnet_ids,
+                      "securityGroups": security_group_ids,
+                      "assignPublicIp": "DISABLED",
+                  }
+              },
+          )
+          # run_task can return a list of failures instead of raising an error.
+          if response.get("failures"):
+              reason = response["failures"][0].get("reason", "unknown reason")
+              raise RuntimeError("Task did not start: " + reason)
+          # Return the ARN of the first task that started.
+          return response["tasks"][0]["taskArn"]
+
+  Why this works: the subnet and security group lists are passed through, so the caller decides the network. The failures check is needed because run_task reports a failed start in the response, not as an exception.
+  Reviewer notes: full credit needs the launchType FARGATE, the awsvpcConfiguration, the failures check and the returned ARN. An answer that creates a new client inside the function breaks the constraint.
+grader: manual-review
+status: PUBLISHED

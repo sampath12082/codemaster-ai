@@ -1,0 +1,71 @@
+id: aws-22063-narrow-an-ecr-policy-that-allows-everything
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Narrow an ECR Policy That Allows Everything
+skills:
+- ecr
+- container-images
+- image-scanning
+- lifecycle
+objectives:
+- Narrow an ECR permission from everything to the actions a push needs, on one repository.
+statement: |
+  A CI role has this IAM policy. It lets the pipeline do anything with any ECR repository.
+
+      {
+        "Version": "2012-10-17",
+        "Statement": [
+          {"Effect": "Allow", "Action": "ecr:*", "Resource": "*"}
+        ]
+      }
+
+  The pipeline only needs to push to the repository orders-api in account 111122223333, in eu-west-1. Some services only pull images from that repository, and they use a different role.
+
+  Task: rewrite the CI role policy so it allows only what the push needs. Keep the login step working, which needs its own permission. Say why the login permission uses the resource "*".
+examples:
+- input: 'Scenario: Narrow an ECR Policy That Allows Everything'
+  output: 'A two-statement policy: login on *, push actions on the orders-api repository ARN'
+reference_links:
+- https://docs.aws.amazon.com/AmazonECR/latest/userguide/what-is-ecr.html
+- https://docs.aws.amazon.com/AmazonECR/latest/userguide/image-tag-mutability.html
+- https://docs.aws.amazon.com/AmazonECR/latest/userguide/image-scanning.html
+- https://docs.aws.amazon.com/AmazonECR/latest/userguide/LifecyclePolicies.html
+- https://docs.aws.amazon.com/AmazonECR/latest/userguide/Registry_Authentication.html
+- https://docs.aws.amazon.com/AmazonECR/latest/userguide/repository-policies.html
+concepts:
+- AWS.ecr-images
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+
+      {
+        "Version": "2012-10-17",
+        "Statement": [
+          {
+            "Sid": "LoginToEcr",
+            "Effect": "Allow",
+            "Action": "ecr:GetAuthorizationToken",
+            "Resource": "*"
+          },
+          {
+            "Sid": "PushOrdersApi",
+            "Effect": "Allow",
+            "Action": [
+              "ecr:BatchCheckLayerAvailability",
+              "ecr:InitiateLayerUpload",
+              "ecr:UploadLayerPart",
+              "ecr:CompleteLayerUpload",
+              "ecr:PutImage"
+            ],
+            "Resource": "arn:aws:ecr:eu-west-1:111122223333:repository/orders-api"
+          }
+        ]
+      }
+
+  Why "*" for the login: the GetAuthorizationToken action does not work on a single repository, so AWS requires the resource to be "*". The push actions are limited to the one repository ARN.
+  Reviewer notes: full credit needs no wildcard action, the push actions on the repository ARN, and the reason for "*" on the login action. Pull-only services stay on their own role, so the answer should not add pull actions here.
+grader: manual-review
+status: PUBLISHED

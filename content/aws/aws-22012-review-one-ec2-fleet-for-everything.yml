@@ -1,0 +1,49 @@
+id: aws-22012-review-one-ec2-fleet-for-everything
+technology: AWS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: 'Review: One EC2 Fleet for Everything'
+skills:
+- compute-choice
+- lambda
+- ec2
+- ecs
+- eks
+objectives:
+- Review a compute design and rank its risks.
+statement: |
+  A team's design is below. Review it and list the problems in order of risk.
+
+    - All services and a nightly cleanup job run on one Auto Scaling group of EC2 instances.
+    - The group spans two Availability Zones, but the instances use one subnet in one zone.
+    - The nightly cleanup is a shell script on a cron entry. It runs on every instance at 02:00, so the same rows are deleted several times.
+    - Instances are patched by hand once a quarter.
+    - Services are deployed by copying files to each instance.
+
+  For each problem, say what the risk is and what you would change. Name the compute option you would use for the cleanup job.
+examples:
+- input: 'Scenario: Review: One EC2 Fleet for Everything'
+  output: A ranked list of risks with a fix for each and a compute choice for the cleanup job
+reference_links:
+- https://docs.aws.amazon.com/lambda/latest/dg/welcome.html
+- https://docs.aws.amazon.com/lambda/latest/dg/configuration-function-common.html
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html
+- https://docs.aws.amazon.com/AmazonECS/latest/developerguide/Welcome.html
+- https://docs.aws.amazon.com/eks/latest/userguide/what-is-eks.html
+- https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html
+concepts:
+- AWS.compute-selection
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Problems, most serious first:
+  1. The cleanup runs on every instance. The same rows are deleted many times, and the job has no lock. Fix: run it once, for example as a scheduled task on Fargate or as a Lambda function on a schedule, depending on its run time.
+  2. One subnet in one zone. The two-zone group does not give two-zone safety. Fix: use one subnet in each zone.
+  3. Manual patching once a quarter leaves known gaps for months. Fix: use a current machine image, and roll out new images with a launch template.
+  4. Copying files to each host is hard to repeat and to roll back. Fix: build a container image or a machine image for each release, and deploy it as a unit.
+  Compute for the cleanup: a scheduled Fargate task if it runs longer than 15 minutes, or a scheduled Lambda function if it is short.
+  Reviewer notes: full credit needs the duplicate-run problem as the top risk, the single subnet as a second risk, and a named option for the cleanup job. An answer that does not notice the duplicate deletes is weak.
+grader: manual-review
+status: PUBLISHED

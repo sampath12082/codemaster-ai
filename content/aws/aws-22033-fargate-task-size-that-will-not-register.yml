@@ -1,0 +1,51 @@
+id: aws-22033-fargate-task-size-that-will-not-register
+technology: AWS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Fargate Task Size That Will Not Register
+skills:
+- fargate
+- ec2
+- launch-types
+- containers
+objectives:
+- Find an invalid Fargate CPU and memory pair and fix it.
+statement: |
+  A team registers this task definition for Fargate. Registration fails with an error that the CPU and memory combination is not valid.
+
+      {
+        "family": "orders-worker",
+        "requiresCompatibilities": ["FARGATE"],
+        "networkMode": "awsvpc",
+        "cpu": "2048",
+        "memory": "2048",
+        "executionRoleArn": "arn:aws:iam::111122223333:role/orders-execution",
+        "containerDefinitions": [
+          {"name": "worker", "image": "111122223333.dkr.ecr.eu-west-1.amazonaws.com/orders-worker:2.1.0"}
+        ]
+      }
+
+  Task: name the bug in one sentence. Then give two valid fixes, and say which one you would choose if the worker needs 2 GB of memory and only one CPU.
+examples:
+- input: 'Scenario: Fargate Task Size That Will Not Register'
+  output: A reasoned answer that names the CPU and memory pairing rule and gives a valid fix
+reference_links:
+- https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html
+- https://docs.aws.amazon.com/AmazonECS/latest/developerguide/launch_types.html
+- https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_definition_parameters.html
+- https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task-networking.html
+- https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ECS_instances.html
+- https://docs.aws.amazon.com/AmazonECR/latest/userguide/vpc-endpoints.html
+concepts:
+- AWS.fargate-versus-ec2
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  The bug: Fargate accepts only certain CPU and memory pairs. A 2048 CPU value (two vCPUs) needs at least 4096 MiB of memory. The definition asks for 2048 MiB, so it is refused.
+  Two valid fixes: raise memory to 4096 with cpu 2048, or lower cpu to 1024 with memory 2048 (one vCPU with 2 GB is a valid pair).
+  Choice: if the worker needs 2 GB and only one CPU, change cpu to 1024 and keep memory at 2048. This avoids paying for a second vCPU the worker does not use.
+  Reviewer notes: full credit needs the pairing rule, one valid fix, and the choice with a reason. The model answer uses the Fargate task size table in the docs, and a correct answer may cite that table instead of the exact values.
+grader: manual-review
+status: PUBLISHED

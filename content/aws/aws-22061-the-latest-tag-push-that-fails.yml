@@ -1,0 +1,49 @@
+id: aws-22061-the-latest-tag-push-that-fails
+technology: AWS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: The Latest Tag Push That Fails
+skills:
+- ecr
+- container-images
+- image-scanning
+- lifecycle
+objectives:
+- Find why a fixed tag fails on an immutable repository and fix the build.
+statement: |
+  A build script pushes the same tag on every build. The repository uses IMMUTABLE tags. The first build works. The second build fails at the push step, and the error says the tag already exists and cannot be overwritten.
+
+      docker build -t orders-api:latest .
+      docker tag orders-api:latest 111122223333.dkr.ecr.eu-west-1.amazonaws.com/orders-api:latest
+      docker push 111122223333.dkr.ecr.eu-west-1.amazonaws.com/orders-api:latest
+
+  Task: name the bug in one sentence. Then write a fix that gives each build a unique tag, and say how the deploy step should refer to the image.
+examples:
+- input: 'Scenario: The Latest Tag Push That Fails'
+  output: A reasoned answer that names the immutable tag cause, a unique tag per build and a deploy by tag or digest
+reference_links:
+- https://docs.aws.amazon.com/AmazonECR/latest/userguide/what-is-ecr.html
+- https://docs.aws.amazon.com/AmazonECR/latest/userguide/image-tag-mutability.html
+- https://docs.aws.amazon.com/AmazonECR/latest/userguide/image-scanning.html
+- https://docs.aws.amazon.com/AmazonECR/latest/userguide/LifecyclePolicies.html
+- https://docs.aws.amazon.com/AmazonECR/latest/userguide/Registry_Authentication.html
+- https://docs.aws.amazon.com/AmazonECR/latest/userguide/repository-policies.html
+concepts:
+- AWS.ecr-images
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  The bug: the script pushes latest on every build to a repository that refuses to move existing tags. The second push is refused, so the build fails.
+  Fix: tag each image with a unique value, such as the short commit ID. Use the same value in the build and the push:
+
+      TAG=$(git rev-parse --short HEAD)
+      IMAGE=111122223333.dkr.ecr.eu-west-1.amazonaws.com/orders-api
+      docker build -t "$IMAGE:$TAG" .
+      docker push "$IMAGE:$TAG"
+
+  Deploy step: refer to the image by the unique tag, or by its digest (the sha256 value). Do not deploy latest, because it no longer tells you which build it is.
+  Reviewer notes: full credit needs the immutable tag as the cause, a unique tag per build, and a deploy that uses the unique tag or digest. An answer that turns off immutability for the whole repository only hides the problem.
+grader: manual-review
+status: PUBLISHED

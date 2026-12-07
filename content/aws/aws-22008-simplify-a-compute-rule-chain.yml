@@ -1,0 +1,60 @@
+id: aws-22008-simplify-a-compute-rule-chain
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Simplify a Compute Rule Chain
+skills:
+- compute-choice
+- lambda
+- ec2
+- ecs
+- eks
+objectives:
+- Refactor nested rule branches into early returns without changing the behaviour.
+statement: |
+  This function works, but it is hard to read. It uses == True and nests every branch.
+
+      def pick(w):
+          if w["needs_kubernetes"] == True:
+              return "EKS"
+          else:
+              if w["needs_host_access"] == True:
+                  return "EC2"
+              else:
+                  if w["event_driven"] == True and w["max_minutes"] <= 15:
+                      return "Lambda"
+                  else:
+                      return "ECS on Fargate"
+
+  Task: rewrite pick so it returns the same answer for every input. Use early returns and no comparison with True. Keep the same function name and the same option names. Then say in one sentence why the behaviour stays the same.
+examples:
+- input: 'Scenario: Simplify a Compute Rule Chain'
+  output: The rewritten function gives the same result as the old one for every input.
+reference_links:
+- https://docs.aws.amazon.com/lambda/latest/dg/welcome.html
+- https://docs.aws.amazon.com/lambda/latest/dg/configuration-function-common.html
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html
+- https://docs.aws.amazon.com/AmazonECS/latest/developerguide/Welcome.html
+- https://docs.aws.amazon.com/eks/latest/userguide/what-is-eks.html
+- https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html
+concepts:
+- AWS.compute-selection
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+
+      def pick(w):
+          if w["needs_kubernetes"]:
+              return "EKS"
+          if w["needs_host_access"]:
+              return "EC2"
+          if w["event_driven"] and w["max_minutes"] <= 15:
+              return "Lambda"
+          return "ECS on Fargate"
+
+  Why the behaviour stays the same: each else branch ran only when the earlier if had not returned. An early return does the same thing, because the function stops at the first return. A comparison with True is the same as the value itself when the value is a boolean.
+  Reviewer notes: full credit needs the same order of checks and no nested else. Changing the order of the checks changes the answer for a job that needs both Kubernetes and host access, so an answer that moves a check is wrong.
+grader: manual-review
+status: PUBLISHED

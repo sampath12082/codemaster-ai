@@ -1,0 +1,40 @@
+id: aws-22066-rollback-fails-image-not-found
+technology: AWS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: 'Rollback Fails: Image Not Found'
+skills:
+- ecr
+- container-images
+- image-scanning
+- lifecycle
+objectives:
+- Diagnose a failed rollback caused by a lifecycle rule and fix the rule.
+statement: |
+  A team needs to roll back the orders API to version 2.3.0. The deploy fails with the error "image not found". Version 2.3.0 was deployed six weeks ago and it worked then. The repository has a lifecycle rule that keeps the 20 newest images, and the team has pushed more than 20 builds since then.
+
+  Explain why the rollback fails. Say what you would check first, and what you would change so a rollback works in the future.
+examples:
+- input: 'Scenario: Rollback Fails: Image Not Found'
+  output: 'A reasoned diagnosis: the count rule expired the release image, with a check and a fix that keeps release tags'
+reference_links:
+- https://docs.aws.amazon.com/AmazonECR/latest/userguide/what-is-ecr.html
+- https://docs.aws.amazon.com/AmazonECR/latest/userguide/image-tag-mutability.html
+- https://docs.aws.amazon.com/AmazonECR/latest/userguide/image-scanning.html
+- https://docs.aws.amazon.com/AmazonECR/latest/userguide/LifecyclePolicies.html
+- https://docs.aws.amazon.com/AmazonECR/latest/userguide/Registry_Authentication.html
+- https://docs.aws.amazon.com/AmazonECR/latest/userguide/repository-policies.html
+concepts:
+- AWS.ecr-images
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Why it fails: the lifecycle rule keeps the 20 newest images. More than 20 builds have been pushed since 2.3.0, so the rule expired 2.3.0. The tag and its image are gone, so the deploy cannot pull them.
+  What to check first: the lifecycle rule and its count, the number of images pushed since the release, and whether 2.3.0 is still present in the repository listing. Confirm the cause by listing the images and comparing the count with the rule.
+  What to change now: rebuild 2.3.0 from the same commit if the source is available, push it under the same version tag only if the repository allows it, or roll back to the newest release that still exists, and tell the team which version is in use.
+  What to change in future: keep release tags in a separate rule, for example by tag prefix, with a longer count or an age limit. Do not let build tags expire the release images. Test a rollback to an old release each quarter.
+  Reviewer notes: full credit needs the lifecycle expiry as the cause, a check of the rule, and a rule change that keeps release images. An answer that blames the registry or the network without checking the rule is weak.
+grader: manual-review
+status: PUBLISHED

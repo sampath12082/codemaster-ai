@@ -1,0 +1,58 @@
+id: aws-22032-tasks-per-instance-count
+technology: AWS
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: How Many Tasks Fit on One Host?
+skills:
+- fargate
+- ec2
+- launch-types
+- containers
+objectives:
+- Predict how many tasks fit on one EC2 host, using the smaller of the CPU and memory counts.
+statement: |
+  A team runs containers on an EC2 host with 4 vCPUs and 16 GB of memory. Each task asks for 1 vCPU and 2 GB. Ignore the memory used by the operating system. The script below counts how many tasks fit on one host. Read it, then answer: what does it print, and why?
+
+      instance_vcpu = 4
+      instance_memory_gb = 16
+      task_vcpu = 1
+      task_memory_gb = 2
+
+      fit_by_cpu = instance_vcpu // task_vcpu
+      fit_by_memory = instance_memory_gb // task_memory_gb
+      print(min(fit_by_cpu, fit_by_memory))
+reference_links:
+- https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html
+- https://docs.aws.amazon.com/AmazonECS/latest/developerguide/launch_types.html
+- https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_definition_parameters.html
+- https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task-networking.html
+- https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ECS_instances.html
+- https://docs.aws.amazon.com/AmazonECR/latest/userguide/vpc-endpoints.html
+concepts:
+- AWS.fargate-versus-ec2
+quiz:
+  snippet: |
+    instance_vcpu = 4
+    instance_memory_gb = 16
+    task_vcpu = 1
+    task_memory_gb = 2
+
+    fit_by_cpu = instance_vcpu // task_vcpu
+    fit_by_memory = instance_memory_gb // task_memory_gb
+    print(min(fit_by_cpu, fit_by_memory))
+  options:
+  - '4'
+  - '8'
+  - '2'
+  - '6'
+  answer: 0
+  explanation: |
+    The output is 4.
+    By CPU the host fits 4 tasks, because 4 vCPUs divided by 1 vCPU per task is 4. By memory it fits 8 tasks, because 16 GB divided by 2 GB is 8. The smaller number limits the count, so the host fits 4 tasks. The CPU is the limit here.
+    This is a planning question, not a rule of Fargate. On EC2 the team counts tasks per host, and it must plan for spare room. On Fargate the team does not count hosts, because AWS runs them.
+    Use this count to size an EC2 fleet. Do not use it to size Fargate tasks, and remember that the real count is lower once the operating system and agents take their share.
+grader: quiz
+status: PUBLISHED

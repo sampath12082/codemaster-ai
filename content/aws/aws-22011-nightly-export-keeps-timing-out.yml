@@ -1,0 +1,40 @@
+id: aws-22011-nightly-export-keeps-timing-out
+technology: AWS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Nightly Export Keeps Timing Out
+skills:
+- compute-choice
+- lambda
+- ec2
+- ecs
+- eks
+objectives:
+- Diagnose a job that stops at the Lambda time limit and choose a fix.
+statement: |
+  A team moved a nightly export into a Lambda function. The export now stops after about 15 minutes. The last few thousand rows are missing each morning. The function logs show "Task timed out after 900.00 seconds", which is the maximum Lambda timeout.
+
+  Explain what happened. Say what you would check first, how you would confirm the cause, and how you would move the job so it finishes.
+examples:
+- input: 'Scenario: Nightly Export Keeps Timing Out'
+  output: A reasoned diagnosis that names the 15-minute limit, a confirmation step and a fix that handles retries
+reference_links:
+- https://docs.aws.amazon.com/lambda/latest/dg/welcome.html
+- https://docs.aws.amazon.com/lambda/latest/dg/configuration-function-common.html
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html
+- https://docs.aws.amazon.com/AmazonECS/latest/developerguide/Welcome.html
+- https://docs.aws.amazon.com/eks/latest/userguide/what-is-eks.html
+- https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html
+concepts:
+- AWS.compute-selection
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  What happened: Lambda stopped the function at its maximum timeout of 15 minutes. The export was still running, so the rows after that point were never written. The job did not fail on a bug. It hit a hard limit.
+  What to check first: the run time of a full export, the number of rows per batch, and whether the function writes to the target as it goes or at the end. Confirm the cause by timing the job in a test and by checking the timeout message in the logs.
+  How to fix it: move the job off Lambda. Run it as a Fargate task on a schedule, which has no 15-minute limit. Or split the export into pages and send each page as a separate message to a queue, with a Lambda function that handles one page at a time. Make each write safe to repeat, so a retry does not add duplicate rows. Add an alarm on the job's duration and on missing rows.
+  Reviewer notes: full credit needs the 15-minute limit as the cause, a way to confirm it, and a fix that keeps the job correct on retry. An answer that only raises the timeout is wrong, because the limit cannot be raised past 15 minutes.
+grader: manual-review
+status: PUBLISHED

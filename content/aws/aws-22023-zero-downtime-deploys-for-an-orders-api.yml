@@ -1,0 +1,40 @@
+id: aws-22023-zero-downtime-deploys-for-an-orders-api
+technology: AWS
+versions:
+- CURRENT
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Zero-Downtime Deploys for an Orders API
+skills:
+- ecs
+- task-definition
+- services
+- deployments
+objectives:
+- Plan an ECS service deploy with no downtime and an automatic rollback.
+statement: |
+  An orders API runs three tasks behind a load balancer. The team ships a new version three times a day. Customers must not see errors during a deploy. A bad release must go back to the old version without a person doing it by hand.
+
+  Explain how you would set up the ECS service for this. Name the deployment settings, the health checks and the rollback rule, and say what you would measure after each deploy.
+examples:
+- input: 'Scenario: Zero-Downtime Deploys for an Orders API'
+  output: A reasoned plan with deployment percentages, health checks, a circuit breaker rollback and measures
+reference_links:
+- https://docs.aws.amazon.com/AmazonECS/latest/developerguide/Welcome.html
+- https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_definitions.html
+- https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs_services.html
+- https://docs.aws.amazon.com/AmazonECS/latest/developerguide/deployment-type-ecs.html
+- https://docs.aws.amazon.com/AmazonECS/latest/developerguide/deployment-circuit-breaker.html
+- https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task-iam-roles.html
+concepts:
+- AWS.ecs-services-tasks
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Settings: use a rolling update with minimumHealthyPercent 100 and maximumPercent 200. With three tasks, ECS starts new tasks before it stops old ones, so the API keeps at least three healthy tasks during the deploy.
+  Health checks: set a load balancer health check on a light endpoint that checks the app is ready. Set a grace period long enough for the app to start, so that slow starts are not killed. Keep the check interval and the unhealthy threshold sensible, so a bad task is removed quickly.
+  Rollback: turn on the deployment circuit breaker with rollback. ECS then goes back to the last working revision if the new tasks never become healthy.
+  Measure after each deploy: error rate at the load balancer, latency, the number of healthy targets, and how many deployments roll back.
+  Reviewer notes: full credit needs the percentages, the health check and grace period, the circuit breaker with rollback, and a measure. An answer that uses a stop-then-start deploy with minimum 0 causes downtime, and is weak.
+grader: manual-review
+status: PUBLISHED

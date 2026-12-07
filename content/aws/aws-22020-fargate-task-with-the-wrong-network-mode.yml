@@ -1,0 +1,52 @@
+id: aws-22020-fargate-task-with-the-wrong-network-mode
+technology: AWS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Fargate Task With the Wrong Network Mode
+skills:
+- ecs
+- task-definition
+- services
+- deployments
+objectives:
+- Find the network mode that does not match the Fargate launch type.
+statement: |
+  A team wrote this task definition for a Fargate service. The service never starts a task. The error says the network mode is not valid for this launch type.
+
+      {
+        "family": "orders-worker",
+        "requiresCompatibilities": ["FARGATE"],
+        "networkMode": "bridge",
+        "cpu": "512",
+        "memory": "1024",
+        "executionRoleArn": "arn:aws:iam::111122223333:role/orders-execution",
+        "containerDefinitions": [
+          {"name": "worker", "image": "111122223333.dkr.ecr.eu-west-1.amazonaws.com/orders-worker:2.1.0",
+           "portMappings": [{"containerPort": 9000, "hostPort": 9000}]}
+        ]
+      }
+
+  Task: name the bug in one sentence. Then write the fixed networkMode and say what the team should check next in the subnet settings.
+examples:
+- input: 'Scenario: Fargate Task With the Wrong Network Mode'
+  output: A reasoned answer that names the awsvpc fix and one subnet check
+reference_links:
+- https://docs.aws.amazon.com/AmazonECS/latest/developerguide/Welcome.html
+- https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_definitions.html
+- https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs_services.html
+- https://docs.aws.amazon.com/AmazonECS/latest/developerguide/deployment-type-ecs.html
+- https://docs.aws.amazon.com/AmazonECS/latest/developerguide/deployment-circuit-breaker.html
+- https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task-iam-roles.html
+concepts:
+- AWS.ecs-services-tasks
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  The bug: "bridge" is a network mode for the EC2 launch type. Fargate tasks must use "awsvpc".
+  Fix: set "networkMode": "awsvpc". The port mapping can stay, but a Fargate task with awsvpc does not use a host port, so the hostPort line should be removed or kept equal to the containerPort.
+  Next check: the subnets and security groups that the service uses. The task needs a route to the image registry, for example through a NAT gateway or VPC endpoints, and the security group must allow the traffic the worker needs.
+  Reviewer notes: full credit needs the awsvpc fix and the reason that bridge belongs to EC2. An answer that only says "change the image" misses the cause.
+grader: manual-review
+status: PUBLISHED

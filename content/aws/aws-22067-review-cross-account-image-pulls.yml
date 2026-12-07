@@ -1,0 +1,47 @@
+id: aws-22067-review-cross-account-image-pulls
+technology: AWS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: 'Review: Cross-Account Image Pulls'
+skills:
+- ecr
+- container-images
+- image-scanning
+- lifecycle
+objectives:
+- Review an ECR cross-account setup for policy, tag and scanning risks and rank them.
+statement: |
+  A team describes its image setup below. Review it and list the problems in order of risk.
+
+    - The CI pipeline pushes images to a repository in a shared tools account.
+    - The production account pulls images from that repository.
+    - The repository policy allows any principal, using the wildcard "*", to pull and push.
+    - Image tags are mutable, and the release tag 2.0.0 was moved last month to a new build.
+    - Scanning is off, and no lifecycle rule is set.
+
+  For each problem, say what can go wrong and what you would change.
+examples:
+- input: 'Scenario: Review: Cross-Account Image Pulls'
+  output: A ranked list of policy, tag, scanning and storage risks with a fix for each
+reference_links:
+- https://docs.aws.amazon.com/AmazonECR/latest/userguide/what-is-ecr.html
+- https://docs.aws.amazon.com/AmazonECR/latest/userguide/image-tag-mutability.html
+- https://docs.aws.amazon.com/AmazonECR/latest/userguide/image-scanning.html
+- https://docs.aws.amazon.com/AmazonECR/latest/userguide/LifecyclePolicies.html
+- https://docs.aws.amazon.com/AmazonECR/latest/userguide/Registry_Authentication.html
+- https://docs.aws.amazon.com/AmazonECR/latest/userguide/repository-policies.html
+concepts:
+- AWS.ecr-images
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Problems, most serious first:
+  1. The repository policy allows any principal to push and pull. Anyone who can reach the repository can publish an image that production might pull. Fix: allow only the CI role to push, and only the production account's roles to pull.
+  2. Mutable tags, and a release tag that was moved. Production may now run a build that was never reviewed. Fix: turn on immutable tags for release versions, and deploy by digest so the image cannot change under the same name.
+  3. Scanning is off. Known vulnerabilities reach production unseen. Fix: turn on scan on push, and block a release when a severe finding is open.
+  4. No lifecycle rule. Storage grows without a limit. Fix: add rules for untagged images and for old build tags, and keep release tags.
+  Reviewer notes: full credit needs the wildcard policy as the top risk, and the moved release tag as the second. An answer that ranks the missing lifecycle rule above the open policy is weak.
+grader: manual-review
+status: PUBLISHED
