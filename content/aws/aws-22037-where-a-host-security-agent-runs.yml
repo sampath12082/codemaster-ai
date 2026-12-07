@@ -1,0 +1,40 @@
+id: aws-22037-where-a-host-security-agent-runs
+technology: AWS
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Where a Host Security Agent Runs
+skills:
+- fargate
+- ec2
+- launch-types
+- containers
+objectives:
+- Decide how a host-level agent runs for a Fargate workload.
+statement: |
+  A security team needs its scanning agent on every host and every container that runs the app. The app team runs its services on Fargate. The agent must send its results to a central place.
+
+  Choose how the agent runs. The options are: as a second container in each task, as a daemon on EC2 hosts, or as a separate service that scans the tasks from outside. Write your decision, the trade-offs, and the condition that would make you change it.
+examples:
+- input: 'Scenario: Where a Host Security Agent Runs'
+  output: A decision on where the agent runs, with trade-offs and a condition for changing it
+reference_links:
+- https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html
+- https://docs.aws.amazon.com/AmazonECS/latest/developerguide/launch_types.html
+- https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_definition_parameters.html
+- https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task-networking.html
+- https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ECS_instances.html
+- https://docs.aws.amazon.com/AmazonECR/latest/userguide/vpc-endpoints.html
+concepts:
+- AWS.fargate-versus-ec2
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Decision: a sidecar container in each Fargate task, for the services that must be covered.
+  Why: a daemon needs a host, and Fargate does not offer a host for the daemon to run on. A separate scanning service cannot see the inside of each task, so it covers less. A sidecar runs next to the app in the same task, so it can see the task's files and process list, within the limits the agent has.
+  Trade-offs: each task pays for the extra CPU and memory of the sidecar, and the task has to be sized for both containers. The sidecar must start and stop with the app, and a sidecar crash can stop the task if it is marked essential, so the team must set that flag with care.
+  When to change: if the security team needs host-level monitoring, run that part on EC2 hosts for those services. Choose an agentless scanner if the security team accepts less depth for simpler operations.
+  Reviewer notes: full credit needs a choice, the daemon point for Fargate, and the cost and essential-flag trade-offs. An answer that says a daemon can run on Fargate is wrong.
+grader: manual-review
+status: PUBLISHED

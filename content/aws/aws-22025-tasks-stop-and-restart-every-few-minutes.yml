@@ -1,0 +1,41 @@
+id: aws-22025-tasks-stop-and-restart-every-few-minutes
+technology: AWS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Tasks Stop and Restart Every Few Minutes
+skills:
+- ecs
+- task-definition
+- services
+- deployments
+objectives:
+- Diagnose a task restart loop caused by a health check that starts too early.
+statement: |
+  After a release, the orders API keeps replacing its tasks. The service events show tasks stopping with "target failed health checks". The app logs show it starts in about 40 seconds and then serves requests.
+
+  The load balancer health check is set to: path /health, interval 10 seconds, unhealthy threshold 2, timeout 5 seconds. The service has no health check grace period set. The /health path returns a redirect (HTTP 302) to a login page when the app has not finished its start-up.
+
+  Explain why the tasks keep failing. Then say what you would change and how you would confirm the fix.
+examples:
+- input: 'Scenario: Tasks Stop and Restart Every Few Minutes'
+  output: A reasoned diagnosis with the timing and redirect causes, a grace period fix and a confirmation step
+reference_links:
+- https://docs.aws.amazon.com/AmazonECS/latest/developerguide/Welcome.html
+- https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_definitions.html
+- https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs_services.html
+- https://docs.aws.amazon.com/AmazonECS/latest/developerguide/deployment-type-ecs.html
+- https://docs.aws.amazon.com/AmazonECS/latest/developerguide/deployment-circuit-breaker.html
+- https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task-iam-roles.html
+concepts:
+- AWS.ecs-services-tasks
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Why it fails: the health checks begin as soon as the task starts, but the app needs about 40 seconds before it can serve requests. During that time every check fails or gets the redirect. Two failed checks at 10-second intervals mark the task unhealthy in about 20 seconds. The service then stops the task and starts a new one, and the cycle repeats. The 302 redirect counts as a failure, because a health check expects a success code such as 200.
+  What to change: set a health check grace period on the service that is longer than the start-up time, for example 90 seconds. Make /health return 200 as soon as the app can serve requests, without a redirect. Keep the health path light, so it does not wait on other services.
+  How to confirm: watch the service events and the target group health after the change. Stopped tasks should stop appearing, and the target group should show healthy targets for a full deploy.
+  Reviewer notes: full credit needs the timing mismatch, the redirect problem, and the grace period. An answer that only raises the desired count misses the cause.
+grader: manual-review
+status: PUBLISHED

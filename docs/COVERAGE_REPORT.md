@@ -10,7 +10,7 @@ Target for every metric: 95%. Metrics below target are flagged INCOMPLETE.
 |---|---|---|---|---|---|---|---|
 | Java | 100.0% | 100.0% | 99.8% | 100.0% | 100.0% | 5736 / 5766 | COMPLETE |
 | Spring Boot | 100.0% | 100.0% | 99.6% | 100.0% | 100.0% | 2865 / 2875 | COMPLETE |
-| AWS | 90.1% | 45.8% | 48.8% | 90.1% | 41.9% | 1294 / 1328 | INCOMPLETE |
+| AWS | 92.1% | 48.3% | 51.2% | 92.1% | 44.3% | 1363 / 1397 | INCOMPLETE |
 | Distributed systems | 100.0% | 100.0% | 98.9% | 100.0% | 100.0% | 1992 / 1992 | COMPLETE |
 | Solution architecture | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 448 / 448 | COMPLETE |
 
@@ -312,7 +312,7 @@ None.
 
 **Status: INCOMPLETE.** 5 of 5 metrics are below the 95% target.
 
-Published items: 1328. Tagged: 1294. Untagged: 34. Countable concepts: 203. Versions: CURRENT.
+Published items: 1397. Tagged: 1363. Untagged: 34. Countable concepts: 203. Versions: CURRENT.
 
 Untagged items are not counted, so every number below is a lower bound until they are tagged.
 
@@ -320,11 +320,11 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 | Metric | Achieved / possible | Value | Target | Status |
 |---|---|---|---|---|
-| Concept coverage | 183 / 203 | 90.1% | 95% | INCOMPLETE |
-| Question type coverage | 1303 / 2842 | 45.8% | 95% | INCOMPLETE |
-| Difficulty coverage | 792 / 1624 | 48.8% | 95% | INCOMPLETE |
-| Version coverage | 183 / 203 | 90.1% | 95% | INCOMPLETE |
-| Coding challenge coverage | 85 / 203 | 41.9% | 95% | INCOMPLETE |
+| Concept coverage | 187 / 203 | 92.1% | 95% | INCOMPLETE |
+| Question type coverage | 1372 / 2842 | 48.3% | 95% | INCOMPLETE |
+| Difficulty coverage | 831 / 1624 | 51.2% | 95% | INCOMPLETE |
+| Version coverage | 187 / 203 | 92.1% | 95% | INCOMPLETE |
+| Coding challenge coverage | 90 / 203 | 44.3% | 95% | INCOMPLETE |
 
 ### Coverage by domain
 
@@ -332,7 +332,7 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 
 | Domain | Concepts | Concept coverage | Question types | Difficulty | Status |
 |---|---|---|---|---|---|
-| Compute | 27 | 74.1% | 5.6% | 10.2% | INCOMPLETE |
+| Compute | 27 | 88.9% | 23.8% | 28.2% | INCOMPLETE |
 | Storage and databases | 31 | 80.6% | 6.9% | 12.1% | INCOMPLETE |
 | Messaging and integration | 42 | 83.3% | 7.5% | 14.0% | INCOMPLETE |
 | Security | 18 | 100.0% | 100.0% | 99.3% | OK |
@@ -347,64 +347,48 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 
 | Format | Items | Concepts with the format | Concepts without |
 |---|---|---|---|
-| MCQ | 148 | 147 | 56 |
-| MULTI_SELECT | 98 | 103 | 100 |
-| FILL_BLANK | 95 | 97 | 106 |
-| TRUE_FALSE | 98 | 98 | 105 |
-| OUTPUT_PREDICTION | 89 | 90 | 113 |
-| DEBUGGING | 85 | 85 | 118 |
-| CODE_COMPLETION | 85 | 85 | 118 |
-| CODING_CHALLENGE | 85 | 85 | 118 |
-| REFACTORING | 85 | 85 | 118 |
-| SCENARIO_INTERVIEW | 86 | 88 | 115 |
-| ARCHITECTURE_REVIEW | 85 | 85 | 118 |
-| DESIGN_DECISION | 85 | 85 | 118 |
-| PRODUCTION_DIAGNOSIS | 85 | 85 | 118 |
-| CASE_STUDY | 85 | 85 | 118 |
+| MCQ | 152 | 151 | 52 |
+| MULTI_SELECT | 103 | 108 | 95 |
+| FILL_BLANK | 100 | 102 | 101 |
+| TRUE_FALSE | 103 | 103 | 100 |
+| OUTPUT_PREDICTION | 94 | 95 | 108 |
+| DEBUGGING | 90 | 90 | 113 |
+| CODE_COMPLETION | 90 | 90 | 113 |
+| CODING_CHALLENGE | 90 | 90 | 113 |
+| REFACTORING | 90 | 90 | 113 |
+| SCENARIO_INTERVIEW | 91 | 93 | 110 |
+| ARCHITECTURE_REVIEW | 90 | 90 | 113 |
+| DESIGN_DECISION | 90 | 90 | 113 |
+| PRODUCTION_DIAGNOSIS | 90 | 90 | 113 |
+| CASE_STUDY | 90 | 90 | 113 |
 
 ### Difficulty levels (Level 3)
 
 | Level | Source | Items | Concepts with the level | Concepts without |
 |---|---|---|---|---|
-| L1 Beginner | not produced by the mapping | 80 | 80 | 123 |
-| L2 Basic | mapped from EASY | 188 | 122 | 81 |
-| L3 Intermediate | mapped from MEDIUM | 224 | 136 | 67 |
-| L4 Advanced | mapped from HARD | 207 | 114 | 89 |
-| L5 Senior Engineer | not produced by the mapping | 255 | 85 | 118 |
-| L6 Lead Engineer | not produced by the mapping | 85 | 85 | 118 |
-| L7 Architect | not produced by the mapping | 170 | 85 | 118 |
-| L8 Engineering Manager | not produced by the mapping | 85 | 85 | 118 |
+| L1 Beginner | not produced by the mapping | 85 | 85 | 118 |
+| L2 Basic | mapped from EASY | 197 | 126 | 77 |
+| L3 Intermediate | mapped from MEDIUM | 234 | 141 | 62 |
+| L4 Advanced | mapped from HARD | 217 | 119 | 84 |
+| L5 Senior Engineer | not produced by the mapping | 270 | 90 | 113 |
+| L6 Lead Engineer | not produced by the mapping | 90 | 90 | 113 |
+| L7 Architect | not produced by the mapping | 180 | 90 | 113 |
+| L8 Engineering Manager | not produced by the mapping | 90 | 90 | 113 |
 
 ### Versions
 
 | Version | Applicable concepts | Covered | Value |
 |---|---|---|---|
-| CURRENT | 203 | 183 | 90.1% |
+| CURRENT | 203 | 187 | 92.1% |
 
-### Missing concepts (20 of 203)
+### Missing concepts (16 of 203)
 
-
-**Compute > Containers > ECS and Fargate**
-
-- `AWS.ecs-services-tasks` ECS task definitions, services and deployments [CURRENT]
-
-**Compute > Containers > Kubernetes**
-
-- `AWS.eks-control-plane` EKS control plane, node groups and managed add-ons [CURRENT]
-
-**Compute > Containers > Images**
-
-- `AWS.ecr-images` ECR image repositories, scanning and lifecycle policies [CURRENT]
 
 **Compute > Serverless compute > Lambda**
 
 - `AWS.lambda-execution-environment` Lambda execution environment, init phase and cold starts [CURRENT]
 - `AWS.lambda-concurrency` Lambda reserved and provisioned concurrency [CURRENT]
 - `AWS.lambda-pricing` Lambda pricing: requests and GB-seconds [CURRENT]
-
-**Compute > Compute selection > Decisions**
-
-- `AWS.compute-selection` Choosing EC2, ECS, EKS or Lambda for a workload [CURRENT]
 
 **Storage and databases > Object storage > S3 configuration and access**
 

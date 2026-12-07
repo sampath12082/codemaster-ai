@@ -1,0 +1,53 @@
+id: aws-22021-register-and-deploy-a-new-revision-with-the-cli
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Register and Deploy a New Revision With the CLI
+skills:
+- ecs
+- task-definition
+- services
+- deployments
+objectives:
+- Write the CLI steps that register a task definition revision and deploy it to a service.
+statement: |
+  Write the AWS CLI commands that do the following. Use the cluster prod and the service orders-api. The new definition is in the file taskdef.json. The family name in that file is orders-api.
+
+    1. Register a new revision of the task definition from taskdef.json. Save the new revision's ARN in a shell variable named TD_ARN. Use the --query option to print only the ARN.
+    2. Point the service orders-api in cluster prod at that revision.
+    3. Wait until the service reports that it is stable.
+
+  Constraints: use the AWS CLI only, with no scripts other than the commands. Do not print secrets. Give the exact commands in order.
+
+  Example result: the first command prints an ARN such as arn:aws:ecs:eu-west-1:111122223333:task-definition/orders-api:13. The other commands print nothing when they work.
+examples:
+- input: 'Scenario: Register and Deploy a New Revision With the CLI'
+  output: 'Three commands in order: register and capture the ARN, update the service, wait for stable'
+reference_links:
+- https://docs.aws.amazon.com/AmazonECS/latest/developerguide/Welcome.html
+- https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_definitions.html
+- https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs_services.html
+- https://docs.aws.amazon.com/AmazonECS/latest/developerguide/deployment-type-ecs.html
+- https://docs.aws.amazon.com/AmazonECS/latest/developerguide/deployment-circuit-breaker.html
+- https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task-iam-roles.html
+concepts:
+- AWS.ecs-services-tasks
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+
+      # 1. Register the new revision and keep its ARN.
+      TD_ARN=$(aws ecs register-task-definition       --cli-input-json file://taskdef.json       --query 'taskDefinition.taskDefinitionArn'       --output text)
+
+      # 2. Point the service at the new revision.
+      aws ecs update-service       --cluster prod       --service orders-api       --task-definition "$TD_ARN"
+
+      # 3. Wait until the service is stable (its running tasks match the desired count).
+      aws ecs wait services-stable       --cluster prod       --services orders-api
+
+  Why this order works: the revision must exist before the service can use it. The wait stops the script when the deploy has finished, so a later step does not run too early.
+  Reviewer notes: full credit needs the three steps in order, the use of the ARN from step 1, and the wait. An answer that calls update-service with a guessed revision number without registering first is wrong.
+grader: manual-review
+status: PUBLISHED

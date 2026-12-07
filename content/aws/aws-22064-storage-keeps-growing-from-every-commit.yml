@@ -1,0 +1,40 @@
+id: aws-22064-storage-keeps-growing-from-every-commit
+technology: AWS
+versions:
+- CURRENT
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Storage Keeps Growing From Every Commit
+skills:
+- ecr
+- container-images
+- image-scanning
+- lifecycle
+objectives:
+- Propose a tag, lifecycle and release plan that controls ECR storage without losing rollback images.
+statement: |
+  A team builds an image for every commit and pushes each one to ECR. After six months the repository has about 40,000 images. Half of them come from branches that were never merged. The storage cost is rising, and the team is not sure which images are safe to remove.
+
+  Propose changes to the tags, the lifecycle rules, the scanning and the release process. Say how you would keep the images that a release or a rollback might need.
+examples:
+- input: 'Scenario: Storage Keeps Growing From Every Commit'
+  output: A plan with a tag scheme, lifecycle rules that keep release images, scanning and a safe test
+reference_links:
+- https://docs.aws.amazon.com/AmazonECR/latest/userguide/what-is-ecr.html
+- https://docs.aws.amazon.com/AmazonECR/latest/userguide/image-tag-mutability.html
+- https://docs.aws.amazon.com/AmazonECR/latest/userguide/image-scanning.html
+- https://docs.aws.amazon.com/AmazonECR/latest/userguide/LifecyclePolicies.html
+- https://docs.aws.amazon.com/AmazonECR/latest/userguide/Registry_Authentication.html
+- https://docs.aws.amazon.com/AmazonECR/latest/userguide/repository-policies.html
+concepts:
+- AWS.ecr-images
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Tags: tag each branch build with the branch name and the commit ID, and tag release builds with a version number. Turn on immutable tags for release versions only, so a released version cannot change.
+  Lifecycle rules: expire untagged images after a short number of days, and keep the newest 30 or so images for each branch tag prefix. Keep a longer count or age for release tags, so a rollback still works. Test each rule on a copy of the repository first.
+  Scanning: scan on push, so each build reports vulnerabilities, and block a release when a severe finding is open.
+  Release process: only a release build gets a version tag. A rollback uses a release tag that the lifecycle rules keep. Write the rule for the release tags before the first cleanup.
+  Reviewer notes: full credit needs a tag scheme, a lifecycle rule that keeps release images, and a safe test before cleanup. An answer that deletes all images older than a week, without a rule for release tags, puts rollbacks at risk.
+grader: manual-review
+status: PUBLISHED

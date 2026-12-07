@@ -1,0 +1,50 @@
+id: aws-22026-review-task-roles-and-networking
+technology: AWS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: 'Review: Task Roles and Networking'
+skills:
+- ecs
+- task-definition
+- services
+- deployments
+objectives:
+- Review task roles, secrets and networking in an ECS design and rank the risks.
+statement: |
+  A team describes its ECS setup below. Review it and list the problems in order of risk.
+
+    - One task role named ops-admin is used by every service. It has AdministratorAccess.
+    - The execution role for each service also has s3:* and dynamodb:* on all resources, so the ECS agent can read any bucket.
+    - The database password is in the environment list of the task definition.
+    - Tasks run in public subnets, and each task gets a public IP address.
+    - The security group for the service allows inbound traffic from 0.0.0.0/0 on all ports.
+    - There is no log configuration in the task definitions.
+
+  For each problem, name the risk, and say what you would change.
+examples:
+- input: 'Scenario: Review: Task Roles and Networking'
+  output: A ranked list of security and operations risks with a fix for each
+reference_links:
+- https://docs.aws.amazon.com/AmazonECS/latest/developerguide/Welcome.html
+- https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_definitions.html
+- https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs_services.html
+- https://docs.aws.amazon.com/AmazonECS/latest/developerguide/deployment-type-ecs.html
+- https://docs.aws.amazon.com/AmazonECS/latest/developerguide/deployment-circuit-breaker.html
+- https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task-iam-roles.html
+concepts:
+- AWS.ecs-services-tasks
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Problems, most serious first:
+  1. The shared admin task role. A bug or leak in one service gives full account access. Fix: one task role per service, with only the permissions that service needs.
+  2. The execution role has wide s3 and dynamodb permissions. The ECS agent does not need data access. Fix: keep the execution role to pulling images and writing logs, and give the data access to the task role.
+  3. The password in the task definition is visible to anyone who can read it. Fix: use the secrets block, with the value stored in Secrets Manager.
+  4. Public IPs on tasks in public subnets expose each task to the internet. Fix: run tasks in private subnets behind the load balancer, and turn off the public IP.
+  5. A security group open to 0.0.0.0/0 on all ports allows any traffic in. Fix: allow only the load balancer's security group on the app port.
+  6. No log configuration means no logs in CloudWatch Logs when a task fails. Fix: add the awslogs configuration.
+  Reviewer notes: full credit needs the admin task role as the top risk, and at least four of the others with a fix each. An answer that ranks the missing logs above the admin role is weak.
+grader: manual-review
+status: PUBLISHED

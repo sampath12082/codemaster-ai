@@ -1,0 +1,48 @@
+id: aws-22053-review-one-zone-eks-setup
+technology: AWS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: 'Review: One-Zone EKS Setup'
+skills:
+- eks
+- kubernetes
+- node-groups
+- control-plane
+objectives:
+- Review an EKS setup for zone and upgrade risks and rank them.
+statement: |
+  A team describes its EKS setup below. Review it and list the problems in order of risk.
+
+    - The cluster's subnets cover two zones, eu-west-1a and eu-west-1b.
+    - One managed node group, with a fixed size of 4 nodes, uses two subnets, and both are in eu-west-1a.
+    - The only NAT gateway is in eu-west-1a.
+    - The application uses one persistent volume type that is tied to a single zone.
+    - Node upgrades are run by hand once a year, on a weekend.
+
+  For each problem, say what can go wrong and what you would change.
+examples:
+- input: 'Scenario: Review: One-Zone EKS Setup'
+  output: A ranked list of single-zone, storage, upgrade and sizing risks with a fix for each
+reference_links:
+- https://docs.aws.amazon.com/eks/latest/userguide/what-is-eks.html
+- https://docs.aws.amazon.com/eks/latest/userguide/managed-node-groups.html
+- https://docs.aws.amazon.com/eks/latest/userguide/fargate.html
+- https://docs.aws.amazon.com/eks/latest/userguide/update-cluster.html
+- https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html
+- https://docs.aws.amazon.com/eks/latest/userguide/eks-add-ons.html
+concepts:
+- AWS.eks-control-plane
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Problems, most serious first:
+  1. All nodes and the NAT gateway are in one zone. If eu-west-1a fails, the nodes and the outbound path are gone together. Fix: subnets in at least two zones, and a NAT gateway in each zone that has nodes.
+  2. The node group ignores the second zone. The cluster covers two zones, but no node can start in eu-west-1b. Fix: put the node group's subnets in both zones, and keep one subnet in each zone for each node group.
+  3. The volume is tied to one zone. A pod that needs it can only start in that zone. Fix: use a storage option that matches the zone plan, and plan for a pod that cannot move.
+  4. Yearly manual upgrades are risky, because the gap is so large that the team may fall behind the supported versions. Fix: plan regular minor upgrades, one minor version at a time, in a test cluster first.
+  5. A fixed size of 4 leaves no room for a surge. Fix: set a minimum and maximum size, and allow scaling.
+  Reviewer notes: full credit needs the single-zone risk as the top problem, and the upgrade risk. An answer that ranks the fixed node size above the single zone is weak.
+grader: manual-review
+status: PUBLISHED

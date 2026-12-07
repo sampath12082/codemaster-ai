@@ -1,0 +1,48 @@
+id: aws-22047-upgrade-steps-in-the-wrong-order
+technology: AWS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Upgrade Steps in the Wrong Order
+skills:
+- eks
+- kubernetes
+- node-groups
+- control-plane
+objectives:
+- Find the wrong upgrade order in an EKS runbook and give the correct order.
+statement: |
+  A team wrote this runbook for an EKS minor version upgrade. The steps are run by an engineer in the order written.
+
+      1. Update the managed node groups to the new Kubernetes version.
+      2. Update the cluster control plane to the new Kubernetes version.
+      3. Update the VPC CNI, CoreDNS and kube-proxy add-ons to the versions for the new release.
+
+  After step 1, the nodes run a newer version than the control plane, and the engineer does not check the version skew rules.
+
+  Task: name the bug in one sentence. Then give the correct order of the three steps, and say how you would check the versions before each step.
+examples:
+- input: 'Scenario: Upgrade Steps in the Wrong Order'
+  output: A reasoned answer that names the order bug, gives the correct order and one version check
+reference_links:
+- https://docs.aws.amazon.com/eks/latest/userguide/what-is-eks.html
+- https://docs.aws.amazon.com/eks/latest/userguide/managed-node-groups.html
+- https://docs.aws.amazon.com/eks/latest/userguide/fargate.html
+- https://docs.aws.amazon.com/eks/latest/userguide/update-cluster.html
+- https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html
+- https://docs.aws.amazon.com/eks/latest/userguide/eks-add-ons.html
+concepts:
+- AWS.eks-control-plane
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  The bug: the node groups are upgraded before the control plane. Nodes must not run a newer Kubernetes version than the control plane. The version skew rules that Kubernetes sets limit how far the nodes can be behind, and the nodes must never be ahead.
+  Correct order:
+  1. Upgrade the control plane one minor version at a time.
+  2. Upgrade the managed node groups to the same minor version.
+  3. Upgrade the add-ons to versions that match the new release.
+  Checks before each step: confirm the cluster version and the node group versions with the AWS CLI. Read the add-on versions that are compatible with the target version, and check that no workload breaks an API that is removed in the new release.
+  Reviewer notes: full credit needs the bug (nodes before control plane), the correct order and one version check. An answer that suggests skipping add-ons is wrong.
+grader: manual-review
+status: PUBLISHED

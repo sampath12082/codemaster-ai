@@ -1,0 +1,56 @@
+id: aws-22006-find-the-bug-in-the-compute-rule
+technology: AWS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Find the Bug in the Compute Rule
+skills:
+- compute-choice
+- lambda
+- ec2
+- ecs
+- eks
+objectives:
+- Find a missing limit check in a compute rule.
+statement: |
+  A team wrote this function to pick a compute option. Nightly jobs are sent to Lambda and then time out.
+
+      def choose_compute(workload):
+          if workload["event_driven"]:
+              return "Lambda"
+          if workload["needs_host_access"]:
+              return "EC2"
+          return "ECS on Fargate"
+
+  A 40-minute nightly job has "event_driven": True. The function returns "Lambda", and the job fails at 15 minutes.
+
+  Task: name the bug in one sentence. Then write the fixed first branch and say which test case you would add to catch it.
+examples:
+- input: 'Scenario: Find the Bug in the Compute Rule'
+  output: A reasoned answer that names the missing run-time check and gives one failing test
+reference_links:
+- https://docs.aws.amazon.com/lambda/latest/dg/welcome.html
+- https://docs.aws.amazon.com/lambda/latest/dg/configuration-function-common.html
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html
+- https://docs.aws.amazon.com/AmazonECS/latest/developerguide/Welcome.html
+- https://docs.aws.amazon.com/eks/latest/userguide/what-is-eks.html
+- https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html
+concepts:
+- AWS.compute-selection
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  The bug: the function never checks run time. Any event-driven job goes to Lambda, even one that runs longer than the 15-minute Lambda limit.
+
+  Fixed first branch:
+
+      if workload["event_driven"] and workload["max_minutes"] <= 15:
+          return "Lambda"
+
+  A test case to add: a job with event_driven True and max_minutes 40 must return "ECS on Fargate" (or EC2 if host access is set).
+
+  Why this matters: the timeout is a hard limit. The function cannot fix a job that is too long. A good check reads every limit that the chosen service has, before it returns a choice.
+  Reviewer notes: full credit needs the missing run-time check and a test that would fail on the old code. An answer that only raises the timeout to fix the bug is wrong.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,47 @@
+id: aws-22039-review-public-fargate-web-tier
+technology: AWS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: 'Review: Public Fargate Web Tier'
+skills:
+- fargate
+- ec2
+- launch-types
+- containers
+objectives:
+- Review a Fargate web tier for network, role and operations risks, and rank them.
+statement: |
+  A team describes its Fargate web tier below. Review it and list the problems in order of risk.
+
+    - The web tasks run in public subnets, and each task gets a public IP address.
+    - The security group for the tasks allows inbound traffic from 0.0.0.0/0 on all ports.
+    - The task role is the same admin role used by the batch jobs. It has AdministratorAccess.
+    - The task definition has no log configuration.
+    - There is no load balancer. Users connect to the task IP addresses, which change when tasks are replaced.
+
+  For each problem, name the risk, and say what you would change.
+examples:
+- input: 'Scenario: Review: Public Fargate Web Tier'
+  output: A ranked list of security and operations risks with a fix for each
+reference_links:
+- https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html
+- https://docs.aws.amazon.com/AmazonECS/latest/developerguide/launch_types.html
+- https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_definition_parameters.html
+- https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task-networking.html
+- https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ECS_instances.html
+- https://docs.aws.amazon.com/AmazonECR/latest/userguide/vpc-endpoints.html
+concepts:
+- AWS.fargate-versus-ec2
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Problems, most serious first:
+  1. The admin task role is shared with batch jobs. A bug or a leaked credential gives full account access. Fix: one task role per workload, with only the permissions it needs.
+  2. Public IPs and an open security group expose every port of every task. Fix: put tasks in private subnets, and allow only the load balancer's security group on the app port.
+  3. No load balancer. Task IPs change when tasks are replaced, so users cannot rely on them. Fix: put an Application Load Balancer in front of a target group, and let the service register the tasks.
+  4. No log configuration. Failures leave no trail. Fix: add the awslogs log configuration to the container.
+  Reviewer notes: full credit needs the admin role as the top risk, the public exposure and the load balancer. An answer that ranks the missing logs above the admin role is weak.
+grader: manual-review
+status: PUBLISHED

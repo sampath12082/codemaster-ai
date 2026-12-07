@@ -1,0 +1,72 @@
+id: aws-22005-compute-function-output
+technology: AWS
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: What Does the Compute Function Print?
+skills:
+- compute-choice
+- lambda
+- ec2
+- ecs
+- eks
+objectives:
+- Predict the result of a rule function, using the order of the checks.
+statement: |
+  The function below uses the same rules as the previous question. Read it, then answer: what does the script print, and why?
+
+      def choose_compute(workload):
+          if workload["needs_kubernetes"]:
+              return "EKS"
+          if workload["needs_host_access"]:
+              return "EC2"
+          if workload["event_driven"] and workload["max_minutes"] <= 15:
+              return "Lambda"
+          return "ECS on Fargate"
+
+      jobs = [
+          {"name": "resize", "max_minutes": 1, "needs_kubernetes": False, "event_driven": True, "needs_host_access": False},
+          {"name": "nightly", "max_minutes": 40, "needs_kubernetes": False, "event_driven": True, "needs_host_access": False},
+          {"name": "legacy", "max_minutes": 5, "needs_kubernetes": False, "event_driven": True, "needs_host_access": True},
+      ]
+      print(", ".join(choose_compute(job) for job in jobs))
+reference_links:
+- https://docs.aws.amazon.com/lambda/latest/dg/welcome.html
+- https://docs.aws.amazon.com/lambda/latest/dg/configuration-function-common.html
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html
+- https://docs.aws.amazon.com/AmazonECS/latest/developerguide/Welcome.html
+- https://docs.aws.amazon.com/eks/latest/userguide/what-is-eks.html
+- https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html
+concepts:
+- AWS.compute-selection
+quiz:
+  snippet: |
+    def choose_compute(workload):
+        if workload["needs_kubernetes"]:
+            return "EKS"
+        if workload["needs_host_access"]:
+            return "EC2"
+        if workload["event_driven"] and workload["max_minutes"] <= 15:
+            return "Lambda"
+        return "ECS on Fargate"
+
+    jobs = [
+        {"name": "resize", "max_minutes": 1, "needs_kubernetes": False, "event_driven": True, "needs_host_access": False},
+        {"name": "nightly", "max_minutes": 40, "needs_kubernetes": False, "event_driven": True, "needs_host_access": False},
+        {"name": "legacy", "max_minutes": 5, "needs_kubernetes": False, "event_driven": True, "needs_host_access": True},
+    ]
+    print(", ".join(choose_compute(job) for job in jobs))
+  options:
+  - Lambda, ECS on Fargate, EC2
+  - Lambda, Lambda, EC2
+  - ECS on Fargate, ECS on Fargate, EC2
+  - Lambda, ECS on Fargate, Lambda
+  answer: 0
+  explanation: |
+    The output is: Lambda, ECS on Fargate, EC2.
+    The resize job needs 1 minute, is event driven and needs no host, so it returns Lambda. The nightly job is event driven, but it runs 40 minutes, which is over the 15-minute limit. So the Lambda check fails, and it falls to the container option. The legacy job needs host access, so the host check returns EC2 before the Lambda check is reached.
+    The order of the checks decides the answer. A job that needs host control must not reach the Lambda check.
+grader: quiz
+status: PUBLISHED
