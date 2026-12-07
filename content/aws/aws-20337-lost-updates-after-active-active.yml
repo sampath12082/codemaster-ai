@@ -1,0 +1,37 @@
+id: aws-20337-lost-updates-after-active-active
+technology: AWS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Cart Counts Drop After Going Active-Active
+skills:
+- multi-region
+- active-active
+- replication
+- conflicts
+objectives:
+- Diagnose a lost update caused by read-then-write across Regions and redesign the data.
+statement: |
+  After a launch in two Regions, a shopping cart badge sometimes shows fewer items than users added. The logs show this pattern for one cart: Region 1 reads the count as 5 and writes 6. Region 2 reads the count as 5 at nearly the same time and writes 6. The final count is 6, but two items were added.
+
+  Explain the most likely cause. Then describe the change you would make to the data design, not only the timing.
+examples:
+- input: 'Scenario: Cart Counts Drop After Going Active-Active'
+  output: A cause (lost update) and a data design change.
+reference_links:
+- https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/disaster-recovery-dr.html
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/globaltables_HowItWorks.html
+- https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy.html
+- https://docs.aws.amazon.com/global-accelerator/latest/dg/what-is-global-accelerator.html
+concepts:
+- AWS.multi-region-active-active
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: a lost update. Each Region reads the value, adds one in its own process, and writes the result. Both writes use the old value, so one addition is lost. The last-writer-wins rule keeps one write and discards the other.
+  Data design change: stop writing the total. Store one record for each add event, with a unique id, and compute the count from the events. Or use an atomic add in a single write path, and check that the design is correct under the replication rules.
+  Checks: count events per cart over a test with two Regions writing at once, and compare the result with the number of adds.
+  Weak answers only say to add more servers, which does not fix a lost update.
+grader: manual-review
+status: PUBLISHED

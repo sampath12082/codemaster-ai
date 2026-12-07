@@ -1,0 +1,54 @@
+id: aws-20307-one-call-instead-of-loop
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Tag Many Instances in One Call
+skills:
+- cost
+- tags
+- billing
+objectives:
+- Refactor repeated tag commands into one call with variables for the key and value.
+statement: |
+  The script below tags three instances with the same cost center. It works, but the key and value are typed again on every line, and the script makes three calls.
+
+  ```bash
+  #!/bin/bash
+  # Tag three instances with the cost center "sales".
+  aws ec2 create-tags --resources i-0aaa111 --tags Key=CostCenter,Value=sales
+  aws ec2 create-tags --resources i-0bbb222 --tags Key=CostCenter,Value=sales
+  aws ec2 create-tags --resources i-0ccc333 --tags Key=CostCenter,Value=sales
+  ```
+
+  Rewrite the script so that:
+  1. The tag key and value are stored once, in two variables.
+  2. The three instance ids are sent in one create-tags call.
+  3. The result is the same: all three instances get CostCenter=sales.
+
+  Then say in one sentence why a single variable for the key helps.
+examples:
+- input: 'Scenario: Tag Many Instances in One Call'
+  output: A short script with one call that tags all three instances with the same key and value.
+reference_links:
+- https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/cost-alloc-tags.html
+- https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/activating-tags.html
+- https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_tag-policies.html
+concepts:
+- AWS.cost-allocation-tags
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  #!/bin/bash
+  set -euo pipefail
+  TAG_KEY="CostCenter"
+  TAG_VALUE="sales"
+  aws ec2 create-tags \
+    --resources i-0aaa111 i-0bbb222 i-0ccc333 \
+    --tags "Key=${TAG_KEY},Value=${TAG_VALUE}"
+
+  Why: one variable means one spelling. A typo on one line, such as Costcenter, would create a second key that the reports do not group together. One call is also easier to check, and the instance ids can come from a list.
+  Accept equivalent forms, such as a bash array of ids. The result must still tag all three instances.
+grader: manual-review
+status: PUBLISHED

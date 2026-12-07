@@ -1,0 +1,36 @@
+id: aws-20360-secondary-never-used
+technology: AWS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Failover Record Exists but Traffic Never Moves
+skills:
+- route-53
+- failover
+- health-checks
+- dns-ttl
+objectives:
+- Find why a failover pair never switches because the primary has no health check attached.
+statement: |
+  A team built a failover pair for app.example.com. The primary record points to us-east-1. The secondary record points to eu-west-1 and has Failover set to SECONDARY. The team made a health check for the primary endpoint, but the primary record does not refer to it. The us-east-1 endpoint went down for an hour. Users saw errors the whole time, and the DNS answer never changed to eu-west-1.
+
+  Find the most likely cause. Then describe the fix.
+examples:
+- input: 'Scenario: Failover Record Exists but Traffic Never Moves'
+  output: The cause (no health check on the primary record) and the fix.
+reference_links:
+- https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover.html
+- https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover-determining-health-of-endpoints.html
+- https://docs.aws.amazon.com/r53recovery/latest/dg/what-is-route53-recovery.html
+- https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/disaster-recovery-dr.html
+concepts:
+- AWS.multi-region-failover
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the primary record has no HealthCheckId. Route 53 has no signal that the primary failed, so it keeps answering with the primary. The health check exists but nothing uses it.
+  Fix: add HealthCheckId to the PRIMARY record, with the id of the health check that watches the primary endpoint. Confirm in the console that the record shows the health check as attached. Run a drill that stops the primary, and measure the time until the answer changes.
+  Good answers name the missing link, and they do not blame the secondary Region.
+grader: manual-review
+status: PUBLISHED

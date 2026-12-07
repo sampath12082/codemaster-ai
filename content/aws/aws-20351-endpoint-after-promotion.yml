@@ -1,0 +1,37 @@
+id: aws-20351-endpoint-after-promotion
+technology: AWS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Errors for 20 Minutes After Promotion
+skills:
+- aurora
+- global-database
+- failover
+- replication-lag
+objectives:
+- Diagnose slow recovery of writes after promotion from stale endpoints and pooled connections.
+statement: |
+  A region outage hit us-east-1. The team promoted the secondary cluster in eu-west-1 to be the primary. The database shows the promotion has finished. Users still see write errors for about 20 minutes. The app's config file stores the database address as the old primary's writer endpoint. The connection pool in the app keeps the old connections open, and the logs show timeouts on those connections.
+
+  Explain the most likely causes, and list what you would check and change, in order.
+examples:
+- input: 'Scenario: Errors for 20 Minutes After Promotion'
+  output: Causes, ordered checks, and endpoint and pool changes.
+reference_links:
+- https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-global-database.html
+- https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-global-database-disaster-recovery.html
+- https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-global-database-write-forwarding.html
+- https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Concepts.AuroraHighAvailability.html
+concepts:
+- AWS.aurora-global-database
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Causes: the app still points to the old writer endpoint, which belongs to the failed cluster, and the connection pool keeps old connections that time out. Clients may also cache the old DNS answer for a while.
+  Checks, in order: (1) confirm the new primary's writer endpoint and that it accepts a test write; (2) confirm the app config's address; (3) confirm the connection pool's behaviour and time-outs; (4) check DNS answers from the app's network.
+  Changes: use the cluster's writer endpoint name, which follows the primary, in the app config, and make sure the app reconnects after a failure. Shorten pool time-outs and add a test that runs a write after a failover drill.
+  Good answers name the endpoint and pool first. They avoid restarting the old Region.
+grader: manual-review
+status: PUBLISHED

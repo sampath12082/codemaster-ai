@@ -1,0 +1,81 @@
+id: aws-20358-primary-failover-record
+technology: AWS
+versions:
+- CURRENT
+type: CODE_COMPLETION
+difficulty: MEDIUM
+level: L3
+title: Adding a Health Check and a Standby Record
+skills:
+- route-53
+- failover
+- health-checks
+- dns-ttl
+objectives:
+- Complete failover records and attach a health check in a Route 53 template.
+statement: |
+  The CloudFormation snippet below has a PRIMARY failover record for app.example.com, and a SECONDARY record that is incomplete. Complete the template:
+  1. Attach the health check named AppHealthCheck to the primary record, with HealthCheckId.
+  2. Mark the second record as the standby, with Failover set to SECONDARY.
+  3. Add a health check resource that watches the primary endpoint. Use the HTTPS type, the name app-us.example.com and the path /health.
+
+  Fill in the TODO lines.
+
+  ```yaml
+  Resources:
+    AppPrimary:
+      Type: AWS::Route53::RecordSet
+      Properties:
+        HostedZoneId: Z0123456789EXAMPLE
+        Name: app.example.com.
+        Type: A
+        SetIdentifier: primary-us-east-1
+        Failover: PRIMARY
+        TTL: "60"
+        ResourceRecords:
+          - 203.0.113.10
+        # TODO: HealthCheckId that points at AppHealthCheck
+    AppSecondary:
+      Type: AWS::Route53::RecordSet
+      Properties:
+        HostedZoneId: Z0123456789EXAMPLE
+        Name: app.example.com.
+        Type: A
+        SetIdentifier: secondary-eu-west-1
+        # TODO: mark this record as the standby
+        TTL: "60"
+        ResourceRecords:
+          - 203.0.113.20
+    # TODO: add the AWS::Route53::HealthCheck resource named AppHealthCheck
+  ```
+examples:
+- input: 'Scenario: Adding a Health Check and a Standby Record'
+  output: A primary record with HealthCheckId, a secondary record with Failover SECONDARY, and the health check resource.
+reference_links:
+- https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover.html
+- https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover-determining-health-of-endpoints.html
+- https://docs.aws.amazon.com/r53recovery/latest/dg/what-is-route53-recovery.html
+- https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/disaster-recovery-dr.html
+concepts:
+- AWS.multi-region-failover
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  In AppPrimary:
+        HealthCheckId: !Ref AppHealthCheck
+  In AppSecondary:
+        Failover: SECONDARY
+  Added resource:
+    AppHealthCheck:
+      Type: AWS::Route53::HealthCheck
+      Properties:
+        HealthCheckConfig:
+          Type: HTTPS
+          FullyQualifiedDomainName: app-us.example.com
+          ResourcePath: /health
+          Port: 443
+          RequestInterval: 30
+          FailureThreshold: 3
+
+  Checks: the primary has the health check, the secondary has Failover SECONDARY, and the health check watches the primary endpoint. Accept an equivalent with a different interval or threshold, if the reviewer agrees it fits the goal.
+grader: manual-review
+status: PUBLISHED

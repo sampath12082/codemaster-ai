@@ -1,0 +1,39 @@
+id: aws-20331-last-writer-wins-outcome
+technology: AWS
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Which Copy Survives
+skills:
+- multi-region
+- active-active
+- replication
+- conflicts
+objectives:
+- Predict the outcome of a last-writer-wins conflict from the timestamps.
+statement: 'Two Regions change the same order at nearly the same time. Each change has a timestamp, a number that grows over time. The rule is last-writer-wins: the change with the larger timestamp is kept. The script below applies the rule. What does the script print?'
+reference_links:
+- https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/disaster-recovery-dr.html
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/globaltables_HowItWorks.html
+- https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy.html
+- https://docs.aws.amazon.com/global-accelerator/latest/dg/what-is-global-accelerator.html
+concepts:
+- AWS.multi-region-active-active
+quiz:
+  snippet: |
+    us_copy = {"status": "shipped", "changed_at": 1000}
+    eu_copy = {"status": "cancelled", "changed_at": 1002}
+    # Last writer wins: keep the copy with the larger changed_at value.
+    winner = us_copy if us_copy["changed_at"] > eu_copy["changed_at"] else eu_copy
+    print(winner["status"])
+  options:
+  - shipped
+  - cancelled
+  - shipped and cancelled
+  - an error is raised
+  answer: 1
+  explanation: The eu copy has the larger timestamp, 1002, against 1000 for the us copy. Under last-writer-wins, the eu change is kept, so the status is cancelled. Option 0 is wrong because the us change is older and is discarded. Option 2 is wrong because the rule keeps one change, not both. Option 3 is wrong because the code runs without error. The lesson is that the rule keeps one change. If the update was a counter, the other change would be lost.
+grader: quiz
+status: PUBLISHED

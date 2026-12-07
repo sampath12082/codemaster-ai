@@ -1,0 +1,86 @@
+id: aws-20362-failover-record-helper
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: One Helper for Two Failover Records
+skills:
+- route53
+- dns
+- failover
+objectives:
+- Refactor two copy-paste failover builders into one helper.
+statement: |
+  The Python code below builds the two failover records for app.example.com. Each record is written out in full, so the name and type are typed twice.
+
+  ```python
+  def primary_change(ip: str, health_check_id: str) -> dict:
+      return {
+          "Action": "UPSERT",
+          "ResourceRecordSet": {
+              "Name": "app.example.com.",
+              "Type": "A",
+              "SetIdentifier": "primary-us-east-1",
+              "Failover": "PRIMARY",
+              "HealthCheckId": health_check_id,
+              "TTL": 60,
+              "ResourceRecords": [{"Value": ip}],
+          },
+      }
+
+  def secondary_change(ip: str) -> dict:
+      return {
+          "Action": "UPSERT",
+          "ResourceRecordSet": {
+              "Name": "app.example.com.",
+              "Type": "A",
+              "SetIdentifier": "secondary-eu-west-1",
+              "Failover": "SECONDARY",
+              "TTL": 60,
+              "ResourceRecords": [{"Value": ip}],
+          },
+      }
+  ```
+
+  Refactor the code so that:
+  1. One helper, failover_change, builds a record change for any role (PRIMARY or SECONDARY), name, set id and IP.
+  2. The name, type and TTL are set in one place.
+  3. The health check id is added only when a health check id is given.
+  4. The output dictionaries have the same fields as before for both roles.
+
+  Write the refactored code.
+examples:
+- input: 'Scenario: One Helper for Two Failover Records'
+  output: One helper that builds both change dictionaries with the same fields.
+reference_links:
+- https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover.html
+- https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover-determining-health-of-endpoints.html
+- https://docs.aws.amazon.com/r53recovery/latest/dg/what-is-route53-recovery.html
+- https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/disaster-recovery-dr.html
+concepts:
+- AWS.multi-region-failover
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  def failover_change(role: str, set_id: str, ip: str, health_check_id: str | None = None) -> dict:
+      # Build one UPSERT change for a failover record. The name, type and TTL are fixed here.
+      record = {
+          "Name": "app.example.com.",
+          "Type": "A",
+          "SetIdentifier": set_id,
+          "Failover": role,
+          "TTL": 60,
+          "ResourceRecords": [{"Value": ip}],
+      }
+      if health_check_id is not None:
+          # Only the primary needs a health check, so it is added only when one is given.
+          record["HealthCheckId"] = health_check_id
+      return {"Action": "UPSERT", "ResourceRecordSet": record}
+
+  primary = failover_change("PRIMARY", "primary-us-east-1", "203.0.113.10", "HEALTH_CHECK_ID")
+  secondary = failover_change("SECONDARY", "secondary-eu-west-1", "203.0.113.20")
+
+  Checks: the two outputs have the same fields as the originals. The name and TTL appear once in the code. A reviewer may accept an equivalent that uses a dictionary of defaults.
+grader: manual-review
+status: PUBLISHED

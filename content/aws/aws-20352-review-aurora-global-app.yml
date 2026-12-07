@@ -1,0 +1,36 @@
+id: aws-20352-review-aurora-global-app
+technology: AWS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review a Cross-Region Read Path
+skills:
+- aurora
+- global-database
+- failover
+- replication-lag
+objectives:
+- Review a cross-Region read path and move reads to the local endpoint.
+statement: |
+  A team runs its app in eu-west-1 with a secondary Aurora cluster. The app's config sends all reads and writes to the primary's cluster endpoint in us-east-1. The team says the secondary is there only for disaster recovery. Each request from the eu-west-1 app takes about 80 milliseconds longer than before because of cross-Region calls. The team plans to add write forwarding later.
+
+  Review the design. List findings in order of impact. Propose the change for the read path first.
+examples:
+- input: 'Scenario: Review a Cross-Region Read Path'
+  output: Ranked findings and a first change to the read path.
+reference_links:
+- https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-global-database.html
+- https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-global-database-disaster-recovery.html
+- https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-global-database-write-forwarding.html
+- https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Concepts.AuroraHighAvailability.html
+concepts:
+- AWS.aurora-global-database
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Findings: (1) reads cross Regions, which adds delay to every request, while a local reader endpoint is available; (2) the secondary's value is unused until a disaster, so the team pays for it without using it; (3) write forwarding is planned but not started, so there is no way to write locally yet; (4) no check on replication lag exists, so a read may miss a recent write without anyone noticing.
+  Read path change: point reads in eu-west-1 at the local reader endpoint of the secondary, and keep writes on the primary path. Then measure replication lag and add a check on it. Decide later whether write forwarding fits the write load.
+  Good reviews use the 80 milliseconds as a clue, and they state what the secondary is for.
+grader: manual-review
+status: PUBLISHED

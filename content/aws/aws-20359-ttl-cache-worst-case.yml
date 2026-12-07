@@ -1,0 +1,42 @@
+id: aws-20359-ttl-cache-worst-case
+technology: AWS
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Longest Time on the Failed Region
+skills:
+- route-53
+- failover
+- health-checks
+- dns-ttl
+objectives:
+- Compute the worst-case time before clients stop using a failed endpoint.
+statement: This is a simplified model of DNS failover. Route 53 checks the primary endpoint every 10 seconds. It marks the primary as down after 3 failed checks in a row. The DNS answer then changes to the secondary. A client caches the old answer for its TTL, which is 60 seconds. In the worst case, the client asked for the old answer just before the change, so its cache runs the full 60 seconds after the change. The script below computes the longest time, in seconds, that a client can keep using the failed primary, counted from the moment the failure starts. What does the script print?
+reference_links:
+- https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover.html
+- https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover-determining-health-of-endpoints.html
+- https://docs.aws.amazon.com/r53recovery/latest/dg/what-is-route53-recovery.html
+- https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/disaster-recovery-dr.html
+concepts:
+- AWS.multi-region-failover
+quiz:
+  snippet: |
+    interval_seconds = 10
+    failure_threshold = 3
+    ttl_seconds = 60
+    # Simple model: the answer changes after threshold x interval seconds.
+    detect_seconds = interval_seconds * failure_threshold
+    # Worst case: the client cached the old answer just before the change.
+    worst_case_seconds = detect_seconds + ttl_seconds
+    print(worst_case_seconds)
+  options:
+  - '30'
+  - '60'
+  - '90'
+  - '180'
+  answer: 2
+  explanation: The detection time is 10 times 3, which is 30 seconds. The answer changes at second 30. The worst-case client cached the old answer just before that change, and the cache lasts 60 seconds more. The longest time is 30 plus 60, which is 90 seconds. Option 0 is wrong because it is only the detection time, without the cache. Option 1 is wrong because it is only the TTL. Option 3 is wrong because it would need a longer detection time or cache. This is a simplified model. Real systems may take longer, so a drill should measure the real time.
+grader: quiz
+status: PUBLISHED

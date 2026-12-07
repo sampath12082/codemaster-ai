@@ -1,0 +1,74 @@
+id: aws-20361-failover-change-batch
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Write a Change Batch for a Failover Pair
+skills:
+- route53
+- dns
+- failover
+objectives:
+- Write a Route 53 change batch for a failover pair with a health check on the primary.
+statement: |
+  Write a Route 53 change batch, as JSON, for the AWS CLI command that changes records in a hosted zone. The batch creates or updates a failover pair for app.example.com.
+
+  Input:
+  - Record name: app.example.com.
+  - Type: A
+  - Primary: SetIdentifier primary-us-east-1, IP 203.0.113.10, Failover PRIMARY, health check id given as the placeholder HEALTH_CHECK_ID.
+  - Secondary: SetIdentifier secondary-eu-west-1, IP 203.0.113.20, Failover SECONDARY.
+  - TTL: 60 for both records.
+
+  Requirements:
+  1. Two changes, both with the Action UPSERT.
+  2. Each record has the name, type, SetIdentifier, Failover, TTL and ResourceRecords.
+  3. Only the PRIMARY record has HealthCheckId.
+
+  Output only the JSON document.
+examples:
+- input: 'Scenario: Write a Change Batch for a Failover Pair'
+  output: 'A JSON change batch with two UPSERT changes: a PRIMARY with HealthCheckId and a SECONDARY.'
+reference_links:
+- https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover.html
+- https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover-determining-health-of-endpoints.html
+- https://docs.aws.amazon.com/r53recovery/latest/dg/what-is-route53-recovery.html
+- https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/disaster-recovery-dr.html
+concepts:
+- AWS.multi-region-failover
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  {
+    "Comment": "Failover pair for app.example.com",
+    "Changes": [
+      {
+        "Action": "UPSERT",
+        "ResourceRecordSet": {
+          "Name": "app.example.com.",
+          "Type": "A",
+          "SetIdentifier": "primary-us-east-1",
+          "Failover": "PRIMARY",
+          "HealthCheckId": "HEALTH_CHECK_ID",
+          "TTL": 60,
+          "ResourceRecords": [{"Value": "203.0.113.10"}]
+        }
+      },
+      {
+        "Action": "UPSERT",
+        "ResourceRecordSet": {
+          "Name": "app.example.com.",
+          "Type": "A",
+          "SetIdentifier": "secondary-eu-west-1",
+          "Failover": "SECONDARY",
+          "TTL": 60,
+          "ResourceRecords": [{"Value": "203.0.113.20"}]
+        }
+      }
+    ]
+  }
+
+  Checks: two UPSERT changes, unique SetIdentifier values, Failover PRIMARY and SECONDARY, HealthCheckId only on the primary, and the same name and type on both.
+grader: manual-review
+status: PUBLISHED

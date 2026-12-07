@@ -1,0 +1,37 @@
+id: aws-20365-users-stuck-on-old-region
+technology: AWS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Some Users Stay on the Failed Region
+skills:
+- route-53
+- failover
+- health-checks
+- dns-ttl
+objectives:
+- Diagnose slow failover for some users from long DNS caching and TTL settings.
+statement: |
+  The team switched app.example.com to the secondary Region at 10:00. By 10:20, most users reach the new Region. Monitoring shows that some users still reach the failed Region. The record's TTL is 3600 seconds. Support says the affected users are on a few corporate networks and some older mobile apps.
+
+  Explain the most likely cause. Then list two checks and one change for the record.
+examples:
+- input: 'Scenario: Some Users Stay on the Failed Region'
+  output: The cause (DNS caching), two checks, and one TTL change.
+reference_links:
+- https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover.html
+- https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover-determining-health-of-endpoints.html
+- https://docs.aws.amazon.com/r53recovery/latest/dg/what-is-route53-recovery.html
+- https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/disaster-recovery-dr.html
+concepts:
+- AWS.multi-region-failover
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: caching. A TTL of 3600 seconds means resolvers can keep the old answer for an hour. Some corporate resolvers ignore or extend TTLs. Some older apps cache DNS results for a long time, or keep connections open to the old address.
+  Checks: (1) the TTL on the record and the time of the change; (2) DNS answers from the affected networks, to see which address they return; (3) the app's connection behaviour, for example a long-lived connection to the old address.
+  Change: lower the TTL to a shorter value, such as 60 seconds, before the next drill, and plan the change window with that in mind. Also tell support how long the old answer may last.
+  Good answers do not say the failover failed. They explain the caching.
+grader: manual-review
+status: PUBLISHED

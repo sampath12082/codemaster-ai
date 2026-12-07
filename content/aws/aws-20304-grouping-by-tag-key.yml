@@ -1,0 +1,43 @@
+id: aws-20304-grouping-by-tag-key
+technology: AWS
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Counting Rows in a Tag Report
+skills:
+- cost
+- tags
+- billing
+objectives:
+- Predict how a report that groups by one tag key treats case differences and missing tags.
+statement: A cost report groups costs by the value of the CostCenter tag. Tag keys are case sensitive, so costcenter is a different key from CostCenter. A resource with no value for the key you group by goes into a group named "(no value)". The script below does the same grouping. The get method returns the value for a key, or the default text when the key is missing. The script counts how many resources fall into each group. What does the script print?
+reference_links:
+- https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/cost-alloc-tags.html
+- https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/activating-tags.html
+- https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_tag-policies.html
+concepts:
+- AWS.cost-allocation-tags
+quiz:
+  snippet: |
+    resources = [
+        {"id": "i-1", "tags": {"CostCenter": "sales"}},
+        {"id": "i-2", "tags": {"costcenter": "sales"}},
+        {"id": "i-3", "tags": {"CostCenter": "ops"}},
+        {"id": "i-4", "tags": {}},
+    ]
+    groups = {}
+    for r in resources:
+        value = r["tags"].get("CostCenter", "(no value)")
+        groups[value] = groups.get(value, 0) + 1
+    print(groups)
+  options:
+  - '{''sales'': 2, ''ops'': 1, ''(no value)'': 1}'
+  - '{''sales'': 1, ''(no value)'': 2, ''ops'': 1}'
+  - '{''sales'': 1, ''ops'': 1}'
+  - '{''sales'': 1, ''costcenter'': 1, ''ops'': 1, ''(no value)'': 1}'
+  answer: 1
+  explanation: 'The output is {''sales'': 1, ''(no value)'': 2, ''ops'': 1}. Resource i-1 has CostCenter with value sales, so sales gets 1. Resource i-2 has costcenter in lower case. get("CostCenter") does not find it, so it goes to the "(no value)" group. Resource i-3 gives ops. Resource i-4 has no tags, so it also goes to "(no value)", which makes that group 2. Option 0 is wrong because it treats i-2 as sales. Option 2 is wrong because it leaves out the group for missing values. Option 3 is wrong because the report groups by one key, not by every key in the tags. The lesson: a lower-case key on one resource creates a gap in the report.'
+grader: quiz
+status: PUBLISHED
