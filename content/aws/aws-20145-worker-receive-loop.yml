@@ -1,0 +1,60 @@
+id: aws-20145-worker-receive-loop
+technology: AWS
+versions:
+- CURRENT
+type: CODE_COMPLETION
+difficulty: MEDIUM
+level: L3
+title: Complete a Queue Worker Loop
+skills:
+- batch-processing
+- s3
+- sqs
+- workers
+objectives:
+- Complete a worker loop that deletes each message only after the job succeeds.
+statement: |
+  Here is part of a Python worker. It reads jobs from an SQS queue with boto3 (the AWS SDK for Python). Long polling means the call waits up to 20 seconds for a message instead of returning empty at once.
+
+      import boto3
+
+      sqs = boto3.client("sqs")
+      QUEUE_URL = "https://sqs.eu-west-1.amazonaws.com/111122223333/jobs"
+
+      def run_worker(process):
+          while True:
+              response = sqs.receive_message(
+                  QueueUrl=QUEUE_URL,
+                  MaxNumberOfMessages=10,
+                  WaitTimeSeconds=20,
+              )
+              for message in response.get("Messages", []):
+                  process(message["Body"])
+                  # Complete this line: remove the message from the queue, using its
+                  # ReceiptHandle, so it is not delivered again.
+
+  Task: write the missing line. Then say in one sentence why it must come after process().
+examples:
+- input: 'Scenario: Complete a Queue Worker Loop'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/batch/latest/userguide/what-is-batch.html
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html
+- https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetObject.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/APIReference/API_SendMessageBatch.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html
+- https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html
+- https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html
+concepts:
+- AWS.arch-batch-processing
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+      sqs.delete_message(QueueUrl=QUEUE_URL, ReceiptHandle=message["ReceiptHandle"])
+
+  Why after process(): if process() raises an error, the line is never reached. The message then stays in the queue and comes back after the visibility timeout, so it is tried again. If the delete came first, a failed job would be lost.
+
+  Reviewer notes: full credit goes to an answer that uses ReceiptHandle from the same message, and that explains the order. An answer that deletes the whole response, or uses the message body as the handle, is wrong.
+grader: manual-review
+status: PUBLISHED

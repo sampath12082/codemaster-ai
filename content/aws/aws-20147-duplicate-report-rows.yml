@@ -1,0 +1,52 @@
+id: aws-20147-duplicate-report-rows
+technology: AWS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Report Rows Appear Twice After a Retry
+skills:
+- batch-processing
+- s3
+- sqs
+- workers
+objectives:
+- Trace why a long job is started twice, and fix the timeout and the writes.
+statement: |
+  Incident setting: a worker reads a job from an SQS queue. The job reads a CSV file from S3 and inserts each row into a reporting table. The queue's visibility timeout is 60 seconds. Big jobs take about 5 minutes. The worker deletes the message only after the last row is inserted. After a big job, the report shows each row twice, but small jobs are fine.
+
+  Task: explain what happens, step by step. Then give the fixes.
+examples:
+- input: 'Scenario: Report Rows Appear Twice After a Retry'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/batch/latest/userguide/what-is-batch.html
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html
+- https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetObject.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/APIReference/API_SendMessageBatch.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html
+- https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html
+- https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html
+concepts:
+- AWS.arch-batch-processing
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  What happens:
+  1. The worker receives the big job. Its visibility timeout is 60 seconds.
+  2. The job runs for 5 minutes. After 60 seconds the message becomes visible again, because the worker has not deleted it yet.
+  3. A second worker receives the same message and starts the same job.
+  4. Both workers insert rows. The report gets each row twice.
+  Small jobs finish inside 60 seconds, so they never reappear. That is why only big jobs show the problem.
+
+  Fixes:
+  - Make the visibility timeout longer than the longest job, or extend it while the job runs with ChangeMessageVisibility.
+  - Make the insert safe to repeat: use a unique key made from the job ID and the row number, and write each row as an update or a skip when it already exists.
+  - Split a big job into parts, so each message is shorter and each part finishes well within the timeout.
+  - Send messages that keep failing to a dead-letter queue, so a person can check them.
+
+  Reviewer notes: full credit goes to an answer that links the 60-second timeout with the 5-minute job, and that offers both a timing fix and an idempotent write.
+grader: manual-review
+status: PUBLISHED

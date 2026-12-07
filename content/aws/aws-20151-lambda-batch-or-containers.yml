@@ -1,0 +1,50 @@
+id: aws-20151-lambda-batch-or-containers
+technology: AWS
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Choosing Where Batch Workers Run
+skills:
+- batch-processing
+- s3
+- sqs
+- workers
+objectives:
+- Choose the compute service for long, queued jobs and explain the limits that rule out the others.
+statement: |
+  Setting: a team has a queue of jobs. Each job takes between 2 seconds and 40 minutes. Each job uses up to 6 GB of memory. Some jobs need a tool installed in the operating system, which a Lambda function cannot install. The team asks whether to run the workers in AWS Lambda, in AWS Batch, or in ECS tasks on AWS Fargate (containers that AWS runs without servers for you to manage).
+
+  Choose one. Explain the trade-offs: the length of each job, the tool installs, the cost when the queue is empty, and how the work scales. Say when each choice would be wrong.
+examples:
+- input: 'Scenario: Choosing Where Batch Workers Run'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/batch/latest/userguide/what-is-batch.html
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html
+- https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetObject.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/APIReference/API_SendMessageBatch.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html
+- https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html
+- https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html
+concepts:
+- AWS.arch-batch-processing
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Recommended: AWS Batch, with a job queue and a compute environment, or ECS tasks on Fargate if the team already runs containers. Either one can run a 40-minute job and install the tools in a container image.
+
+  Why not Lambda: a Lambda invocation can run at most 15 minutes. Long jobs do not fit, and a tool install is not practical in a function. Lambda is a good choice for the short jobs. A hybrid design can send the short jobs to Lambda and the long ones to Batch.
+
+  Why Batch: it queues jobs, scales the compute to the queue, retries failed jobs, and can run jobs that depend on other jobs. It is a managed service, so the team does not run the instances.
+
+  Cost when idle: Batch with a compute environment that scales to zero costs little when the queue is empty. A Fargate task costs only while it runs.
+
+  When Lambda is wrong: any job over 15 minutes, or any job that needs a tool the function cannot hold.
+  When Fargate tasks are wrong: a team with no container skills, or when a simple scheduled job is enough.
+
+  Reviewer notes: full credit goes to an answer that rules out Lambda with the 15-minute fact, and that names the cost and scaling trade-off. Check that the answer does not assume Lambda can run for 40 minutes.
+grader: manual-review
+status: PUBLISHED

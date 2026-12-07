@@ -1,0 +1,49 @@
+id: aws-20119-string-returned-not-proxy-dict
+technology: AWS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: 502 Errors From a Lambda Handler
+skills:
+- serverless
+- api-gateway
+- lambda
+- dynamodb
+objectives:
+- Find why a working Lambda returns 502 through API Gateway, and fix the response shape.
+statement: |
+  Incident setting: a Lambda function sits behind API Gateway with a Lambda proxy integration. Every call returns 502 Bad Gateway. The CloudWatch logs show the function ran with no error. The handler's last line is:
+
+      return json.dumps({"ok": True})
+
+  The team says the function works when they test it inside the AWS console.
+
+  Task: explain what is wrong and how to fix it.
+examples:
+- input: 'Scenario: 502 Errors From a Lambda Handler'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/apigateway/latest/developerguide/welcome.html
+- https://docs.aws.amazon.com/apigateway/latest/developerguide/limits.html
+- https://docs.aws.amazon.com/lambda/latest/dg/welcome.html
+- https://docs.aws.amazon.com/lambda/latest/dg/services-apigateway.html
+- https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Introduction.html
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.ReadWriteCapacityMode.html
+- https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html
+concepts:
+- AWS.arch-serverless-api
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: with a Lambda proxy integration, API Gateway expects the function to return a dictionary with a statusCode and a body. The handler returns a plain string. API Gateway cannot read a status code from it, so it returns 502 with the message "Malformed Lambda proxy response". The function itself is fine, which is why the log has no error.
+
+  Fix: return a dictionary:
+      return {"statusCode": 200, "body": json.dumps({"ok": True})}
+
+  Why the console test passed: the console shows the raw return value of the function, so the string looked fine. The API path is stricter.
+
+  Reviewer notes: full credit goes to an answer that says the function ran correctly and that the response shape is the problem. An answer that only raises the memory or the timeout does not fix the cause.
+grader: manual-review
+status: PUBLISHED

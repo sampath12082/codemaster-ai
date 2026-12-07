@@ -1,0 +1,73 @@
+id: aws-20120-create-order-only-if-new
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Save an Order Only Once
+skills:
+- serverless
+- api-gateway
+- lambda
+- dynamodb
+objectives:
+- Write a conditional DynamoDB put that saves an order only when its ID is new.
+statement: |
+  Write a Python function create_order(table, order) that saves an order to a DynamoDB table only when its orderId is new.
+
+  Inputs:
+  - table: a boto3 Table object. Its partition key is orderId.
+  - order: a dict with the keys orderId and total, for example {"orderId": "o-1", "total": 40}.
+
+  Output:
+  - Return True when the order is saved.
+  - Return False when an order with the same orderId is already in the table.
+  - Any other error must be raised again. Do not hide it.
+
+  Constraints:
+  - Use table.put_item with a ConditionExpression of attribute_not_exists(orderId).
+  - Catch botocore's ClientError. Return False only when the error code is ConditionalCheckFailedException.
+  - Do not read the table first. Do not scan it.
+
+  Signature:
+      def create_order(table, order):
+examples:
+- input: 'A table with no orders, and order {"orderId": "o-1", "total": 40}'
+  output: 'True'
+- input: A table that already holds o-1, and the same order again
+  output: 'False'
+reference_links:
+- https://docs.aws.amazon.com/apigateway/latest/developerguide/welcome.html
+- https://docs.aws.amazon.com/apigateway/latest/developerguide/limits.html
+- https://docs.aws.amazon.com/lambda/latest/dg/welcome.html
+- https://docs.aws.amazon.com/lambda/latest/dg/services-apigateway.html
+- https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Introduction.html
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.ReadWriteCapacityMode.html
+- https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html
+concepts:
+- AWS.arch-serverless-api
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  from botocore.exceptions import ClientError
+
+  def create_order(table, order):
+      try:
+          # Write the item only if no item with this orderId exists yet.
+          table.put_item(
+              Item=order,
+              ConditionExpression="attribute_not_exists(orderId)",
+          )
+          return True
+      except ClientError as error:
+          # DynamoDB uses this error code when the condition is false,
+          # which means the order is already saved.
+          if error.response["Error"]["Code"] == "ConditionalCheckFailedException":
+              return False
+          # Any other error is real, so pass it on.
+          raise
+
+  Reviewer notes: the check happens inside the write, so two calls at the same time cannot both save the order. A read first and then a write would leave a gap where both calls see no order.
+grader: manual-review
+status: PUBLISHED

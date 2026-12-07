@@ -1,0 +1,48 @@
+id: aws-20105-nat-in-one-zone-breaks-other-zone
+technology: AWS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Instances Cannot Download Updates After a Zone Fails
+skills:
+- architecture
+- high-availability
+- load-balancing
+- auto-scaling
+- vpc
+- rds
+objectives:
+- Find why one zone's private servers lose internet access when another zone fails, and fix the routes.
+statement: |
+  Incident setting: a three-tier app runs in two zones, a and b. The app servers in both zones are in private subnets. Zone a has the only NAT gateway (a NAT gateway lets private servers reach the internet and stay private). Each private subnet has a route table. The route table for zone b sends all outbound internet traffic (0.0.0.0/0) to the NAT gateway in zone a.
+
+  When zone a fails, the app servers in zone b cannot reach the internet. They cannot download security updates or packages during a deploy. The team asks what went wrong and how to fix it.
+
+  Task: explain the cause, and give the fix.
+examples:
+- input: 'Scenario: Instances Cannot Download Updates After a Zone Fails'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/elasticloadbalancing/latest/application/introduction.html
+- https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-health-checks.html
+- https://docs.aws.amazon.com/autoscaling/ec2/userguide/what-is-amazon-ec2-auto-scaling.html
+- https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-autoscaling-autoscalinggroup.html
+- https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.html
+- https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-secrets-manager.html
+- https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html
+- https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html
+concepts:
+- AWS.arch-three-tier-web
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the private subnet in zone b depends on a NAT gateway in zone a. A NAT gateway is a zonal resource, so when zone a fails, zone b loses its way out to the internet. The layout only looked like two zones. Every zone's outbound path ran through one zone.
+
+  Fix: create a NAT gateway in the public subnet of each zone. Point each private route table at the NAT gateway in its own zone. Then a zone loss removes only that zone's outbound path, and the other zone keeps its own.
+
+  Also mention: the cross-zone route adds data transfer charges and slows traffic, so the per-zone layout is better for cost and speed as well.
+
+  Reviewer notes: a good answer names the route table, the zonal NAT gateway and the per-zone fix. Full credit goes to an answer that also notes that a single NAT gateway is a single point of failure for every zone, not only for the zone where it runs.
+grader: manual-review
+status: PUBLISHED

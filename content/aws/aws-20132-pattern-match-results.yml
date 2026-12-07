@@ -1,0 +1,70 @@
+id: aws-20132-pattern-match-results
+technology: AWS
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Which Events Match the Rule
+skills:
+- event-driven
+- eventbridge
+- sqs
+- lambda
+objectives:
+- Predict which events match a rule with two fields, using a simple model of pattern matching.
+statement: |
+  This short Python script models how an event pattern is checked. It is a simple model, not the real EventBridge code. Real patterns can also match nested fields, which this model does not do.
+
+  The script checks three events against one rule. What does it print? Then explain in one sentence why the third event does not match.
+reference_links:
+- https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-what-is.html
+- https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-event-patterns.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-at-least-once-delivery.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html
+- https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html
+- https://docs.aws.amazon.com/lambda/latest/dg/invocation-retries.html
+- https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html
+concepts:
+- AWS.arch-event-driven
+quiz:
+  snippet: |
+    # A simple model of event pattern matching: every key in the pattern must be
+    # in the event, and the event value must be one of the listed values.
+    def matches(event, pattern):
+        for key, allowed in pattern.items():
+            if event.get(key) not in allowed:
+                return False
+        return True
+
+    rule = {"source": ["orders"], "detail-type": ["OrderPlaced"]}
+    events = [
+        {"source": "orders", "detail-type": "OrderPlaced"},
+        {"source": "orders", "detail-type": "OrderCancelled"},
+        {"source": "billing", "detail-type": "OrderPlaced"},
+    ]
+    for e in events:
+        print(matches(e, rule))
+  options:
+  - |
+    True
+    False
+    False
+  - |
+    True
+    True
+    True
+  - |
+    False
+    False
+    False
+  - |
+    True
+    False
+    True
+  answer: 0
+  explanation: The output is True, False, False, one value per line. The first event has both values the rule needs, so it matches. The second event has OrderCancelled, which is not in the list, so it does not match. The third event has the wrong source, billing, so it does not match. The second option is wrong because it treats any event as a match. The third option is wrong because the first event does match. The fourth option is wrong because it matches the third event, which has the wrong source. The rule needs every key to match, not just one.
+grader: quiz
+status: PUBLISHED

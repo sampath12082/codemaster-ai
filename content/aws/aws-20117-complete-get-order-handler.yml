@@ -1,0 +1,59 @@
+id: aws-20117-complete-get-order-handler
+technology: AWS
+versions:
+- CURRENT
+type: CODE_COMPLETION
+difficulty: MEDIUM
+level: L3
+title: Complete a Lambda Handler That Reads One Order
+skills:
+- serverless
+- api-gateway
+- lambda
+- dynamodb
+objectives:
+- Complete a Lambda handler that returns one order or a 404, in the response shape API Gateway expects.
+statement: |
+  Here is part of a Python Lambda function. It runs behind API Gateway with a Lambda proxy integration (API Gateway passes the whole request to the function and sends back what the function returns). The table is a DynamoDB table named Orders, with the partition key orderId.
+
+      import json
+      import boto3
+
+      table = boto3.resource("dynamodb").Table("Orders")
+
+      def handler(event, context):
+          order_id = event["pathParameters"]["orderId"]
+          result = table.get_item(Key={"orderId": order_id})
+          # Write the rest of the handler here:
+          # - if result has an "Item" key, return statusCode 200 with the item as JSON in body
+          # - otherwise return statusCode 404 with a short JSON message in body
+
+  Task: complete the handler. The function must return a dict with statusCode and body. The body must be a string.
+examples:
+- input: 'Scenario: Complete a Lambda Handler That Reads One Order'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/apigateway/latest/developerguide/welcome.html
+- https://docs.aws.amazon.com/apigateway/latest/developerguide/limits.html
+- https://docs.aws.amazon.com/lambda/latest/dg/welcome.html
+- https://docs.aws.amazon.com/lambda/latest/dg/services-apigateway.html
+- https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Introduction.html
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.ReadWriteCapacityMode.html
+- https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html
+concepts:
+- AWS.arch-serverless-api
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+      item = result.get("Item")
+      if item is None:
+          return {"statusCode": 404, "body": json.dumps({"message": "order not found"})}
+      return {"statusCode": 200, "body": json.dumps(item, default=str)}
+
+  Why this works: get_item returns a dictionary. It has an Item key only when the order exists, so .get("Item") returns None for a missing order.
+
+  Why default=str: DynamoDB returns numbers as Decimal objects, and json.dumps cannot convert Decimal. The default argument turns the value into a string. A better design is to convert the numbers to int or float on purpose.
+
+  Reviewer notes: full credit goes to an answer that returns a dict with statusCode and body, and that handles the missing order. An answer that returns the item without json.dumps is wrong.
+grader: manual-review
+status: PUBLISHED

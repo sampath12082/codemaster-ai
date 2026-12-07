@@ -1,0 +1,52 @@
+id: aws-20133-slow-batch-same-message-again
+technology: AWS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: The Same Message Is Processed Again and Again
+skills:
+- event-driven
+- eventbridge
+- sqs
+- lambda
+objectives:
+- Trace why a slow SQS consumer repeats the same work, and fix the timeouts and idempotency.
+statement: |
+  Incident setting: a Lambda function reads from an SQS queue. Each batch takes about 45 seconds. The function timeout is 30 seconds. The queue's visibility timeout is also 30 seconds. (Visibility timeout is how long a received message stays hidden from other readers. If the consumer does not delete it in time, the message becomes visible again.) The logs show the same order being charged again and again.
+
+  Task: explain what happens step by step. Then give the fixes you would make.
+examples:
+- input: 'Scenario: The Same Message Is Processed Again and Again'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-what-is.html
+- https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-event-patterns.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-at-least-once-delivery.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html
+- https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html
+- https://docs.aws.amazon.com/lambda/latest/dg/invocation-retries.html
+- https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html
+concepts:
+- AWS.arch-event-driven
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  What happens:
+  1. Lambda receives a batch. The function starts the work.
+  2. At 30 seconds the function timeout stops the function, before the work finishes and before the messages are deleted.
+  3. At 30 seconds the visibility timeout also ends, so the messages become visible again.
+  4. Another invocation receives the same messages, and the work starts again. The same order is charged again.
+  5. The cycle repeats until the messages reach the dead-letter queue, if one exists, or until the retention period ends.
+
+  Fixes:
+  - Make the visibility timeout longer than the function timeout. The Lambda documentation suggests a larger value than the function timeout, to allow for retries.
+  - Raise the function timeout to fit the real work, or make each batch smaller so each one finishes in time.
+  - Make the charge step idempotent: store the order ID before charging and skip the charge if it is already recorded.
+  - Add a dead-letter queue for messages that keep failing.
+
+  Reviewer notes: full credit goes to an answer that traces the timing step by step, and that gives the idempotent fix as well as the timeout fix. An answer that only raises the timeout, without making the work safe to repeat, is partial.
+grader: manual-review
+status: PUBLISHED

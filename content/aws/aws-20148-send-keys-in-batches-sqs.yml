@@ -1,0 +1,74 @@
+id: aws-20148-send-keys-in-batches-sqs
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Send S3 Keys to a Queue in Batches
+skills:
+- batch-processing
+- s3
+- sqs
+- workers
+objectives:
+- Write a function that sends a list of keys to a queue in batches of at most 10.
+statement: |
+  Write a Python function send_keys(sqs, queue_url, keys) that sends each key in the list to an SQS queue as one message. Each message body is one key.
+
+  Inputs:
+  - sqs: a boto3 SQS client.
+  - queue_url: the queue's URL, a text value.
+  - keys: a list of text values. It may be empty.
+
+  Output:
+  - Return the number of messages the queue accepted, counted from the Successful list of each response.
+
+  Constraints:
+  - Use sqs.send_message_batch with an Entries list. Each entry is a dict with an Id and a MessageBody.
+  - One call holds at most 10 entries, so split the keys into groups of 10.
+  - The Id must be unique inside one call. Use the position in the group as text, for example "0" to "9".
+  - Do not call send_message once per key.
+  - If keys is empty, make no calls and return 0.
+
+  Example 1: keys is empty. Output: 0, and no call is made.
+  Example 2: keys holds 25 keys, and every message is accepted. Output: 25. Three calls are made, with 10, 10 and 5 entries.
+
+  Signature:
+      def send_keys(sqs, queue_url, keys):
+examples:
+- input: keys is an empty list
+  output: 0, with no call to send_message_batch
+- input: keys holds 25 keys, all accepted
+  output: 25, from three calls of 10, 10 and 5 entries
+reference_links:
+- https://docs.aws.amazon.com/batch/latest/userguide/what-is-batch.html
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html
+- https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetObject.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/APIReference/API_SendMessageBatch.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html
+- https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html
+- https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html
+concepts:
+- AWS.arch-batch-processing
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  def send_keys(sqs, queue_url, keys):
+      sent = 0
+      # Walk through the keys 10 at a time, because one batch call holds at most 10 messages.
+      for start in range(0, len(keys), 10):
+          chunk = keys[start:start + 10]
+          entries = []
+          for position, key in enumerate(chunk):
+              # Each Id only has to be unique inside this one call.
+              entries.append({"Id": str(position), "MessageBody": key})
+          response = sqs.send_message_batch(QueueUrl=queue_url, Entries=entries)
+          # Count only the messages the queue accepted. Failed entries are listed separately.
+          sent += len(response.get("Successful", []))
+      return sent
+
+  Reviewer notes: an empty list makes no call because range(0, 0, 10) is empty. A full answer may also resend the Failed entries, but do not fail an answer that only counts them, if it is clear about it.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,49 @@
+id: aws-20140-shop-monolith-to-events
+technology: AWS
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Moving a Shop Monolith to Events
+skills:
+- event-driven
+- eventbridge
+- sqs
+- lambda
+objectives:
+- Plan a staged split of a monolith into event-driven services without duplicate sends or downtime.
+statement: |
+  Case setting: a shop's web application is one large program, which the team calls a monolith. When an order is placed, the same program updates the stock count, sends a confirmation email, writes a record for the accounting export and updates a sales dashboard. Each step runs one after another, inside the same web request. The email and the accounting export are slow and sometimes fail, and then the customer sees an error even though the order was saved.
+
+  The company wants to split this into services that react to events, without downtime. Plan the change in stages. Cover: which event to publish first, how the old and new code run side by side, how to avoid sending two emails during the switch, how you test, and how you roll back. Explain any term you use.
+examples:
+- input: 'Scenario: Moving a Shop Monolith to Events'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-what-is.html
+- https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-event-patterns.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-at-least-once-delivery.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html
+- https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html
+- https://docs.aws.amazon.com/lambda/latest/dg/invocation-retries.html
+- https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html
+concepts:
+- AWS.arch-event-driven
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A strong answer includes:
+  - First event: publish OrderPlaced after the order is saved, from the monolith, with the order ID and the main details. Do not change the order flow yet.
+  - Side by side: the monolith keeps its steps. A new email service subscribes to the event through a queue. For a while, the old email step is switched off only for the new service's events, using a feature flag.
+  - Avoiding two emails: send each email once per order ID. Use a record of sent emails, or a switch that makes sure only one path sends. Test the switch with a repeat event.
+  - Stock, accounting and the dashboard move one at a time, each with its own queue and its own check.
+  - Test: replay a day of past orders into the new consumer in a test copy. Compare the email count and the accounting totals with the old path.
+  - Rollback: turn the flag back to the old path. Keep the events so no order is lost during the switch.
+  - Terms: explain monolith, event, queue, feature flag and idempotent.
+  - Not to do: a big-bang rewrite, a second send path without a check for repeats, and a change to the order record before the new path is proven.
+
+  Reviewer notes: full credit goes to an answer that puts the duplicate email risk and the rollback in the plan. Penalise answers that do not say how the new path is checked against the old one.
+grader: manual-review
+status: PUBLISHED

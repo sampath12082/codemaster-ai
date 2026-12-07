@@ -1,0 +1,46 @@
+id: aws-20122-ticket-sale-spike
+technology: AWS
+versions:
+- CURRENT
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: A Concert Ticket Sale Spike
+skills:
+- serverless
+- api-gateway
+- lambda
+- dynamodb
+objectives:
+- Plan how a serverless ticket API handles a sudden spike, with limits and measures.
+statement: |
+  Interview setting: a ticket website uses API Gateway, Lambda and DynamoDB. Each purchase calls one Lambda function. It checks that a seat is free and then writes an order. On sale day, traffic rises from about 20 requests a second to about 3,000 a second for ten minutes. (Throttling means the service refuses some calls on purpose to protect itself. Concurrency means how many copies of a function run at once.)
+
+  Explain how the design should react. Which parts scale on their own? Which parts need limits? What would you measure during the sale? Explain any term you use.
+examples:
+- input: 'Scenario: A Concert Ticket Sale Spike'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/apigateway/latest/developerguide/welcome.html
+- https://docs.aws.amazon.com/apigateway/latest/developerguide/limits.html
+- https://docs.aws.amazon.com/lambda/latest/dg/welcome.html
+- https://docs.aws.amazon.com/lambda/latest/dg/services-apigateway.html
+- https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Introduction.html
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.ReadWriteCapacityMode.html
+- https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html
+concepts:
+- AWS.arch-serverless-api
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A strong answer covers:
+  - Lambda scales by adding copies when requests arrive, but the account has a concurrency quota. Explain that the quota must be checked before the sale. Use reserved concurrency to protect the rest of the account, if needed.
+  - DynamoDB on-demand capacity handles bursts without a planned size. But a hot key, such as one seat row for a popular show, can still limit one partition. Use a key that spreads writes, such as the show ID plus the seat ID.
+  - API Gateway throttling and usage plans can limit calls per client, so one buyer cannot take all the capacity. Show a clear error to users who are refused.
+  - A waiting room or a queue (for example SQS) can hold purchases and process them in order, so the database does not see the full spike.
+  - Measure: refused calls (429), Lambda errors and throttles, latency at the 95th percentile, DynamoDB throttled requests, and the number of orders written against seats sold.
+  - Terms: explain throttling and concurrency in the answer.
+
+  Reviewer notes: full credit goes to an answer that says what does scale by itself, names the quota and the hot-key risk, and gives a measure for each part. Penalise answers that promise unlimited scale.
+grader: manual-review
+status: PUBLISHED

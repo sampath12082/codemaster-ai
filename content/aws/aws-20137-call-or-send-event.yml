@@ -1,0 +1,53 @@
+id: aws-20137-call-or-send-event
+technology: AWS
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Calling a Service Directly or Sending an Event
+skills:
+- event-driven
+- eventbridge
+- sqs
+- lambda
+objectives:
+- Decide when a service should call another directly and when it should send an event.
+statement: |
+  Setting: an online shop has an orders service and an email service. After an order is placed, a confirmation email should go out. The team asks three questions:
+
+  A. Should the orders service call the email service's API directly and wait for the reply?
+  B. Should it send an event that the email service picks up later?
+  C. Should it do both?
+
+  Choose one answer for the confirmation email. Explain the trade-offs: speed for the user, what happens when the email service is down, how easy the change is to make later, and how hard the system is to debug. Say when the other choices would be right.
+examples:
+- input: 'Scenario: Calling a Service Directly or Sending an Event'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-what-is.html
+- https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-event-patterns.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-at-least-once-delivery.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html
+- https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html
+- https://docs.aws.amazon.com/lambda/latest/dg/invocation-retries.html
+- https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html
+concepts:
+- AWS.arch-event-driven
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Recommended: B, send an event (through EventBridge, with an SQS queue for the email service). The order should not depend on the email service. If the email service is down, the order still succeeds, and the email is sent when the service recovers. A new service can subscribe to OrderPlaced later without changing the orders code.
+
+  Trade-offs of B: the email comes a little later, the flow is harder to follow in one place, and the team must handle a repeat delivery (send one email per order ID).
+
+  When A is right: when the caller needs the answer now to continue, such as a payment authorization that decides whether the order is accepted. Then a direct call with a timeout and a clear error is the honest choice.
+
+  When C is right: when the order must wait for a confirmation but a follow-up step can happen later. For example, the order checks stock directly and then publishes an event for the email.
+
+  Terms: explain the at-least-once delivery and the idempotent consumer in simple words.
+
+  Reviewer notes: full credit goes to an answer that picks one, ties the choice to what the user must see right away, and names the repeat-email risk. Penalise an answer that never mentions failure when the email service is down.
+grader: manual-review
+status: PUBLISHED

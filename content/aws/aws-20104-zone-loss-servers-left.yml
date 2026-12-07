@@ -1,0 +1,52 @@
+id: aws-20104-zone-loss-servers-left
+technology: AWS
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Servers Left After One Zone Fails
+skills:
+- architecture
+- high-availability
+- load-balancing
+- auto-scaling
+- vpc
+- rds
+objectives:
+- Predict the result of a simple model of servers spread over two zones after one zone fails.
+statement: |
+  This short Python script is a model of an Auto Scaling group spread across two zones. It is plain Python, not AWS code. The servers are placed in turn: zone a, zone b, zone a, zone b.
+
+  What does this script print? Then explain in one sentence why the zone "a" servers are not in the list.
+reference_links:
+- https://docs.aws.amazon.com/elasticloadbalancing/latest/application/introduction.html
+- https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-health-checks.html
+- https://docs.aws.amazon.com/autoscaling/ec2/userguide/what-is-amazon-ec2-auto-scaling.html
+- https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-autoscaling-autoscalinggroup.html
+- https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.html
+- https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-secrets-manager.html
+- https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html
+- https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html
+concepts:
+- AWS.arch-three-tier-web
+quiz:
+  snippet: |
+    zones = ["a", "b"]
+    servers = {}
+    for i in range(4):
+        name = f"app-{i + 1}"
+        servers[name] = zones[i % 2]
+
+    # Zone "a" fails. Keep the servers that are still in zone "b".
+    alive = [name for name, zone in servers.items() if zone != "a"]
+    print(len(alive), alive)
+  options:
+  - 2 ['app-2', 'app-4']
+  - 2 ['app-1', 'app-3']
+  - 4 ['app-1', 'app-2', 'app-3', 'app-4']
+  - 0 []
+  answer: 0
+  explanation: 'The output is 2 [''app-2'', ''app-4'']. The script puts app-1 and app-3 in zone a, and app-2 and app-4 in zone b. When zone a fails, the list keeps only the servers whose zone is not a. Those are app-2 and app-4. The second option swaps the two groups, so it is wrong. The third option assumes nothing fails, which is not the test. The fourth option would be right only if every server were in zone a. The lesson for the real design: spreading the group across zones means half of the servers can survive a zone loss in this model, and the Auto Scaling group then starts new servers in the zone that is still up.'
+grader: quiz
+status: PUBLISHED

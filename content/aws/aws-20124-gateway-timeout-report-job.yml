@@ -1,0 +1,48 @@
+id: aws-20124-gateway-timeout-report-job
+technology: AWS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: 504 Timeouts on a Report Endpoint
+skills:
+- serverless
+- api-gateway
+- lambda
+- dynamodb
+objectives:
+- Explain why a slow Lambda behind API Gateway returns 504, and redesign the slow call as a job.
+statement: |
+  Incident setting: users call GET /reports through API Gateway. The Lambda function builds a report from about 2 million items. The build takes about 40 seconds. Users see the message "Endpoint request timed out", and the status is 504. The Lambda logs show that the function finished with no error after 40 seconds.
+
+  Task: explain the cause. Then give two fixes, and say which one you would choose first.
+examples:
+- input: 'Scenario: 504 Timeouts on a Report Endpoint'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/apigateway/latest/developerguide/welcome.html
+- https://docs.aws.amazon.com/apigateway/latest/developerguide/limits.html
+- https://docs.aws.amazon.com/lambda/latest/dg/welcome.html
+- https://docs.aws.amazon.com/lambda/latest/dg/services-apigateway.html
+- https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Introduction.html
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.ReadWriteCapacityMode.html
+- https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html
+concepts:
+- AWS.arch-serverless-api
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: API Gateway has a fixed limit on how long it waits for the backend, which is about 30 seconds. It stops waiting and returns 504, even though the Lambda function keeps running and finishes. The user never sees the report.
+
+  Fix 1, quick: make the report smaller or faster, for example by reading fewer items or caching the result. This buys time but does not remove the limit.
+  Fix 2, the right design: make the report a job. POST /reports starts the job, puts a message on a queue or starts a Step Functions workflow, and returns 202 Accepted with a job ID. The client calls GET /reports/{jobId} to check the status and fetch the result. The result is stored in S3 or DynamoDB.
+  Fix 3, for reports that repeat: build the report on a schedule with EventBridge, and let the API read the stored result.
+
+  Do not: raise the Lambda timeout as the only fix. The Lambda timeout does not change the API Gateway limit.
+
+  Choose first: fix 2 for on-demand reports, or fix 3 if the same report is read many times a day. Say why.
+
+  Reviewer notes: full credit goes to an answer that names the API limit as the cause and that does not treat the Lambda timeout as the problem.
+grader: manual-review
+status: PUBLISHED

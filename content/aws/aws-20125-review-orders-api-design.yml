@@ -1,0 +1,50 @@
+id: aws-20125-review-orders-api-design
+technology: AWS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review an Orders API Design
+skills:
+- serverless
+- api-gateway
+- lambda
+- dynamodb
+objectives:
+- Review a serverless orders API, rank its risks, and propose safer designs.
+statement: |
+  A team shows this serverless design for its orders API.
+
+  1. One Lambda function handles every route for orders, users and payments.
+  2. That function calls a payment provider over the internet and waits for the reply before it returns.
+  3. The API is a REST API with no throttling and no usage plans.
+  4. One DynamoDB table holds every kind of item, and the order list page uses a scan.
+  5. The function timeout is set to 15 minutes, so the team says the API will never time out.
+
+  Task: review the design. Name each risk and say what it would do to users. Then say what you would change, and why.
+examples:
+- input: 'Scenario: Review an Orders API Design'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/apigateway/latest/developerguide/welcome.html
+- https://docs.aws.amazon.com/apigateway/latest/developerguide/limits.html
+- https://docs.aws.amazon.com/lambda/latest/dg/welcome.html
+- https://docs.aws.amazon.com/lambda/latest/dg/services-apigateway.html
+- https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Introduction.html
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.ReadWriteCapacityMode.html
+- https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html
+concepts:
+- AWS.arch-serverless-api
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  1. One function for every route: a risk for deployments and debugging. One bug can break every route, and one large function is hard to permission and to scale per route. Change: one function per route group, with separate permissions.
+  2. Waiting for the payment provider inside the request: a risk of timeouts. API Gateway stops waiting after about 30 seconds, so a slow provider turns into 504 errors. Change: accept the order, record it as pending, and let a worker or the provider's callback finish the payment.
+  3. No throttling or usage plans: a risk that one client overloads the API or runs up the bill. Change: set throttling and, for paying clients, usage plans with keys.
+  4. A scan for the order list: a risk of slow and costly reads as the table grows. Change: design keys for the list query, so the list is a query by user ID.
+  5. The 15-minute timeout: a wrong belief. The timeout only controls Lambda, not API Gateway. Change: set a timeout just above the normal run time, and treat the API limit as the real limit.
+
+  Reviewer notes: a strong answer ranks the risks. The waiting call (2) and the scan (4) are the most urgent for users. Full credit goes to an answer that does not tell the team to remove all risks at once.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,52 @@
+id: aws-20111-review-small-shop-design
+technology: AWS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review a Three-Tier Design
+skills:
+- architecture
+- high-availability
+- load-balancing
+- auto-scaling
+- vpc
+- rds
+objectives:
+- Review a three-tier design, name each risk and its effect on users, and suggest fixes.
+statement: |
+  A developer shows this design for a small shop. Read each point, then review the whole design.
+
+  1. The load balancer is public and spans two zones.
+  2. The app servers are in public subnets with public IP addresses, so anyone on the internet can reach them directly.
+  3. There is one NAT gateway, in zone a.
+  4. The database is one instance in zone a with no standby.
+  5. User sessions are kept in each app server's memory.
+
+  Task: name each risk. For each risk, say what it means for a user of the shop. Then suggest one change for each risk.
+examples:
+- input: 'Scenario: Review a Three-Tier Design'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/elasticloadbalancing/latest/application/introduction.html
+- https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-health-checks.html
+- https://docs.aws.amazon.com/autoscaling/ec2/userguide/what-is-amazon-ec2-auto-scaling.html
+- https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-autoscaling-autoscalinggroup.html
+- https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.html
+- https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-secrets-manager.html
+- https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html
+- https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html
+concepts:
+- AWS.arch-three-tier-web
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  1. Load balancer across two zones: good. Keep it.
+  2. App servers public: a risk. The servers can be reached directly, which widens the attack surface. Users can see errors from servers that the load balancer would otherwise hide. Change: move the app servers to private subnets. Only the load balancer is public.
+  3. One NAT gateway in zone a: a single point of failure. If zone a fails, servers in zone b cannot reach the internet for updates or outside calls. Change: one NAT gateway per zone, each private route table pointing at its own zone's gateway.
+  4. Database in one zone with no standby: a risk of a long outage. If zone a fails, orders stop until someone restores the database. Change: RDS Multi-AZ, with the app reconnecting after failover.
+  5. Sessions in memory: a risk of logouts and lost carts on each server replacement or scale-in. Change: store sessions in a shared cache.
+
+  Reviewer notes: a strong answer ranks the risks. The NAT gateway and the database are the zone-loss risks. The public app servers are a security risk. Full credit goes to an answer that does not assume a fix is free: a cache adds cost, and NAT gateways per zone add cost too.
+grader: manual-review
+status: PUBLISHED

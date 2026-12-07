@@ -1,0 +1,59 @@
+id: aws-20121-scan-to-key-query
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace a Full Table Scan With a Key Query
+skills:
+- serverless
+- api-gateway
+- lambda
+- dynamodb
+objectives:
+- Replace a scan with a key query so the function reads only one user's items.
+statement: |
+  A Python function lists the orders for one user. The table is named Orders. Its partition key is userId, and its sort key is orderId. The function works, but it is slow and costly as the table grows.
+
+  Before:
+
+      from boto3.dynamodb.conditions import Attr
+
+      def orders_for_user(table, user_id):
+          # Reads every item in the table, then keeps the ones for this user.
+          response = table.scan(FilterExpression=Attr("userId").eq(user_id))
+          return response["Items"]
+
+  Task: refactor the function so it reads only the items for this user. Keep the same name, the same arguments and the same return value (a list of items). Add a short comment that says why the new way reads less data.
+examples:
+- input: 'Scenario: Replace a Full Table Scan With a Key Query'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/apigateway/latest/developerguide/welcome.html
+- https://docs.aws.amazon.com/apigateway/latest/developerguide/limits.html
+- https://docs.aws.amazon.com/lambda/latest/dg/welcome.html
+- https://docs.aws.amazon.com/lambda/latest/dg/services-apigateway.html
+- https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Introduction.html
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.ReadWriteCapacityMode.html
+- https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html
+concepts:
+- AWS.arch-serverless-api
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+      from boto3.dynamodb.conditions import Key
+
+      def orders_for_user(table, user_id):
+          # A query reads only the items with this partition key.
+          # A scan reads the whole table and throws most items away.
+          response = table.query(KeyConditionExpression=Key("userId").eq(user_id))
+          return response["Items"]
+
+  Why this is better: a scan reads every item in the table, so the cost and the time grow with the whole table. A query reads only the items with the given partition key, so the cost grows with one user's orders.
+
+  Note for the reviewer: a query returns at most one page of results. A full answer checks LastEvaluatedKey and asks for the next page when it is present. Give full credit for handling pages, but do not fail an answer that leaves it out if the rest is right.
+
+  Note: a FilterExpression does not make a scan cheaper. The filter runs after the items are read.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,69 @@
+id: aws-20106-write-web-asg-cloudformation
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Write an Auto Scaling Group in CloudFormation
+skills:
+- architecture
+- high-availability
+- load-balancing
+- auto-scaling
+- vpc
+- rds
+objectives:
+- Write a CloudFormation Auto Scaling group that spans two private subnets and uses ELB health checks.
+statement: |
+  Write a CloudFormation YAML resource named WebAsg. It is an Auto Scaling group for the web tier.
+
+  Requirements:
+  - Type: AWS::AutoScaling::AutoScalingGroup
+  - MinSize 2 and MaxSize 6
+  - Launch from the existing launch template WebLaunchTemplate, using version "$Latest"
+  - Launch into two private subnets, PrivateSubnetA and PrivateSubnetB (these are parameters that already exist, so use !Ref)
+  - Register instances with the existing target group WebTargetGroup
+  - HealthCheckType ELB and HealthCheckGracePeriod 120
+
+  Constraints: do not write any subnet ID or IP address into the template. Write only the resource block, not the parameters. Assume WebLaunchTemplate and WebTargetGroup are defined elsewhere in the same template.
+
+  Example: if PrivateSubnetA is a parameter with the value subnet-0aaa1111 and PrivateSubnetB is subnet-0bbb2222, the resource must list those two parameters in VPCZoneIdentifier and must not list the values themselves.
+examples:
+- input: Parameters PrivateSubnetA and PrivateSubnetB are declared and passed in, WebLaunchTemplate and WebTargetGroup exist elsewhere
+  output: A WebAsg resource with MinSize 2, MaxSize 6, VPCZoneIdentifier using the two !Ref parameters, LaunchTemplate from WebLaunchTemplate with $Latest, TargetGroupARNs using WebTargetGroup, HealthCheckType ELB and HealthCheckGracePeriod 120.
+- input: A template that writes subnet-0aaa1111 directly into VPCZoneIdentifier
+  output: Not accepted. Subnet IDs must come from parameters, not be written into the template.
+reference_links:
+- https://docs.aws.amazon.com/elasticloadbalancing/latest/application/introduction.html
+- https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-health-checks.html
+- https://docs.aws.amazon.com/autoscaling/ec2/userguide/what-is-amazon-ec2-auto-scaling.html
+- https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-autoscaling-autoscalinggroup.html
+- https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.html
+- https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-secrets-manager.html
+- https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html
+- https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html
+concepts:
+- AWS.arch-three-tier-web
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Resources:
+    WebAsg:
+      Type: AWS::AutoScaling::AutoScalingGroup
+      Properties:
+        MinSize: 2
+        MaxSize: 6
+        VPCZoneIdentifier:
+          - !Ref PrivateSubnetA
+          - !Ref PrivateSubnetB
+        LaunchTemplate:
+          LaunchTemplateId: !Ref WebLaunchTemplate
+          Version: "$Latest"
+        TargetGroupARNs:
+          - !Ref WebTargetGroup
+        HealthCheckType: ELB
+        HealthCheckGracePeriod: 120
+
+  Explanation for the reviewer: the group uses two private subnets, so its instances are in two zones. ELB health checks make the group replace instances that the target group marks unhealthy. The subnet values come from parameters, so the same template works in other accounts.
+grader: manual-review
+status: PUBLISHED
