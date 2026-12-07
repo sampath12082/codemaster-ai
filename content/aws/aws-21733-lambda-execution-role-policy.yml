@@ -1,0 +1,59 @@
+id: aws-21733-lambda-execution-role-policy
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Execution Role Policy for a Report Reader
+skills:
+- lambda
+- iam
+- least-privilege
+objectives:
+- Write a Lambda execution role policy that reads one prefix and writes only its own logs.
+statement: |
+  Write the identity policy in JSON for the execution role of a Lambda function named report-reader. The function reads files from one prefix of one bucket, and it writes its logs to CloudWatch Logs.
+
+  Input: the bucket example-reports-111122223333, the prefix incoming/, and the log group arn:aws:logs:us-east-1:111122223333:log-group:/aws/lambda/report-reader.
+
+  Expected result:
+  - Allowed: s3:GetObject on incoming/file1.csv.
+  - Denied: s3:GetObject on archive/old.csv.
+  - Denied: s3:PutObject on incoming/file1.csv.
+  - Allowed: logs:CreateLogStream and logs:PutLogEvents on the function's log group.
+
+  Constraints: no wildcard Action. Use one statement for S3 and one for logs. Use the ARNs given above. Give the full JSON policy document.
+examples:
+- input: 'Scenario: Execution Role Policy for a Report Reader'
+  output: One identity policy with an S3 GetObject statement limited to incoming/ and a log statement limited to the function's log group
+reference_links:
+- https://docs.aws.amazon.com/wellarchitected/latest/security-pillar/welcome.html
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html
+- https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Welcome.html
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html
+concepts:
+- AWS.secfw-shared-responsibility
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  {
+    "Version": "2012-10-17",
+    "Statement": [
+      {
+        "Sid": "ReadIncomingObjects",
+        "Effect": "Allow",
+        "Action": "s3:GetObject",
+        "Resource": "arn:aws:s3:::example-reports-111122223333/incoming/*"
+      },
+      {
+        "Sid": "WriteOwnLogs",
+        "Effect": "Allow",
+        "Action": ["logs:CreateLogStream", "logs:PutLogEvents"],
+        "Resource": "arn:aws:logs:us-east-1:111122223333:log-group:/aws/lambda/report-reader:*"
+      }
+    ]
+  }
+  Why archive/old.csv is denied: it does not match the incoming/* resource. Why PutObject is denied: no statement allows it.
+  Check with the IAM policy simulator, one call at a time.
+grader: manual-review
+status: PUBLISHED

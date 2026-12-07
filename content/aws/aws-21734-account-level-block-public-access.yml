@@ -1,0 +1,40 @@
+id: aws-21734-account-level-block-public-access
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Turn On Block Public Access for the Whole Account
+skills:
+- s3
+- aws-cli
+- refactoring
+objectives:
+- Replace a per-bucket loop with one account-level Block Public Access command.
+statement: |
+  A team turns on Block Public Access one bucket at a time, with this loop over every bucket. The customer's work is repeated for each bucket, and a bucket created later can be missed.
+
+  for B in $(aws s3api list-buckets --query 'Buckets[].Name' --output text); do
+    aws s3api put-public-access-block --bucket "$B" --public-access-block-configuration BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true
+  done
+
+  Refactor this into one command that turns the same four settings on for the whole account. Use aws s3control put-public-access-block with --account-id 111122223333. Keep the same four settings.
+
+  Then say in one sentence why an account-level setting protects buckets that are created later.
+examples:
+- input: 'Scenario: Turn On Block Public Access for the Whole Account'
+  output: One s3control put-public-access-block command for the account with the same four settings, plus one sentence on buckets created later
+reference_links:
+- https://docs.aws.amazon.com/wellarchitected/latest/security-pillar/welcome.html
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html
+- https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Welcome.html
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html
+concepts:
+- AWS.secfw-shared-responsibility
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  aws s3control put-public-access-block --account-id 111122223333 --public-access-block-configuration BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true
+  Why: the account-level setting applies to every bucket in the account, including buckets created after the command runs, so a new bucket cannot be left open by mistake. The bucket-by-bucket loop only covers the buckets that existed when it ran.
+grader: manual-review
+status: PUBLISHED

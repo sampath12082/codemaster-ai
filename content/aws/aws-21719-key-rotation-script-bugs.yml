@@ -1,0 +1,40 @@
+id: aws-21719-key-rotation-script-bugs
+technology: AWS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: A Rotation Script That Breaks Builds
+skills:
+- iam
+- access-keys
+- debugging
+objectives:
+- Find the ordering and secret-handling bugs in a key rotation script.
+statement: |
+  A team wrote this script to rotate the key for the IAM user ci-deploy. The CI build (the automated build job) fails for about ten minutes after the script runs. The new key is not stored in the CI secrets, and the CI job has no working key.
+
+  OLD=$(aws iam list-access-keys --user-name ci-deploy --query 'AccessKeyMetadata[0].AccessKeyId' --output text)
+  aws iam delete-access-key --user-name ci-deploy --access-key-id "$OLD"
+  aws iam create-access-key --user-name ci-deploy
+
+  Find the problems. For each one, say the fix. Explain why the new secret is lost, and why the build fails in the gap.
+examples:
+- input: 'Scenario: A Rotation Script That Breaks Builds'
+  output: Three named problems with the fix for each, and a short reason for the lost secret and the failed build
+reference_links:
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_access-keys.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html
+- https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-user-guide.html
+- https://docs.aws.amazon.com/guardduty/latest/ug/what-is-guardduty.html
+concepts:
+- AWS.secfw-credential-exposure
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Problem 1: the old key is deleted before the new key exists and before CI has it. For the gap, nothing works. Fix: create the new key first, store it in CI, run the deploy and confirm it works, then deactivate the old key, and delete it later.
+  Problem 2: create-access-key prints the secret access key once, at creation. The script does not save the output, so the secret is lost. Fix: capture the output in a protected store at the moment it is created. AWS cannot show the secret again.
+  Problem 3: the query takes the first key with [0], which assumes there is only one key. If there are two, the wrong one is deleted. Fix: list the keys, and choose the one that is named in the rotation plan.
+  Keep the order of checks: create, store, verify, deactivate, delete.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,43 @@
+id: aws-21747-read-account-summary-once
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Read the Account Summary Once
+skills:
+- iam
+- aws-cli
+- refactoring
+objectives:
+- Replace repeated identical CLI calls with one call and read fields from the stored result.
+statement: |
+  A shell check calls the same IAM command three times, once for each value it needs. Each call is a separate round trip to AWS.
+
+  MFA=$(aws iam get-account-summary --query 'SummaryMap.AccountMFAEnabled' --output text)
+  USERS=$(aws iam get-account-summary --query 'SummaryMap.Users' --output text)
+  ROLES=$(aws iam get-account-summary --query 'SummaryMap.Roles' --output text)
+  echo "MFA=$MFA USERS=$USERS ROLES=$ROLES"
+
+  Refactor the script so that it calls aws iam get-account-summary once, with --output json, and stores the result in a variable named SUMMARY. Read each of the three values from SUMMARY with jq -r. Print the same line as before. Then say in one sentence why one call is easier to keep correct than three.
+examples:
+- input: 'Scenario: Read the Account Summary Once'
+  output: A script that calls get-account-summary once, stores the JSON, reads three fields with jq -r, and prints the same line
+reference_links:
+- https://docs.aws.amazon.com/wellarchitected/latest/security-pillar/welcome.html
+- https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html
+- https://docs.aws.amazon.com/config/latest/developerguide/managed-rules-by-aws-config.html
+- https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-user-guide.html
+concepts:
+- AWS.secfw-wellarchitected-security
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  SUMMARY=$(aws iam get-account-summary --output json)
+  MFA=$(echo "$SUMMARY" | jq -r '.SummaryMap.AccountMFAEnabled')
+  USERS=$(echo "$SUMMARY" | jq -r '.SummaryMap.Users')
+  ROLES=$(echo "$SUMMARY" | jq -r '.SummaryMap.Roles')
+  echo "MFA=$MFA USERS=$USERS ROLES=$ROLES"
+  Why one call: the three values come from the same moment, and the script makes one request instead of three. The result is easier to keep correct when a value is added later.
+grader: manual-review
+status: PUBLISHED

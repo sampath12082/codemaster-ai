@@ -1,0 +1,45 @@
+id: aws-21704-root-not-limited-by-iam
+technology: AWS
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: What an IAM Deny Does to Root
+skills:
+- iam
+- root-user
+- break-glass
+objectives:
+- Predict whether an IAM Deny on a role blocks calls made by the root user.
+statement: |
+  An account has no service control policies (SCPs, which are account-wide limits set by AWS Organizations). A role named ops-admin has an identity policy that says "Deny all actions on all resources". Nobody has signed in as ops-admin.
+
+  The root user of the same account signs in and lists the objects in a bucket. Nothing else is set up.
+
+  What is the result of the root user's call?
+reference_links:
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/id_root-user.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_mfa.html
+- https://docs.aws.amazon.com/singlesignon/latest/userguide/what-is.html
+concepts:
+- AWS.secfw-root-break-glass
+quiz:
+  snippet: |
+    Identity policy on role ops-admin:
+    {"Version":"2012-10-17","Statement":[{"Effect":"Deny","Action":"*","Resource":"*"}]}
+
+    Event: the root user calls s3:ListBucket on bucket example-reports-111122223333
+  options:
+  - Allowed. IAM identity policies are not attached to the root user, so the Deny on ops-admin does not apply to it
+  - Denied. An explicit Deny in any policy in the account blocks every identity
+  - Denied, because the root user must use a role to call Amazon S3
+  - Allowed, but CloudTrail does not record calls made by the root user
+  answer: 0
+  explanation: |
+    Allowed. The Deny is attached to the role ops-admin, so it applies only to a session that uses that role. Identity policies cannot be attached to the root user, so IAM cannot limit root's calls. An SCP can restrict root in a member account, but this account has none.
+    Wrong: option 2 is wrong because a Deny only reaches the identities its policy is attached to. Option 3 is wrong because root can call Amazon S3 directly. Option 4 is wrong because CloudTrail records root activity.
+    Use this model when you think IAM can restrict root. It cannot, so guard root with other controls: MFA, no root keys, and alerts on root sign-ins.
+grader: quiz
+status: PUBLISHED

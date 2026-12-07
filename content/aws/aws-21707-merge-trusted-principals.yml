@@ -1,0 +1,41 @@
+id: aws-21707-merge-trusted-principals
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Merge Two Trust Statements Into One
+skills:
+- iam
+- trust-policy
+- refactoring
+objectives:
+- Merge trust statements that share actions and conditions into one principal list without changing access.
+statement: |
+  A teammate wrote two trust statements for the same role. A trust statement says who may take the role. The two statements differ only in the principal, which is the identity allowed to take it. Refactor them into one statement with a list of principals. Keep the same access: the same two roles may take the role, with the same action and the same MFA condition.
+
+  Then say in one sentence when two statements should stay separate.
+
+  Before:
+  ```json
+  {"Version":"2012-10-17","Statement":[
+   {"Effect":"Allow","Principal":{"AWS":"arn:aws:iam::111122223333:role/SecurityTeam"},"Action":"sts:AssumeRole","Condition":{"Bool":{"aws:MultiFactorAuthPresent":"true"}}},
+   {"Effect":"Allow","Principal":{"AWS":"arn:aws:iam::111122223333:role/IncidentLead"},"Action":"sts:AssumeRole","Condition":{"Bool":{"aws:MultiFactorAuthPresent":"true"}}}]}
+  ```
+examples:
+- input: 'Scenario: Merge Two Trust Statements Into One'
+  output: One Allow statement that lists both role ARNs as the principal, with the same action and the same MFA condition
+reference_links:
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/id_root-user.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_mfa.html
+- https://docs.aws.amazon.com/singlesignon/latest/userguide/what-is.html
+concepts:
+- AWS.secfw-root-break-glass
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  {"Version":"2012-10-17","Statement":[{"Effect":"Allow","Principal":{"AWS":["arn:aws:iam::111122223333:role/SecurityTeam","arn:aws:iam::111122223333:role/IncidentLead"]},"Action":"sts:AssumeRole","Condition":{"Bool":{"aws:MultiFactorAuthPresent":"true"}}}]}
+  Keep statements separate when their actions or conditions differ. A merged statement would give every listed principal the same rules, which may be wrong for one of them.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,41 @@
+id: aws-21705-break-glass-trust-bugs
+technology: AWS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Two Bugs in an Emergency Role's Trust Policy
+skills:
+- iam
+- trust-policy
+- debugging
+objectives:
+- Find a wrong role name and an inverted MFA condition in a trust policy that denies everyone.
+statement: |
+  A team created a role named break-glass-admin. Only the security team's role, SecurityTeam, should be able to take it, and only after a person used MFA. A trust policy says who may take a role. The security team gets AccessDenied on every attempt, even after using MFA. The trust policy is shown below.
+
+  {"Version":"2012-10-17","Statement":[{
+    "Effect":"Allow",
+    "Principal":{"AWS":"arn:aws:iam::111122223333:role/SecurityTeams"},
+    "Action":"sts:AssumeRole",
+    "Condition":{"Bool":{"aws:MultiFactorAuthPresent":"false"}}}]}
+
+  Find the two bugs. For each one, say the fix. Explain why the MFA condition causes a person who used MFA to be denied.
+examples:
+- input: 'Scenario: Two Bugs in an Emergency Role''s Trust Policy'
+  output: Two named bugs, the corrected role ARN and the corrected MFA condition, with a short reason for each
+reference_links:
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/id_root-user.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_mfa.html
+- https://docs.aws.amazon.com/singlesignon/latest/userguide/what-is.html
+concepts:
+- AWS.secfw-root-break-glass
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Problem 1: the principal names role/SecurityTeams, with an s on the end. The real role is SecurityTeam. The name does not match, so the Allow never applies to the security team. Fix: arn:aws:iam::111122223333:role/SecurityTeam.
+  Problem 2: the MFA condition says "false". The key aws:MultiFactorAuthPresent is true when the session used MFA. So only sessions without MFA match the condition, and a person who used MFA fails it. The Allow does not match, and the default answer is deny. Fix: change "false" to "true".
+  Check the fix with the IAM policy simulator, or with an sts:AssumeRole call made with and without MFA. The security team with MFA should succeed, and a user without MFA should be denied.
+grader: manual-review
+status: PUBLISHED

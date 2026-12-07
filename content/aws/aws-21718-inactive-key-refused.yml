@@ -1,0 +1,44 @@
+id: aws-21718-inactive-key-refused
+technology: AWS
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: What Happens to an Inactive Key
+skills:
+- iam
+- access-keys
+- incident-response
+objectives:
+- Predict the result of a call made with an inactive access key whose policy allows the action.
+statement: |
+  The IAM user ci-deploy has an identity policy that allows s3:ListBucket on bucket example-reports-111122223333. The team sets the key to Inactive. Someone then uses that key to list the bucket.
+
+  What is the result of the call?
+reference_links:
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_access-keys.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html
+- https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-user-guide.html
+- https://docs.aws.amazon.com/guardduty/latest/ug/what-is-guardduty.html
+concepts:
+- AWS.secfw-credential-exposure
+quiz:
+  snippet: |
+    Policy on user ci-deploy:
+    {"Version":"2012-10-17","Statement":[{"Effect":"Allow","Action":"s3:ListBucket","Resource":"arn:aws:s3:::example-reports-111122223333"}]}
+
+    Key status: Inactive
+    Call: s3:ListBucket, signed with the key
+  options:
+  - Refused. An inactive key cannot sign requests, so the request fails before the policy is checked
+  - Allowed. The policy allows ListBucket, and the key status does not change what the policy allows
+  - Allowed for 24 hours after deactivation, because keys keep working until a cache expires
+  - Allowed, but CloudTrail does not record a call that uses an inactive key
+  answer: 0
+  explanation: |
+    Refused. Every request is first checked for who is signing it. An inactive key cannot sign, so the request is refused at that step, before AWS asks whether the policy allows the action.
+    Wrong: option 2 forgets that the request must be authenticated first. Option 3 invents a delay that does not exist. Option 4 is wrong because a call being logged does not decide whether it is allowed.
+    Learn the order: authentication (who is calling) comes first, then authorisation (what that caller may do). An inactive key fails the first step, so the policy does not matter.
+grader: quiz
+status: PUBLISHED

@@ -1,0 +1,44 @@
+id: aws-21711-review-root-use-in-ci
+technology: AWS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review a Team's Root and Sign-In Setup
+skills:
+- iam
+- root-user
+- break-glass
+objectives:
+- Review a root and sign-in setup and rank its risks with a fix for each.
+statement: |
+  A company with 20 AWS accounts describes its setup:
+  1. The CI pipeline (the automated build and deploy job) signs in with the root user's access key, because it was set up first.
+  2. The root password is in a shared note that 15 engineers can read.
+  3. Root MFA is off in 6 accounts.
+  4. Engineers sign in with IAM users that have long-term passwords and access keys.
+  5. There is no alert for root sign-ins, and there is no emergency runbook.
+
+  List the main risks, rank them from most to least serious, and propose a fix for each. Say which part of the current setup you would keep.
+examples:
+- input: 'Scenario: Review a Team''s Root and Sign-In Setup'
+  output: A ranked list of risks with a fix for each, and one part of the setup to keep
+reference_links:
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/id_root-user.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_mfa.html
+- https://docs.aws.amazon.com/singlesignon/latest/userguide/what-is.html
+concepts:
+- AWS.secfw-root-break-glass
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Ranked risks:
+  1. Root access key in CI. Anyone with that key has full power over the account, and a leak in logs or in the repository gives it away. Fix: delete the root key. Give CI a role with short-lived credentials, for example through an OpenID Connect (OIDC) trust with the CI provider.
+  2. Shared root password for 15 engineers. Nobody is accountable, and any leak is total. Fix: remove the shared note. Keep the root password in a sealed store with two owners, and use root only for the few tasks that need it.
+  3. Root MFA off in 6 accounts. A stolen password alone opens the account. Fix: turn on MFA for each root user, starting with those six accounts.
+  4. Long-term IAM user keys for engineers. Keys leak and do not expire. Fix: move engineers to IAM Identity Center sign-in.
+  5. No root alert and no runbook. Root use goes unseen, and nobody knows the emergency steps. Fix: an alert on root sign-ins and a tested runbook.
+  Keep: the goal of one identity per person, instead of a shared login, is sound. Only the method needs to change.
+grader: manual-review
+status: PUBLISHED
