@@ -1,0 +1,39 @@
+id: aws-21117-env-debugging-ten-kb-chunks
+technology: AWS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Ten Kilobyte Log File Fails
+skills:
+- kms
+- envelope-encryption
+- data-keys
+objectives:
+- Diagnose a size-limit error and replace per-piece KMS calls with one data key per file.
+statement: |
+  A developer encrypts a 10 KB log file. The code calls kms:Encrypt once with the file bytes as plaintext. The call fails with a message that the input is too long.
+
+  The team changes the code to split the file into 4 KB pieces and calls kms:Encrypt once for each piece. The code works now. But it makes three calls for each file, it is slow across millions of files, and the team is unsure how to read the pieces back.
+
+  Find the cause of the first failure. Say what is wrong with the chunked fix. Give the design you would use, and explain how the file is read back.
+examples:
+- input: 'Scenario: Ten Kilobyte Log File Fails'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/kms/latest/developerguide/concepts.html
+- https://docs.aws.amazon.com/kms/latest/developerguide/data-keys.html
+- https://docs.aws.amazon.com/kms/latest/developerguide/encrypt_context.html
+- https://docs.aws.amazon.com/kms/latest/APIReference/API_GenerateDataKey.html
+- https://docs.aws.amazon.com/kms/latest/APIReference/API_Encrypt.html
+concepts:
+- AWS.kms-envelope-encryption
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: kms:Encrypt accepts at most 4,096 bytes of plaintext for a symmetric key. A 10 KB file is over that limit, so the call is refused.
+  What is wrong with the chunked fix: each piece is a separate KMS call, so every file uses several calls and the KMS request quota is used up faster. Each piece is protected on its own, so the file is hard to manage, and a lost piece breaks the file.
+  Better design: call kms:GenerateDataKey once per file, with KeySpec AES_256. Encrypt the whole file in the app with the plaintext data key, using a standard AES library or the AWS Encryption SDK. Store the encrypted data key (CiphertextBlob) with the file, and drop the plaintext key.
+  Read back: call kms:Decrypt on the stored encrypted data key with the same encryption context, then decrypt the file in the app. Confirm by reading a sample file back in a test and comparing a checksum.
+grader: manual-review
+status: PUBLISHED

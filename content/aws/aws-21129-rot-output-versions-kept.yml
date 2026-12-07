@@ -1,0 +1,56 @@
+id: aws-21129-rot-output-versions-kept
+technology: AWS
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Counting Kept Key Versions
+skills:
+- kms
+- key-rotation
+- key-management
+objectives:
+- Trace how each rotation adds a key version and keeps the older ones.
+statement: The script models how KMS keeps older key material after each rotation. Each rotation adds one version. Older versions are kept, so older data can still be read. What does the script print?
+reference_links:
+- https://docs.aws.amazon.com/kms/latest/developerguide/rotate-keys.html
+- https://docs.aws.amazon.com/kms/latest/developerguide/importing-keys.html
+- https://docs.aws.amazon.com/kms/latest/APIReference/API_EnableKeyRotation.html
+- https://docs.aws.amazon.com/kms/latest/APIReference/API_GetKeyRotationStatus.html
+concepts:
+- AWS.kms-rotation
+quiz:
+  snippet: |
+    versions = ["v1"]
+
+    def rotate():
+        # Each rotation adds the next version. Older versions stay in the list.
+        versions.append("v" + str(len(versions) + 1))
+
+    rotate()
+    rotate()
+    print("kept:", len(versions))
+    print("newest:", versions[-1])
+    print("oldest:", versions[0])
+  options:
+  - |
+    kept: 2
+    newest: v2
+    oldest: v1
+  - |
+    kept: 3
+    newest: v3
+    oldest: v1
+  - |
+    kept: 3
+    newest: v3
+    oldest: v3
+  - |
+    kept: 1
+    newest: v1
+    oldest: v1
+  answer: 1
+  explanation: 'The list starts with v1. Each call adds one version, so two calls give v2 and v3, and the list holds three. The oldest is still v1, because nothing removes it. The model matches the rule: rotation adds material and keeps the old. Option 0 counts only one rotation. Option 2 treats the oldest as the newest. Option 3 ignores the rotations. In real KMS, older material is kept so that older data can still be decrypted. New data is encrypted with the newest material.'
+grader: quiz
+status: PUBLISHED

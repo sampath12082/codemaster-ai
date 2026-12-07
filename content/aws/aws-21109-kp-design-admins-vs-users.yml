@@ -1,0 +1,36 @@
+id: aws-21109-kp-design-admins-vs-users
+technology: AWS
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Separate Key Admins From Key Users
+skills:
+- kms
+- key-policy
+- access-control
+objectives:
+- Split key administration from key usage in one key policy, and test both sides.
+statement: |
+  Setting: a company has one KMS key for its customer data. Two groups need access. The security team must change the key policy, turn rotation on, and schedule deletion if the key is retired. The application team must encrypt and decrypt data. It must never change the key. The first draft gives both groups the same full access.
+
+  Choose a design that gives each group only what it needs, using the key policy. Explain the statements you would write. Explain how you would test them. Say when this design is not enough.
+examples:
+- input: 'Scenario: Separate Key Admins From Key Users'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/kms/latest/developerguide/key-policies.html
+- https://docs.aws.amazon.com/kms/latest/developerguide/key-policy-default.html
+- https://docs.aws.amazon.com/kms/latest/developerguide/cross-account-use.html
+- https://docs.aws.amazon.com/kms/latest/developerguide/policy-evaluation.html
+concepts:
+- AWS.kms-key-policies
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Design: two statements in the key policy. One is a key administration statement for the security role. It lists the management actions, such as updating the policy, enabling rotation, disabling the key and scheduling deletion. The other is a key usage statement for the application role. It lists only Encrypt, Decrypt, GenerateDataKey and DescribeKey. Neither group gets kms:*.
+  Why: an admin who can use the key can read data, and a user who can change the policy can give themselves more access. Splitting the two keeps each duty with one team.
+  Test: as the application role, try to schedule deletion and expect AccessDenied. As the security role, try to encrypt and expect AccessDenied, unless the admin role was also given usage. Use IAM Access Analyzer to review external access to the key.
+  Not enough when: many applications need different access to the same data, or a data class must be separated for audit. Then use one key per application or data class, or use grants for short-lived delegation.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,39 @@
+id: aws-21165-ps-architecture-review-config-tree
+technology: AWS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review a Parameter Layout
+skills:
+- parameter-store
+- ssm
+- secrets
+objectives:
+- Review a flat parameter layout and rank the risks in encryption, access and reads.
+statement: |
+  A team stores all settings for three environments in one flat list of names, such as db-password, db-host and api-key, with no path prefix. Every service role has ssm:* on every parameter. All values are the String type, to avoid the KMS cost. Each service reads its settings on every request. No one sets an expiry date for any parameter.
+
+  List the risks, ranked. For each risk, give the change. Say which parts are sound.
+examples:
+- input: 'Scenario: Review a Parameter Layout'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-parameter-store.html
+- https://docs.aws.amazon.com/systems-manager/latest/userguide/parameter-store-advanced-parameters.html
+- https://docs.aws.amazon.com/systems-manager/latest/APIReference/API_PutParameter.html
+- https://docs.aws.amazon.com/systems-manager/latest/APIReference/API_GetParameter.html
+concepts:
+- AWS.parameter-store
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Ranked risks:
+  1. Secrets stored as String. The values are plain text and can be read by anyone with read access. Use SecureString for secrets.
+  2. ssm:* on every parameter. Any service can read or change any setting, including other environments. Write policies on the path, for example read only on /shop/prod/*.
+  3. A flat list that mixes environments. A mistake in one environment changes another. Use a hierarchy such as /shop/prod/name.
+  4. Reads on every request. This causes latency and throttling. Read once at start-up and refresh.
+  5. No expiry or notification. Old API keys stay in use. Use parameter policies in the advanced tier, or a reminder.
+  Sound parts: Parameter Store is a reasonable home for settings, and one store for all services keeps the layout simple once the paths are fixed.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,59 @@
+id: aws-21161-ps-coding-load-settings
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Load a Group of Settings
+skills:
+- parameter-store
+- ssm
+- secrets
+objectives:
+- Load a group of parameters with a path lookup and follow pagination.
+statement: |
+  Write a Python function that loads all parameters under a path prefix into a dictionary. The prefix always ends with a slash.
+
+  Function: def load_settings(prefix: str) -> dict
+
+  Rules:
+  1. Use a boto3 SSM client named ssm at module level.
+  2. Call get_parameters_by_path with Path set to prefix, Recursive set to True, and WithDecryption set to True.
+  3. Follow NextToken until there are no more pages. One call can return only part of a large group.
+  4. The dictionary key is the parameter name with the prefix removed. For example, /app/prod/db_host with prefix /app/prod/ gives the key db_host.
+  5. Return the dictionary. Do not print the values.
+
+  Example: prefix "/app/prod/", with the parameters /app/prod/db_host = db.internal and /app/prod/db_port = 5432, returns a dictionary with db_host set to db.internal and db_port set to 5432.
+examples:
+- input: 'Scenario: Load a Group of Settings'
+  output: 'A dictionary such as {''db_host'': ''db.internal'', ''db_port'': ''5432''} for the example prefix /app/prod/.'
+reference_links:
+- https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-parameter-store.html
+- https://docs.aws.amazon.com/systems-manager/latest/userguide/parameter-store-advanced-parameters.html
+- https://docs.aws.amazon.com/systems-manager/latest/APIReference/API_PutParameter.html
+- https://docs.aws.amazon.com/systems-manager/latest/APIReference/API_GetParameter.html
+concepts:
+- AWS.parameter-store
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  import boto3
+
+  ssm = boto3.client("ssm")
+
+  def load_settings(prefix):
+      settings = {}
+      kwargs = {"Path": prefix, "Recursive": True, "WithDecryption": True}
+      while True:
+          resp = ssm.get_parameters_by_path(**kwargs)
+          for p in resp["Parameters"]:
+              # Remove the prefix so the key is short, for example db_host.
+              short_name = p["Name"][len(prefix):]
+              settings[short_name] = p["Value"]
+          token = resp.get("NextToken")
+          if not token:
+              return settings
+          kwargs["NextToken"] = token
+  An equivalent solution uses the boto3 paginator for get_parameters_by_path.
+grader: manual-review
+status: PUBLISHED

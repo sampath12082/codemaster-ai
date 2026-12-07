@@ -1,0 +1,45 @@
+id: aws-21123-env-architecture-data-key-cache-review
+technology: AWS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review a Data Key Cache
+skills:
+- kms
+- envelope-encryption
+- data-keys
+objectives:
+- Review a data key cache and rank the risks from plaintext storage, key sharing and missing context.
+statement: |
+  A developer proposes this design for a document store:
+
+  - One data key is made once a month and kept in a shared cache. The cache is used for all customers.
+  - The plaintext data key is saved in the database row next to the encrypted document, so reads are fast.
+  - Documents are encrypted with no encryption context.
+  - The cache has no expiry time.
+  - Only the app role can call kms:Decrypt, which is fine.
+
+  List the risks, ranked. For each risk, give the change you would ask for. Say which parts of the design are sound.
+examples:
+- input: 'Scenario: Review a Data Key Cache'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/kms/latest/developerguide/concepts.html
+- https://docs.aws.amazon.com/kms/latest/developerguide/data-keys.html
+- https://docs.aws.amazon.com/kms/latest/developerguide/encrypt_context.html
+- https://docs.aws.amazon.com/kms/latest/APIReference/API_GenerateDataKey.html
+- https://docs.aws.amazon.com/kms/latest/APIReference/API_Encrypt.html
+concepts:
+- AWS.kms-envelope-encryption
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Ranked risks:
+  1. The plaintext data key is stored in the database row. Anyone who can read the table can decrypt the documents, which defeats envelope encryption. Store only the encrypted key.
+  2. One key for all customers with no expiry. One leak exposes everything. Use keys per tenant or per data class, and cap how long and how much one key covers.
+  3. No encryption context. A ciphertext can be moved to another row or customer without a failed check. Add context such as tenant and document id, so decryption fails on a mismatch.
+  4. The cache has no expiry, so keys stay in memory for ever. Set a maximum age and a maximum message count.
+  Sound parts: the envelope pattern itself, the Decrypt permission limited to the app role, and a regular rotation of data keys.
+grader: manual-review
+status: PUBLISHED

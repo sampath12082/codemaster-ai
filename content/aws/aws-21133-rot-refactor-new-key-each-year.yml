@@ -1,0 +1,47 @@
+id: aws-21133-rot-refactor-new-key-each-year
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace Yearly Key Swaps With Rotation
+skills:
+- kms
+- key-rotation
+- key-management
+objectives:
+- Replace a yearly key swap with automatic rotation and a flag check.
+statement: |
+  A yearly job creates a new key and points the apps at it. The apps read the key ID from a parameter at start-up.
+
+  ```bash
+  # Yearly job: create a new key and point the apps at it.
+  NEW_KEY=$(aws kms create-key --query KeyMetadata.KeyId --output text)
+  aws ssm put-parameter --name /shop/prod/kms-key-id --value "$NEW_KEY" --type String --overwrite
+  ```
+
+  The old data stays under the old key, and the job never records the old key ID. Old data is then hard to find and read.
+
+  Refactor the job so that it keeps one key, turns on automatic rotation, and keeps the parameter stable. Then have the yearly job check the rotation flag instead of making a key. Show the new script. Then say in two sentences what changed.
+examples:
+- input: 'Scenario: Replace Yearly Key Swaps With Rotation'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/kms/latest/developerguide/rotate-keys.html
+- https://docs.aws.amazon.com/kms/latest/developerguide/importing-keys.html
+- https://docs.aws.amazon.com/kms/latest/APIReference/API_EnableKeyRotation.html
+- https://docs.aws.amazon.com/kms/latest/APIReference/API_GetKeyRotationStatus.html
+concepts:
+- AWS.kms-rotation
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  # One key, created once. The ID stays the same after this.
+  KEY_ID=$(aws kms create-key --query KeyMetadata.KeyId --output text)
+  aws kms enable-key-rotation --key-id "$KEY_ID"
+  aws ssm put-parameter --name /shop/prod/kms-key-id --value "$KEY_ID" --type String --overwrite
+  # Yearly check, no swap: report the rotation flag.
+  aws kms get-key-rotation-status --key-id "$KEY_ID" --query KeyRotationEnabled --output text
+  What changed: rotation now happens inside the key, so the key ID and ARN stay the same and old data stays readable. The yearly job checks the flag instead of replacing the key.
+grader: manual-review
+status: PUBLISHED

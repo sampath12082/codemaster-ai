@@ -1,0 +1,40 @@
+id: aws-21125-env-case-archive-with-field-encryption
+technology: AWS
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Encrypting an Archive Field by Field
+skills:
+- kms
+- envelope-encryption
+- data-keys
+objectives:
+- Design field-level and object-level envelope encryption for a large archive with tests.
+statement: |
+  Case setting: an organisation keeps 40 TB of old scanned records in Amazon S3. Some records hold a national ID number. A national ID number is a government identifier for a person. That field must stay encrypted, even from staff who can read the rest of the record. The team also needs to find a record by its record number, and restore a single record within a minute.
+
+  Design the envelope encryption. Cover how the whole file is protected, how the ID number field is protected, how keys are created and stored, the restore path, how you limit KMS calls for 40 TB, how the encryption context ties data to its record, and how you test that restores work.
+examples:
+- input: 'Scenario: Encrypting an Archive Field by Field'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/kms/latest/developerguide/concepts.html
+- https://docs.aws.amazon.com/kms/latest/developerguide/data-keys.html
+- https://docs.aws.amazon.com/kms/latest/developerguide/encrypt_context.html
+- https://docs.aws.amazon.com/kms/latest/APIReference/API_GenerateDataKey.html
+- https://docs.aws.amazon.com/kms/latest/APIReference/API_Encrypt.html
+concepts:
+- AWS.kms-envelope-encryption
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Baseline: the S3 bucket uses SSE-KMS, so every object is encrypted at rest with a KMS key.
+  Field protection: the app encrypts the ID number field with its own data key, made with GenerateDataKey. The encryption context holds the record number. The encrypted field and its encrypted data key are stored in the record. The record number stays in clear text, so search still works.
+  Keys: one customer managed key for the archive, with a key policy that gives key admin to security and use to the archive role. Data keys are created per object or per record, not per block.
+  Limits on KMS calls: one GenerateDataKey call per object, not per block. Large objects are uploaded in parts, and the data key is reused for the parts of that one object only.
+  Restore: the restore role calls Decrypt once per record, then reads the object. One call and one S3 read keep restore within the minute.
+  Tests: restore a random sample each week, check checksums, check that a wrong record number is refused, and load test the KMS quota with the expected restore rate.
+  Not do: one key with no encryption context, plaintext data keys in the database, direct kms:Encrypt on 40 TB, or key deletion before the retention review.
+grader: manual-review
+status: PUBLISHED

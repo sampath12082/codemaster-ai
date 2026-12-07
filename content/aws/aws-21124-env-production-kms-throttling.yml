@@ -1,0 +1,37 @@
+id: aws-21124-env-production-kms-throttling
+technology: AWS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Throttled Encryption Calls at Peak
+skills:
+- kms
+- envelope-encryption
+- data-keys
+objectives:
+- Diagnose KMS throttling caused by one data key request per small upload.
+statement: |
+  Incident setting: an upload service calls kms:GenerateDataKey for each small file. The team moved to this design last week. At peak, the upload error rate rises to 8 percent. The errors are ThrottlingException from KMS. KMS request volume rose at the time of the release. The database, the network and the app servers look normal.
+
+  Diagnose the cause. Name the evidence you would check. Give the short-term fix and the long-term fix.
+examples:
+- input: 'Scenario: Throttled Encryption Calls at Peak'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/kms/latest/developerguide/concepts.html
+- https://docs.aws.amazon.com/kms/latest/developerguide/data-keys.html
+- https://docs.aws.amazon.com/kms/latest/developerguide/encrypt_context.html
+- https://docs.aws.amazon.com/kms/latest/APIReference/API_GenerateDataKey.html
+- https://docs.aws.amazon.com/kms/latest/APIReference/API_Encrypt.html
+concepts:
+- AWS.kms-envelope-encryption
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: each small upload needs its own KMS call, so the request rate grows with the upload rate. KMS limits requests per account and Region. The peak went over that limit.
+  Evidence: the KMS request count and throttling metrics in CloudWatch, the request rate compared with the upload rate, the error codes in the service logs, and the release diff that added the KMS calls.
+  Short term: make the client retry with exponential backoff and jitter, and queue uploads at peak. Ask for a quota increase through Service Quotas if the peak is expected.
+  Long term: reuse data keys with the AWS Encryption SDK caching, with limits on age and message count. Keep envelope encryption. Load test the design before the next release, and alarm on throttling and on KMS calls per upload.
+grader: manual-review
+status: PUBLISHED

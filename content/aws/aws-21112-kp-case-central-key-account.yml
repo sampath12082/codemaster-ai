@@ -1,0 +1,39 @@
+id: aws-21112-kp-case-central-key-account
+technology: AWS
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: A Central Key Account for Several Teams
+skills:
+- kms
+- key-policy
+- access-control
+objectives:
+- Design cross-account key ownership, usage, logging and recovery across several accounts.
+statement: |
+  Case setting: a company runs five application accounts and one security account. Each application keeps its own data in its own account. The company wants one KMS key per application. The security account must own and rotate the keys. The applications must use the keys but must not change them. Auditors need to see every key change quickly, and the security team must be able to recover a key policy if an application team breaks it.
+
+  Design the key access model. Cover where each key lives, who owns the key policy, how applications get use rights, how cross-account access is set up, how key changes are logged and alerted, and how you test the design before go-live. Explain the technology choices in plain words. Say what you would not do.
+examples:
+- input: 'Scenario: A Central Key Account for Several Teams'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/kms/latest/developerguide/key-policies.html
+- https://docs.aws.amazon.com/kms/latest/developerguide/key-policy-default.html
+- https://docs.aws.amazon.com/kms/latest/developerguide/cross-account-use.html
+- https://docs.aws.amazon.com/kms/latest/developerguide/policy-evaluation.html
+concepts:
+- AWS.kms-key-policies
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Keys: one customer managed key per application, in the security account. The security team owns each key policy.
+  Policy: each key policy keeps the root statement, so IAM delegation works. It has a key admin statement for the security role. It has a usage statement that names each application role in its own account, with only Encrypt, Decrypt, GenerateDataKey and DescribeKey.
+  Cross-account: the application role's IAM policy allows the key actions on the key ARN, and the key policy names that role. Both sides must allow the call.
+  Logging: CloudTrail records key management events. An EventBridge rule raises an alert on PutKeyPolicy, DisableKey and ScheduleKeyDeletion, close to real time.
+  Recovery: keep the approved key policy in version control, and keep a break-glass role in the security account that can restore it.
+  Testing: run the design in a non-production account. Check that each application can use its key, and that each application is denied key admin actions. Test one restore from the saved policy.
+  Not do: Principal "*", kms:* for application roles, one key shared by all applications, or copies of the key material outside KMS.
+grader: manual-review
+status: PUBLISHED

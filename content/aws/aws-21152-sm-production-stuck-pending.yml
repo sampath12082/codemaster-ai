@@ -1,0 +1,36 @@
+id: aws-21152-sm-production-stuck-pending
+technology: AWS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Rotation Stuck at the Test Step
+skills:
+- secrets-manager
+- rotation
+- security
+objectives:
+- Diagnose a rotation stuck at testSecret and repair the pending version.
+statement: |
+  Incident setting: a custom rotation for a secret has failed every night for three nights. The secret shows a pending version. The database still accepts the old password. Apps keep working, because they still read the current version. The Lambda logs show an error in testSecret: a login with the pending password was refused.
+
+  Diagnose the cause. Say which logs and values you check first. Give the steps to get the rotation back on track. Then give one change to the rotation code that would have caught this earlier.
+examples:
+- input: 'Scenario: Rotation Stuck at the Test Step'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/secretsmanager/latest/userguide/rotating-secrets.html
+- https://docs.aws.amazon.com/secretsmanager/latest/userguide/rotating-secrets-lambda-function-overview.html
+- https://docs.aws.amazon.com/secretsmanager/latest/userguide/security-encryption.html
+- https://docs.aws.amazon.com/secretsmanager/latest/userguide/manage_delete-restore-secret.html
+concepts:
+- AWS.secrets-manager-rotation
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: setSecret did not change the database password, or it set a different value from the pending one. The testSecret step then correctly refused the pending login.
+  First checks: the rotation Lambda logs in CloudWatch for the setSecret step, the version labels on the secret (AWSPENDING should exist and AWSCURRENT should still work), and whether the database user's password changed when it should have.
+  Steps: fix the setSecret code or the database user's permissions. Then run a new rotation, so setSecret sets the pending value. If the pending version is wrong, remove the pending label before the retry. Apps are safe while AWSCURRENT still works.
+  Change: make setSecret read back the database login with the new value before it returns, and fail loudly if it does not work. Add an alarm on failed rotations.
+grader: manual-review
+status: PUBLISHED

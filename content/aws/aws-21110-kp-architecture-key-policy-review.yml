@@ -1,0 +1,45 @@
+id: aws-21110-kp-architecture-key-policy-review
+technology: AWS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review a Key Policy Design
+skills:
+- kms
+- key-policy
+- access-control
+objectives:
+- Review a key policy design and rank the risks in access, recovery and rotation.
+statement: |
+  A developer proposes this key policy design for a customer managed KMS key. Six services in one account use it.
+
+  - One statement lets every IAM principal in the account use kms:* on the key.
+  - A second statement lets the partner account 999988887777 use kms:Decrypt, with no condition.
+  - There is no statement for the account root user.
+  - Automatic rotation is on, but nobody checks the rotation status.
+  - Each service role has an IAM policy with kms:* on Resource "*".
+
+  List the main risks. Rank them from most to least serious. For each risk, give the change you would ask for. Say which parts of the design are sound and should stay.
+examples:
+- input: 'Scenario: Review a Key Policy Design'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/kms/latest/developerguide/key-policies.html
+- https://docs.aws.amazon.com/kms/latest/developerguide/key-policy-default.html
+- https://docs.aws.amazon.com/kms/latest/developerguide/cross-account-use.html
+- https://docs.aws.amazon.com/kms/latest/developerguide/policy-evaluation.html
+concepts:
+- AWS.kms-key-policies
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Ranked risks:
+  1. The partner account can decrypt with no condition. This exposes data to a party that may not need every file. Limit it to one named role, with a condition, or move the shared data to its own key.
+  2. Every principal with kms:* can change the policy or schedule deletion. A compromised service could lock the account out of its data. Give usage actions to the services, and key administration to a small admin role.
+  3. No root statement. Without the default root statement, IAM policies cannot grant key use, and a bad policy edit is hard to recover. Add the root statement back.
+  4. kms:* on Resource "*" in the service IAM policies. Scope these to the key ARN, and list only the actions each service needs.
+  5. Nobody checks rotation. Add an alarm or a scheduled check on the rotation flag.
+  Sound parts: rotation is on, one key for services that share the same data is a reasonable choice, and each service has its own role.
+grader: manual-review
+status: PUBLISHED

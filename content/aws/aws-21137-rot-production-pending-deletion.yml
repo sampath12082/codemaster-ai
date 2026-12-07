@@ -1,0 +1,36 @@
+id: aws-21137-rot-production-pending-deletion
+technology: AWS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Decrypt Errors After a Cleanup Job
+skills:
+- kms
+- key-rotation
+- key-management
+objectives:
+- Recover a key stuck in PendingDeletion and stop automated deletion.
+statement: |
+  Incident setting: a cleanup job runs every Sunday and deletes unused resources. Last Sunday it scheduled deletion for a customer managed KMS key that it thought was unused. On Monday at 9 a.m., the reports service fails with errors that the key is pending deletion. Writes that need encryption also fail. Automatic rotation is turned on for the key.
+
+  Diagnose the cause. Name the first two steps to recover service. Then give the change that stops a cleanup job from doing this again.
+examples:
+- input: 'Scenario: Decrypt Errors After a Cleanup Job'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/kms/latest/developerguide/rotate-keys.html
+- https://docs.aws.amazon.com/kms/latest/developerguide/importing-keys.html
+- https://docs.aws.amazon.com/kms/latest/APIReference/API_EnableKeyRotation.html
+- https://docs.aws.amazon.com/kms/latest/APIReference/API_GetKeyRotationStatus.html
+concepts:
+- AWS.kms-rotation
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: ScheduleKeyDeletion put the key into the PendingDeletion state. KMS refuses to use a key in that state, so decrypt and encrypt calls fail. Rotation has no effect while the key is pending deletion.
+  Step 1: run describe-key and confirm KeyState is PendingDeletion, and note the deletion date. Check CloudTrail for the ScheduleKeyDeletion event to see who or what ran it.
+  Step 2: run cancel-key-deletion. The key then needs enable-key to be used again. Run describe-key to confirm KeyState is Enabled, then test a decrypt from the reports service.
+  Prevention: cleanup jobs must never delete keys. They can tag a key for review. Deletion needs a person to approve it and a long waiting period. Alarm on ScheduleKeyDeletion events in CloudTrail, and check recent use of the key before any deletion.
+grader: manual-review
+status: PUBLISHED

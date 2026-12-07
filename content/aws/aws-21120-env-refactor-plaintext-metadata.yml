@@ -1,0 +1,64 @@
+id: aws-21120-env-refactor-plaintext-metadata
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Remove the Plaintext Key From Metadata
+skills:
+- kms
+- envelope-encryption
+- data-keys
+objectives:
+- Stop storing the plaintext data key and add encryption context to a GenerateDataKey call.
+statement: |
+  This function saves a report to S3. It stores the plaintext data key in the object metadata.
+
+  ```python
+  def save_report(s3, kms, bucket, name, data):
+      key = kms.generate_data_key(KeyId="alias/reports", KeySpec="AES_256")
+      body = encrypt_locally(data, key["Plaintext"])
+      s3.put_object(
+          Bucket=bucket,
+          Key=name,
+          Body=body,
+          Metadata={"data-key": key["Plaintext"].hex()},
+      )
+  ```
+
+  encrypt_locally is an existing helper that encrypts bytes with a key.
+
+  Refactor the function so the plaintext key is never stored. Store the encrypted key instead, as base64 text in the metadata. Add encryption context that names the report. Show the new function. Then say in two sentences what changed and why.
+examples:
+- input: 'Scenario: Remove the Plaintext Key From Metadata'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/kms/latest/developerguide/concepts.html
+- https://docs.aws.amazon.com/kms/latest/developerguide/data-keys.html
+- https://docs.aws.amazon.com/kms/latest/developerguide/encrypt_context.html
+- https://docs.aws.amazon.com/kms/latest/APIReference/API_GenerateDataKey.html
+- https://docs.aws.amazon.com/kms/latest/APIReference/API_Encrypt.html
+concepts:
+- AWS.kms-envelope-encryption
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  import base64
+
+  def save_report(s3, kms, bucket, name, data):
+      context = {"report": name}
+      key = kms.generate_data_key(
+          KeyId="alias/reports",
+          KeySpec="AES_256",
+          EncryptionContext=context,
+      )
+      body = encrypt_locally(data, key["Plaintext"])
+      s3.put_object(
+          Bucket=bucket,
+          Key=name,
+          Body=body,
+          Metadata={"wrapped-key": base64.b64encode(key["CiphertextBlob"]).decode("ascii")},
+      )
+  What changed: the metadata now holds the encrypted data key, which is safe to store, and the plaintext key is not written anywhere. The encryption context ties the key to this report name, so the key cannot be used for another object without a matching context.
+grader: manual-review
+status: PUBLISHED

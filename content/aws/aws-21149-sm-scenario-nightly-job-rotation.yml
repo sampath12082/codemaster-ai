@@ -1,0 +1,37 @@
+id: aws-21149-sm-scenario-nightly-job-rotation
+technology: AWS
+versions:
+- CURRENT
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Rotating a Password for a Nightly Job
+skills:
+- secrets-manager
+- rotation
+- security
+objectives:
+- Set up managed rotation for a long nightly job, with retry and monitoring.
+statement: |
+  Interview setting: a nightly reporting job connects to an Amazon RDS MySQL database. The team wants the password to change every 30 days, with no downtime for the job. The job runs for about 40 minutes each night. Some nights it starts during the rotation window.
+
+  Question for the candidate: how would you set up the rotation? Cover managed or custom rotation, how the job gets the password, what happens if the job starts during a rotation, how you test before go-live, and what you monitor. Explain each term in plain words.
+examples:
+- input: 'Scenario: Rotating a Password for a Nightly Job'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/secretsmanager/latest/userguide/rotating-secrets.html
+- https://docs.aws.amazon.com/secretsmanager/latest/userguide/rotating-secrets-lambda-function-overview.html
+- https://docs.aws.amazon.com/secretsmanager/latest/userguide/security-encryption.html
+- https://docs.aws.amazon.com/secretsmanager/latest/userguide/manage_delete-restore-secret.html
+concepts:
+- AWS.secrets-manager-rotation
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Rotation: use managed rotation, because RDS MySQL is a supported service. Secrets Manager then runs the rotation logic and updates the database password.
+  Getting the password: the job reads the secret when it starts. A connection that is already open usually stays open, but a new connection after the change needs the new password.
+  Starting in the window: the job should retry a failed login once after it re-reads the secret. Use a short retry, so a rotation in progress does not fail the whole run.
+  Test: rotate in staging with RotateImmediately while the job runs, and check the job finishes.
+  Monitor: alert on failed rotation events from EventBridge, on authentication errors in the job, and on a job that runs past its window.
+grader: manual-review
+status: PUBLISHED

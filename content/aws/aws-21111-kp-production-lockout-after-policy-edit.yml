@@ -1,0 +1,36 @@
+id: aws-21111-kp-production-lockout-after-policy-edit
+technology: AWS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Locked Out After a Key Policy Edit
+skills:
+- kms
+- key-policy
+- access-control
+objectives:
+- Diagnose a key lockout caused by replacing a whole key policy, and plan recovery.
+statement: |
+  Incident setting: at 10:00, an engineer ran put-key-policy on a customer managed key. The command used a new JSON file that contained only one statement, for the app role. From then on, every app call to the key fails with AccessDeniedException. Two engineers also cannot view or change the key in the console. Nothing else changed.
+
+  Diagnose the cause. Name the first two checks you would make. Give the immediate recovery steps. Then give the change to the process that stops this from happening again.
+examples:
+- input: 'Scenario: Locked Out After a Key Policy Edit'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/kms/latest/developerguide/key-policies.html
+- https://docs.aws.amazon.com/kms/latest/developerguide/key-policy-default.html
+- https://docs.aws.amazon.com/kms/latest/developerguide/cross-account-use.html
+- https://docs.aws.amazon.com/kms/latest/developerguide/policy-evaluation.html
+concepts:
+- AWS.kms-key-policies
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: put-key-policy replaces the whole key policy. The new file removed the root statement, which lets IAM policies grant key use, and it removed the key administrator statements.
+  First checks: run get-key-policy to read the current policy. Find the PutKeyPolicy event in CloudTrail at 10:00 to see who made the call and what the request contained.
+  Recovery: if any principal can still call PutKeyPolicy, restore the previous policy from your saved copy with put-key-policy. If no principal can change the policy any more, the KMS APIs cannot fix it, so open an AWS Support case.
+  Prevent: keep key policies in version control and change them through infrastructure as code. Read the current policy, change it, and have a second person review the diff. Alarm on PutKeyPolicy events in CloudTrail. Test policy changes on a non-production key first.
+grader: manual-review
+status: PUBLISHED
