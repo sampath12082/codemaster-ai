@@ -1,0 +1,41 @@
+id: aws-21924-filter-outbound-traffic-security-groups-nat-or-network-firewall
+technology: AWS
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: 'Filter Outbound Traffic: Security Groups, NAT or Network Firewall'
+skills:
+- network-firewall
+- stateful-rules
+- vpc-routing
+objectives:
+- Choose between IP-based rules, a managed domain firewall and a self-run proxy.
+statement: |
+  Setting: a team needs to limit outbound web calls from its private application servers to 20 named partner domains, and to log every blocked attempt. The team has three options:
+
+  1. Security group and network ACL rules that list the partner IP addresses.
+  2. An AWS Network Firewall with a domain allow list in a stateful rule group, with logging.
+  3. A self-managed proxy running on EC2 instances that the team patches and scales.
+
+  Choose one option and explain it. Cover how well each option matches domain names, how it handles changing IP addresses, the effort to run it, and the logs you get. Say when the other two options would be the right choice.
+examples:
+- input: 'Scenario: Filter Outbound Traffic: Security Groups, NAT or Network Firewall'
+  output: A chosen option, the Network Firewall, with trade-offs for name matching, IP changes, effort and logs, and when the other two fit
+reference_links:
+- https://docs.aws.amazon.com/network-firewall/latest/developerguide/what-is-aws-network-firewall.html
+- https://docs.aws.amazon.com/network-firewall/latest/developerguide/how-it-works.html
+- https://docs.aws.amazon.com/network-firewall/latest/developerguide/stateful-rule-groups-ips.html
+- https://docs.aws.amazon.com/network-firewall/latest/developerguide/firewall-policy-versions.html
+concepts:
+- AWS.secfw-network-firewall
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Choose option 2: the Network Firewall with a domain allow list and logging.
+  Why: security groups and network ACLs match IP addresses and ports, not names. Partner IP addresses change, so option 1 goes stale and blocks real calls. Option 2 matches the host name, is managed by AWS, and writes logs for each blocked attempt. Option 3 can match names, but the team must patch, scale and monitor the proxy, which is the work they want to avoid.
+  Trade-offs: option 2 costs more per hour and per amount of traffic than security group rules, and it needs correct routes.
+  When option 1 is right: a few fixed IP addresses that never change, and no need for names or logs. When option 3 is right: a team that already runs proxies and needs features the managed firewall does not offer, such as custom caching.
+  Measure before choosing: count the partner domains, the blocked calls per day, and the monthly traffic through the path.
+grader: manual-review
+status: PUBLISHED

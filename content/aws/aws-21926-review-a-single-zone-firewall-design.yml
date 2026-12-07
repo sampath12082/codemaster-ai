@@ -1,0 +1,46 @@
+id: aws-21926-review-a-single-zone-firewall-design
+technology: AWS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review a Single-Zone Firewall Design
+skills:
+- network-firewall
+- stateful-rules
+- vpc-routing
+objectives:
+- Review a firewall design and rank risks in zone resilience, rules, logs and monitoring.
+statement: |
+  A developer proposes this Network Firewall design for an application in three Availability Zones.
+
+  - One firewall endpoint, in one zone only. Traffic from the other two zones is routed to it.
+  - One large stateful rule group with 900 separate five-tuple rules, one for each partner IP address.
+  - All alert and flow logs go to CloudWatch Logs at full detail, with no retention limit.
+  - No alarm on dropped traffic, and no test of routes after changes.
+  - The default action of the firewall policy is not set; the team relies on the rules to block everything else.
+
+  List the main risks, rank them, and propose a better design for each. Say which parts are sound and should stay.
+examples:
+- input: 'Scenario: Review a Single-Zone Firewall Design'
+  output: A ranked list of risks covering zone failure, cross-zone traffic, default action, rule maintenance, logs and alarms, with a fix for each
+reference_links:
+- https://docs.aws.amazon.com/network-firewall/latest/developerguide/what-is-aws-network-firewall.html
+- https://docs.aws.amazon.com/network-firewall/latest/developerguide/how-it-works.html
+- https://docs.aws.amazon.com/network-firewall/latest/developerguide/stateful-rule-groups-ips.html
+- https://docs.aws.amazon.com/network-firewall/latest/developerguide/firewall-policy-versions.html
+concepts:
+- AWS.secfw-network-firewall
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Ranked risks:
+  1. One endpoint in one zone: if that zone fails, traffic from the other zones stops. Put an endpoint in each zone with its own route.
+  2. Traffic from other zones crosses zones to reach the endpoint: this adds cost and latency. Keep routes in the same zone.
+  3. The default action is not set, so anything not matched may pass. Set the default action deliberately, for example drop for outbound web calls, and test it.
+  4. 900 five-tuple rules by IP address are hard to maintain and go stale. Use domain allow lists where names are used, and group IP ranges where needed.
+  5. Full-detail logs with no retention cost a lot and may hold sensitive data. Choose the log fields you need, set a retention period, and send them to a cheaper store if required.
+  6. No alarm on drops and no route test: blocked business traffic goes unnoticed. Add an alarm and a test after each route change.
+  Keep: a single firewall policy that holds the rule groups, and a managed firewall in the VPC, both are right.
+grader: manual-review
+status: PUBLISHED

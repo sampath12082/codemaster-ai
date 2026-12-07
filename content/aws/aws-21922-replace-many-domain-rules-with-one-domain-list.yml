@@ -1,0 +1,54 @@
+id: aws-21922-replace-many-domain-rules-with-one-domain-list
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace Many Domain Rules With One Domain List
+skills:
+- network-firewall
+- stateful-rules
+- vpc-routing
+objectives:
+- Replace one rule per domain with one domain allow list.
+statement: |
+  A team allows outbound access to 150 partner domains. They wrote one stateful Suricata rule per domain, each with its own sid. The rules are long and hard to read, and adding a partner means copying a rule and changing the number.
+
+  ```text
+  pass tls $HOME_NET any -> $EXTERNAL_NET 443 (tls.sni; content:"partner001.example.com"; endswith; msg:"allow partner001"; sid:200001; rev:1;)
+  pass tls $HOME_NET any -> $EXTERNAL_NET 443 (tls.sni; content:"partner002.example.com"; endswith; msg:"allow partner002"; sid:200002; rev:1;)
+  ... 148 more lines like these ...
+  ```
+
+  Refactor this into one domain list rule group. Show the new CloudFormation properties in a short block: the rule group type, the allow list, the target types for the host names, and the list of domains. Then say what the change makes easier and one risk you must still check.
+examples:
+- input: 'Scenario: Replace Many Domain Rules With One Domain List'
+  output: A refactor to one RulesSourceList with an ALLOWLIST of domains and TLS_SNI and HTTP_HOST target types, plus an easier-to-change note and one risk
+reference_links:
+- https://docs.aws.amazon.com/network-firewall/latest/developerguide/what-is-aws-network-firewall.html
+- https://docs.aws.amazon.com/network-firewall/latest/developerguide/how-it-works.html
+- https://docs.aws.amazon.com/network-firewall/latest/developerguide/stateful-rule-groups-ips.html
+- https://docs.aws.amazon.com/network-firewall/latest/developerguide/firewall-policy-versions.html
+concepts:
+- AWS.secfw-network-firewall
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  RuleGroup:
+    Type: AWS::NetworkFirewall::RuleGroup
+    Properties:
+      RuleGroupName: partner-domains
+      Type: STATEFUL
+      Capacity: 200
+      RuleGroup:
+        RulesSource:
+          RulesSourceList:
+            Targets:
+              - .partner001.example.com
+              - .partner002.example.com
+            TargetTypes: [TLS_SNI, HTTP_HOST]
+            GeneratedRulesType: ALLOWLIST
+  Easier: adding a partner is one line in the list, and the list is easy to review. The rule group has one name and one capacity figure.
+  Risk to check: an allow list blocks everything else on those ports that the rule group does not name, so confirm the default action of the policy. Also check that the target types match how clients send names; TLS_SNI and HTTP_HOST cover the two cases here. Test each partner after the change.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,53 @@
+id: aws-21904-fm-policy-scope-prediction
+technology: AWS
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Predicting Which Accounts a Policy Reaches
+skills:
+- firewall-manager
+- central-policy
+- aws-organizations
+objectives:
+- Trace how Region, OU and exclusions decide which accounts a policy reaches.
+statement: A simplified model of a Firewall Manager policy scope is below. A policy applies only in the Region it was made for. It applies to accounts in the chosen organizational unit (OU), which is a group of accounts. Excluded accounts are skipped. The program checks four cases and prints one line with four results, separated by spaces. What does it print?
+reference_links:
+- https://docs.aws.amazon.com/waf/latest/developerguide/fms-chapter.html
+- https://docs.aws.amazon.com/waf/latest/developerguide/fms-prereq.html
+- https://docs.aws.amazon.com/waf/latest/developerguide/fms-administrators.html
+- https://docs.aws.amazon.com/waf/latest/developerguide/working-with-policies.html
+concepts:
+- AWS.secfw-firewall-manager
+quiz:
+  snippet: |
+    import java.util.List;
+
+    public class Main {
+        // True when a policy made for policyRegion and ouName should cover this account.
+        static boolean inScope(String account, String ou, String region,
+                               List<String> excluded, String policyRegion, String policyOu) {
+            if (!region.equals(policyRegion)) return false;   // wrong Region
+            if (!ou.equals(policyOu)) return false;           // wrong OU
+            if (excluded.contains(account)) return false;     // excluded account
+            return true;
+        }
+
+        public static void main(String[] args) {
+            List<String> excluded = List.of("222233334444");
+            System.out.print(inScope("111122223333", "prod", "us-east-1", excluded, "us-east-1", "prod") + " ");
+            System.out.print(inScope("222233334444", "prod", "us-east-1", excluded, "us-east-1", "prod") + " ");
+            System.out.print(inScope("333344445555", "dev", "us-east-1", excluded, "us-east-1", "prod") + " ");
+            System.out.println(inScope("444455556666", "prod", "eu-west-1", excluded, "us-east-1", "prod"));
+        }
+    }
+  options:
+  - true false false false
+  - true true false false
+  - true false true false
+  - false false false false
+  answer: 0
+  explanation: 'The four cases are: 111122223333 is in prod, in us-east-1 and not excluded, so true. 222233334444 is excluded, so false. 333344445555 is in dev, not prod, so false. 444455556666 is in eu-west-1, not us-east-1, so false. The output is true false false false. The model is simpler than the real service, but the idea is the same: Region, OU and exclusions decide the scope. Wrong options come from missing one of the three checks. Remember this when a policy seems not to apply: check its Region, its OU and its exclusion list first.'
+grader: quiz
+status: PUBLISHED

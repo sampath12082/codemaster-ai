@@ -1,0 +1,37 @@
+id: aws-21925-partner-calls-time-out-after-inspection-was-added
+technology: AWS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Partner Calls Time Out After Inspection Was Added
+skills:
+- network-firewall
+- stateful-rules
+- vpc-routing
+objectives:
+- Diagnose dropped replies caused by return traffic that skips the firewall endpoint.
+statement: |
+  Incident setting: after a firewall was added between a payment service and a partner API, some calls time out. The firewall logs show the outbound request passing, but the partner's reply is dropped. The problem happens only for some requests. The firewall is in two zones. The team checked the security groups and the partner's status page, and both look fine.
+
+  Diagnose the cause. Name the evidence you would collect, in order. Give the fix for tonight, and the design rule that prevents it next time.
+examples:
+- input: 'Scenario: Partner Calls Time Out After Inspection Was Added'
+  output: A diagnosis of asymmetric routing with a check order over route tables and flow logs, a same-zone route fix, a confirmation, and a design rule
+reference_links:
+- https://docs.aws.amazon.com/network-firewall/latest/developerguide/what-is-aws-network-firewall.html
+- https://docs.aws.amazon.com/network-firewall/latest/developerguide/how-it-works.html
+- https://docs.aws.amazon.com/network-firewall/latest/developerguide/stateful-rule-groups-ips.html
+- https://docs.aws.amazon.com/network-firewall/latest/developerguide/firewall-policy-versions.html
+concepts:
+- AWS.secfw-network-firewall
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Likely cause: asymmetric routing. The request leaves through the firewall endpoint in one zone, but the partner's reply comes back through a path that does not use the same endpoint. The stateful engine saw only one half of the flow, so it has no state table entry for the reply and drops it. Only some calls fail because only requests that use the other zone's path hit this.
+  Evidence, in order: the route tables for each subnet and the internet gateway edge routes, to find the return path; the flow logs for one failed call, showing the request passing and the reply dropped; the zone of the instance that made the call and the zone of the endpoint it used.
+  Fix for tonight: make the return route use the same zone's firewall endpoint, so both directions pass through one endpoint. Confirm with a test call from each zone.
+  Design rule: for each zone, the outbound and return routes both go through that zone's endpoint, and a test checks both directions after every route change.
+  Measure after: the count of dropped replies in the flow logs, and the timeout rate for the next day.
+grader: manual-review
+status: PUBLISHED

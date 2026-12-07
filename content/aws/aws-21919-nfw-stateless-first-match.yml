@@ -1,0 +1,64 @@
+id: aws-21919-nfw-stateless-first-match
+technology: AWS
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Which Stateless Action Wins
+skills:
+- network-firewall
+- stateful-rules
+- vpc-routing
+objectives:
+- Trace which stateless rule matches first when rules are checked by priority.
+statement: A simplified model of stateless rule order is below. Each rule has a priority number. The rule with the lowest priority number is checked first, and the first rule that matches decides the action. The program checks three packets, one after another, and prints the three actions on one line, separated by spaces. Port 0 in a rule means any port. What does it print?
+reference_links:
+- https://docs.aws.amazon.com/network-firewall/latest/developerguide/what-is-aws-network-firewall.html
+- https://docs.aws.amazon.com/network-firewall/latest/developerguide/how-it-works.html
+- https://docs.aws.amazon.com/network-firewall/latest/developerguide/stateful-rule-groups-ips.html
+- https://docs.aws.amazon.com/network-firewall/latest/developerguide/firewall-policy-versions.html
+concepts:
+- AWS.secfw-network-firewall
+quiz:
+  snippet: |
+    import java.util.List;
+
+    public class Main {
+        record Rule(int priority, int port, String action) {}
+
+        public static void main(String[] args) {
+            List<Rule> rules = List.of(
+                new Rule(30, 80, "forward"),
+                new Rule(10, 23, "drop"),
+                new Rule(20, 443, "pass"),
+                new Rule(40, 0, "forward"));
+            int[] packets = {23, 443, 80};
+            StringBuilder out = new StringBuilder();
+            for (int port : packets) {
+                String decision = null;
+                // Sort the rules so the lowest priority number comes first.
+                List<Rule> sorted = rules.stream()
+                        .sorted((a, b) -> Integer.compare(a.priority(), b.priority()))
+                        .toList();
+                for (Rule r : sorted) {
+                    if (r.port() == 0 || r.port() == port) {
+                        decision = r.action();
+                        break; // the first match decides
+                    }
+                }
+                if (out.length() > 0) out.append(" ");
+                out.append(decision);
+            }
+            System.out.println(out);
+        }
+    }
+  options:
+  - drop pass forward
+  - pass drop forward
+  - drop pass pass
+  - forward pass drop
+  answer: 0
+  explanation: 'Packet 23: the rule with priority 10 matches first (port 23), so the action is drop. Packet 443: priority 10 does not match, priority 20 matches port 443, so pass. Packet 80: priority 30 matches port 80, so forward. The output is drop pass forward. The other options swap or repeat actions. The lesson for the real service: the order of priority numbers decides the result, so a broad rule with a low number can hide a narrow rule with a higher number. This program is a model; the real service matches on more fields.'
+grader: quiz
+status: PUBLISHED
