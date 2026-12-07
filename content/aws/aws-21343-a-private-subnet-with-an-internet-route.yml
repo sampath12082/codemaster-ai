@@ -1,0 +1,45 @@
+id: aws-21343-a-private-subnet-with-an-internet-route
+technology: AWS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: A Private Subnet With an Internet Route
+skills:
+- vpc
+- nat-gateway
+- troubleshooting
+objectives:
+- Find why an internet route in a private subnet does not work, and fix it.
+statement: |
+  A team built a subnet named private-app. Its route table has these routes:
+
+  | Destination | Target |
+  |---|---|
+  | 10.20.0.0/16 | local |
+  | 0.0.0.0/0 | igw-0a1b2c3d4e5f67890 |
+
+  The subnet has no NAT gateway. The app instances in it have no public IP addresses. The team says the app cannot download software updates from the internet, and it cannot be reached from the internet either.
+
+  Explain the cause. Then say what the route table should send 0.0.0.0/0 to, so that the instances can reach the internet while staying private.
+examples:
+- input: 'Scenario: A Private Subnet With an Internet Route'
+  output: The cause (no public IP, so the internet route is not used), and the fix (send 0.0.0.0/0 to a NAT gateway in a public subnet)
+reference_links:
+- https://docs.aws.amazon.com/vpc/latest/userguide/configure-subnets.html
+- https://docs.aws.amazon.com/vpc/latest/userguide/VPC_Route_Tables.html
+- https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html
+- https://docs.aws.amazon.com/vpc/latest/userguide/vpc-internet-gateway.html
+- https://docs.aws.amazon.com/vpc/latest/userguide/subnet-sizing.html
+concepts:
+- AWS.vpc-subnet-design
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the route to the internet gateway is there, but an internet gateway only translates addresses for instances that have a public IPv4 address. These instances have none, so their outbound traffic cannot get replies, and nothing from the internet can reach them. The subnet is in practice private with a route that does nothing useful.
+
+  Fix: point 0.0.0.0/0 at a NAT gateway in a public subnet in the same zone. The NAT gateway needs an Elastic IP address. Then the instances can reach the internet outward, and nothing from the internet can start a connection to them.
+
+  Do not give the instances public IP addresses to fix it. That breaks the private design. Check the route table and the public IP setting together, not one alone.
+grader: manual-review
+status: PUBLISHED

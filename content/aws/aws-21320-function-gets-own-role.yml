@@ -1,0 +1,82 @@
+id: aws-21320-function-gets-own-role
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Give a Function Its Own Role
+skills:
+- cloudformation
+- lambda
+- execution-role
+objectives:
+- Give a Function Its Own Role
+statement: |
+  Refactor this CloudFormation fragment. Today the function uses a shared admin role. Change it so the function has its own role with only the logging permission it needs.
+
+  Before:
+  ```yaml
+  Resources:
+    ReportFunction:
+      Type: AWS::Lambda::Function
+      Properties:
+        Runtime: python3.12
+        Handler: app.handler
+        Code:
+          S3Bucket: deploy-artifacts-111122223333
+          S3Key: report.zip
+        Role: arn:aws:iam::111122223333:role/shared-admin
+  ```
+
+  Requirements for your answer:
+  - Add an AWS::IAM::Role resource named ReportFunctionRole. Its trust policy lets lambda.amazonaws.com assume it.
+  - Attach the managed policy arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole.
+  - Point the function's Role at the new role with !GetAtt.
+  - Keep every other property of the function the same.
+
+  Return the full After fragment. Then write one sentence on what changed for security.
+examples:
+- input: The before fragment above.
+  output: The after fragment has a new ReportFunctionRole with the Lambda trust policy and AWSLambdaBasicExecutionRole, and the function's Role is !GetAtt ReportFunctionRole.Arn. The other properties are unchanged.
+- input: Keep the shared admin role and add a second role.
+  output: Not accepted. The function must stop using the shared admin role.
+reference_links:
+- https://docs.aws.amazon.com/lambda/latest/dg/lambda-intro-execution-role.html
+- https://docs.aws.amazon.com/lambda/latest/dg/lambda-permissions.html
+- https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_execution_IAM_role.html
+- https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task-iam-roles.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_passrole.html
+concepts:
+- AWS.iam-execution-roles
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  After:
+  ```yaml
+  Resources:
+    ReportFunctionRole:
+      Type: AWS::IAM::Role
+      Properties:
+        AssumeRolePolicyDocument:
+          Version: "2012-10-17"
+          Statement:
+            - Effect: Allow
+              Principal:
+                Service: lambda.amazonaws.com
+              Action: sts:AssumeRole
+        ManagedPolicyArns:
+          - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+    ReportFunction:
+      Type: AWS::Lambda::Function
+      Properties:
+        Runtime: python3.12
+        Handler: app.handler
+        Code:
+          S3Bucket: deploy-artifacts-111122223333
+          S3Key: report.zip
+        Role: !GetAtt ReportFunctionRole.Arn
+  ```
+
+  Security change: the function now has only the logging permissions in its own role, not the admin power of the shared role. A bug in this function can no longer change other parts of the account.
+grader: manual-review
+status: PUBLISHED

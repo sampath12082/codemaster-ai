@@ -1,0 +1,46 @@
+id: aws-21349-review-flat-vpc-layout
+technology: AWS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review a Flat VPC Layout
+skills:
+- vpc
+- subnets
+- architecture-review
+objectives:
+- Review a Flat VPC Layout
+statement: |
+  A team built one VPC with one subnet per zone. All servers, the database, and the batch workers sit in those subnets. Every subnet has a route to the internet gateway, and every server has a public IP address. The team wants to add a second app and a database, and asks for a review first.
+
+  Write an architecture review of this layout. Include:
+  - Three findings, ordered by risk
+  - The subnet changes you would make first, and why that order
+  - Two measures that show the change worked
+
+  Use plain language. Keep the review under 300 words.
+examples:
+- input: 'Scenario: one flat subnet per zone, every subnet public, every server with a public IP, and a second app and database to add.'
+  output: A review with ordered findings (public databases and servers, no tiers, no way to limit blast radius), a first step that moves the database and workers to private subnets with a NAT route, and measures such as the count of public database addresses and reachable routes.
+reference_links:
+- https://docs.aws.amazon.com/vpc/latest/userguide/configure-subnets.html
+- https://docs.aws.amazon.com/vpc/latest/userguide/VPC_Route_Tables.html
+- https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html
+- https://docs.aws.amazon.com/vpc/latest/userguide/vpc-internet-gateway.html
+- https://docs.aws.amazon.com/vpc/latest/userguide/subnet-sizing.html
+concepts:
+- AWS.vpc-subnet-design
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Findings, most serious first:
+  1. Databases and internal workers have public IP addresses. They can be reached from the internet if a security group is loosened by mistake.
+  2. No tiers. Web, app, data and batch share one subnet, so a route or rule change touches everything.
+  3. Adding the second app repeats the problem. There is no place to put a new tier without making it public.
+
+  First changes: make separate subnets for the data and batch tiers in each zone. Move those resources into them with no public IP, and give their route table a NAT gateway route for updates instead of the internet gateway route. Then add an app subnet for the second app.
+
+  Measures: the count of database and worker instances with a public address (target zero). The count of route tables that send 0.0.0.0/0 to the internet gateway, which should match only the public subnets.
+grader: manual-review
+status: PUBLISHED

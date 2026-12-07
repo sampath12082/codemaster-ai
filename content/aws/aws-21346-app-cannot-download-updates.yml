@@ -1,0 +1,43 @@
+id: aws-21346-app-cannot-download-updates
+technology: AWS
+versions:
+- CURRENT
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: A Private App Cannot Download Updates
+skills:
+- vpc
+- nat-gateway
+- high-availability
+objectives:
+- A Private App Cannot Download Updates
+statement: |
+  A team runs an app on instances in a private subnet in zone B of a Region. The app must download packages from the internet at start-up. The instances do not start correctly, and the logs show that the package downloads time out.
+
+  A NAT gateway exists, but it sits in a public subnet in zone A. The private subnet's route table has no route for 0.0.0.0/0.
+
+  Explain, in writing:
+  1. The likely cause and how you would confirm it.
+  2. The fix for this subnet.
+  3. The longer-term design you would suggest, so that a zone problem does not stop all outbound traffic.
+
+  Give a reasoned answer of about 200 to 300 words.
+examples:
+- input: 'Scenario: a private subnet in zone B has no default route, and the NAT gateway is in a public subnet in zone A.'
+  output: The cause is the missing 0.0.0.0/0 route in the private route table. The fix adds that route to a NAT gateway in the same zone. The long-term design has one NAT gateway per zone, each with its own route table.
+reference_links:
+- https://docs.aws.amazon.com/vpc/latest/userguide/configure-subnets.html
+- https://docs.aws.amazon.com/vpc/latest/userguide/VPC_Route_Tables.html
+- https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html
+- https://docs.aws.amazon.com/vpc/latest/userguide/vpc-internet-gateway.html
+- https://docs.aws.amazon.com/vpc/latest/userguide/subnet-sizing.html
+concepts:
+- AWS.vpc-subnet-design
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  1. Likely cause: the private route table has no route for 0.0.0.0/0, so outbound traffic has nowhere to go and the downloads time out. Confirm this in the route table. Then check the NAT gateway's state and its public subnet's route to the internet gateway.
+  2. Fix for this subnet: add a route for 0.0.0.0/0 that targets a NAT gateway. The gateway should be in the same zone as the subnet, so the subnet does not depend on another zone.
+  3. Longer-term: place one NAT gateway in a public subnet in each zone, and give each private subnet a route table that uses the gateway in its own zone. Then if zone A fails, zone B's outbound traffic still works. The trade-off is the cost of more gateways. Cross-zone traffic also costs money, so the same-zone route is also cheaper.
+grader: manual-review
+status: PUBLISHED

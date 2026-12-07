@@ -1,0 +1,52 @@
+id: aws-21304-explicit-deny-wins
+technology: AWS
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Allow Plus Explicit Deny
+skills:
+- iam
+- least-privilege
+- policies
+- permissions-boundary
+objectives:
+- Predict the result when an Allow and an explicit Deny both match a request.
+statement: |
+  Two policies are attached to the role ReadOnlyRole. Policy A allows reading objects in the reports bucket. Policy B denies reading objects in the secret folder inside that bucket. The code block shows both policies and one request.
+
+  What is the result of the request?
+reference_links:
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_boundaries.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_evaluation-logic.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-policy-generation.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_access-advisor.html
+concepts:
+- AWS.iam-least-privilege
+quiz:
+  snippet: |
+    Policy A (identity policy on ReadOnlyRole):
+      Effect: Allow
+      Action: s3:GetObject
+      Resource: arn:aws:s3:::reports-111122223333/*
+
+    Policy B (identity policy on ReadOnlyRole):
+      Effect: Deny
+      Action: s3:GetObject
+      Resource: arn:aws:s3:::reports-111122223333/secret/*
+
+    Request: ReadOnlyRole calls s3:GetObject on arn:aws:s3:::reports-111122223333/secret/q3.csv
+  options:
+  - Allowed, because the Allow in Policy A is more specific than the Deny in Policy B
+  - Denied, because an explicit Deny in any policy overrides an Allow
+  - Allowed, because the Deny covers only the secret folder and the request is not in the folder
+  - Denied, because the role has no permissions boundary
+  answer: 1
+  explanation: |
+    Denied. An explicit Deny in any applicable policy always wins over an Allow. The request is on the secret folder, so Policy B's Deny matches it, and the request is refused.
+
+    Why the other options are wrong: the Allow does not beat a Deny, however specific it looks. The request key secret/q3.csv is inside the folder, so the Deny does match it. A missing permissions boundary does not grant anything. Use Deny to fence off a sensitive path even when a broad Allow exists. Do not rely on the order of statements, because IAM does not evaluate them in order.
+grader: quiz
+status: PUBLISHED

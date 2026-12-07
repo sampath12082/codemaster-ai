@@ -1,0 +1,68 @@
+id: aws-21359-cidr-rule-to-sg-reference
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace a Subnet Range With a Security Group Reference
+skills:
+- cloudformation
+- security-groups
+objectives:
+- Replace a Subnet Range With a Security Group Reference
+statement: |
+  Refactor this CloudFormation fragment. The app's security group allows port 8080 from the whole subnet where the load balancer lives. Change it so the rule names the load balancer's security group instead.
+
+  Before:
+  ```yaml
+  AppSg:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: App tier
+      VpcId: !Ref VpcId
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 8080
+          ToPort: 8080
+          CidrIp: 10.0.1.0/24
+  ```
+
+  Requirements for your answer:
+  - Use SourceSecurityGroupId with !Ref LbSg instead of CidrIp.
+  - Keep the description, the VPC and the port as they are.
+
+  Return the After fragment. Then write one sentence on the security gain.
+examples:
+- input: The before fragment above.
+  output: An After fragment with the same description, VpcId and port, and SourceSecurityGroupId !Ref LbSg in place of CidrIp.
+- input: Keep CidrIp and make the range smaller.
+  output: Not accepted. A smaller range still lets every resource in the subnet reach the app.
+reference_links:
+- https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html
+- https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.html
+- https://docs.aws.amazon.com/vpc/latest/userguide/security-group-connection-tracking.html
+- https://docs.aws.amazon.com/vpc/latest/userguide/security-group-rules-reference.html
+- https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-ec2-securitygroup.html
+- https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-ec2-networkaclentry.html
+concepts:
+- AWS.security-groups-nacls
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  After:
+  ```yaml
+  AppSg:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: App tier
+      VpcId: !Ref VpcId
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 8080
+          ToPort: 8080
+          SourceSecurityGroupId: !Ref LbSg
+  ```
+
+  Security gain: the rule now allows only the load balancer, not every resource in the subnet. Anything else added later to that subnet is refused by default.
+grader: manual-review
+status: PUBLISHED

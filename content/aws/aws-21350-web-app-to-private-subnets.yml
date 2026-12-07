@@ -1,0 +1,47 @@
+id: aws-21350-web-app-to-private-subnets
+technology: AWS
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Moving a Web App Into a Private Design
+skills:
+- vpc
+- subnets
+- nat-gateway
+- load-balancing
+- high-availability
+objectives:
+- Moving a Web App Into a Private Design
+statement: |
+  A company runs a web app and its database on public servers in one VPC. The app has users across the world. The security team wants the servers and the database moved into private subnets, with only the load balancer on the public side. The app must keep running during the change, and the company has three zones in its Region.
+
+  Write a design that covers:
+  1. The subnet layout, by tier and zone, with what goes in each.
+  2. How the app servers reach the internet for updates, and how they reach AWS services such as object storage, without going through the internet.
+  3. How you would move the servers and the database without an outage.
+  4. How you would measure that the change worked.
+
+  Keep the design under 500 words.
+examples:
+- input: 'Scenario: public web servers and database move to private subnets behind one public load balancer, across three zones, with no outage.'
+  output: A layout with public subnets only for the load balancer, private app and data subnets in each zone, NAT gateways per zone for updates, gateway endpoints for object storage, a staged move, and measures for errors and reachability.
+reference_links:
+- https://docs.aws.amazon.com/vpc/latest/userguide/configure-subnets.html
+- https://docs.aws.amazon.com/vpc/latest/userguide/VPC_Route_Tables.html
+- https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html
+- https://docs.aws.amazon.com/vpc/latest/userguide/vpc-internet-gateway.html
+- https://docs.aws.amazon.com/vpc/latest/userguide/subnet-sizing.html
+concepts:
+- AWS.vpc-subnet-design
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  1. Layout: in each of the three zones, create three subnets: a public subnet for the load balancer, a private app subnet for the servers, and a private data subnet for the database. The load balancer is the only thing in the public subnets. The app and data subnets have no route to the internet gateway.
+  2. Outbound access: put one NAT gateway in each public subnet, and point each private app subnet's route table at the gateway in its own zone, for updates. For object storage, add a gateway VPC endpoint for S3 and add its route to the private route tables, so that traffic stays on the AWS network. The data subnets need no internet route at all.
+  3. Move without outage: build the new private tier next to the old one. Add the new app servers to the load balancer's target group, and drain the old ones one at a time. For the database, set up a replica in the new data subnets, check that it keeps up, and then switch the app at a planned time. Keep the old database until the switch is proven.
+  4. Measures: the error rate at the load balancer during the move, the health of targets in the target group, the NAT gateway bytes for each zone, and a check that no private subnet has a route to the internet gateway.
+
+  Risks: a missing route stops updates, so test each private subnet's route before the move. A zone failure should leave the other zones working, which the three-zone layout is meant to give.
+grader: manual-review
+status: PUBLISHED

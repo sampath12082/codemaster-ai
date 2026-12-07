@@ -1,0 +1,43 @@
+id: aws-21347-one-or-many-nat-gateways
+technology: AWS
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: One NAT Gateway or One Per Zone
+skills:
+- vpc
+- nat-gateway
+- high-availability
+- cost
+objectives:
+- One NAT Gateway or One Per Zone
+statement: |
+  A company runs its app across three zones in one VPC. The private subnets need outbound internet access for updates and calls to outside services. The company wants a low monthly bill, but it also wants the app to keep working if one zone fails.
+
+  Decide whether to use one NAT gateway for all three zones, or one per zone. Explain the trade-offs, including cost, availability and the traffic between zones.
+
+  Keep the answer under 300 words.
+examples:
+- input: 'Scenario: three zones, private subnets needing outbound access, a low bill, and a need to survive one zone failing.'
+  output: One NAT gateway per zone, each used by the private subnets in its own zone, with the cost trade-off named. A single gateway is a valid choice for a non-critical environment, with the risk stated.
+reference_links:
+- https://docs.aws.amazon.com/vpc/latest/userguide/configure-subnets.html
+- https://docs.aws.amazon.com/vpc/latest/userguide/VPC_Route_Tables.html
+- https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html
+- https://docs.aws.amazon.com/vpc/latest/userguide/vpc-internet-gateway.html
+- https://docs.aws.amazon.com/vpc/latest/userguide/subnet-sizing.html
+concepts:
+- AWS.vpc-subnet-design
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Decision: use one NAT gateway in each zone, and point each zone's private route table at the gateway in its own zone. Accept the extra cost of three gateways.
+
+  Trade-offs: one shared gateway is cheaper, but if its zone fails, every zone loses outbound internet access. Traffic that crosses zones also costs money, so a gateway in another zone adds a charge on every byte.
+
+  The cost of three gateways is real. It is worth it for production, where an outage stops the app. For a test environment, one gateway in one zone is a reasonable choice, if the team writes down that a zone failure stops outbound traffic.
+
+  Check the choice with the real traffic. Measure the bytes that flow through each gateway before you choose the number of gateways.
+grader: manual-review
+status: PUBLISHED

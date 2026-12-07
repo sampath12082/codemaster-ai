@@ -1,0 +1,44 @@
+id: aws-21360-database-only-from-app
+technology: AWS
+versions:
+- CURRENT
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Only the App Can Reach the Database
+skills:
+- security-groups
+- network-acl
+- databases
+objectives:
+- Only the App Can Reach the Database
+statement: |
+  A team runs a web app and a PostgreSQL database in one VPC. The database must accept connections only from the app's servers, and never from the internet. A teammate proposes allowing port 5432 from the whole VPC range, because it is simpler.
+
+  Explain, in writing:
+  1. The control you would use on the database, and the rule it has.
+  2. Whether you would add a network ACL as well, and what it would do.
+  3. Why the whole-VPC range is not good enough.
+
+  Give a reasoned answer of about 200 to 300 words.
+examples:
+- input: 'Scenario: a database must accept port 5432 only from the app servers, and a teammate proposes the whole VPC range.'
+  output: A security group on the database that allows TCP 5432 only from the app's security group, an optional network ACL on the data subnet as a broad guard, and the reason the whole VPC range lets other resources reach the database.
+reference_links:
+- https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html
+- https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.html
+- https://docs.aws.amazon.com/vpc/latest/userguide/security-group-connection-tracking.html
+- https://docs.aws.amazon.com/vpc/latest/userguide/security-group-rules-reference.html
+- https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-ec2-securitygroup.html
+- https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-ec2-networkaclentry.html
+concepts:
+- AWS.security-groups-nacls
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  1. Put a security group on the database. Its one inbound rule allows TCP 5432 from the app's security group, referenced by ID. No rule allows 0.0.0.0/0. The database then accepts connections only from members of the app group.
+  2. Optionally add a network ACL on the data subnet. It can allow inbound TCP 5432 from the app subnets only, and deny other traffic into the data subnet. It is a broad guard, so a change to the security group cannot open the database to a wrong source by mistake. Check that its replies are also allowed, because the ACL is stateless.
+  3. The whole VPC range is not good enough. Every resource in the VPC, including test servers and a batch job nobody reviewed, could reach the database. The app's security group names exactly the servers that need access, so a new server outside that group is refused.
+
+  Mention the trade-off: a network ACL adds a second place to maintain, so it should be simple.
+grader: manual-review
+status: PUBLISHED

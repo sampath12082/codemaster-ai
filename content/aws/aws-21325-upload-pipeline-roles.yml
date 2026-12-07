@@ -1,0 +1,48 @@
+id: aws-21325-upload-pipeline-roles
+technology: AWS
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Execution Roles for an Upload Pipeline
+skills:
+- iam
+- lambda
+- ecs
+- s3
+- sqs
+- design
+objectives:
+- Execution Roles for an Upload Pipeline
+statement: |
+  A team builds a pipeline for uploaded files. When a file lands in an S3 bucket, a Lambda function checks it and puts a job on an SQS queue. An ECS service reads the jobs, processes the file and writes results to a DynamoDB table. A second Lambda function sends a notification when a job is done. Each part has its own AWS service, and the team has not decided on the roles yet.
+
+  Design the execution roles for the pipeline. Cover:
+  1. One role per part, or shared roles, and why.
+  2. Which permissions each part needs, and which ones it must not have.
+  3. How the S3 event reaches the first Lambda function, and what permission that needs.
+  4. What the team should review and test before the first release.
+
+  Keep the design under 500 words.
+examples:
+- input: 'Scenario: an S3 upload triggers a Lambda function, which queues work for an ECS service that writes to DynamoDB, and a second Lambda sends notices.'
+  output: A design with one role per part, the least permissions for each, a resource-based permission on the bucket that lets S3 invoke the first function, and a review of the roles before release.
+reference_links:
+- https://docs.aws.amazon.com/lambda/latest/dg/lambda-intro-execution-role.html
+- https://docs.aws.amazon.com/lambda/latest/dg/lambda-permissions.html
+- https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_execution_IAM_role.html
+- https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task-iam-roles.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_passrole.html
+concepts:
+- AWS.iam-execution-roles
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  1. Use one role per part: the first Lambda, the ECS task (execution role and task role), and the notification Lambda. Each part has different needs, so a shared role would give the notification function access to the upload path.
+  2. First Lambda: read the uploaded object, send to the queue. It needs s3:GetObject on the upload prefix and sqs:SendMessage on one queue. It must not write to DynamoDB. ECS execution role: the standard pull and log permissions only. ECS task role: receive and delete messages on the queue, read the upload, put items in one DynamoDB table. Notification Lambda: only the notice action, not the queue or the table.
+  3. S3 calls the first Lambda through a resource-based permission on the function, which allows s3.amazonaws.com to invoke it for that bucket. The function's execution role does not grant this. Add the permission with the bucket ARN as the source.
+  4. Before release: check each role with last-accessed data after a test run; test that a denied action gives an AccessDenied error; check the dead-letter queue path, so failed jobs are kept; and record each role's owner and its reason.
+
+  Risk to name: if the task role is too narrow, jobs stall in the queue. Watch the queue age after release.
+grader: manual-review
+status: PUBLISHED

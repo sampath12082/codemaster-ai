@@ -1,0 +1,43 @@
+id: aws-21348-subnet-runs-out-of-addresses
+technology: AWS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: 'New Tasks Fail: No Free Addresses'
+skills:
+- vpc
+- ecs
+- subnets
+- troubleshooting
+objectives:
+- 'New Tasks Fail: No Free Addresses'
+statement: |
+  An ECS service in a team's VPC adds new tasks at busy times. Last week, scaling stopped working. The error says that there are not enough free IP addresses in the subnet for the new tasks.
+
+  The subnet has a /24 range, which is 256 addresses. Other services in the same subnet hold most of them. The team cannot change the range of an existing subnet.
+
+  Explain the likely cause, how you would confirm it, and two fixes, one fast and one for the longer term. Keep the answer under 250 words.
+examples:
+- input: 'Scenario: a /24 subnet with most addresses in use, and scaling stops because the subnet has no free addresses.'
+  output: The cause is an address range that is too small. The answer confirms it by reading the available address count, notes that AWS reserves five addresses per subnet, and gives a fast fix such as moving some tasks to another subnet, and a longer-term fix such as a larger subnet or an added range on the VPC.
+reference_links:
+- https://docs.aws.amazon.com/vpc/latest/userguide/configure-subnets.html
+- https://docs.aws.amazon.com/vpc/latest/userguide/VPC_Route_Tables.html
+- https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html
+- https://docs.aws.amazon.com/vpc/latest/userguide/vpc-internet-gateway.html
+- https://docs.aws.amazon.com/vpc/latest/userguide/subnet-sizing.html
+concepts:
+- AWS.vpc-subnet-design
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Likely cause: the subnet is too small for the peak number of tasks. A /24 has 256 addresses, but AWS reserves five, so 251 can be used. Each task needs its own address in awsvpc mode.
+
+  How to confirm: read the available IP address count for the subnet, for example with aws ec2 describe-subnets, and check the count of addresses used by each service. Compare the peak task count with the free count.
+
+  Fast fix: move some tasks to another subnet in the same zone that has free addresses, or reduce the service's peak size, if the load allows it.
+
+  Longer-term fix: create a new, larger subnet in the same zones and move the service to it. A subnet's range cannot be changed, so you can add a new secondary range to the VPC, and then create subnets from it. Plan the ranges with room to grow.
+grader: manual-review
+status: PUBLISHED

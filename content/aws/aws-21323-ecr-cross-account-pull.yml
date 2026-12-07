@@ -1,0 +1,46 @@
+id: aws-21323-ecr-cross-account-pull
+technology: AWS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: ECS Tasks Fail to Pull a Moved Image
+skills:
+- ecr
+- ecs
+- iam
+- troubleshooting
+objectives:
+- ECS Tasks Fail to Pull a Moved Image
+statement: |
+  Yesterday a team moved its container image from a repository in account 111122223333 to a new repository in account 444455556666. They updated the task definition to the new image URL. Now new ECS tasks fail to start, with an error saying the image could not be pulled because access was denied.
+
+  The task definition uses the execution role app-task-execution in account 111122223333. That role has the AWS managed policy AmazonECSTaskExecutionRolePolicy attached. The new repository's repository policy lists only account 444455556666.
+
+  Explain the likely cause, how you would confirm it, and the fix. Keep the answer under 250 words.
+examples:
+- input: 'Scenario: tasks cannot pull an image after the move to a repository in another account, and the execution role has the standard ECS policy.'
+  output: The cause is the repository policy in the other account, which does not allow the execution role from account 111122223333. The answer confirms it from the error and the repository policy, and fixes it by granting pull to the role's ARN.
+reference_links:
+- https://docs.aws.amazon.com/lambda/latest/dg/lambda-intro-execution-role.html
+- https://docs.aws.amazon.com/lambda/latest/dg/lambda-permissions.html
+- https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_execution_IAM_role.html
+- https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task-iam-roles.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_passrole.html
+concepts:
+- AWS.iam-execution-roles
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Likely cause: the image is now in another account. The execution role's managed policy lets it pull images, but the repository in account 444455556666 must also allow the role. The repository policy lists only that account, so the pull from account 111122223333 is denied.
+
+  How to confirm:
+  - Read the error and the image URL. The account number in the URL is the other account.
+  - Read the repository policy in account 444455556666. Check whether it lists the role arn:aws:iam::111122223333:role/app-task-execution.
+  - Check CloudTrail in the repository's account for the denied pull.
+
+  Fix: add a statement to the repository policy that allows the execution role's ARN the ECR pull actions. Keep the rest of the policy as it is. Then start one new task to test before the full rollout.
+
+  Rollback: the old repository still holds the image, so you can point the task definition back if the fix takes time.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,42 @@
+id: aws-21321-lambda-keys-in-environment
+technology: AWS
+versions:
+- CURRENT
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: A Function Fails and Someone Adds Keys
+skills:
+- iam
+- lambda
+- troubleshooting
+objectives:
+- A Function Fails and Someone Adds Keys
+statement: |
+  A Lambda function reads an object from an S3 bucket. It now fails with AccessDenied. A developer adds an IAM user's access key to the function's environment variables, and the call works. The team asks you to review the change.
+
+  Answer these in writing:
+  1. Why is the access key the wrong fix, even though the call now works?
+  2. How would you find the real cause of the AccessDenied?
+  3. What would the correct fix look like, and how would you remove the key?
+
+  Give a reasoned answer of about 200 to 300 words.
+examples:
+- input: 'Scenario: a function gets AccessDenied reading S3, and a developer puts an IAM user access key in its environment variables.'
+  output: The key is the wrong fix because it is long-lived and visible. The answer checks the execution role and bucket policy, reads CloudTrail for the denied call, fixes the real permission, and removes and rotates the key.
+reference_links:
+- https://docs.aws.amazon.com/lambda/latest/dg/lambda-intro-execution-role.html
+- https://docs.aws.amazon.com/lambda/latest/dg/lambda-permissions.html
+- https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_execution_IAM_role.html
+- https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task-iam-roles.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_passrole.html
+concepts:
+- AWS.iam-execution-roles
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  1. The key is long-lived, it is stored in plain text where many people can see it, and it does not expire on its own. It also bypasses the role the function was given, so nobody can tell from the role what the function does.
+  2. Find the denied call in CloudTrail and read the error. Check the function's execution role: does its permissions policy allow s3:GetObject on that object's ARN? Check the bucket policy for an explicit Deny, or for a condition the function does not meet.
+  3. Fix the real gap: add the missing action or resource to the execution role, or fix the bucket policy. Then remove the access key from the function, deactivate it, and delete it in IAM. Rotate it if it was ever stored elsewhere.
+  Note: a permission error is a sign to read the policy, not a reason to use a different identity.
+grader: manual-review
+status: PUBLISHED

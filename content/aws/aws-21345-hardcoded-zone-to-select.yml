@@ -1,0 +1,61 @@
+id: aws-21345-hardcoded-zone-to-select
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Remove a Hard-Coded Zone
+skills:
+- cloudformation
+- vpc
+- subnets
+objectives:
+- Remove a Hard-Coded Zone
+statement: |
+  Refactor this CloudFormation fragment. It names one zone and one VPC ID by hand. Change it so it works in any Region, and so the VPC comes from a parameter.
+
+  Before:
+  ```yaml
+  AppSubnetA:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: vpc-0abc1234def567890
+      CidrBlock: 10.20.10.0/24
+      AvailabilityZone: eu-west-1a
+  ```
+
+  Requirements for your answer:
+  - VpcId becomes !Ref VpcId.
+  - AvailabilityZone becomes !Select [0, !GetAZs ""], so the first zone in the Region is used.
+  - Keep the CidrBlock as it is.
+
+  Return the After fragment. Then write one sentence on why a hard-coded zone and VPC ID cause trouble.
+examples:
+- input: The before fragment above.
+  output: An After fragment with VpcId !Ref VpcId, CidrBlock 10.20.10.0/24 unchanged, and AvailabilityZone !Select [0, !GetAZs ""].
+- input: Keep the VPC ID and only change the zone.
+  output: Not accepted. The VPC ID must come from a parameter, so the template works in another account.
+reference_links:
+- https://docs.aws.amazon.com/vpc/latest/userguide/configure-subnets.html
+- https://docs.aws.amazon.com/vpc/latest/userguide/VPC_Route_Tables.html
+- https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html
+- https://docs.aws.amazon.com/vpc/latest/userguide/vpc-internet-gateway.html
+- https://docs.aws.amazon.com/vpc/latest/userguide/subnet-sizing.html
+concepts:
+- AWS.vpc-subnet-design
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  After:
+  ```yaml
+  AppSubnetA:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref VpcId
+      CidrBlock: 10.20.10.0/24
+      AvailabilityZone: !Select [0, !GetAZs ""]
+  ```
+
+  Why: a hard-coded VPC ID works in one account only, and a hard-coded zone name fails in a Region that does not have that zone. The parameter and !GetAZs let the same template run in another account or Region.
+grader: manual-review
+status: PUBLISHED

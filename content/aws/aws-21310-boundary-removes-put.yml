@@ -1,0 +1,46 @@
+id: aws-21310-boundary-removes-put
+technology: AWS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: A Job Fails After a Boundary Change
+skills:
+- iam
+- permissions-boundary
+- troubleshooting
+objectives:
+- A Job Fails After a Boundary Change
+statement: |
+  Last night the platform team changed the permissions boundary on the role report-writer. The new boundary allows only s3:GetObject and s3:ListBucket. Before the change, the boundary allowed all S3 actions.
+
+  This morning the nightly job writes its output to S3 and fails with AccessDenied for s3:PutObject. The identity policy on report-writer still allows s3:PutObject. Nobody changed that policy.
+
+  Explain the likely cause, how you would confirm it, and two safe fixes. Keep the answer under 250 words.
+examples:
+- input: 'Scenario: the boundary changed last night and the job now gets AccessDenied for PutObject, while the identity policy still allows it.'
+  output: The cause is the boundary, because the effective permission is the overlap of the boundary and the identity policy. The answer shows how to confirm it, with the role's boundary and a policy simulation, and names two safe fixes.
+reference_links:
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_boundaries.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_evaluation-logic.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-policy-generation.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_access-advisor.html
+concepts:
+- AWS.iam-least-privilege
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Likely cause: the effective permission is the part that both the boundary and the identity policy allow. The new boundary does not allow s3:PutObject, so the call is denied even though the identity policy allows it. Nobody needed to change the identity policy.
+
+  How to confirm:
+  - Read the role's permissions boundary. For example, aws iam get-role returns a PermissionsBoundary field for the role.
+  - Run the IAM policy simulator for s3:PutObject with this role. It will show the boundary as the reason for the denial.
+  - Check CloudTrail for the denied call and its error.
+
+  Safe fixes:
+  - Roll back the boundary change, or add s3:PutObject to the boundary if the platform team agrees that writes are in scope.
+  - Or move the write to a role whose boundary already allows it.
+  Do not add a broader Allow to the identity policy. It cannot override the boundary.
+grader: manual-review
+status: PUBLISHED

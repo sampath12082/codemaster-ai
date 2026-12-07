@@ -1,0 +1,63 @@
+id: aws-21333-keys-to-sso-profile
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace Stored Keys With an SSO Profile
+skills:
+- aws-cli
+- sso
+- iam-identity-center
+objectives:
+- Replace Stored Keys With an SSO Profile
+statement: |
+  Refactor this AWS CLI configuration. Today a developer keeps a long-lived IAM user key in the credentials file. Change it to an IAM Identity Center profile, so that no long-lived key is stored.
+
+  Before (the credentials file):
+  ```ini
+  [default]
+  aws_access_key_id = AKIAEXAMPLEKEYID0001
+  aws_secret_access_key = EXAMPLE-SECRET-DO-NOT-USE
+  ```
+
+  Requirements for your answer:
+  - Use a [sso-session example-sso] block with the sso_start_url https://example-org.awsapps.com/start and sso_region eu-west-1.
+  - Use a [profile dev] block for account 111122223333 with the permission set ReadOnlyAccess and region eu-west-1.
+  - Remove the stored key and secret entirely.
+
+  Return the After configuration. Then write one sentence on what the change protects against.
+examples:
+- input: The before credentials file above.
+  output: An After configuration with an sso-session block and a profile block for account 111122223333 with ReadOnlyAccess. No key or secret is stored.
+- input: Keep the key but move it to a different file.
+  output: Not accepted. A long-lived key still exists, and the task is to remove it.
+reference_links:
+- https://docs.aws.amazon.com/singlesignon/latest/userguide/what-is.html
+- https://docs.aws.amazon.com/singlesignon/latest/userguide/permissionsetsconcept.html
+- https://docs.aws.amazon.com/singlesignon/latest/userguide/howtogetcredentials.html
+- https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sso.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html
+concepts:
+- AWS.iam-identity-center
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  After:
+  ```ini
+  [sso-session example-sso]
+  sso_start_url = https://example-org.awsapps.com/start
+  sso_region = eu-west-1
+
+  [profile dev]
+  sso_session = example-sso
+  sso_account_id = 111122223333
+  sso_role_name = ReadOnlyAccess
+  region = eu-west-1
+  ```
+
+  Protection: the key no longer sits in a plain text file. If the laptop or the file leaks, there is no long-lived secret to use. The person signs in again, and the credentials expire by themselves.
+
+  Also: deactivate and delete the old IAM user key in IAM after the new profile works.
+grader: manual-review
+status: PUBLISHED

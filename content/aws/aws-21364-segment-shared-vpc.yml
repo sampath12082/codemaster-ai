@@ -1,0 +1,47 @@
+id: aws-21364-segment-shared-vpc
+technology: AWS
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Segmenting One VPC for Three Apps
+skills:
+- security-groups
+- network-acl
+- vpc
+- segmentation
+objectives:
+- Segmenting One VPC for Three Apps
+statement: |
+  A company runs three apps in one VPC. The first is a public website. The second is an internal reports service. The third is an admin tool that only staff use. All three share one subnet per zone, and their security groups are large and similar. A recent incident showed that a bug in the reports service could reach the admin tool's database.
+
+  Write a design that shows how to separate the apps. Cover:
+  1. The subnet and security group layout, by app and tier.
+  2. Where a network ACL would help, and where it would not.
+  3. How you would change the live system without an outage.
+  4. How you would check that the separation works.
+
+  Keep the design under 500 words.
+examples:
+- input: 'Scenario: three apps share subnets and large security groups, and a bug in one app reached another app''s database.'
+  output: A design with one security group per app and tier that references only its real neighbors, subnet tiers for each app, a network ACL only for a broad block, a staged move, and tests such as a connection attempt from the wrong app that must fail.
+reference_links:
+- https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html
+- https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.html
+- https://docs.aws.amazon.com/vpc/latest/userguide/security-group-connection-tracking.html
+- https://docs.aws.amazon.com/vpc/latest/userguide/security-group-rules-reference.html
+- https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-ec2-securitygroup.html
+- https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-ec2-networkaclentry.html
+concepts:
+- AWS.security-groups-nacls
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  1. Layout: give each app its own subnets in each zone. Each app gets a security group per tier, such as web, app and data. A tier's group allows inbound only from the tier that calls it, by group reference. The reports service's group has no rule for the admin database's group.
+  2. Network ACLs: use them as a broad guard between app subnets, for example to deny the admin subnets from being reached from the public subnets. Do not use them for the detailed rules, because the groups already do that, and they are stateless, so replies need rules too.
+  3. Live change: add the new security groups first, with rules that match the old ones. Attach them one tier at a time, check that connections still work, then tighten the rules. Keep the old group attached until each tier is proven. Move the admin database to its own subnets last, with a replica.
+  4. Checks: from the reports service, try a connection to the admin database. It must fail. Run the same test from each app to each database it should not reach. Keep the list in the team's runbook. Review the rules every quarter, and alarm on new rules that allow a wide source.
+
+  Risk: a rule removed too soon will break a working path, so check traffic logs before each tightening step.
+grader: manual-review
+status: PUBLISHED

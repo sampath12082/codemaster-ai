@@ -1,0 +1,49 @@
+id: aws-21307-split-admin-policy
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Shrink a Wide Policy
+skills:
+- iam
+- s3
+- least-privilege
+objectives:
+- Shrink a Wide Policy
+statement: |
+  Rewrite this identity policy. It is for a role that must only put and get objects in one bucket, named uploads-111122223333. Make the policy as narrow as the job needs.
+
+  Before:
+  ```json
+  {"Version":"2012-10-17","Statement":[{"Effect":"Allow","Action":["s3:*","iam:*"],"Resource":"*"}]}
+  ```
+
+  Rules for your answer:
+  - Remove iam:* completely.
+  - Allow only s3:PutObject and s3:GetObject.
+  - The Resource must be the objects in uploads-111122223333 only.
+
+  Return the new policy as JSON. Then write one sentence on why iam:* is risky.
+examples:
+- input: The before policy above.
+  output: 'After: one statement that allows s3:PutObject and s3:GetObject on arn:aws:s3:::uploads-111122223333/*. The iam:* action is removed.'
+- input: Keep s3:* but add a condition on the bucket.
+  output: Not accepted. s3:* still covers delete and bucket-admin actions, which the job does not need.
+reference_links:
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_boundaries.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_evaluation-logic.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-policy-generation.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_access-advisor.html
+concepts:
+- AWS.iam-least-privilege
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  After:
+  {"Version":"2012-10-17","Statement":[{"Effect":"Allow","Action":["s3:PutObject","s3:GetObject"],"Resource":"arn:aws:s3:::uploads-111122223333/*"}]}
+
+  Why iam:* is risky: it lets the role create users, attach policies and change roles. A role that can do that can give itself more power. That is called privilege escalation. The s3:* action also covers delete and bucket-admin actions that this job does not need.
+grader: manual-review
+status: PUBLISHED

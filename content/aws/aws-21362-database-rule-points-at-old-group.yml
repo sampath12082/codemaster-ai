@@ -1,0 +1,43 @@
+id: aws-21362-database-rule-points-at-old-group
+technology: AWS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: App Times Out After a Redeploy
+skills:
+- security-groups
+- ecs
+- troubleshooting
+objectives:
+- App Times Out After a Redeploy
+statement: |
+  A web app runs in ECS. After a deployment, the new tasks start but they cannot connect to the PostgreSQL database. The connections time out. The old tasks, which ran before the deployment, were working.
+
+  The database's security group allows TCP 5432 from the security group sg-0aaa1111, which the old tasks used. The new tasks use a new security group, sg-0bbb2222. The deployment created it, and nobody changed the database's rule.
+
+  Explain the likely cause, how you would confirm it, and the fix. Keep the answer under 250 words.
+examples:
+- input: 'Scenario: new tasks use a new security group, and the database only allows the old one, so connections time out.'
+  output: The cause is the database rule that names the old group ID. The answer confirms it by comparing the database rule's source with the new tasks' groups, and fixes it by allowing the current group, then by keeping one stable app group.
+reference_links:
+- https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html
+- https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.html
+- https://docs.aws.amazon.com/vpc/latest/userguide/security-group-connection-tracking.html
+- https://docs.aws.amazon.com/vpc/latest/userguide/security-group-rules-reference.html
+- https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-ec2-securitygroup.html
+- https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-ec2-networkaclentry.html
+concepts:
+- AWS.security-groups-nacls
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Likely cause: the database's inbound rule names sg-0aaa1111, the old group. The new tasks belong to sg-0bbb2222, which that rule does not allow. The database drops their connections, so they time out.
+
+  How to confirm: read the database's inbound rules and find the source group ID. Then read the network interfaces of a new task, and check which security groups are attached. If the new task's group is not the source in the rule, that is the cause. The old tasks still work only because they still use the old group.
+
+  Fix: add an inbound rule for TCP 5432 from sg-0bbb2222, then remove the old rule when the old tasks are gone. Check that the new tasks connect before you remove it.
+
+  Longer term: do not create a new security group on each deploy. Create one stable app group, and let each deploy reuse it, so database rules never name a group that will disappear.
+grader: manual-review
+status: PUBLISHED

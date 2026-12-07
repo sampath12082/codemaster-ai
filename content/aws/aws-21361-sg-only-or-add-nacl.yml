@@ -1,0 +1,43 @@
+id: aws-21361-sg-only-or-add-nacl
+technology: AWS
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Security Groups Only, or Network ACLs Too
+skills:
+- security-groups
+- network-acl
+- design
+objectives:
+- Security Groups Only, or Network ACLs Too
+statement: |
+  A company has a VPC with three subnet tiers: public web, private app and private data. The team asks whether it should use network ACLs on top of the security groups, or only security groups.
+
+  Decide which to use. Explain the trade-offs, including how each control handles replies, how hard each is to keep correct, and what a network ACL gives that a security group does not.
+
+  Keep the answer under 300 words.
+examples:
+- input: 'Scenario: three subnet tiers, and a team that asks whether to add network ACLs to security groups.'
+  output: Security groups as the main control for each resource, with network ACLs as a small, broad guard per subnet tier that blocks a known range or a whole port. The answer names the stateless reply rule and the cost of keeping two controls right.
+reference_links:
+- https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html
+- https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.html
+- https://docs.aws.amazon.com/vpc/latest/userguide/security-group-connection-tracking.html
+- https://docs.aws.amazon.com/vpc/latest/userguide/security-group-rules-reference.html
+- https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-ec2-securitygroup.html
+- https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-ec2-networkaclentry.html
+concepts:
+- AWS.security-groups-nacls
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Decision: use security groups as the main control for every resource. Add network ACLs only as a small guard on each subnet tier, with a few broad rules, such as denying a known bad address range or blocking a port that no tier needs.
+
+  Trade-offs: security groups are stateful, so replies work without extra rules, and each rule names a resource or a group. They cover the resource no matter which subnet it moves to. A network ACL covers every resource in a subnet and can deny a range, which a security group cannot do, but it is stateless, so every reply needs a rule. Each extra control adds work and a way to be wrong.
+
+  So: keep the network ACLs few and simple, with one explicit deny-all at the end, and test the reply path for each tier. Remove a network ACL rule only after checking the logs for blocked traffic.
+
+  When to skip network ACLs: a small setup with two tiers and a clear security group design. The team should write down why each network ACL exists, so it can be reviewed.
+grader: manual-review
+status: PUBLISHED
