@@ -1,0 +1,59 @@
+id: aws-21720-self-rotate-key-policy
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: A Policy That Lets a User Rotate Only Its Own Keys
+skills:
+- iam
+- least-privilege
+- policy-variables
+objectives:
+- Write an identity policy that limits key management to the caller's own user.
+statement: |
+  Write one identity policy in JSON for a user type that rotates its own access keys. The policy lets a user manage only its own keys.
+
+  The policy must allow these four actions: iam:CreateAccessKey, iam:ListAccessKeys, iam:UpdateAccessKey and iam:DeleteAccessKey. The Resource must be the user's own ARN, using the policy variable ${aws:username}, in account 111122223333. Write the Resource as arn:aws:iam::111122223333:user/${aws:username}.
+
+  Input: the account ID above. The caller's user name is known when the caller signs in.
+  Expected result:
+  - Allowed: iam:CreateAccessKey for the user itself.
+  - Allowed: iam:ListAccessKeys for the user itself.
+  - Denied: iam:DeleteAccessKey for another user named bob.
+  - Denied: s3:GetObject on any bucket.
+
+  Constraints: one statement. No wildcard Action. No Deny statement. Give the complete policy document.
+examples:
+- input: 'Scenario: A Policy That Lets a User Rotate Only Its Own Keys'
+  output: One identity policy with a single Allow statement for the four key actions, with Resource set to the caller's own user ARN
+reference_links:
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_access-keys.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html
+- https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-user-guide.html
+- https://docs.aws.amazon.com/guardduty/latest/ug/what-is-guardduty.html
+concepts:
+- AWS.secfw-credential-exposure
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  {
+    "Version": "2012-10-17",
+    "Statement": [
+      {
+        "Sid": "ManageOwnAccessKeys",
+        "Effect": "Allow",
+        "Action": [
+          "iam:CreateAccessKey",
+          "iam:ListAccessKeys",
+          "iam:UpdateAccessKey",
+          "iam:DeleteAccessKey"
+        ],
+        "Resource": "arn:aws:iam::111122223333:user/${aws:username}"
+      }
+    ]
+  }
+  Why bob is denied: the Resource is only the caller's own user ARN, so a call that names bob matches nothing. Why S3 is denied: no statement allows s3 actions, so the default is deny.
+  Check with the IAM policy simulator for each case, and read each result.
+grader: manual-review
+status: PUBLISHED

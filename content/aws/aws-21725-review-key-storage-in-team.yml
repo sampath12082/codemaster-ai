@@ -1,0 +1,44 @@
+id: aws-21725-review-key-storage-in-team
+technology: AWS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review How a Team Stores Its Keys
+skills:
+- iam
+- access-keys
+- incident-response
+objectives:
+- Review how a team stores keys and rank the risks, with a fix for each.
+statement: |
+  A team of 8 engineers keeps its AWS keys in these places:
+  1. A long-term key for a deploy user is pasted in the team's wiki page, which 60 people can read.
+  2. The same key is stored as a CI variable, and it has not been rotated for two years.
+  3. A second key for a backup job is in a config file in the code repository.
+  4. Each engineer has a long-term key on a laptop, and the keys are shared when someone is out sick.
+  5. There is no secret scanning, and no record of who used which key.
+
+  List the main risks, rank them from most to least serious, and propose a fix for each. Say which part of the setup you would keep.
+examples:
+- input: 'Scenario: Review How a Team Stores Its Keys'
+  output: A ranked list of key storage risks with a fix for each, and one part of the setup to keep
+reference_links:
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_access-keys.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html
+- https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-user-guide.html
+- https://docs.aws.amazon.com/guardduty/latest/ug/what-is-guardduty.html
+concepts:
+- AWS.secfw-credential-exposure
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Ranked risks:
+  1. Key in the code repository. Anyone with repository access, and anyone who clones it later, has the key. Fix: deactivate and delete the key, remove it from history, and move the backup job to a role.
+  2. Key in a wiki read by 60 people. The secret is exposed to far more people than need it. Fix: deactivate the key, and move the deploy to a role with OIDC.
+  3. Two-year-old CI key. Long exposure time with no rotation. Fix: replace it with a role, or rotate it now and set a schedule until the role is ready.
+  4. Keys shared between people. Nobody can say who used a key, and sharing spreads the secret. Fix: one identity per person, through IAM Identity Center, and no shared keys.
+  5. No scanning and no usage record. Leaks go unseen. Fix: secret scanning on repositories, wikis and logs, and CloudTrail review.
+  Keep: the team's habit of one deploy job per purpose is sound. Give that job a role, not a key.
+grader: manual-review
+status: PUBLISHED

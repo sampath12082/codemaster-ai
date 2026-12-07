@@ -1,0 +1,40 @@
+id: aws-21724-key-found-in-public-log
+technology: AWS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: A Key Found in a Public Log File
+skills:
+- iam
+- s3
+- incident-response
+- logging
+objectives:
+- Trace a key leaked in a public log file, contain the exposure and stop the logging that caused it.
+statement: |
+  Incident setting: a secret scanner reports an IAM access key ID and secret in a log file. The log file sits in an S3 bucket, and the bucket allows anyone with the link to read it. The key belongs to the IAM user reports-sync, which copies files to a partner's bucket every night. The file was written 9 days ago.
+
+  Diagnose the situation. Name the evidence you would check, in order. Say what you do first, what you do next, and what you change so that logs no longer leak keys.
+examples:
+- input: 'Scenario: A Key Found in a Public Log File'
+  output: An ordered list of checks on the key's use and the bucket's access, containment steps that keep the evidence, and fixes to the logging code
+reference_links:
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_access-keys.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html
+- https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-user-guide.html
+- https://docs.aws.amazon.com/guardduty/latest/ug/what-is-guardduty.html
+concepts:
+- AWS.secfw-credential-exposure
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Evidence, in order:
+  1. Confirm the key is real and belongs to reports-sync, using the key ID and list-access-keys.
+  2. Check the last-used date with get-access-key-last-used, and review CloudTrail for calls made with that key since the file was written. Look for unknown IP addresses, unusual actions and new resources.
+  3. Check the bucket: is public read on, who can list it, and who has read the file (server access logs, if enabled).
+  First steps: block public access on the bucket and deactivate the key. Keep the log file for evidence, and save a copy in a restricted place. Do not delete the file before the evidence is collected.
+  Next: create a new key for reports-sync, or better, move the job to an IAM role. Update the job, confirm the nightly run works, then delete the old key.
+  Prevent: stop the logging code that prints secrets, and add secret scanning on logs and buckets. Report the exposure to the owners of the partner bucket.
+grader: manual-review
+status: PUBLISHED

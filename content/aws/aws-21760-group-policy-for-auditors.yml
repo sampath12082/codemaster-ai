@@ -1,0 +1,44 @@
+id: aws-21760-group-policy-for-auditors
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Attach One Policy to a Group, Not Thirty Users
+skills:
+- iam
+- groups
+- refactoring
+objectives:
+- Replace a per-user policy attachment with one group policy and group membership.
+statement: |
+  A team gives the same read-only policy to 30 users, one at a time, with this loop. The policy ARN is arn:aws:iam::111122223333:policy/AuditorRead.
+
+  for U in $(cat auditors.txt); do
+    aws iam attach-user-policy --user-name "$U" --policy-arn arn:aws:iam::111122223333:policy/AuditorRead
+  done
+
+  Refactor this so that the policy is attached once, to a group named auditors, and each user is added to the group. Use aws iam create-group, aws iam attach-group-policy and aws iam add-user-to-group. Keep the same users and the same policy.
+
+  Then say in one sentence why a group is easier to review than a policy attached to each user.
+examples:
+- input: 'Scenario: Attach One Policy to a Group, Not Thirty Users'
+  output: Commands to create a group, attach the policy once, and add each user to the group, with one sentence on review
+reference_links:
+- https://docs.aws.amazon.com/whitepapers/latest/overview-aws-cloud-adoption-framework/welcome.html
+- https://docs.aws.amazon.com/wellarchitected/latest/security-pillar/welcome.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_getting-report.html
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html
+concepts:
+- AWS.secfw-caf-security
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  aws iam create-group --group-name auditors
+  aws iam attach-group-policy --group-name auditors --policy-arn arn:aws:iam::111122223333:policy/AuditorRead
+  for U in $(cat auditors.txt); do
+    aws iam add-user-to-group --group-name auditors --user-name "$U"
+  done
+  Why a group: a review checks one policy, attached to one group, and the members are listed in one place. Removing a person means removing them from the group, not finding each policy they hold.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,42 @@
+id: aws-21758-logs-in-same-account-bugs
+technology: AWS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Logs That Anyone Could Delete
+skills:
+- cloudtrail
+- s3
+- logging
+- governance
+objectives:
+- Find the protection gaps in a logging setup that only exists on paper.
+statement: |
+  A team's governance review says "logging is in place", because the company has CloudTrail (the AWS activity log) turned on. The setup is:
+  - The trail writes its logs to a bucket in the same account as the workloads.
+  - The bucket has no versioning (keeping old copies of changed objects), no Object Lock (a setting that blocks deletion for a set time) and no deletion protection.
+  - Every developer has the AWS managed policy AmazonS3FullAccess, so any developer can delete the logs.
+  - Logs are kept for 30 days.
+
+  Find the problems. For each one, say the risk and the fix. Explain why "logging is in place" is not enough for the CAF Security perspective.
+examples:
+- input: 'Scenario: Logs That Anyone Could Delete'
+  output: Four named problems, each with its risk and fix, and a short reason why existing logs are not enough
+reference_links:
+- https://docs.aws.amazon.com/whitepapers/latest/overview-aws-cloud-adoption-framework/welcome.html
+- https://docs.aws.amazon.com/wellarchitected/latest/security-pillar/welcome.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_getting-report.html
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html
+concepts:
+- AWS.secfw-caf-security
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Problem 1: the logs sit in the same account as the workloads. Someone who controls that account can change both the workloads and the evidence. Fix: send the logs to a separate log archive account, managed with AWS Organizations.
+  Problem 2: no versioning or Object Lock. A deleted log cannot be recovered, and nothing blocks its deletion for a set time. Fix: turn on versioning, and Object Lock where the policy requires locked evidence.
+  Problem 3: AmazonS3FullAccess for every developer. Anyone can delete the logs. Fix: remove write and delete rights on the log bucket from developers, and allow only the log archive role to write.
+  Problem 4: 30-day retention. An investigation can take longer than that. Fix: set the retention period from the company's policy, with lifecycle rules to move older logs to cheaper storage.
+  Why "in place" is not enough: the CAF Security perspective asks for controls that protect the evidence, not only for logs to exist.
+grader: manual-review
+status: PUBLISHED

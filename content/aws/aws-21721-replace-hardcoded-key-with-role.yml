@@ -1,0 +1,50 @@
+id: aws-21721-replace-hardcoded-key-with-role
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Remove a Key From Code
+skills:
+- iam
+- boto3
+- refactoring
+objectives:
+- Remove a hardcoded access key from a script and rely on the default credential search.
+statement: |
+  A developer's script has this code. It signs in with a long-term key written into the source file.
+
+  import os
+  import boto3
+
+  ACCESS_KEY = "AKIAEXAMPLE000000001"
+  SECRET_KEY = "example-secret-not-real-0000000000000000"
+
+  s3 = boto3.client("s3",
+      aws_access_key_id=ACCESS_KEY,
+      aws_secret_access_key=SECRET_KEY)
+  print(s3.list_objects_v2(Bucket="example-reports-111122223333")["KeyCount"])
+
+  Refactor the script so it holds no key in the source file. It should let the boto3 default credential search find the credentials, which come from the environment, a profile, or an attached role. Keep the same bucket listing and the same printed count. Then say in one sentence why the attached role is better than a key in a file.
+examples:
+- input: 'Scenario: Remove a Key From Code'
+  output: A shorter script with no key in the source, which still lists the bucket and prints the same count
+reference_links:
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_access-keys.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html
+- https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-user-guide.html
+- https://docs.aws.amazon.com/guardduty/latest/ug/what-is-guardduty.html
+concepts:
+- AWS.secfw-credential-exposure
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  import boto3
+
+  s3 = boto3.client("s3")
+  print(s3.list_objects_v2(Bucket="example-reports-111122223333")["KeyCount"])
+
+  Why a role is better: it gives short-lived credentials that AWS rotates, so there is no long-term secret in the code or repository to leak. The boto3 default search finds them without any change to the code.
+  Also: the key in the old source must be deactivated and deleted, because it was exposed when it was committed.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,38 @@
+id: aws-21723-server-role-or-stored-key
+technology: AWS
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Long-Term Keys or a Role for an App Server
+skills:
+- iam
+- access-keys
+- incident-response
+objectives:
+- Choose an attached role over a stored long-term key for an app server, with trade-offs.
+statement: |
+  Setting: a web app runs on an EC2 server (a virtual machine in AWS). The app reads files from one S3 bucket. The team has two options:
+
+  Option A: create an IAM user with a read policy, store its long-term access key in the server's config file, and rotate the key every 90 days.
+  Option B: attach an IAM role to the server with a read policy. The app gets short-lived credentials from the instance, and no key is stored.
+
+  Choose one option. Explain the trade-offs for leak risk, rotation, setup effort and audit. Say when option A would still be the right choice.
+examples:
+- input: 'Scenario: Long-Term Keys or a Role for an App Server'
+  output: A recommendation of the attached role with trade-offs for leak risk, rotation and setup, and the case where a stored key fits
+reference_links:
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_access-keys.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html
+- https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-user-guide.html
+- https://docs.aws.amazon.com/guardduty/latest/ug/what-is-guardduty.html
+concepts:
+- AWS.secfw-credential-exposure
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Choose option B. The role gives short-lived credentials that AWS refreshes on its own. There is no key in a file, so a copied config file gives nothing useful after the credentials expire. The team does not need a rotation job.
+  Trade-offs: option B needs a role and an instance profile to be set up once. Option A is simple to start, but the key is a long-lived secret that can leak from the file, a backup or a log, and it has to be rotated by hand or by a job.
+  Option A fits only a tool outside AWS that cannot take a role, such as an on-premises server. Even then, store the key in a secrets service and rotate it on a schedule.
+grader: manual-review
+status: PUBLISHED
