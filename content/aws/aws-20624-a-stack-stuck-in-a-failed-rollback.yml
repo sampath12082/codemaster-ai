@@ -1,0 +1,40 @@
+id: aws-20624-a-stack-stuck-in-a-failed-rollback
+technology: AWS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: A Stack Stuck in a Failed Rollback
+skills:
+- cloudformation
+- infrastructure-as-code
+- change-sets
+objectives:
+- Diagnose a stack that cannot roll back, recover it safely, and prevent a repeat.
+statement: |
+  An update to a production stack failed. CloudFormation tried to roll the stack back, but the rollback also failed. The stack status is now UPDATE_ROLLBACK_FAILED. The events show that one queue could not be restored, because someone deleted that queue by hand last month.
+
+  Explain how you would find the cause. Explain how you would get the stack back to a working state. Explain how you would stop this from happening again.
+examples:
+- input: 'Scenario: a stack in UPDATE_ROLLBACK_FAILED after a hand-deleted queue'
+  output: The answer checks the stack events for the first failed resource, confirms the hand change with drift detection, fixes or skips the broken resource with ContinueUpdateRollback, and blocks manual deletes with IAM and drift checks
+reference_links:
+- https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/Welcome.html
+- https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-cfn-updating-stacks-changesets.html
+- https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-attribute-deletionpolicy.html
+- https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-cfn-stack-drift.html
+- https://docs.aws.amazon.com/AWSCloudFormation/latest/APIReference/API_ContinueUpdateRollback.html
+- https://docs.aws.amazon.com/cdk/v2/guide/home.html
+- https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-sqs-queue.html
+concepts:
+- AWS.infrastructure-as-code
+reference_solution: |
+  Model answer:
+  Find the cause: open the stack events and find the first resource that failed. Check that resource in the console. Run drift detection on the stack, which shows that the queue was deleted by hand.
+
+  Get back to a working state: decide whether the queue must come back. If it must, recreate it as the template describes, then retry the rollback. If the resource is not needed, use ContinueUpdateRollback and list that resource in ResourcesToSkip. Skipping means CloudFormation no longer manages that resource. Check the stack afterwards, and fix the template to match what is really running.
+
+  Stop it happening again: block manual deletes of managed resources with IAM policies, run drift detection on a schedule, and add an alarm on the stack status so the team hears about a failed rollback quickly. Require all changes to go through the template.
+grader: manual-review
+status: PUBLISHED

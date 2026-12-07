@@ -1,0 +1,49 @@
+id: aws-20632-a-health-check-that-runs-too-early
+technology: AWS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: A Health Check That Runs Too Early
+skills:
+- operational-excellence
+- runbooks
+- change-management
+objectives:
+- Find a health check that reports success before the system is ready, and fix it.
+statement: |
+  A runbook step restarts a web server instance and then checks its health. The step prints healthy every time, even when the server is still starting. The script is:
+
+      aws ec2 reboot-instances --instance-ids i-0123456789abcdef0
+      echo "healthy"
+
+  Find the bug. Explain why the message is wrong. Write the fixed script.
+examples:
+- input: The two-line script above
+  output: A script that waits for the instance status checks to pass before it prints healthy
+reference_links:
+- https://docs.aws.amazon.com/wellarchitected/latest/framework/operational-excellence.html
+- https://docs.aws.amazon.com/wellarchitected/latest/operational-excellence-pillar/welcome.html
+- https://docs.aws.amazon.com/fis/latest/userguide/what-is.html
+- https://docs.aws.amazon.com/systems-manager/latest/userguide/automation-documents.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/AlarmThatSendsEmail.html
+- https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-concepts.html
+- https://docs.aws.amazon.com/cli/latest/reference/cloudwatch/put-metric-alarm.html
+- https://docs.aws.amazon.com/sns/latest/dg/sns-create-topic.html
+concepts:
+- AWS.operational-excellence
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  The bug: the script prints healthy right after the reboot request. The request only starts the reboot. The server is still starting, so the message is too early and can be wrong.
+
+  Fixed script:
+
+      aws ec2 reboot-instances --instance-ids i-0123456789abcdef0
+      # Wait until the instance status checks pass. The command returns only when they do.
+      aws ec2 wait instance-status-ok --instance-ids i-0123456789abcdef0
+      echo "healthy"
+
+  Lesson: a runbook step should check the result it claims. Wait for the real signal, then report.
+grader: manual-review
+status: PUBLISHED

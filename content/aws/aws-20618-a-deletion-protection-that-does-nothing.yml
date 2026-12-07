@@ -1,0 +1,64 @@
+id: aws-20618-a-deletion-protection-that-does-nothing
+technology: AWS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: A Deletion Protection That Does Nothing
+skills:
+- cloudformation
+- infrastructure-as-code
+- change-sets
+objectives:
+- Find a resource attribute that is written in the wrong place in a template.
+statement: |
+  A teammate wrote this template to protect an orders table from deletion. The table is still deleted when the stack is deleted. Find the bug, explain why the protection does not work, and write the fixed resource.
+
+      Resources:
+        OrdersTable:
+          Type: AWS::DynamoDB::Table
+          Properties:
+            AttributeDefinitions:
+              - AttributeName: orderId
+                AttributeType: S
+            KeySchema:
+              - AttributeName: orderId
+                KeyType: HASH
+            BillingMode: PAY_PER_REQUEST
+            DeletionPolicy: Retain
+examples:
+- input: The OrdersTable resource above, with DeletionPolicy inside Properties
+  output: DeletionPolicy is moved out of Properties so it sits next to Type and Properties, with the value Retain
+reference_links:
+- https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/Welcome.html
+- https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-cfn-updating-stacks-changesets.html
+- https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-attribute-deletionpolicy.html
+- https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-cfn-stack-drift.html
+- https://docs.aws.amazon.com/AWSCloudFormation/latest/APIReference/API_ContinueUpdateRollback.html
+- https://docs.aws.amazon.com/cdk/v2/guide/home.html
+- https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-sqs-queue.html
+concepts:
+- AWS.infrastructure-as-code
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  The bug: DeletionPolicy is written inside Properties. It is a resource attribute, so it must sit at the same level as Type and Properties. Inside Properties, CloudFormation does not apply it as the deletion policy. The table is not protected, and depending on the check, the template may be rejected.
+
+  Fixed resource:
+
+      Resources:
+        OrdersTable:
+          Type: AWS::DynamoDB::Table
+          DeletionPolicy: Retain
+          Properties:
+            AttributeDefinitions:
+              - AttributeName: orderId
+                AttributeType: S
+            KeySchema:
+              - AttributeName: orderId
+                KeyType: HASH
+            BillingMode: PAY_PER_REQUEST
+
+  Lesson: check where each attribute goes in the resource docs. Many attributes look like properties, but they are not.
+grader: manual-review
+status: PUBLISHED
