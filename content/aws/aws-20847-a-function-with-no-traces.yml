@@ -1,0 +1,46 @@
+id: aws-20847-a-function-with-no-traces
+technology: AWS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: A Function With No Traces
+skills:
+- x-ray
+- distributed-tracing
+- sampling
+- observability
+objectives:
+- Find the tracing mode, the missing role permission and the sampling rule that stop traces.
+statement: |
+  A team turned on X-Ray for an order function. No traces from the function appear in the console, although the function runs many times an hour. The function's settings and sampling rule are below.
+
+  ```text
+  Function: order-handler (Python)
+  Tracing setting: Mode PassThrough
+  Execution role: order-handler-role, with only the basic logging policy
+  Sampling rule "orders-low": ServiceName order-handler, FixedRate 0.0, ReservoirSize 0
+  ```
+
+  Find the two causes. For each one, say why it stops traces, and give the fix. Then say how you would confirm the fix with one test invocation.
+examples:
+- input: 'Scenario: A Function With No Traces'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/xray/latest/devguide/aws-xray.html
+- https://docs.aws.amazon.com/xray/latest/devguide/xray-concepts.html
+- https://docs.aws.amazon.com/xray/latest/devguide/xray-console-sampling.html
+- https://docs.aws.amazon.com/xray/latest/devguide/xray-services-lambda.html
+concepts:
+- AWS.xray-tracing
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause 1: the tracing mode is PassThrough. With PassThrough, Lambda does not start a new trace for a call that has no trace header. Only a sampled trace sent by a caller is continued.
+  Fix 1: set the mode to Active, so Lambda starts traces for its own calls.
+  Cause 2: the execution role has only the basic logging policy. Lambda needs permission to send trace data to X-Ray, which the AWS managed policy AWSXRayDaemonWriteAccess provides (or the equivalent xray:PutTraceSegments and xray:PutTelemetryRecords actions). Without it, the trace data is dropped.
+  Cause 3 to check: the sampling rule has a fixed rate of 0.0 and a reservoir of 0, so no requests match the sample.
+  Fix 2 and 3: add the managed policy to the role. Change the rule to a small reservoir, for example 1 per second, and a fixed rate that fits the traffic, for example 0.1.
+  Confirm: invoke the function once, then open the trace list for the last few minutes and look for a trace with a segment for order-handler. Check the subsegments for the calls the function makes.
+grader: manual-review
+status: PUBLISHED

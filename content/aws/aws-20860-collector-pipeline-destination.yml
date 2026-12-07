@@ -1,0 +1,49 @@
+id: aws-20860-collector-pipeline-destination
+technology: AWS
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Where Does the Trace Go
+skills:
+- adot
+- opentelemetry
+- collector
+- distributed-tracing
+objectives:
+- Trace a trace through an ADOT collector pipeline from receiver to exporter.
+statement: The collector configuration below is used by an ADOT collector. The application sends a trace to the collector's OTLP gRPC port, which is 4317 by default. The collector's task role allows X-Ray writes. Where does the trace go?
+reference_links:
+- https://docs.aws.amazon.com/xray/latest/devguide/xray-services-adot.html
+- https://docs.aws.amazon.com/xray/latest/devguide/xray-concepts.html
+- https://docs.aws.amazon.com/xray/latest/devguide/security_iam_id-based-policy-examples.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Embedded_Metric_Format.html
+concepts:
+- AWS.adot-opentelemetry
+quiz:
+  snippet: |
+    receivers:
+      otlp:
+        protocols:
+          grpc:
+            endpoint: 0.0.0.0:4317
+    processors:
+      batch: {}
+    exporters:
+      awsxray: {}
+    service:
+      pipelines:
+        traces:
+          receivers: [otlp]
+          processors: [batch]
+          exporters: [awsxray]
+  options:
+  - To AWS X-Ray, through the awsxray exporter
+  - To CloudWatch Logs only, because the pipeline has no logs exporter
+  - Nowhere, because a pipeline needs a logs exporter too
+  - To the application's own disk, because the collector only writes files
+  answer: 0
+  explanation: The traces pipeline takes data from the otlp receiver, passes it through the batch processor, and sends it to the awsxray exporter. So the trace goes to AWS X-Ray. A logs exporter is needed only for logs, not for traces, so the other options are wrong. The collector does not write the traces to the application's disk. Use one pipeline for each signal, such as traces, metrics or logs. Do not expect a pipeline to send a signal it does not list.
+grader: quiz
+status: PUBLISHED

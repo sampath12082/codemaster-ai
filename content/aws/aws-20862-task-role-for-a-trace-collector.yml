@@ -1,0 +1,56 @@
+id: aws-20862-task-role-for-a-trace-collector
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Task Role for a Trace Collector
+skills:
+- iam
+- adot
+- least-privilege
+objectives:
+- Write a least-privilege task role policy that lets an ADOT collector send traces to X-Ray.
+statement: |
+  Write an IAM policy in JSON for the task role of an ADOT collector that runs on ECS. The collector must send trace data to AWS X-Ray. It must not do anything else.
+
+  Rules:
+  1. Allow only the two X-Ray write actions: xray:PutTraceSegments and xray:PutTelemetryRecords.
+  2. Use one Allow statement with Resource set to "*", because these X-Ray write actions are not limited by resource in this policy.
+  3. Do not add logs, CloudWatch or ECS actions. The execution role handles those.
+  4. Set the Sid to WriteTraceData.
+
+  Expected result: one JSON policy document with one Allow statement, with the two actions and Resource "*".
+examples:
+- input: 'Scenario: Task Role for a Trace Collector'
+  output: One IAM policy document with one Allow statement for the two X-Ray write actions
+reference_links:
+- https://docs.aws.amazon.com/xray/latest/devguide/xray-services-adot.html
+- https://docs.aws.amazon.com/xray/latest/devguide/xray-concepts.html
+- https://docs.aws.amazon.com/xray/latest/devguide/security_iam_id-based-policy-examples.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Embedded_Metric_Format.html
+concepts:
+- AWS.adot-opentelemetry
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  The collector needs only the two write actions to export traces. ECS and log permissions belong to the execution role, so this policy keeps them out.
+  {
+    "Version": "2012-10-17",
+    "Statement": [
+      {
+        "Sid": "WriteTraceData",
+        "Effect": "Allow",
+        "Action": [
+          "xray:PutTraceSegments",
+          "xray:PutTelemetryRecords"
+        ],
+        "Resource": "*"
+      }
+    ]
+  }
+
+  Answers that add logs:* or cloudwatch:* fail rule 3. Answers that add xray:* fail rule 1.
+  Note: if the collector also reads centralized sampling rules, the team may add the sampling read actions as a separate, reviewed change.
+grader: manual-review
+status: PUBLISHED

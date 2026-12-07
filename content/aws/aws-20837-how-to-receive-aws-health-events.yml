@@ -1,0 +1,42 @@
+id: aws-20837-how-to-receive-aws-health-events
+technology: AWS
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: How to Receive AWS Health Events
+skills:
+- aws-health
+- eventbridge
+- incident-response
+- notifications
+objectives:
+- Choose how to route AWS Health events across many accounts, with trade-offs.
+statement: |
+  Setting: a company has 12 AWS accounts. Each account must tell its on-call team about AWS Health issues within minutes. Planned maintenance must reach the platform team, who schedule the work. The team has three options:
+
+  1. Rely on the AWS Health emails and the console dashboard, checked by whoever is on shift.
+  2. Send all Health events from each account's default event bus to a central event bus, then use rules there to route them to the right on-call topic.
+  3. Build a script on a server that calls the Health API every minute and posts to the chat channel.
+
+  Choose one option. Explain the trade-offs for speed, coverage across accounts, cost of running it, and the chance of missing an event. Say when each of the other two would be the right choice.
+examples:
+- input: 'Scenario: How to Receive AWS Health Events'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/health/latest/ug/what-is-aws-health.html
+- https://docs.aws.amazon.com/health/latest/ug/cloudwatch-events-health.html
+- https://docs.aws.amazon.com/health/latest/ug/aws-health-api.html
+- https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-what-is.html
+concepts:
+- AWS.health-events
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Choose option 2: forward events to a central bus, then route with rules. Each account's default bus sees Health events, a forwarding rule sends them to the central bus, and rules there route each service to the right team. This gives speed, one place to change routing, and no server to run.
+  Option 1 is the baseline, but emails are slow and depend on a person checking. It fits a small team or as a backup channel.
+  Option 3 works, but it runs a server that must be patched and watched, it polls every minute, and it can miss a short event between checks. It also needs its own permissions in each account.
+  Option 2 needs setup in each account and a rule to forward events, so test that the central bus gets the events. Keep option 1 as a backup, in case the event path fails.
+  When option 3 is right: a one-off job in an account that cannot use event forwarding, and only for a short time.
+grader: manual-review
+status: PUBLISHED

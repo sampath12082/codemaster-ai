@@ -1,0 +1,47 @@
+id: aws-20839-review-a-health-alerting-design
+technology: AWS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review a Health Alerting Design
+skills:
+- aws-health
+- eventbridge
+- incident-response
+- notifications
+objectives:
+- Review an AWS Health alerting design and rank risks in automation, categories, secrets and routing.
+statement: |
+  A company proposes this design for AWS Health events across 15 accounts.
+
+  - Each account has one email address for AWS Health, which is the address of the developer who set up the account.
+  - A Lambda function in each account runs every 5 minutes, calls the Health API, and restarts any EC2 instance that has a Health event of any kind.
+  - Scheduled changes and issues are treated the same way, and the function stops and starts instances without a change record.
+  - No account sends events to a central place, and the platform team cannot see the alerts.
+  - The function uses an access key stored in the function's environment variables.
+
+  List the main risks and rank them. For each risk, propose a better design. Say which parts are sound and should stay.
+examples:
+- input: 'Scenario: Review a Health Alerting Design'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/health/latest/ug/what-is-aws-health.html
+- https://docs.aws.amazon.com/health/latest/ug/cloudwatch-events-health.html
+- https://docs.aws.amazon.com/health/latest/ug/aws-health-api.html
+- https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-what-is.html
+concepts:
+- AWS.health-events
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Ranked risks:
+  1. Automatic restarts on any event: a scheduled change or an issue that does not affect the instance will restart healthy servers, which causes outages. Restart only with an approved runbook, or only on a specific event for a specific resource.
+  2. Scheduled changes handled the same as issues: planned work needs a plan and a time, not a restart at the moment the event is seen. Separate the categories, and route scheduledChange to a planned work queue.
+  3. Access key in environment variables: keys leak through logs and config. Give the function an IAM role instead.
+  4. Email to one developer per account: the messages are lost when that person leaves, and nobody else sees them. Route to a team topic or a shared channel.
+  5. No central view: the platform team cannot see what is happening across accounts. Forward events to a central bus.
+  6. Polling every 5 minutes: a short event can be missed between polls. Use EventBridge rules instead.
+  Keep: the idea that the team should act on Health events, and the use of the Health API as a source for the detail. These are sound, as long as the actions are safe.
+grader: manual-review
+status: PUBLISHED

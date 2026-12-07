@@ -1,0 +1,41 @@
+id: aws-20868-vendor-neutral-tracing-for-a-growing-company
+technology: AWS
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Vendor-Neutral Tracing for a Growing Company
+skills:
+- adot
+- opentelemetry
+- collector
+- distributed-tracing
+objectives:
+- Design a vendor-neutral tracing platform with ADOT across EKS, ECS and Lambda, with personal data controls and tests.
+statement: |
+  Case setting: a company runs services on EKS, ECS and Lambda, in three languages. It uses X-Ray today. The finance team wants the option to send the same data to a second tracing tool next year, and the platform team wants one way for all services to send data. Lambda functions are short and run many times a minute. Some services handle personal data, and the company does not allow personal data in trace attributes.
+
+  Design the tracing platform. Cover how each runtime sends data to the collector, how the collectors are run and sized, how the second backend is added later, how Lambda is handled, how personal data is kept out, how you test the setup, and what you measure. Explain each ADOT part in plain words, and say what you would not do.
+examples:
+- input: 'Scenario: Vendor-Neutral Tracing for a Growing Company'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/xray/latest/devguide/xray-services-adot.html
+- https://docs.aws.amazon.com/xray/latest/devguide/xray-concepts.html
+- https://docs.aws.amazon.com/xray/latest/devguide/security_iam_id-based-policy-examples.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Embedded_Metric_Format.html
+concepts:
+- AWS.adot-opentelemetry
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Runtimes: services on EKS run a collector as a shared deployment or as a daemon set. ECS services run a sidecar collector. Lambda functions use the ADOT Lambda layer, which runs a small collector with the function.
+  Language: use OpenTelemetry SDKs and auto-instrumentation in all three languages, so each service sends OTLP in the same format.
+  Backends: the collector exports to X-Ray today. The second tool is added as a second exporter, in a new pipeline or the same one, with a config change and no change in the services.
+  Sizing: set memory and batch limits for the peak, and watch the refused data count. For Lambda, keep the tracing overhead low and check the added time per call.
+  Personal data: a shared rule for span attributes, with a list of allowed names. The collector can drop or hash named attributes before export. Review new attributes in code review.
+  Test: a canary service on each runtime, one full trace through all services, a load test at the peak, and a test of the second backend with a sample of traffic.
+  Measure: traces per minute per service, refused or dropped data, collector memory, added time in Lambda, and the cost of traces per thousand requests.
+  Not to do: no SDK-specific code in every service for the second backend, no collector open to the internet, no personal data in attributes, and no single collector for all runtimes without sizing and alarms.
+grader: manual-review
+status: PUBLISHED

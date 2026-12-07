@@ -1,0 +1,41 @@
+id: aws-20854-following-an-order-across-twelve-services
+technology: AWS
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Following an Order Across Twelve Services
+skills:
+- x-ray
+- distributed-tracing
+- sampling
+- observability
+objectives:
+- Design end-to-end tracing across services and a queue with sampling, annotations, log links and tests.
+statement: |
+  Case setting: an online store takes an order through 12 services, from the web front end to the payment service, the stock service, the shipping service and the email service. Some steps run in a queue, so the work continues after the first request has returned. During sales, customers report that some orders are delayed by several minutes, and the support team cannot tell where the delay happens. The store has no tracing today.
+
+  Design the tracing program. Cover how the trace starts, how it continues through the queue, which sampling rules you set, what you add as annotations, how you link traces to logs and to alerts, how you test the design, and what you measure. Explain each X-Ray feature in plain words, and say what you would not do.
+examples:
+- input: 'Scenario: Following an Order Across Twelve Services'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/xray/latest/devguide/aws-xray.html
+- https://docs.aws.amazon.com/xray/latest/devguide/xray-concepts.html
+- https://docs.aws.amazon.com/xray/latest/devguide/xray-console-sampling.html
+- https://docs.aws.amazon.com/xray/latest/devguide/xray-services-lambda.html
+concepts:
+- AWS.xray-tracing
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Start: the web front end starts the trace when the customer places an order. Each service adds its segment to the same trace.
+  Queue: the order message carries the trace header. The worker reads the header and continues the trace, so the delayed steps stay in the same trace. Without this, the delay looks like a separate request.
+  Sampling: a rule for the order route with a higher fixed rate and a reservoir, so that most orders during a sale are recorded. Other routes use a lower rate.
+  Annotations: order status, shipping region and a sale flag, so support can filter the slow orders. Keep customer personal data out of traces.
+  Logs and alerts: write the trace ID to every log line. Add an alarm on order age, and in the runbook link to the service map and to the filter for slow orders.
+  Test: place test orders during a load test, check that one trace shows all 12 services and the queue step, and check the filter for the sale flag returns the test orders.
+  Measure: the share of orders with a full trace, the time to find the slow step during a drill, and the trace cost per thousand orders.
+  Not to do: no tracing of every request at full rate during a sale without a cost check, no personal data in annotations or metadata, and no separate trace for each queue message that breaks the chain.
+grader: manual-review
+status: PUBLISHED

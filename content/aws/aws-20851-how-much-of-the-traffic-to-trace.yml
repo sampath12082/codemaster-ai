@@ -1,0 +1,42 @@
+id: aws-20851-how-much-of-the-traffic-to-trace
+technology: AWS
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: How Much of the Traffic to Trace
+skills:
+- x-ray
+- distributed-tracing
+- sampling
+- observability
+objectives:
+- Choose a sampling strategy for a high-traffic API with cost and rare-problem trade-offs.
+statement: |
+  Setting: a payments API receives about 8,000 requests a second. Tracing every request would create a very large number of traces and a large bill. Tracing too few would hide rare problems. The team has three options:
+
+  1. Trace every request.
+  2. Use the default sampling rule, which records a small reservoir each second and a small share of the rest, and trace nothing more.
+  3. Use custom sampling rules: a low fixed rate for most routes, and a higher rate for the routes that matter most, such as the payment route, with a reservoir for each.
+
+  Choose one option. Explain the trade-offs for cost, the chance of seeing a rare problem, and how easy it is to change later. Say when each of the other two would be the right choice.
+examples:
+- input: 'Scenario: How Much of the Traffic to Trace'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/xray/latest/devguide/aws-xray.html
+- https://docs.aws.amazon.com/xray/latest/devguide/xray-concepts.html
+- https://docs.aws.amazon.com/xray/latest/devguide/xray-console-sampling.html
+- https://docs.aws.amazon.com/xray/latest/devguide/xray-services-lambda.html
+concepts:
+- AWS.xray-tracing
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Choose option 3: custom sampling rules. The rules can set a low fixed rate for most routes and a higher rate, with a reservoir, for the payment route. The team pays for traces that matter, sees enough of the payment path to find rare problems, and can change a rate without a code change.
+  Option 1 gives full detail, but the cost and the volume of data grow with the traffic, and the team cannot use all of the traces.
+  Option 2 is cheap and needs no setup, but it may record too few payment requests to show a rare problem. It fits a service with low traffic or a first trial.
+  Caveat: X-Ray sampling rules match on service name, service type, host, HTTP method, URL path and resource ARN. They do not match on an error status. To trace errors more often, use a route-based rule, or send a separate sampling of errors from the code.
+  Check: after the change, count the traces per minute and compare with the bill, and confirm the payment route still has traces during a slow period.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,58 @@
+id: aws-20861-no-traces-from-an-ecs-service
+technology: AWS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: No Traces From an ECS Service
+skills:
+- adot
+- opentelemetry
+- collector
+- distributed-tracing
+objectives:
+- Find the protocol and the task role problem that stop an ADOT collector from exporting.
+statement: |
+  A team added an ADOT collector as a sidecar container to an ECS service. The application sends OpenTelemetry traces to the sidecar on the HTTP port 4318. No traces appear in X-Ray. The collector configuration and the task role are below.
+
+  ```yaml
+  receivers:
+    otlp:
+      protocols:
+        grpc:
+          endpoint: 0.0.0.0:4317
+  exporters:
+    awsxray: {}
+  service:
+    pipelines:
+      traces:
+        receivers: [otlp]
+        exporters: [awsxray]
+  ```
+
+  ```text
+  Task role: checkout-task-role
+    Attached: AmazonECSTaskExecutionRolePolicy (only)
+  ```
+
+  Find the two causes. For each one, say why traces are lost, and give the fix. Then say how you would confirm the fix with one request.
+examples:
+- input: 'Scenario: No Traces From an ECS Service'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/xray/latest/devguide/xray-services-adot.html
+- https://docs.aws.amazon.com/xray/latest/devguide/xray-concepts.html
+- https://docs.aws.amazon.com/xray/latest/devguide/security_iam_id-based-policy-examples.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Embedded_Metric_Format.html
+concepts:
+- AWS.adot-opentelemetry
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause 1: the HTTP protocol is not enabled in the receiver. The otlp receiver lists only grpc, so nothing listens on port 4318. The application's HTTP requests fail, and the spans are dropped on the application side.
+  Fix 1: add an http protocol under the otlp receiver, with endpoint 0.0.0.0:4318, or point the application at the gRPC port 4317.
+  Cause 2: the task role has only the execution role policy. The execution role lets ECS pull images and write container logs. It does not let the collector send trace data to X-Ray. The collector gets access denied when it exports.
+  Fix 2: give the task role (not only the execution role) permission to write X-Ray trace data, with xray:PutTraceSegments and xray:PutTelemetryRecords.
+  Confirm: send one request from the app, then check the collector container's logs for export errors. Check that the trace appears in the X-Ray console for the checkout service.
+grader: manual-review
+status: PUBLISHED

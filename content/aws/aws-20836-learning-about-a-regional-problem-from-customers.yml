@@ -1,0 +1,40 @@
+id: aws-20836-learning-about-a-regional-problem-from-customers
+technology: AWS
+versions:
+- CURRENT
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Learning About a Regional Problem From Customers
+skills:
+- aws-health
+- eventbridge
+- incident-response
+- notifications
+objectives:
+- Design fast, filtered notification of AWS Health issues for an app's on-call team.
+statement: |
+  Interview setting: a web app runs in one AWS Region. Last month, customers reported errors for an hour. The team only learned of it from the customer support queue, and AWS had posted a Health issue for the same service 40 minutes before the first complaint. The team has no alert for AWS Health issues.
+
+  Question for the candidate: how would you make sure the team hears about AWS-side problems in minutes? Explain the tools you use and why. Say how you would decide who is notified, how you would avoid alert noise, how you would link a Health event to your own alarms, and how you would test the setup.
+examples:
+- input: 'Scenario: Learning About a Regional Problem From Customers'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/health/latest/ug/what-is-aws-health.html
+- https://docs.aws.amazon.com/health/latest/ug/cloudwatch-events-health.html
+- https://docs.aws.amazon.com/health/latest/ug/aws-health-api.html
+- https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-what-is.html
+concepts:
+- AWS.health-events
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Tools: an EventBridge rule on the default bus that matches aws.health issues for the services the app uses and the Regions it runs in. The target is an SNS topic that the on-call people subscribe to, or AWS Chatbot to post to the chat channel.
+  Who: the on-call person for the app gets the page. The product owner gets a copy for information only.
+  Noise: filter by service and Region, and by category issue. Send scheduledChange events to a separate low-priority channel. Keep account notifications apart too.
+  Own alarms: keep application alarms on error rate and latency. When both a Health issue and an error alarm fire, the on-call person knows the cause is probably on the AWS side, and the runbook says what to check first.
+  Customer messages: the team writes a status update when a Health issue affects the app, using the event description and the status of the event.
+  Test: send a test message through the rule with the event pattern tester, check the rule's invocation metrics after a real or test event, and run a drill where the on-call person confirms receipt within five minutes.
+  Measure: time from the Health event start to the first page, and the number of Health alerts that did not match any customer impact.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,70 @@
+id: aws-20835-replace-a-polling-script-with-an-eventbridge-rule
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace a Polling Script With an EventBridge Rule
+skills:
+- eventbridge
+- refactoring
+- aws-health
+objectives:
+- Replace a polling script that emails everyone with a filtered EventBridge rule.
+statement: |
+  A teammate checks for AWS Health issues with this script. It runs every minute from a cron job on a server, and it emails the whole team for every event, including events that are not for their services.
+
+  ```python
+  import boto3
+
+  health = boto3.client("health", region_name="us-east-1")
+  ses = boto3.client("ses", region_name="eu-west-2")
+
+  def check_health():
+      result = health.describe_events(filter={"eventStatusCodes": ["open"]})
+      for event in result["events"]:
+          ses.send_email(
+              Source="ops@example.com",
+              Destination={"ToAddresses": ["team@example.com"]},
+              Message={
+                  "Subject": {"Data": event["eventTypeCode"]},
+                  "Body": {"Text": {"Data": str(event)}},
+              },
+          )
+  ```
+
+  Refactor this to use an EventBridge rule for AWS Health events, with the rule's target sending the notice. Keep only issues for EC2 and RDS. Show the event pattern in JSON, and the new handler code in Python, and say in two sentences what the change removes.
+examples:
+- input: 'Scenario: Replace a Polling Script With an EventBridge Rule'
+  output: An EventBridge event pattern for aws.health issues on EC2 and RDS, and a short Lambda handler
+reference_links:
+- https://docs.aws.amazon.com/health/latest/ug/what-is-aws-health.html
+- https://docs.aws.amazon.com/health/latest/ug/cloudwatch-events-health.html
+- https://docs.aws.amazon.com/health/latest/ug/aws-health-api.html
+- https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-what-is.html
+concepts:
+- AWS.health-events
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  The event pattern, placed on the default event bus:
+  {
+    "source": ["aws.health"],
+    "detail-type": ["AWS Health Event"],
+    "detail": {
+      "eventTypeCategory": ["issue"],
+      "service": ["EC2", "RDS"]
+    }
+  }
+  The target is a Lambda function or an SNS topic. A Lambda handler keeps the message short:
+
+  def handler(event, context):
+      detail = event["detail"]
+      subject = f"{detail['service']}: {detail['eventTypeCode']}"
+      # Send the short subject to the on-call topic. Do not send the full event body.
+      return subject
+
+  Removed: the cron job, the polling every minute, the need for a server to run the job, and the email to the whole team for every event. AWS now pushes only matching events, and the list of services is in one place.
+  Note: a rule can invoke the Lambda target, which needs its own permission. Test the rule before removing the script.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,40 @@
+id: aws-20826-running-400-servers-in-three-accounts
+technology: AWS
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Running 400 Servers in Three Accounts
+skills:
+- systems-manager
+- session-manager
+- run-command
+- patch-manager
+objectives:
+- Design one Systems Manager operating model across three accounts with access, patching, records and a staged rollout.
+statement: |
+  Case setting: a company runs about 400 EC2 servers in three AWS accounts, for a web shop, a support tool and an internal reporting app. Each team has its own way of reaching servers, and patching is done late. An audit found two open SSH ports, four servers with no recent patches, and no record of who started which shell. The company wants one way to reach, patch and record all of its servers, and it wants to keep the three accounts separate.
+
+  Design the operations model. Cover how each team reaches its servers, how patching is scheduled and reported, how shell and command records are kept, how the rollout is staged, how you test it, and what you measure after it goes live. Explain each Systems Manager feature in plain words, and say what you would not do.
+examples:
+- input: 'Scenario: Running 400 Servers in Three Accounts'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager.html
+- https://docs.aws.amazon.com/systems-manager/latest/userguide/run-command.html
+- https://docs.aws.amazon.com/systems-manager/latest/userguide/patch-manager.html
+- https://docs.aws.amazon.com/systems-manager/latest/userguide/maintenance-windows.html
+concepts:
+- AWS.ssm-operations
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Access: Session Manager in each account. Close the two open SSH ports after the new access works. Each team gets an IAM role with a tag condition, so the web team reaches only Team=web servers.
+  Patching: Patch Manager in each account, with one patch baseline per operating system, patch groups by tag, and a maintenance window per team. Each window installs updates and reports compliance.
+  Records: session logs and command output go to a central S3 bucket with a retention rule. CloudTrail records the API calls, including the user who started each session or command, in an organization trail if the company uses one.
+  Rollout: one account first, then the others. Start with a tagged group of about 10 servers, then the full group. Keep the old access for two weeks as a fallback, then remove it.
+  Test: check that each server appears as a managed node, run a harmless command with Run Command on every group, start one session per team, and confirm the logs appear in the bucket. Then run one patch window on the test group and check the compliance report.
+  Measure: the number of managed nodes, the percent of servers compliant after each window, open SSH ports (target zero), and the time from a patch release to the install.
+  Not to do: no shared keys, no root passwords in commands, no mixing of the three accounts into one role, and no full rollout without a small test group.
+grader: manual-review
+status: PUBLISHED

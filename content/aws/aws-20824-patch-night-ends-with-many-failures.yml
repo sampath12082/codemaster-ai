@@ -1,0 +1,39 @@
+id: aws-20824-patch-night-ends-with-many-failures
+technology: AWS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Patch Night Ends With Many Failures
+skills:
+- systems-manager
+- session-manager
+- run-command
+- patch-manager
+objectives:
+- Separate agent, disk and reboot failures during a patch window and plan the rerun.
+statement: |
+  Incident setting: a patch window started at 01:00 for 80 instances in a patch group. Patch Manager reports that 24 instances failed to install updates. Run Command shows Undeliverable for 9 of them. The other 15 show a failed status with an error about a full disk. Two web servers rebooted and did not come back for 20 minutes. The window ended at 03:00.
+
+  Diagnose the causes. Say which evidence you would check first, how you would tell the three groups apart, and what you do tonight. Then say what changes make the next patch night safer.
+examples:
+- input: 'Scenario: Patch Night Ends With Many Failures'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager.html
+- https://docs.aws.amazon.com/systems-manager/latest/userguide/run-command.html
+- https://docs.aws.amazon.com/systems-manager/latest/userguide/patch-manager.html
+- https://docs.aws.amazon.com/systems-manager/latest/userguide/maintenance-windows.html
+concepts:
+- AWS.ssm-operations
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Three groups, three causes.
+  - Undeliverable (9): the agent is not reaching Systems Manager, or the instance is not a managed node. Check describe-instance-information for the ping status, the instance role, and the network path. Fix the role or the route, then rerun for these only.
+  - Full disk (15): the update cannot write its files. Check disk use with the Run Command output or the instance metrics, free space in the package cache and logs, and extend the volume if needed.
+  - Two reboots that took 20 minutes: the reboot happened, but a service did not start. Check the system log of the instance and the service status. Look for a service that depends on something not started at boot.
+  Tonight: rerun the install for the 24 failed instances in small groups, after clearing space and fixing roles. Keep the reboot for the two web servers under watch, and confirm the health checks pass before you end the change.
+  Changes for next time: a pre-check job that reports disk space, agent status and role permissions before the window. Patch in smaller groups with a rollback plan. Check the reboot options and service start order. Keep the compliance report and the Run Command output as the record.
+grader: manual-review
+status: PUBLISHED
