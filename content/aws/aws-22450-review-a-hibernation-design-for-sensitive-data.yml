@@ -1,0 +1,35 @@
+id: aws-22450-review-a-hibernation-design-for-sensitive-data
+technology: AWS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review a Hibernation Design for Sensitive Data
+skills:
+- ec2
+- hibernation
+- instance-lifecycle
+objectives:
+- Review a hibernation design for sensitive memory, covering keys, logs and access.
+statement: |
+  A health tech team runs an app server that keeps sessions and a short-lived decryption key in memory. They want to hibernate the server at night to save money. Their design: enable hibernation, encrypt the root volume with the default key, and keep the logs on the same root volume. Hibernation saves the memory to the root volume, and the team says the data is safe because the volume is encrypted.
+
+  Review the design. Name the strengths and the risks, and the changes you would ask for. Say how you would test it.
+examples:
+- input: 'Scenario: Review a Hibernation Design for Sensitive Data'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/Hibernate.html
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/Stop_Start.html
+- https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_StopInstances.html
+concepts:
+- AWS.ec2-hibernation
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Strengths: the root is encrypted, and hibernation is a supported launch-time setting. The team has thought about the cost.
+  Risks: 1) Saved memory can hold a live decryption key and session data. Encryption protects the disk at rest, but anyone with rights over the key or the instance can read the saved state, so access rules must be strict. 2) The default key may be shared across more uses than the team wants. A customer managed key with a clear policy gives more control over who can read the volume. 3) The logs on the same volume will also be saved and restored, which can keep sensitive text around longer than planned. 4) Client connections drop when the server hibernates, and sessions in memory may time out on resume.
+  Changes: use a customer managed key for the root volume, with a key policy that allows only the app role. Send logs to a separate service that is not part of the hibernate state. Shorten the key lifetime, and reload keys on resume instead of trusting the saved copy. Review the session handling and plan for reconnects.
+  Tests: hibernate a test server, check the root volume and key policy, resume it, and confirm the session and key refresh work. Check that the logs are where the team expects.
+grader: manual-review
+status: PUBLISHED

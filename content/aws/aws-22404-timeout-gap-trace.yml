@@ -1,0 +1,47 @@
+id: aws-22404-timeout-gap-trace
+technology: AWS
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: How Long Is Too Long Without a Heartbeat
+skills:
+- auto-scaling
+- lifecycle-hooks
+- instance-setup
+objectives:
+- Trace a heartbeat timer and find where the timeout applies.
+statement: 'The script below models a lifecycle hook timer with a plain rule: each heartbeat restarts the timer, and if more than HEARTBEAT_TIMEOUT seconds pass since the last heartbeat (or since the start), the hook times out with the default result. The events list holds pairs of (time in seconds, action). A "complete" action ends the wait with CONTINUE. What does the script print?'
+reference_links:
+- https://docs.aws.amazon.com/autoscaling/ec2/userguide/lifecycle-hooks.html
+- https://docs.aws.amazon.com/autoscaling/ec2/APIReference/API_PutLifecycleHook.html
+- https://docs.aws.amazon.com/autoscaling/ec2/APIReference/API_CompleteLifecycleAction.html
+concepts:
+- AWS.ec2-lifecycle-hooks
+quiz:
+  snippet: |
+    HEARTBEAT_TIMEOUT = 300
+    DEFAULT_RESULT = "ABANDON"
+
+    def run(events):
+        last_seen = 0
+        for at, action in events:
+            if at - last_seen > HEARTBEAT_TIMEOUT:
+                return "timed out -> " + DEFAULT_RESULT
+            if action == "heartbeat":
+                last_seen = at
+            elif action == "complete":
+                return "completed -> CONTINUE"
+        return "still waiting"
+
+    print(run([(200, "heartbeat"), (450, "heartbeat"), (800, "complete")]))
+  options:
+  - completed -> CONTINUE
+  - timed out -> ABANDON
+  - still waiting
+  - timed out -> CONTINUE
+  answer: 1
+  explanation: Trace the loop. The first heartbeat at 200 is 200 seconds after the start, which is within 300, so the timer restarts at 200. The second heartbeat at 450 is 250 seconds after 200, which is still within 300, so the timer restarts at 450. The complete action at 800 is 350 seconds after 450. That is more than 300, so the check runs first and the hook times out with the default result, ABANDON. The output is "timed out -> ABANDON". The trap is to read the complete at 800 as a success. The timer is checked before the action is handled. In AWS terms, a late CompleteLifecycleAction does not save an instance that has already timed out. Plan heartbeats so no gap is longer than the timeout.
+grader: quiz
+status: PUBLISHED

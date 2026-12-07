@@ -1,0 +1,35 @@
+id: aws-22449-hibernate-fails-after-an-instance-type-change
+technology: AWS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Hibernate Fails After an Instance Type Change
+skills:
+- ec2
+- hibernation
+- instance-lifecycle
+objectives:
+- Diagnose a hibernate job that fails after a resize and fix the requirements check.
+statement: |
+  A team's nightly hibernate job worked for months. This week, the job fails for some servers with a hibernation error, and those servers keep running and cost money. The team changed the instance type from r5.large to a larger type last week, and they raised the root volume size to 200 GB. The servers that fail are the ones that were resized. Their launch template still has the hibernation option turned on.
+
+  Diagnose the problem. Name the first two checks you would make and the fix you would suggest.
+examples:
+- input: 'Scenario: Hibernate Fails After an Instance Type Change'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/Hibernate.html
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/Stop_Start.html
+- https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_StopInstances.html
+concepts:
+- AWS.ec2-hibernation
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Likely cause: the larger instance type has more RAM, and the hibernation requirements apply to it. Either the new size is above the RAM limit in the EC2 docs, or the instance type is not supported for hibernation. Also check whether a resized instance was launched with hibernation on at all: an instance that was not launched with it cannot be hibernated, and changing the type does not turn it on.
+  First checks: 1) Describe the failing instances and read their instance type, root volume encryption, and hibernation option. 2) Compare the instance type with the supported list and the RAM limit in the EC2 docs.
+  Fix: move the affected servers back to a supported type, or launch them again from the template with hibernation on and the required root settings. Fix the template so new launches use the right type. Add a pre-check in the nightly job that lists the servers that cannot hibernate, and reports them instead of failing silently.
+  Also: a server that fails to hibernate should not be left running without an alert. Set an alarm on the count of servers that are running after the job window.
+grader: manual-review
+status: PUBLISHED

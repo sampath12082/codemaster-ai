@@ -1,0 +1,36 @@
+id: aws-22438-keeping-disk-evidence-for-a-compliance-audit
+technology: AWS
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Keeping Disk Evidence for a Compliance Audit
+skills:
+- ec2
+- ebs
+- instance-lifecycle
+objectives:
+- Design a snapshot based way to keep disk evidence for an audit, with automation and proof.
+statement: |
+  A payroll software company runs a set of servers that process customer records. An audit rule says that the disk image of a server that handled an incident must be kept for 90 days after the server is removed. Most servers are replaced every few days. The servers are in an auto scaling group, so they are removed without a person in the loop. A payroll system is a set of software that calculates staff pay. You do not need to know payroll to answer this.
+
+  Write a case study answer. Explain the options for keeping the disk, the choice you would make, how the process is triggered, how the 90 day rule is enforced, and how you would prove it works to an auditor.
+examples:
+- input: 'Scenario: Keeping Disk Evidence for a Compliance Audit'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/preserving-volumes-on-termination.html
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/terminating-instances.html
+- https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_ModifyInstanceAttribute.html
+concepts:
+- AWS.ec2-root-volume-termination
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Options: (a) turn off Delete on termination for every root volume, and keep the volumes for 90 days. This keeps all disks, so the cost is high and the cleanup is hard. (b) Take a snapshot of the root volume when a server is flagged as an incident, using a lifecycle hook on termination or a removal job, and keep the snapshot for 90 days with a retention rule. (c) Keep the default and rely on a copy of logs elsewhere, which may not give the full disk the auditor needs.
+  Choice: option (b) for flagged servers only. The auto scaling group removes servers without a person, so the snapshot must be taken by automation, and a termination hook can wait while the snapshot runs.
+  Triggers and enforcement: the incident tool tags the instance. The termination hook checks the tag, starts the snapshot, and ends the hook only after the snapshot is complete. A retention rule, set in a snapshot lifecycle policy, deletes the snapshot after 90 days.
+  Proof: keep the policy, the hook code, a log of each snapshot with its time and tags, and a test record showing a flagged server's snapshot was kept and then deleted at day 90. Review the log with the audit team before the first audit.
+  Caution: check the exact retention and encryption rules with the compliance team. The technical design is only one part of the rule.
+grader: manual-review
+status: PUBLISHED

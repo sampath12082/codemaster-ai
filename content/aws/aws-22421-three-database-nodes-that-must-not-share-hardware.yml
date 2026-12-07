@@ -1,0 +1,38 @@
+id: aws-22421-three-database-nodes-that-must-not-share-hardware
+technology: AWS
+versions:
+- CURRENT
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Three Database Nodes That Must Not Share Hardware
+skills:
+- ec2
+- placement-groups
+- availability
+objectives:
+- Pick a placement group type for a small replicated store and state its limits.
+statement: |
+  A small payments team runs three database nodes for a replicated store. If two nodes share a rack and the rack fails, the store loses quorum and stops accepting writes. The nodes must sit in one Region, and two of the three zones must be usable for failover.
+
+  Interviewer question: which placement group type would you pick for these nodes, and what limits come with that choice?
+
+  Answer in your own words. Name the type, say why, state the limits that matter, and say how you would check the placement after launch.
+examples:
+- input: 'Scenario: Three Database Nodes That Must Not Share Hardware'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/placement-groups.html
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/placement-strategies.html
+- https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_CreatePlacementGroup.html
+concepts:
+- AWS.ec2-placement-groups
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Pick a spread placement group. Each node lands on separate hardware, so one rack failure takes out at most one node. Three nodes are well under the seven per zone limit, and a spread group can span zones, which matches the need for failover across zones.
+  Why not cluster: a cluster group keeps everything in one zone, so a zone failure would hit every node.
+  Why not partition: partition groups are for large distributed systems with many partitions. Three nodes is a poor fit, and the partition layout adds work you do not need.
+  Limits: seven running instances per zone for each spread group, and each node must be placed at launch or moved when stopped. The group does not replace backups or a quorum design.
+  Checks: describe the group, then describe each node and confirm it is in the group. Test a node stop and check that the cluster keeps quorum.
+grader: manual-review
+status: PUBLISHED

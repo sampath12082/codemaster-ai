@@ -1,0 +1,44 @@
+id: aws-22443-hibernate-checks-trace
+technology: AWS
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Which Checks Fail for a Server
+skills:
+- ec2
+- hibernation
+- instance-lifecycle
+objectives:
+- Trace the hibernation checks and find the one that fails.
+statement: The script below checks whether an instance can hibernate. The model uses three checks. Hibernation must be enabled at launch. The root volume must be encrypted. The root volume must be at least the RAM size plus 8 GB, where the 8 GB stands for the operating system in this model. The function returns a list of the checks that fail. The script checks one server with 16 GB of RAM and a 20 GB root volume, and prints the result. What does the script print?
+reference_links:
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/Hibernate.html
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/Stop_Start.html
+- https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_StopInstances.html
+concepts:
+- AWS.ec2-hibernation
+quiz:
+  snippet: |
+    def hibernate_problems(instance):
+        problems = []
+        if not instance["enabled_at_launch"]:
+            problems.append("not enabled at launch")
+        if not instance["root_encrypted"]:
+            problems.append("root not encrypted")
+        if instance["root_gb"] < instance["ram_gb"] + 8:
+            problems.append("root too small")
+        return problems
+
+    web = {"enabled_at_launch": True, "root_encrypted": True, "root_gb": 20, "ram_gb": 16}
+    print(hibernate_problems(web))
+  options:
+  - '[]'
+  - '[''root too small'']'
+  - '[''not enabled at launch'', ''root too small'']'
+  - '[''root not encrypted'']'
+  answer: 1
+  explanation: Trace each check. The server was enabled at launch, so the first check passes. The root is encrypted, so the second check passes. For the third check, the needed size is 16 plus 8, which is 24. The root is 20, and 20 is less than 24, so the check adds "root too small". The output is ['root too small']. The trap is to read 20 as bigger than 16 and stop there. Always add the RAM and the OS space together. In AWS terms, the root must hold the saved RAM and the operating system, so a root that looks big enough can still be too small. Size the root from the RAM and the OS, and leave some room.
+grader: quiz
+status: PUBLISHED

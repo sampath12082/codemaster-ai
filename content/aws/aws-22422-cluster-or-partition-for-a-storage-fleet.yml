@@ -1,0 +1,37 @@
+id: aws-22422-cluster-or-partition-for-a-storage-fleet
+technology: AWS
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Cluster or Partition for a Storage Fleet
+skills:
+- ec2
+- placement-groups
+- availability
+objectives:
+- Choose between cluster and partition groups for a replicated storage fleet.
+statement: |
+  A company runs a storage system that keeps copies of data across many servers. The system has about 60 servers in one zone at a time. Each server keeps copies of data blocks that other servers also hold. The team wants a rack failure to hit only a few servers, but they also want the servers to talk fast when they copy data during a repair.
+
+  The team is choosing between a cluster placement group and a partition placement group. Write a short design decision. State the choice, the reasons, the costs, and when you would choose the other option.
+examples:
+- input: 'Scenario: Cluster or Partition for a Storage Fleet'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/placement-groups.html
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/placement-strategies.html
+- https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_CreatePlacementGroup.html
+concepts:
+- AWS.ec2-placement-groups
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Decision: a partition placement group, with enough partitions across zones to match the copy factor.
+  Why: partition groups split instances into partitions on different racks. A rack failure only hits the partition on that rack, and the system can read copies from other partitions. This matches the failure goal.
+  Cost: the group has a limit of seven partitions per zone, so the layout must fit it. Repair traffic can cross partitions, which can be slower than a cluster group.
+  Why not cluster: a cluster group packs servers close for low latency, but all of them share the same failure domain. A rack failure can take out many copies at once.
+  When to choose cluster: the fleet runs one tightly coupled job where latency between every pair matters more than failure spread, and the job can be rerun if the zone fails.
+  Production angle: test the layout with a simulated rack failure, and check that the data copies stay available.
+grader: manual-review
+status: PUBLISHED

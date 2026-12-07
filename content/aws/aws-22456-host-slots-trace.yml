@@ -1,0 +1,45 @@
+id: aws-22456-host-slots-trace
+technology: AWS
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Which Instances Fit on a Host
+skills:
+- ec2
+- dedicated-hosts
+- tenancy
+- licensing
+objectives:
+- Trace a placement loop over a fixed host capacity and find what fits.
+statement: The script below models one Dedicated Host with 8 slots. Each instance uses as many slots as its size number. The script goes through the list in order. It places an instance when it fits in the free slots, and skips it when it does not. The function returns the placed names and the free slots left. What does the script print?
+reference_links:
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/dedicated-hosts-overview.html
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/dedicated-instance.html
+- https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_AllocateHosts.html
+concepts:
+- AWS.ec2-dedicated-hosts
+quiz:
+  snippet: |
+    HOST_SLOTS = 8
+
+    def place(instances):
+        used = 0
+        placed = []
+        for name, size in instances:
+            if used + size <= HOST_SLOTS:
+                used += size
+                placed.append(name)
+        return placed, HOST_SLOTS - used
+
+    print(place([("a", 4), ("b", 2), ("c", 4), ("d", 1), ("e", 2)]))
+  options:
+  - (['a', 'b', 'd'], 1)
+  - (['a', 'b', 'c'], 0)
+  - (['a', 'b', 'd', 'e'], 0)
+  - (['a', 'b'], 4)
+  answer: 0
+  explanation: Trace the loop with 8 slots. a takes 4, so 4 are used. b takes 2, so 6 are used. c needs 4, and 6 plus 4 is 10, which is more than 8, so c is skipped. d needs 1, and 6 plus 1 is 7, so d fits and 7 are used. e needs 2, and 7 plus 2 is 9, so e is skipped. The placed list is a, b, d, and 1 slot is free. The output is (['a', 'b', 'd'], 1). The trap is to stop at c, or to think skipped means the loop ends. The loop keeps going, so later smaller instances can still fit. In AWS terms, a host is a fixed amount of capacity, and an instance that does not fit must go to another host or wait.
+grader: quiz
+status: PUBLISHED

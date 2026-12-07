@@ -1,0 +1,46 @@
+id: aws-22417-spread-cap-trace
+technology: AWS
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Launching Nine Into a Spread Group
+skills:
+- ec2
+- placement-groups
+- availability
+objectives:
+- Trace a per zone cap in a loop and count what fits.
+statement: 'The script below models a spread placement group with a rule: at most SPREAD_LIMIT_PER_AZ instances can run in one zone. It tries to launch 9 instances in one zone. Each launch that fits is added to the list, and each launch past the cap is counted as refused. The function returns the number placed and the number refused. What does the script print?'
+reference_links:
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/placement-groups.html
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/placement-strategies.html
+- https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_CreatePlacementGroup.html
+concepts:
+- AWS.ec2-placement-groups
+quiz:
+  snippet: |
+    SPREAD_LIMIT_PER_AZ = 7
+
+    def launch_spread(count, az):
+        placed = []
+        refused = 0
+        for i in range(count):
+            if len(placed) < SPREAD_LIMIT_PER_AZ:
+                placed.append(az + "-" + str(i))
+            else:
+                refused += 1
+        return len(placed), refused
+
+    placed, refused = launch_spread(9, "us-east-1a")
+    print("placed=" + str(placed) + " refused=" + str(refused))
+  options:
+  - placed=9 refused=0
+  - placed=7 refused=2
+  - placed=6 refused=3
+  - placed=8 refused=1
+  answer: 1
+  explanation: 'The loop runs 9 times. The first 7 launches fit, because the list length is below 7 each time before adding. Launches 8 and 9 see a list of length 7, which is not below 7, so they are refused. The output is "placed=7 refused=2". The trap is to think the limit is 6 or 8, or to forget that the check happens before each add. In AWS terms, the limit is a real rule for spread groups: each zone can hold a fixed number of running instances, and a launch past the cap fails. Plan for the cap when you scale a spread group.'
+grader: quiz
+status: PUBLISHED

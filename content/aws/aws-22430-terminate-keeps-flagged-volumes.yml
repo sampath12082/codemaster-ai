@@ -1,0 +1,47 @@
+id: aws-22430-terminate-keeps-flagged-volumes
+technology: AWS
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Which Volumes Survive Termination
+skills:
+- ec2
+- ebs
+- instance-lifecycle
+objectives:
+- Trace the delete flags on a stop and then a terminate.
+statement: The script below keeps a list of EBS volumes for one instance. Each volume has a flag delete_on_termination. The stop function does nothing to the volumes. The terminate function returns the names of volumes whose flag is True, because those are the ones deleted. The script calls stop, then changes the flag of the "data" volume to True, then calls terminate and prints the list. What does the script print?
+reference_links:
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/preserving-volumes-on-termination.html
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/terminating-instances.html
+- https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_ModifyInstanceAttribute.html
+concepts:
+- AWS.ec2-root-volume-termination
+quiz:
+  snippet: |
+    volumes = {
+        "root": {"delete_on_termination": True},
+        "data": {"delete_on_termination": False},
+        "logs": {"delete_on_termination": True},
+    }
+
+    def stop(vols):
+        return vols
+
+    def terminate(vols):
+        return [name for name, v in vols.items() if v["delete_on_termination"]]
+
+    stop(volumes)
+    volumes["data"]["delete_on_termination"] = True
+    print(terminate(volumes))
+  options:
+  - '[''root'', ''logs'']'
+  - '[''root'', ''data'', ''logs'']'
+  - '[''data'']'
+  - '[]'
+  answer: 1
+  explanation: 'Trace it in order. stop returns the same dictionary and changes nothing, so the flags stay the same. Then the data flag is set to True. Now all three flags are True, and terminate returns the names in dictionary order: [''root'', ''data'', ''logs'']. The trap is to read the stop call as a step that deletes or resets the root, or to forget that the data flag was changed before terminate. In AWS terms, the instance stop keeps every volume, and the flags decide what terminate removes. Check the flags before a termination, not after.'
+grader: quiz
+status: PUBLISHED

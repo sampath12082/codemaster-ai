@@ -1,0 +1,45 @@
+id: aws-22457-license-count-is-zero-even-though-the-hosts-are-full
+technology: AWS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: License Count Is Zero Even Though the Hosts Are Full
+skills:
+- ec2
+- dedicated-hosts
+- tenancy
+- licensing
+objectives:
+- Find why instances skip the reserved hosts and fix the placement.
+statement: |
+  A company bought licenses that are counted per physical core on a Dedicated Host. A host resource group is set up with a rule that uses the host's cores. The team reserved two hosts, and the group shows the hosts as full. The license report, however, shows zero licensed cores in use. The launch script is below.
+
+  ```bash
+  #!/bin/bash
+  set -e
+  for n in 1 2; do
+    aws ec2 run-instances --region us-east-1 --image-id ami-0123456789abcdef0 \
+      --instance-type m5.2xlarge --count 1 --subnet-id subnet-0123456789abcdef0
+  done
+  ```
+
+  Find the cause. Then fix the script and say how you would check the report.
+examples:
+- input: 'Scenario: License Count Is Zero Even Though the Hosts Are Full'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/dedicated-hosts-overview.html
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/dedicated-instance.html
+- https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_AllocateHosts.html
+concepts:
+- AWS.ec2-dedicated-hosts
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the launch call has no placement option. The instances use the default tenancy, so they are not placed on the reserved hosts. The hosts stay empty of this team's instances, and the license count is zero. The fullness shown in the group came from something else, not from these instances.
+  Fix: add the host placement to each call, for example --placement "Tenancy=host,HostId=$HOST_ID", with the host ids saved when the hosts were reserved. Alternatively, launch with auto-placement on the host group, so EC2 picks a host with room. Check that the rule in the group matches the instance type.
+  Check: describe-hosts for each host lists its instances. The license report should now count the cores of each host that holds instances. Compare the count with the license count the company bought before the audit date.
+  Note: the bug is silent. The launch succeeds, so add a check in the script that prints the host of each instance.
+grader: manual-review
+status: PUBLISHED

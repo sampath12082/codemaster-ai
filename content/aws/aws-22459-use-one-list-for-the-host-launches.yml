@@ -1,0 +1,51 @@
+id: aws-22459-use-one-list-for-the-host-launches
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Use One List for the Host Launches
+skills:
+- ec2
+- dedicated-hosts
+- tenancy
+- licensing
+objectives:
+- Refactor repeated host launch lines into one list and one loop.
+statement: |
+  A script launches an instance onto each of three Dedicated Hosts. The host ids are typed into three copies of the same command. The script is below.
+
+  ```bash
+  #!/bin/bash
+  set -e
+  aws ec2 run-instances --region us-east-1 --image-id ami-0123456789abcdef0 --instance-type m5.large --count 1 --placement "Tenancy=host,HostId=h-0aaaaaaaaaaaaaaa1"
+  aws ec2 run-instances --region us-east-1 --image-id ami-0123456789abcdef0 --instance-type m5.large --count 1 --placement "Tenancy=host,HostId=h-0bbbbbbbbbbbbbbb2"
+  aws ec2 run-instances --region us-east-1 --image-id ami-0123456789abcdef0 --instance-type m5.large --count 1 --placement "Tenancy=host,HostId=h-0ccccccccccccccc3"
+  ```
+
+  Refactor the script so the host ids are kept in one list, and one loop launches an instance onto each host. Keep the same region, AMI, type and placement format. Explain in one sentence why one list is safer than three copies.
+examples:
+- input: 'Scenario: Use One List for the Host Launches'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/dedicated-hosts-overview.html
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/dedicated-instance.html
+- https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_AllocateHosts.html
+concepts:
+- AWS.ec2-dedicated-hosts
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  #!/bin/bash
+  set -e
+  REGION="us-east-1"
+  AMI_ID="ami-0123456789abcdef0"
+  HOST_IDS=(h-0aaaaaaaaaaaaaaa1 h-0bbbbbbbbbbbbbbb2 h-0ccccccccccccccc3)
+
+  # Launch one instance onto each host in the list.
+  for host in "${HOST_IDS[@]}"; do
+    aws ec2 run-instances --region "$REGION" --image-id "$AMI_ID" --instance-type m5.large --count 1 --placement "Tenancy=host,HostId=$host"
+  done
+  Why: with one list, a host is added or removed in one place, and the copies cannot drift apart over time.
+grader: manual-review
+status: PUBLISHED

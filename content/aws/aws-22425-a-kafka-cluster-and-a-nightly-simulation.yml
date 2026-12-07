@@ -1,0 +1,36 @@
+id: aws-22425-a-kafka-cluster-and-a-nightly-simulation
+technology: AWS
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: A Kafka Cluster and a Nightly Simulation
+skills:
+- ec2
+- placement-groups
+- availability
+objectives:
+- Choose placement groups for a replicated broker cluster and a latency sensitive job.
+statement: |
+  A company runs two workloads on EC2. The first is a Kafka cluster with nine brokers. It must keep working when one rack or one Availability Zone fails. The second is a nightly simulation. Its 40 instances talk to each other all the time, and the job runs for about two hours. A slow network slows the whole job, and the job can be rerun if it fails.
+
+  Write a case study answer. Pick a placement group type for each workload. Explain the reasons, the limits that matter, and what you would check after launch. Explain the one design choice you would reject.
+examples:
+- input: 'Scenario: A Kafka Cluster and a Nightly Simulation'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/placement-groups.html
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/placement-strategies.html
+- https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_CreatePlacementGroup.html
+concepts:
+- AWS.ec2-placement-groups
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Kafka cluster: use a partition placement group across three zones, with three partitions in each zone or as the layout requires within the seven per zone limit. Brokers in different partitions use different racks, so a rack failure hits only some partitions. The replication factor and the producer settings decide whether data survives a zone failure. The group does not do that work on its own.
+  Simulation: use a cluster placement group in one zone. Its instances sit close together, which keeps the chatter between them fast. The job can be rerun, so the single zone is an acceptable risk. Save checkpoints outside the zone so a rerun can resume.
+  Limits: cluster groups stay in one zone. Partition groups allow seven partitions per zone. Launch all the simulation instances in one request, to reduce capacity failures.
+  Rejected design: putting the simulation in a spread group across zones. Spread groups cap each zone and give no latency guarantee, so the job would be slower without a real gain.
+  Checks after launch: describe each group, confirm the broker partition numbers and the simulation zone, and run a rack or zone failure test on the Kafka cluster before the production launch.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,37 @@
+id: aws-22448-hibernate-stop-or-keep-running
+technology: AWS
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Hibernate, Stop or Keep Running
+skills:
+- ec2
+- hibernation
+- instance-lifecycle
+objectives:
+- Choose between keeping, stopping or hibernating servers with a slow load.
+statement: |
+  A team runs a group of search servers. Each server takes 15 minutes to load its index on start. Traffic is high during the day and near zero at night. The team has three choices: (a) keep the servers running all day and night, (b) stop them at night and load the index again each morning, or (c) hibernate them at night, so the index is in memory when they start.
+
+  Write a short design decision. State the choice, the reasons, the costs and risks, and when you would choose the other options.
+examples:
+- input: 'Scenario: Hibernate, Stop or Keep Running'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/Hibernate.html
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/Stop_Start.html
+- https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_StopInstances.html
+concepts:
+- AWS.ec2-hibernation
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Decision: option (c) for the servers that meet the hibernation requirements, and (b) for any that do not.
+  Why: hibernation keeps the index in memory, so the morning start skips the 15 minute load, and it saves the instance hours at night. Keeping the servers running (a) is simplest, but it pays for idle hours all night.
+  Costs and risks: hibernated servers still pay for the EBS storage of the saved memory. The root must be encrypted and large enough. The index must be rebuildable, because the saved state is not a backup.
+  When to choose (a): when the morning start must be instant and the team cannot test the hibernation path. Night cost is the price of simplicity.
+  When to choose (b): when the server type is too large for hibernation, or the index is not safe to keep in saved memory.
+  Production angle: test a full morning start after hibernation, and alarm if the start time grows past the target.
+grader: manual-review
+status: PUBLISHED

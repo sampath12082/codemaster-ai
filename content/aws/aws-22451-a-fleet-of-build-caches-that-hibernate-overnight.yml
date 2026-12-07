@@ -1,0 +1,36 @@
+id: aws-22451-a-fleet-of-build-caches-that-hibernate-overnight
+technology: AWS
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: A Fleet of Build Caches That Hibernate Overnight
+skills:
+- ec2
+- hibernation
+- instance-lifecycle
+objectives:
+- Plan which caches hibernate, how to test the start time and how to handle the rest.
+statement: |
+  A software company runs 30 build cache servers. Each cache loads a large set of artifacts into memory, and the load takes about 25 minutes. The caches are busy from 8 a.m. to 8 p.m. local time. Engineers complain that builds are slow for the first half hour after a cache starts. Finance asks for a lower bill. Some caches run a version of the operating system that the team has not tested with hibernation.
+
+  Write a case study answer. Explain the options, the choice you would make, the rules for which caches hibernate, how you would test the start time, and how you would handle a cache that cannot hibernate.
+examples:
+- input: 'Scenario: A Fleet of Build Caches That Hibernate Overnight'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/Hibernate.html
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/Stop_Start.html
+- https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_StopInstances.html
+concepts:
+- AWS.ec2-hibernation
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Options: (a) keep all caches running, which is simple but costs the most. (b) Stop the caches at night and reload them each morning, which is cheap but slow. (c) Hibernate the caches that meet the requirements, and keep the rest running or stopped.
+  Choice: option (c), with a rule. A cache hibernates only if its instance type is on the supported list, its RAM is under the limit in the EC2 docs, its root volume is encrypted and large enough, and it was launched with hibernation on. The launch template enforces the settings for new caches.
+  Testing: tune the start time with a test fleet. Measure the time from start to the first warm response, for a hibernated and a stopped cache. Confirm the artifacts in memory match the source after a resume. Test the operating system version before you enable hibernation for it, and keep untested versions on option (b).
+  Caches that cannot hibernate: stop them at night and warm them with a pre-load job in the morning, which runs before the 8 a.m. peak. Alarm if the job misses a cache.
+  Business note: the saving is the night hours of the hibernated caches, minus the storage for the saved memory. Report that number with the start time gain, so the team and finance see the trade-off. Keep the artifacts safe at the source, since a saved memory is not a backup.
+grader: manual-review
+status: PUBLISHED

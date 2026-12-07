@@ -1,0 +1,36 @@
+id: aws-22463-review-auto-placement-on-a-host-group
+technology: AWS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review Auto Placement on a Host Group
+skills:
+- ec2
+- dedicated-hosts
+- tenancy
+- licensing
+objectives:
+- Review auto placement on a host group, covering capacity, recovery and licensing.
+statement: |
+  A platform team runs an auto scaling group on Dedicated Hosts for a licensed database. They put the hosts in a host resource group with auto placement on, so new instances are placed on any host in the group with room. They set the group to scale on CPU load. The design was approved because it looks simple and uses the licensed cores well.
+
+  Review the design. Name what works, what is risky, and the changes you would ask for. Say how you would test the scale-out and the host failure case.
+examples:
+- input: 'Scenario: Review Auto Placement on a Host Group'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/dedicated-hosts-overview.html
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/dedicated-instance.html
+- https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_AllocateHosts.html
+concepts:
+- AWS.ec2-dedicated-hosts
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  What works: auto placement keeps instances on hosts in the group, so the license count stays inside the rule. The group scales on load, which fits the need.
+  Risks: 1) Scaling by CPU alone can add an instance that needs a host with room, and if no host has room, the launch fails. The team must plan spare hosts, or the scale-out stalls. 2) A host can fail. Host recovery settings decide what happens to the instances, and the team must know the setting and the time it takes. 3) The license rule counts cores, so a scale-out that adds a host changes the license count. Check that the rule and the budget agree. 4) Auto placement hides which host an instance is on, so the audit needs a report.
+  Changes: keep one or two spare hosts in the group, set host recovery on, alarm on capacity in the group, and add a daily report of host and instance placement.
+  Tests: scale out past the free capacity and check the alarm and the result. Stop a host in a test group and confirm the recovery setting moves or restores the instances as expected.
+grader: manual-review
+status: PUBLISHED

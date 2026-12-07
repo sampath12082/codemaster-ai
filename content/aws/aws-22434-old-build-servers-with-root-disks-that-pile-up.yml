@@ -1,0 +1,37 @@
+id: aws-22434-old-build-servers-with-root-disks-that-pile-up
+technology: AWS
+versions:
+- CURRENT
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Old Build Servers With Root Disks That Pile Up
+skills:
+- ec2
+- ebs
+- instance-lifecycle
+objectives:
+- Decide the root volume rule for a replaced fleet and how to find leftover disks.
+statement: |
+  A build team runs a fleet of build servers. Each server is replaced every week. The team has noticed that old root disks remain in the account, and they cost money. Some team members say to turn the flag off, so the disks can be inspected. Others say to delete them and move on.
+
+  Interviewer question: how would you decide what happens to root volumes in this fleet, and how would you keep the account clean?
+
+  Answer in your own words. Cover the default behaviour, when to keep a root disk, what to do with a disk you need, and how you would find the leftovers.
+examples:
+- input: 'Scenario: Old Build Servers With Root Disks That Pile Up'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/preserving-volumes-on-termination.html
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/terminating-instances.html
+- https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_ModifyInstanceAttribute.html
+concepts:
+- AWS.ec2-root-volume-termination
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Default first: keep the default (delete the root on termination) for disposable build servers. A replaced server has no data that must survive, so the disk should go with it.
+  Keep a disk only for a reason: if a build failed and needs investigation, take a snapshot of the root volume before termination, then let the root delete. A snapshot is cheaper and easier to find than a live volume with the flag turned off.
+  Leftovers: find volumes in the available state, which means not attached to any instance. Tag new volumes with the fleet name and the date. Run a scheduled check that lists and reports untagged or old volumes, and a delete step after a set number of days.
+  Interview point: the flag decides the outcome of termination, so the team must agree on the rule and then build it into the template. Relying on people to remember is not a plan.
+grader: manual-review
+status: PUBLISHED
