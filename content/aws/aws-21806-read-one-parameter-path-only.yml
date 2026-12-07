@@ -1,0 +1,55 @@
+id: aws-21806-read-one-parameter-path-only
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Read One Parameter Path Only
+skills:
+- iam
+- ssm-parameter-store
+- least-privilege
+objectives:
+- Write a least-privilege read policy for one parameter path, and test each result.
+statement: |
+  Write one identity policy in JSON for a role named app-reader. The policy must let the role read one group of settings stored in AWS Systems Manager Parameter Store. The settings have the path /app/prod/. The region is us-east-1 and the account is 111122223333.
+
+  Input: the role name and the path above.
+  Expected result:
+  - Allowed: GetParameter on /app/prod/db-host.
+  - Denied: GetParameter on /app/dev/db-host (a different path).
+  - Denied: PutParameter on /app/prod/db-host (the role only reads).
+
+  Constraints:
+  - Use one statement.
+  - The action must be ssm:GetParameter only. Do not use ssm:*.
+  - The resource must be the parameter path with a trailing wildcard. Do not use all resources.
+  - Do not add a Deny statement.
+examples:
+- input: 'Scenario: Read One Parameter Path Only'
+  output: One policy with a single Allow statement for ssm:GetParameter on the /app/prod/ parameter path
+reference_links:
+- https://docs.aws.amazon.com/wellarchitected/latest/security-pillar/welcome.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html
+- https://docs.aws.amazon.com/wellarchitected/latest/security-pillar/sec_permissions_least_privileges.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_access-advisor.html
+concepts:
+- AWS.secfw-defence-least-privilege
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  {
+    "Version": "2012-10-17",
+    "Statement": [
+      {
+        "Sid": "ReadProdSettings",
+        "Effect": "Allow",
+        "Action": "ssm:GetParameter",
+        "Resource": "arn:aws:ssm:us-east-1:111122223333:parameter/app/prod/*"
+      }
+    ]
+  }
+  Why the denied cases are denied: PutParameter is not in the Allow, and /app/dev/ does not match the resource. Both fall to the implicit deny.
+  Check with the IAM policy simulator, one call at a time.
+grader: manual-review
+status: PUBLISHED

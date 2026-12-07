@@ -1,0 +1,41 @@
+id: aws-21811-a-batch-role-with-full-admin-rights
+technology: AWS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: A Batch Role With Full Admin Rights
+skills:
+- iam
+- access-analyzer
+- least-privilege
+objectives:
+- Narrow an over-broad role safely, using usage data, a test and a rollback plan.
+statement: |
+  An audit finds that the nightly report job uses an IAM role named nightly-report. The role has the AdministratorAccess policy. The job reads one bucket and writes one summary file to another bucket.
+
+  The team wants to narrow the role without breaking the job. The job has run for two years, and nobody knows every action it uses.
+
+  Describe the steps, in order, that you would take. Name the AWS feature for each step. Say how you would confirm the job still works, and what you would do if it fails after the change.
+examples:
+- input: 'Scenario: A Batch Role With Full Admin Rights'
+  output: An ordered plan with the AWS feature at each step, a test, and a rollback
+reference_links:
+- https://docs.aws.amazon.com/wellarchitected/latest/security-pillar/welcome.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html
+- https://docs.aws.amazon.com/wellarchitected/latest/security-pillar/sec_permissions_least_privileges.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_access-advisor.html
+concepts:
+- AWS.secfw-defence-least-privilege
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  1. Look at IAM Access Advisor for the role. It shows which services the role used recently. This shows the scope, not the exact actions.
+  2. Use IAM Access Analyzer policy generation. It builds a draft policy from CloudTrail activity over a period that covers a full job cycle, such as a month. CloudTrail must be on for the generated policy to be complete.
+  3. Review the draft. Keep only the actions the job needs. Scope the resources to the two buckets.
+  4. Test in a non-production account or with a copy of the data. Use the IAM policy simulator to check the key calls.
+  5. Keep the old policy so you can roll back. Attach the narrower policy, then watch CloudTrail for AccessDenied events over a few job cycles.
+  6. Remove AdministratorAccess only when the test is clean.
+  If the job fails: read the AccessDenied event in CloudTrail, add only the missing action on the one resource, and run again. Do not put AdministratorAccess back.
+grader: manual-review
+status: PUBLISHED

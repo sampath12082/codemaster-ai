@@ -1,0 +1,39 @@
+id: aws-21809-layers-for-a-public-api
+technology: AWS
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Layers for a Public API
+skills:
+- api-gateway
+- waf
+- least-privilege
+objectives:
+- Choose defence layers for a public API, and explain the trade-offs.
+statement: |
+  A team is building a public API for a mobile app. The API runs on AWS Lambda behind Amazon API Gateway, and it reads from one DynamoDB table.
+
+  The team must choose how web requests are filtered. Two options are on the table: AWS WAF rules on the API (managed rules that AWS keeps up to date), or a custom filter written in the Lambda code.
+
+  Recommend one option for the edge, and say how identity and permissions fit in. Name at least one trade-off. Then say when the other option would be the better choice.
+examples:
+- input: 'Scenario: Layers for a Public API'
+  output: A recommendation with identity, one named trade-off, and a case where the other option fits
+reference_links:
+- https://docs.aws.amazon.com/wellarchitected/latest/security-pillar/welcome.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html
+- https://docs.aws.amazon.com/wellarchitected/latest/security-pillar/sec_permissions_least_privileges.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_access-advisor.html
+concepts:
+- AWS.secfw-defence-least-privilege
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Recommendation: put AWS WAF with AWS managed rules in front of the API as the first layer. It filters common web attacks before the code runs, and AWS keeps the rules up to date. Keep the custom filter for business rules that only the app knows, such as a per-user limit.
+  Identity: every request still needs authorisation at the API (for example a token from Amazon Cognito or an IAM check). The Lambda role should only allow the actions it needs on this one table, such as GetItem and PutItem on that table's ARN.
+  Trade-off: WAF adds a monthly cost for rules and requests, and it is one more thing to tune, so false blocks must be watched. A custom filter costs nothing extra but is harder to keep consistent and test.
+  Do not use WAF to replace authorisation. It filters traffic; it does not decide who a user is.
+  The custom filter is the better choice when the rule depends on app data that the edge cannot see.
+grader: manual-review
+status: PUBLISHED

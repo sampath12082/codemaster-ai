@@ -1,0 +1,65 @@
+id: aws-21818-open-high-findings-count
+technology: AWS
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: What Does the Triage Script Print?
+skills:
+- security-hub
+- findings
+- security-standards
+objectives:
+- Predict the output of a triage count that reads severity, record state and workflow status.
+statement: |
+  Security Hub findings have a severity label and two status fields. RecordState is ACTIVE or ARCHIVED. Workflow is NEW, NOTIFIED, RESOLVED or SUPPRESSED.
+
+  The script below uses a small copy of these fields. It counts the findings that need action: ACTIVE, not SUPPRESSED, and severity CRITICAL or HIGH. It keeps the title of the last one it counts.
+
+  Read the script, then answer: what does it print, and why?
+reference_links:
+- https://docs.aws.amazon.com/securityhub/latest/userguide/what-is-securityhub.html
+- https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-findings.html
+- https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-standards-fsbp.html
+- https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-cross-region-aggregation.html
+concepts:
+- AWS.secfw-security-hub
+quiz:
+  snippet: |
+    findings = [
+        {"title": "S3 bucket is public", "severity": "CRITICAL", "record_state": "ACTIVE", "workflow": "NEW"},
+        {"title": "Root user has no MFA", "severity": "HIGH", "record_state": "ACTIVE", "workflow": "SUPPRESSED"},
+        {"title": "Old password policy", "severity": "LOW", "record_state": "ACTIVE", "workflow": "NEW"},
+        {"title": "Port 22 open to the internet", "severity": "HIGH", "record_state": "ARCHIVED", "workflow": "NEW"},
+        {"title": "Unused access key", "severity": "HIGH", "record_state": "ACTIVE", "workflow": "NEW"},
+    ]
+    count = 0
+    last = ""
+    for f in findings:
+        if f["record_state"] == "ACTIVE" and f["workflow"] != "SUPPRESSED":
+            if f["severity"] in ["CRITICAL", "HIGH"]:
+                count += 1
+                last = f["title"]
+    print(count)
+    print(last)
+  options:
+  - |
+    2
+    Unused access key
+  - |
+    2
+    S3 bucket is public
+  - |
+    3
+    Root user has no MFA
+  - |
+    1
+    S3 bucket is public
+  answer: 0
+  explanation: |
+    The output is 2, then Unused access key. The S3 finding counts (ACTIVE, not suppressed, CRITICAL). The root user finding is skipped because its workflow is SUPPRESSED. The old password policy is skipped because it is LOW. The port 22 finding is skipped because it is ARCHIVED. The unused access key counts (ACTIVE, not suppressed, HIGH), so it is the last title saved.
+    Option 2 forgets that the last counted title is the access key, not the S3 bucket. Option 3 counts a suppressed finding. Option 4 is wrong on the count.
+    Lesson: a work queue should count active findings that are not suppressed, and it should skip archived ones. Check the status fields before you trust a count.
+grader: quiz
+status: PUBLISHED

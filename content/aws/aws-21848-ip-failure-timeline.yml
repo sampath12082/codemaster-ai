@@ -1,0 +1,62 @@
+id: aws-21848-ip-failure-timeline
+technology: AWS
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: What Does the Failed Sign-In Script Print?
+skills:
+- detective
+- investigation
+- log-analysis
+objectives:
+- Predict the output of a script that counts failures from one IP and keeps the first time seen.
+statement: |
+  A security analyst has a short list of sign-in events. Each event has a time, an IP address, an event name and a result. The script below counts the failed sign-ins from one IP address. It also keeps the time of the first failure it finds.
+
+  Read the script, then answer: what does it print, and why?
+reference_links:
+- https://docs.aws.amazon.com/detective/latest/userguide/what-is-detective.html
+- https://docs.aws.amazon.com/guardduty/latest/ug/what-is-guardduty.html
+- https://docs.aws.amazon.com/cli/latest/reference/detective/index.html
+concepts:
+- AWS.secfw-detective
+quiz:
+  snippet: |
+    events = [
+        {"time": "2026-03-01T09:00", "ip": "203.0.113.9", "event": "ConsoleLogin", "result": "Failure"},
+        {"time": "2026-03-01T09:02", "ip": "198.51.100.4", "event": "ConsoleLogin", "result": "Success"},
+        {"time": "2026-03-01T09:05", "ip": "203.0.113.9", "event": "ConsoleLogin", "result": "Failure"},
+        {"time": "2026-03-01T09:07", "ip": "203.0.113.9", "event": "ConsoleLogin", "result": "Success"},
+        {"time": "2026-03-01T09:10", "ip": "203.0.113.9", "event": "ListBuckets", "result": "Success"},
+    ]
+    failed = 0
+    first_time = ""
+    for e in events:
+        if e["ip"] == "203.0.113.9" and e["result"] == "Failure":
+            failed += 1
+            if first_time == "":
+                first_time = e["time"]
+    print(failed)
+    print(first_time)
+  options:
+  - |
+    2
+    2026-03-01T09:00
+  - |
+    2
+    2026-03-01T09:05
+  - |
+    3
+    2026-03-01T09:00
+  - |
+    1
+    2026-03-01T09:07
+  answer: 0
+  explanation: |
+    The output is 2, then 2026-03-01T09:00. There are two Failure events from 203.0.113.9, at 09:00 and 09:05. The first one the loop sees is at 09:00, and the script keeps that time.
+    Option 2 gives the second failure time, but the script keeps the first. Option 3 counts a success, which is wrong. Option 4 picks a success event and a count of one, which is also wrong.
+    In Detective, a timeline for an IP address shows this kind of activity in order. The first failure often marks when an attacker started trying. Read a timeline in order, and count only the events that match.
+grader: quiz
+status: PUBLISHED

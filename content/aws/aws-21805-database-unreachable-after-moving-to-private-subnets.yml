@@ -1,0 +1,40 @@
+id: aws-21805-database-unreachable-after-moving-to-private-subnets
+technology: AWS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Database Unreachable After Moving to Private Subnets
+skills:
+- defence-in-depth
+- least-privilege
+- iam
+objectives:
+- Find why a stateless network ACL blocks database replies, and why a security group is not the cause.
+statement: |
+  A web app runs on EC2 instances in subnet 10.0.1.0/24. The team moved its PostgreSQL database into a private subnet, 10.0.2.0/24. The database security group allows TCP 5432 from the app's security group. The app instances can no longer connect.
+
+  The app's security group allows all outbound traffic. The database subnet's network ACL has these rules:
+  Inbound: 100 ALLOW TCP 5432 from 10.0.1.0/24; * DENY all
+  Outbound: 100 ALLOW TCP to destination port 5432, to 10.0.1.0/24; * DENY all
+
+  Explain the most likely cause. Then give the fix. Say why the security group rule is not the problem.
+examples:
+- input: 'Scenario: Database Unreachable After Moving to Private Subnets'
+  output: A cause that names the stateless network ACL, and a fix that opens the outbound reply ports
+reference_links:
+- https://docs.aws.amazon.com/wellarchitected/latest/security-pillar/welcome.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html
+- https://docs.aws.amazon.com/wellarchitected/latest/security-pillar/sec_permissions_least_privileges.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_access-advisor.html
+concepts:
+- AWS.secfw-defence-least-privilege
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the network ACL is stateless. It does not remember that an inbound connection was allowed. The app connects from a random high port, and the database replies from TCP 5432 back to that port. That reply is outbound from the database subnet, and the outbound rule allows only destination port 5432. So the reply matches no allow rule and is denied by the * rule.
+  Fix: change the outbound rule on the database subnet's network ACL to allow TCP to destination ports 1024-65535 for 10.0.1.0/24. Check that the app subnet's network ACL allows the reply coming back in.
+  Why the security group is not the cause: a security group is stateful. It allows the reply automatically once the connection is allowed.
+  Test: connect from an app instance with psql, and confirm that a connection from outside 10.0.1.0/24 is still refused.
+grader: manual-review
+status: PUBLISHED

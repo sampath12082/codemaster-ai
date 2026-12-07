@@ -1,0 +1,48 @@
+id: aws-21822-merge-two-finding-queries-into-one
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Merge Two Finding Queries Into One
+skills:
+- security-hub
+- refactoring
+- cli
+objectives:
+- Merge two near-identical filter queries into one without changing the result.
+statement: |
+  A team runs this script to save two files of active findings. The two commands differ only in the severity value.
+
+  ```bash
+  aws securityhub get-findings --max-items 100 \
+    --filters '{"SeverityLabel":[{"Value":"CRITICAL","Comparison":"EQUALS"}],"RecordState":[{"Value":"ACTIVE","Comparison":"EQUALS"}]}' \
+    > critical.json
+  aws securityhub get-findings --max-items 100 \
+    --filters '{"SeverityLabel":[{"Value":"HIGH","Comparison":"EQUALS"}],"RecordState":[{"Value":"ACTIVE","Comparison":"EQUALS"}]}' \
+    > high.json
+  ```
+
+  Refactor the script into one command that saves one file with active findings of both severities. Keep the same filter fields. Then say in one sentence why this is the same query, and how you would check that the count matches the two files added together.
+examples:
+- input: 'Scenario: Merge Two Finding Queries Into One'
+  output: One get-findings command with both severity values in the SeverityLabel list, and one check
+reference_links:
+- https://docs.aws.amazon.com/securityhub/latest/userguide/what-is-securityhub.html
+- https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-findings.html
+- https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-standards-fsbp.html
+- https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-cross-region-aggregation.html
+concepts:
+- AWS.secfw-security-hub
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  ```bash
+  aws securityhub get-findings --max-items 100 \
+    --filters '{"SeverityLabel":[{"Value":"CRITICAL","Comparison":"EQUALS"},{"Value":"HIGH","Comparison":"EQUALS"}],"RecordState":[{"Value":"ACTIVE","Comparison":"EQUALS"}]}' \
+    > urgent.json
+  ```
+  Why it is the same: values inside one filter field are combined with OR, and different filter fields are combined with AND. So the one command returns the CRITICAL active findings and the HIGH active findings.
+  Check: run the old script and the new command in a test account. Compare the count of findings, and confirm that the new count equals the two old counts added together, taking care with the page limit.
+grader: manual-review
+status: PUBLISHED

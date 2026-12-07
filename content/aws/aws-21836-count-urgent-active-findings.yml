@@ -1,0 +1,63 @@
+id: aws-21836-count-urgent-active-findings
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Count Urgent Active Findings
+skills:
+- inspector
+- boto3
+- pagination
+objectives:
+- Write a boto3 function that counts urgent active Inspector findings across all pages.
+statement: |
+  Write a Python function count_urgent(client). The client is a boto3 inspector2 client, already created for the account. The function must count the findings that are ACTIVE and whose severity is CRITICAL or HIGH. It returns the total as an integer.
+
+  Use the list_findings call with a filterCriteria argument. Use the keys findingStatus and severity inside it. The call returns one page at a time. If the response has a nextToken, send the call again with that token, until there is no nextToken.
+
+  Input: an inspector2 client.
+  Expected result: the total number of matching findings across all pages.
+  Example: page 1 returns 3 matching findings and a nextToken. Page 2 returns 1 matching finding and no nextToken. The function returns 4.
+
+  Constraints:
+  - One list_findings call per page.
+  - Let the API filter. Do not fetch all findings and filter them in Python.
+  - Keep the function short and readable.
+examples:
+- input: 'Scenario: Count Urgent Active Findings'
+  output: A function that loops over list_findings pages with filterCriteria and returns the total, which is 4 for the example
+reference_links:
+- https://docs.aws.amazon.com/inspector/latest/user/what-is-inspector.html
+- https://docs.aws.amazon.com/inspector/latest/user/scanning-ec2.html
+- https://docs.aws.amazon.com/inspector/latest/user/scanning-ecr.html
+- https://docs.aws.amazon.com/inspector/latest/user/scanning-lambda.html
+concepts:
+- AWS.secfw-inspector
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  def count_urgent(client):
+      # Count ACTIVE findings with severity CRITICAL or HIGH, across all pages.
+      total = 0
+      token = None
+      while True:
+          kwargs = {
+              "filterCriteria": {
+                  "findingStatus": [{"comparison": "EQUALS", "value": "ACTIVE"}],
+                  "severity": [
+                      {"comparison": "EQUALS", "value": "CRITICAL"},
+                      {"comparison": "EQUALS", "value": "HIGH"},
+                  ],
+              }
+          }
+          if token is not None:
+              kwargs["nextToken"] = token
+          page = client.list_findings(**kwargs)
+          total += len(page.get("findings", []))
+          token = page.get("nextToken")
+          if token is None:
+              return total
+  Why: the filter asks the API for only the findings we want. The loop follows the token, so it never stops early at page one. The example gives 3 + 1 = 4.
+grader: manual-review
+status: PUBLISHED

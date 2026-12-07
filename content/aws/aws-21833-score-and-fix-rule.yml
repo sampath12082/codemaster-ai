@@ -1,0 +1,60 @@
+id: aws-21833-score-and-fix-rule
+technology: AWS
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: What Does the Patch Rule Script Print?
+skills:
+- inspector
+- vulnerability-scanning
+- patching
+objectives:
+- Predict the output of a rule that combines an Inspector score with the fix-available field.
+statement: |
+  Amazon Inspector gives each finding a score. It also says whether a fix is available: YES, NO or PARTIAL.
+
+  Your team has this rule: patch a finding within 7 days when its score is 7.0 or higher and a fix is available (YES). The script below applies the rule to five findings. Read it, then say what it prints and why.
+reference_links:
+- https://docs.aws.amazon.com/inspector/latest/user/what-is-inspector.html
+- https://docs.aws.amazon.com/inspector/latest/user/scanning-ec2.html
+- https://docs.aws.amazon.com/inspector/latest/user/scanning-ecr.html
+- https://docs.aws.amazon.com/inspector/latest/user/scanning-lambda.html
+concepts:
+- AWS.secfw-inspector
+quiz:
+  snippet: |
+    findings = [
+        {"cve": "CVE-2026-0001", "score": 8.1, "fix_available": "YES", "resource": "i-0aaa"},
+        {"cve": "CVE-2026-0002", "score": 9.8, "fix_available": "NO", "resource": "i-0bbb"},
+        {"cve": "CVE-2026-0003", "score": 6.5, "fix_available": "YES", "resource": "i-0ccc"},
+        {"cve": "CVE-2026-0004", "score": 7.0, "fix_available": "PARTIAL", "resource": "i-0ddd"},
+        {"cve": "CVE-2026-0005", "score": 7.5, "fix_available": "YES", "resource": "i-0eee"},
+    ]
+    due = []
+    for f in findings:
+        if f["score"] >= 7.0 and f["fix_available"] == "YES":
+            due.append(f["resource"])
+    print(len(due))
+    print(due[-1])
+  options:
+  - |
+    2
+    i-0eee
+  - |
+    2
+    i-0aaa
+  - |
+    3
+    i-0eee
+  - |
+    1
+    i-0aaa
+  answer: 0
+  explanation: |
+    The output is 2, then i-0eee. Two findings pass both tests: CVE-2026-0001 (8.1, YES) and CVE-2026-0005 (7.5, YES). The last one added is i-0eee.
+    Option 2 names the first match, not the last. Option 3 counts a finding that has no fix in the wrong place. Option 4 misses the second match.
+    Why the rule checks fix_available as well as the score: a high score with no fix (NO) cannot be patched yet, so it needs a different plan, such as a workaround or a risk record. A PARTIAL fix needs a human decision. Read the scores and the fix field together.
+grader: quiz
+status: PUBLISHED

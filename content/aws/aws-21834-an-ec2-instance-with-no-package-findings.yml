@@ -1,0 +1,41 @@
+id: aws-21834-an-ec2-instance-with-no-package-findings
+technology: AWS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: An EC2 Instance With No Package Findings
+skills:
+- inspector
+- systems-manager
+- troubleshooting
+objectives:
+- Find why an EC2 instance shows no package findings, and fix the reporting path in order.
+statement: |
+  A new EC2 instance was launched in an account where Inspector is turned on for EC2. After a day, Inspector shows no package vulnerabilities for the instance. The instance runs an old web server, so findings are expected.
+
+  The team checks what they can see. The instance is running and has the right tags. In AWS Systems Manager Fleet Manager, the instance does not appear as a managed node. The SSM Agent is installed on the instance but stopped. The instance has no instance profile, so it has no permission for Systems Manager.
+
+  Explain the cause. Then give the fix in the right order. Say how you would confirm that package findings now appear.
+examples:
+- input: 'Scenario: An EC2 Instance With No Package Findings'
+  output: A cause that names the stopped agent and missing instance profile, and a fix in order with a check
+reference_links:
+- https://docs.aws.amazon.com/inspector/latest/user/what-is-inspector.html
+- https://docs.aws.amazon.com/inspector/latest/user/scanning-ec2.html
+- https://docs.aws.amazon.com/inspector/latest/user/scanning-ecr.html
+- https://docs.aws.amazon.com/inspector/latest/user/scanning-lambda.html
+concepts:
+- AWS.secfw-inspector
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the instance is not managed by Systems Manager. The SSM Agent is stopped, and the instance has no instance profile, so it cannot report to Systems Manager. Inspector gets package details through that path, so it has nothing to compare, and it shows no package findings. Zero findings here is a gap in the data, not a clean server.
+  Fix, in order:
+  1. Attach an instance profile to the instance, with the AWS managed policy AmazonSSMManagedInstanceCore, so the instance has permission to talk to Systems Manager.
+  2. Start the SSM Agent, and set it to start when the instance boots.
+  3. Check that the instance now appears as a managed node in Fleet Manager.
+  4. Wait for Inspector to scan, then check that package findings for the old web server appear.
+  Confirm: the instance is managed, its findings list is not empty, and the old web server's package versions match the findings.
+grader: manual-review
+status: PUBLISHED

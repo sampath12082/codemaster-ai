@@ -1,0 +1,42 @@
+id: aws-21807-narrow-an-admin-policy-to-read-only
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Narrow an Admin Policy to Read-Only
+skills:
+- iam
+- refactoring
+- least-privilege
+objectives:
+- Replace a wildcard admin policy with two narrow statements that keep the same access.
+statement: |
+  A teammate gave a reporting job this identity policy. The job only reads files from one bucket, example-reports-111122223333.
+
+  {"Version":"2012-10-17","Statement":[
+   {"Effect":"Allow","Action":"s3:*","Resource":"*"}]}
+
+  Refactor the policy so that it allows only two things on that one bucket: listing the bucket, and reading objects in it. Keep the access the job needs. Then say in one sentence why the new version is safer.
+examples:
+- input: 'Scenario: Narrow an Admin Policy to Read-Only'
+  output: 'Two statements: ListBucket on the bucket ARN, and GetObject on the object ARN'
+reference_links:
+- https://docs.aws.amazon.com/wellarchitected/latest/security-pillar/welcome.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html
+- https://docs.aws.amazon.com/wellarchitected/latest/security-pillar/sec_permissions_least_privileges.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_access-advisor.html
+concepts:
+- AWS.secfw-defence-least-privilege
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  {"Version":"2012-10-17","Statement":[
+   {"Sid":"ListReportsBucket","Effect":"Allow","Action":"s3:ListBucket",
+    "Resource":"arn:aws:s3:::example-reports-111122223333"},
+   {"Sid":"ReadReportObjects","Effect":"Allow","Action":"s3:GetObject",
+    "Resource":"arn:aws:s3:::example-reports-111122223333/*"}]}
+  Safer: a leaked key can now only list and read this one bucket. It cannot delete, write, or reach other buckets.
+  Note: ListBucket is checked against the bucket ARN, and GetObject against the object ARN, so the two statements need different resources.
+grader: manual-review
+status: PUBLISHED

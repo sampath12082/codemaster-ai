@@ -1,0 +1,43 @@
+id: aws-21804-nacl-first-match
+technology: AWS
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Which Network ACL Rule Decides?
+skills:
+- defence-in-depth
+- least-privilege
+- iam
+objectives:
+- Predict the result of inbound network ACL rules that are checked in rule-number order.
+statement: |
+  A subnet has a network ACL. Its inbound rules are shown below. Rules are checked in order of rule number, from the lowest number up. The first rule that matches decides the result.
+
+  A client at 198.51.100.7 sends a TCP request to port 443 on an instance in this subnet. The security group on the instance allows port 443 from anywhere. What happens to the request?
+reference_links:
+- https://docs.aws.amazon.com/wellarchitected/latest/security-pillar/welcome.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html
+- https://docs.aws.amazon.com/wellarchitected/latest/security-pillar/sec_permissions_least_privileges.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_access-advisor.html
+concepts:
+- AWS.secfw-defence-least-privilege
+quiz:
+  snippet: |
+    Inbound network ACL rules (rule number, action, protocol, port, source)
+    100   DENY    TCP   443   198.51.100.0/24
+    200   ALLOW   TCP   443   0.0.0.0/0
+    *     DENY    all   all   0.0.0.0/0
+  options:
+  - Denied, because rule 100 is the first rule that matches the request
+  - Allowed, because rule 200 allows port 443 from any address
+  - Allowed, because the security group allows port 443
+  - Denied, because the rule marked * is checked before rule 100
+  answer: 0
+  explanation: |
+    Denied. The client address 198.51.100.7 is inside 198.51.100.0/24, and the port is 443. Rule 100 is the first match, so it decides, and rule 200 is never checked.
+    Option 2 is wrong. A network ACL and a security group are two separate checks, and both must allow the traffic. Option 3 is wrong. The rule marked * is the default and it is always last.
+    Use this order when a network ACL blocks one range inside a subnet that allows the rest. Remember that network ACLs are stateless, so the reply traffic needs its own rule.
+grader: quiz
+status: PUBLISHED
