@@ -1,0 +1,45 @@
+id: aws-21906-new-load-balancer-has-no-waf-protection
+technology: AWS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: New Load Balancer Has No WAF Protection
+skills:
+- firewall-manager
+- central-policy
+- aws-organizations
+objectives:
+- Find why a WAF policy does not reach a load balancer in another Region.
+statement: |
+  A Firewall Manager WAF policy is meant to protect every Application Load Balancer in the production OU. The security team says a new load balancer in account 333344445555 has no WAF web ACL attached. The policy is listed as active. The policy details are below.
+
+  ```text
+  Policy name:      prod-web-waf
+  Administrator:    security account 999900001111
+  Region:           us-east-1
+  Resource type:    Application Load Balancer
+  Scope:            accounts in the prod OU
+  Load balancer:    in account 333344445555, Region eu-west-1, prod OU
+  ```
+
+  Find the most likely cause. Say what you would check first, in order. Give the fix. Say how you would confirm it.
+examples:
+- input: 'Scenario: New Load Balancer Has No WAF Protection'
+  output: A diagnosis that names the Region mismatch, a check order, a fix that creates a Regional policy, and a confirmation step
+reference_links:
+- https://docs.aws.amazon.com/waf/latest/developerguide/fms-chapter.html
+- https://docs.aws.amazon.com/waf/latest/developerguide/fms-prereq.html
+- https://docs.aws.amazon.com/waf/latest/developerguide/fms-administrators.html
+- https://docs.aws.amazon.com/waf/latest/developerguide/working-with-policies.html
+concepts:
+- AWS.secfw-firewall-manager
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Most likely cause: the policy is set for us-east-1, and the load balancer is in eu-west-1. Regional resources are covered only by policies for their own Region, so this policy does not apply to it. The account being in the prod OU is correct, so scope is not the problem.
+  Check first: the policy Region against the load balancer Region. Then check that AWS Config is recording in eu-west-1 in that account, because Firewall Manager relies on Config to find resources. Then check the policy's compliance detail for that account.
+  Fix: create a WAF policy for the prod OU in eu-west-1 with the same web ACL, or make a separate policy per Region. Do not add the account to the us-east-1 policy, which will not reach it.
+  Confirm: the load balancer shows a web ACL in the compliance detail for account 333344445555, and a test request from outside that is counted or blocked as the rule says.
+grader: manual-review
+status: PUBLISHED

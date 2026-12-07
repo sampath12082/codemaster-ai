@@ -1,0 +1,45 @@
+id: aws-21908-replace-per-account-security-group-scripts-with-one-policy
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace Per-Account Security Group Scripts With One Policy
+skills:
+- firewall-manager
+- central-policy
+- aws-organizations
+objectives:
+- Replace a per-account loop with a central policy and keep one check.
+statement: |
+  A platform team keeps a script that runs in each of the 40 accounts, one after another. It opens the same ports in the same security groups in every account. The script is below, in simplified form.
+
+  ```bash
+  for account in $(cat accounts.txt); do
+    aws sts assume-role --role-arn "arn:aws:iam::${account}:role/SecurityOps" ...
+    aws ec2 authorize-security-group-ingress --group-id "$GROUP_ID" --protocol tcp --port 443 --cidr 10.0.0.0/16
+    ...
+  done
+  ```
+
+  The team wants the same rules in every account, and for new accounts to get them without a script run. Refactor the process. Show the new approach in a few lines of plain text or bash, then say what the script did wrong and what the new approach does better. Keep one manual step only if it is needed, and say what it is.
+examples:
+- input: 'Scenario: Replace Per-Account Security Group Scripts With One Policy'
+  output: A refactor that replaces the loop with one central policy, with a short note on the old script's failures and one kept check
+reference_links:
+- https://docs.aws.amazon.com/waf/latest/developerguide/fms-chapter.html
+- https://docs.aws.amazon.com/waf/latest/developerguide/fms-prereq.html
+- https://docs.aws.amazon.com/waf/latest/developerguide/fms-administrators.html
+- https://docs.aws.amazon.com/waf/latest/developerguide/working-with-policies.html
+concepts:
+- AWS.secfw-firewall-manager
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  New approach: the administrator account creates one Firewall Manager common security group policy. It lists the required ports (for example tcp 443 from 10.0.0.0/16) and sets the scope to the accounts that should have them. Firewall Manager then applies the rules in each in-scope account, and new accounts that join the organization get them automatically.
+  Show the change in outline: aws fms put-policy with a policy file, and no loop over accounts.
+  What was wrong with the script: it needs a role in each account, it runs only when someone starts it, a new account waits for the next run, and a failure in the middle leaves some accounts changed and others not. It also gives no record of which accounts are compliant.
+  Manual step kept: a content audit policy or a compliance check on a schedule, so the team can see accounts that differ from the baseline. Confirm with get-compliance-detail.
+  Behaviour is the same for the 443 rule; the difference is that the policy is set once and the organization keeps it in place.
+grader: manual-review
+status: PUBLISHED

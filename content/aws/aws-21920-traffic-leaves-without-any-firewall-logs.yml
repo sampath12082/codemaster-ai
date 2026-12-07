@@ -1,0 +1,37 @@
+id: aws-21920-traffic-leaves-without-any-firewall-logs
+technology: AWS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Traffic Leaves Without Any Firewall Logs
+skills:
+- network-firewall
+- stateful-rules
+- vpc-routing
+objectives:
+- Find why traffic bypasses a Network Firewall because of a route table.
+statement: |
+  A team built a Network Firewall with logging on. Their private subnet's default route is set to the NAT gateway, and the firewall endpoints are in the firewall subnets. The team tests an outbound HTTPS call from an application instance to a partner site. The call works. The firewall flow logs show nothing for that call. A domain rule that should block a test domain does not block it.
+
+  Find the most likely cause. Say what you would check first and in what order. Give the fix. Say how you would confirm the traffic now passes through the firewall.
+examples:
+- input: 'Scenario: Traffic Leaves Without Any Firewall Logs'
+  output: A diagnosis that names the private subnet default route to the NAT gateway, a check order of routes and zone, a route fix, and a confirmation with flow logs
+reference_links:
+- https://docs.aws.amazon.com/network-firewall/latest/developerguide/what-is-aws-network-firewall.html
+- https://docs.aws.amazon.com/network-firewall/latest/developerguide/how-it-works.html
+- https://docs.aws.amazon.com/network-firewall/latest/developerguide/stateful-rule-groups-ips.html
+- https://docs.aws.amazon.com/network-firewall/latest/developerguide/firewall-policy-versions.html
+concepts:
+- AWS.secfw-network-firewall
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Most likely cause: the private subnet's route table still sends 0.0.0.0/0 to the NAT gateway. The traffic never reaches a firewall endpoint, so the firewall cannot inspect it and writes no logs. The rule did not block because the firewall never saw the call.
+  Check first: the route table of the private subnet, the default route target. Then the route table of the firewall subnet and the NAT gateway's subnet. Then check that the firewall endpoint is in the same Availability Zone as the instance.
+  Fix: change the private subnet's default route to the firewall endpoint in that zone. Then route the firewall's own traffic from the firewall subnet to the NAT gateway and the internet gateway as the design says.
+  Confirm: send the test call again, and check the flow logs for the partner domain. Send the test domain and check that the domain rule blocks it and logs the drop.
+  Note: route changes affect live traffic, so do them in a test VPC first.
+grader: manual-review
+status: PUBLISHED

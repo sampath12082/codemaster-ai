@@ -1,0 +1,40 @@
+id: aws-21927-inspecting-a-growing-partner-network
+technology: AWS
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Inspecting a Growing Partner Network
+skills:
+- network-firewall
+- stateful-rules
+- vpc-routing
+objectives:
+- Design a staged move from IP-based partner rules to managed domain allow lists across Regions.
+statement: |
+  Case setting: a travel booking company connects to 300 hotel and airline partners. Its booking service runs in three VPCs, one per Region, and each partner call goes out over HTTPS. Two years ago the company allowed partners by IP address. Partners now change IP addresses often, and the team loses hours each month fixing blocked calls. The security team also wants a record of every blocked attempt.
+
+  Design the change with AWS Network Firewall. Cover the placement in each VPC, how partner access is managed as the list grows, the default action, the routes in each Region, the logs and their cost, how you roll the change out without blocking live bookings, and how you check it works.
+examples:
+- input: 'Scenario: Inspecting a Growing Partner Network'
+  output: A design with per-VPC endpoints, domain allow lists with owners, a drop default, same-zone routes, logs with an alarm, a staged rollout, checks and cost in general terms
+reference_links:
+- https://docs.aws.amazon.com/network-firewall/latest/developerguide/what-is-aws-network-firewall.html
+- https://docs.aws.amazon.com/network-firewall/latest/developerguide/how-it-works.html
+- https://docs.aws.amazon.com/network-firewall/latest/developerguide/stateful-rule-groups-ips.html
+- https://docs.aws.amazon.com/network-firewall/latest/developerguide/firewall-policy-versions.html
+concepts:
+- AWS.secfw-network-firewall
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Placement: a firewall in each of the three VPCs, with one endpoint per zone, and same-zone routes, so each Region is self-contained.
+  Partner access: move from IP lists to domain allow lists, grouped by partner type, with one owner per list. The list is reviewed when a partner is added or removed.
+  Default action: drop, with the allow lists as the only way out for web calls.
+  Routes: the private subnet's default route goes to the local endpoint. Return routes use the same zone to avoid asymmetric routing.
+  Logs: alert logs for blocked and allowed domain matches, sent to CloudWatch Logs or S3 with a set retention period, and an alarm when blocks rise sharply.
+  Rollout: first in an audit mode with the default action set to pass and alerts only, for two weeks, to find missing partners. Then switch to drop one Region at a time, in a quiet period, with a rollback route ready.
+  Checks: each partner domain is tested after the change, drops are reviewed daily during rollout, and the monthly count of IP-based failures should fall to near zero.
+  Cost, in general terms: endpoints are billed per hour and per amount processed, so compare the cost with the saved engineering time and keep the traffic in-zone.
+grader: manual-review
+status: PUBLISHED

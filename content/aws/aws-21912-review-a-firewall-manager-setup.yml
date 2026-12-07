@@ -1,0 +1,47 @@
+id: aws-21912-review-a-firewall-manager-setup
+technology: AWS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review a Firewall Manager Setup
+skills:
+- firewall-manager
+- central-policy
+- aws-organizations
+objectives:
+- Review a central firewall design and rank risks in ownership, rollout, scope and monitoring.
+statement: |
+  A developer proposes this Firewall Manager design for a company with 50 accounts.
+
+  - The Firewall Manager administrator is the organization's management account, which also pays the bills and holds the root user.
+  - One WAF policy covers all resources in all accounts and all Regions, with the scope set to "all resource types".
+  - The policy turns on automatic remediation at once, with no test period.
+  - AWS Config is turned on only in the accounts where the team has looked at it.
+  - Security group policies are set to block all changes made outside the policy.
+  - No one reviews the compliance report, because the policy is said to be automatic.
+
+  List the main risks, rank them from most serious, and propose a better design for each. Say which parts are sound and should stay.
+examples:
+- input: 'Scenario: Review a Firewall Manager Setup'
+  output: A ranked list of risks with a fix for each, naming the management account, test period, policy split, Config coverage, emergency path and review owner
+reference_links:
+- https://docs.aws.amazon.com/waf/latest/developerguide/fms-chapter.html
+- https://docs.aws.amazon.com/waf/latest/developerguide/fms-prereq.html
+- https://docs.aws.amazon.com/waf/latest/developerguide/fms-administrators.html
+- https://docs.aws.amazon.com/waf/latest/developerguide/working-with-policies.html
+concepts:
+- AWS.secfw-firewall-manager
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Ranked risks:
+  1. The management account runs the security tooling and holds the root user. Use a delegated security account as Firewall Manager administrator, and keep the management account for organization tasks only.
+  2. Automatic remediation with no test period can block real traffic across 50 accounts at once. Test in one account, use count mode for WAF rules, and turn on remediation per policy after review.
+  3. One policy for all Regions and all resource types ignores differences. WAF rules for a CloudFront distribution and for a regional load balancer are different. Split policies by Region and by resource type.
+  4. AWS Config is on only in some accounts, so Firewall Manager cannot see the rest. Turn Config on in every in-scope account and Region as a standard, and check it.
+  5. Blocking all changes outside the policy can stop emergency fixes. Keep a documented exception path with a time limit.
+  6. No review of the compliance report means drift goes unnoticed. Assign an owner and a weekly review.
+  Keep: one central administrator for the whole organization, and a common baseline policy, both are right.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,39 @@
+id: aws-21923-inspect-outbound-calls-from-private-subnets
+technology: AWS
+versions:
+- CURRENT
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Inspect Outbound Calls From Private Subnets
+skills:
+- network-firewall
+- stateful-rules
+- vpc-routing
+objectives:
+- Design egress inspection for private subnets across two zones with domain allow lists and logs.
+statement: |
+  Interview setting: a company runs an order-tracking application in private subnets across two Availability Zones. The application calls 20 partner APIs over HTTPS. The security team wants outbound calls inspected, allowed only to the 20 partners, and logged. The application must keep working if one zone has a problem.
+
+  How would you design this with AWS Network Firewall? Explain where the firewall endpoints go, how the route tables change, which rules you use, where the logs go, how you test, and what could go wrong. Mention the cost of the design in general terms.
+examples:
+- input: 'Scenario: Inspect Outbound Calls From Private Subnets'
+  output: A design with one endpoint per zone, same-zone routes, a domain allow list with a drop default, logs with an alarm, a test plan, named risks and cost in general terms
+reference_links:
+- https://docs.aws.amazon.com/network-firewall/latest/developerguide/what-is-aws-network-firewall.html
+- https://docs.aws.amazon.com/network-firewall/latest/developerguide/how-it-works.html
+- https://docs.aws.amazon.com/network-firewall/latest/developerguide/stateful-rule-groups-ips.html
+- https://docs.aws.amazon.com/network-firewall/latest/developerguide/firewall-policy-versions.html
+concepts:
+- AWS.secfw-network-firewall
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Placement: one firewall subnet and one firewall endpoint in each of the two zones, so each zone's traffic stays in that zone.
+  Routes: the private subnet's default route points to the firewall endpoint in the same zone. The firewall subnet routes outbound traffic to a NAT gateway and an internet gateway, as the design says.
+  Rules: a domain allow list for the 20 partners on TLS_SNI and HTTP_HOST, with the default action set to drop for everything else.
+  Logs: alert and flow logs to CloudWatch Logs or S3, with a retention period, and an alarm on drops.
+  Test: a test VPC with the same routes, then a test with each partner's domain, and a test of a blocked domain.
+  Things that could go wrong: asymmetric routing, where a reply path bypasses the firewall, so the stateful engine drops the traffic; a route missing in one zone, which breaks that zone; and log volume growing without limits.
+  Cost, in general terms: the firewall endpoints are billed per hour and per amount of traffic processed, and cross-zone traffic can add charges, so keep traffic in its own zone.
+grader: manual-review
+status: PUBLISHED

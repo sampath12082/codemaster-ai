@@ -1,0 +1,37 @@
+id: aws-21911-fixed-security-groups-still-show-as-noncompliant
+technology: AWS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Fixed Security Groups Still Show as Noncompliant
+skills:
+- firewall-manager
+- central-policy
+- aws-organizations
+objectives:
+- Diagnose a compliance view that does not update after a security fix.
+statement: |
+  Incident setting: last Tuesday, the security team removed an open port (22 from 0.0.0.0/0) from 40 security groups across 8 accounts. The Firewall Manager compliance view still shows those 40 groups as noncompliant with the common security group policy, a week later. The policy has automatic remediation turned off, so the team did not expect it to change the groups. Teams are asking whether the fix worked.
+
+  Diagnose the cause. Name the evidence you would check, in order. Say whether the security group change is actually in effect, and how the team can confirm it without guessing. Give the fix for the report, and the change that stops this confusion next time.
+examples:
+- input: 'Scenario: Fixed Security Groups Still Show as Noncompliant'
+  output: A diagnosis that points to AWS Config recording and scope, a check order using rules, Config timeline and compliance detail, and a fix plus a prevention step
+reference_links:
+- https://docs.aws.amazon.com/waf/latest/developerguide/fms-chapter.html
+- https://docs.aws.amazon.com/waf/latest/developerguide/fms-prereq.html
+- https://docs.aws.amazon.com/waf/latest/developerguide/fms-administrators.html
+- https://docs.aws.amazon.com/waf/latest/developerguide/working-with-policies.html
+concepts:
+- AWS.secfw-firewall-manager
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Likely cause: the compliance view is a snapshot that Firewall Manager refreshes on its own schedule and when Config records changes. If AWS Config is not recording in some of these accounts or Regions, Firewall Manager does not see the fixed groups, so it keeps the old result. A second cause: some groups may be in a Region the policy does not cover.
+  Evidence, in order: (1) the security group rules themselves, read directly with the EC2 describe command in one of the 8 accounts; (2) the AWS Config recorder status in each account and Region; (3) the Config timeline for one fixed group, which shows whether the change was recorded; (4) the compliance detail for one group from the administrator account, with its last-updated time.
+  Confirm: if the rules are fixed and Config recorded the change, the compliance view should move to compliant after the next evaluation. If it does not, the gap is in Config or in scope.
+  Fix: turn on Config recording where it is off, then wait for one evaluation and re-check. Report the numbers as a before and after.
+  Prevention: add a dashboard check that alerts when the count of noncompliant groups does not fall after a fix, and document that compliance is not instant.
+grader: manual-review
+status: PUBLISHED
