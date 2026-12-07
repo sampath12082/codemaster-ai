@@ -1,0 +1,48 @@
+id: aws-20812-review-a-metrics-library-for-30-services
+technology: AWS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review a Metrics Library for 30 Services
+skills:
+- cloudwatch
+- embedded-metric-format
+- custom-metrics
+- structured-logging
+objectives:
+- Review an EMF library design and rank risks in dimensions, naming, retention and alarms.
+statement: |
+  A platform team proposes a shared logging library for 30 services. Each service calls one helper, which writes an EMF line. The design is below.
+
+  - Namespace: each service picks its own namespace name.
+  - Dimensions: Service, Route and Status. Route is the full request URL, including query text. Status is the HTTP status code.
+  - Metrics: Latency, and Errors. Both are sent on every request.
+  - Log groups: created by the helper with no retention period.
+  - Alarms: each team creates its own alarms on the metrics it sees.
+  - The helper writes to stdout only. The team says logs are kept for 30 days by a separate tool.
+
+  List the main risks and rank them. For each risk, propose a better design. Say which parts are sound and should stay.
+examples:
+- input: 'Scenario: Review a Metrics Library for 30 Services'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Embedded_Metric_Format.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Embedded_Metric_Format_Specification.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/publishingMetrics.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/MonitoringLogData.html
+concepts:
+- AWS.embedded-metric-format
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Ranked risks:
+  1. Route as a dimension with the full URL: every id in the URL makes a new metric. Use a fixed route template such as /orders/{id}, and keep the id out of the dimension.
+  2. Namespaces chosen per service: dashboards and alarms cannot be compared across services, and naming drifts. Use one agreed naming pattern, for example one namespace per team or per product.
+  3. Log groups with no retention: the logs are kept forever by default, so the log bill grows. Set a retention period on each group, and do not rely on a separate tool that is not in the design.
+  4. Status as a dimension: it is usually a small set, so it is acceptable, but a set of many codes adds series. Group codes into classes such as 2xx, 4xx and 5xx if the team does not need each one.
+  5. Alarms set by each team with no shared standard: thresholds differ, and nobody owns the platform alarm. Give the platform team the standard alarms, and let teams add their own.
+  6. Latency and Errors sent on every request with no sampling: fine for this volume, but check the cost with the real request rate first.
+  Keep: the helper writes one line to stdout, which keeps the request path simple and avoids a network call. The Service dimension with a small fixed set of names is sound. The shared helper is the right place to enforce the naming and the dimension rules.
+grader: manual-review
+status: PUBLISHED

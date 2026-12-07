@@ -1,0 +1,56 @@
+id: aws-20863-move-a-hard-coded-endpoint-to-configuration
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Move a Hard-Coded Endpoint to Configuration
+skills:
+- opentelemetry
+- refactoring
+- configuration
+objectives:
+- Move a hard-coded collector address and protocol flag to environment configuration.
+statement: |
+  A teammate sends traces from a Python service with OpenTelemetry. The collector address is typed into the code, and the protocol is fixed.
+
+  ```python
+  from opentelemetry import trace
+  from opentelemetry.sdk.trace import TracerProvider
+  from opentelemetry.sdk.trace.export import BatchSpanProcessor
+  from opentelemetry.exporter.otlp.proto.grpc.trace_exporter import OTLPSpanExporter
+
+  provider = TracerProvider()
+  exporter = OTLPSpanExporter(endpoint="10.0.3.15:4317", insecure=True)
+  provider.add_span_processor(BatchSpanProcessor(exporter))
+  trace.set_tracer_provider(provider)
+  ```
+
+  Refactor this so the endpoint is not in the code. Read it from the standard environment variable OTEL_EXPORTER_OTLP_ENDPOINT instead, and leave the exporter to use the default when the variable is not set. Show the new code in Python. Then say in two sentences why this helps the same image run in test and production.
+examples:
+- input: 'Scenario: Move a Hard-Coded Endpoint to Configuration'
+  output: A Python OpenTelemetry setup that uses the default OTLP exporter, with the endpoint read from the environment
+reference_links:
+- https://docs.aws.amazon.com/xray/latest/devguide/xray-services-adot.html
+- https://docs.aws.amazon.com/xray/latest/devguide/xray-concepts.html
+- https://docs.aws.amazon.com/xray/latest/devguide/security_iam_id-based-policy-examples.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Embedded_Metric_Format.html
+concepts:
+- AWS.adot-opentelemetry
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  from opentelemetry import trace
+  from opentelemetry.sdk.trace import TracerProvider
+  from opentelemetry.sdk.trace.export import BatchSpanProcessor
+  from opentelemetry.exporter.otlp.proto.grpc.trace_exporter import OTLPSpanExporter
+
+  # The exporter reads OTEL_EXPORTER_OTLP_ENDPOINT when it is set. If it is not set, the default endpoint is used.
+  provider = TracerProvider()
+  provider.add_span_processor(BatchSpanProcessor(OTLPSpanExporter()))
+  trace.set_tracer_provider(provider)
+
+  Why: the address is now set per environment, so the same image can send to a test collector in test and to the production collector in production, with no code change. The insecure flag is also removed from code, so the team can set TLS in the environment when the collector supports it.
+  Check: the test should show the spans arriving at the collector the variable names.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,48 @@
+id: aws-20833-health-alerts-that-never-arrive
+technology: AWS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Health Alerts That Never Arrive
+skills:
+- aws-health
+- eventbridge
+- incident-response
+- notifications
+objectives:
+- Find a bus mismatch and a topic policy problem that silently stop Health alerts.
+statement: |
+  A team created this EventBridge setup, and no Health issue has reached the on-call person for three months. The team tested the rule with a sample event that did not come from AWS Health, and the rule did match it. The setup is below.
+
+  ```text
+  Event bus:      ops-custom-bus
+  Rule on bus:    notify-health-issues
+  Event pattern:  {"source": ["aws.health"],
+                   "detail-type": ["AWS Health Event"],
+                   "detail": {"eventTypeCategory": ["issue"]}}
+  Target:         SNS topic oncall-alerts
+  SNS topic policy: allows only the account's own IAM users to publish
+  ```
+
+  Find the two causes. For each one, say why it stops alerts, and give the fix. Then say how you would test the setup end to end.
+examples:
+- input: 'Scenario: Health Alerts That Never Arrive'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/health/latest/ug/what-is-aws-health.html
+- https://docs.aws.amazon.com/health/latest/ug/cloudwatch-events-health.html
+- https://docs.aws.amazon.com/health/latest/ug/aws-health-api.html
+- https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-what-is.html
+concepts:
+- AWS.health-events
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause 1: AWS Health sends its events to the default event bus, not to a custom bus. The rule is on ops-custom-bus, so it never sees the events. The sample event matched only because the team sent it to the custom bus itself.
+  Fix 1: create the rule on the default event bus, or add a rule on the default bus that forwards Health events to the custom bus.
+  Cause 2: the SNS topic policy allows only the account's IAM users to publish. The EventBridge service must also be allowed to publish to the topic. Without that, each invocation fails.
+  Fix 2: add a statement to the topic policy that allows the events.amazonaws.com service principal to call sns:Publish on the topic, with a condition that limits it to this rule's ARN.
+  Test end to end: check the rule's Invocations and FailedInvocations metrics after a test event on the same bus, check the event pattern with the pattern tester, and confirm the on-call person gets the message. Also review the rule every quarter, because a silent failure looks like no problem.
+grader: manual-review
+status: PUBLISHED

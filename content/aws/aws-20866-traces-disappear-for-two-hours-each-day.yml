@@ -1,0 +1,38 @@
+id: aws-20866-traces-disappear-for-two-hours-each-day
+technology: AWS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Traces Disappear for Two Hours Each Day
+skills:
+- adot
+- opentelemetry
+- collector
+- distributed-tracing
+objectives:
+- Diagnose dropped traces at a daily peak caused by a collector memory limit.
+statement: |
+  Incident setting: every day around 18:00, traces from a checkout service stop for about two hours, then come back. The ADOT collector runs as a sidecar with a memory limit of 256 MB. The collector logs show a memory limiter message just before each gap, saying that new data is refused. The service sends the most traffic at 18:00, because of a daily promotion. The batch processor holds up to a large number of spans before it exports.
+
+  Diagnose the cause. Name the evidence you would check, explain why the gap happens at the same time each day, give the fix for tomorrow, and the change that makes it safer in the long run.
+examples:
+- input: 'Scenario: Traces Disappear for Two Hours Each Day'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/xray/latest/devguide/xray-services-adot.html
+- https://docs.aws.amazon.com/xray/latest/devguide/xray-concepts.html
+- https://docs.aws.amazon.com/xray/latest/devguide/security_iam_id-based-policy-examples.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Embedded_Metric_Format.html
+concepts:
+- AWS.adot-opentelemetry
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the traffic spike at 18:00 fills the collector's memory. The memory limiter processor then refuses new data to protect the container, so spans are dropped until memory falls. The 256 MB limit is too small for the peak.
+  Evidence: the memory use of the sidecar over the day, which should peak at 18:00; the collector logs, with the time of the limiter message; the request rate of the service at the same time; the batch size and the export errors from the collector; and the task's memory limit in the task definition.
+  Fix for tomorrow: raise the sidecar's memory limit to fit the peak, with headroom, and check that the host task has room for it. Tune the batch settings so exports leave the collector more often, and set the memory limiter thresholds to match the new limit.
+  Long term: sample the traces at the service for the promotion period with a sampling rule, so the volume is steady. Add an alarm on the collector's refused-data messages and on the sidecar memory. Load-test the peak before the promotion, not after.
+  Check: the gap does not appear in the next promotion, and the collector memory stays below the alarm level at the peak.
+grader: manual-review
+status: PUBLISHED

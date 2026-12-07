@@ -1,0 +1,55 @@
+id: aws-20806-metrics-missing-from-the-console
+technology: AWS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Metrics Missing From the Console
+skills:
+- cloudwatch
+- embedded-metric-format
+- custom-metrics
+- structured-logging
+objectives:
+- Find key-name mismatches that stop EMF metrics from appearing.
+statement: |
+  A checkout service writes the EMF line below. The team expected a metric named Latency in the namespace Shop, split by Service. The console shows no Latency data. The log events do arrive in the log group.
+
+  ```json
+  {
+    "_aws": {
+      "Timestamp": 1700000000000,
+      "CloudWatchMetrics": [
+        {
+          "Namespace": "Shop",
+          "Dimensions": [["service"]],
+          "Metrics": [{"Name": "Latency", "Unit": "Milliseconds"}]
+        }
+      ]
+    },
+    "Service": "checkout",
+    "latency": 120
+  }
+  ```
+
+  Find the two causes. For each one, say why it stops the metric from appearing, and give the fix. Then say how you would confirm the fix.
+examples:
+- input: 'Scenario: Metrics Missing From the Console'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Embedded_Metric_Format.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Embedded_Metric_Format_Specification.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/publishingMetrics.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/MonitoringLogData.html
+concepts:
+- AWS.embedded-metric-format
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause 1: the dimension name is service in lower case, but the top-level key is Service with a capital S. CloudWatch looks for a value under the exact dimension name, so the split by service has no value to use.
+  Fix 1: make the dimension name and the key match exactly, for example Dimensions [["Service"]] with the key Service.
+  Cause 2: the metric is named Latency, but the value is under the key latency. The value key must be the same as the metric name. With no value under Latency, there is no data point.
+  Fix 2: rename the key to Latency, or change the metric Name to latency. Pick one style and use it everywhere.
+  Confirm: write a unit test that builds the line, parses it as JSON, and checks that each name in the Dimensions and Metrics lists is a key in the line. Then deploy to a test stage, wait a few minutes, and look for Latency in the namespace Shop with a Service dimension in the CloudWatch metrics console. Check the log event too, because the log text and the metric come from the same line.
+grader: manual-review
+status: PUBLISHED

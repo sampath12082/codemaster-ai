@@ -1,0 +1,40 @@
+id: aws-20813-metrics-for-a-growing-web-shop
+technology: AWS
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Metrics for a Growing Web Shop
+skills:
+- cloudwatch
+- embedded-metric-format
+- custom-metrics
+- structured-logging
+objectives:
+- Design a company-wide EMF and metrics program with naming, cost, alarms and a test plan.
+statement: |
+  Case setting: a web shop has grown from one app to 25 services in three years. Each team chose its own logging style. Some services write plain text, some write JSON, and two services already publish custom metrics with the PutMetricData API. Leaders want one dashboard for checkout speed and error rate, and they want the monthly metrics bill to stay under a set amount. A sudden spike in errors must reach the on-call person within five minutes.
+
+  Design the metrics program. Cover the metric method you pick for each service type, the naming rules, the dimensions and what you keep out of them, the retention and cost controls, the alarm design and the test plan. Explain each AWS choice in plain words and say what you would not do.
+examples:
+- input: 'Scenario: Metrics for a Growing Web Shop'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Embedded_Metric_Format.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Embedded_Metric_Format_Specification.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/publishingMetrics.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/MonitoringLogData.html
+concepts:
+- AWS.embedded-metric-format
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Method: move JSON services to EMF lines, because the metric comes from the log line the service already writes. Use a metric filter for plain text services that cannot change soon, because it needs no code change. Keep the two PutMetricData services until they can move, and note their extra API cost.
+  Naming: one namespace per product area, with metric names Latency and Errors and the same units in every service. Write the rules in one shared document, and check them in a template.
+  Dimensions: Service and a fixed Route template, with a small agreed value list. Keep user ids, order ids and full URLs out of dimensions. Keep them as log fields for search.
+  Cost: set a retention period on each log group, a budget alarm on custom metrics, and a monthly review of the metric count.
+  Alarms: an alarm on the Errors sum for checkout, evaluated every minute, with a notification to the on-call person. Alarms on latency at the 95th percentile, with a longer window to avoid noise.
+  Test plan: run each service in a test stage, compare the metric values with the access logs for one hour, inject a fake error and confirm the alarm fires within five minutes, and check the bill after one week.
+  Not to do: no dimension for each user, no PutMetricData call per request in new code, no log group without retention, and no migration of all services at once. Roll out one team at a time, and keep the old dashboard until the new one matches.
+grader: manual-review
+status: PUBLISHED

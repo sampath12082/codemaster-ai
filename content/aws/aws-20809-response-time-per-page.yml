@@ -1,0 +1,40 @@
+id: aws-20809-response-time-per-page
+technology: AWS
+versions:
+- CURRENT
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Response Time per Page
+skills:
+- cloudwatch
+- embedded-metric-format
+- custom-metrics
+- structured-logging
+objectives:
+- Choose EMF, a dimension set and a cost check for a per-page dashboard.
+statement: |
+  Interview setting: a small booking website has about 40 pages. It runs in 12 containers, and each container already writes one JSON log line per request. The team wants a dashboard that shows response time and error counts for each page. Some pages get many visits, and some get almost none.
+
+  Question for the candidate: how would you get these metrics? Explain which metric method you pick and why. Say which field you use as a dimension, which field you keep out of dimensions, how you would control cost, and how you would test the change before the dashboard is trusted.
+examples:
+- input: 'Scenario: Response Time per Page'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Embedded_Metric_Format.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Embedded_Metric_Format_Specification.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/publishingMetrics.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/MonitoringLogData.html
+concepts:
+- AWS.embedded-metric-format
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Pick EMF. The app already writes JSON lines, so the change is to add the _aws block to each line. The containers write to stdout, and the awslogs log driver sends that output to CloudWatch Logs. CloudWatch then creates the metrics.
+  Dimension: Page, with a fixed route name such as /checkout, not the full URL. About 40 values is a small, safe set.
+  Keep out of dimensions: user id, request id and the full URL with query text. Each unique value creates a new metric. Keep these as normal fields in the log, so Logs Insights can search them.
+  Metrics: Latency in milliseconds, and Errors as a count (1 or 0 per line). Dashboards can then show averages and sums per page.
+  Cost: check how many metrics you create (40 pages times 2 metrics is 80). Check the log volume and set a retention period on the log group.
+  Test: run one container with the change, check the metric names and the Page values in the console, and compare with the access log for one hour. Then roll out to all containers.
+  Alarm: add an alarm on the Errors sum for the busiest page, with a notice to the on-call person.
+grader: manual-review
+status: PUBLISHED

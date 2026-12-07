@@ -1,0 +1,45 @@
+id: aws-20819-new-servers-missing-from-fleet-manager
+technology: AWS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: New Servers Missing From Fleet Manager
+skills:
+- systems-manager
+- session-manager
+- run-command
+- patch-manager
+objectives:
+- Find the missing role permission and the missing network path that stop an instance being managed.
+statement: |
+  A team launched six EC2 instances in a private subnet. The SSM Agent is installed. The instances do not appear as managed nodes, and Session Manager cannot start a session. The instance role and subnet settings are below.
+
+  ```text
+  Instance role: web-app-role
+    Attached policy: AmazonS3ReadOnlyAccess
+
+  Subnet: private-a
+    Route to 0.0.0.0/0: none
+    VPC endpoints for Systems Manager: none
+  ```
+
+  Find the two causes. For each one, explain how it stops the instance from being managed, and give the fix. Say which command you would run to confirm the instances are managed.
+examples:
+- input: 'Scenario: New Servers Missing From Fleet Manager'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager.html
+- https://docs.aws.amazon.com/systems-manager/latest/userguide/run-command.html
+- https://docs.aws.amazon.com/systems-manager/latest/userguide/patch-manager.html
+- https://docs.aws.amazon.com/systems-manager/latest/userguide/maintenance-windows.html
+concepts:
+- AWS.ssm-operations
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause 1: the role has no Systems Manager permissions. The managed policy AmazonSSMManagedInstanceCore, or an equal set of permissions, lets the agent register the instance and open sessions. Without it, the agent cannot register. Fix: attach that managed policy, or a custom policy with the same actions, to web-app-role. Keep the S3 policy as it is.
+  Cause 2: the private subnet has no route out and no VPC endpoints for Systems Manager. The agent must reach the Systems Manager endpoints, and with no route out it cannot. Fix: add a NAT gateway route for the subnet, or create the interface VPC endpoints for Systems Manager in the VPC, with the security group allowing HTTPS from the instances.
+  Confirm: run aws ssm describe-instance-information and check that the six instance ids appear with a ping status of Online. Then run a test start-session to one instance. Note that the agent may take a few minutes to register after the fix.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,42 @@
+id: aws-20823-choosing-how-engineers-reach-servers
+technology: AWS
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Choosing How Engineers Reach Servers
+skills:
+- systems-manager
+- session-manager
+- run-command
+- patch-manager
+objectives:
+- Choose between bastion SSH, Session Manager and a VPN with security and audit trade-offs.
+statement: |
+  Setting: a team runs 150 Linux servers on EC2. Engineers need to open a shell on a server for debugging a few times a week. The team has three options:
+
+  1. A bastion host with an open SSH port, and each engineer's own SSH key.
+  2. Session Manager, with IAM permissions per engineer and logs of each session.
+  3. A VPN into the private network, then SSH to each server with a shared key.
+
+  Choose one option. Explain the trade-offs for security, audit, setup effort, and how it works for servers that are not reachable on the network. Say when each of the other options would be the right choice.
+examples:
+- input: 'Scenario: Choosing How Engineers Reach Servers'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager.html
+- https://docs.aws.amazon.com/systems-manager/latest/userguide/run-command.html
+- https://docs.aws.amazon.com/systems-manager/latest/userguide/patch-manager.html
+- https://docs.aws.amazon.com/systems-manager/latest/userguide/maintenance-windows.html
+concepts:
+- AWS.ssm-operations
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Choose option 2: Session Manager. It needs no inbound port, so there is no bastion to patch and no port open to the internet. Access is set by IAM, so a leaver is removed by one change. Session logs record each shell for the audit.
+  Option 1 gives a named key for each person, but the bastion is a target to patch and to watch, and SSH keys must be rotated and removed by hand.
+  Option 3 works, but a shared key is a weak point, and the VPN adds a service to run. It is a fair choice when people need network access to many services, not only shells.
+  Session Manager needs the SSM Agent and the right role on each server, and it needs a network path to Systems Manager. Servers that cannot reach it need NAT or VPC endpoints first.
+  When option 1 is right: a team that needs plain SSH tools such as scp or port forwarding, and has a plan to patch the bastion.
+grader: manual-review
+status: PUBLISHED

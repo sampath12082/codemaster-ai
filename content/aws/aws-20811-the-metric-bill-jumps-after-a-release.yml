@@ -1,0 +1,38 @@
+id: aws-20811-the-metric-bill-jumps-after-a-release
+technology: AWS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: The Metric Bill Jumps After a Release
+skills:
+- cloudwatch
+- embedded-metric-format
+- custom-metrics
+- structured-logging
+objectives:
+- Diagnose a cost and alarm failure caused by a high-cardinality EMF dimension.
+statement: |
+  Incident setting: a release on Monday added a UserId field to the EMF lines of an order service. The same release added UserId to the Dimensions list. By Tuesday, the CloudWatch metrics list shows tens of thousands of metric names with the same metric names but different UserId values. The custom metrics bill has risen sharply. The dashboards load slowly, and one alarm has stopped firing because its data is spread across too many series.
+
+  Diagnose the cause. Name the evidence you would check, give the fix for today, and the change that stops it from happening again.
+examples:
+- input: 'Scenario: The Metric Bill Jumps After a Release'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Embedded_Metric_Format.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Embedded_Metric_Format_Specification.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/publishingMetrics.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/MonitoringLogData.html
+concepts:
+- AWS.embedded-metric-format
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: UserId is in the Dimensions list. Each distinct value makes a new metric series, so every user creates new metrics. The metrics are billed per metric, and the alarm sees only a small slice of the data for each user.
+  Evidence: the list of metrics in the namespace, filtered to the metric name, with a count of UserId values; the cost report for custom metrics, with the date the jump started; the release diff that added the dimension; the alarm history showing when it stopped firing.
+  Fix today: remove UserId from the Dimensions list in the release that is running. Keep UserId as a normal field in the log line, so per-user questions can still be asked with CloudWatch Logs Insights. Restore the alarm on the metric without the user split.
+  Prevent it: add a test that fails if a dimension has more than a small fixed set of values, or if the dimension name is an id. Add a review rule that a new dimension needs an owner and a value list. Set a budget alarm on custom metrics.
+  Check after the fix: the metric count returns to the level before the release, the dashboards load in normal time, and the alarm fires in a test.
+grader: manual-review
+status: PUBLISHED

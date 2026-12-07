@@ -1,0 +1,44 @@
+id: aws-20818-session-tag-condition-mismatch
+technology: AWS
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Session Start With a Tag Rule
+skills:
+- systems-manager
+- session-manager
+- run-command
+- patch-manager
+objectives:
+- Predict the result of a Session Manager start when an IAM tag condition does not match.
+statement: A policy below lets a user start Session Manager sessions only on instances whose Team tag is blue. The user runs the command shown. What is the result?
+reference_links:
+- https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager.html
+- https://docs.aws.amazon.com/systems-manager/latest/userguide/run-command.html
+- https://docs.aws.amazon.com/systems-manager/latest/userguide/patch-manager.html
+- https://docs.aws.amazon.com/systems-manager/latest/userguide/maintenance-windows.html
+concepts:
+- AWS.ssm-operations
+quiz:
+  snippet: |
+    Policy for the user:
+      Allow ssm:StartSession
+      Resource: arn:aws:ec2:eu-west-2:111122223333:instance/*
+      Condition: the instance tag Team equals blue
+
+    Instance i-0abc1234def567890 has the tag Team = green.
+    The SSM Agent on the instance is running.
+
+    Command run by the user:
+      aws ssm start-session --target i-0abc1234def567890
+  options:
+  - The session starts, because the policy allows ssm:StartSession
+  - AccessDenied, because the instance tag does not match the policy condition
+  - The session starts, but the Team tag is ignored
+  - The command fails with a syntax error in the instance ID
+  answer: 1
+  explanation: The policy allows the session only when the instance has the tag Team set to blue. This instance has Team set to green, so the condition is false and the request is refused with AccessDenied. The agent being up does not help, because the check is on the permission, before the session starts. The command itself is valid, so the syntax error option is wrong. Use tag conditions to limit who can reach which servers. Do not rely only on instance names, because anyone who can change a tag can change the match.
+grader: quiz
+status: PUBLISHED

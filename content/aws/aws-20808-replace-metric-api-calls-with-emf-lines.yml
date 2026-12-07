@@ -1,0 +1,84 @@
+id: aws-20808-replace-metric-api-calls-with-emf-lines
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace Metric API Calls With EMF Lines
+skills:
+- embedded-metric-format
+- refactoring
+- cloudwatch
+objectives:
+- Refactor per-request metric API calls into one EMF log line written to stdout.
+statement: |
+  A teammate sends a metric for every request with a separate API call. The code is below. Each call waits for the network, and the function slows down under load.
+
+  ```python
+  import boto3
+
+  cloudwatch = boto3.client("cloudwatch")
+
+  def handle_request(service, latency_ms, failed):
+      cloudwatch.put_metric_data(
+          Namespace="Shop",
+          MetricData=[
+              {
+                  "MetricName": "Latency",
+                  "Dimensions": [{"Name": "Service", "Value": service}],
+                  "Value": latency_ms,
+                  "Unit": "Milliseconds",
+              },
+              {
+                  "MetricName": "Errors",
+                  "Dimensions": [{"Name": "Service", "Value": service}],
+                  "Value": 1 if failed else 0,
+                  "Unit": "Count",
+              },
+          ],
+      )
+  ```
+
+  Refactor this to write one EMF line to stdout for each request. Keep the metric names Latency and Errors, the namespace Shop and the Service dimension, so existing dashboards still work. Show the new function in Python. Then say in two sentences what changes for permissions and for cost.
+examples:
+- input: 'Scenario: Replace Metric API Calls With EMF Lines'
+  output: The new function prints one EMF JSON line per request, with the same names
+reference_links:
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Embedded_Metric_Format.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Embedded_Metric_Format_Specification.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/publishingMetrics.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/MonitoringLogData.html
+concepts:
+- AWS.embedded-metric-format
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  import json
+  import time
+
+  def handle_request(service, latency_ms, failed):
+      line = {
+          "_aws": {
+              "Timestamp": int(time.time() * 1000),
+              "CloudWatchMetrics": [
+                  {
+                      "Namespace": "Shop",
+                      "Dimensions": [["Service"]],
+                      "Metrics": [
+                          {"Name": "Latency", "Unit": "Milliseconds"},
+                          {"Name": "Errors", "Unit": "Count"},
+                      ],
+                  }
+              ],
+          },
+          "Service": service,
+          "Latency": latency_ms,
+          "Errors": 1 if failed else 0,
+      }
+      # Print one line to stdout. The logging agent of the platform sends it to CloudWatch Logs.
+      print(json.dumps(line))
+
+  Permissions: the function no longer needs cloudwatch:PutMetricData. It needs permission to write log events instead.
+  Cost: the metrics are still billed, but each request now adds log data, so check the log bill. The API calls it removes were billed per call and added wait time to each request.
+grader: manual-review
+status: PUBLISHED

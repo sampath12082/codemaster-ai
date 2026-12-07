@@ -1,0 +1,38 @@
+id: aws-20852-trace-volume-jumps-after-a-deploy
+technology: AWS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Trace Volume Jumps After a Deploy
+skills:
+- x-ray
+- distributed-tracing
+- sampling
+- observability
+objectives:
+- Diagnose a trace volume jump caused by a wildcard sampling rule with a high priority.
+statement: |
+  Incident setting: after a deploy on Tuesday, the number of X-Ray traces recorded per minute rose about 20 times. The X-Ray bill rose with it. Nothing in the application code changed in the trace calls. The deploy script also created a sampling rule with the name all-traffic, priority 1, service name *, and fixed rate 1.0. An older rule for the checkout service has priority 100.
+
+  Diagnose the cause. Name the evidence you would check, explain why the checkout rule did not limit the volume, give the fix for the next hour, and the check that stops the same problem from happening again.
+examples:
+- input: 'Scenario: Trace Volume Jumps After a Deploy'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/xray/latest/devguide/aws-xray.html
+- https://docs.aws.amazon.com/xray/latest/devguide/xray-concepts.html
+- https://docs.aws.amazon.com/xray/latest/devguide/xray-console-sampling.html
+- https://docs.aws.amazon.com/xray/latest/devguide/xray-services-lambda.html
+concepts:
+- AWS.xray-tracing
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the rule all-traffic has priority 1, which is checked before the checkout rule at priority 100. Its service name is * and its fixed rate is 1.0, so it matches every request and records all of them. The checkout rule is never reached for most traffic.
+  Evidence: the list of sampling rules with their priorities and rates; the trace count per service over time, which shows the jump starting at the deploy; the deploy script diff; the bill for the traces by day.
+  Fix for the next hour: delete or change the all-traffic rule so it matches only the route it should, or set its fixed rate to the agreed level. Check that the checkout rule is now the one that applies.
+  Prevent: a review rule that no sampling rule may use a wildcard service with a fixed rate above the agreed limit. A test in the deploy that lists the rules and checks the priorities. An alarm on the trace count per minute.
+  Check after the fix: the trace count returns to the level before the deploy, and the checkout traces are present at the agreed rate.
+grader: manual-review
+status: PUBLISHED

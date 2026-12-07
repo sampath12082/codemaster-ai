@@ -1,0 +1,43 @@
+id: aws-20810-three-ways-to-get-metrics-from-an-app
+technology: AWS
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Three Ways to Get Metrics From an App
+skills:
+- cloudwatch
+- embedded-metric-format
+- custom-metrics
+- structured-logging
+objectives:
+- Choose between EMF, a metric filter and a metrics API call with trade-offs.
+statement: |
+  Setting: a team runs a payments service on containers. They need a count of failed payments, split by the payment method, shown on a dashboard. The team has three options:
+
+  1. Write EMF lines in the app, so each line carries its own numbers and dimension.
+  2. Keep the existing plain-text log lines, and add a CloudWatch Logs metric filter that counts lines containing the word FAILED.
+  3. Call the CloudWatch PutMetricData API from the app for each failed payment.
+
+  Choose one option. Explain the trade-offs for cost, speed of the request, how well the data can be split by payment method, and how easy it is to change later. Say when each of the other two would be the right choice.
+examples:
+- input: 'Scenario: Three Ways to Get Metrics From an App'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Embedded_Metric_Format.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Embedded_Metric_Format_Specification.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/publishingMetrics.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/MonitoringLogData.html
+concepts:
+- AWS.embedded-metric-format
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Choose option 1: EMF lines. The app writes one line per payment, the line carries a PaymentMethod field, and that field is a dimension. The split by payment method works with no extra API calls.
+  Why not option 2: a metric filter can count a word, but it counts matching lines only. It cannot easily give a value per payment method unless each method has its own pattern, and it needs a separate filter for each split. Pattern changes are harder to keep in step with the code.
+  Why not option 3: PutMetricData is a network call for each failure. That adds wait time to the request, and the call can fail, so the code needs retries. It works, but it costs more in time than EMF does.
+  When option 2 is right: the logs already exist, you cannot change the code, and you only need a count.
+  When option 3 is right: you need a metric that has no log event, or the value is not part of any log line.
+  Measure before choosing: send a test load and compare the added time per request with each option.
+grader: manual-review
+status: PUBLISHED

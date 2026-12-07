@@ -1,0 +1,48 @@
+id: aws-20867-review-a-shared-collector-design
+technology: AWS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review a Shared Collector Design
+skills:
+- adot
+- opentelemetry
+- collector
+- distributed-tracing
+objectives:
+- Review a shared ADOT collector design and rank risks in network exposure, secrets, availability and backends.
+statement: |
+  A platform team proposes this design for tracing in one company.
+
+  - One ADOT collector runs on a single EC2 instance, with a public IP address and port 4317 open to the internet.
+  - Services in other accounts send their traces to that public address with no encryption.
+  - The collector configuration file contains the API key of a third-party vendor, written in plain text.
+  - The collector has one pipeline for traces, and it exports to three backends at once.
+  - There is no health check, no alarm on refused data, and no owner for the instance.
+  - The team plans to add the logs signal later, using the same instance.
+
+  List the main risks and rank them. For each risk, propose a better design. Say which parts are sound and should stay.
+examples:
+- input: 'Scenario: Review a Shared Collector Design'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/xray/latest/devguide/xray-services-adot.html
+- https://docs.aws.amazon.com/xray/latest/devguide/xray-concepts.html
+- https://docs.aws.amazon.com/xray/latest/devguide/security_iam_id-based-policy-examples.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Embedded_Metric_Format.html
+concepts:
+- AWS.adot-opentelemetry
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Ranked risks:
+  1. Port 4317 open to the internet, with no encryption: anyone can send data to the collector, and the traces can carry sensitive detail. Put the collector in a private subnet, restrict the port to known sources, and use TLS.
+  2. Plain-text vendor key in the file: the key is exposed to anyone who reads the file or the instance. Store it in a secrets store and read it at start-up.
+  3. One instance, no health check, no owner: a single point of failure, and nobody is alerted when it fails. Run it as a managed service with two or more copies, a health check and an owner.
+  4. Three backends in one pipeline: one slow or failing backend can hold up the others. Check the exporter settings and the retry and queue limits, and consider a separate pipeline per backend.
+  5. No alarm on refused data: lost traces go unseen. Alarm on the collector's refused and dropped data counts.
+  6. Logs added to the same instance later: the instance will grow in load and in risk. Plan a separate pipeline and sizing for logs before adding them.
+  Keep: the idea of one collector as the single place for export, and the use of the OTLP protocol from services. These are sound and match the design of ADOT.
+grader: manual-review
+status: PUBLISHED

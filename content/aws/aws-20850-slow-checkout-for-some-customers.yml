@@ -1,0 +1,40 @@
+id: aws-20850-slow-checkout-for-some-customers
+technology: AWS
+versions:
+- CURRENT
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Slow Checkout for Some Customers
+skills:
+- x-ray
+- distributed-tracing
+- sampling
+- observability
+objectives:
+- Use X-Ray annotations, filters, subsegments and sampling to find a slow group of requests.
+statement: |
+  Interview setting: an online shop's checkout is fast for most customers but slow for a group of customers in one country. The average response time looks fine on the dashboard, so the problem is hard to see. The team has X-Ray enabled on the checkout service and on the two services it calls.
+
+  Question for the candidate: how would you use X-Ray to find the slow part for that group of customers? Explain which views and filters you use, what you add to the traces first, how you pick the sampling rate so the slow requests are recorded, and how you confirm the cause before you change any code.
+examples:
+- input: 'Scenario: Slow Checkout for Some Customers'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/xray/latest/devguide/aws-xray.html
+- https://docs.aws.amazon.com/xray/latest/devguide/xray-concepts.html
+- https://docs.aws.amazon.com/xray/latest/devguide/xray-console-sampling.html
+- https://docs.aws.amazon.com/xray/latest/devguide/xray-services-lambda.html
+concepts:
+- AWS.xray-tracing
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  First, add annotations for the country and the customer tier to the checkout segment, so the traces can be filtered. Annotations are indexed; metadata is not.
+  Second, filter the trace list to the country annotation and to a response time above the normal level. Look at the response time distribution, not only the average, to see the slow group.
+  Third, open a slow trace and read the subsegments. Find the step that takes most of the time, for example one call to a payment or tax service, and the time it waits.
+  Fourth, check the service map for that group. A slow edge between two services shows where to look.
+  Sampling: make sure the country has a sampling rule with a reservoir and a fixed rate high enough to record its requests. A low rate can leave too few slow traces.
+  Confirm the cause: compare traces for the slow group with traces for a normal group, check the downstream service's own metrics and logs for the same time, and reproduce with a test request from that country if possible.
+  Then change the code or the configuration of the slow step, and check the same filter after the change.
+grader: manual-review
+status: PUBLISHED

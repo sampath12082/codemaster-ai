@@ -1,0 +1,63 @@
+id: aws-20849-replace-copied-subsegment-code-with-a-decorator
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace Copied Subsegment Code With a Decorator
+skills:
+- x-ray
+- refactoring
+- python-sdk
+objectives:
+- Replace repeated manual subsegment code with the SDK capture decorator.
+statement: |
+  A teammate adds X-Ray subsegments by hand in each function. The code is repeated in every function that talks to a database.
+
+  ```python
+  from aws_xray_sdk.core import xray_recorder
+
+  def load_order(order_id):
+      xray_recorder.begin_subsegment("load_order")
+      try:
+          return db.get_item(order_id)
+      finally:
+          xray_recorder.end_subsegment()
+
+  def load_customer(customer_id):
+      xray_recorder.begin_subsegment("load_customer")
+      try:
+          return db.get_customer(customer_id)
+      finally:
+          xray_recorder.end_subsegment()
+  ```
+
+  Refactor both functions so that each one has no X-Ray code inside it. Use the capture decorator from the same SDK, with the subsegment name given as its argument. Show the new code. Then say in one sentence what changes if a new function needs a subsegment.
+examples:
+- input: 'Scenario: Replace Copied Subsegment Code With a Decorator'
+  output: Two functions with @xray_recorder.capture(name) above them and no X-Ray code inside
+reference_links:
+- https://docs.aws.amazon.com/xray/latest/devguide/aws-xray.html
+- https://docs.aws.amazon.com/xray/latest/devguide/xray-concepts.html
+- https://docs.aws.amazon.com/xray/latest/devguide/xray-console-sampling.html
+- https://docs.aws.amazon.com/xray/latest/devguide/xray-services-lambda.html
+concepts:
+- AWS.xray-tracing
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  from aws_xray_sdk.core import xray_recorder
+
+  @xray_recorder.capture("load_order")
+  def load_order(order_id):
+      return db.get_item(order_id)
+
+  @xray_recorder.capture("load_customer")
+  def load_customer(customer_id):
+      return db.get_customer(customer_id)
+
+  The decorator starts the subsegment when the function is called, and ends it when the function returns or raises an error. So the try and finally code is not needed in each function.
+  A new function that needs a subsegment gets the same one-line decorator, and the name is given once, in the decorator.
+  Check: the decorator needs an active segment, so it works inside a request that X-Ray already traces.
+grader: manual-review
+status: PUBLISHED

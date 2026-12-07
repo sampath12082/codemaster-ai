@@ -1,0 +1,59 @@
+id: aws-20807-policy-for-writing-emf-lines-only
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Policy for Writing EMF Lines Only
+skills:
+- iam
+- cloudwatch-logs
+- least-privilege
+objectives:
+- Write a least-privilege IAM policy that lets a function write EMF log events to one log group.
+statement: |
+  Write an IAM policy in JSON. It is attached to the execution role of a Lambda function. The function writes its EMF lines to one existing log group, /shop/checkout, in account 111122223333 and region eu-west-2.
+
+  Rules:
+  1. The function must be able to write log events to that log group and to nothing else.
+  2. Use only the actions that writing log events needs.
+  3. The function does not create log groups, so do not grant log group creation.
+  4. The function publishes metrics through EMF lines, so do not grant cloudwatch:PutMetricData.
+
+  Expected result: a JSON policy document with one Allow statement. The statement has the two actions and one Resource line for the log group. Use the exact account, region and log group name from above.
+examples:
+- input: 'Scenario: Policy for Writing EMF Lines Only'
+  output: One IAM policy document with one Allow statement, two log actions and one log group ARN ending in :*
+reference_links:
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Embedded_Metric_Format.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Embedded_Metric_Format_Specification.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/publishingMetrics.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/MonitoringLogData.html
+concepts:
+- AWS.embedded-metric-format
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Comments are not allowed in JSON, so the notes are here, and the policy is below.
+  - logs:CreateLogStream lets the function create its log stream inside the group.
+  - logs:PutLogEvents lets it write the lines. The EMF metrics are made from these lines, so no metric permission is needed.
+  - The Resource ARN covers the log group and its streams. The ending :* matches every stream in the group.
+
+  {
+    "Version": "2012-10-17",
+    "Statement": [
+      {
+        "Sid": "WriteEmfLinesToCheckoutGroup",
+        "Effect": "Allow",
+        "Action": [
+          "logs:CreateLogStream",
+          "logs:PutLogEvents"
+        ],
+        "Resource": "arn:aws:logs:eu-west-2:111122223333:log-group:/shop/checkout:*"
+      }
+    ]
+  }
+
+  Good answers keep the statement to these two actions. Answers that add logs:* or a Resource of "*" fail rule 1. Answers that add cloudwatch:PutMetricData fail rule 4.
+grader: manual-review
+status: PUBLISHED

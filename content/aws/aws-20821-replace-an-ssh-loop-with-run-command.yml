@@ -1,0 +1,49 @@
+id: aws-20821-replace-an-ssh-loop-with-run-command
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace an SSH Loop With Run Command
+skills:
+- run-command
+- refactoring
+- aws-cli
+objectives:
+- Replace an SSH loop that uses stored keys with a tag-targeted Run Command.
+statement: |
+  A teammate patches the web servers with this script. It keeps an SSH key on a shared laptop and visits each server by its address in a text file.
+
+  ```bash
+  #!/bin/bash
+  # Each line of servers.txt holds one IP address.
+  while read ip; do
+    ssh -i ~/keys/deploy.pem ec2-user@"$ip" "sudo yum -y update nginx && sudo systemctl restart nginx"
+  done < servers.txt
+  ```
+
+  Refactor this to use Run Command with the AWS CLI. Target the servers by the tag Env=web instead of by address. Show the new command in one block. Then say in two sentences what the change removes from the team's risk list.
+examples:
+- input: 'Scenario: Replace an SSH Loop With Run Command'
+  output: A single aws ssm send-command call that targets the Env=web tag and runs the two commands
+reference_links:
+- https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager.html
+- https://docs.aws.amazon.com/systems-manager/latest/userguide/run-command.html
+- https://docs.aws.amazon.com/systems-manager/latest/userguide/patch-manager.html
+- https://docs.aws.amazon.com/systems-manager/latest/userguide/maintenance-windows.html
+concepts:
+- AWS.ssm-operations
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  aws ssm send-command \
+    --document-name "AWS-RunShellScript" \
+    --targets "Key=tag:Env,Values=web" \
+    --parameters 'commands=["sudo yum -y update nginx","sudo systemctl restart nginx"]' \
+    --comment "update and restart nginx on web servers"
+
+  The command returns a CommandId. Check each server with aws ssm list-command-invocations --command-id with the id, and read the status of each.
+  Risk removed: the SSH key on a laptop is no longer needed, no inbound port 22 is required, and the list of addresses is replaced by a tag, so new web servers are included. The IAM role and the CloudTrail log now record who sent the command.
+  Note: the commands are a list, and each command runs on each target. Test the commands on one instance first, by using a test tag.
+grader: manual-review
+status: PUBLISHED

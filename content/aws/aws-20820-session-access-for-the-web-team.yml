@@ -1,0 +1,67 @@
+id: aws-20820-session-access-for-the-web-team
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Session Access for the Web Team
+skills:
+- iam
+- session-manager
+- tag-based-access
+objectives:
+- Write an IAM policy that limits Session Manager starts by an instance tag.
+statement: |
+  Write an IAM policy in JSON for a support group called web-support. Members can start a Session Manager shell, but only on instances tagged Team=web. They can also list the managed instances, so they can find the right one.
+
+  Rules:
+  1. The account is 111122223333 and the region is eu-west-2.
+  2. Starting a session must be allowed only when the instance tag Team equals web. Use a condition with the key ssm:resourceTag/Team.
+  3. Listing managed instances needs a wider resource, so give it its own statement with Resource set to "*".
+  4. Do not allow commands to run with Run Command in this policy.
+
+  Expected result: one JSON policy document with two Allow statements, one for ssm:StartSession with the tag condition and one for ssm:DescribeInstanceInformation.
+examples:
+- input: 'Scenario: Session Access for the Web Team'
+  output: One IAM policy document with a tag-conditioned StartSession statement and a DescribeInstanceInformation statement
+reference_links:
+- https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager.html
+- https://docs.aws.amazon.com/systems-manager/latest/userguide/run-command.html
+- https://docs.aws.amazon.com/systems-manager/latest/userguide/patch-manager.html
+- https://docs.aws.amazon.com/systems-manager/latest/userguide/maintenance-windows.html
+concepts:
+- AWS.ssm-operations
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  The notes are here because JSON has no comments.
+  - The first statement is scoped to instances in this account and region, and only the instances tagged Team=web pass the condition.
+  - The second statement lists instance information. The API does not support a narrow resource here, so the resource is "*".
+  - No Run Command actions are in the policy, which meets rule 4.
+
+  {
+    "Version": "2012-10-17",
+    "Statement": [
+      {
+        "Sid": "StartShellOnWebInstances",
+        "Effect": "Allow",
+        "Action": "ssm:StartSession",
+        "Resource": "arn:aws:ec2:eu-west-2:111122223333:instance/*",
+        "Condition": {
+          "StringEquals": {
+            "ssm:resourceTag/Team": "web"
+          }
+        }
+      },
+      {
+        "Sid": "ListManagedInstances",
+        "Effect": "Allow",
+        "Action": "ssm:DescribeInstanceInformation",
+        "Resource": "*"
+      }
+    ]
+  }
+
+  Answers that use "Resource": "*" for StartSession fail rule 2, because the tag condition is then the only limit. Answers that add ssm:SendCommand fail rule 4.
+grader: manual-review
+status: PUBLISHED

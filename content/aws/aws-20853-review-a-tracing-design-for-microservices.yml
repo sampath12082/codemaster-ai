@@ -1,0 +1,47 @@
+id: aws-20853-review-a-tracing-design-for-microservices
+technology: AWS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review a Tracing Design for Microservices
+skills:
+- x-ray
+- distributed-tracing
+- sampling
+- observability
+objectives:
+- Review a microservice tracing design and rank risks in personal data, sampling, log links and naming.
+statement: |
+  A team proposes this tracing design for 14 microservices.
+
+  - Every service records 100 percent of requests in production.
+  - Each service adds the customer's email address as metadata and the user id as an annotation.
+  - Trace IDs are not written to the application logs.
+  - The order service sends work to a queue, and the worker service starts a new trace with no link to the order.
+  - Each team chooses its own annotation names, such as tier, Tier and customer_tier.
+
+  List the main risks and rank them. For each risk, propose a better design. Say which parts are sound and should stay.
+examples:
+- input: 'Scenario: Review a Tracing Design for Microservices'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/xray/latest/devguide/aws-xray.html
+- https://docs.aws.amazon.com/xray/latest/devguide/xray-concepts.html
+- https://docs.aws.amazon.com/xray/latest/devguide/xray-console-sampling.html
+- https://docs.aws.amazon.com/xray/latest/devguide/xray-services-lambda.html
+concepts:
+- AWS.xray-tracing
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Ranked risks:
+  1. Customer email as metadata: personal data is stored in the trace store and is visible to anyone who can read traces. Remove it. Use a customer id only if the team needs it, and only where the policy allows.
+  2. 100 percent sampling everywhere: cost and volume grow with traffic. Use sampling rules with a fixed rate per route, and a reservoir on the important routes.
+  3. Trace IDs not in logs: the team cannot join a log line to its trace during an incident. Write the trace ID to every log line, for example as a field.
+  4. Queue hand-off with no link: the worker's trace is separate from the order, so the path is broken. Pass the trace header in the message, and have the worker continue that trace.
+  5. Annotation names chosen by each team: tier, Tier and customer_tier are three different filters. Agree on one name list and one spelling, and check it in code review.
+  6. User id as an annotation: indexed user ids make many distinct values, which is hard to use. Keep it as a log field instead, unless a support flow needs to filter by user.
+  Keep: the use of traces for every service, the service map, and the plan to add annotations for filters. These are sound once the names and the data rules are fixed.
+grader: manual-review
+status: PUBLISHED

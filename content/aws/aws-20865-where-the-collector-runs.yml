@@ -1,0 +1,42 @@
+id: aws-20865-where-the-collector-runs
+technology: AWS
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Where the Collector Runs
+skills:
+- adot
+- opentelemetry
+- collector
+- distributed-tracing
+objectives:
+- Choose between direct SDK export, sidecar collectors and a shared collector on ECS.
+statement: |
+  Setting: a team runs 25 services on ECS. They need traces in X-Ray and metrics in CloudWatch. The team has three options:
+
+  1. Each service sends its traces straight to X-Ray with the X-Ray SDK, and no collector is used.
+  2. Each service has an ADOT collector sidecar container, which exports traces to X-Ray and metrics to CloudWatch.
+  3. One shared ADOT collector runs as its own ECS service, and all 25 services send their OpenTelemetry data to it.
+
+  Choose one option. Explain the trade-offs for setup effort, the cost of running the collectors, how easily the backend can change, and what happens when a collector fails. Say when each of the other two would be the right choice.
+examples:
+- input: 'Scenario: Where the Collector Runs'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/xray/latest/devguide/xray-services-adot.html
+- https://docs.aws.amazon.com/xray/latest/devguide/xray-concepts.html
+- https://docs.aws.amazon.com/xray/latest/devguide/security_iam_id-based-policy-examples.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Embedded_Metric_Format.html
+concepts:
+- AWS.adot-opentelemetry
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Choose option 2 for most teams: a sidecar collector per service. Each service's data goes to its own collector, so a noisy service does not block the others. The backend can change in one place per service, and the collector can add metrics to CloudWatch with the EMF exporter.
+  Option 1 is the simplest, with no extra container. It locks the code to X-Ray, and the SDK must be updated in each service. It fits a small team that will not change tools.
+  Option 3 costs less to run, with one collector service to size and patch. The risk is that one shared collector becomes a bottleneck or a single point of failure, and a problem in it affects every service. It fits a team that can run it with scaling and health checks.
+  Check for option 2: the memory of each sidecar is set for the peak load, and the task role has the X-Ray write permissions.
+  When to choose option 3: when the team wants one place to change settings, and it has the skills and the monitoring to run it well.
+grader: manual-review
+status: PUBLISHED
