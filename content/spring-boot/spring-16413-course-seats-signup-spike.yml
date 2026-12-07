@@ -1,0 +1,38 @@
+id: spring-16413-course-seats-signup-spike
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: A Training Course Opens 30 Seats at 09:00
+skills:
+- jpa
+- locking
+- transactions
+objectives:
+- A Training Course Opens 30 Seats at 09:00
+statement: 'A training provider uses Spring Boot 2.5 for its sign-up site. A course has 30 seats. At 09:00 about 2,000 people try to sign up within two minutes, and the site must never sell more than 30 seats. The team has Spring Data JPA, one PostgreSQL database, and a small on-call team. A seat is a row with a count and a version column. Explain your design for seat sign-up: which lock or update you choose, the transaction shape, the timeout, how you test it, and how you watch it on the day.'
+examples:
+- input: 'Scenario: A Training Course Opens 30 Seats at 09:00'
+  output: A design covering the lock choice, a short transaction, the timeout, the spike plan, a parallel test, day-of monitoring and the trade-off.
+reference_links:
+- https://docs.spring.io/spring-data/jpa/reference/jpa/locking.html
+- https://docs.spring.io/spring-boot/reference/
+- https://hibernate.org/orm/documentation/
+concepts:
+- SPRING_BOOT.pessimistic-locking
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Design:
+  1. Use one short transaction per sign-up. It locks the course row with PESSIMISTIC_WRITE (through @Lock in a repository method), checks the seat count, and increments it. It must not call the email service or the payment step inside the transaction.
+  2. Put @Transactional on the service method. Without it the lock call fails.
+  3. Set a lock timeout hint (javax.persistence.lock.timeout in 2.5, in milliseconds, for example 2000). A user who waits too long gets a "try again" message instead of a stuck request.
+  4. Limit the spike: keep the connection pool sized for the database and add a queue or a waiting room in front of the sign-up endpoint, so the lock is not the only throttle.
+  5. Test with many parallel threads against a test database. Check that 30 sign-ups succeed and the rest get a clear message. Also check deadlocks, if any code locks more than one row.
+  6. On the day, watch the lock wait time, the count of timeouts, and the number of seats left, and keep a plan to close the sign-up form early if errors rise.
+
+  Trade-off: the lock is simple and correct for one row, but it limits throughput to one sign-up per row at a time. A conditional UPDATE that only succeeds while seats remain can be faster; the team should measure both before 09:00.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,37 @@
+id: spring-16429-museum-last-slot-ticket
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: The Last Timed-Entry Ticket Sold Twice
+skills:
+- jpa
+- locking
+- transactions
+objectives:
+- The Last Timed-Entry Ticket Sold Twice
+statement: A museum site runs on Spring Boot 3.5 with Spring Data JPA and PostgreSQL. A timed-entry slot at 10:00 has one ticket left. Two buyers click Buy at the same time, and both requests read one ticket as free. Explain how you would stop the double sale with a pessimistic lock, what code changes, and what the second buyer sees.
+examples:
+- input: 'Scenario: The Last Timed-Entry Ticket Sold Twice'
+  output: Lock the slot row, a single short transaction, the second buyer gets a clear sold-out answer, a jakarta timeout hint and a parallel test.
+reference_links:
+- https://docs.spring.io/spring-data/jpa/reference/jpa/locking.html
+- https://docs.spring.io/spring-boot/reference/
+- https://jakarta.ee/specifications/persistence/
+concepts:
+- SPRING_BOOT.pessimistic-locking
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A strong answer covers these points:
+  - Read the slot row with PESSIMISTIC_WRITE through a repository method marked with @Lock, so the first request owns the row.
+  - Put the check for a free ticket and the update of the count in one @Transactional service method. Keep the payment call out of the transaction.
+  - The second request waits on the same row. Once the first commits, the second reads zero tickets and returns a clear "sold out for this slot" response.
+  - Add a lock timeout hint with the jakarta name (jakarta.persistence.lock.timeout, in milliseconds) so the second request does not wait for ever.
+  - Test with two parallel requests against a test database and check that only one ticket is sold.
+  - Trade-off: the lock is simple and correct for one slot. A conditional UPDATE can be faster for many buyers, and the team should choose after a load test.
+grader: manual-review
+status: PUBLISHED

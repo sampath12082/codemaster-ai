@@ -1,0 +1,39 @@
+id: spring-16433-conference-tickets-coupon-limit
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Conference Tickets With a Coupon Limit
+skills:
+- jpa
+- locking
+- transactions
+objectives:
+- Conference Tickets With a Coupon Limit
+statement: 'A conference runs ticket sales on Spring Boot 3.5 with PostgreSQL. There are 200 tickets, and a coupon code can be used 50 times in total. Some buyers order a group of up to 10 tickets in one order, and the coupon count must never go over 50 or the ticket count below zero. The team has three developers and one database. Explain your design for the order flow: which lock or update you use for tickets and for the coupon, the transaction shape, the timeouts, how you avoid deadlocks for group orders, how you test the flow, and what you watch while sales are open.'
+examples:
+- input: 'Scenario: Conference Tickets With a Coupon Limit'
+  output: A design with one short transaction per order, a fixed lock order, a jakarta timeout hint, a parallel test, day-of monitoring and a trade-off.
+reference_links:
+- https://docs.spring.io/spring-data/jpa/reference/jpa/locking.html
+- https://docs.spring.io/spring-boot/reference/
+- https://jakarta.ee/specifications/persistence/
+concepts:
+- SPRING_BOOT.pessimistic-locking
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Design:
+  1. Use one database transaction per order. Inside it, take the coupon row with PESSIMISTIC_WRITE, check that the coupon count is below 50, and increase it. Then take the ticket rows and reduce the count by the group size. Do not call the payment provider inside this transaction.
+  2. Lock rows in a fixed order, for example the coupon first, then ticket rows by ascending id, so two group orders never lock the same rows in opposite orders.
+  3. Set a lock timeout hint with the jakarta name, for example 3000 milliseconds. A buyer who waits too long sees a "please try again" message, not a stuck page.
+  4. Keep the service method @Transactional, and check that the lock call is inside it, because a declared query method does not start a transaction by itself.
+  5. Test with parallel orders: many threads buy the last tickets and use the last coupons. Check that the totals never go over the limits, and that deadlocks, if any, are retried.
+  6. While sales are open, watch the lock wait time, the timeout count, the tickets left and the coupon count. Keep a switch that closes the coupon if errors rise.
+
+  Trade-off: row locks are simple and correct for this size. A conditional UPDATE per count can be faster, but a group order that must change two counts together is easier to reason about in one locked transaction. The team should measure both in a load test before sales open.
+grader: manual-review
+status: PUBLISHED

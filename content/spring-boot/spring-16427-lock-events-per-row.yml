@@ -1,0 +1,89 @@
+id: spring-16427-lock-events-per-row
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Simulating Lock Events on Many Rows
+skills:
+- jpa
+- locking
+- transactions
+objectives:
+- 'Model per-row locking: a lock on one row does not affect another row.'
+statement: |
+  Each database row has its own lock. A lock on one row does not block another row. This is a plain Java model of that rule, so you can practise the idea without Spring. Every row starts free.
+
+  Write a method lockEventsByRow. It reads a list of events in order, and it returns one result for each event.
+
+  Each event has the form action:ROW:NAME. ROW is a row id, such as 1 or 2. NAME is the name of the transaction. There are two actions.
+  - lock:ROW:NAME asks for the lock on that row.
+    - If the row is free, NAME takes it. The result is "granted".
+    - If NAME already holds the lock on that row, the result is "granted".
+    - If another name holds the lock on that row, NAME waits. The result is "waits". The holder does not change.
+  - commit:ROW:NAME ends the transaction of NAME on that row.
+    - If NAME holds the lock on that row, the lock is released. The result is "released".
+    - Otherwise the result is "ignored". Nothing changes.
+
+  Return an array of the results, in the same order as the events. An empty list gives an empty array.
+
+  Write the solution in Java, as a method with this signature:
+
+      static String[] lockEventsByRow(String[] events)
+
+  Write the solution in Java, as a method with this signature:
+
+      static String[] lockEventsByRow(String[] events)
+signature: static String[] lockEventsByRow(String[] events)
+examples:
+- input: input
+  output: output
+- input: input
+  output: output
+reference_links:
+- https://docs.spring.io/spring-data/jpa/reference/jpa/locking.html
+- https://docs.spring.io/spring-boot/reference/
+- https://jakarta.ee/specifications/persistence/
+concepts:
+- SPRING_BOOT.pessimistic-locking
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  static String[] lockEventsByRow(String[] events) {
+      // Each key is a row id. Each value is the name holding that row's lock.
+      Map<String, String> holders = new HashMap<>();
+      String[] results = new String[events.length];
+
+      for (int i = 0; i < events.length; i++) {
+          // Split "lock:1:alice" into the action, the row id and the name.
+          String[] parts = events[i].split(":");
+          String action = parts[0];
+          String row = parts[1];
+          String name = parts[2];
+          String holder = holders.get(row);   // null when the row is free
+
+          if (action.equals("lock")) {
+              if (holder == null || holder.equals(name)) {
+                  holders.put(row, name);     // take the free lock, or keep our own
+                  results[i] = "granted";
+              } else {
+                  results[i] = "waits";       // another name holds this row
+              }
+          } else {
+              // The action is "commit".
+              if (name.equals(holder)) {
+                  holders.remove(row);        // only the holder releases the row
+                  results[i] = "released";
+              } else {
+                  results[i] = "ignored";
+              }
+          }
+      }
+      return results;
+  }
+grader: manual-review
+status: PUBLISHED

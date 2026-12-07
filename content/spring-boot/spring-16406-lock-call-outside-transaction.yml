@@ -1,0 +1,50 @@
+id: spring-16406-lock-call-outside-transaction
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: A Lock Call Outside a Transaction
+skills:
+- jpa
+- locking
+- transactions
+objectives:
+- A Lock Call Outside a Transaction
+statement: |
+  A seat-booking service in Spring Boot 2.7 uses a locking query, but the call fails. The logs say that no transaction is in progress. Find the cause and write the fix.
+
+  ```java
+  @Service
+  public class SeatService {
+
+      private final SeatRepository seats;
+
+      public SeatService(SeatRepository seats) {
+          this.seats = seats;
+      }
+
+      public void reserve(Long seatId) {
+          Seat seat = seats.findByIdForUpdate(seatId);   // @Lock(PESSIMISTIC_WRITE) query
+          seat.setReserved(true);
+      }
+  }
+  ```
+
+  Name the cause in one sentence, then show the change to the method header.
+examples:
+- input: 'Scenario: A Lock Call Outside a Transaction'
+  output: A one-sentence cause (no transaction) and the fixed header with @Transactional.
+reference_links:
+- https://docs.spring.io/spring-data/jpa/reference/jpa/locking.html
+- https://docs.spring.io/spring-boot/reference/
+- https://hibernate.org/orm/documentation/
+concepts:
+- SPRING_BOOT.pessimistic-locking
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: reserve has no transaction. Declared repository query methods do not get a transaction by default, and a pessimistic lock needs a transaction to hold the lock until the work ends. Fix: annotate the service method with Spring's @Transactional. Then the lock is taken when the query runs and released at commit. Keep the rest of the method short.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,86 @@
+id: spring-16407-lock-events-one-row
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Simulating Lock Events on One Row
+skills:
+- jpa
+- locking
+- transactions
+objectives:
+- 'Model lock hand-off: a lock is held until its owner commits, and other names wait.'
+statement: |
+  A database row has one lock. The lock is held by one name at a time. This is a plain Java model of the rule, so you can practise the idea without Spring. The row starts free.
+
+  Write a method lockEvents. It reads a list of events in order, and it returns one result for each event.
+
+  Each event has the form action:NAME. There are two actions.
+  - lock:NAME asks for the row lock.
+    - If the row is free, NAME takes it. The result is "granted".
+    - If NAME already holds it, the result is "granted".
+    - If another name holds it, NAME waits. The result is "waits". The holder does not change.
+  - commit:NAME ends the transaction of NAME.
+    - If NAME holds the lock, the lock is released. The result is "released".
+    - Otherwise the result is "ignored". Nothing changes.
+
+  Return an array of the results, in the same order as the events. An empty list gives an empty array.
+
+  Write the solution in Java, as a method with this signature:
+
+      static String[] lockEvents(String[] events)
+
+  Write the solution in Java, as a method with this signature:
+
+      static String[] lockEvents(String[] events)
+signature: static String[] lockEvents(String[] events)
+examples:
+- input: input
+  output: output
+- input: input
+  output: output
+reference_links:
+- https://docs.spring.io/spring-data/jpa/reference/jpa/locking.html
+- https://docs.spring.io/spring-boot/reference/
+- https://hibernate.org/orm/documentation/
+concepts:
+- SPRING_BOOT.pessimistic-locking
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer implements the method below, or an equivalent one. Check the behaviour on edge cases, not only the visible example.
+
+  static String[] lockEvents(String[] events) {
+      // The name that holds the row lock, or null when the row is free.
+      String holder = null;
+      String[] results = new String[events.length];
+
+      for (int i = 0; i < events.length; i++) {
+          // Split "lock:alice" into the action "lock" and the name "alice".
+          String[] parts = events[i].split(":");
+          String action = parts[0];
+          String name = parts[1];
+
+          if (action.equals("lock")) {
+              if (holder == null || holder.equals(name)) {
+                  holder = name;          // take the free lock, or keep our own lock
+                  results[i] = "granted";
+              } else {
+                  results[i] = "waits";   // someone else holds the lock
+              }
+          } else {
+              // The action is "commit".
+              if (name.equals(holder)) {
+                  holder = null;          // only the holder can release the lock
+                  results[i] = "released";
+              } else {
+                  results[i] = "ignored";
+              }
+          }
+      }
+      return results;
+  }
+grader: manual-review
+status: PUBLISHED

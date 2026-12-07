@@ -1,0 +1,34 @@
+id: spring-16411-requests-stall-behind-row
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Requests Stall Behind a Row Lock
+skills:
+- jpa
+- locking
+- transactions
+objectives:
+- Requests Stall Behind a Row Lock
+statement: A Spring Boot 2.7 order service started to slow down at lunch time. Requests for one popular product wait for about 30 seconds, then fail with a lock timeout. A thread dump shows many request threads waiting on the same product row. The code locks the product row with PESSIMISTIC_WRITE, and the same @Transactional method then calls a payment service over HTTP before it commits. Name the most likely cause, the first two checks you would make, and the fix you would ship first.
+examples:
+- input: 'Scenario: Requests Stall Behind a Row Lock'
+  output: Cause (lock held during an HTTP call), two checks (timing and blocking session), and the fix (short transaction, call moved out, timeout).
+reference_links:
+- https://docs.spring.io/spring-data/jpa/reference/jpa/locking.html
+- https://docs.spring.io/spring-boot/reference/
+- https://hibernate.org/orm/documentation/
+concepts:
+- SPRING_BOOT.pessimistic-locking
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Most likely cause: the transaction holds the row lock while it waits for an HTTP call to the payment service. Every other order for the product waits for that network time, so the wait grows with load and the timeout fires.
+
+  First checks: (1) look at the timing of the locked method, from lock to commit, in the logs or a trace, and compare it with the payment call's latency; (2) check the database for the blocking session and the locked row, to confirm one transaction holds the lock for a long time.
+
+  First fix: move the payment call outside the locked transaction. Lock and update the stock in a short transaction, then call the payment service, and handle a failed payment with a compensating step. Then set a lock timeout hint so that waits end quickly and the error is clear. Later: add a metric for lock wait time, and review other methods that lock rows.
+grader: manual-review
+status: PUBLISHED
