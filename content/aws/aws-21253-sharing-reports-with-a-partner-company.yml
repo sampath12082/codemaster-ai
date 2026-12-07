@@ -1,0 +1,38 @@
+id: aws-21253-sharing-reports-with-a-partner-company
+technology: AWS
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Sharing Reports With a Partner Company
+skills:
+- iam
+- policy-evaluation
+- least-privilege
+objectives:
+- Design time-limited cross-account partner access with least privilege, logging and a fallback.
+statement: |
+  Case setting: a company gives a partner company read access to monthly report files in one bucket. The partner runs its jobs in its own AWS account. The access must end when the contract ends, and the company must be able to show who read which file. Some partner jobs cannot assume a role, so they need a fallback.
+
+  Design the access. Cover the bucket policy and the role, the least-privilege actions, how access ends, how you record who reads what, how you test the setup before the partner uses it, and how you handle the partner job that cannot assume a role. Explain each choice in plain words, and say what you would not do.
+examples:
+- input: 'Scenario: Sharing Reports With a Partner Company'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_identity-vs-resource.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_boundaries.html
+concepts:
+- AWS.iam-policy-evaluation
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Access: a role in the company account that only reads the report prefix. A bucket policy names the partner's role ARN and allows only GetObject and ListBucket with the prefix condition. The partner's role has a matching identity policy.
+  Ending access: remove the partner's principal from the bucket policy, and remove the role's trust, on the contract end date. Put the end date in the change record.
+  Who read what: CloudTrail data events for the bucket, kept in a log archive with a retention rule. Check the data events cover GetObject.
+  Testing: the policy simulator for each allowed and denied action, and a test from a partner-like role in a staging account.
+  Jobs that cannot assume a role: do not hand out long-term keys. Ask the partner to use a supported way to get a role, or make a short, time-limited exception with an owner and a review date, using a separate user with the same narrow policy.
+  Not to do: make the bucket public, give the partner the admin keys, or leave access in place after the contract ends.
+grader: manual-review
+status: PUBLISHED

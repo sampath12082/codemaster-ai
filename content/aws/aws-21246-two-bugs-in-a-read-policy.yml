@@ -1,0 +1,42 @@
+id: aws-21246-two-bugs-in-a-read-policy
+technology: AWS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Two Bugs in a Read Policy
+skills:
+- iam
+- policy-evaluation
+- least-privilege
+objectives:
+- Find a wrong object ARN and a wrong condition operator in a policy that denies every read.
+statement: |
+  A team wrote this identity policy for a reporting role. The role must read files in the reports bucket, and only from the office network range 203.0.113.0/24. The team says the role gets Access Denied for every object, even from the office.
+
+  {"Version":"2012-10-17","Statement":[
+   {"Sid":"ReadReports","Effect":"Allow","Action":"s3:GetObject",
+    "Resource":"arn:aws:s3:::reports"},
+   {"Sid":"OfficeOnly","Effect":"Allow","Action":"s3:ListBucket",
+    "Resource":"arn:aws:s3:::reports",
+    "Condition":{"StringEquals":{"aws:SourceIp":"203.0.113.0/24"}}}]}
+
+  Find the problems. For each one, say the fix. Explain why the first problem makes every object call fail, even though the statement allows GetObject.
+examples:
+- input: 'Scenario: Two Bugs in a Read Policy'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_identity-vs-resource.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_boundaries.html
+concepts:
+- AWS.iam-policy-evaluation
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Problem 1: GetObject is an action on objects, so the Resource must be the object ARN, arn:aws:s3:::reports/*. The bucket ARN arn:aws:s3:::reports matches only the bucket itself. So the Allow does not match any object call. The statement looks right, but the resource is wrong. Fix: change the Resource to arn:aws:s3:::reports/*.
+  Problem 2: StringEquals compares text exactly. A range such as 203.0.113.0/24 is not equal to any IP address, so the condition never matches. Fix: use the IpAddress operator: "Condition":{"IpAddress":{"aws:SourceIp":"203.0.113.0/24"}}.
+  Check after the fix: a call from the office range gets the object, and a call from outside still gets Access Denied. Use the IAM policy simulator to confirm both results before you tell the team it works.
+grader: manual-review
+status: PUBLISHED

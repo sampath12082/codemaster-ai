@@ -1,0 +1,40 @@
+id: aws-21266-role-based-access-for-eighty-accounts
+technology: AWS
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Role-Based Access for Eighty Accounts
+skills:
+- iam
+- sts
+- roles
+- trust-policy
+objectives:
+- Design a role-based access model across many accounts that replaces long-term keys safely.
+statement: |
+  Case setting: a company has 80 AWS accounts. Engineers sign in through a central identity service. Engineers, CI jobs and a few services need different levels of access in different accounts. Today the company uses many shared IAM users with long-term keys, and an audit found keys that were never rotated.
+
+  Design the access model with IAM roles and STS. Cover the roles you would create, what each trust policy names, how people get temporary credentials, how CI and services get theirs, how you move from the old keys without breaking releases, how you record who did what, and how you test before cutover. Explain each choice in plain words, and say what you would not do.
+examples:
+- input: 'Scenario: Role-Based Access for Eighty Accounts'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles.html
+- https://docs.aws.amazon.com/STS/latest/APIReference/API_AssumeRole.html
+- https://docs.aws.amazon.com/STS/latest/APIReference/API_AssumeRoleWithWebIdentity.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_create_for-user_externalid.html
+concepts:
+- AWS.iam-roles-sts
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Roles: a small set of roles per account, one for each job function, such as read-only, developer and deployer. Each has a least-privilege policy and a permissions boundary for roles teams create.
+  Trust: people reach roles through the central identity service, which lets them assume a role by a federated sign-in. CI jobs use OIDC roles with subject conditions. Services use their own execution or task roles.
+  Temporary credentials: sessions are short, such as one hour for people, and jobs refresh their credentials.
+  Old keys: list the keys, find their last use from the credential report, move each job to a role in a test account first, then cut over one team at a time. Delete the old keys after a period with no use.
+  Records: CloudTrail with the session name shows each role use. Alerts for AssumeRole from unknown principals, and a monthly review.
+  Testing: a pilot team in a test account, a full pipeline run per role, and a check that no old key is used before deletion.
+  Not to do: share one admin role for everything, use one long session for all tasks, or delete the old keys before every job has moved.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,45 @@
+id: aws-21252-review-a-wildcard-heavy-policy-design
+technology: AWS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review a Wildcard-Heavy Policy Design
+skills:
+- iam
+- policy-evaluation
+- least-privilege
+objectives:
+- Review a policy design and rank risks in wildcards, public principals, boundaries and testing.
+statement: |
+  A developer proposes this design for a company with 20 AWS accounts.
+
+  1. Most developer roles use an identity policy with Action "*" and Resource "*". The company's rule is to keep sensitive data safe with a Deny in each bucket policy.
+  2. Permissions boundaries are not used.
+  3. Bucket policies are written by hand in the console. Nobody reviews them.
+  4. Access to a partner account is given with a bucket policy that uses Principal "*" and a condition on the partner's IP address.
+  5. The team checks access by trying it in production.
+
+  List the main risks, rank them from most to least serious, and propose a fix for each. Say which part of the design you would keep.
+examples:
+- input: 'Scenario: Review a Wildcard-Heavy Policy Design'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_identity-vs-resource.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_boundaries.html
+concepts:
+- AWS.iam-policy-evaluation
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Ranked risks:
+  1. Action "*" on Resource "*" for developers. Any mistake or stolen session reaches every resource. Fix: least-privilege policies per team and role, with Resource limited to the team's resources.
+  2. Principal "*" with an IP condition in a bucket policy. Anyone who meets the condition, from any account, can use the bucket, and the IP range is not a strong identity check. Fix: name the partner's role ARN as the principal, and keep the IP condition only as a second layer.
+  3. No boundaries. Nothing caps what a delegated admin can grant. Fix: permissions boundaries on roles that teams can create.
+  4. Hand-written policies with no review. Fix: policy-as-code, review, and IAM Access Analyzer findings checked before deployment.
+  5. Testing in production. Fix: test with the policy simulator and in a staging account.
+  Keep: the rule to protect sensitive data with explicit Deny statements is sound. It works well as a guardrail, once the allows are narrow.
+grader: manual-review
+status: PUBLISHED

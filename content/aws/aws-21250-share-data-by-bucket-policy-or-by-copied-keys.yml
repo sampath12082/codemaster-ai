@@ -1,0 +1,40 @@
+id: aws-21250-share-data-by-bucket-policy-or-by-copied-keys
+technology: AWS
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Share Data by Bucket Policy or by Copied Keys
+skills:
+- iam
+- policy-evaluation
+- least-privilege
+objectives:
+- Choose a cross-account bucket policy and role over shared long-term keys, with trade-offs.
+statement: |
+  Setting: a company in account 111122223333 must give a partner's batch job read access to one bucket. The partner runs in account 444455556666. The team has two options:
+
+  Option A: write a bucket policy that allows a role in the partner account to read the bucket, and have the partner's role get its own identity policy.
+  Option B: create an IAM user in the company account, give it a read policy, and send its access keys to the partner.
+
+  Choose one option. Explain the trade-offs for security, access reviews, key rotation and the number of steps. Say when the other option would be the right choice.
+examples:
+- input: 'Scenario: Share Data by Bucket Policy or by Copied Keys'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_identity-vs-resource.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_boundaries.html
+concepts:
+- AWS.iam-policy-evaluation
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Choose option A: a resource-based policy on the bucket that names the partner's role, plus an identity policy on that role in the partner account.
+  Why: no long-term keys leave the company. The partner's role gets temporary credentials. Access can be removed by editing the bucket policy. Both sides are visible in the audit logs.
+  Trade-offs: two accounts must be set up correctly, and the call needs both policies to allow it. The team must test the cross-account path.
+  Option B has one clear advantage: it works with tools that cannot assume a role. But the keys must be rotated and stored safely, and they never expire on their own. A leaked key works until someone removes it.
+  Option B is acceptable only for a short test with a known end date, and it should be replaced by a role when that is possible.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,43 @@
+id: aws-21259-a-cross-account-assume-that-is-denied
+technology: AWS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: A Cross-Account Assume That Is Denied
+skills:
+- iam
+- sts
+- roles
+- trust-policy
+objectives:
+- Find a trust policy that names a user instead of a role and a caller that lacks the AssumeRole allow.
+statement: |
+  A CI job runs as the role ci-runner in account 111122223333. It must assume the role deploy in account 444455556666. The job calls aws sts assume-role and gets AccessDenied.
+
+  The trust policy on the role deploy in account 444455556666 is:
+  {"Version":"2012-10-17","Statement":[{"Effect":"Allow",
+   "Principal":{"AWS":"arn:aws:iam::111122223333:user/ci-bot"},
+   "Action":"sts:AssumeRole"}]}
+
+  The identity policy on ci-runner has no statement for sts:AssumeRole.
+
+  Find the problems. For each one, say the fix. Then say how you would check the fix with one command.
+examples:
+- input: 'Scenario: A Cross-Account Assume That Is Denied'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles.html
+- https://docs.aws.amazon.com/STS/latest/APIReference/API_AssumeRole.html
+- https://docs.aws.amazon.com/STS/latest/APIReference/API_AssumeRoleWithWebIdentity.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_create_for-user_externalid.html
+concepts:
+- AWS.iam-roles-sts
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Problem 1: the trust policy names user/ci-bot, but the job runs as the role ci-runner. The principal in the trust policy must be the role's ARN: arn:aws:iam::111122223333:role/ci-runner. Fix the Principal.
+  Problem 2: for a cross-account call, the caller's own identity policy must also allow sts:AssumeRole on the target role's ARN. Without it, the call is denied even with a correct trust policy. Fix: add an Allow for sts:AssumeRole with Resource arn:aws:iam::444455556666:role/deploy to ci-runner.
+  Check: run aws sts get-caller-identity from the job first, to confirm the caller is ci-runner. Then run the assume-role command and check the returned ARN is assumed-role/deploy/...
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,49 @@
+id: aws-21261-replace-hard-coded-keys-with-a-role-profile
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace Hard-Coded Keys With a Role Profile
+skills:
+- sts
+- refactoring
+- profiles
+objectives:
+- Refactor a script with hard-coded keys into a role profile and rotate the old keys.
+statement: |
+  A deploy script has long-term keys written into it, like this:
+
+  export AWS_ACCESS_KEY_ID=AKIAEXAMPLEKEY0001
+  export AWS_SECRET_ACCESS_KEY=exampleSecretValue0001
+  aws s3 sync ./build s3://example-site-bucket --region eu-west-1
+
+  Refactor the script so it has no keys. It should use a named profile called deploy. That profile assumes the role arn:aws:iam::444455556666:role/deploy-writer, using the profile ci as its source. Show the profile block for the AWS config file and the new command. Then say in one sentence what happens to the keys once the script is refactored.
+examples:
+- input: 'Scenario: Replace Hard-Coded Keys With a Role Profile'
+  output: A profile block that assumes a role from a source profile, and the S3 sync command with --profile deploy
+reference_links:
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles.html
+- https://docs.aws.amazon.com/STS/latest/APIReference/API_AssumeRole.html
+- https://docs.aws.amazon.com/STS/latest/APIReference/API_AssumeRoleWithWebIdentity.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_create_for-user_externalid.html
+concepts:
+- AWS.iam-roles-sts
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Config file (~/.aws/config):
+  [profile ci]
+  region = eu-west-1
+
+  [profile deploy]
+  role_arn = arn:aws:iam::444455556666:role/deploy-writer
+  source_profile = ci
+  region = eu-west-1
+
+  Script:
+  aws s3 sync ./build s3://example-site-bucket --profile deploy
+  The script holds no keys. The AWS CLI assumes the role with the ci profile's credentials and refreshes the temporary ones.
+  The old keys must be rotated or deleted, since they were stored in plain text and may have leaked.
+grader: manual-review
+status: PUBLISHED

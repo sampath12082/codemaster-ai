@@ -1,0 +1,38 @@
+id: aws-21224-the-bucket-that-turns-public-again
+technology: AWS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: The Bucket That Turns Public Again
+skills:
+- aws-config
+- compliance
+- conformance-packs
+objectives:
+- Trace a repeated public bucket change to its actor using Config history and CloudTrail, then stop the loop.
+statement: |
+  Incident setting: a bucket that holds customer invoices becomes public about once an hour. The team has an AWS Config rule for public read, and it has auto-remediation turned on. Each time, the remediation runs and makes the bucket private. Within an hour, the bucket is public again. An engineer says nothing changed in the code.
+
+  Diagnose the cause. Name the evidence you would collect, in order. Give the fix for now, and the change that stops the loop.
+examples:
+- input: 'Scenario: The Bucket That Turns Public Again'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/config/latest/developerguide/what-is-config.html
+- https://docs.aws.amazon.com/config/latest/developerguide/evaluate-config.html
+- https://docs.aws.amazon.com/config/latest/developerguide/managed-rules-by-aws-config.html
+- https://docs.aws.amazon.com/config/latest/developerguide/conformance-packs.html
+- https://docs.aws.amazon.com/config/latest/developerguide/remediation.html
+concepts:
+- AWS.config-conformance
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Likely cause: something outside the rule keeps changing the bucket policy. The remediation only undoes a change, so a second actor makes the change again. Possible actors: a scheduled job, a script, or another team's tool with permission to change bucket policies.
+  Evidence, in order: the AWS Config configuration timeline for the bucket, to see the times of each change. CloudTrail events for PutBucketPolicy or PutBucketAcl around those times, to see which role or user made the change. The remediation run history in Systems Manager, to see that it ran and whether it failed. The IAM role used by the remediation, to check it has only the permissions it needs.
+  Fix for now: find the actor and stop or correct it. Keep the remediation on while the actor is stopped, so the bucket stays private.
+  Stop the loop: remove the public statement from the source that creates it, add a preventive control such as a bucket-level Block Public Access setting, and give the actor a change ticket trail.
+  Do not: turn off the rule to stop the alerts. That hides the problem.
+grader: manual-review
+status: PUBLISHED

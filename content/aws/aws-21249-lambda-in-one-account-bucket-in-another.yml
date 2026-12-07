@@ -1,0 +1,40 @@
+id: aws-21249-lambda-in-one-account-bucket-in-another
+technology: AWS
+versions:
+- CURRENT
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Lambda in One Account, Bucket in Another
+skills:
+- iam
+- policy-evaluation
+- least-privilege
+objectives:
+- Diagnose a cross-account read that fails even though the identity policy allows it.
+statement: |
+  Interview setting: a Lambda function in account 111122223333 must read files from a bucket in account 444455556666. The function's execution role has an identity policy that allows s3:GetObject on that bucket's ARN. The team says the function still gets Access Denied.
+
+  Question for the candidate: what do you check, in order, and why? Say what the bucket policy must contain, and what else could block the call, such as a Deny or a boundary.
+examples:
+- input: 'Scenario: Lambda in One Account, Bucket in Another'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_identity-vs-resource.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_boundaries.html
+concepts:
+- AWS.iam-policy-evaluation
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Order of checks:
+  1. Read the error. Confirm it is Access Denied for the function's role, and note the bucket account and name.
+  2. The identity policy is only half. For a cross-account call, the bucket's resource policy in account 444455556666 must also allow the role, by its ARN. Without that, the call is denied.
+  3. Check the object ARN. The Resource must be the object ARN, with /* for GetObject.
+  4. Check for an explicit Deny in any applicable policy: a bucket policy Deny, a permissions boundary on the role, or an SCP in either account.
+  5. Use the IAM policy simulator, or a test call from the function's role, to see the result.
+  Fix: add a bucket policy statement that allows the role's ARN to call GetObject on the bucket's objects, and fix any Deny or boundary that blocks it.
+  Do not: give the function long-term keys, or make the bucket public, to get around the error.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,39 @@
+id: aws-21262-a-vendor-that-needs-read-access
+technology: AWS
+versions:
+- CURRENT
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: A Vendor That Needs Read Access
+skills:
+- iam
+- sts
+- roles
+- trust-policy
+objectives:
+- Design cross-account read access for a vendor using a role, a trust policy and an ExternalId.
+statement: |
+  Interview setting: a monitoring vendor needs to read metrics and logs from one account of a company. The vendor's own account is in another AWS account. The company does not want to give the vendor a user or any long-term keys. The contract may end in a year.
+
+  Question for the candidate: how would you give the vendor access? Say what the role's trust policy names, what the role may do, how you stop the vendor from being confused with another customer, and how the company ends the access.
+examples:
+- input: 'Scenario: A Vendor That Needs Read Access'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles.html
+- https://docs.aws.amazon.com/STS/latest/APIReference/API_AssumeRole.html
+- https://docs.aws.amazon.com/STS/latest/APIReference/API_AssumeRoleWithWebIdentity.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_create_for-user_externalid.html
+concepts:
+- AWS.iam-roles-sts
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Role: create a role in the company account with read-only permissions for the metrics and log actions the vendor needs. Give it a clear name, such as vendor-monitor-readonly.
+  Trust: name the vendor's account, or the vendor's specific role ARN, as the principal in the trust policy. Add an ExternalId condition with a secret value the vendor gives you. The vendor must send the same ExternalId when it calls AssumeRole. This stops the confused deputy problem, where the vendor is tricked into using its access for another customer.
+  Permissions: read only, limited to the resources it needs. No IAM actions.
+  Ending access: remove the trust statement or the role on the end date, and record it in the change record. The vendor's sessions stop when their credentials expire.
+  Audit: AssumeRole events in CloudTrail, with the session name, show each use.
+  Do not: create an IAM user with keys for the vendor, or give the vendor an admin role.
+grader: manual-review
+status: PUBLISHED

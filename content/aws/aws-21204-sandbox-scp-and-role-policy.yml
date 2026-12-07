@@ -1,0 +1,41 @@
+id: aws-21204-sandbox-scp-and-role-policy
+technology: AWS
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Which Calls Does the Role Get
+skills:
+- organizations
+- scp
+- governance
+objectives:
+- Predict which calls succeed when an SCP and an identity policy both apply.
+statement: |
+  An SCP and an identity policy both apply to one role. The policies are in the code block below. The role is in a member account under the OU named Sandbox, and no other policy applies.
+
+  The role makes two calls, first s3:GetObject and then ec2:RunInstances. What happens to each call?
+reference_links:
+- https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html
+- https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps_evaluation.html
+- https://docs.aws.amazon.com/organizations/latest/userguide/orgs_introduction.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html
+concepts:
+- AWS.organizations-scps
+quiz:
+  snippet: |
+    Policy 1, the only SCP attached to the OU "Sandbox":
+    {"Version":"2012-10-17","Statement":[{"Effect":"Allow","Action":["s3:*","ec2:Describe*"],"Resource":"*"}]}
+
+    Policy 2, the only identity policy on the role "dev-role":
+    {"Version":"2012-10-17","Statement":[{"Effect":"Allow","Action":["s3:GetObject","ec2:RunInstances"],"Resource":"*"}]}
+  options:
+  - s3:GetObject is allowed, and ec2:RunInstances is denied
+  - Both calls are allowed, because both policies contain an Allow
+  - s3:GetObject is denied, because the SCP does not name it
+  - Both calls are denied, because an SCP always blocks a role
+  answer: 0
+  explanation: 's3:GetObject matches s3:* in the SCP, and it matches the identity policy. Both allow it, so it is allowed. ec2:RunInstances is in the identity policy, but the SCP only allows ec2:Describe*. RunInstances is above the ceiling, so it is denied. The Allow in the identity policy cannot lift the SCP. Option 2 is wrong because s3:* in the SCP does name GetObject. Option 4 is wrong because an SCP is not a blanket block: it allows what it names. Use this check when a call fails: the call must be inside every layer, not just one.'
+grader: quiz
+status: PUBLISHED

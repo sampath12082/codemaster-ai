@@ -1,0 +1,37 @@
+id: aws-21258-max-session-duration-too-long
+technology: AWS
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Asking for a Longer Session
+skills:
+- iam
+- sts
+- roles
+- trust-policy
+objectives:
+- Predict whether AssumeRole accepts a duration above the role's maximum session duration.
+statement: |
+  A role named ci-deploy is set with a maximum session duration of 3600 seconds (one hour). A caller runs the command in the code block.
+
+  What is the result?
+reference_links:
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles.html
+- https://docs.aws.amazon.com/STS/latest/APIReference/API_AssumeRole.html
+- https://docs.aws.amazon.com/STS/latest/APIReference/API_AssumeRoleWithWebIdentity.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_create_for-user_externalid.html
+concepts:
+- AWS.iam-roles-sts
+quiz:
+  snippet: aws sts assume-role --role-arn arn:aws:iam::111122223333:role/ci-deploy --role-session-name nightly --duration-seconds 7200
+  options:
+  - The call fails, because the requested duration is longer than the role's maximum session duration
+  - The call succeeds with credentials that last two hours
+  - The call succeeds with credentials that last one hour, because AWS ignores the extra time
+  - The call succeeds, but the credentials cannot be used until the second hour
+  answer: 0
+  explanation: AssumeRole checks the requested DurationSeconds against the role's maximum session duration. 7200 is more than the 3600 maximum, so STS refuses the call and returns an error. The call does not quietly shorten the session, so option 3 is wrong. Option 2 is wrong because the limit is set on the role. Option 4 has no meaning here, because a session starts at once. Fix this by asking for a shorter duration, or by raising the role's maximum session duration if the job really needs it.
+grader: quiz
+status: PUBLISHED

@@ -1,0 +1,55 @@
+id: aws-21221-turn-copied-rule-blocks-into-one-function
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Turn Copied Rule Blocks Into One Function
+skills:
+- aws-config
+- refactoring
+- aws-cli
+objectives:
+- Refactor copied Config rule JSON into one parameterised shell function.
+statement: |
+  A shell script creates two Config rules. The two blocks are copies. Only the rule name and the identifier differ.
+
+  cat > s3.json <<EOF
+  {"ConfigRuleName":"s3-bucket-no-public-read","Source":{"Owner":"AWS","SourceIdentifier":"S3_BUCKET_PUBLIC_READ_PROHIBITED"}}
+  EOF
+  aws configservice put-config-rule --config-rule file://s3.json
+
+  cat > vol.json <<EOF
+  {"ConfigRuleName":"ebs-volumes-encrypted","Source":{"Owner":"AWS","SourceIdentifier":"ENCRYPTED_VOLUMES"}}
+  EOF
+  aws configservice put-config-rule --config-rule file://vol.json
+
+  Refactor the script so one function builds the JSON and creates the rule. The function takes the rule name and the identifier as arguments. Then say in one sentence why the function is safer than the copies.
+examples:
+- input: 'Scenario: Turn Copied Rule Blocks Into One Function'
+  output: A function that takes a name and an identifier and calls put-config-rule, plus two calls to it
+reference_links:
+- https://docs.aws.amazon.com/config/latest/developerguide/what-is-config.html
+- https://docs.aws.amazon.com/config/latest/developerguide/evaluate-config.html
+- https://docs.aws.amazon.com/config/latest/developerguide/managed-rules-by-aws-config.html
+- https://docs.aws.amazon.com/config/latest/developerguide/conformance-packs.html
+- https://docs.aws.amazon.com/config/latest/developerguide/remediation.html
+concepts:
+- AWS.config-conformance
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  create_rule() {
+    local name="$1"
+    local identifier="$2"
+    local file
+    file="$(mktemp)"
+    printf '{"ConfigRuleName":"%s","Source":{"Owner":"AWS","SourceIdentifier":"%s"}}' "$name" "$identifier" > "$file"
+    aws configservice put-config-rule --config-rule "file://$file"
+    rm -f "$file"
+  }
+  create_rule "s3-bucket-no-public-read" "S3_BUCKET_PUBLIC_READ_PROHIBITED"
+  create_rule "ebs-volumes-encrypted" "ENCRYPTED_VOLUMES"
+  Why it is safer: one place holds the JSON shape, so a fix (such as a new Owner field) is made once, and a typo cannot change one rule and not the other.
+grader: manual-review
+status: PUBLISHED

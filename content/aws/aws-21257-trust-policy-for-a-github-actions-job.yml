@@ -1,0 +1,58 @@
+id: aws-21257-trust-policy-for-a-github-actions-job
+technology: AWS
+versions:
+- CURRENT
+type: CODE_COMPLETION
+difficulty: MEDIUM
+level: L3
+title: Trust Policy for a GitHub Actions Job
+skills:
+- iam
+- oidc
+- trust-policy
+objectives:
+- Complete a trust policy for OIDC with audience and subject conditions.
+statement: |
+  Complete the trust policy below. It lets GitHub Actions jobs assume a role in account 111122223333, using OpenID Connect (OIDC). The provider is already set up. Only jobs from the main branch of the repository example-org/deploy-app may assume the role.
+
+  The subject claim for a job on a branch has this form: repo:OWNER/REPO:ref:refs/heads/BRANCH. Fill in the one TODO value with the subject for the main branch of example-org/deploy-app. Then say in one sentence why the audience and subject conditions are both needed.
+
+  ```json
+  {
+    "Version": "2012-10-17",
+    "Statement": [
+      {
+        "Effect": "Allow",
+        "Principal": {
+          "Federated": "arn:aws:iam::111122223333:oidc-provider/token.actions.githubusercontent.com"
+        },
+        "Action": "sts:AssumeRoleWithWebIdentity",
+        "Condition": {
+          "StringEquals": {
+            "token.actions.githubusercontent.com:aud": "sts.amazonaws.com"
+          },
+          "StringLike": {
+            "token.actions.githubusercontent.com:sub": "TODO"
+          }
+        }
+      }
+    ]
+  }
+  ```
+examples:
+- input: 'Scenario: Trust Policy for a GitHub Actions Job'
+  output: A trust policy with the Federated provider, the AssumeRoleWithWebIdentity action, and the exact sub value for the main branch
+reference_links:
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles.html
+- https://docs.aws.amazon.com/STS/latest/APIReference/API_AssumeRole.html
+- https://docs.aws.amazon.com/STS/latest/APIReference/API_AssumeRoleWithWebIdentity.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_create_for-user_externalid.html
+concepts:
+- AWS.iam-roles-sts
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Fill the TODO with: repo:example-org/deploy-app:ref:refs/heads/main
+  Why both conditions: the aud condition checks that the token was meant for AWS STS. The sub condition limits which repository and branch may use the role. Without sub, any job from any repository that trusts the provider could assume the role.
+  Note: a wildcard in sub, such as repo:example-org/*, widens access. Use the exact value unless the team has a reason.
+grader: manual-review
+status: PUBLISHED

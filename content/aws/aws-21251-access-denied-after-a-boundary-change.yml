@@ -1,0 +1,37 @@
+id: aws-21251-access-denied-after-a-boundary-change
+technology: AWS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Access Denied After a Boundary Change
+skills:
+- iam
+- policy-evaluation
+- least-privilege
+objectives:
+- Trace an Access Denied to a permissions boundary that caps a write the identity policy allows.
+statement: |
+  Incident setting: after an admin attached a new permissions boundary to the role used by the nightly report job, the job fails with Access Denied for s3:PutObject. The identity policy of the role has not changed. The job ran fine the night before. The boundary was copied from a template, and it lists the actions for reading only.
+
+  Diagnose the cause. Name the evidence you would collect, in order. Give the fix for tonight, and the change that prevents a repeat.
+examples:
+- input: 'Scenario: Access Denied After a Boundary Change'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_identity-vs-resource.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_boundaries.html
+concepts:
+- AWS.iam-policy-evaluation
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the boundary is a ceiling. It allows read actions only, so PutObject is outside it. The identity policy still allows the write, but the boundary caps it. This is an implicit denial, so no Deny statement is needed to cause it.
+  Evidence, in order: the CloudTrail event for the failed PutObject, to confirm the role and the error. The IAM role's permissions boundary, to read its exact text and the time it was set. The identity policy, to confirm it still allows the write. The policy simulator, with the role and the action, to confirm the boundary is the reason.
+  Fix tonight: replace the boundary with one that allows the write the job needs, inside the limit the security team accepts, or pause the job until the change is agreed.
+  Prevent a repeat: keep boundaries in version control, review changes to them, and test the job in a staging account after each boundary change.
+  Do not: add an Allow for PutObject to the identity policy as a fix. The boundary still caps it.
+grader: manual-review
+status: PUBLISHED

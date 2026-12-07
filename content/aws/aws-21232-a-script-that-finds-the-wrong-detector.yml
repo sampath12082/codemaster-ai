@@ -1,0 +1,46 @@
+id: aws-21232-a-script-that-finds-the-wrong-detector
+technology: AWS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: A Script That Finds the Wrong Detector
+skills:
+- guardduty
+- threat-detection
+- incident-response
+objectives:
+- Find why a GuardDuty script fails because of Region mismatch and unchecked detector IDs.
+statement: |
+  A security engineer wrote this script to list the high-severity findings for the account. The account has one detector, in eu-west-1.
+
+  ```bash
+  DETECTOR_ID=$(aws guardduty list-detectors --query 'DetectorIds' --output text)
+  aws guardduty list-findings \
+    --detector-id $DETECTOR_ID \
+    --region us-east-1 \
+    --finding-criteria '{"Criterion":{"severity":{"Gte":7}}}'
+  ```
+
+  When the script runs, it fails. The engineer says the account has findings, so the script must be wrong.
+
+  Find the problems. For each one, say the fix. Also say what the script should check before it calls list-findings.
+examples:
+- input: 'Scenario: A Script That Finds the Wrong Detector'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/guardduty/latest/ug/what-is-guardduty.html
+- https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_findings.html
+- https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_suppression-rules.html
+- https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_findings_cloudwatch.html
+concepts:
+- AWS.guardduty-detection
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Problem 1: the first call has no --region. It uses the default Region of the CLI profile, which may not be eu-west-1, and the second call uses us-east-1. The detector lives in eu-west-1, so the ID is not known in us-east-1. Fix: use the same Region on every call, the one where the detector runs.
+  Problem 2: --output text prints every detector ID, separated by spaces or tabs. With more than one detector, the variable holds several words. Fix: select one with --query 'DetectorIds[0]', after checking the list has an entry.
+  Problem 3: if the list is empty, the variable is empty and the second call fails with a confusing error. Fix: check the variable is not empty, and stop with a clear message if it is.
+  Check before listing findings: the detector exists in the Region you use, and the ID is not empty.
+grader: manual-review
+status: PUBLISHED

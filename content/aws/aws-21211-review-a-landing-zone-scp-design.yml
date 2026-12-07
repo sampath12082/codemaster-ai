@@ -1,0 +1,43 @@
+id: aws-21211-review-a-landing-zone-scp-design
+technology: AWS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review a Landing Zone SCP Design
+skills:
+- organizations
+- scp
+- governance
+objectives:
+- Review an SCP design and rank risks in management account use, allow lists, blast radius and testing.
+statement: |
+  A developer proposes this design for a company with 30 AWS accounts.
+
+  1. The default FullAWSAccess SCP is removed from the root. One SCP attached to the root allows only s3:* and ec2:* in all Regions.
+  2. Workload accounts sit directly under the root, with no OU for each environment.
+  3. The management account runs the CI/CD pipeline and holds the admin roles for the production databases.
+  4. Nobody tests SCP changes before they are attached to the root.
+
+  List the main risks, rank them from most to least serious, and propose a fix for each. Say which part of the design you would keep.
+examples:
+- input: 'Scenario: Review a Landing Zone SCP Design'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html
+- https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps_evaluation.html
+- https://docs.aws.amazon.com/organizations/latest/userguide/orgs_introduction.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html
+concepts:
+- AWS.organizations-scps
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Ranked risks:
+  1. The management account runs the pipeline and holds production database admin roles. SCPs never restrict that account, so the most sensitive access has no guardrail. Fix: move pipelines and workloads to member accounts, and keep the management account for organization tasks only.
+  2. Removing FullAWSAccess and allowing only s3:* and ec2:* means every other service is blocked, including IAM, Organizations and STS for the accounts. Fix: use a deny-list design, keep FullAWSAccess, and add Denies for the risky actions; or allow a full list of needed services and exempt IAM and STS.
+  3. Attaching to the root affects every account at once, with no test. Fix: create test OUs, attach there first, and roll out to environment OUs.
+  4. No OU per environment. Sandboxes and production share the same rules. Fix: one OU per environment, with shared rules at the root.
+  Keep: using SCPs for Region and audit guardrails is sound, and so is one shared policy at the root, once it has been tested in a test OU.
+grader: manual-review
+status: PUBLISHED
