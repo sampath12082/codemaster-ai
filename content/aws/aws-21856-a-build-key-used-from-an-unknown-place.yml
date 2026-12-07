@@ -1,0 +1,37 @@
+id: aws-21856-a-build-key-used-from-an-unknown-place
+technology: AWS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: A Build Key Used From an Unknown Place
+skills:
+- detective
+- iam
+- incident-response
+objectives:
+- Contain and investigate a misused access key in the right order, and keep the evidence.
+statement: |
+  An alert says that an IAM access key belonging to a build server role was used from an IP address that has never been seen before. The key made several calls to list resources and to create a new IAM user, within 20 minutes. It is now 9:00 and the on-call engineer has the case.
+
+  Describe the steps you would take, in order. Name the AWS feature for each step. Put containment first, then investigation, then recovery. Say what evidence you would keep.
+examples:
+- input: 'Scenario: A Build Key Used From an Unknown Place'
+  output: 'An ordered plan: contain, record, investigate in Detective, check damage, recover, and record'
+reference_links:
+- https://docs.aws.amazon.com/detective/latest/userguide/what-is-detective.html
+- https://docs.aws.amazon.com/guardduty/latest/ug/what-is-guardduty.html
+- https://docs.aws.amazon.com/cli/latest/reference/detective/index.html
+concepts:
+- AWS.secfw-detective
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  1. Contain first. Make the access key inactive so it can no longer be used. Attach an inline policy to the role that denies actions for sessions started before now, which revokes its current sessions. Note the time of each step.
+  2. Create a record. Save the GuardDuty finding and the Detective profile for the key and the IP address.
+  3. Investigate in Detective. Open the IP address profile and the role's timeline. Find every call the key made in the window, including the creation of the new IAM user, and any new keys or policy changes.
+  4. Check for other damage. Look at the new IAM user: list its keys and its attached policies. Delete the user if it is not expected. Review other changes made by the same role.
+  5. Recover. Create a new key or a role session for the build server, with the narrowest permissions it needs. Rotate any secret that the key could read.
+  6. Record the timeline, the evidence and the cause. Then review how the key was exposed, and move the build server to temporary role credentials.
+grader: manual-review
+status: PUBLISHED

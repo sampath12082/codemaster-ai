@@ -1,0 +1,36 @@
+id: aws-21865-a-bucket-of-customer-emails-with-no-findings
+technology: AWS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: A Bucket of Customer Emails With No Findings
+skills:
+- macie
+- kms
+- troubleshooting
+objectives:
+- Find why a Macie job reports no findings for an encrypted bucket, and fix the permission.
+statement: |
+  A team turned on Macie in its production account and ran a one-time discovery job on the bucket customer-exports. The bucket holds CSV files with customer email addresses. The job finished, and it reports no sensitive data findings for that bucket.
+
+  The job's scope shows the bucket was included. The bucket uses server-side encryption with a customer managed AWS KMS key. The Macie service-linked role has no permission to use that key.
+
+  Explain the most likely cause. Then give the fix. Say how you would confirm that Macie now reads the bucket.
+examples:
+- input: 'Scenario: A Bucket of Customer Emails With No Findings'
+  output: A cause that names the KMS decrypt permission for Macie, a fix on the key policy, and a check on the job's results
+reference_links:
+- https://docs.aws.amazon.com/macie/latest/user/what-is-macie.html
+- https://docs.aws.amazon.com/macie/latest/user/discovery-jobs.html
+- https://docs.aws.amazon.com/macie/latest/user/custom-data-identifiers.html
+concepts:
+- AWS.secfw-macie
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the bucket's objects are encrypted with a customer managed KMS key. To read an encrypted object, Macie must be allowed to decrypt it. Without that permission, Macie cannot read the content, so it reports nothing. The job ran, but it could not inspect the data. A job that reads nothing should not look like a clean bucket.
+  Fix: in the KMS key policy, allow the Macie service-linked role to use the key for decryption, and check the key's grants. Then run the discovery job again.
+  Confirm: the job's error count for the bucket is zero, and the findings include email address matches for the CSV files. Check also that the job's results show the objects it read, not only the bucket name.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,43 @@
+id: aws-21810-review-a-web-app-design-with-open-access
+technology: AWS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review a Web App Design With Open Access
+skills:
+- defence-in-depth
+- review
+- least-privilege
+objectives:
+- Find the layers that fail in a design and rank the fixes.
+statement: |
+  Review this design from a team that is about to launch. Give your findings in order of risk, the fix for each one, and what you would check after the fix.
+
+  Design:
+  - The application servers have a security group that allows TCP ports 0-65535 from 0.0.0.0/0.
+  - The database runs on an EC2 instance in a public subnet with a public IP address. Its security group allows port 5432 from 0.0.0.0/0.
+  - The application uses one IAM user with the AdministratorAccess policy. Its access key is stored in the app's configuration file.
+  - CloudTrail is on in one region only.
+
+  Write the review as a short ranked list. For each finding, name the layer that fails: edge, network, identity, data or detection.
+examples:
+- input: 'Scenario: Review a Web App Design With Open Access'
+  output: A ranked list of findings, each with the failing layer, a fix and a check
+reference_links:
+- https://docs.aws.amazon.com/wellarchitected/latest/security-pillar/welcome.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html
+- https://docs.aws.amazon.com/wellarchitected/latest/security-pillar/sec_permissions_least_privileges.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_access-advisor.html
+concepts:
+- AWS.secfw-defence-least-privilege
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  1. Database exposed to the internet (network and data, most urgent). Move it to a private subnet, remove its public IP, and allow 5432 only from the application's security group. Check: a scan from outside cannot reach port 5432, and the app still connects.
+  2. Admin user with a key in a config file (identity). Rotate that key now and check CloudTrail for its use. Replace the user with an IAM role on the instance, with only the permissions the app needs. Check: the credential report shows no key for the app.
+  3. Application servers open on every port from anywhere (network). Allow only HTTPS from the load balancer's security group, and use AWS Systems Manager Session Manager for admin access instead of open SSH. Check: a port scan from outside finds only the expected port.
+  4. CloudTrail in one region only (detection). Create a multi-region trail so activity in every region is recorded. Check: the trail status is on in every region.
+  Summary: the design has no working layer at the network or identity level, so one mistake reaches the data. Fix in the order above.
+grader: manual-review
+status: PUBLISHED
