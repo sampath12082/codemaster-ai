@@ -1,0 +1,63 @@
+id: aws-20461-retry-throttling-boto3
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Retry Only Throttling Errors
+skills:
+- retries
+- backoff
+- jitter
+objectives:
+- Retry only throttling with a clear wait.
+- Use boto3 error codes correctly.
+statement: |
+  Write a Python function retry_throttled(call, max_attempts=5) that calls call(), a function with no inputs.
+
+  Rules:
+  - If call() returns a value, return that value at once.
+  - If call() raises a botocore ClientError whose error code is "Throttling" or "ThrottlingException", wait before the next try. The wait is 2 to the power of the attempt number in seconds: 1 second after the first failure, 2 seconds after the second, and so on. Use time.sleep.
+  - Any other error is raised at once, with no wait.
+  - If every attempt fails with a throttling error, raise the last error.
+
+  Example: if call() raises Throttling twice and then returns "ok", the function returns "ok" after sleeping 1 second and then 2 seconds.
+examples:
+- input: call fails with Throttling twice, then returns ok
+  output: returns ok after waits of 1 second and then 2 seconds
+- input: call raises AccessDenied
+  output: raises AccessDenied at once with no wait
+reference_links:
+- https://docs.aws.amazon.com/sdkref/latest/guide/feature-retry-behavior.html
+- https://docs.aws.amazon.com/general/latest/gr/api-retries.html
+concepts:
+- AWS.reliability-retries
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer gives the same result as the model answer, or an equivalent one. Check the edge cases named in the statement.
+
+  ```python
+  import time
+  from botocore.exceptions import ClientError
+
+  THROTTLE_CODES = {"Throttling", "ThrottlingException"}
+
+  def retry_throttled(call, max_attempts=5):
+      for attempt in range(max_attempts):
+          try:
+              # If the call works, return its result straight away.
+              return call()
+          except ClientError as error:
+              code = error.response["Error"]["Code"]
+              # Only throttling is retried. Any other error is a real problem.
+              if code not in THROTTLE_CODES:
+                  raise
+              # This was the last allowed attempt, so raise its error.
+              if attempt == max_attempts - 1:
+                  raise
+              # Wait 1 second, then 2, then 4, and so on.
+              time.sleep(2 ** attempt)
+  ```
+grader: manual-review
+status: PUBLISHED

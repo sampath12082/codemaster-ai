@@ -1,0 +1,48 @@
+id: aws-20448-replace-with-asg-health
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Let the Group Replace Instances
+skills:
+- health-checks
+- auto-scaling
+- self-healing
+objectives:
+- Let the platform do the replacement.
+- Remove manual terminate and launch steps.
+statement: |
+  A cron script finds unhealthy instances and replaces them by hand. It terminates each one and starts a new one. Refactor it so it marks each unhealthy instance with the Auto Scaling set-instance-health command. The group then replaces the instance by itself.
+
+  Before:
+  ```
+  for id in $UNHEALTHY_IDS; do
+    aws ec2 terminate-instances --instance-ids "$id"
+    aws ec2 run-instances --launch-template LaunchTemplateName=web-template
+  done
+  ```
+examples:
+- input: the loop above
+  output: A loop that calls aws autoscaling set-instance-health with --health-status Unhealthy for each id
+reference_links:
+- https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-health-checks.html
+- https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-health-checks.html
+concepts:
+- AWS.reliability-self-healing
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer gives the same result as the model answer, or an equivalent one. Check the edge cases named in the statement.
+
+  ```bash
+  # Mark each unhealthy instance. The Auto Scaling group then replaces it.
+  for id in $UNHEALTHY_IDS; do
+    aws autoscaling set-instance-health \
+      --instance-id "$id" \
+      --health-status Unhealthy
+  done
+  ```
+  The new loop does not terminate or launch anything. The group handles the replacement, keeps its size and respects its own rules, so the script is simpler and safer.
+grader: manual-review
+status: PUBLISHED

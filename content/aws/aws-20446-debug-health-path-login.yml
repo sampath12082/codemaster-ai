@@ -1,0 +1,40 @@
+id: aws-20446-debug-health-path-login
+technology: AWS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Fix Health Checks That Fail Every Time
+skills:
+- health-checks
+- auto-scaling
+- self-healing
+objectives:
+- Find a health check that tests the wrong thing.
+- Pick an endpoint for health checks.
+statement: |
+  A web fleet keeps replacing its instances in a loop. The application is fine when a person opens it. The target group health check calls /login. That page needs a signed-in session, so it returns 401 for the load balancer. Every target fails, so the group keeps replacing them.
+
+  ```
+  aws elbv2 modify-target-group \
+    --target-group-arn arn:aws:elasticloadbalancing:eu-west-1:111122223333:targetgroup/web/0123456789abcdef \
+    --health-check-path /login
+  ```
+
+  Find the cause and fix the command.
+examples:
+- input: --health-check-path /login
+  output: --health-check-path /healthz
+reference_links:
+- https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-health-checks.html
+- https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-health-checks.html
+concepts:
+- AWS.reliability-self-healing
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer gives the same result as the model answer, or an equivalent one. Check the edge cases named in the statement.
+
+  The health check path needs a page that answers without a login. Change the path to a simple endpoint such as /healthz, which returns success when the app is ready. The replacement logic is fine. The health check is what asks the wrong question.
+grader: manual-review
+status: PUBLISHED

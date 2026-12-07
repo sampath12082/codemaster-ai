@@ -1,0 +1,49 @@
+id: aws-20462-refactor-nested-retries
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Remove a Second Retry Layer
+skills:
+- retries
+- backoff
+- jitter
+objectives:
+- Keep one retry layer.
+- Use the SDK retry settings in one place.
+statement: |
+  A service calls AWS through the SDK. The SDK already retries throttling with backoff. The team also wrapped every call in its own retry loop with three tries and no wait. Under load, every attempt of the team's loop can trigger several SDK calls, so one request can make many calls. Refactor the code so that the team's loop is removed and the SDK's retry settings are used. Keep the timeout on the call.
+
+  Before:
+  ```python
+  def get_order(client, order_id):
+      for _ in range(3):
+          try:
+              return client.get_item(TableName="orders", Key={"id": {"S": order_id}})
+          except Exception:
+              pass
+      raise RuntimeError("failed")
+  ```
+examples:
+- input: the function above
+  output: A function that calls client.get_item once and lets the SDK handle retries
+reference_links:
+- https://docs.aws.amazon.com/sdkref/latest/guide/feature-retry-behavior.html
+- https://docs.aws.amazon.com/general/latest/gr/api-retries.html
+concepts:
+- AWS.reliability-retries
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer gives the same result as the model answer, or an equivalent one. Check the edge cases named in the statement.
+
+  ```python
+  def get_order(client, order_id):
+      # The SDK retries throttling with backoff based on its own settings.
+      # Errors that are not retried by the SDK reach the caller, which can decide what to do.
+      return client.get_item(TableName="orders", Key={"id": {"S": order_id}})
+  ```
+  Also set the SDK retry mode and maximum attempts in one place, the client configuration, so the whole service uses the same policy. The team's loop is removed, which keeps one retry layer.
+grader: manual-review
+status: PUBLISHED
