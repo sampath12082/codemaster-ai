@@ -1,0 +1,57 @@
+id: aws-20511-lambda-timeouts-after-a-deploy
+technology: AWS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Lambda timeouts after a deploy
+skills:
+- timeouts
+- circuit-breaking
+- retries
+- lambda
+- api-gateway
+objectives:
+- Diagnose a Lambda timeout caused by a new slow call.
+statement: |
+  After a release, the logs of a Lambda function show many lines like "Task timed out after 3.00
+  seconds". The function calls an external service. Before the release it finished in about
+  half a second. The release added a second call to another external service. That service is
+  sometimes slow, and the call has no timeout of its own.
+
+  Diagnose the problem. Say what you would change first, and why. Say what you would check
+  next, and how you would know the fix works. Write the answer in your own words.
+examples:
+- input: 'Lambda logs: Task timed out after 3.00 seconds, after a release'
+  output: A diagnosis that names the missing per-call timeout, the function timeout, and a test
+reference_links:
+- https://docs.aws.amazon.com/lambda/latest/dg/configuration-function-common.html
+- https://docs.aws.amazon.com/apigateway/latest/developerguide/limits.html
+- https://docs.aws.amazon.com/step-functions/latest/dg/concepts-error-handling.html
+- https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/client-config.html
+- https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/welcome.html
+concepts:
+- AWS.reliability-timeouts
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Diagnosis: the function still has the default timeout of 3 seconds. The new call can wait
+  longer than that, so Lambda stops the whole run. The message names the function timeout, so
+  the cause is a slow call with no limit of its own.
+
+  What to change first:
+
+  1. Give the new call its own read timeout that is shorter than the function timeout, for
+     example 2 seconds, and handle the error with a fallback.
+  2. Set the function timeout from the work it really does, for example 10 seconds, after
+     checking the normal run time in the logs. It should stay below 29 seconds if API Gateway
+     calls it.
+
+  What to check next: the duration and error metrics for the function, and the logs for the
+  slow service's error rate. Run a test in which the second service is slow, and confirm the
+  function returns the fallback instead of timing out.
+
+  A reviewer should check that the answer names the missing per-call timeout, sets the timeouts
+  in order, and has a test that proves the fix.
+grader: manual-review
+status: PUBLISHED

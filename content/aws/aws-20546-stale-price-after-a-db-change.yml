@@ -1,0 +1,60 @@
+id: aws-20546-stale-price-after-a-db-change
+technology: AWS
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: The price after the database changed
+skills:
+- caching
+- elasticache
+- cache-aside
+- cloudfront
+objectives:
+- Predict a stale read after the source changes.
+statement: |
+  The script below caches prices in a dictionary, in the cache-aside style. It reads p1 twice and
+  p2 once. Then it changes p1 in the database to 99, and it reads p1 again. What does the last line
+  print?
+reference_links:
+- https://docs.aws.amazon.com/AmazonElastiCache/latest/red-ug/WhatIs.html
+- https://docs.aws.amazon.com/AmazonElastiCache/latest/red-ug/Strategies.html
+- https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Expiration.html
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/DAX.html
+- https://docs.aws.amazon.com/wellarchitected/latest/performance-efficiency-pillar/welcome.html
+concepts:
+- AWS.scale-caching
+quiz:
+  snippet: |
+    db = {"p1": 10, "p2": 20}
+    cache = {}
+    db_reads = 0
+
+    def get_price(pid):
+        global db_reads
+        if pid in cache:
+            return cache[pid]
+        db_reads += 1
+        cache[pid] = db[pid]
+        return cache[pid]
+
+    get_price("p1")
+    get_price("p1")
+    get_price("p2")
+    db["p1"] = 99
+    print(get_price("p1"), db_reads)
+  options:
+  - 99 2
+  - 10 2
+  - 10 3
+  - 99 3
+  answer: 1
+  explanation: |
+    The first read of p1 is a miss, so the database is read (db_reads becomes 1) and the cache holds
+    10. The second read of p1 is a hit. The read of p2 is a miss (db_reads becomes 2). The database
+    is then changed to 99, but the cache still holds 10, and nothing removed it. So the last read
+    returns 10 from the cache, and db_reads stays at 2. The script prints "10 2". The cached copy is
+    stale until it expires or is removed.
+grader: quiz
+status: PUBLISHED

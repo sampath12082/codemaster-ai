@@ -1,0 +1,55 @@
+id: aws-20538-the-backlog-grows-while-workers-are-busy
+technology: AWS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: The backlog grows while workers are busy
+skills:
+- sqs
+- queue-leveling
+- auto-scaling
+- backpressure
+objectives:
+- Diagnose a growing backlog that comes from a downstream limit.
+statement: |
+  The orders queue has been growing for an hour. The age of the oldest message keeps rising. The
+  worker fleet has scaled up to its maximum, and its CPU is high. The database that the workers
+  write to shows many "too many connections" errors. Each worker opens its own database connections
+  and keeps them open.
+
+  Diagnose the problem. Say what you would change first, and what you would check to confirm your
+  diagnosis. Write the answer in your own words.
+examples:
+- input: Backlog rising, workers at maximum CPU, and too many database connections
+  output: A diagnosis that caps workers and pools connections, with checks of connections and receive counts
+reference_links:
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html
+- https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html
+- https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-using-sqs-queue.html
+concepts:
+- AWS.scale-queue-leveling
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Diagnosis: the workers are not slow because of the queue. They scale up with the backlog, so the
+  number of database connections rises with the number of workers. The database reaches its
+  connection limit, and each write then fails or waits. The workers retry, and they stay busy
+  without making progress, so the backlog keeps growing.
+
+  Change first: cap the number of workers that can run at the same time, so the database connection
+  count stays inside its limit. An SQS event source for Lambda has a maximum concurrency setting for
+  this purpose. For a fleet of EC2 instances, cap the scaling group's maximum size and the number of
+  threads per instance. Add a connection pool that shares connections, so each worker does not open
+  its own.
+
+  Check to confirm: the database connection count over time against the worker count, the
+  error count on writes, and the messages' receive counts. A rising receive count shows messages
+  are being retried.
+
+  A reviewer should check that the answer links the backlog to the connection limit, caps the
+  workers, and names a measure that proves the cause.
+grader: manual-review
+status: PUBLISHED

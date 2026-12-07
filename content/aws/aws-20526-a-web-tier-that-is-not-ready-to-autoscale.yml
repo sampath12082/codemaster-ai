@@ -1,0 +1,58 @@
+id: aws-20526-a-web-tier-that-is-not-ready-to-autoscale
+technology: AWS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: A web tier that is not ready to autoscale
+skills:
+- stateless-services
+- auto-scaling
+- load-balancing
+- session-state
+objectives:
+- Find the stateful parts that block automatic scaling of a web tier.
+statement: |
+  Review this design before the team turns on automatic scaling. The web tier runs on EC2 instances
+  in an Auto Scaling group behind an Application Load Balancer. Each instance:
+
+  - keeps login sessions in memory,
+  - saves uploaded files to its own disk,
+  - runs a scheduled job every hour that emails a report,
+  - caches product prices in a Python dictionary for 24 hours.
+
+  The load balancer uses sticky sessions. Say what is wrong with each part, and what each should
+  become. Write the review in your own words.
+examples:
+- input: A four-part design review for a web tier that must scale
+  output: A review that finds each stateful part, explains the failure, and names a stateless replacement
+reference_links:
+- https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-target-tracking.html
+- https://docs.aws.amazon.com/autoscaling/ec2/userguide/auto-scaling-groups.html
+- https://docs.aws.amazon.com/elasticloadbalancing/latest/application/sticky-sessions.html
+- https://docs.aws.amazon.com/lambda/latest/dg/lambda-concurrency.html
+- https://docs.aws.amazon.com/wellarchitected/latest/performance-efficiency-pillar/welcome.html
+concepts:
+- AWS.scale-stateless-services
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Findings:
+
+  - Login sessions in memory: they are lost when an instance is removed, and the user is logged
+    out. Move them to a shared store.
+  - Uploads on the instance disk: they disappear with the instance, and other instances cannot
+    read them. Move them to S3.
+  - An hourly job on every instance: each instance sends the same report, so users get duplicate
+    emails, and the job runs more often as the group grows. Run it once, from a scheduler or as a
+    single task, and make sure only one run happens at a time.
+  - Prices cached in a dictionary for 24 hours: each instance can hold a different price, and a
+    price change takes up to a day to reach every copy. Use a shared cache, such as ElastiCache,
+    with a short expiry time that matches how fast prices change.
+  - Sticky sessions: they hide the problems above for a while, but they make load uneven and tie
+    users to an instance that may be removed. Turn them off once the state is shared.
+
+  A reviewer should check that each finding names the stateful part, its failure during scaling,
+  and a stateless replacement.
+grader: manual-review
+status: PUBLISHED

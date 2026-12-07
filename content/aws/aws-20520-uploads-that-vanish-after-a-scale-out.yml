@@ -1,0 +1,67 @@
+id: aws-20520-uploads-that-vanish-after-a-scale-out
+technology: AWS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Uploads that vanish after a scale-out
+skills:
+- stateless-services
+- auto-scaling
+- load-balancing
+- session-state
+objectives:
+- Find why state on one instance breaks after scale-out, and fix it.
+statement: |
+  A photo app saves uploads to the local disk of the web server. After the group scaled out, some
+  users see "file not found" when they download a photo they just uploaded. The code is:
+
+      def save_upload(upload_id, data):
+          with open(f"/var/app/uploads/{upload_id}.bin", "wb") as f:
+              f.write(data)
+          return {"status": "saved", "id": upload_id}
+
+      def download_upload(upload_id):
+          with open(f"/var/app/uploads/{upload_id}.bin", "rb") as f:
+              return f.read()
+
+  Explain the cause. Then rewrite both functions so that the files live in an Amazon S3 bucket
+  named example-uploads-111122223333. Keep the same return values.
+examples:
+- input: An upload saved on one instance and downloaded from another
+  output: The cause is the per-instance disk, and the fix stores files in S3 for all instances
+reference_links:
+- https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-target-tracking.html
+- https://docs.aws.amazon.com/autoscaling/ec2/userguide/auto-scaling-groups.html
+- https://docs.aws.amazon.com/elasticloadbalancing/latest/application/sticky-sessions.html
+- https://docs.aws.amazon.com/lambda/latest/dg/lambda-concurrency.html
+- https://docs.aws.amazon.com/wellarchitected/latest/performance-efficiency-pillar/welcome.html
+concepts:
+- AWS.scale-stateless-services
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the upload is saved on one instance's disk. The download request can reach a different
+  instance, which does not have the file, so the file is not found. Scaling out makes this more
+  likely, and scaling in deletes the disk with the file.
+
+  Fixed version:
+
+      import boto3
+
+      s3 = boto3.client("s3", region_name="eu-west-1")
+      BUCKET = "example-uploads-111122223333"
+
+      def save_upload(upload_id, data):
+          # Store the file in S3, which every instance can read.
+          s3.put_object(Bucket=BUCKET, Key=f"uploads/{upload_id}.bin", Body=data)
+          return {"status": "saved", "id": upload_id}
+
+      def download_upload(upload_id):
+          response = s3.get_object(Bucket=BUCKET, Key=f"uploads/{upload_id}.bin")
+          return response["Body"].read()
+
+  A reviewer should check that the cause names the per-instance disk, and that both functions use
+  the shared bucket with the same key.
+grader: manual-review
+status: PUBLISHED

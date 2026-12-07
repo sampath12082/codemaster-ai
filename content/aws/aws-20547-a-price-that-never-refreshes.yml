@@ -1,0 +1,55 @@
+id: aws-20547-a-price-that-never-refreshes
+technology: AWS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: A price that never refreshes
+skills:
+- caching
+- elasticache
+- cache-aside
+- cloudfront
+objectives:
+- Find a cache entry that never expires, and fix it.
+statement: |
+  A shop stores product prices in Redis on an ElastiCache cluster. After a price change, the
+  website keeps showing the old price for days. The code that stores the price is:
+
+      import json
+      import redis
+
+      cache = redis.Redis(host="my-cache.example.cache.amazonaws.com", port=6379)
+
+      def remember_price(product_id, price):
+          cache.set(f"price:{product_id}", json.dumps({"price": price}))
+
+  Explain the bug. Then fix the function so that each stored price expires after 300 seconds.
+examples:
+- input: remember_price(42, 9.5) followed by a price change in the database
+  output: The missing expiry is the bug; the fix adds ex=300 to cache.set
+reference_links:
+- https://docs.aws.amazon.com/AmazonElastiCache/latest/red-ug/WhatIs.html
+- https://docs.aws.amazon.com/AmazonElastiCache/latest/red-ug/Strategies.html
+- https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Expiration.html
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/DAX.html
+- https://docs.aws.amazon.com/wellarchitected/latest/performance-efficiency-pillar/welcome.html
+concepts:
+- AWS.scale-caching
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Bug: cache.set has no expiry. The key stays in the cache until something overwrites or deletes it.
+  A price written once can therefore be served for days, because nothing ever removes it on a timer.
+
+  Fixed version:
+
+      def remember_price(product_id, price):
+          # ex sets the expiry in seconds. After 300 seconds the key is gone,
+          # and the next read goes to the database for the current price.
+          cache.set(f"price:{product_id}", json.dumps({"price": price}), ex=300)
+
+  A reviewer should check that the answer names the missing expiry, that the fix uses ex in
+  seconds, and that it does not invent other causes.
+grader: manual-review
+status: PUBLISHED

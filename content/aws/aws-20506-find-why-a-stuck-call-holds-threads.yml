@@ -1,0 +1,77 @@
+id: aws-20506-find-why-a-stuck-call-holds-threads
+technology: AWS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Find why a stuck call holds threads
+skills:
+- timeouts
+- circuit-breaking
+- retries
+- lambda
+- api-gateway
+objectives:
+- Find and fix a call that can wait too long.
+statement: |
+  A service reads orders from DynamoDB. In a slow period, requests pile up and the service runs
+  out of threads. The developer wrote this code:
+
+      import boto3
+      from botocore.config import Config
+
+      dynamo = boto3.client(
+          "dynamodb",
+          region_name="eu-west-1",
+          config=Config(retries={"max_attempts": 10}),
+      )
+
+      def load_order(order_id):
+          return dynamo.get_item(
+              TableName="Orders",
+              Key={"orderId": {"S": order_id}},
+          )
+
+  Find the problem. Then write the fixed client and function. Explain each change in one sentence.
+examples:
+- input: A stuck DynamoDB call during a slow period
+  output: Explicit short timeouts, a retry count of 2, and a clear failure path
+reference_links:
+- https://docs.aws.amazon.com/lambda/latest/dg/configuration-function-common.html
+- https://docs.aws.amazon.com/apigateway/latest/developerguide/limits.html
+- https://docs.aws.amazon.com/step-functions/latest/dg/concepts-error-handling.html
+- https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/client-config.html
+- https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/welcome.html
+concepts:
+- AWS.reliability-timeouts
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Problem: the client sets no connect or read timeout, so it uses the SDK defaults. Those are long.
+  It also allows 10 retry attempts. One stuck call can therefore hold a thread for a long time,
+  and 10 attempts make the wait longer still.
+
+  Fixed version:
+
+      dynamo = boto3.client(
+          "dynamodb",
+          region_name="eu-west-1",
+          config=Config(
+              connect_timeout=1,
+              read_timeout=2,
+              retries={"max_attempts": 2},
+          ),
+      )
+
+      def load_order(order_id):
+          # No try/except here. The short timeouts make a stuck call fail quickly, and the
+          # error goes up to the caller, which decides what to show.
+          return dynamo.get_item(
+              TableName="Orders",
+              Key={"orderId": {"S": order_id}},
+          )
+
+  A reviewer should check for explicit timeouts and a smaller retry count. The fix must not
+  hide the error from the caller.
+grader: manual-review
+status: PUBLISHED

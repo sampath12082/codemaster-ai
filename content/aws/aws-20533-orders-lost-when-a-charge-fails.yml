@@ -1,0 +1,60 @@
+id: aws-20533-orders-lost-when-a-charge-fails
+technology: AWS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Orders lost when a charge fails
+skills:
+- sqs
+- queue-leveling
+- auto-scaling
+- backpressure
+objectives:
+- Find a message loss caused by deleting too early.
+statement: |
+  A worker reads orders from an SQS queue. Customers report that some orders were never charged
+  and never shipped. The code is:
+
+      def worker_once():
+          response = sqs.receive_message(QueueUrl=QUEUE_URL, MaxNumberOfMessages=1)
+          for msg in response.get("Messages", []):
+              sqs.delete_message(QueueUrl=QUEUE_URL, ReceiptHandle=msg["ReceiptHandle"])
+              charge_card(msg["Body"])   # may raise an error
+
+  Explain the bug. Then rewrite the function so a message is deleted only after the charge works.
+  Say how the charge must behave if the same order is delivered twice.
+examples:
+- input: A worker that deletes a message before its charge fails
+  output: The delete moves after the charge, and the charge is idempotent
+reference_links:
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html
+- https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html
+- https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-using-sqs-queue.html
+concepts:
+- AWS.scale-queue-leveling
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Bug: the message is deleted before charge_card runs. If charge_card raises an error, the message
+  is already gone, so nothing retries it. The order is lost.
+
+  Fixed version:
+
+      def worker_once():
+          response = sqs.receive_message(QueueUrl=QUEUE_URL, MaxNumberOfMessages=1)
+          for msg in response.get("Messages", []):
+              # Do the work first. If it raises an error, the message is not deleted,
+              # becomes visible again after the visibility timeout, and is retried.
+              charge_card(msg["Body"])
+              sqs.delete_message(QueueUrl=QUEUE_URL, ReceiptHandle=msg["ReceiptHandle"])
+
+  The charge must also be safe to run twice, because a standard queue can deliver a message more
+  than once. Use an order id as an idempotency key, so a repeat does not charge the card again.
+
+  A reviewer should check that delete comes after the work, and that the answer mentions
+  repeat delivery and an idempotency key.
+grader: manual-review
+status: PUBLISHED

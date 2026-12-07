@@ -1,0 +1,61 @@
+id: aws-20508-reuse-one-client-that-has-timeouts
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Reuse one client that has timeouts
+skills:
+- timeouts
+- circuit-breaking
+- retries
+- lambda
+- api-gateway
+objectives:
+- Move a client out of a function and give it timeouts.
+statement: |
+  The function below creates a new DynamoDB client on every call and sets no timeouts.
+
+      import boto3
+
+      def get_price(sku):
+          client = boto3.client("dynamodb", region_name="eu-west-1")
+          item = client.get_item(TableName="Prices", Key={"sku": {"S": sku}})
+          return item["Item"]["price"]["N"]
+
+  Rewrite it so that one client is created once, when the module loads. The client must set
+  connect_timeout 1, read_timeout 2 and 2 retry attempts. The function must return the same
+  value as before. Explain the two changes you made.
+examples:
+- input: get_price('A1') when the item has price N = 9.50
+  output: '''9.50'', the same value as before'
+reference_links:
+- https://docs.aws.amazon.com/lambda/latest/dg/configuration-function-common.html
+- https://docs.aws.amazon.com/apigateway/latest/developerguide/limits.html
+- https://docs.aws.amazon.com/step-functions/latest/dg/concepts-error-handling.html
+- https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/client-config.html
+- https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/welcome.html
+concepts:
+- AWS.reliability-timeouts
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  import boto3
+  from botocore.config import Config
+
+  # Created once when the module loads, and reused by every call.
+  # Timeouts and retries are set here, so every call gets them.
+  PRICE_CLIENT = boto3.client(
+      "dynamodb",
+      region_name="eu-west-1",
+      config=Config(connect_timeout=1, read_timeout=2, retries={"max_attempts": 2}),
+  )
+
+  def get_price(sku):
+      item = PRICE_CLIENT.get_item(TableName="Prices", Key={"sku": {"S": sku}})
+      return item["Item"]["price"]["N"]
+
+  Changes to check: the client is created once and not inside the function, and the timeouts
+  and retry count are set on it. The return value is unchanged.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,56 @@
+id: aws-20523-a-shop-that-must-scale-for-a-morning-peak
+technology: AWS
+versions:
+- CURRENT
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: A shop that must scale for a morning peak
+skills:
+- stateless-services
+- auto-scaling
+- load-balancing
+- session-state
+objectives:
+- Plan the state changes needed before a web tier can autoscale.
+statement: |
+  A small online shop runs two web servers on Amazon EC2 behind a load balancer. Each server keeps
+  login sessions in its own memory, and the load balancer uses sticky sessions to keep each user
+  on one server. Every day at 9 am traffic doubles. The team wants the number of servers to grow
+  and shrink on its own.
+
+  Explain the changes you would make before turning on automatic scaling. Say what could break
+  when servers are added and removed, and how you would check the change is safe. Write the
+  answer in your own words.
+examples:
+- input: 'Scenario: traffic doubles at 9 am and the team wants automatic scaling'
+  output: A model answer that moves sessions and files to shared stores, sets a target tracking policy and tests scale-in
+reference_links:
+- https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-target-tracking.html
+- https://docs.aws.amazon.com/autoscaling/ec2/userguide/auto-scaling-groups.html
+- https://docs.aws.amazon.com/elasticloadbalancing/latest/application/sticky-sessions.html
+- https://docs.aws.amazon.com/lambda/latest/dg/lambda-concurrency.html
+- https://docs.aws.amazon.com/wellarchitected/latest/performance-efficiency-pillar/welcome.html
+concepts:
+- AWS.scale-stateless-services
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  The blocker is the state held in memory. When a server is removed, the sessions it holds are
+  lost, and users are logged out. Sticky sessions make this worse, because they tie users to
+  that server.
+
+  1. Move sessions to a shared store, such as DynamoDB or ElastiCache, so any server can read
+     them. Test that a login made on one server works on another.
+  2. Move uploaded files to Amazon S3, so that removing a server deletes nothing users need.
+  3. Put the servers in an Auto Scaling group with a target tracking policy on average CPU. Set
+     a minimum that covers normal traffic, and a maximum that the budget allows.
+  4. Keep the load balancer's health checks on, so broken servers are replaced.
+  5. Stop relying on sticky sessions once sessions are shared. Turn them off, or keep them only
+     for a short time while you test.
+  6. Check it with a load test that doubles traffic and then drops it. Watch for logouts, failed
+     requests and the time new servers take to become healthy.
+
+  A reviewer should check that the answer finds the in-memory sessions first, removes sticky
+  reliance, and proposes a test that covers scale-in as well as scale-out.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,62 @@
+id: aws-20540-leveling-a-photo-upload-service
+technology: AWS
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Leveling a photo upload service
+skills:
+- sqs
+- queue-leveling
+- auto-scaling
+- backpressure
+objectives:
+- Design a queue-leveled upload pipeline with safe retries.
+statement: |
+  A community site lets members upload photos. The site makes three sizes of each photo, for
+  thumbnails, the feed and full view. On weekends, uploads rise to about eight times the weekday
+  level for a few hours. Today the web server resizes each photo during the upload request, so
+  uploads time out at the busiest hours. Members see errors and some upload again, which creates
+  duplicate photos.
+
+  Describe how you would level this workload with a queue. Cover where the photo is stored, what
+  the upload request returns, how the workers scale, how duplicates are avoided, and how you would
+  test the design before a busy weekend. Write the answer in your own words.
+examples:
+- input: 'Scenario: weekend uploads at eight times the weekday level'
+  output: A case answer that stores first, queues the resize, scales workers within limits, avoids duplicates and tests a burst
+reference_links:
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html
+- https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html
+- https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-using-sqs-queue.html
+concepts:
+- AWS.scale-queue-leveling
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Design:
+
+  1. Storage first: the upload request writes the original photo to S3 at once. The file is stored
+     before any work happens, so the queue message is small and safe.
+  2. Queue: the request then sends a message with the photo's key and an upload id. It returns
+     quickly with status 202 and the upload id. The member sees "processing" and a status page.
+  3. Workers: resize workers read the queue and write the three sizes to S3. The number of workers
+     follows the backlog, with a maximum set to protect the database and the storage budget. Long
+     polling keeps the workers from polling an empty queue.
+  4. Duplicates: the upload id is the idempotency key. Before a resize, the worker checks whether
+     the sizes for that id already exist. A repeat then does no work and deletes its message. A
+     retry from the member reuses the same upload id, so it does not create a second photo.
+  5. Timeouts and failures: set the visibility timeout above the longest resize time. A message
+     that keeps failing goes to a dead-letter queue, where a person can look at it.
+  6. Measures: the age of the oldest message, the number of waiting messages, the resize time per
+     photo, and the number of duplicate ids.
+  7. Testing: replay a weekend-sized burst into a test queue with a slow resize step, and check that
+     the backlog drains, no duplicates appear, and the status page stays accurate. Repeat with one
+     worker killed in the middle of a batch.
+
+  A reviewer should check that storage happens before the queue, that the response is 202 with an
+  id, that duplicates are prevented by the id, and that the test covers a killed worker.
+grader: manual-review
+status: PUBLISHED

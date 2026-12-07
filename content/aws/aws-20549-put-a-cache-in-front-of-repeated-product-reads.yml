@@ -1,0 +1,70 @@
+id: aws-20549-put-a-cache-in-front-of-repeated-product-reads
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Put a cache in front of repeated product reads
+skills:
+- caching
+- elasticache
+- cache-aside
+- cloudfront
+objectives:
+- Move repeated reads behind a shared cached helper.
+statement: |
+  The function below reads each product from the database on every call, even when the same product
+  is requested many times in a row.
+
+      def product_pages(product_ids):
+          pages = []
+          for pid in product_ids:
+              product = load_product_from_db(pid)
+              pages.append(render_page(product))
+          return pages
+
+  Refactor it so each product is read through a helper named cached(key, ttl_seconds, load). The
+  helper returns the cached value when one exists, and otherwise calls load(), stores the result
+  for ttl_seconds, and returns it. Use the key "product:<id>" and a 300-second expiry. The function
+  must return the same pages as before. Assume load_product_from_db and render_page exist elsewhere.
+examples:
+- input: product_pages([7, 7]) when product 7 is not cached yet
+  output: Two identical pages, with the database read only once for product 7
+reference_links:
+- https://docs.aws.amazon.com/AmazonElastiCache/latest/red-ug/WhatIs.html
+- https://docs.aws.amazon.com/AmazonElastiCache/latest/red-ug/Strategies.html
+- https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Expiration.html
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/DAX.html
+- https://docs.aws.amazon.com/wellarchitected/latest/performance-efficiency-pillar/welcome.html
+concepts:
+- AWS.scale-caching
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  import json
+  import redis
+
+  cache = redis.Redis(host="my-cache.example.cache.amazonaws.com", port=6379)
+
+  def cached(key, ttl_seconds, load):
+      # Return the stored value when there is one.
+      raw = cache.get(key)
+      if raw is not None:
+          return json.loads(raw)
+      # Otherwise load it, store it with an expiry, and return it.
+      value = load()
+      cache.set(key, json.dumps(value), ex=ttl_seconds)
+      return value
+
+  def product_pages(product_ids):
+      pages = []
+      for pid in product_ids:
+          # load() runs right away inside cached, so the lambda uses the current pid.
+          product = cached(f"product:{pid}", 300, lambda: load_product_from_db(pid))
+          pages.append(render_page(product))
+      return pages
+
+  Changes to check: the database is read only on a miss, the expiry is 300 seconds, and the pages
+  are built the same way as before.
+grader: manual-review
+status: PUBLISHED

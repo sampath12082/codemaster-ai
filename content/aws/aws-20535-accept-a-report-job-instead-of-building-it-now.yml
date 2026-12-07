@@ -1,0 +1,58 @@
+id: aws-20535-accept-a-report-job-instead-of-building-it-now
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Accept a report job instead of building it now
+skills:
+- sqs
+- queue-leveling
+- auto-scaling
+- backpressure
+objectives:
+- Turn a slow request into a queued job with an accepted response.
+statement: |
+  The handler below builds a monthly report during the web request. The build takes about 40
+  seconds, so users wait, and a busy day makes the web servers slow for everyone.
+
+      def report_handler(request):
+          data = build_report(request["month"])
+          return {"status": 200, "body": data}
+
+  Rewrite the handler. It must put a job on an SQS queue named reports and return HTTP status 202
+  (Accepted) with a job id, straight away. The build then happens in a worker. Explain the change
+  in two sentences.
+examples:
+- input: 'report_handler({''month'': ''2026-11''})'
+  output: A 202 response with a job id, and a message queued for a worker
+reference_links:
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html
+- https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html
+- https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-using-sqs-queue.html
+concepts:
+- AWS.scale-queue-leveling
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  import json
+  import uuid
+
+  import boto3
+
+  sqs = boto3.client("sqs", region_name="eu-west-1")
+  REPORT_QUEUE_URL = "https://sqs.eu-west-1.amazonaws.com/111122223333/reports"
+
+  def report_handler(request):
+      # Put the job on the queue. A worker builds the report later.
+      job = {"job_id": str(uuid.uuid4()), "month": request["month"]}
+      sqs.send_message(QueueUrl=REPORT_QUEUE_URL, MessageBody=json.dumps(job))
+      # 202 means accepted for later work. The user checks the job id for the result.
+      return {"status": 202, "body": {"job_id": job["job_id"], "state": "queued"}}
+
+  Explanation to check: the web request no longer waits for the build, and the queue absorbs busy
+  periods. The change trades instant results for a job id the user checks later.
+grader: manual-review
+status: PUBLISHED

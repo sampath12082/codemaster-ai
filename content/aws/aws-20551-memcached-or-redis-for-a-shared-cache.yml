@@ -1,0 +1,55 @@
+id: aws-20551-memcached-or-redis-for-a-shared-cache
+technology: AWS
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Memcached or Redis for a shared cache
+skills:
+- caching
+- elasticache
+- cache-aside
+- cloudfront
+objectives:
+- Choose a cache engine by what a failure would cost.
+statement: |
+  A web app needs a shared cache in ElastiCache for product data and for short-lived session data.
+  The team must choose between Memcached and Redis OSS (or Valkey, which is compatible with Redis
+  OSS). Memcached is simple and multi-threaded. Redis has replication, optional persistence, and
+  richer data types.
+
+  Decide which engine you would use. Name the trade-offs, including what you would lose if a node
+  fails. Write the decision in your own words.
+examples:
+- input: 'Scenario: product cache plus session data in a shared cache'
+  output: A reasoned answer that picks an engine by failure behaviour and names the trade-offs
+reference_links:
+- https://docs.aws.amazon.com/AmazonElastiCache/latest/red-ug/WhatIs.html
+- https://docs.aws.amazon.com/AmazonElastiCache/latest/red-ug/Strategies.html
+- https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Expiration.html
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/DAX.html
+- https://docs.aws.amazon.com/wellarchitected/latest/performance-efficiency-pillar/welcome.html
+concepts:
+- AWS.scale-caching
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Decision: Redis-compatible engine, with replication turned on, for this app.
+
+  Reasons: the app stores session data, and losing a session logs a user out. Redis can keep a
+  replica, and it can persist data to disk, so a node failure is less harmful. Redis also offers
+  data types such as sorted sets and expiry on each key, which help with leaderboards and
+  short-lived tokens.
+
+  Trade-offs:
+
+  - Memcached has no replication and no persistence. A failed node loses its keys. That is fine for
+    a pure cache of data that can be rebuilt, but not for sessions.
+  - Memcached is simple and scales out across nodes by splitting keys. It fits a plain cache where
+    the data can always be fetched again from the database.
+  - Redis brings more features to operate, so the team needs to plan for failover and memory use.
+
+  A reviewer should check that the answer ties the choice to what happens on a node failure, names
+  the cost of Redis's extra features, and does not claim Memcached stores data durably.
+grader: manual-review
+status: PUBLISHED

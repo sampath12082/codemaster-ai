@@ -1,0 +1,57 @@
+id: aws-20509-timeouts-across-an-api-lambda-and-a-partner
+technology: AWS
+versions:
+- CURRENT
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Timeouts across an API, Lambda and a partner
+skills:
+- timeouts
+- circuit-breaking
+- retries
+- lambda
+- api-gateway
+objectives:
+- Set timeouts so that each layer fails before the layer above it.
+statement: |
+  A small online shop has a web API behind Amazon API Gateway. Each request starts an AWS Lambda
+  function. The function calls a partner's payment service over HTTP. At busy times the partner
+  takes about 40 seconds to answer. Customers then see 504 errors from API Gateway, while the
+  Lambda function keeps running for a while after the customer has gone.
+
+  Explain how you would set timeouts for this chain. Say what each timeout should be compared
+  with the others, and what the customer should see when the payment service is slow. Write the
+  answer in your own words.
+examples:
+- input: 'Scenario: the partner answers in 40 seconds'
+  output: A model answer that sets inner timeouts shorter than outer ones, limits retries and gives the customer a clear fallback
+reference_links:
+- https://docs.aws.amazon.com/lambda/latest/dg/configuration-function-common.html
+- https://docs.aws.amazon.com/apigateway/latest/developerguide/limits.html
+- https://docs.aws.amazon.com/step-functions/latest/dg/concepts-error-handling.html
+- https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/client-config.html
+- https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/welcome.html
+concepts:
+- AWS.reliability-timeouts
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  The idea is that each inner timeout ends before the outer one.
+
+  1. Payment call: set a read timeout of about 10 seconds, with at most one retry. Two attempts
+     then take about 20 seconds at most, plus a short wait between them.
+  2. Lambda function timeout: set about 25 seconds. It is longer than the payment call's work,
+     so the function can report its own error. It is shorter than the 29-second integration
+     timeout of a REST API, so API Gateway does not give up first.
+  3. API Gateway: the integration timeout is at most 29 seconds for a REST API. Leave it as the
+     outer limit.
+  4. Customer message: if the payment call times out, return a clear message such as "payment is
+     taking longer than usual, please check your orders shortly". Record the order as pending.
+     A later job, for example one that reads from a queue, can retry the payment safely.
+  5. Check: test with a fake slow partner that waits 40 seconds, and confirm each layer
+     fails at its own limit and the customer sees a clear result.
+
+  Points a reviewer should look for: inner timeouts shorter than outer ones, few retries, a
+  fallback for the customer, and a test with a slow partner.
+grader: manual-review
+status: PUBLISHED

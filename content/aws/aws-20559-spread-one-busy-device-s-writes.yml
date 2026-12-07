@@ -1,0 +1,64 @@
+id: aws-20559-spread-one-busy-device-s-writes
+technology: AWS
+versions:
+- CURRENT
+type: CODE_COMPLETION
+difficulty: MEDIUM
+level: L3
+title: Spread one busy device's writes
+skills:
+- read-replicas
+- dynamodb
+- partition-keys
+- sharding
+objectives:
+- Write items with a suffixed partition key to spread a hot device.
+statement: |
+  A table named DeviceReadings has partition key pk and sort key ts. One device sends so many
+  readings that its partition key gets hot. Complete the function below so that it adds a random
+  suffix from 0 to 9 to the device id, and writes the item with that partition key.
+
+      import random
+      import boto3
+
+      table = boto3.resource("dynamodb", region_name="eu-west-1").Table("DeviceReadings")
+
+      def write_reading(device_id, reading):
+          # TODO: choose a random suffix from 0 to 9 (both ends included).
+          # Write an item with pk set to "<device_id>#<suffix>", plus ts and value from reading.
+          ...
+
+  Keep the function name and the parameters.
+examples:
+- input: 'write_reading(''dev-9'', {''ts'': 1700000000, ''value'': 21.5})'
+  output: One item is written with a pk such as dev-9#3, where the suffix is between 0 and 9
+reference_links:
+- https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.html
+- https://docs.aws.amazon.com/AmazonAurora/latest/UserGuide/Aurora.Overview.Endpoints.html
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-partition-key-design.html
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-partition-key-sharding.html
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.ReadConsistency.html
+concepts:
+- AWS.scale-databases
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  import random
+  import boto3
+
+  table = boto3.resource("dynamodb", region_name="eu-west-1").Table("DeviceReadings")
+
+  def write_reading(device_id, reading):
+      # Pick a suffix from 0 to 9. One device's writes now spread over 10 partition keys.
+      suffix = random.randint(0, 9)
+      table.put_item(
+          Item={
+              "pk": f"{device_id}#{suffix}",
+              "ts": reading["ts"],
+              "value": reading["value"],
+          }
+      )
+
+  A reviewer should check the suffix range, the composite partition key format, and that ts and
+  value are kept. The answer should also note that reads for one device must now query all 10 keys.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,61 @@
+id: aws-20561-order-not-found-right-after-checkout
+technology: AWS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Order not found right after checkout
+skills:
+- read-replicas
+- dynamodb
+- partition-keys
+- sharding
+objectives:
+- Find an eventually consistent read that shows stale data, and fix it.
+statement: |
+  Some customers see "order not found" on the confirmation page, right after they pay. The order
+  was saved, and it appears a few seconds later. The code is:
+
+      def save_and_show(table, order):
+          table.put_item(Item=order)
+          result = table.get_item(Key={"orderId": order["orderId"]})
+          return result.get("Item")
+
+  Explain the cause. Then fix the function so the confirmation read sees the write. Say what the
+  fix costs.
+examples:
+- input: A confirmation page that reads an order just after the write
+  output: The default read is eventually consistent; ConsistentRead=True fixes it, at a higher read cost
+reference_links:
+- https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.html
+- https://docs.aws.amazon.com/AmazonAurora/latest/UserGuide/Aurora.Overview.Endpoints.html
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-partition-key-design.html
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-partition-key-sharding.html
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.ReadConsistency.html
+concepts:
+- AWS.scale-databases
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the default read in DynamoDB is eventually consistent. A read made just after a write can
+  return a copy that does not have the new item yet, so get_item returns no Item. The confirmation
+  page then shows "not found".
+
+  Fixed version:
+
+      def save_and_show(table, order):
+          table.put_item(Item=order)
+          # ConsistentRead=True asks for the latest data, so the new order is returned.
+          result = table.get_item(
+              Key={"orderId": order["orderId"]},
+              ConsistentRead=True,
+          )
+          return result.get("Item")
+
+  Cost: a strongly consistent read uses more read capacity than an eventually consistent one, and it
+  is not available on a global secondary index. Use it only where the user must see their own write.
+
+  A reviewer should check that the answer names the eventual consistency of the default read, and that
+  it states the cost of the fix.
+grader: manual-review
+status: PUBLISHED

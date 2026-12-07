@@ -1,0 +1,59 @@
+id: aws-20550-a-news-site-where-reads-swamp-the-database
+technology: AWS
+versions:
+- CURRENT
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: A news site where reads swamp the database
+skills:
+- caching
+- elasticache
+- cache-aside
+- cloudfront
+objectives:
+- Plan cache layers and freshness for a read-heavy site.
+statement: |
+  A news site has about one million readers a day. Articles are published a few times a day, and
+  each article page is read thousands of times. The database CPU is high, and most of its work is
+  reads of article pages. Writes are small. Editors need to see a fix published within a few
+  minutes.
+
+  Describe the caching you would add, and the layers where each cache sits. Say how fresh article
+  pages must be, how you would expire them, and how you would tell that the cache is helping. Write
+  the answer in your own words.
+examples:
+- input: 'Scenario: one million readers, a few article changes a day, and a busy database'
+  output: A model answer with CDN, article cache, delete on publish, and a hit-rate measure
+reference_links:
+- https://docs.aws.amazon.com/AmazonElastiCache/latest/red-ug/WhatIs.html
+- https://docs.aws.amazon.com/AmazonElastiCache/latest/red-ug/Strategies.html
+- https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Expiration.html
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/DAX.html
+- https://docs.aws.amazon.com/wellarchitected/latest/performance-efficiency-pillar/welcome.html
+concepts:
+- AWS.scale-caching
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Layers:
+
+  1. The browser and the CDN: static files, such as images and scripts, are served by Amazon
+     CloudFront with long cache times and a file name that changes with each version.
+  2. The article page: a shared cache such as ElastiCache holds the rendered data for each article,
+     with a short expiry, for example 60 to 300 seconds. Most reads of a popular article then never
+     reach the database.
+  3. The publishing step: when an editor publishes or changes an article, delete its cache key at
+     once, so the change appears before the expiry. The short expiry is a safety net, not the main
+     update path.
+
+  Freshness: article pages can be a few minutes old, but breaking news needs the delete step, so an
+  editor's change is visible within a few minutes at most.
+
+  Measure: the cache hit rate, the database read count, and the CPU of the database. A high hit
+  rate and falling database reads show the cache is helping. Check that a published change appears
+  on the page within the target.
+
+  A reviewer should check that the answer uses layers, sets expiries that match the freshness
+  target, and removes cache entries on publish.
+grader: manual-review
+status: PUBLISHED

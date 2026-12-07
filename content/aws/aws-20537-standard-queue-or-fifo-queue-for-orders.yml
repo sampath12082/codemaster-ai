@@ -1,0 +1,57 @@
+id: aws-20537-standard-queue-or-fifo-queue-for-orders
+technology: AWS
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Standard queue or FIFO queue for orders
+skills:
+- sqs
+- queue-leveling
+- auto-scaling
+- backpressure
+objectives:
+- Choose between standard and FIFO queues for ordered work.
+statement: |
+  A shop sends order events to a queue. A worker creates a shipment for each order. Two orders
+  from the same customer must be shipped in the order they were placed. Orders from other
+  customers can be handled in any order. Each order must be processed at least once, and a repeat
+  must do no harm.
+
+  Decide whether to use a standard queue or a FIFO queue. Give the trade-offs of each choice for
+  this shop, including the effect on load leveling. Write the decision in your own words.
+examples:
+- input: 'Scenario: orders per customer must stay in order, and each order must be processed'
+  output: A reasoned answer that chooses FIFO with a message group per customer and names the trade-offs
+reference_links:
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html
+- https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html
+- https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-using-sqs-queue.html
+concepts:
+- AWS.scale-queue-leveling
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Decision: a FIFO queue with the customer id as the message group id. Messages in the same group
+  are delivered in order, and different customers' messages do not wait for each other. This gives
+  the ordering the shop needs, and it still spreads the load across many groups.
+
+  Trade-offs:
+
+  - A FIFO queue has a lower maximum throughput than a standard queue. Check the current limits
+    before you rely on it for a very large burst.
+  - A FIFO queue gives exactly-once processing within a 5-minute deduplication window, when you use
+    a deduplication id. A standard queue gives at-least-once delivery, so the worker must handle a
+    repeat either way.
+  - A standard queue is cheaper and has the highest throughput, but it does not keep the order for
+    one customer. Choose it only if order does not matter.
+  - Load leveling still works with both. The queue holds the burst, and the workers take it at a
+    steady rate. The leveling is limited by the group design of the FIFO queue, so a single very
+    busy customer can slow that customer's own messages.
+
+  A reviewer should check that the answer explains the group id, names the throughput trade-off,
+  and does not promise exact-once delivery from a standard queue.
+grader: manual-review
+status: PUBLISHED

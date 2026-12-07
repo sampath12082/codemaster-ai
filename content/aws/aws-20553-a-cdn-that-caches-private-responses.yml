@@ -1,0 +1,55 @@
+id: aws-20553-a-cdn-that-caches-private-responses
+technology: AWS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: A CDN that caches private responses
+skills:
+- caching
+- elasticache
+- cache-aside
+- cloudfront
+objectives:
+- Review a CDN cache for private data leaking between users.
+statement: |
+  Review this design. An API returns a user's name, address and order list. The API sits behind
+  Amazon CloudFront, and CloudFront caches each response for 10 minutes. The cache key is the URL
+  only. Cookies and the Authorization header are not part of the cache key. The response has no
+  Cache-Control header.
+
+  Say what is wrong. Describe the fix, and explain why the fix is needed. Write the review in your
+  own words.
+examples:
+- input: A private order list cached under a URL-only key
+  output: A review that names the cross-user leak and fixes it with no-store and a correct cache key
+reference_links:
+- https://docs.aws.amazon.com/AmazonElastiCache/latest/red-ug/WhatIs.html
+- https://docs.aws.amazon.com/AmazonElastiCache/latest/red-ug/Strategies.html
+- https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Expiration.html
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/DAX.html
+- https://docs.aws.amazon.com/wellarchitected/latest/performance-efficiency-pillar/welcome.html
+concepts:
+- AWS.scale-caching
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  What is wrong: CloudFront stores one copy of each response for the URL, and it sends that copy to
+  any user who asks for the same URL. Because the cookies and Authorization header are not in the
+  cache key, one user's private data can be served to another user. This is a data leak.
+
+  Fix:
+
+  - Send a Cache-Control header of "private, no-store" on responses that contain personal data. This
+    tells shared caches not to keep them.
+  - Use a cache policy that does not cache these paths at all, and send them to the origin each time.
+  - If a response must be cached for one user, include a value that identifies the user in the cache
+    key, such as a signed token, and never cache one user's data under a shared key.
+
+  Why it matters: the cache saves work only for shared, public data. For private data it creates
+  risk without saving much. Public pages, such as a product catalog, can still be cached.
+
+  A reviewer should check that the answer names the cross-user leak, sets no-store on private
+  responses, and keeps public pages cacheable.
+grader: manual-review
+status: PUBLISHED

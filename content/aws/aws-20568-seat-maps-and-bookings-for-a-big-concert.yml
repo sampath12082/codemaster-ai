@@ -1,0 +1,61 @@
+id: aws-20568-seat-maps-and-bookings-for-a-big-concert
+technology: AWS
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Seat maps and bookings for a big concert
+skills:
+- read-replicas
+- dynamodb
+- partition-keys
+- sharding
+objectives:
+- Design partition keys, reads and writes for a sale with a sharp peak.
+statement: |
+  A ticket site sells seats for big concerts. Fans open a seat map, which shows thousands of seats
+  and their status. Each seat has a booking record. For a sale that opens at 10:00, one concert may
+  have 100,000 people looking at the seat map and about 300 people booking every second. The seat map
+  may be a few seconds old, but a booking must never sell a seat twice.
+
+  Describe a database design. Explain how you would split the reads and the writes, how you would
+  choose partition keys, and how you would test the design before the sale. Write the answer in your
+  own words.
+examples:
+- input: 'Scenario: 100,000 viewers and 300 bookings a second for one concert'
+  output: A case answer with spread partition keys, conditional writes, a cached seat map, a consistent final check and a double-sell test
+reference_links:
+- https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.html
+- https://docs.aws.amazon.com/AmazonAurora/latest/UserGuide/Aurora.Overview.Endpoints.html
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-partition-key-design.html
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-partition-key-sharding.html
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.ReadConsistency.html
+concepts:
+- AWS.scale-databases
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Design:
+
+  1. Booking writes: store each seat booking in DynamoDB. Choose a partition key that spreads one
+     concert's bookings across many keys. For example, use eventId#sectionNumber, so one event is not
+     a single hot partition. Use a conditional write, so a seat that is already booked cannot be booked
+     again. A conditional failure tells the buyer the seat is gone.
+  2. Seat map reads: the map is read far more often than it changes. Serve it from a cache, such as
+     ElastiCache or CloudFront, with an expiry of a few seconds. The map may be a little old, so the
+     page says that status updates as the buyer goes on.
+  3. Checkout: the final check reads the seat's current status from the source table with a strongly
+     consistent read, before payment.
+  4. Replicas: a read replica can serve the seat map for reports and for the public pages, but not the
+     final booking check, because a replica can be behind.
+  5. Hot partition checks: confirm that no single key takes most of the writes. Watch throttles per key
+     during the sale.
+  6. Testing: run a load test that replays a sale with 100,000 viewers and 300 bookings a second, with
+     the same seats chosen by many buyers. Check that no seat is sold twice, that throttles stay low,
+     and that the seat map updates within the expiry you chose. Repeat with a cache flush during the
+     sale.
+
+  A reviewer should check the partition key design, the conditional write, the strongly consistent
+  final check, the use of a cache for the map, and the test for double-selling.
+grader: manual-review
+status: PUBLISHED
