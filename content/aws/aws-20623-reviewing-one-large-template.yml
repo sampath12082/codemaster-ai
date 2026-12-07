@@ -1,0 +1,40 @@
+id: aws-20623-reviewing-one-large-template
+technology: AWS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Reviewing One Large Template
+skills:
+- cloudformation
+- infrastructure-as-code
+- change-sets
+objectives:
+- Find the risks in a large single template and name the changes that reduce them.
+statement: |
+  A team keeps all of its infrastructure in one CloudFormation template. The template has about 80 resources. It includes the network, the database and the web servers. The database password is a parameter with a plain text default value. Every change goes straight to production. Nobody uses change sets.
+
+  Review this setup. For each problem, say what the risk is. Then write one change you would make.
+examples:
+- input: One template with 80 resources, a plain text password default, and no change sets
+  output: 'A list of risks and one change for each: split the template into stacks by part, move the password to a Secrets Manager secret read by a dynamic reference, use a stack policy and DeletionPolicy for the database, and use change sets with a review step'
+reference_links:
+- https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/Welcome.html
+- https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-cfn-updating-stacks-changesets.html
+- https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-attribute-deletionpolicy.html
+- https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-cfn-stack-drift.html
+- https://docs.aws.amazon.com/AWSCloudFormation/latest/APIReference/API_ContinueUpdateRollback.html
+- https://docs.aws.amazon.com/cdk/v2/guide/home.html
+- https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-sqs-queue.html
+concepts:
+- AWS.infrastructure-as-code
+reference_solution: |
+  Model answer:
+  - One large stack. Risk: one bad change can touch the network, the database and the servers at once. Change: split it into stacks by part, such as network, data and application, and pass values between them through outputs.
+  - A plain text password default. Risk: the password is in the template and in version control. Change: store the password in AWS Secrets Manager and read it with a dynamic reference. A NoEcho parameter only hides the value in the console. It is not a safe store.
+  - Database in the same stack as the web servers. Risk: a rebuild of the servers could replace the database. Change: keep the database in its own stack, with DeletionPolicy set to Snapshot or Retain, and protect it with a stack policy.
+  - Changes applied straight to production. Risk: nobody sees what will be replaced before it happens. Change: create a change set, review it, and only then run it.
+  - No review step. Risk: one person can change production alone. Change: templates go through a pull request and a pipeline that deploys to staging first.
+grader: manual-review
+status: PUBLISHED

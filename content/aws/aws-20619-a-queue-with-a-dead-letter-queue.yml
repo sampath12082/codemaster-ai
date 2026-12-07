@@ -1,0 +1,59 @@
+id: aws-20619-a-queue-with-a-dead-letter-queue
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: A Queue With a Dead-Letter Queue
+skills:
+- cloudformation
+- infrastructure-as-code
+- change-sets
+objectives:
+- Write a template with a queue that sends failed messages to a dead-letter queue.
+statement: |
+  Write a CloudFormation template in YAML. It creates two Amazon SQS queues:
+  - OrdersDLQ is the dead-letter queue. It holds messages that failed too many times.
+  - OrdersQueue is the main queue. After 5 failed receives, a message moves to OrdersDLQ.
+
+  Constraints:
+  - Do not set QueueName on either queue. Let CloudFormation name them.
+  - Use the RedrivePolicy property of OrdersQueue.
+  - Get the queue ARN of OrdersDLQ with !GetAtt. Do not type an ARN by hand.
+  - The template must have only these two resources.
+examples:
+- input: Two queues, a dead-letter queue, and a maximum of 5 receives
+  output: A template with OrdersDLQ and OrdersQueue, where OrdersQueue has a RedrivePolicy with deadLetterTargetArn set by !GetAtt OrdersDLQ.Arn and maxReceiveCount 5
+reference_links:
+- https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/Welcome.html
+- https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-cfn-updating-stacks-changesets.html
+- https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-attribute-deletionpolicy.html
+- https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-cfn-stack-drift.html
+- https://docs.aws.amazon.com/AWSCloudFormation/latest/APIReference/API_ContinueUpdateRollback.html
+- https://docs.aws.amazon.com/cdk/v2/guide/home.html
+- https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-sqs-queue.html
+concepts:
+- AWS.infrastructure-as-code
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  # A template with a main queue and a dead-letter queue.
+  AWSTemplateFormatVersion: "2010-09-09"
+  Description: Orders queue with a dead-letter queue
+  Resources:
+    # The dead-letter queue receives messages that failed too many times.
+    OrdersDLQ:
+      Type: AWS::SQS::Queue
+
+    # The main queue. After 5 failed receives, a message moves to OrdersDLQ.
+    OrdersQueue:
+      Type: AWS::SQS::Queue
+      Properties:
+        RedrivePolicy:
+          # !GetAtt returns the ARN of the dead-letter queue.
+          deadLetterTargetArn: !GetAtt OrdersDLQ.Arn
+          maxReceiveCount: 5
+
+  Why: the redrive policy is what moves a bad message out of the main queue, so a broken message does not block the others. The ARN comes from !GetAtt, so the template still works when the queue is recreated.
+grader: manual-review
+status: PUBLISHED

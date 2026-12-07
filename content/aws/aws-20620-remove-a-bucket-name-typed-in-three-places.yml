@@ -1,0 +1,65 @@
+id: aws-20620-remove-a-bucket-name-typed-in-three-places
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Remove a Bucket Name Typed in Three Places
+skills:
+- cloudformation
+- infrastructure-as-code
+- change-sets
+objectives:
+- Refactor a template so values are set once with a parameter and intrinsic functions.
+statement: |
+  This template hard-codes the bucket name in two places, and it cannot be reused for a dev environment.
+
+      Resources:
+        ReportsBucket:
+          Type: AWS::S3::Bucket
+          Properties:
+            BucketName: orders-reports-prod
+      Outputs:
+        ReportsBucketName:
+          Value: orders-reports-prod
+
+  Refactor the template so that:
+  - One parameter named EnvName takes the value dev or prod.
+  - The bucket name is built from EnvName, with the prefix orders-reports-.
+  - The output uses !Ref on the bucket, so the name is not typed again.
+examples:
+- input: The template above, with EnvName set to prod
+  output: A bucket named orders-reports-prod and an output with the value of !Ref ReportsBucket. The same template works for dev by changing EnvName
+reference_links:
+- https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/Welcome.html
+- https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-cfn-updating-stacks-changesets.html
+- https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-attribute-deletionpolicy.html
+- https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-cfn-stack-drift.html
+- https://docs.aws.amazon.com/AWSCloudFormation/latest/APIReference/API_ContinueUpdateRollback.html
+- https://docs.aws.amazon.com/cdk/v2/guide/home.html
+- https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-sqs-queue.html
+concepts:
+- AWS.infrastructure-as-code
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Parameters:
+    EnvName:
+      Type: String
+      AllowedValues:
+        - dev
+        - prod
+  Resources:
+    ReportsBucket:
+      Type: AWS::S3::Bucket
+      Properties:
+        # !Sub builds the name from the parameter, so the name is written once.
+        BucketName: !Sub "orders-reports-${EnvName}"
+  Outputs:
+    ReportsBucketName:
+      # !Ref on an S3 bucket returns the bucket name, so the name is not typed again.
+      Value: !Ref ReportsBucket
+
+  Why: the name lives in one place, and the same template serves both environments. Changing the environment means passing a different value, not editing the file.
+grader: manual-review
+status: PUBLISHED

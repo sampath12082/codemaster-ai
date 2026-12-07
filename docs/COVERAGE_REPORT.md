@@ -10,7 +10,7 @@ Target for every metric: 95%. Metrics below target are flagged INCOMPLETE.
 |---|---|---|---|---|---|---|---|
 | Java | 100.0% | 100.0% | 99.8% | 100.0% | 100.0% | 5736 / 5766 | COMPLETE |
 | Spring Boot | 100.0% | 100.0% | 99.6% | 100.0% | 100.0% | 2865 / 2875 | COMPLETE |
-| AWS | 77.8% | 17.1% | 21.5% | 77.8% | 11.8% | 477 / 511 | INCOMPLETE |
+| AWS | 78.3% | 18.5% | 22.8% | 78.3% | 13.3% | 517 / 551 | INCOMPLETE |
 | Distributed systems | 100.0% | 100.0% | 98.9% | 100.0% | 100.0% | 1992 / 1992 | COMPLETE |
 | Solution architecture | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 448 / 448 | COMPLETE |
 
@@ -312,7 +312,7 @@ None.
 
 **Status: INCOMPLETE.** 5 of 5 metrics are below the 95% target.
 
-Published items: 511. Tagged: 477. Untagged: 34. Countable concepts: 203. Versions: CURRENT.
+Published items: 551. Tagged: 517. Untagged: 34. Countable concepts: 203. Versions: CURRENT.
 
 Untagged items are not counted, so every number below is a lower bound until they are tagged.
 
@@ -320,11 +320,11 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 | Metric | Achieved / possible | Value | Target | Status |
 |---|---|---|---|---|
-| Concept coverage | 158 / 203 | 77.8% | 95% | INCOMPLETE |
-| Question type coverage | 486 / 2842 | 17.1% | 95% | INCOMPLETE |
-| Difficulty coverage | 349 / 1624 | 21.5% | 95% | INCOMPLETE |
-| Version coverage | 158 / 203 | 77.8% | 95% | INCOMPLETE |
-| Coding challenge coverage | 24 / 203 | 11.8% | 95% | INCOMPLETE |
+| Concept coverage | 159 / 203 | 78.3% | 95% | INCOMPLETE |
+| Question type coverage | 526 / 2842 | 18.5% | 95% | INCOMPLETE |
+| Difficulty coverage | 371 / 1624 | 22.8% | 95% | INCOMPLETE |
+| Version coverage | 159 / 203 | 78.3% | 95% | INCOMPLETE |
+| Coding challenge coverage | 27 / 203 | 13.3% | 95% | INCOMPLETE |
 
 ### Coverage by domain
 
@@ -338,7 +338,7 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 | Security | 18 | 61.1% | 4.8% | 10.4% | INCOMPLETE |
 | Monitoring and operations | 10 | 30.0% | 2.1% | 3.8% | INCOMPLETE |
 | Networking and edge | 7 | 42.9% | 3.1% | 5.4% | INCOMPLETE |
-| Architecture concerns | 23 | 95.7% | 87.6% | 88.0% | INCOMPLETE |
+| Architecture concerns | 23 | 100.0% | 100.0% | 100.0% | OK |
 | Reference architectures | 4 | 100.0% | 100.0% | 100.0% | OK |
 | Security frameworks | 23 | 73.9% | 5.3% | 9.2% | INCOMPLETE |
 | AWS migration | 18 | 100.0% | 7.1% | 12.5% | INCOMPLETE |
@@ -347,41 +347,41 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 
 | Format | Items | Concepts with the format | Concepts without |
 |---|---|---|---|
-| MCQ | 111 | 110 | 93 |
-| MULTI_SELECT | 43 | 48 | 155 |
-| FILL_BLANK | 35 | 37 | 166 |
-| TRUE_FALSE | 42 | 42 | 161 |
-| OUTPUT_PREDICTION | 29 | 30 | 173 |
-| DEBUGGING | 24 | 24 | 179 |
-| CODE_COMPLETION | 24 | 24 | 179 |
-| CODING_CHALLENGE | 24 | 24 | 179 |
-| REFACTORING | 24 | 24 | 179 |
-| SCENARIO_INTERVIEW | 25 | 27 | 176 |
-| ARCHITECTURE_REVIEW | 24 | 24 | 179 |
-| DESIGN_DECISION | 24 | 24 | 179 |
-| PRODUCTION_DIAGNOSIS | 24 | 24 | 179 |
-| CASE_STUDY | 24 | 24 | 179 |
+| MCQ | 112 | 111 | 92 |
+| MULTI_SELECT | 46 | 51 | 152 |
+| FILL_BLANK | 38 | 40 | 163 |
+| TRUE_FALSE | 45 | 45 | 158 |
+| OUTPUT_PREDICTION | 32 | 33 | 170 |
+| DEBUGGING | 27 | 27 | 176 |
+| CODE_COMPLETION | 27 | 27 | 176 |
+| CODING_CHALLENGE | 27 | 27 | 176 |
+| REFACTORING | 27 | 27 | 176 |
+| SCENARIO_INTERVIEW | 28 | 30 | 173 |
+| ARCHITECTURE_REVIEW | 27 | 27 | 176 |
+| DESIGN_DECISION | 27 | 27 | 176 |
+| PRODUCTION_DIAGNOSIS | 27 | 27 | 176 |
+| CASE_STUDY | 27 | 27 | 176 |
 
 ### Difficulty levels (Level 3)
 
 | Level | Source | Items | Concepts with the level | Concepts without |
 |---|---|---|---|---|
-| L1 Beginner | not produced by the mapping | 24 | 24 | 179 |
-| L2 Basic | mapped from EASY | 91 | 72 | 131 |
-| L3 Intermediate | mapped from MEDIUM | 108 | 89 | 114 |
-| L4 Advanced | mapped from HARD | 86 | 68 | 135 |
-| L5 Senior Engineer | not produced by the mapping | 72 | 24 | 179 |
-| L6 Lead Engineer | not produced by the mapping | 24 | 24 | 179 |
-| L7 Architect | not produced by the mapping | 48 | 24 | 179 |
-| L8 Engineering Manager | not produced by the mapping | 24 | 24 | 179 |
+| L1 Beginner | not produced by the mapping | 27 | 27 | 176 |
+| L2 Basic | mapped from EASY | 95 | 74 | 129 |
+| L3 Intermediate | mapped from MEDIUM | 114 | 92 | 111 |
+| L4 Advanced | mapped from HARD | 92 | 70 | 133 |
+| L5 Senior Engineer | not produced by the mapping | 81 | 27 | 176 |
+| L6 Lead Engineer | not produced by the mapping | 27 | 27 | 176 |
+| L7 Architect | not produced by the mapping | 54 | 27 | 176 |
+| L8 Engineering Manager | not produced by the mapping | 27 | 27 | 176 |
 
 ### Versions
 
 | Version | Applicable concepts | Covered | Value |
 |---|---|---|---|
-| CURRENT | 203 | 158 | 77.8% |
+| CURRENT | 203 | 159 | 78.3% |
 
-### Missing concepts (45 of 203)
+### Missing concepts (44 of 203)
 
 
 **Compute > Containers > ECS and Fargate**
@@ -499,10 +499,6 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 - `AWS.vpc-peering` VPC peering and its non-transitive routing [CURRENT]
 - `AWS.direct-connect-vpn` Direct Connect and site-to-site VPN [CURRENT]
 - `AWS.private-link` AWS PrivateLink and endpoint services [CURRENT]
-
-**Architecture concerns > Well-Architected practice > Reviews and pillars**
-
-- `AWS.operational-excellence` Operational excellence: runbooks, game days and change management [CURRENT]
 
 **Security frameworks > Security services > Data and network protection**
 

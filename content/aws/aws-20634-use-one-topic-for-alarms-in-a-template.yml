@@ -1,0 +1,94 @@
+id: aws-20634-use-one-topic-for-alarms-in-a-template
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Use One Topic for Alarms in a Template
+skills:
+- operational-excellence
+- runbooks
+- change-management
+objectives:
+- Refactor a template so a shared alarm action is set once through a parameter.
+statement: |
+  This template has two alarms. Both send to the same SNS topic, and the topic ARN is typed twice.
+
+      Resources:
+        WebHighCpuAlarm:
+          Type: AWS::CloudWatch::Alarm
+          Properties:
+            MetricName: CPUUtilization
+            Namespace: AWS/EC2
+            Statistic: Average
+            Period: 300
+            EvaluationPeriods: 2
+            Threshold: 80
+            ComparisonOperator: GreaterThanThreshold
+            AlarmActions:
+              - arn:aws:sns:eu-west-1:111122223333:ops-alerts
+        WebCriticalCpuAlarm:
+          Type: AWS::CloudWatch::Alarm
+          Properties:
+            MetricName: CPUUtilization
+            Namespace: AWS/EC2
+            Statistic: Average
+            Period: 300
+            EvaluationPeriods: 2
+            Threshold: 95
+            ComparisonOperator: GreaterThanThreshold
+            AlarmActions:
+              - arn:aws:sns:eu-west-1:111122223333:ops-alerts
+
+  Refactor it so the topic ARN is set once, as a parameter named AlertTopicArn, and both alarms use !Ref.
+examples:
+- input: The template above with a topic ARN typed twice
+  output: A parameter AlertTopicArn, and both alarms use AlarmActions with !Ref AlertTopicArn. The topic ARN is written in one place
+reference_links:
+- https://docs.aws.amazon.com/wellarchitected/latest/framework/operational-excellence.html
+- https://docs.aws.amazon.com/wellarchitected/latest/operational-excellence-pillar/welcome.html
+- https://docs.aws.amazon.com/fis/latest/userguide/what-is.html
+- https://docs.aws.amazon.com/systems-manager/latest/userguide/automation-documents.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/AlarmThatSendsEmail.html
+- https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-concepts.html
+- https://docs.aws.amazon.com/cli/latest/reference/cloudwatch/put-metric-alarm.html
+- https://docs.aws.amazon.com/sns/latest/dg/sns-create-topic.html
+concepts:
+- AWS.operational-excellence
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Parameters:
+    AlertTopicArn:
+      Type: String
+      Description: ARN of the SNS topic that receives alarm messages
+  Resources:
+    WebHighCpuAlarm:
+      Type: AWS::CloudWatch::Alarm
+      Properties:
+        MetricName: CPUUtilization
+        Namespace: AWS/EC2
+        Statistic: Average
+        Period: 300
+        EvaluationPeriods: 2
+        Threshold: 80
+        ComparisonOperator: GreaterThanThreshold
+        # The topic ARN comes from the parameter, so it is typed only once.
+        AlarmActions:
+          - !Ref AlertTopicArn
+    WebCriticalCpuAlarm:
+      Type: AWS::CloudWatch::Alarm
+      Properties:
+        MetricName: CPUUtilization
+        Namespace: AWS/EC2
+        Statistic: Average
+        Period: 300
+        EvaluationPeriods: 2
+        Threshold: 95
+        ComparisonOperator: GreaterThanThreshold
+        AlarmActions:
+          - !Ref AlertTopicArn
+
+  Why: when the on-call topic changes, one value changes, and both alarms follow.
+grader: manual-review
+status: PUBLISHED

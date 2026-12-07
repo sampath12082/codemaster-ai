@@ -1,0 +1,47 @@
+id: aws-20638-who-changed-the-load-balancer-setting
+technology: AWS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Who Changed the Load Balancer Setting?
+skills:
+- operational-excellence
+- runbooks
+- change-management
+objectives:
+- Trace a hand change in production with audit records, then fix the process.
+statement: |
+  At 2 am, the checkout page becomes slow, and an alarm fires. A load balancer setting was changed by hand about an hour earlier. Nobody on call knows who made the change or why. The change was not written down.
+
+  Explain how you would find out who made the change and what changed. Then explain what you would change in the process, so this is easier next time.
+examples:
+- input: 'Scenario: a hand change to a load balancer setting caused a slowdown with no record'
+  output: The answer uses CloudTrail management events to find the user or role, the time and the API call, compares the setting history with AWS Config if it is on, rolls back through an approved change, and adds change records, named roles and alarm annotations
+reference_links:
+- https://docs.aws.amazon.com/wellarchitected/latest/framework/operational-excellence.html
+- https://docs.aws.amazon.com/wellarchitected/latest/operational-excellence-pillar/welcome.html
+- https://docs.aws.amazon.com/fis/latest/userguide/what-is.html
+- https://docs.aws.amazon.com/systems-manager/latest/userguide/automation-documents.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/AlarmThatSendsEmail.html
+- https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-concepts.html
+- https://docs.aws.amazon.com/cli/latest/reference/cloudwatch/put-metric-alarm.html
+- https://docs.aws.amazon.com/sns/latest/dg/sns-create-topic.html
+concepts:
+- AWS.operational-excellence
+reference_solution: |
+  Model answer:
+  Find who and what: search CloudTrail for management events on the load balancer in the last hour. CloudTrail records the user or role, the time, the source and the API call, such as a change to a listener or a health check. If AWS Config records the resource, its configuration history shows the setting before and after the change.
+
+  Fix now: agree the safe setting with the team, and roll back to it through an approved change. Do not make a second hand change at 2 am without a note.
+
+  Change the process:
+  - Require a change record for every production change, with the reason and the person who approved it.
+  - Give people named roles instead of shared accounts, so CloudTrail shows who acted.
+  - Limit console changes to emergencies, and make them go through a template afterwards.
+  - Add an annotation to dashboards for each deploy and change, so an alarm can be matched to a change.
+
+  Note: CloudTrail has a recent event history by default. Keep a trail that stores events longer, so the search is possible later.
+grader: manual-review
+status: PUBLISHED
