@@ -1,0 +1,39 @@
+id: aws-20251-an-80-tb-photo-archive
+technology: AWS
+versions:
+- CURRENT
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: An 80 TB Photo Archive
+skills:
+- cost-optimisation
+- s3
+- storage-classes
+- lifecycle-rules
+objectives:
+- Tier a large photo archive by access pattern, with restore times and minimums in view.
+statement: |
+  Interview setting: a photo service stores 80 TB of user photos in S3. Most photos are rarely opened after their first month. A few are opened every day. Support staff sometimes need an old photo back within minutes, and some legal requests need a file back within a day. The storage bill is the largest line in the account, and the team wants it cut without slower loads for active users.
+
+  Explain how you would tier this data. Cover how you find which photos are active, the storage classes you would use, how a restore works for each case, and how you would check the result after a month.
+examples:
+- input: 'Scenario: An 80 TB Photo Archive'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/intro-lifecycle-rules.html
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/intelligent-tiering.html
+- https://docs.aws.amazon.com/wellarchitected/latest/cost-optimization-pillar/welcome.html
+concepts:
+- AWS.cost-storage-tiering
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Find the active set: S3 request metrics or storage analysis, to see which prefixes and ages are opened, and how often. Do not guess from the upload date.
+  Classes: photos in the first month stay in S3 Standard, for active users. Older photos that are rarely opened move to Standard-IA or Glacier Instant Retrieval, which opens in milliseconds. Very old photos that are almost never needed can move to Glacier Flexible Retrieval or Deep Archive, because those restores take minutes to hours, and the legal requests can wait for that.
+  Restores: an instant-retrieval class covers support requests within minutes. Archive classes need a restore request first, then the object can be read. Plan the legal path with the time the archive restore takes.
+  Costs: check retrieval fees and minimum storage durations before moving files that are read now and then. Tiny thumbnails under 128 KB should stay in Standard.
+  Check: after a month, compare the storage bill, the retrieval fees, the load time for active users, and the restore times in support tickets.
+  Not to do: put recently uploaded photos in an archive class, or move everything to Deep Archive in one step.
+grader: manual-review
+status: PUBLISHED

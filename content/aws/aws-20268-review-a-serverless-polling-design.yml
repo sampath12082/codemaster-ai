@@ -1,0 +1,43 @@
+id: aws-20268-review-a-serverless-polling-design
+technology: AWS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review a Serverless Polling Design
+skills:
+- cost-optimisation
+- serverless
+- lambda-pricing
+- break-even
+objectives:
+- Review a polling design for waste and rank its cost, memory, timeout and shape risks.
+statement: |
+  A colleague's design reads:
+
+  "Run a Lambda function every 10 seconds, all day and all month, to ask a partner's API whether it has new orders. The function uses 2 GB of memory and a 900-second timeout, so it never misses a slow reply. Most calls find nothing new."
+
+  Review the design. List the main cost and design risks in order. Propose a better design. Say which part of the colleague's idea is sound and should stay.
+examples:
+- input: 'Scenario: Review a Serverless Polling Design'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/lambda/latest/dg/configuration-function-common.html
+- https://docs.aws.amazon.com/lambda/latest/dg/configuration-concurrency.html
+- https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html
+- https://docs.aws.amazon.com/wellarchitected/latest/cost-optimization-pillar/welcome.html
+concepts:
+- AWS.cost-serverless-break-even
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Main risks, most serious first:
+  1. Polling every 10 seconds means about 260,000 calls a month, most of which find nothing. Each call is billed, and the function runs even when it has no work.
+  2. Memory of 2 GB is set without measuring. A small poll likely needs far less, and the extra memory is billed on every second of run time.
+  3. A 900-second timeout hides a stuck call. Each poll should have a short timeout, so a slow reply fails fast and is retried.
+  4. Polling is the wrong shape for the job. The partner may offer a push option, such as a webhook or an event feed, so the work happens only when an order exists.
+  5. No measurement of empty polls, so the waste is invisible.
+  Better design: ask the partner for push delivery, or keep a steady poll on a small container if push is not possible. If the poll stays, run it on a schedule at a rate the business needs, with a short timeout and measured memory, and count the empty polls.
+  Sound part to keep: a serverless function is a fair fit for a small job that runs on a schedule, and the team wants no server to patch.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,50 @@
+id: aws-20248-small-files-moved-to-standard-ia-cost-more
+technology: AWS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Small Files Moved to Standard-IA Cost More
+skills:
+- lifecycle-rules
+- s3
+- debugging
+objectives:
+- Find why moving many tiny objects to a class with a 128 KB minimum raises the bill, and add a size filter.
+statement: |
+  A team added this lifecycle rule to a log bucket: after 30 days, move every object to STANDARD_IA. The bucket holds about 3 million small log files, each about 10 KB.
+
+  ```json
+  {
+    "Rules": [
+      {
+        "ID": "logs-to-ia",
+        "Status": "Enabled",
+        "Filter": { "Prefix": "logs/" },
+        "Transitions": [ { "Days": 30, "StorageClass": "STANDARD_IA" } ]
+      }
+    ]
+  }
+  ```
+
+  The storage gauge for the bucket looks lower, but the monthly bill went up after the change. Find the causes. Give the fix. Say how you would confirm the fix in the next bill.
+examples:
+- input: 'Scenario: Small Files Moved to Standard-IA Cost More'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/intro-lifecycle-rules.html
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/intelligent-tiering.html
+- https://docs.aws.amazon.com/wellarchitected/latest/cost-optimization-pillar/welcome.html
+concepts:
+- AWS.cost-storage-tiering
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause 1: Standard-IA bills each object as at least 128 KB. Each 10 KB file is billed as 128 KB, so the stored size that is billed grows about twelve-fold for these files.
+  Cause 2: the transition is a request. Moving 3 million objects means 3 million lifecycle transition requests, and each request is charged.
+  Cause 3 (if the files are read): retrieval from Standard-IA is charged per GB, and a minimum storage duration of 30 days applies.
+  Fix: add a size condition to the filter, so only objects larger than 128 KB (131072 bytes) move. Write the filter as "Filter": { "And": { "Prefix": "logs/", "ObjectSizeGreaterThan": 131072 } }. For the small files, keep them in S3 Standard, or combine them into larger archives before they are moved.
+  Confirm: check the storage by class in the cost report or in S3 Storage Lens, and the request lines in the bill, in the month after the change. The small objects should show no transition requests. Test the rule on a prefix with a few objects first.
+grader: manual-review
+status: PUBLISHED
