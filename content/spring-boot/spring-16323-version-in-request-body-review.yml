@@ -1,0 +1,39 @@
+id: spring-16323-version-in-request-body-review
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review a Task API That Sends the Version
+skills:
+- jpa
+- locking
+- concurrency
+objectives:
+- Review a Task API That Sends the Version
+statement: |
+  Review this design for a Spring Boot 3.0 REST API. A client reads a task. The JSON body includes "version": 7. To update the task, the client sends PUT /tasks/42 with the whole body, including "version": 7. The server copies that number from the body into the entity, then saves it.
+
+  Write a short review. Name the risks. Propose a better design. Say what the API returns on success and when the version is out of date.
+examples:
+- input: 'Scenario: Review a Task API That Sends the Version'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-data/jpa/reference/jpa/locking.html
+- https://docs.jboss.org/hibernate/orm/5.6/userguide/html_single/Hibernate_User_Guide.html
+concepts:
+- SPRING_BOOT.optimistic-locking
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Risks: the version is data the client controls. Copying it from the body means a client can send any number, including the newest one, after reading an old copy of the data. A full PUT also replaces every field, so a stale client can overwrite changes it has never seen. The version sits in the body, so it is easy to lose or forge during edits.
+
+  Better design: send the version in the HTTP ETag header of GET, then require the same value in an If-Match header on PUT or PATCH. The server compares that value with the stored version before it saves. If the values differ, return 412 Precondition Failed, or 409 Conflict if the team uses that status for this case, and include the current task so the client can show it. On success, return 200 with the new ETag.
+
+  Server code: read the entity, compare its version with If-Match, and then update only the fields the client sends. Let JPA check the version as a second safety net and map ObjectOptimisticLockingFailureException to the same response.
+
+  Also note: PUT should be safe to repeat with the same body. Keep the response format the same across Boot 3.0, 3.2 and 3.5, because the behaviour does not change between these lines.
+grader: manual-review
+status: PUBLISHED

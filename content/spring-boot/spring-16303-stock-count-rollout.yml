@@ -1,0 +1,45 @@
+id: spring-16303-stock-count-rollout
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Adding Version Checks to a Stock Count
+skills:
+- jpa
+- locking
+- concurrency
+objectives:
+- Adding Version Checks to a Stock Count
+statement: |
+  A small online shop keeps a count of how many T-shirts are left in each size. A stock count is the number of items on the shelf. Several staff members and many website visitors change this count at the same time. Last month, two staff members changed the same count within a minute. One of the changes was lost, and the shop sold a shirt it did not have.
+
+  The shop uses Spring Boot with JPA. The stock item class is stored in one row per size. The team has one week to fix the problem before a sale.
+
+  Work through the case in four steps:
+  1. Explain how the lost change happened, using simple words.
+  2. Describe the code change that stops a lost change. Name the field and the annotation.
+  3. Describe what the user and the web API do when a save is refused, and how the team tests this.
+  4. Say when a pessimistic lock would be a better choice than a version check, and say why the team should not use one for a whole sale.
+examples:
+- input: 'Scenario: Adding Version Checks to a Stock Count'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-data/jpa/reference/jpa/locking.html
+- https://docs.jboss.org/hibernate/orm/5.6/userguide/html_single/Hibernate_User_Guide.html
+concepts:
+- SPRING_BOOT.optimistic-locking
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  1. Each staff member loaded the count, changed it in memory, and saved the whole row. The second save wrote its own number, which was based on an old read, so the first change disappeared. This is a lost update.
+  2. Add a field annotated with @Version, for example a Long named version, to the stock item class. JPA then adds the version to the WHERE clause of every UPDATE. A save based on an old count matches no row and is refused. No code change is needed for the normal save path. A database column for the version must exist, and a migration should set it on existing rows.
+  3. The refused save raises an optimistic locking failure. A controller advice class maps it to HTTP 409 Conflict and returns the current count, so the staff member can see the newest value and try again. The team should test two loads and two saves, a save with the newest version, and the API response. A retry is safe only when the new value is computed from the newest count, not reused from the old copy.
+  4. A pessimistic lock holds a database lock until the transaction ends. It can be right for a short step where a conflict would be costly and must never be retried, such as reserving the last item in one short transaction. It is the wrong choice for the whole sale, because it keeps a database connection and lock open while many people wait, and it can slow the shop or cause timeouts. A version check is a better default here, because the change is short and conflicts are rare.
+  Measures: count of 409 responses per day, number of lost-update reports (goal zero), and the time a save takes after the change.
+grader: manual-review
+status: PUBLISHED
