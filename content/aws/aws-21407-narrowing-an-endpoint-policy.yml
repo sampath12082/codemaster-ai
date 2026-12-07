@@ -1,0 +1,46 @@
+id: aws-21407-narrowing-an-endpoint-policy
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Narrowing an Endpoint Policy
+skills:
+- vpc-endpoints
+- endpoint-policy
+- least-privilege
+objectives:
+- Refactor a wide-open endpoint policy into one scoped to a single bucket.
+statement: |
+  The policy below was written as a quick test. It allows every action on every bucket through an S3 gateway endpoint. Refactor it so that it allows only read actions on one bucket, team-reports-111122223333.
+
+  ```json
+  {"Statement": [
+    {"Effect": "Allow", "Principal": "*", "Action": "*", "Resource": "*"}
+  ]}
+  ```
+
+  Show the new policy. Then say in one sentence why a policy with "*" in both places is hard to review.
+examples:
+- input: 'Scenario: Narrowing an Endpoint Policy'
+  output: A narrowed policy with read actions on one bucket, and a one-sentence reason
+reference_links:
+- https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints.html
+- https://docs.aws.amazon.com/vpc/latest/privatelink/gateway-endpoints.html
+- https://docs.aws.amazon.com/vpc/latest/privatelink/create-interface-endpoint.html
+- https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-access.html
+- https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-ddb.html
+concepts:
+- AWS.vpc-endpoints
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  {"Statement": [
+    {"Sid": "ReadOneBucket", "Effect": "Allow", "Principal": "*",
+     "Action": ["s3:GetObject", "s3:ListBucket"],
+     "Resource": ["arn:aws:s3:::team-reports-111122223333", "arn:aws:s3:::team-reports-111122223333/*"]}
+  ]}
+  Reason: a reviewer can see from the policy alone which actions and which bucket are reachable. With "*" in both places, the policy allows writes and deletes to every bucket that the endpoint can reach, and a reviewer must check the whole account to know what it does.
+  Check: the list action goes with the bucket ARN, and the read action goes with the /* object ARN. Do not replace the policy with a deny-all policy, because that would stop the traffic the team needs.
+grader: manual-review
+status: PUBLISHED

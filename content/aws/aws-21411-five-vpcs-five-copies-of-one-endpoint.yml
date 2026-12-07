@@ -1,0 +1,37 @@
+id: aws-21411-five-vpcs-five-copies-of-one-endpoint
+technology: AWS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Five VPCs, Five Copies of One Endpoint
+skills:
+- vpc-endpoints
+- architecture-review
+- cost
+objectives:
+- Review a multi-VPC endpoint design for cost, governance and DNS.
+statement: |
+  A platform team runs five application VPCs in one Region. Each VPC creates its own interface endpoint for Secrets Manager, with private DNS turned on. Each application calls Secrets Manager many times per second. Finance asks why the endpoint bill is so high, and the security team asks how the endpoints are governed.
+
+  Review this design. Name the two main risks, and suggest one change to the design. Keep your answer to a short list.
+examples:
+- input: 'Scenario: Five VPCs, Five Copies of One Endpoint'
+  output: A short list of two risks, a cost and a governance risk, and one design change with its DNS check
+reference_links:
+- https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints.html
+- https://docs.aws.amazon.com/vpc/latest/privatelink/gateway-endpoints.html
+- https://docs.aws.amazon.com/vpc/latest/privatelink/create-interface-endpoint.html
+- https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-access.html
+- https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-ddb.html
+concepts:
+- AWS.vpc-endpoints
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Risk 1, cost: every interface endpoint has an hourly charge in each Availability Zone it uses, and a per-gigabyte charge. Five endpoints multiply the hourly charge five times.
+  Risk 2, governance: five separate endpoint policies and five security group sets are hard to review. A change may be made in one VPC and missed in the others.
+  Change: create one shared endpoint in a central networking VPC, and connect the application VPCs to it through a transit gateway or peering. Check the connection and DNS design first, because private DNS names can clash when several connected VPCs enable private DNS for the same service. Keep one endpoint policy and one security group set, with a review process for changes.
+  Option: if the traffic volume is small, the team could decide that five endpoints are acceptable for isolation. The review should record that decision.
+grader: manual-review
+status: PUBLISHED

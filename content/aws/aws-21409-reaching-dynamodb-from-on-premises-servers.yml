@@ -1,0 +1,37 @@
+id: aws-21409-reaching-dynamodb-from-on-premises-servers
+technology: AWS
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Reaching DynamoDB From On-Premises Servers
+skills:
+- vpc-endpoints
+- design-decision
+- hybrid-networking
+objectives:
+- Choose the endpoint type when callers come from outside the VPC.
+statement: |
+  A company has servers in its own data centre. They must write to a DynamoDB table in AWS over a private link (Direct Connect). The AWS side is a VPC. A team proposes a gateway endpoint for DynamoDB in the VPC, because it is free.
+
+  Should you accept this design? Give your decision, the reason, and one case where the gateway endpoint is the right choice.
+examples:
+- input: 'Scenario: Reaching DynamoDB From On-Premises Servers'
+  output: A decision that picks an interface endpoint for on-premises callers, with the reason and a case for the gateway endpoint
+reference_links:
+- https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints.html
+- https://docs.aws.amazon.com/vpc/latest/privatelink/gateway-endpoints.html
+- https://docs.aws.amazon.com/vpc/latest/privatelink/create-interface-endpoint.html
+- https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-access.html
+- https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-ddb.html
+concepts:
+- AWS.vpc-endpoints
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Decision: do not use only a gateway endpoint for the on-premises servers. Use an interface endpoint for DynamoDB in the VPC, and send the on-premises traffic to it over Direct Connect or VPN.
+  Reason: a gateway endpoint works only for resources that are inside the VPC. Traffic from on-premises networks, from peered VPCs, and from a transit gateway cannot use a gateway endpoint to reach DynamoDB. DynamoDB has an interface endpoint for this case, and it has a charge.
+  Trade-off: the interface endpoint costs an hourly charge and a per-gigabyte charge, while the gateway endpoint is free. The team should count the cost of the interface endpoint against the cost of a longer path.
+  When the gateway endpoint is right: when the callers are EC2 instances or Lambda functions in the same VPC and Region. Use it there, and do not use it for on-premises callers.
+grader: manual-review
+status: PUBLISHED

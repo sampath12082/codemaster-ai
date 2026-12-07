@@ -1,0 +1,36 @@
+id: aws-21432-one-web-acl-on-cloudfront-and-on-the-load-balancer
+technology: AWS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: One Web ACL on CloudFront and on the Load Balancer
+skills:
+- waf
+- architecture-review
+- cloudfront
+objectives:
+- Review a WAF design that filters traffic at two layers and find the bypass path.
+statement: |
+  A team uses CloudFront in front of an Application Load Balancer. It attaches the same web ACL with managed rule groups to both the CloudFront distribution and the load balancer. The load balancer is in public subnets and accepts HTTPS from any address, so users can still reach it directly.
+
+  Review this design. Name two gains and two concerns. Suggest one change.
+examples:
+- input: 'Scenario: One Web ACL on CloudFront and on the Load Balancer'
+  output: Two gains, two concerns, and one change that restricts the origin to CloudFront
+reference_links:
+- https://docs.aws.amazon.com/waf/latest/developerguide/waf-managed-rule-groups.html
+- https://docs.aws.amazon.com/waf/latest/developerguide/web-acl.html
+- https://docs.aws.amazon.com/waf/latest/developerguide/waf-rule-statement-type-rate-based.html
+- https://docs.aws.amazon.com/waf/latest/developerguide/shield-chapter.html
+concepts:
+- AWS.waf-managed-rules
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Gains: the rules run at the edge, close to the user, and the same rules also protect the load balancer if a request skips CloudFront.
+  Concern 1: the team pays for the rules twice, and it has to keep two web ACLs in step. A change in one may be missed in the other.
+  Concern 2: the load balancer is still reachable directly, so the edge rules can be skipped. The design is only as strong as its least protected path.
+  Change: restrict the origin to CloudFront. Use the CloudFront origin-facing managed prefix list in the load balancer's security group, or require a secret header that CloudFront adds, and check it on the origin. Then keep the main web ACL on CloudFront, and add a smaller web ACL on the load balancer only if the team still needs it.
+grader: manual-review
+status: PUBLISHED

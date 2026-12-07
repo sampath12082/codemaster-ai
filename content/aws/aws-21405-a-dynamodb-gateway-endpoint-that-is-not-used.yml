@@ -1,0 +1,43 @@
+id: aws-21405-a-dynamodb-gateway-endpoint-that-is-not-used
+technology: AWS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: A DynamoDB Gateway Endpoint That Is Not Used
+skills:
+- vpc-endpoints
+- troubleshooting
+- route-tables
+objectives:
+- Find that a gateway endpoint works only on the route tables it is attached to.
+statement: |
+  A team created a gateway endpoint for DynamoDB in the VPC. The endpoint shows as available. An EC2 instance in a private subnet still times out when it calls DynamoDB.
+
+  The route table of that subnet has these routes:
+  - 10.0.0.0/16 to local
+  - 0.0.0.0/0 to a NAT gateway
+
+  There is no route for the DynamoDB prefix list. The instance's security group allows outbound HTTPS to 0.0.0.0/0.
+
+  Find the cause and write the one command that fixes it. Name the step you would check first.
+examples:
+- input: 'Scenario: A DynamoDB Gateway Endpoint That Is Not Used'
+  output: A reasoned answer that names the missing route table association, the first check and one command
+reference_links:
+- https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints.html
+- https://docs.aws.amazon.com/vpc/latest/privatelink/gateway-endpoints.html
+- https://docs.aws.amazon.com/vpc/latest/privatelink/create-interface-endpoint.html
+- https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-access.html
+- https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-ddb.html
+concepts:
+- AWS.vpc-endpoints
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the endpoint was not associated with the route table of this subnet. A gateway endpoint adds its route only to the route tables it is attached to, so the subnet still sends DynamoDB traffic to the NAT gateway. The NAT path may also fail if the instance has no route out.
+  First check: open the route table of the instance's subnet and look for a route whose destination is the DynamoDB prefix list, with the gateway endpoint as the target.
+  Fix: aws ec2 modify-vpc-endpoint --vpc-endpoint-id vpce-0123456789abcdef0 --add-route-table-ids rtb-0a1b2c3d4e5f67890
+  After the change, check that the route appears. Then check that the security group and any network ACL allow HTTPS to the DynamoDB prefix list. Do not open a new internet route to fix this.
+grader: manual-review
+status: PUBLISHED

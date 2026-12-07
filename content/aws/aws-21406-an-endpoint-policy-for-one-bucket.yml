@@ -1,0 +1,66 @@
+id: aws-21406-an-endpoint-policy-for-one-bucket
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: An Endpoint Policy for One Bucket
+skills:
+- vpc-endpoints
+- endpoint-policy
+- least-privilege
+objectives:
+- Write a gateway endpoint policy that limits one role to one bucket.
+statement: |
+  Write an endpoint policy for a gateway endpoint for S3. The policy must allow one IAM role to list one bucket and read its objects, and nothing else.
+
+  Input values:
+  - bucket name: team-reports-111122223333
+  - role ARN: arn:aws:iam::111122223333:role/ReportReader
+
+  Expected result: one JSON policy document with one Allow statement for s3:ListBucket on the bucket ARN, and one Allow statement for s3:GetObject on the objects in that bucket.
+
+  Constraints:
+  - Do not use "*" for an action.
+  - The Resource value must name the bucket and its objects, not every bucket.
+  - A gateway endpoint policy uses Principal "*" with a condition on aws:PrincipalArn.
+  - Keep the policy under 20,480 characters, including spaces.
+
+  Show the JSON policy. Then add one sentence that says what the policy does not do.
+examples:
+- input: 'Scenario: An Endpoint Policy for One Bucket'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints.html
+- https://docs.aws.amazon.com/vpc/latest/privatelink/gateway-endpoints.html
+- https://docs.aws.amazon.com/vpc/latest/privatelink/create-interface-endpoint.html
+- https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-access.html
+- https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-ddb.html
+concepts:
+- AWS.vpc-endpoints
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  {
+    "Statement": [
+      {
+        "Sid": "ListReportBucket",
+        "Effect": "Allow",
+        "Principal": "*",
+        "Action": "s3:ListBucket",
+        "Resource": "arn:aws:s3:::team-reports-111122223333",
+        "Condition": {"StringEquals": {"aws:PrincipalArn": "arn:aws:iam::111122223333:role/ReportReader"}}
+      },
+      {
+        "Sid": "ReadReportObjects",
+        "Effect": "Allow",
+        "Principal": "*",
+        "Action": "s3:GetObject",
+        "Resource": "arn:aws:s3:::team-reports-111122223333/*",
+        "Condition": {"StringEquals": {"aws:PrincipalArn": "arn:aws:iam::111122223333:role/ReportReader"}}
+      }
+    ]
+  }
+  Note for the reviewer: the list action is on the bucket ARN, and the read action is on the object ARN with /*. The policy does not grant the role any permission by itself. The role's own identity policy must still allow these calls. The policy only limits what can pass through this endpoint.
+grader: manual-review
+status: PUBLISHED
