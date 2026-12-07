@@ -1,0 +1,59 @@
+id: spring-16106-batch-size-set-but-still-one-insert-per-row
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Batch Size Set but Still One Insert per Row
+skills:
+- jdbc-batching
+- bulk-writes
+- sql-performance
+objectives:
+- Find a silently ignored batch property and an IDENTITY id that blocks batching.
+statement: |
+  A job saves 20,000 note rows with JPA. The team set a batch size of 50 in application.properties, but the SQL log still shows 20,000 separate insert statements. The settings and the entity are below.
+
+  ```properties
+  # application.properties
+  spring.jpa.hibernate.jdbc.batch_size=50
+  ```
+
+  ```java
+  @Entity
+  public class Note {
+      @Id
+      @GeneratedValue(strategy = GenerationType.IDENTITY)
+      private Long id;
+
+      private String title;
+      private String body;
+      // getters and setters omitted
+  }
+  ```
+
+  Find the two causes. Give the fix for each. Say how you would confirm the fix from the SQL log.
+examples:
+- input: 'Scenario: Batch Size Set but Still One Insert per Row'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/jdbc/core.html
+- https://docs.spring.io/spring-boot/appendix/application-properties/index.html
+- https://docs.jboss.org/hibernate/orm/6.2/userguide/html_single/Hibernate_User_Guide.html
+- https://jdbc.postgresql.org/documentation/use/
+concepts:
+- SPRING_BOOT.jdbc-batching
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause 1: the key is under spring.jpa.hibernate, not spring.jpa.properties.hibernate. Boot passes only keys under spring.jpa.properties to Hibernate, so the batch size is never read. Nothing fails, which makes this easy to miss.
+  Fix 1: spring.jpa.properties.hibernate.jdbc.batch_size=50.
+  Cause 2: GenerationType.IDENTITY. Hibernate must insert each Note at once to get its id, so the inserts cannot be batched whatever the batch size is.
+  Fix 2: use a SEQUENCE generator with an allocation size above 1, for example @SequenceGenerator(name = "note_seq", sequenceName = "note_seq", allocationSize = 50) with @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "note_seq"). The allocationSize must match the increment of the sequence in the database, or ids can clash. On Boot 2.x the annotations come from javax.persistence; on Boot 3.x from jakarta.persistence.
+  Confirm: turn on SQL logging for a test run of 1,000 rows, and check that the insert statements arrive in groups, with a count of about 20 batches for a batch size of 50. Time the run before and after.
+grader: manual-review
+status: PUBLISHED

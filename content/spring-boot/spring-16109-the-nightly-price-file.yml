@@ -1,0 +1,42 @@
+id: spring-16109-the-nightly-price-file
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: The Nightly Price File
+skills:
+- jdbc-batching
+- bulk-writes
+- sql-performance
+objectives:
+- Speed up a nightly update job by batching, while reporting unknown rows and proving the result.
+statement: |
+  Interview setting: an online shop's Spring Boot app reads a file with 200,000 price changes every night. Each line holds a product code and a new price. The job loops over the lines and runs one UPDATE per line through JdbcTemplate. It takes about four hours, and the shop wants it under 30 minutes. A product code that does not exist must be reported, not lost.
+
+  Question for the candidate: how do you make the job faster? Explain what you change in the code, what you measure before you change anything, how you handle the lines with unknown codes, and how you test that the prices are right after the job.
+examples:
+- input: 'Scenario: The Nightly Price File'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/jdbc/core.html
+- https://docs.spring.io/spring-boot/appendix/application-properties/index.html
+- https://docs.jboss.org/hibernate/orm/6.2/userguide/html_single/Hibernate_User_Guide.html
+- https://jdbc.postgresql.org/documentation/use/
+concepts:
+- SPRING_BOOT.jdbc-batching
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Measure first: time per batch of 1,000 lines, the database wait time, and the count of statements in the SQL log. One UPDATE per line means 200,000 round trips, and the wait time usually dominates.
+  Change: send the updates with JdbcTemplate.batchUpdate in chunks of about 1,000 rows, with ? placeholders and a list of value arrays. Keep the chunks in their own transactions, so one bad chunk does not undo the whole night.
+  Unknown codes: run one batch, read the counts (a count of 0 means no product matched), and write each unmatched line to a report table or file with its line number. Do not stop the job for one bad line.
+  Driver settings: check the driver option for batched statements (for example rewriteBatchedStatements for MySQL, reWriteBatchedInserts for PostgreSQL) and test it, because the options differ by driver and by statement type.
+  Test: run a copy of last night's file in staging, compare the new prices with a checksum or a sample of expected values, check the report counts add up to the file's line count, and run the job twice to confirm a rerun changes nothing.
+  Production: alert when the job runs longer than the target, or when the unmatched count jumps.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,41 @@
+id: spring-16111-the-import-that-runs-out-of-memory
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: The Import That Runs Out of Memory
+skills:
+- jdbc-batching
+- bulk-writes
+- sql-performance
+objectives:
+- Diagnose memory growth from an unflushed, unclear persistence context in a bulk import.
+statement: |
+  Incident setting: a nightly import of 500,000 rows was moved from a plain loop to JPA saveAll, inside one @Transactional method. The import used to finish in 40 minutes. Now the memory of the app grows during the run, and the job ends with an OutOfMemoryError after about 25 minutes. The batch size is 50, and the ids use a SEQUENCE generator. Nothing else changed in the code.
+
+  Diagnose the cause. Name the evidence you would collect, give the fix for tonight, and the change that stops it from happening again.
+examples:
+- input: 'Scenario: The Import That Runs Out of Memory'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/jdbc/core.html
+- https://docs.spring.io/spring-boot/appendix/application-properties/index.html
+- https://docs.jboss.org/hibernate/orm/6.2/userguide/html_single/Hibernate_User_Guide.html
+- https://jdbc.postgresql.org/documentation/use/
+concepts:
+- SPRING_BOOT.jdbc-batching
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: inside one transaction, Hibernate keeps every saved entity in the persistence context until the transaction ends or the context is cleared. Flushing sends the pending SQL to the database, but it does not release the objects. So 500,000 entities stay in memory.
+  Evidence: a heap histogram or heap dump showing a very large count of Note objects; GC logs with memory rising and never falling during the run; the batch statements in the SQL log, which show that batching itself works; the job duration per 10,000 rows, which slows as memory fills.
+  Fix for tonight: call flush and then clear every 50 or 1,000 rows, or split the file into separate transactions, each with its own chunk. A rerun with a checkpoint keeps the work safe.
+  Design fix: use JdbcTemplate.batchUpdate for bulk loads that do not need managed entities, and keep JPA for small, relation-heavy changes.
+  Measure after: heap after each chunk, the managed entity count if Hibernate statistics are on, job time, and a staging test with the full 500,000 rows.
+grader: manual-review
+status: PUBLISHED

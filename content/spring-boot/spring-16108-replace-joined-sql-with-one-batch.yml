@@ -1,0 +1,58 @@
+id: spring-16108-replace-joined-sql-with-one-batch
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace Joined SQL With One Batch
+skills:
+- jdbc-batching
+- parameters
+- refactoring
+objectives:
+- Refactor a row-by-row import with joined SQL into a chunked batch with placeholders.
+statement: |
+  A teammate wrote this import method. It runs one statement per note, and it builds each statement by joining the values into the SQL text.
+
+  ```java
+  public void importNotes(List<Note> notes) {
+      for (Note note : notes) {
+          String sql = "INSERT INTO note (title, body) VALUES ('"
+                  + note.getTitle() + "', '" + note.getBody() + "')";
+          jdbc.update(sql);
+      }
+  }
+  ```
+
+  Refactor it into one JdbcTemplate batch. Use ? placeholders and a list of value arrays. Send the rows in chunks of at most 1,000, so one call never holds the whole file. Show the refactored method in Java. Then say in two sentences what the old version got wrong.
+examples:
+- input: 'Scenario: Replace Joined SQL With One Batch'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/jdbc/core.html
+- https://docs.spring.io/spring-boot/appendix/application-properties/index.html
+- https://docs.jboss.org/hibernate/orm/6.2/userguide/html_single/Hibernate_User_Guide.html
+- https://jdbc.postgresql.org/documentation/use/
+concepts:
+- SPRING_BOOT.jdbc-batching
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  public void importNotes(List<Note> notes) {
+      final String sql = "INSERT INTO note (title, body) VALUES (?, ?)";
+      for (int from = 0; from < notes.size(); from += 1000) {
+          List<Object[]> rows = new ArrayList<>();
+          for (Note note : notes.subList(from, Math.min(from + 1000, notes.size()))) {
+              rows.add(new Object[] {note.getTitle(), note.getBody()});
+          }
+          jdbc.batchUpdate(sql, rows);
+      }
+  }
+  Mark the method @Transactional if the whole import must commit or roll back together, and note that a very large single transaction holds locks and memory for longer.
+  What was wrong: one round trip per note, which is slow, and joined values, so a quote in a title breaks the statement and an attacker can change the SQL.
+grader: manual-review
+status: PUBLISHED

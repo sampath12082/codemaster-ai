@@ -1,0 +1,45 @@
+id: spring-16110-choosing-the-write-path-for-event-records
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Choosing the Write Path for Event Records
+skills:
+- jdbc-batching
+- bulk-writes
+- sql-performance
+objectives:
+- Choose between JPA batching, JdbcTemplate batches and one large insert, with trade-offs.
+statement: |
+  Setting: a Spring Boot service imports about 300,000 event records an hour from a partner's file. Each event has a fixed set of columns, no links to other tables, and nobody needs its generated id back after the insert. The team has three options:
+
+  1. JPA saveAll with hibernate.jdbc.batch_size and periodic flush and clear.
+  2. JdbcTemplate.batchUpdate with plain SQL and chunks of about 1,000 rows.
+  3. One very large INSERT statement with many value rows written into the SQL text.
+
+  Choose one option. Explain the trade-offs for speed, memory, error handling and retries. Say when the other options would be the right choice.
+examples:
+- input: 'Scenario: Choosing the Write Path for Event Records'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/jdbc/core.html
+- https://docs.spring.io/spring-boot/appendix/application-properties/index.html
+- https://docs.jboss.org/hibernate/orm/6.2/userguide/html_single/Hibernate_User_Guide.html
+- https://jdbc.postgresql.org/documentation/use/
+concepts:
+- SPRING_BOOT.jdbc-batching
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Choose option 2: JdbcTemplate.batchUpdate with plain SQL and chunks of about 1,000 rows.
+  Why: the rows are simple and have no relations, so there is no need for entity mapping. JdbcTemplate sends the rows in batches, keeps no managed objects in memory, and each chunk can be retried on its own.
+  Option 1 works, and it fits when the code already uses entities with relations that must stay in sync. It still needs flush and clear to limit memory, and IDENTITY ids would stop batching.
+  Option 3 is fragile: very long statements can hit database or driver size limits, a bad value makes the whole statement fail, and the SQL text grows with each row.
+  Measure before choosing: time a chunk of 1,000 rows for each option on a copy of real data.
+grader: manual-review
+status: PUBLISHED
