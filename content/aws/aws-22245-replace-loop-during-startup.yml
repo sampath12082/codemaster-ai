@@ -1,0 +1,40 @@
+id: aws-22245-replace-loop-during-startup
+technology: AWS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Instances Replaced in a Loop
+skills:
+- auto-scaling
+- health-checks
+- troubleshooting
+objectives:
+- Find why an Auto Scaling group replaces instances in a loop and fix the grace period.
+statement: |
+  A web app takes about four minutes to start, because it loads a large cache before it can serve traffic. The group web-asg was set up with a health check grace period of 60 seconds. Since the last change, new instances are terminated and replaced over and over, and the group never has healthy capacity.
+
+  Find the cause in one sentence. Then give the command that fixes the setting, and name one other change that would also help.
+examples:
+- input: A four-minute start time with a 60-second grace period, and instances replaced in a loop
+  output: 'Cause: the grace period ends before the app is ready, so the health check fails and the group replaces the instance. Fix: set the grace period longer than the start time, for example 300 seconds. Other change: make the app report ready only when its cache is loaded.'
+reference_links:
+- https://docs.aws.amazon.com/autoscaling/ec2/userguide/what-is-amazon-ec2-auto-scaling.html
+- https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-target-tracking.html
+- https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-health-checks.html
+- https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scheduled-scaling.html
+- https://docs.aws.amazon.com/cli/latest/reference/autoscaling/put-scaling-policy.html
+- https://docs.aws.amazon.com/cli/latest/reference/autoscaling/update-auto-scaling-group.html
+concepts:
+- AWS.ec2-auto-scaling
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Model answer (for the reviewer):
+  Cause: the grace period is 60 seconds. The app needs about four minutes. Auto Scaling checks the health of the new instance after the grace period, finds the app not ready, marks the instance unhealthy and replaces it. The new instance starts the same way, so the loop repeats.
+  Fix:
+  aws autoscaling update-auto-scaling-group --auto-scaling-group-name web-asg --health-check-grace-period 300
+  Other change: do the slow cache load before the app reports ready, or load the cache in the image, so the start time is shorter.
+  Trade-off: a longer grace period keeps a truly broken instance in service longer. A reviewer should accept a fix that matches the grace period to the real start time, and should not accept turning off health checks.
+grader: manual-review
+status: PUBLISHED

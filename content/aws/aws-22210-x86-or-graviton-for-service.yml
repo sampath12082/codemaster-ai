@@ -1,0 +1,44 @@
+id: aws-22210-x86-or-graviton-for-service
+technology: AWS
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Stay on x86 or Move to Graviton
+skills:
+- ec2
+- graviton
+- architecture
+objectives:
+- Decide when a service should move from x86 to Graviton instances.
+statement: |
+  A team runs a stateless service in Java on x86 instances. The service is built in a container image that has only an x86 build. Cost is a concern. The team asks: should we move the service to Graviton instances, which use Arm processors, or stay on x86?
+
+  Make the decision. Say what you would check first, when you would move, and what would make you stay.
+examples:
+- input: A stateless Java service with an x86-only container image and a cost concern
+  output: 'A decision: check that all dependencies and the image have arm64 builds, test the service on a Graviton type, and move only when tests pass. Stay on x86 when a dependency has no Arm build.'
+reference_links:
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-types.html
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-resize.html
+- https://docs.aws.amazon.com/compute-optimizer/latest/ug/what-is-compute-optimizer.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/Install-CloudWatch-Agent.html
+- https://docs.aws.amazon.com/cli/latest/reference/ec2/modify-instance-attribute.html
+- https://docs.aws.amazon.com/cli/latest/reference/ec2/wait/instance-stopped.html
+concepts:
+- AWS.ec2-instance-families
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Model answer (for the reviewer):
+  Decision: move only after checks pass. Do not move on price alone.
+  Check first:
+  - Does the container image have an arm64 build? A multi-architecture image can run on both.
+  - Do all native libraries and the Java runtime have Arm builds? Pure Java code usually works.
+  - Does load testing show the same or better latency per unit of cost?
+  When to move: when the image and the libraries have arm64 builds, and a canary on a Graviton type matches the x86 results. Use a rolling change, with the x86 fleet kept until the canary is proven.
+  When to stay: when a required library has only an x86 build, or when a vendor agent does not support Arm.
+  Trade-off: a move saves money but costs build and test time. The team must keep two builds for a while if both fleets run.
+  A reviewer should accept a decision that names the checks and the rollback. A weak answer assumes Arm is faster for every workload.
+grader: manual-review
+status: PUBLISHED

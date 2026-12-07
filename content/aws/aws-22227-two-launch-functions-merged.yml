@@ -1,0 +1,58 @@
+id: aws-22227-two-launch-functions-merged
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Merge Two Launch Functions
+skills:
+- ec2
+- boto3
+- refactoring
+objectives:
+- Merge two near-identical launch functions into one that takes the market as an argument.
+statement: |
+  The code below has two functions that do nearly the same thing. One starts an On-Demand instance and the other starts a Spot Instance. The only difference is the market option.
+
+  Rewrite them as one function named launch_worker. It takes a market argument with the value "on-demand" or "spot". It must keep the same behaviour for both values. Show the new function.
+
+  ```python
+  def launch_on_demand(ec2, image_id, instance_type):
+      response = ec2.run_instances(ImageId=image_id, InstanceType=instance_type, MinCount=1, MaxCount=1)
+      return response["Instances"][0]["InstanceId"]
+
+  def launch_spot(ec2, image_id, instance_type):
+      response = ec2.run_instances(
+          ImageId=image_id, InstanceType=instance_type, MinCount=1, MaxCount=1,
+          InstanceMarketOptions={"MarketType": "spot", "SpotOptions": {"SpotInstanceType": "one-time"}},
+      )
+      return response["Instances"][0]["InstanceId"]
+  ```
+examples:
+- input: The two functions above
+  output: One function launch_worker(ec2, image_id, instance_type, market) that adds the market option only when market is spot, and returns the same instance ID as before.
+reference_links:
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-spot-instances.html
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/spot-interruptions.html
+- https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html
+- https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-purchasing-options.html
+- https://docs.aws.amazon.com/cli/latest/reference/ec2/run-instances.html
+concepts:
+- AWS.ec2-purchase-options
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Model answer (for the reviewer):
+  def launch_worker(ec2, image_id, instance_type, market):
+      # Build the arguments that both launches share.
+      args = {"ImageId": image_id, "InstanceType": instance_type, "MinCount": 1, "MaxCount": 1}
+      # Only Spot requests need the market option.
+      if market == "spot":
+          args["InstanceMarketOptions"] = {"MarketType": "spot", "SpotOptions": {"SpotInstanceType": "one-time"}}
+      response = ec2.run_instances(**args)
+      return response["Instances"][0]["InstanceId"]
+  Why: the shared arguments are in one place, so a change to them is made once. The Spot option is added only when it is needed, which keeps On-Demand behaviour the same.
+  Reviewer: accept a version that keeps the same two calls and the same return value.
+grader: manual-review
+status: PUBLISHED

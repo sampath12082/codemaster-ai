@@ -1,0 +1,51 @@
+id: aws-22205-resize-while-still-stopping
+technology: AWS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Resize Fails Right After a Stop
+skills:
+- ec2
+- cli
+- troubleshooting
+objectives:
+- Find why a resize fails right after a stop and fix the order of the steps.
+statement: |
+  A team wrote a script to resize a web server. The script stops the instance, changes the type and starts it. The team ran the script, and the change step failed with this message:
+
+  ```
+  $ aws ec2 stop-instances --instance-ids i-0123456789abcdef0
+  $ aws ec2 modify-instance-attribute --instance-id i-0123456789abcdef0 --instance-type Value=m7g.large
+  An error occurred (IncorrectInstanceState) when calling the ModifyInstanceAttribute operation:
+  The instance 'i-0123456789abcdef0' is not in a valid state for this operation.
+  ```
+
+  Find the cause of the error in one sentence. Then write the fixed command sequence.
+examples:
+- input: Script output above, with the instance still shutting down when the change is sent
+  output: 'Cause: the change was sent while the instance was still stopping. Fix: wait for the stopped state with aws ec2 wait instance-stopped, then send the change.'
+- input: A fix that adds sleep 60 before the change
+  output: Not accepted as the main fix. A fixed sleep can be too short or too long. Use the wait command.
+reference_links:
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-types.html
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-resize.html
+- https://docs.aws.amazon.com/compute-optimizer/latest/ug/what-is-compute-optimizer.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/Install-CloudWatch-Agent.html
+- https://docs.aws.amazon.com/cli/latest/reference/ec2/modify-instance-attribute.html
+- https://docs.aws.amazon.com/cli/latest/reference/ec2/wait/instance-stopped.html
+concepts:
+- AWS.ec2-instance-families
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Model answer (for the reviewer):
+  Cause: stop-instances starts the stop and returns at once. The instance is still in the stopping state, and the type can only change in the stopped state.
+  Fix:
+  aws ec2 stop-instances --instance-ids i-0123456789abcdef0
+  aws ec2 wait instance-stopped --instance-ids i-0123456789abcdef0
+  aws ec2 modify-instance-attribute --instance-id i-0123456789abcdef0 --instance-type Value=m7g.large
+  aws ec2 start-instances --instance-ids i-0123456789abcdef0
+  A reviewer should accept a fix that checks the state with describe-instances, but not one that only adds a longer fixed sleep.
+grader: manual-review
+status: PUBLISHED

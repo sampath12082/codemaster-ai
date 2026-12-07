@@ -1,0 +1,39 @@
+id: aws-22269-bake-ami-or-install-at-boot
+technology: AWS
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Bake the Packages Into the AMI or Install Them at Boot
+skills:
+- ec2
+- launch-templates
+- architecture
+objectives:
+- Decide what to bake into an AMI and what to leave for boot time.
+statement: |
+  A team has a web service. Its user data currently installs about 30 packages and downloads the app from a build server every time an instance starts. Starts take 12 minutes. The team can either bake the packages and the app into an AMI, or keep the install at boot and make it faster.
+
+  Make the decision. Say what you would bake, what you would still do at boot, and when you would keep the install at boot.
+examples:
+- input: A web service whose user data installs 30 packages and downloads the app at every boot, with 12-minute starts
+  output: Bake the packages and the app into an AMI, and keep at boot only the small settings that differ per environment. Keep the install at boot only for a value that cannot be known when the AMI is built.
+reference_links:
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-launch-templates.html
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/manage-launch-template-versions.html
+- https://docs.aws.amazon.com/autoscaling/ec2/userguide/create-launch-template.html
+- https://docs.aws.amazon.com/autoscaling/ec2/userguide/start-instance-refresh.html
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ami-create-ebs.html
+- https://docs.aws.amazon.com/cli/latest/reference/ec2/create-launch-template-version.html
+concepts:
+- AWS.launch-templates
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Model answer (for the reviewer):
+  Decision: bake the packages and the app into the AMI. Keep only small per-environment settings at boot, such as a config file name or a region value, read from parameters or a secret store.
+  Why: a baked AMI starts in seconds to minutes, and every instance is the same. A boot-time install depends on the build server and the package mirror being up at that moment.
+  When to keep an install at boot: a value that changes per instance, or a value that is not known until launch, such as an instance-specific key. Keep these to a few lines of user data.
+  Trade-off: baking takes a pipeline and an AMI store, and a change needs a new build. A reviewer should accept a clear split of baked and boot-time work, with a reason for each boot-time step.
+grader: manual-review
+status: PUBLISHED

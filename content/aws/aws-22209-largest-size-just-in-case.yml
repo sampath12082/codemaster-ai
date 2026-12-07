@@ -1,0 +1,43 @@
+id: aws-22209-largest-size-just-in-case
+technology: AWS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review a Fleet of Oversized Servers
+skills:
+- ec2
+- architecture
+- auto-scaling
+objectives:
+- Review an oversized fixed fleet and propose right-sized, scaled instances.
+statement: |
+  A team runs a stateless API behind an Application Load Balancer. It has 40 instances, and every instance is an 8xlarge general purpose type. The team says they chose the biggest size "just in case" traffic grows. The average CPU across the fleet is 5 percent. There is no Auto Scaling group. Instances are started by hand when traffic grows.
+
+  Review this design. Name the two biggest risks. Then propose a better design that uses the instance families and Auto Scaling. Keep the answer to about 250 words.
+examples:
+- input: A 40-instance fixed fleet of 8xlarge general purpose instances with 5 percent average CPU and no Auto Scaling
+  output: 'Risks: high cost for idle capacity and a slow, manual way to add capacity. Better design: right-size the type per workload, use an Auto Scaling group with a target tracking policy and a minimum that covers normal load, and set a maximum for cost control.'
+reference_links:
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-types.html
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-resize.html
+- https://docs.aws.amazon.com/compute-optimizer/latest/ug/what-is-compute-optimizer.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/Install-CloudWatch-Agent.html
+- https://docs.aws.amazon.com/cli/latest/reference/ec2/modify-instance-attribute.html
+- https://docs.aws.amazon.com/cli/latest/reference/ec2/wait/instance-stopped.html
+concepts:
+- AWS.ec2-instance-families
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Model answer (for the reviewer):
+  Risk 1, cost: 40 large instances at 5 percent CPU pay for almost idle capacity. Right-sizing and a smaller type would cut the bill a lot.
+  Risk 2, slow response: adding capacity by hand is slow and can miss a traffic spike. An Auto Scaling group with a target tracking policy (for example, average CPU near 50 percent) adds and removes instances on its own.
+  Better design:
+  - Pick a family and a size from measured data, not from a guess. A stateless API often fits a general purpose or a compute-optimized family.
+  - Put the instances in an Auto Scaling group across at least two Availability Zones, with a minimum that covers normal traffic and a maximum that limits spend.
+  - Keep the ALB health checks, so the group replaces a failed instance.
+  - Review the size again every few months, because the workload changes.
+  Trade-off: scaling takes a few minutes, so keep a buffer for sudden spikes. A reviewer should accept a design with a clear minimum, a maximum and a metric, and should not accept "keep it big to be safe".
+grader: manual-review
+status: PUBLISHED

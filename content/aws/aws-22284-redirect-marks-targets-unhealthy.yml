@@ -1,0 +1,48 @@
+id: aws-22284-redirect-marks-targets-unhealthy
+technology: AWS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Targets Unhealthy but the App Works
+skills:
+- elb
+- health-checks
+- troubleshooting
+objectives:
+- Find why a health check fails on a redirect and fix the path or the matcher.
+statement: |
+  A team set up a target group with the health check path /health and the default success codes. After a change, every target shows unhealthy in the console. The app works when a user opens it in a browser, and the logs show no errors.
+
+  The team checked one target with curl and got this:
+
+  ```
+  $ curl -i http://10.0.1.25:8080/health
+  HTTP/1.1 302 Found
+  Location: /login
+  ```
+
+  Find the cause in one sentence. Then say how you would fix it. Name one fix that you would not choose, and why.
+examples:
+- input: A 302 redirect from /health, with the default success code of 200
+  output: 'Cause: the health path redirects to /login, which returns 302, and the default success code is 200, so every check fails. Fix: point the health check at a page that returns 200 without a redirect, or change the matcher only if the 302 is intended. Not chosen: turning off health checks, because it hides real failures.'
+reference_links:
+- https://docs.aws.amazon.com/elasticloadbalancing/latest/application/introduction.html
+- https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-health-checks.html
+- https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-target-groups.html
+- https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-deregistration-delay.html
+- https://docs.aws.amazon.com/cli/latest/reference/elbv2/create-target-group.html
+- https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-elasticloadbalancingv2-targetgroup.html
+concepts:
+- AWS.alb-target-groups
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Model answer (for the reviewer):
+  Cause: /health sends a redirect to /login. The health check expects 200, gets 302, and counts every check as failed. The app itself is fine, so the logs show no errors.
+  Fix: make /health return 200 directly, with no redirect and no login. This is the best fix, because the health page should not need a user session.
+  Other fix: change the matcher to 302. This works, but it means the check passes for any redirect, including a broken one. Use it only when the redirect is intended.
+  Not chosen: turn off the health check. Then a dead target keeps getting traffic.
+  A reviewer should accept the 200 fix with a clear reason, and should not accept disabling the check.
+grader: manual-review
+status: PUBLISHED

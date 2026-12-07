@@ -1,0 +1,55 @@
+id: aws-22207-resize-script-cleanup
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Clean Up a Resize Script
+skills:
+- ec2
+- cli
+- scripting
+objectives:
+- Refactor a resize script to use variables and the wait command instead of a sleep.
+statement: |
+  The script below works, but it is hard to change. The instance ID and the type are written in each line, and a fixed sleep replaces the wait step.
+
+  Rewrite it so that:
+  - the instance ID and the new type are set once, at the top, in variables;
+  - the fixed sleep is replaced with the wait command;
+  - the behaviour stays the same: stop, wait, change, start.
+
+  Show the rewritten script.
+
+  ```bash
+  aws ec2 stop-instances --instance-ids i-0123456789abcdef0
+  sleep 60
+  aws ec2 modify-instance-attribute --instance-id i-0123456789abcdef0 --instance-type Value=m7g.large
+  aws ec2 start-instances --instance-ids i-0123456789abcdef0
+  ```
+examples:
+- input: The four-line script above, with a sleep 60 and the ID repeated in each line
+  output: A short script with INSTANCE_ID and NEW_TYPE set at the top, the wait command in place of the sleep, and the same four steps in the same order.
+reference_links:
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-types.html
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-resize.html
+- https://docs.aws.amazon.com/compute-optimizer/latest/ug/what-is-compute-optimizer.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/Install-CloudWatch-Agent.html
+- https://docs.aws.amazon.com/cli/latest/reference/ec2/modify-instance-attribute.html
+- https://docs.aws.amazon.com/cli/latest/reference/ec2/wait/instance-stopped.html
+concepts:
+- AWS.ec2-instance-families
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Model answer (for the reviewer):
+  #!/usr/bin/env bash
+  INSTANCE_ID="i-0123456789abcdef0"
+  NEW_TYPE="m7g.large"
+  aws ec2 stop-instances --instance-ids "$INSTANCE_ID"
+  aws ec2 wait instance-stopped --instance-ids "$INSTANCE_ID"
+  aws ec2 modify-instance-attribute --instance-id "$INSTANCE_ID" --instance-type "Value=$NEW_TYPE"
+  aws ec2 start-instances --instance-ids "$INSTANCE_ID"
+  Why: the variables make the ID and the type easy to change in one place. The wait command ends as soon as the instance is stopped, so it is faster and safer than a fixed sleep, which can be too short.
+grader: manual-review
+status: PUBLISHED

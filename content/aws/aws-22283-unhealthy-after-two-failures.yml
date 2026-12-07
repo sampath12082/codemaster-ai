@@ -1,0 +1,50 @@
+id: aws-22283-unhealthy-after-two-failures
+technology: AWS
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: When a Failing Target Is Marked Unhealthy
+skills:
+- elb
+- health-checks
+objectives:
+- Predict when a target is marked unhealthy from the interval and the unhealthy threshold.
+statement: |
+  Facts about the target group web-tg:
+  - Health check path: /health.
+  - Health check interval: 30 seconds.
+  - Unhealthy threshold: 2 consecutive failed checks.
+  - Success codes: 200.
+
+  At 10:00:00 a target stops answering /health. Which statement is correct?
+reference_links:
+- https://docs.aws.amazon.com/elasticloadbalancing/latest/application/introduction.html
+- https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-health-checks.html
+- https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-target-groups.html
+- https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-deregistration-delay.html
+- https://docs.aws.amazon.com/cli/latest/reference/elbv2/create-target-group.html
+- https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-elasticloadbalancingv2-targetgroup.html
+concepts:
+- AWS.alb-target-groups
+quiz:
+  snippet: |
+    Target group: web-tg
+    Health check path: /health
+    Interval: 30 seconds
+    Unhealthy threshold: 2
+    Success codes: 200
+    Event: the target 10.0.1.25 stops answering /health at 10:00:00
+  options:
+  - It is marked unhealthy at 10:00:00, at the first failed check
+  - It is marked unhealthy within about one minute, after two failed checks in a row
+  - It is marked unhealthy after about five minutes, because the threshold counts minutes
+  - It is never marked unhealthy, unless the target group is deleted and created again
+  answer: 1
+  explanation: |
+    With a check every 30 seconds, the first failed check comes within about 30 seconds of the failure. The second failed check comes about 30 seconds after that. Two failed checks in a row mark the target unhealthy, so the change comes within about one minute.
+
+    The first option is wrong, because one failed check is not enough with a threshold of 2. The third option is wrong, because the threshold counts checks, not minutes. The fourth option is wrong, because the health checks run for as long as the target is registered. Work out the time as the interval times the threshold, with a small allowance for timing. Use a lower threshold to react faster, but accept more flapping.
+grader: quiz
+status: PUBLISHED

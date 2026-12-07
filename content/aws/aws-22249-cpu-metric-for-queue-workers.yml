@@ -1,0 +1,39 @@
+id: aws-22249-cpu-metric-for-queue-workers
+technology: AWS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Scaling Queue Workers on CPU
+skills:
+- auto-scaling
+- sqs
+- architecture
+objectives:
+- Review a queue worker group that scales on CPU and propose a backlog metric.
+statement: |
+  A team runs a group of worker instances. Each worker takes one message at a time from an SQS queue, and each message can take a long time because it calls a slow partner API. The group scales on average CPU at 50 percent. CPU stays low, around 15 percent, even when the queue has 20,000 waiting messages. Messages wait for hours.
+
+  Review this design. Name the main problem. Then propose a better metric and explain how you would set it. Keep the answer to about 200 words.
+examples:
+- input: Workers that wait on a slow API, scaled on CPU at 50 percent, with CPU at 15 percent and a long queue
+  output: 'Problem: CPU does not show the work waiting in the queue, so the group never adds workers. Better: a target tracking policy on a backlog-per-instance metric, which is the queue depth divided by the number of running workers, with a target for how many messages each worker should have.'
+reference_links:
+- https://docs.aws.amazon.com/autoscaling/ec2/userguide/what-is-amazon-ec2-auto-scaling.html
+- https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-target-tracking.html
+- https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-health-checks.html
+- https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scheduled-scaling.html
+- https://docs.aws.amazon.com/cli/latest/reference/autoscaling/put-scaling-policy.html
+- https://docs.aws.amazon.com/cli/latest/reference/autoscaling/update-auto-scaling-group.html
+concepts:
+- AWS.ec2-auto-scaling
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Model answer (for the reviewer):
+  Main problem: the workers wait on a remote API, so their CPU stays low even when many messages wait. CPU does not measure the backlog, so the group does not scale out.
+  Better metric: a backlog per instance. Take the number of visible messages in the SQS queue and divide it by the number of running instances. Use a target tracking policy on that custom metric. Pick a target that matches how long one message takes and how fast the team needs the queue drained.
+  How to set it: a small job reads the queue's visible message count, divides it by the number of running workers, and publishes the result as a custom CloudWatch metric. Set a target such as 10 messages per worker, and check it with a test run.
+  Trade-offs: a custom metric needs a small job to publish it, and it adds cost. A queue with many fast messages may need a lower target. A reviewer should accept a metric that reflects the backlog, and should not accept only "raise the CPU target".
+grader: manual-review
+status: PUBLISHED

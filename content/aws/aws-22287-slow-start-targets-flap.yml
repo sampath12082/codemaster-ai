@@ -1,0 +1,42 @@
+id: aws-22287-slow-start-targets-flap
+technology: AWS
+versions:
+- CURRENT
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Targets That Flap at Startup
+skills:
+- elb
+- health-checks
+- scenario
+objectives:
+- Explain why targets flap during slow starts and fix the readiness check.
+statement: |
+  A team runs an API on instances behind an Application Load Balancer. The app takes about 40 seconds to start, because it loads a large set of config files. After each deploy, targets go healthy, then unhealthy, then healthy again for a few minutes. Users see errors during that time. The health check interval is 10 seconds, the unhealthy threshold is 2, and the health path /health returns 200 once the server is listening, before the config is loaded.
+
+  Answer in your own words. Say what causes the flapping, how you would fix it, and how you would test the fix.
+examples:
+- input: An API that takes 40 seconds to start, with a health path that returns 200 before the config is loaded
+  output: 'Cause: the health path passes before the app is ready, so traffic reaches the instance too early and fails. Fix: make /health return 200 only after the config is loaded, and set the health check so a new target needs several passes before it gets traffic. Test with a deploy on a copy of the environment and count the errors.'
+reference_links:
+- https://docs.aws.amazon.com/elasticloadbalancing/latest/application/introduction.html
+- https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-health-checks.html
+- https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-target-groups.html
+- https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-deregistration-delay.html
+- https://docs.aws.amazon.com/cli/latest/reference/elbv2/create-target-group.html
+- https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-elasticloadbalancingv2-targetgroup.html
+concepts:
+- AWS.alb-target-groups
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Model answer (for the reviewer):
+  Cause: /health returns 200 once the server listens, but the config is still loading. The target is marked healthy too early, gets traffic, and fails. A quick check can also pass and fail while the app warms up, which shows as flapping.
+  Fix:
+  1. Make /health return 200 only when the config is loaded. This is a readiness check.
+  2. Set the healthy threshold so a target needs enough passes before it takes traffic.
+  3. Keep the health check interval reasonable, and set the health check grace period on the Auto Scaling group above the start time, if the group uses the ELB health check.
+  Test: deploy to a copy of the environment, count the errors in the first two minutes, and check the time from launch to healthy. Compare with the old setup.
+  Trade-off: a stricter check can keep a slow instance out for longer. A reviewer should accept a readiness check that matches the start time, and should not accept only "increase the timeout".
+grader: manual-review
+status: PUBLISHED

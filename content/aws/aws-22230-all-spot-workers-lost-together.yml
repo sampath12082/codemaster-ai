@@ -1,0 +1,42 @@
+id: aws-22230-all-spot-workers-lost-together
+technology: AWS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: All Spot Workers Stopped at Once
+skills:
+- ec2
+- spot
+- auto-scaling
+- resilience
+objectives:
+- Diagnose a full Spot interruption caused by one capacity pool and fix it with diversity.
+statement: |
+  A service runs on 12 Spot Instances, all of the same type, m5.large, and all in one Availability Zone. At 14:00, AWS interrupted all 12 instances within a few minutes. The service had no workers left, and users saw errors for 40 minutes. The Spot prices had been stable for a month before that.
+
+  Find the most likely cause. Then name two changes that would stop one event from taking down the whole service.
+examples:
+- input: 12 Spot Instances, one type, one Availability Zone, all interrupted in a few minutes
+  output: 'Cause: all the Spot capacity came from one pool, which is one instance type in one zone. Changes: spread the workers across several instance types and zones, and keep a base of On-Demand instances for the core capacity.'
+reference_links:
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-spot-instances.html
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/spot-interruptions.html
+- https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html
+- https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-purchasing-options.html
+- https://docs.aws.amazon.com/cli/latest/reference/ec2/run-instances.html
+concepts:
+- AWS.ec2-purchase-options
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Model answer (for the reviewer):
+  Cause: Spot capacity is held in pools. A pool is one instance type in one Availability Zone. All 12 instances were in one pool, so when AWS needed that pool's capacity, they were all interrupted together.
+  Changes:
+  1. Diversify. Use an Auto Scaling group with a mixed instances policy. List several instance types of similar size and spread the group across at least two or three Availability Zones. An allocation strategy such as capacity-optimized picks pools with spare capacity.
+  2. Keep a base. Run a small number of On-Demand instances for the minimum needed capacity, so the service has workers when Spot is short.
+  Also: add an alarm on the number of healthy workers, so the team sees the drop at once.
+  Trade-off: more types and zones add some complexity and a little more data transfer across zones. A reviewer should accept a design that avoids one pool carrying all the capacity.
+grader: manual-review
+status: PUBLISHED

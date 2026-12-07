@@ -1,0 +1,44 @@
+id: aws-22228-nightly-transcode-budget
+technology: AWS
+versions:
+- CURRENT
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: A Nightly Video Job With a Tight Budget
+skills:
+- ec2
+- spot
+- cost
+- batch
+objectives:
+- Choose Spot for restartable batch work and design it to survive interruptions.
+statement: |
+  A media company runs a nightly job that converts uploaded videos into smaller files. The job takes about two hours. Each video is a separate unit of work, and a video can be converted again if it is interrupted. The team wants to cut the compute bill, and they ask you which purchase options to use.
+
+  Answer in your own words. Say which purchase option you would use for this job, what you would build to handle interruptions, and what you would not buy.
+examples:
+- input: A nightly two-hour batch job with restartable videos and a tight compute budget
+  output: Use Spot for the job's workers, with checkpoints per video, a mix of instance types and zones, and On-Demand as a fallback when Spot is short. Do not buy a Savings Plan for this batch alone, because the usage is not steady.
+reference_links:
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-spot-instances.html
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/spot-interruptions.html
+- https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html
+- https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-purchasing-options.html
+- https://docs.aws.amazon.com/cli/latest/reference/ec2/run-instances.html
+concepts:
+- AWS.ec2-purchase-options
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Model answer (for the reviewer):
+  Purchase option: Spot, because each video can be converted again. Spot is the cheapest choice when the work can be retried.
+  Handle interruptions:
+  - Record each video as done only after its output is saved in durable storage.
+  - Have each worker watch for the two-minute interruption notice and stop taking new videos.
+  - Use an Auto Scaling group with a mixed instances policy. Spread workers across several instance types and Availability Zones, so one shortage does not stop the whole job.
+  - Keep a small number of On-Demand instances as a fallback, so the job finishes on time even when Spot is short.
+  Do not buy: a Savings Plan for this job alone, because a nightly batch is not steady use. A Savings Plan could cover a steady base that runs all day, if there is one.
+  Trade-off: Spot saves the most, but the job takes longer when capacity is short. A reviewer should accept a plan that names the retry, the diversity of instance types and the fallback.
+grader: manual-review
+status: PUBLISHED
