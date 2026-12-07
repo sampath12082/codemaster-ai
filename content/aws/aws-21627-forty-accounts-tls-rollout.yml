@@ -1,0 +1,49 @@
+id: aws-21627-forty-accounts-tls-rollout
+technology: AWS
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Enforcing TLS Across Forty Accounts
+skills:
+- tls
+- governance
+- rollout
+objectives:
+- Plan a multi-account TLS rollout with discovery, order and measures.
+statement: |
+  A company has 40 AWS accounts. Its teams run public websites, internal APIs, and data buckets in S3. Some buckets still accept plain HTTP. Some load balancers still accept plain HTTP on port 80. Some apps call each other with http:// addresses. The company must enforce TLS everywhere in one year.
+
+  Write a rollout plan in plain words. Cover:
+  1. How you find the plain HTTP traffic that exists today.
+  2. The order of the rollout, and why that order.
+  3. How you enforce TLS on buckets and load balancers without breaking a team.
+  4. How you measure progress and when you stop.
+  Explain any AWS terms you use.
+examples:
+- input: 'Scenario: Enforcing TLS Across Forty Accounts'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/security-best-practices.html
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/bucket-policies.html
+- https://docs.aws.amazon.com/elasticloadbalancing/latest/application/create-https-listener.html
+- https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/using-https-viewers-to-cloudfront.html
+- https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/using-https-cloudfront-to-origin.html
+- https://docs.aws.amazon.com/acm/latest/userguide/acm-overview.html
+concepts:
+- AWS.secfw-encryption-in-transit
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  1. Find the traffic: turn on access logs for the load balancers and CloudFront, and use bucket request logs or CloudTrail data events where the team needs them. Look for requests that use the HTTP scheme or port 80. Also search code and config files for http:// addresses.
+
+  2. Order: start with public websites, because they are visible and the redirect is easy. Then internal APIs. Buckets come next, with a policy that denies plain HTTP once logs show no legitimate use. Last come the old internal calls, because they need code changes.
+
+  3. Enforcement: for each team, add the HTTPS listener and redirect first. For buckets, add the aws:SecureTransport Deny with a test. Give each team a date and a test request they can run themselves. Use an organization-level guardrail (a service control policy) only after the teams have fixed their traffic, so the guardrail does not break production.
+
+  4. Measure: the share of accounts with no plain HTTP in the last 30 days, the count of buckets without the deny statement, and the count of listeners on port 80 without a redirect. Stop the program when these counts reach zero and stay there for a quarter.
+
+  Trade-offs: an early guardrail is fast but can break things. A late one is safer but slower. Plan for both.
+  Reviewer note: strong answers start with discovery and do not jump to a hard block. Weak answers skip the internal calls.
+grader: manual-review
+status: PUBLISHED

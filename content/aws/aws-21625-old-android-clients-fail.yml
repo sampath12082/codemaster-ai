@@ -1,0 +1,42 @@
+id: aws-21625-old-android-clients-fail
+technology: AWS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Some Older Phones Cannot Connect After a Security Change
+skills:
+- tls
+- load-balancer
+- incident
+objectives:
+- Diagnose a TLS policy change that broke older clients.
+statement: |
+  An engineer changed the security policy on the HTTPS listener of a load balancer. The new policy allows only the newer TLS versions. The next morning, support gets calls from people whose older phones show "secure connection failed". Desktop browsers still work. The team's health checks still pass.
+
+  Explain what most likely happened, what you check first, what you do, and how you avoid a repeat. Keep each part short and plain.
+examples:
+- input: 'Scenario: Some Older Phones Cannot Connect After a Security Change'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/security-best-practices.html
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/bucket-policies.html
+- https://docs.aws.amazon.com/elasticloadbalancing/latest/application/create-https-listener.html
+- https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/using-https-viewers-to-cloudfront.html
+- https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/using-https-cloudfront-to-origin.html
+- https://docs.aws.amazon.com/acm/latest/userguide/acm-overview.html
+concepts:
+- AWS.secfw-encryption-in-transit
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  What happened: the new policy removed the older TLS versions and some ciphers (the math used to encrypt). Older phones only offer those. The handshake fails before any page loads. Health checks come from AWS tools that support the newer versions, so they still pass. That is why the team did not see the problem.
+
+  First checks: look at the load balancer's listener policy name and compare it with the old one. Check the client's supported TLS versions from the support reports. Look at the load balancer metrics for handshake or TLS negotiation errors if available.
+
+  Fix: roll back to the earlier security policy, or pick a policy that keeps the older versions the business still needs. Then decide on a date to retire those clients.
+
+  Prevent: before a change, measure how many clients use each TLS version, and test with a real old device. Roll out changes in a planned window with a rollback step written down.
+  Reviewer note: a strong answer treats the support calls as signal and names the rollback. It does not blame the phones alone.
+grader: manual-review
+status: PUBLISHED

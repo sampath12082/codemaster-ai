@@ -1,0 +1,42 @@
+id: aws-21623-web-app-make-all-traffic-tls
+technology: AWS
+versions:
+- CURRENT
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Make All Web Traffic Use TLS
+skills:
+- tls
+- load-balancer
+- s3-policy
+objectives:
+- Plan a safe move to TLS-only traffic for a load balancer and a bucket.
+statement: |
+  A company runs a web app behind an Application Load Balancer. The load balancer still accepts plain HTTP on port 80, and the app's files are in an S3 bucket that accepts plain HTTP too. The security team says all traffic must use TLS within a month.
+
+  In an interview, explain the order of the changes you would make. Name the setting you would change on the load balancer and on the bucket. Say how you would test that plain HTTP is refused before you remove the old path.
+examples:
+- input: 'Scenario: Make All Web Traffic Use TLS'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/security-best-practices.html
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/bucket-policies.html
+- https://docs.aws.amazon.com/elasticloadbalancing/latest/application/create-https-listener.html
+- https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/using-https-viewers-to-cloudfront.html
+- https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/using-https-cloudfront-to-origin.html
+- https://docs.aws.amazon.com/acm/latest/userguide/acm-overview.html
+concepts:
+- AWS.secfw-encryption-in-transit
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  1. Confirm the certificate for the site is in ACM and attached to the HTTPS listener on port 443.
+  2. On the HTTP listener on port 80, add a redirect action to HTTPS. This sends visitors to the secure path without breaking links.
+  3. Add a bucket policy Deny statement with the condition aws:SecureTransport set to false, for the bucket and its objects. Test with an HTTPS request first, then a plain HTTP request that must fail.
+  4. Check the app code and any configuration files for http:// links, and change them to https://.
+  5. When the logs show no plain HTTP traffic for an agreed period, you can close port 80 completely, if the redirect is no longer needed.
+
+  Test plan: one HTTPS request must work, and one plain HTTP request must fail with AccessDenied or be redirected at the load balancer.
+  Weak answers only say to turn on HTTPS. A strong answer orders the changes so no user is cut off, and tests each step.
+grader: manual-review
+status: PUBLISHED

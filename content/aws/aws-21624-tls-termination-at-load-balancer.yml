@@ -1,0 +1,43 @@
+id: aws-21624-tls-termination-at-load-balancer
+technology: AWS
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Where to End the TLS Connection
+skills:
+- tls
+- load-balancer
+- design
+objectives:
+- Decide where TLS ends and state the trade-off.
+statement: |
+  A web app runs on EC2 instances behind an Application Load Balancer. The team must choose where TLS ends. Option A: the load balancer decrypts HTTPS and sends plain HTTP to the instances inside the private network. Option B: the load balancer sends HTTPS to the instances, which decrypt it themselves (re-encryption).
+
+  Write a short decision. Say which option you choose, why, what it costs, and when your answer would change. Explain any terms you use.
+examples:
+- input: 'Scenario: Where to End the TLS Connection'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/security-best-practices.html
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/bucket-policies.html
+- https://docs.aws.amazon.com/elasticloadbalancing/latest/application/create-https-listener.html
+- https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/using-https-viewers-to-cloudfront.html
+- https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/using-https-cloudfront-to-origin.html
+- https://docs.aws.amazon.com/acm/latest/userguide/acm-overview.html
+concepts:
+- AWS.secfw-encryption-in-transit
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Choose option A for a standard web app, and keep the instances in a private subnet. The load balancer holds the certificate and does the TLS work. This keeps certificate management in one place.
+
+  Why: the connection from the browser is secure. The hop from the load balancer to the instance stays inside the VPC, which only the team's resources can reach. Fewer certificates are needed.
+
+  What it costs: traffic inside the VPC is not encrypted. An attacker who gets inside the network could read it. Compliance rules may ban this.
+
+  When to change to option B: when a rule says data must stay encrypted end to end, or when the instances hold sensitive data that must not travel as plain HTTP. Then the team must install and rotate certificates on each instance, or use a service that supports re-encryption.
+
+  Reviewer note: a strong answer names the private subnet and the rule that forces a change, and does not say that TLS is optional.
+grader: manual-review
+status: PUBLISHED

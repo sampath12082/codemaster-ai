@@ -1,0 +1,73 @@
+id: aws-21661-single-quarantine-check
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Merge Two Checks Into One Wait
+skills:
+- bash
+- refactoring
+- containment
+objectives:
+- Refactor duplicated wait loops into one reusable function.
+statement: |
+  A responder wrote two copies of the same wait loop, one for the instance state and one for the security group. Both loops are long and copy-pasted.
+
+  Before:
+  ```bash
+  while true; do
+    state=$(aws ec2 describe-instances --instance-ids "$ID" --query "Reservations[0].Instances[0].State.Name" --output text)
+    if [ "$state" = "stopped" ]; then break; fi
+    sleep 5
+  done
+  echo "stopped"
+
+  while true; do
+    groups=$(aws ec2 describe-instances --instance-ids "$ID" --query "Reservations[0].Instances[0].SecurityGroups[].GroupId" --output text)
+    if [ "$groups" = "$QUARANTINE" ]; then break; fi
+    sleep 5
+  done
+  echo "isolated"
+  ```
+
+  Refactor the script so one function does the waiting. Pass the check as an argument. Then write one sentence on why this is safer to change later.
+examples:
+- input: 'Scenario: Merge Two Checks Into One Wait'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/whitepapers/latest/aws-security-incident-response-guide/aws-security-incident-response-guide.html
+- https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ebs-creating-snapshot.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_revoke-sessions.html
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/Stop_Start.html
+- https://docs.aws.amazon.com/detective/latest/adminguide/what-is-detective.html
+concepts:
+- AWS.secfw-containment-forensics
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  After:
+  ```bash
+  # Run a check command repeatedly until it prints the wanted value.
+  wait_for() {
+    local wanted="$1"; shift
+    while true; do
+      result=$("$@")
+      if [ "$result" = "$wanted" ]; then return 0; fi
+      sleep 5
+    done
+  }
+
+  wait_for "stopped" aws ec2 describe-instances --instance-ids "$ID" \
+    --query "Reservations[0].Instances[0].State.Name" --output text
+  echo "stopped"
+
+  wait_for "$QUARANTINE" aws ec2 describe-instances --instance-ids "$ID" \
+    --query "Reservations[0].Instances[0].SecurityGroups[0].GroupId" --output text
+  echo "isolated"
+  ```
+  The sentence: one function holds the wait logic, so a fix to the timing or to error handling is made once, not in two copies that can drift apart.
+  Reviewer note: a strong answer notes that the group check uses [0] for one group, and that multi-group checks need a different query.
+grader: manual-review
+status: PUBLISHED

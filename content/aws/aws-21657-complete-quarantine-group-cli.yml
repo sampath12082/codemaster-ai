@@ -1,0 +1,61 @@
+id: aws-21657-complete-quarantine-group-cli
+technology: AWS
+versions:
+- CURRENT
+type: CODE_COMPLETION
+difficulty: MEDIUM
+level: L3
+title: Complete a Quarantine Group Command
+skills:
+- ec2
+- cli
+- containment
+objectives:
+- Write the CLI step that removes default outbound traffic from a quarantine group.
+statement: |
+  The shell script below creates a quarantine security group for a suspect instance. It creates the group, then the script must remove the default outbound rule from the group. The command for that step is missing. Write it.
+
+  ```bash
+  #!/usr/bin/env bash
+  set -euo pipefail
+  VPC_ID="vpc-0123456789abcdef0"
+  INSTANCE_ID="i-0123456789abcdef0"
+
+  # Create a group with no rules of its own.
+  GROUP_ID=$(aws ec2 create-security-group \
+    --group-name quarantine-case-42 \
+    --description "Quarantine for case 42" \
+    --vpc-id "$VPC_ID" \
+    --query GroupId --output text)
+
+  # TODO: remove the default outbound rule that allows all traffic.
+  # Write that command here.
+
+  echo "Quarantine group: $GROUP_ID"
+  ```
+
+  Then say in one sentence why the default outbound rule must be removed.
+examples:
+- input: 'Scenario: Complete a Quarantine Group Command'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/whitepapers/latest/aws-security-incident-response-guide/aws-security-incident-response-guide.html
+- https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ebs-creating-snapshot.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_revoke-sessions.html
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/Stop_Start.html
+- https://docs.aws.amazon.com/detective/latest/adminguide/what-is-detective.html
+concepts:
+- AWS.secfw-containment-forensics
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  ```bash
+  aws ec2 revoke-security-group-egress \
+    --group-id "$GROUP_ID" \
+    --ip-permissions 'IpProtocol=-1,IpRanges=[{CidrIp=0.0.0.0/0}]'
+  ```
+  The sentence: a new security group allows all outbound traffic by default, so the instance could still call out to an attacker's server unless this rule is removed.
+
+  Reviewer notes: a correct answer uses revoke-security-group-egress with the group ID variable. A strong answer also notes that the attach step (modify-instance-attribute) comes after the group is ready, and that the snapshot must come before.
+grader: manual-review
+status: PUBLISHED

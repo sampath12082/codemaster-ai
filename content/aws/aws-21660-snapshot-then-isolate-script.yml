@@ -1,0 +1,79 @@
+id: aws-21660-snapshot-then-isolate-script
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Write a Snapshot-Then-Isolate Script
+skills:
+- ec2
+- cli
+- forensics
+objectives:
+- Write a script that snapshots first and isolates second.
+statement: |
+  Write a bash script named isolate.sh. It takes two arguments: an instance ID and the ID of a quarantine security group. It must:
+  1. Find the instance's root volume ID.
+  2. Create a snapshot of that volume, with the description "case evidence".
+  3. Attach only the quarantine group to the instance, replacing all other groups.
+  4. Print the snapshot ID, and nothing else on standard output.
+
+  Input: ./isolate.sh i-0123456789abcdef0 sg-0123456789abcdef0
+  Expected result: one line with the snapshot ID, such as snap-0abc123def456789a. The output must not show any other text.
+
+  Constraints:
+  - Use only the AWS CLI.
+  - Take the snapshot before the group change. The order matters.
+  - If either argument is missing, print a usage message to standard error and exit with code 1.
+  - Use --query and --output text so the output is clean.
+examples:
+- input: 'Scenario: Write a Snapshot-Then-Isolate Script'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/whitepapers/latest/aws-security-incident-response-guide/aws-security-incident-response-guide.html
+- https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ebs-creating-snapshot.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_revoke-sessions.html
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/Stop_Start.html
+- https://docs.aws.amazon.com/detective/latest/adminguide/what-is-detective.html
+concepts:
+- AWS.secfw-containment-forensics
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  ```bash
+  #!/usr/bin/env bash
+  # isolate.sh: snapshot the root volume first, then cut the instance off.
+  set -euo pipefail
+
+  instance_id="${1:-}"
+  quarantine_group="${2:-}"
+
+  # Stop with a usage message when an argument is missing.
+  if [ -z "$instance_id" ] || [ -z "$quarantine_group" ]; then
+    echo "usage: isolate.sh <instance-id> <quarantine-group-id>" >&2
+    exit 1
+  fi
+
+  # Find the root volume of the instance.
+  root_volume=$(aws ec2 describe-instances \
+    --instance-ids "$instance_id" \
+    --query "Reservations[0].Instances[0].BlockDeviceMappings[?DeviceName==\`/dev/xvda\`].Ebs.VolumeId" \
+    --output text)
+
+  # Take the snapshot first, so the evidence is kept before any change.
+  snapshot_id=$(aws ec2 create-snapshot \
+    --volume-id "$root_volume" \
+    --description "case evidence" \
+    --query SnapshotId --output text)
+
+  # Only now replace the instance's groups with the quarantine group.
+  aws ec2 modify-instance-attribute \
+    --instance-id "$instance_id" \
+    --groups "$quarantine_group" > /dev/null
+
+  echo "$snapshot_id"
+  ```
+  Reviewer notes: the answer must take the snapshot before the group change. The root device name can differ on some AMIs, so a strong answer mentions that. Accept an equivalent that prints only the snapshot ID.
+grader: manual-review
+status: PUBLISHED

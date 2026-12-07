@@ -1,0 +1,66 @@
+id: aws-21606-bash-request-dns-cert
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Write a Script That Requests a DNS Certificate
+skills:
+- acm
+- cli
+- bash
+objectives:
+- Write a small script that calls the ACM request command correctly.
+statement: |
+  Write a bash script named make-cert.sh. It takes two arguments: a domain name and an AWS Region.
+
+  The script must:
+  1. Request an ACM certificate for the domain name, with the domain's www name as a second name. Use DNS validation.
+  2. Print only the certificate ARN (the long identifier that starts with arn:aws:acm).
+
+  Example:
+  Input: ./make-cert.sh example.com eu-west-1
+  Expected output: one line such as arn:aws:acm:eu-west-1:111122223333:certificate/abcd1234-example
+
+  Constraints:
+  - Use only the AWS CLI. Do not use any other tool to call AWS.
+  - Pass the Region to every AWS CLI call with --region.
+  - If either argument is missing, print a short usage message to standard error and exit with code 1.
+  - Print nothing else to standard output.
+examples:
+- input: 'Scenario: Write a Script That Requests a DNS Certificate'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/acm/latest/userguide/acm-overview.html
+- https://docs.aws.amazon.com/acm/latest/userguide/dns-validation.html
+- https://docs.aws.amazon.com/acm/latest/userguide/managed-renewal.html
+- https://docs.aws.amazon.com/acm/latest/userguide/import-certificate.html
+- https://docs.aws.amazon.com/acm/latest/userguide/export-private.html
+- https://docs.aws.amazon.com/privateca/latest/userguide/PcaWelcome.html
+concepts:
+- AWS.secfw-acm-certificates
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  ```bash
+  #!/usr/bin/env bash
+  # make-cert.sh: request a DNS-validated ACM certificate and print its ARN.
+  set -euo pipefail
+
+  # Read the two arguments into named variables.
+  domain="${1:-}"
+  region="${2:-}"
+
+  # Stop with a clear message when an argument is missing.
+  if [ -z "$domain" ] || [ -z "$region" ]; then
+    echo "usage: make-cert.sh <domain> <region>" >&2
+    exit 1
+  fi
+
+  # Ask ACM for the certificate. The www name is added as an extra name.
+  # Only the ARN is printed to standard output, using --query and --output text.
+  aws acm request-certificate   --domain-name "$domain"   --subject-alternative-names "www.$domain"   --validation-method DNS   --region "$region"   --query CertificateArn   --output text
+  ```
+  Reviewer notes: the answer must print only the ARN. The script must not print the DNS record here; a second command is needed for that. Accept any clear equivalent that uses the same CLI options.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,43 @@
+id: aws-21610-renewal-stopped-after-dns-cleanup
+technology: AWS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Renewal Failed After a DNS Clean-Up
+skills:
+- acm
+- renewal
+- incident
+objectives:
+- Diagnose a failed certificate renewal and prevent a repeat.
+statement: |
+  Last Friday a clean-up script removed old DNS records from the company zone. On Monday the ACM console shows that a public certificate for the shop site has a renewal that failed. The certificate expires in three weeks. The site still works today.
+
+  Explain what most likely happened, what you check first, what you do to fix it, and how you stop it from happening again. Keep each part short.
+examples:
+- input: 'Scenario: Renewal Failed After a DNS Clean-Up'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/acm/latest/userguide/acm-overview.html
+- https://docs.aws.amazon.com/acm/latest/userguide/dns-validation.html
+- https://docs.aws.amazon.com/acm/latest/userguide/managed-renewal.html
+- https://docs.aws.amazon.com/acm/latest/userguide/import-certificate.html
+- https://docs.aws.amazon.com/acm/latest/userguide/export-private.html
+- https://docs.aws.amazon.com/privateca/latest/userguide/PcaWelcome.html
+concepts:
+- AWS.secfw-acm-certificates
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  What happened: the clean-up script removed the DNS validation CNAME record that ACM uses to prove domain ownership. Without the record, ACM cannot check ownership at renewal, so the renewal fails.
+
+  First checks: open the certificate in ACM and read the domain validation section. Confirm which CNAME record ACM expects. Check the DNS zone to see whether the record is missing. Check the expiry date.
+
+  Fix: add the exact CNAME record back to the zone, the one ACM shows. Wait for ACM to retry the renewal, or request a new certificate with DNS validation if the renewal stays stuck. Attach the new certificate to the load balancer listener if you request a new one.
+
+  Prevent it: mark the validation records as protected in the clean-up script. Add a monitor that alerts when a certificate renewal fails or when a certificate is close to expiry.
+
+  Reviewer note: a strong answer keeps the expiry date as the clock. It does not wait to see whether the site breaks.
+grader: manual-review
+status: PUBLISHED
