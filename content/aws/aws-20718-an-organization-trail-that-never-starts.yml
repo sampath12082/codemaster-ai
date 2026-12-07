@@ -1,0 +1,44 @@
+id: aws-20718-an-organization-trail-that-never-starts
+technology: AWS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: An Organization Trail That Never Starts
+skills:
+- cloudtrail
+- organizations
+- audit
+- log-integrity
+objectives:
+- Find why an organization trail cannot be created from a member account and why logging must be started.
+statement: |
+  A platform engineer works in a member account of the organization. They want one audit trail for all accounts. They run the commands below and then check the central bucket. No log files appear, and the first command shows an error.
+
+  ```bash
+  aws cloudtrail create-trail --name org-audit --s3-bucket-name central-audit-logs-111122223333 \
+    --is-multi-region-trail --is-organization-trail --enable-log-file-validation
+  ```
+
+  Find the two problems. For each one, say what goes wrong and what the fix is. Then write the corrected sequence of commands.
+examples:
+- input: 'Scenario: An Organization Trail That Never Starts'
+  output: 'Two problems: the create call must run from the management or a delegated administrator account, and logging must be started'
+reference_links:
+- https://docs.aws.amazon.com/awscloudtrail/latest/userguide/creating-an-organizational-trail.html
+- https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-log-file-validation-intro.html
+- https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-create-and-update-a-trail.html
+- https://docs.aws.amazon.com/organizations/latest/userguide/orgs_introduction.html
+concepts:
+- AWS.cloudtrail-org-trail
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Problem 1: the engineer runs create-trail in a member account. An organization trail can only be created from the management account, or from a delegated administrator account. The call is refused. Fix: run the command from the management account, or from a delegated administrator account.
+  Problem 2: even when a trail is created, it does not record events until logging starts. create-trail does not start logging by itself. Fix: run start-logging on the trail after creation.
+  Corrected sequence, run from the management account:
+  aws cloudtrail create-trail --name org-audit --s3-bucket-name central-audit-logs-111122223333 --is-multi-region-trail --is-organization-trail --enable-log-file-validation
+  aws cloudtrail start-logging --name org-audit
+  A good answer also checks the bucket policy, because the trail cannot write to a bucket that denies CloudTrail.
+grader: manual-review
+status: PUBLISHED

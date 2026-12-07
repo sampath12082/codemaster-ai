@@ -1,0 +1,69 @@
+id: aws-20721-order-the-calls-and-name-the-trail-once
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Order the Calls and Name the Trail Once
+skills:
+- cloudtrail
+- boto3
+- refactoring
+objectives:
+- Refactor the create and start calls so the order is right and the trail name is set once.
+statement: |
+  The Python code below creates and starts a trail. It has two problems. It starts logging before the trail exists, so the call fails. The trail name is also typed twice, in two places, which invites a typo. Refactor the code so the name is set once in a constant, the create call runs first, and the start call runs second, using the same name. Keep the flags the same.
+
+  Before:
+
+  ```python
+  import boto3
+
+  cloudtrail = boto3.client("cloudtrail")
+
+  def setup(bucket):
+      cloudtrail.start_logging(Name="org-audit")
+      cloudtrail.create_trail(
+          Name="org-audit-trail",
+          S3BucketName=bucket,
+          IsOrganizationTrail=True,
+          IsMultiRegionTrail=True,
+          EnableLogFileValidation=True,
+      )
+  ```
+
+  Write the refactored code. Then say in one sentence what the bug was.
+examples:
+- input: 'Scenario: Order the Calls and Name the Trail Once'
+  output: Refactored code with TRAIL_NAME used in both calls, create_trail first and start_logging second
+reference_links:
+- https://docs.aws.amazon.com/awscloudtrail/latest/userguide/creating-an-organizational-trail.html
+- https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-log-file-validation-intro.html
+- https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-create-and-update-a-trail.html
+- https://docs.aws.amazon.com/organizations/latest/userguide/orgs_introduction.html
+concepts:
+- AWS.cloudtrail-org-trail
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  import boto3
+
+  cloudtrail = boto3.client("cloudtrail")
+
+  # Keep the trail name in one place, so both calls always use the same name.
+  TRAIL_NAME = "org-audit"
+
+  def setup(bucket: str) -> None:
+      # Create the trail first. Logging cannot start on a trail that does not exist.
+      cloudtrail.create_trail(
+          Name=TRAIL_NAME,
+          S3BucketName=bucket,
+          IsOrganizationTrail=True,
+          IsMultiRegionTrail=True,
+          EnableLogFileValidation=True,
+      )
+      # Then start recording on the same trail.
+      cloudtrail.start_logging(Name=TRAIL_NAME)
+  The bug: start_logging was called on a trail that did not exist yet, and the trail name was typed in two places with different values.
+grader: manual-review
+status: PUBLISHED

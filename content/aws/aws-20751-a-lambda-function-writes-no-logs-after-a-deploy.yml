@@ -1,0 +1,37 @@
+id: aws-20751-a-lambda-function-writes-no-logs-after-a-deploy
+technology: AWS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: A Lambda Function Writes No Logs After a Deploy
+skills:
+- cloudwatch-logs
+- retention
+- logs-insights
+- metric-filters
+objectives:
+- Diagnose a Lambda function that stops writing logs after a deploy, and name the likely permission cause.
+statement: A team deployed a new version of a Lambda function that processes uploads. Since the deploy, the function's log group shows no events. The function still runs, and the upload results are correct. The log group existed before the deploy and has the usual name. Describe the checks you would make, in order, and what each one would tell you. Name the most likely cause and the fix.
+examples:
+- input: 'Scenario: A Lambda Function Writes No Logs After a Deploy'
+  output: Checks in order (invocations, execution role permissions, log group name, time range, code output), the likely cause and the fix
+reference_links:
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatchLogsConcepts.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/Working-with-log-groups-and-streams.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CWL_QuerySyntax.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/MonitoringLogData.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/SubscriptionFilters.html
+concepts:
+- AWS.cloudwatch-logs
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  1. Check that the function is running. Use the function's invocation metric. If the invocations are zero, the upload path is not calling it, and the problem is elsewhere.
+  2. Check the permissions of the function's execution role. The role must allow logs:CreateLogStream and logs:PutLogEvents on its log group. A role change in the deploy is a likely cause. Lambda cannot write logs without these.
+  3. Check the log group name. Lambda writes to a group named after the function. A changed function name or a deleted group leads to a new group, so look for the events in the new group.
+  4. Check the time range. The console may show a range that does not include the new events.
+  5. Check the code. Logs come from the standard output and error streams. If the new version writes to a file, or replaced the logging call, nothing reaches the group.
+  Most likely cause: the deploy changed the execution role, and the role lost the log permissions. The fix is to add the log permissions back to the role, and redeploy. Then add an alarm on the function's errors and on the absence of logs, so the team notices a silent failure sooner.
+grader: manual-review
+status: PUBLISHED

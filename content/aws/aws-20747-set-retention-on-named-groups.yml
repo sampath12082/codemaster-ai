@@ -1,0 +1,58 @@
+id: aws-20747-set-retention-on-named-groups
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Set Retention on Named Groups
+skills:
+- cloudwatch-logs
+- retention
+- boto3
+objectives:
+- Write a boto3 function that sets retention on several groups and checks its input.
+statement: |
+  Write a Python function set_retention(group_names, days) that uses boto3. It sets the retention period on each log group in the list, to the number of days given. It returns how many groups it set.
+
+  Input: group_names, a list of log group names such as ["/orders/api", "/orders/worker"]. days, a whole number of days, such as 30.
+  Expected result: for the input above with days=30, the function sets 2 groups and returns 2.
+  Constraints: if days is less than 1, or is not a whole number, raise ValueError before calling AWS. If the list is empty, return 0 and do not call AWS. Use put_retention_policy, one call per group.
+
+  Give the function, and a short comment that says how you would test it without calling AWS.
+examples:
+- input: 'Scenario: Set Retention on Named Groups'
+  output: The function sets retention on each group and returns the count (2 for two groups), raises ValueError for days below 1, and returns 0 for an empty list
+reference_links:
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatchLogsConcepts.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/Working-with-log-groups-and-streams.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CWL_QuerySyntax.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/MonitoringLogData.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/SubscriptionFilters.html
+concepts:
+- AWS.cloudwatch-logs
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  import boto3
+
+  logs = boto3.client("logs")
+
+
+  def set_retention(group_names: list, days: int) -> int:
+      # Check the input first, so a mistake never reaches AWS.
+      if type(days) is not int or days < 1:
+          raise ValueError("days must be a whole number of 1 or more")
+
+      # An empty list needs no calls.
+      if not group_names:
+          return 0
+
+      count = 0
+      for name in group_names:
+          logs.put_retention_policy(logGroupName=name, retentionInDays=days)
+          count += 1
+      return count
+
+  Test idea: stub the client with unittest.mock, check that put_retention_policy is called once for each name with the right days, check that an empty list returns 0 with no calls, and check that days=0 raises ValueError.
+grader: manual-review
+status: PUBLISHED

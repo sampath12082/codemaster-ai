@@ -1,0 +1,79 @@
+id: aws-20734-batch-latency-points-into-one-call
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Batch Latency Points Into One Call
+skills:
+- cloudwatch
+- metrics
+- boto3
+- refactoring
+objectives:
+- Replace a loop of single put_metric_data calls with batched calls that keep the same data points.
+statement: |
+  The Python code below publishes one latency value per request, with one put_metric_data call for each value. It runs in a loop, so a busy minute makes many calls. Refactor it so the values are sent in one call, or in a small number of calls when the list is long. Keep the namespace, metric name, dimension and unit the same. Split the list into batches of a size you choose, and look up the size limit for one put_metric_data call in the AWS API reference before you fix that size.
+
+  Before:
+
+  ```python
+  import boto3
+
+  cloudwatch = boto3.client("cloudwatch")
+
+  def publish_all(latencies_ms):
+      for value in latencies_ms:
+          cloudwatch.put_metric_data(
+              Namespace="Shop/Api",
+              MetricData=[{
+                  "MetricName": "RequestLatency",
+                  "Dimensions": [{"Name": "Service", "Value": "checkout"}],
+                  "Unit": "Milliseconds",
+                  "Value": value,
+              }],
+          )
+  ```
+
+  Write the refactored code. Then say what the reader of the graph would see differently, if anything.
+examples:
+- input: 'Scenario: Batch Latency Points Into One Call'
+  output: Refactored code that builds one list of entries and sends it in batches, with the same name, dimension and unit
+reference_links:
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/cloudwatch_concepts.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/working_with_metrics.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/publishingMetrics.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/Statistics-definitions.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/APIReference/API_PutMetricData.html
+concepts:
+- AWS.cloudwatch-metrics
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  import boto3
+
+  cloudwatch = boto3.client("cloudwatch")
+
+  # Keep each call under the batch size. Check the current limit in the PutMetricData reference.
+  BATCH_SIZE = 20
+
+  def publish_all(latencies_ms):
+      # Turn every value into one MetricData entry with the same name, dimension and unit.
+      entries = [
+          {
+              "MetricName": "RequestLatency",
+              "Dimensions": [{"Name": "Service", "Value": "checkout"}],
+              "Unit": "Milliseconds",
+              "Value": value,
+          }
+          for value in latencies_ms
+      ]
+      # Send the entries in batches, so the number of calls is small.
+      for start in range(0, len(entries), BATCH_SIZE):
+          cloudwatch.put_metric_data(
+              Namespace="Shop/Api",
+              MetricData=entries[start:start + BATCH_SIZE],
+          )
+  The graph looks the same, because each value is still a separate data point with the same name, dimension and unit. The change is fewer calls, which saves time and API cost. The reviewer should check that the batch size is a number the answer looked up, not one invented for the answer.
+grader: manual-review
+status: PUBLISHED

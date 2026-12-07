@@ -1,0 +1,47 @@
+id: aws-20706-why-no-read-events-appear
+technology: AWS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Why No Read Events Appear
+skills:
+- cloudtrail
+- audit
+- management-events
+- data-events
+objectives:
+- Find the filter that stops read events from being recorded and correct the selector.
+statement: |
+  A team wants a record of every read and every write on the bucket orders-prod-logs. They ran the command below to set up a data event selector on their trail named app-trail. After an hour, the trail shows PutObject events, but no GetObject events, even when people read objects.
+
+  ```bash
+  aws cloudtrail put-event-selectors --trail-name app-trail --advanced-event-selectors '[
+    {"Name": "orders reads and writes",
+     "FieldSelectors": [
+       {"Field": "eventCategory", "Equals": ["Data"]},
+       {"Field": "resources.type", "Equals": ["AWS::S3::Object"]},
+       {"Field": "readOnly", "Equals": ["false"]}
+     ]}
+  ]'
+  ```
+
+  Find the field selector that causes the missing events. Explain what it does, then write the corrected field list. Keep the same bucket and the same data event type.
+examples:
+- input: 'Scenario: Why No Read Events Appear'
+  output: A reasoned answer that covers the trade-offs, the safe default and a way to check the result
+reference_links:
+- https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-concepts.html
+- https://docs.aws.amazon.com/awscloudtrail/latest/userguide/logging-management-events-with-cloudtrail.html
+- https://docs.aws.amazon.com/awscloudtrail/latest/userguide/logging-data-events-with-cloudtrail.html
+- https://docs.aws.amazon.com/awscloudtrail/latest/userguide/view-cloudtrail-events.html
+concepts:
+- AWS.cloudtrail-events
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the selector {"Field": "readOnly", "Equals": ["false"]} keeps only write events. A GetObject call is a read, so the trail never records it. PutObject is a write, so it still appears. This is why the trail shows writes only.
+  Fix: remove the readOnly field selector, so the selector keeps both read and write data events for the bucket. The corrected field list keeps the eventCategory and resources.type selectors. The reviewer should also accept a version that adds the bucket ARN with StartsWith, as long as it keeps reads.
+  Lesson: a selector that filters on readOnly narrows the events, and a missing field looks like a broken trail when the real cause is the filter.
+grader: manual-review
+status: PUBLISHED

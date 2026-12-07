@@ -1,0 +1,61 @@
+id: aws-20761-build-a-composite-error-alarm
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Build a Composite Error Alarm
+skills:
+- cloudwatch
+- composite-alarms
+- boto3
+objectives:
+- Write a boto3 function that builds an AND composite rule and checks its inputs.
+statement: |
+  Write a Python function create_degraded_alarm(name, cpu_alarm, errors_alarm, topic_arn) that uses boto3. It creates a composite alarm named by the name argument. The alarm goes to ALARM only when both child alarms are in the ALARM state, using AND. The alarm action is the SNS topic passed in. The function returns the alarm rule text it used.
+
+  Input: name, such as orders-degraded. cpu_alarm and errors_alarm, the names of two existing alarms, such as orders-cpu-high and orders-5xx-high. topic_arn, an SNS topic ARN text.
+  Expected result: for the input above, the function returns this text: ALARM("orders-cpu-high") AND ALARM("orders-5xx-high").
+  Constraints: if any of the four inputs is empty, raise ValueError before calling AWS. Use put_composite_alarm. Do not read the child alarm metrics.
+
+  Give the function, and a short comment that says how you would test it without calling AWS.
+examples:
+- input: 'Scenario: Build a Composite Error Alarm'
+  output: The function returns the rule ALARM("orders-cpu-high") AND ALARM("orders-5xx-high") for the sample input, and raises ValueError when an input is empty
+reference_links:
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/AlarmThatSendsEmail.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/Create_Composite_Alarm.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/APIReference/API_PutMetricAlarm.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/APIReference/API_PutCompositeAlarm.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Anomaly_Detection.html
+concepts:
+- AWS.cloudwatch-alarms
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  import boto3
+
+  cloudwatch = boto3.client("cloudwatch")
+
+
+  def create_degraded_alarm(name: str, cpu_alarm: str, errors_alarm: str, topic_arn: str) -> str:
+      # Check the inputs first, so a mistake never reaches AWS.
+      for value in (name, cpu_alarm, errors_alarm, topic_arn):
+          if not value:
+              raise ValueError("all four inputs must be non-empty")
+
+      # Build the rule: both child alarms must be in the ALARM state.
+      rule = f'ALARM("{cpu_alarm}") AND ALARM("{errors_alarm}")'
+
+      cloudwatch.put_composite_alarm(
+          AlarmName=name,
+          AlarmRule=rule,
+          AlarmActions=[topic_arn],
+      )
+
+      # Return the rule text so the caller can show or log it.
+      return rule
+
+  Test idea: stub the client with unittest.mock, check the rule text for the sample input, check that AlarmActions holds the topic, and check that an empty name raises ValueError before the client is called.
+grader: manual-review
+status: PUBLISHED

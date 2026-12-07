@@ -1,0 +1,49 @@
+id: aws-20731-dashboard-shows-no-checkout-latency
+technology: AWS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Dashboard Shows No Checkout Latency
+skills:
+- cloudwatch
+- metrics
+- dimensions
+- statistics
+objectives:
+- Find the dimension mismatch and the period rule that stop a dashboard from showing data.
+statement: |
+  A team publishes checkout latency and wants a 45-second graph of it. They ran the two commands below. The first command publishes one point. The second command asks for the average on a dashboard. The graph stays empty, and the second command also returns an error.
+
+  ```bash
+  aws cloudwatch put-metric-data --namespace Shop/Checkout --metric-name RequestLatency \
+    --unit Milliseconds --value 120 \
+    --dimensions Name=UserId,Value=cust-88213 Name=Service,Value=checkout
+
+  aws cloudwatch get-metric-statistics --namespace Shop/Checkout --metric-name RequestLatency \
+    --dimensions Name=Service,Value=checkout \
+    --start-time 2026-12-06T10:00:00Z --end-time 2026-12-06T11:00:00Z \
+    --period 45 --statistics Average
+  ```
+
+  Find the two problems. For each, say what goes wrong and what to change. Then write the corrected publish and query commands.
+examples:
+- input: 'Scenario: Dashboard Shows No Checkout Latency'
+  output: 'Two problems: the dimension set does not match and the high-cardinality UserId dimension, and the period must be a multiple of 60 seconds'
+reference_links:
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/cloudwatch_concepts.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/working_with_metrics.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/publishingMetrics.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/Statistics-definitions.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/APIReference/API_PutMetricData.html
+concepts:
+- AWS.cloudwatch-metrics
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Problem 1: the point was published with two dimensions, UserId and Service. The query asks for only Service. A metric is identified by its exact dimension set, so the query looks at a different metric and finds no data. The UserId dimension also creates one metric per customer, which is costly and hard to graph. Fix: publish with the Service dimension only. If per-customer detail is needed, use logs or traces, not metric dimensions.
+  Problem 2: the period is 45 seconds. A standard-resolution metric needs a period that is a multiple of 60 seconds, so the query is refused. Fix: use --period 60, or a multiple of 60.
+  Corrected publish: aws cloudwatch put-metric-data --namespace Shop/Checkout --metric-name RequestLatency --unit Milliseconds --value 120 --dimensions Name=Service,Value=checkout
+  Corrected query: the same as before, with --period 60 and the Service dimension only.
+grader: manual-review
+status: PUBLISHED

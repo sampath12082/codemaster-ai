@@ -1,0 +1,66 @@
+id: aws-20733-publish-one-request-latency
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Publish One Request Latency
+skills:
+- cloudwatch
+- metrics
+- boto3
+objectives:
+- Write a boto3 function that publishes one latency point with one dimension and validates the input.
+statement: |
+  Write a Python function publish_request_latency(service, latency_ms) that uses boto3 to publish one data point. The data point goes to namespace Shop/Api, metric name RequestLatency, unit Milliseconds. It has one dimension named Service with the value given by the caller.
+
+  Input: service, a non-empty string such as checkout. latency_ms, a number of milliseconds, zero or more.
+  Expected result: the function returns the HTTP status code from the AWS response, for example 200.
+  Constraints: if service is empty, or latency_ms is less than zero, raise ValueError before calling AWS. Read the status code from the response metadata. Do not create a metric per user.
+
+  Give the function, and a short comment that says how you would test it without calling AWS.
+examples:
+- input: 'Scenario: Publish One Request Latency'
+  output: The function returns the HTTP status code (200 on success), raises ValueError for an empty service or a negative latency, and sends one dimension
+reference_links:
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/cloudwatch_concepts.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/working_with_metrics.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/publishingMetrics.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/Statistics-definitions.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/APIReference/API_PutMetricData.html
+concepts:
+- AWS.cloudwatch-metrics
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  import boto3
+
+  cloudwatch = boto3.client("cloudwatch")
+
+
+  def publish_request_latency(service: str, latency_ms: float) -> int:
+      # Check the input first, so a mistake never reaches AWS.
+      if not service:
+          raise ValueError("service must not be empty")
+      if latency_ms < 0:
+          raise ValueError("latency_ms must not be negative")
+
+      # One data point with one dimension. The unit tells readers what the value means.
+      response = cloudwatch.put_metric_data(
+          Namespace="Shop/Api",
+          MetricData=[
+              {
+                  "MetricName": "RequestLatency",
+                  "Dimensions": [{"Name": "Service", "Value": service}],
+                  "Unit": "Milliseconds",
+                  "Value": latency_ms,
+              }
+          ],
+      )
+
+      # Return the HTTP status code the AWS API gave back.
+      return response["ResponseMetadata"]["HTTPStatusCode"]
+
+  Test idea: stub the client with unittest.mock, return a fake response with a 200 status, check that the Dimensions list has one entry with the service name, and check that a negative latency raises ValueError.
+grader: manual-review
+status: PUBLISHED

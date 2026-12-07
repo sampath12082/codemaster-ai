@@ -1,0 +1,36 @@
+id: aws-20711-no-new-trail-files-for-two-days
+technology: AWS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: No New Trail Files for Two Days
+skills:
+- cloudtrail
+- audit
+- management-events
+- data-events
+objectives:
+- Diagnose a trail that stops delivering log files and name the likely permission causes.
+statement: The security team's dashboard shows that the trail named company-trail has not delivered a new log file to its bucket for two days. The bucket still receives other files from other tools. No one changed the trail on purpose this week, but a platform engineer rotated a KMS key on Monday. Describe the checks you would make, in order, and what each check would tell you. Name two causes that fit these symptoms, and say what you would change to fix each one.
+examples:
+- input: 'Scenario: No New Trail Files for Two Days'
+  output: A check order (trail status, bucket policy, KMS key policy) with two likely causes and the fixes
+reference_links:
+- https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-concepts.html
+- https://docs.aws.amazon.com/awscloudtrail/latest/userguide/logging-management-events-with-cloudtrail.html
+- https://docs.aws.amazon.com/awscloudtrail/latest/userguide/logging-data-events-with-cloudtrail.html
+- https://docs.aws.amazon.com/awscloudtrail/latest/userguide/view-cloudtrail-events.html
+concepts:
+- AWS.cloudtrail-events
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  1. Check that the trail is still logging. Use the trail status (GetTrailStatus) or the console. If logging is stopped, the cause may be a stop call, or a permission failure that stopped delivery. Start logging again only after you know why it stopped.
+  2. Check the bucket policy. The CloudTrail service principal must be allowed to write to the bucket path. A policy change on the bucket can block delivery.
+  3. Check encryption. If the trail uses a customer managed KMS key, the key policy must allow the CloudTrail service to use the key. The Monday key rotation or a key policy edit can block writes. Restore the permission in the key policy.
+  4. Check the trail's bucket name and prefix, to be sure the dashboard reads the right place.
+  Two likely causes: the key policy no longer lets CloudTrail use the key, or the bucket policy was changed and now denies the write.
+  Fixes: add the CloudTrail principal back to the key policy, and correct the bucket policy. Then check that new files arrive. Add an alarm on the trail status or on the bucket write metrics, so a stop is seen within a day.
+grader: manual-review
+status: PUBLISHED

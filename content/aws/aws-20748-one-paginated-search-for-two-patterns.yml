@@ -1,0 +1,89 @@
+id: aws-20748-one-paginated-search-for-two-patterns
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: One Paginated Search for Two Patterns
+skills:
+- cloudwatch-logs
+- boto3
+- refactoring
+objectives:
+- Replace two hand-written paging loops with one paginator helper that keeps the same results.
+statement: |
+  The Python code below has two functions that do the same job with different patterns. Each one pages through filter_log_events by hand, with a loop and a nextToken. Refactor the code so one helper does the paging, using a paginator, and both public functions call it. Keep the return values the same: a list of events for each pattern.
+
+  Before:
+
+  ```python
+  import boto3
+
+  logs = boto3.client("logs")
+
+  def errors_for(group):
+      events, token = [], None
+      while True:
+          kwargs = {"logGroupName": group, "filterPattern": "ERROR"}
+          if token:
+              kwargs["nextToken"] = token
+          page = logs.filter_log_events(**kwargs)
+          events.extend(page["events"])
+          token = page.get("nextToken")
+          if not token:
+              break
+      return events
+
+  def warnings_for(group):
+      events, token = [], None
+      while True:
+          kwargs = {"logGroupName": group, "filterPattern": "WARN"}
+          if token:
+              kwargs["nextToken"] = token
+          page = logs.filter_log_events(**kwargs)
+          events.extend(page["events"])
+          token = page.get("nextToken")
+          if not token:
+              break
+      return events
+  ```
+
+  Write the refactored code. Then say what a reader gains from the change.
+examples:
+- input: 'Scenario: One Paginated Search for Two Patterns'
+  output: Refactored code with one _events_matching helper built on a paginator, and two short functions that call it
+reference_links:
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatchLogsConcepts.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/Working-with-log-groups-and-streams.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CWL_QuerySyntax.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/MonitoringLogData.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/SubscriptionFilters.html
+concepts:
+- AWS.cloudwatch-logs
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  import boto3
+
+  logs = boto3.client("logs")
+
+
+  def _events_matching(group: str, pattern: str) -> list:
+      # One helper pages through all results. The paginator handles nextToken for us.
+      paginator = logs.get_paginator("filter_log_events")
+      events = []
+      for page in paginator.paginate(logGroupName=group, filterPattern=pattern):
+          events.extend(page["events"])
+      return events
+
+
+  def errors_for(group: str) -> list:
+      return _events_matching(group, "ERROR")
+
+
+  def warnings_for(group: str) -> list:
+      return _events_matching(group, "WARN")
+
+  A reader gains one place to fix paging bugs, and two short functions that show only the pattern they use. Their return values are the same as before.
+grader: manual-review
+status: PUBLISHED
