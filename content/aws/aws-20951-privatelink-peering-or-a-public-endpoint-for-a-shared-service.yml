@@ -1,0 +1,35 @@
+id: aws-20951-privatelink-peering-or-a-public-endpoint-for-a-shared-service
+technology: AWS
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: PrivateLink, Peering, or a Public Endpoint for a Shared Service
+skills:
+- privatelink
+- vpc-peering
+- design
+objectives:
+- Compare PrivateLink, peering and a public endpoint for a shared service and recommend one.
+statement: 'A company has one internal service that many other teams in other VPCs must call. Some of those VPCs overlap with each other. There are three options: VPC peering with every consumer VPC, PrivateLink with an endpoint service, and a public endpoint that uses an allow list of source addresses. Choose one option and explain the trade-offs in control, cost, overlap support and effort. Say what you would check first.'
+examples:
+- input: One internal service, many consumer VPCs, some with overlapping ranges, three options
+  output: 'Recommendation: PrivateLink with an endpoint service. It works with overlapping ranges, it shows only one service to each consumer, and it keeps traffic off the internet. Trade-offs: cost per endpoint and per data, and the provider must run a Network Load Balancer. Peering needs non-overlapping ranges and exposes whole networks. A public endpoint is simple but reachable from the internet.'
+reference_links:
+- https://docs.aws.amazon.com/vpc/latest/privatelink/what-is-privatelink.html
+- https://docs.aws.amazon.com/vpc/latest/privatelink/create-interface-endpoint.html
+- https://docs.aws.amazon.com/vpc/latest/privatelink/create-endpoint-service.html
+- https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-s3.html
+concepts:
+- AWS.private-link
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  PrivateLink: the consumers see one service, not the provider's network. It works when address ranges overlap. Traffic stays off the public internet. The provider runs a Network Load Balancer and manages acceptance. The costs are per endpoint and per data processed.
+  VPC peering: a direct link between two VPCs. It needs non-overlapping ranges, and it can expose whole networks, not just one service. Each new consumer needs a new connection and new routes on both sides, so it does not scale well.
+  Public endpoint with an allow list: simple to start, and it works across many networks. But the service is reachable from the internet, and the allow list of source addresses must be kept up to date. It does not meet a rule that traffic must stay private.
+  Recommendation: PrivateLink, unless the consumers need many services from the same network, in which case a transit gateway may be a better fit.
+  Check first: the overlapping ranges and which teams own each consumer VPC. Check the cost of the endpoints as well.
+  A good answer does not treat any option as free of trade-offs.
+grader: manual-review
+status: PUBLISHED

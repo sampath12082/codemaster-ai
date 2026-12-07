@@ -1,0 +1,51 @@
+id: aws-20907-turn-repeated-route-commands-into-a-loop
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Turn Repeated Route Commands Into a Loop
+skills:
+- transit-gateway
+- aws-cli
+- refactoring
+objectives:
+- Refactor repeated CLI commands into a loop with variables, and keep the same behaviour.
+statement: |
+  The script below creates three routes with three copy-pasted commands. Every command is the same except for the destination range. Refactor it so that:
+  - the command is written only once,
+  - the three ranges are listed once, in one place,
+  - the same three routes are created, with the same table and attachment.
+
+  Adding a fourth range should then mean adding one word to the list.
+
+  ```bash
+  RTB=tgw-rtb-0a1b2c3d4e5f60001
+  aws ec2 create-transit-gateway-route --transit-gateway-route-table-id "$RTB" --destination-cidr-block 10.10.0.0/16 --transit-gateway-attachment-id tgw-attach-0000000000000001
+  aws ec2 create-transit-gateway-route --transit-gateway-route-table-id "$RTB" --destination-cidr-block 10.20.0.0/16 --transit-gateway-attachment-id tgw-attach-0000000000000001
+  aws ec2 create-transit-gateway-route --transit-gateway-route-table-id "$RTB" --destination-cidr-block 10.30.0.0/16 --transit-gateway-attachment-id tgw-attach-0000000000000001
+  ```
+
+  Write the refactored script. Then say in one sentence what happens if the second route fails: do the first route and the third route still exist?
+examples:
+- input: Three copy-pasted create-transit-gateway-route lines, one per range
+  output: One for loop over the three ranges, with a single create-transit-gateway-route line inside the loop and the table and attachment in variables
+reference_links:
+- https://docs.aws.amazon.com/vpc/latest/tgw/what-is-transit-gateway.html
+- https://docs.aws.amazon.com/vpc/latest/tgw/tgw-route-tables.html
+- https://docs.aws.amazon.com/vpc/latest/tgw/tgw-vpc-attachments.html
+- https://docs.aws.amazon.com/vpc/latest/tgw/tgw-peering.html
+concepts:
+- AWS.transit-gateway
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  ATTACH=tgw-attach-0000000000000001
+  RTB=tgw-rtb-0a1b2c3d4e5f60001
+  for CIDR in 10.10.0.0/16 10.20.0.0/16 10.30.0.0/16; do
+    aws ec2 create-transit-gateway-route --transit-gateway-route-table-id "$RTB" --destination-cidr-block "$CIDR" --transit-gateway-attachment-id "$ATTACH"
+  done
+  Sentence on failure: the loop keeps going by default, so routes before and after a failed call stay in place. A good answer mentions that the script should check each result, or stop on the first error, so a partial change is noticed.
+  Quality points: no change in behaviour, fewer lines to maintain, and one place to edit the list of ranges.
+grader: manual-review
+status: PUBLISHED

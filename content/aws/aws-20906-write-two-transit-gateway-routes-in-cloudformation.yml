@@ -1,0 +1,57 @@
+id: aws-20906-write-two-transit-gateway-routes-in-cloudformation
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Write Two Transit Gateway Routes in CloudFormation
+skills:
+- transit-gateway
+- cloudformation
+objectives:
+- Write CloudFormation routes for a transit gateway with an attachment route and a blackhole route.
+statement: |
+  Write the CloudFormation YAML for the Resources section that adds two routes to one transit gateway route table.
+
+  Inputs come from two parameters:
+  - TransitGatewayRouteTableId (text): the ID of the route table.
+  - SharedServicesAttachmentId (text): the ID of the attachment for the shared services VPC.
+
+  Route 1: send 10.0.0.0/16 to the shared services attachment. Give it the logical name RouteToSharedServices.
+  Route 2: drop all traffic for 192.168.99.0/24. Give it the logical name BlackholeTestRange. Use the Blackhole property and do not set an attachment.
+
+  Constraints: use the resource type AWS::EC2::TransitGatewayRoute. Use Ref for both parameters. Write only the Resources section.
+examples:
+- input: TransitGatewayRouteTableId = tgw-rtb-0a1b2c3d4e5f60001; SharedServicesAttachmentId = tgw-attach-0a1b2c3d4e5f60004
+  output: Two AWS::EC2::TransitGatewayRoute resources. RouteToSharedServices sends 10.0.0.0/16 to the attachment. BlackholeTestRange drops 192.168.99.0/24.
+- input: A stack deployed with the template above
+  output: The route table lists an active route for 10.0.0.0/16 and a blackhole route for 192.168.99.0/24.
+reference_links:
+- https://docs.aws.amazon.com/vpc/latest/tgw/what-is-transit-gateway.html
+- https://docs.aws.amazon.com/vpc/latest/tgw/tgw-route-tables.html
+- https://docs.aws.amazon.com/vpc/latest/tgw/tgw-vpc-attachments.html
+- https://docs.aws.amazon.com/vpc/latest/tgw/tgw-peering.html
+concepts:
+- AWS.transit-gateway
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Resources:
+    # Traffic for the shared services range goes to the attachment passed in as a parameter.
+    RouteToSharedServices:
+      Type: AWS::EC2::TransitGatewayRoute
+      Properties:
+        TransitGatewayRouteTableId: !Ref TransitGatewayRouteTableId
+        DestinationCidrBlock: 10.0.0.0/16
+        TransitGatewayAttachmentId: !Ref SharedServicesAttachmentId
+
+    # A blackhole route drops matching traffic. It has no attachment.
+    BlackholeTestRange:
+      Type: AWS::EC2::TransitGatewayRoute
+      Properties:
+        TransitGatewayRouteTableId: !Ref TransitGatewayRouteTableId
+        DestinationCidrBlock: 192.168.99.0/24
+        Blackhole: true
+  Check: the template must not give an attachment for the blackhole route. Both resources must use Ref for the route table ID.
+grader: manual-review
+status: PUBLISHED

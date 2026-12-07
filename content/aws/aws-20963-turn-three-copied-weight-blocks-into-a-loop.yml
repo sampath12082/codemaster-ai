@@ -1,0 +1,85 @@
+id: aws-20963-turn-three-copied-weight-blocks-into-a-loop
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Turn Three Copied Weight Blocks Into a Loop
+skills:
+- route-53
+- boto3
+- refactoring
+objectives:
+- Refactor copied Route 53 weighted record blocks into one list and one loop.
+statement: |
+  The boto3 code below (boto3 is the AWS SDK for Python) builds one change for each of three weighted records, by copying the same dictionary three times. Refactor the code so that:
+  - the change dictionary is written once, inside a loop,
+  - the three records are listed once, as a list of (set ID, weight, IP address) values,
+  - the same single change_resource_record_sets call is made with the same change batch.
+
+  ```python
+  import boto3
+
+  route53 = boto3.client("route53")
+
+  def update_weights():
+      changes = []
+      changes.append({
+          "Action": "UPSERT",
+          "ResourceRecordSet": {
+              "Name": "app.example.com", "Type": "A", "SetIdentifier": "current",
+              "Weight": 80, "TTL": 60, "ResourceRecords": [{"Value": "198.51.100.10"}],
+          },
+      })
+      changes.append({
+          "Action": "UPSERT",
+          "ResourceRecordSet": {
+              "Name": "app.example.com", "Type": "A", "SetIdentifier": "canary",
+              "Weight": 15, "TTL": 60, "ResourceRecords": [{"Value": "198.51.100.20"}],
+          },
+      })
+      changes.append({
+          "Action": "UPSERT",
+          "ResourceRecordSet": {
+              "Name": "app.example.com", "Type": "A", "SetIdentifier": "old",
+              "Weight": 5, "TTL": 60, "ResourceRecords": [{"Value": "198.51.100.30"}],
+          },
+      })
+      route53.change_resource_record_sets(HostedZoneId="Z0EXAMPLE12345", ChangeBatch={"Changes": changes})
+  ```
+
+  Then say in one sentence why the weights are not required to add up to 100.
+examples:
+- input: Three copied change dictionaries, each with a different set ID, weight and IP address
+  output: One list of three tuples, one loop that builds each change, and one change_resource_record_sets call with the same batch.
+reference_links:
+- https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy.html
+- https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy-failover.html
+- https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy-weighted.html
+- https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy-latency.html
+concepts:
+- AWS.route53-routing-policies
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  WEIGHTED_RECORDS = [
+      ("current", 80, "198.51.100.10"),
+      ("canary", 15, "198.51.100.20"),
+      ("old", 5, "198.51.100.30"),
+  ]
+
+  def update_weights():
+      changes = []
+      for set_id, weight, ip in WEIGHTED_RECORDS:
+          changes.append({
+              "Action": "UPSERT",
+              "ResourceRecordSet": {
+                  "Name": "app.example.com", "Type": "A", "SetIdentifier": set_id,
+                  "Weight": weight, "TTL": 60, "ResourceRecords": [{"Value": ip}],
+              },
+          })
+      route53.change_resource_record_sets(HostedZoneId="Z0EXAMPLE12345", ChangeBatch={"Changes": changes})
+  Sentence: the weights are relative. Route 53 divides each weight by the total, so 8, 1.5 and 0.5 would give the same split as 80, 15 and 5.
+  Good answers keep the same batch and the same single call, and they do not change the zone ID.
+grader: manual-review
+status: PUBLISHED

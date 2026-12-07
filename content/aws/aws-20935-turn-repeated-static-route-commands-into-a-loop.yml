@@ -1,0 +1,47 @@
+id: aws-20935-turn-repeated-static-route-commands-into-a-loop
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Turn Repeated Static Route Commands Into a Loop
+skills:
+- site-to-site-vpn
+- aws-cli
+- refactoring
+objectives:
+- Refactor repeated VPN route commands into a loop that keeps the same effect.
+statement: |
+  The script below adds three static routes to one VPN connection, with three copy-pasted commands. Only the range changes. Refactor it so that:
+  - the command is written once,
+  - the three ranges are listed once, in one place,
+  - the same three routes are created on the same VPN connection.
+
+  ```bash
+  VPN_ID="vpn-0a1b2c3d4e5f60041"
+  aws ec2 create-vpn-connection-route --vpn-connection-id "$VPN_ID" --destination-cidr-block 192.168.10.0/24
+  aws ec2 create-vpn-connection-route --vpn-connection-id "$VPN_ID" --destination-cidr-block 192.168.20.0/24
+  aws ec2 create-vpn-connection-route --vpn-connection-id "$VPN_ID" --destination-cidr-block 192.168.30.0/24
+  ```
+
+  Then say in one sentence why the script should stop on the first failed command, or at least report it.
+examples:
+- input: Three copy-pasted create-vpn-connection-route lines, one per range
+  output: A for loop over the three ranges, with one create-vpn-connection-route call inside it and the VPN ID in a variable
+reference_links:
+- https://docs.aws.amazon.com/directconnect/latest/UserGuide/Welcome.html
+- https://docs.aws.amazon.com/directconnect/latest/UserGuide/direct-connect-gateways.html
+- https://docs.aws.amazon.com/vpn/latest/s2svpn/VPC_VPN.html
+- https://docs.aws.amazon.com/vpn/latest/s2svpn/how_it_works.html
+concepts:
+- AWS.direct-connect-vpn
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  VPN_ID="vpn-0a1b2c3d4e5f60041"
+  for CIDR in 192.168.10.0/24 192.168.20.0/24 192.168.30.0/24; do
+    aws ec2 create-vpn-connection-route --vpn-connection-id "$VPN_ID" --destination-cidr-block "$CIDR"
+  done
+  Sentence: the loop keeps going after an error by default, so a failed route should be noticed, and the script should stop or report it, so that a partial change is not missed. Adding a route later means adding one range to the list.
+grader: manual-review
+status: PUBLISHED

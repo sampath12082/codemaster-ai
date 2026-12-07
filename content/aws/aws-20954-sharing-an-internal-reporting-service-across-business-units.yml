@@ -1,0 +1,40 @@
+id: aws-20954-sharing-an-internal-reporting-service-across-business-units
+technology: AWS
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Sharing an Internal Reporting Service Across Business Units
+skills:
+- privatelink
+- multi-account
+- case-study
+objectives:
+- Plan a private, overlap-safe sharing of one service across accounts, with access and tests.
+statement: |
+  A company has three business units. Each unit runs its own AWS account and VPCs. A central reporting service runs in a shared account. Each unit must call the reporting service privately. Some units' VPCs use address ranges that overlap with the shared account and with each other, because they grew separately. Only the reporting service is to be shared. The units must not see each other's networks. The first unit must be live in about three months.
+
+  Write a plan in plain words. Cover: how the reporting service is exposed, how each unit connects, how overlapping ranges are handled, how access is controlled, how you would test the plan, and what the first step is. Explain each term you use.
+examples:
+- input: Three accounts, overlapping ranges, one shared reporting service, no network sharing, three-month first step
+  output: A plan that exposes the reporting service as an endpoint service behind a Network Load Balancer, has each unit create an interface endpoint, handles overlap with PrivateLink, controls access with acceptance and allowed accounts, and tests the blocked paths before the first go-live.
+reference_links:
+- https://docs.aws.amazon.com/vpc/latest/privatelink/what-is-privatelink.html
+- https://docs.aws.amazon.com/vpc/latest/privatelink/create-interface-endpoint.html
+- https://docs.aws.amazon.com/vpc/latest/privatelink/create-endpoint-service.html
+- https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-s3.html
+concepts:
+- AWS.private-link
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Exposure: in the shared account, put the reporting service behind a Network Load Balancer and create an endpoint service from it. Turn on acceptance, and allow only the three unit accounts.
+  Connection: each unit creates an interface endpoint in its own VPC, using its own subnets and security group. Nothing else is shared, so no unit learns the shared network's range or the other units' ranges.
+  Overlap: PrivateLink works with overlapping ranges. Do not join the networks with peering, because overlap blocks the routes and would expose whole networks.
+  Access: acceptance, the allowed account list, security groups on the load balancer targets, and an endpoint policy if the service supports one.
+  First step (first month): agree the service contract and the allowed accounts. Build the endpoint service in a test account, and connect the first unit in a test window.
+  Testing: from the first unit, call the service and confirm it works. From a unit that is not allowed, confirm the connection is refused. Confirm that a unit cannot reach another unit's network, using the route tables and a test.
+  Risks: the cost of one endpoint per unit, the need to keep the allowed list current, and ownership of the service after the rollout.
+  A good plan says who owns each part and what happens when a new unit joins.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,39 @@
+id: aws-20947-private-dns-is-on-but-the-app-still-uses-the-internet
+technology: AWS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Private DNS Is On but the App Still Uses the Internet
+skills:
+- privatelink
+- dns
+- troubleshooting
+objectives:
+- Diagnose a private DNS failure by checking the VPC DNS settings before the endpoint.
+statement: |
+  A consumer VPC has an interface endpoint for a service. The endpoint shows available, and private DNS names are turned on for it. The application still reaches the service over the public internet. A DNS lookup from inside the VPC returns a public IP address. The VPC settings are:
+  - DNS resolution: disabled
+  - DNS hostnames: disabled
+
+  Task: Name the setting that causes the problem, say which two settings must be turned on, and say what the application needs after the change.
+examples:
+- input: The VPC DNS settings and the endpoint status above
+  output: The problem is the VPC DNS settings. Turn on DNS resolution and DNS hostnames for the VPC. Then the service name resolves to the endpoint's private IP addresses. The application may need a restart or a DNS cache flush.
+reference_links:
+- https://docs.aws.amazon.com/vpc/latest/privatelink/what-is-privatelink.html
+- https://docs.aws.amazon.com/vpc/latest/privatelink/create-interface-endpoint.html
+- https://docs.aws.amazon.com/vpc/latest/privatelink/create-endpoint-service.html
+- https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-s3.html
+concepts:
+- AWS.private-link
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Problem: private DNS needs the VPC to resolve DNS names and to support DNS hostnames. With DNS resolution and DNS hostnames turned off, the endpoint's private DNS name is not used, and the lookup returns the public address.
+  Fix: turn on DNS resolution and DNS hostnames for the VPC. Then check the lookup again from an instance in the VPC, and check that the answer is a private address in the endpoint's subnets.
+  After the change: the application may still hold an old answer in a cache, so restart it or clear its DNS cache.
+  Why the endpoint status is not the problem: the endpoint is available, so the network part is working. The name lookup is the step that goes wrong.
+  A good answer sends the team to the VPC settings, and does not suggest changing the security group, which is not the cause.
+grader: manual-review
+status: PUBLISHED

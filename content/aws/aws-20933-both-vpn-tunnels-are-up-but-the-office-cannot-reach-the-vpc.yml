@@ -1,0 +1,42 @@
+id: aws-20933-both-vpn-tunnels-are-up-but-the-office-cannot-reach-the-vpc
+technology: AWS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Both VPN Tunnels Are Up but the Office Cannot Reach the VPC
+skills:
+- site-to-site-vpn
+- routing
+- troubleshooting
+objectives:
+- Find the missing VPC route that breaks return traffic over a VPN with two UP tunnels.
+statement: |
+  A Site-to-Site VPN connection has two tunnels, and the console shows both as UP. The VPN uses static routes. The static route 192.168.0.0/16 is listed on the VPN connection. Hosts in the office (192.168.0.0/16) send requests to a server in the VPC (10.0.0.0/16). The requests arrive, but the replies never reach the office. The route table of the VPC is below.
+
+  rtb-vpc-main:
+    10.0.0.0/16     local
+    0.0.0.0/0       igw-0a1b2c3d4e5f60031
+
+  Route propagation for rtb-vpc-main is turned off.
+
+  Task: Name the missing route, give its destination and target, and explain why two UP tunnels do not prove that the traffic works.
+examples:
+- input: The VPC route table above and the description of the tunnels
+  output: 'Missing route: 192.168.0.0/16 with the virtual private gateway as target, or propagation turned on. The replies go to the internet gateway by the default route. Tunnel status only shows that the encrypted link is up, not that the routes are right.'
+reference_links:
+- https://docs.aws.amazon.com/directconnect/latest/UserGuide/Welcome.html
+- https://docs.aws.amazon.com/directconnect/latest/UserGuide/direct-connect-gateways.html
+- https://docs.aws.amazon.com/vpn/latest/s2svpn/VPC_VPN.html
+- https://docs.aws.amazon.com/vpn/latest/s2svpn/how_it_works.html
+concepts:
+- AWS.direct-connect-vpn
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Missing route: destination 192.168.0.0/16, with the virtual private gateway as the target, in rtb-vpc-main. Turning on route propagation for the virtual private gateway also solves it, when the VPN advertises its routes.
+  Why the replies fail: the VPC has no route for the office range, so the replies match the default route 0.0.0.0/0 and go to the internet gateway. They never enter the tunnel.
+  Why the UP status is not proof: tunnel status shows that the encrypted link is up. It says nothing about the routes inside the VPC or on the office router. Check the route tables on both sides, then run a test from an office host to the server, and from the server to an office host.
+  A good answer names the default route as the reason, and it does not blame the tunnels.
+grader: manual-review
+status: PUBLISHED

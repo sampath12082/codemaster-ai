@@ -1,0 +1,39 @@
+id: aws-20964-one-web-app-in-two-regions
+technology: AWS
+versions:
+- CURRENT
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: One Web App in Two Regions
+skills:
+- route-53
+- latency-routing
+- geolocation
+- health-checks
+objectives:
+- Design Route 53 records for two Regions with health checks and a location rule.
+statement: |
+  A company runs its web app in two AWS Regions, one in Europe and one in North America. Users should reach the Region that is closest to them, when it is working. If a Region is down, its users should move to the other Region. European users' requests must stay in Europe when that Region is working, because of a company rule.
+
+  Propose the Route 53 design. Say which routing policies you would use, what health checks you would add, and how you would test the switch. Explain each term you use in plain words.
+examples:
+- input: Two Regions, closest Region first, failover when a Region is down, EU users kept in Europe
+  output: Latency-based records for each Region, each with a health check, so unhealthy Regions are skipped. A geolocation rule for European users to keep them in Europe while that Region is healthy, and a default record for others. Test with a controlled failure and check the switch time.
+reference_links:
+- https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy.html
+- https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy-failover.html
+- https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy-weighted.html
+- https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy-latency.html
+concepts:
+- AWS.route53-routing-policies
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Closest Region: latency-based records, one per Region. Route 53 answers with the Region that gives the lowest measured delay for the user.
+  Failure: attach a health check to each Region's record. When a Region's check fails, Route 53 stops answering with that Region, so its users move to the other Region.
+  EU rule: latency does not guarantee that EU users stay in Europe, so add a geolocation record for European locations pointing at the EU Region. Keep a default record for other locations, which can be latency-based. Check how the geolocation and latency records interact in the design, and test it with a request from a European location.
+  Testing: run a planned failure of the EU Region in a test window. Check that the health check fails, that the answers change, and how long the switch takes. Check that the DNS TTL is short enough, and record the time that clients take to move.
+  Risks: DNS caching, the cost of health checks, and the rule itself, which must be written down and reviewed.
+  A good answer explains which record decides in each case, and does not promise that latency gives the best speed for every user.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,41 @@
+id: aws-20910-a-new-spoke-times-out-to-shared-services
+technology: AWS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: A New Spoke Times Out to Shared Services
+skills:
+- transit-gateway
+- troubleshooting
+- routing
+objectives:
+- Use route table evidence to find a one-way return path problem through a transit gateway.
+statement: |
+  A team attaches a new VPC, app-4 (10.40.0.0/16), to a transit gateway that already serves a shared services VPC (10.0.0.0/16). Requests from app-4 to shared services time out. A test from the shared services side to app-4 also fails. The team checked the following:
+  - The app-4 attachment shows available.
+  - The app-4 VPC route table has a route to 10.0.0.0/16 with the transit gateway as its target.
+  - The transit gateway route table used by the app-4 attachment has a route to 10.0.0.0/16, learned from the shared attachment.
+  - The route table used by the shared services attachment lists routes for the shared VPC only. It has no route for 10.40.0.0/16.
+
+  Task: Name the most likely cause, say why each symptom fits it, and give the fix.
+examples:
+- input: The symptoms and checks above
+  output: 'Cause: propagation from the app-4 attachment into the route table used by the shared attachment is off. Fix: enable that propagation, then run a test from app-4.'
+reference_links:
+- https://docs.aws.amazon.com/vpc/latest/tgw/what-is-transit-gateway.html
+- https://docs.aws.amazon.com/vpc/latest/tgw/tgw-route-tables.html
+- https://docs.aws.amazon.com/vpc/latest/tgw/tgw-vpc-attachments.html
+- https://docs.aws.amazon.com/vpc/latest/tgw/tgw-peering.html
+concepts:
+- AWS.transit-gateway
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the route table used by the shared services attachment does not learn app-4's range, because propagation from the app-4 attachment into that table is not enabled.
+  Why each symptom fits: app-4 sends a request, the request reaches shared services, and the reply has no route back to 10.40.0.0/16. The app-4 side waits and times out. The test from shared services to app-4 fails for the same reason, because the shared attachment has no route to app-4.
+  Why the other checks do not explain it: the app-4 VPC route and the app-4 side route table are correct, so the problem is on the return path.
+  Fix: enable propagation from the app-4 attachment into the shared services route table. Then search that table for 10.40.0.0/16 and run a test from both sides.
+  Good answers avoid guessing and use the evidence in the checks. They also mention that the propagation setting must be reviewed for every new spoke.
+grader: manual-review
+status: PUBLISHED

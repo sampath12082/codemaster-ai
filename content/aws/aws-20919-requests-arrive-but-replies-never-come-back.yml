@@ -1,0 +1,42 @@
+id: aws-20919-requests-arrive-but-replies-never-come-back
+technology: AWS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Requests Arrive but Replies Never Come Back
+skills:
+- vpc-peering
+- troubleshooting
+- routing
+objectives:
+- Find the missing return route for a peering connection from a packet capture and route tables.
+statement: |
+  VPC A (10.1.0.0/16) and VPC B (10.2.0.0/16) have an active peering connection, pcx-0a1b2c3d4e5f60013. The security groups allow the traffic. A server in A sends a request to a server in B, and the request times out. A packet capture on B shows the request arrives. No reply leaves B. The route tables are below.
+
+  rtb-a (VPC A):
+    10.1.0.0/16    local
+    10.2.0.0/16    pcx-0a1b2c3d4e5f60013
+
+  rtb-b (VPC B):
+    10.2.0.0/16    local
+
+  Task: Name the missing route, give its destination and target, and say why the reply fails.
+examples:
+- input: The two route tables above and the capture result
+  output: 'Missing route: 10.1.0.0/16 targeting pcx-0a1b2c3d4e5f60013 in rtb-b. The reply has no route to A, so it is dropped.'
+reference_links:
+- https://docs.aws.amazon.com/vpc/latest/peering/what-is-vpc-peering.html
+- https://docs.aws.amazon.com/vpc/latest/peering/vpc-peering-routing.html
+- https://docs.aws.amazon.com/vpc/latest/peering/invalid-peering-configurations.html
+- https://docs.aws.amazon.com/vpc/latest/peering/vpc-peering-security-groups.html
+concepts:
+- AWS.vpc-peering
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Missing route: destination 10.1.0.0/16, target pcx-0a1b2c3d4e5f60013, in rtb-b.
+  Why: the request reached B, so the peering link works in that direction. The reply is sent to 10.1.x.x, which does not match any entry in rtb-b except the local route for 10.2.0.0/16. There is no route for A's range, so the reply is dropped. A route in A does not create a route in B.
+  Also check: security groups on B must allow the reply, and this is usually stateful. The fix is the route in rtb-b. Good answers say that each VPC needs its own entry, and that a capture showing the request but no reply points to the return path.
+grader: manual-review
+status: PUBLISHED

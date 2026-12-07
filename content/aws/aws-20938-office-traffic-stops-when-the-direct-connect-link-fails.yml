@@ -1,0 +1,39 @@
+id: aws-20938-office-traffic-stops-when-the-direct-connect-link-fails
+technology: AWS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Office Traffic Stops When the Direct Connect Link Fails
+skills:
+- direct-connect
+- site-to-site-vpn
+- troubleshooting
+objectives:
+- Diagnose a failed failover caused by a static route on the on-premises side.
+statement: |
+  At 09:00 the Direct Connect link to the data center failed. The VPN backup was set up last month and its tunnels show UP. Office and data center systems could not reach AWS services for 40 minutes, until the link was repaired. The team checked these things:
+  - The VPN tunnels show UP in the console.
+  - The VPC route table has a route for the office range that points at the virtual private gateway.
+  - On the office side, the route for the AWS ranges is a static route that names the Direct Connect router as the next hop. It was never changed.
+
+  Task: Name the most likely cause, explain why the VPN backup did not take over, and give the fix.
+examples:
+- input: The symptoms and checks above
+  output: 'Cause: the office router still uses a static route that points at the failed Direct Connect router, so traffic never moves to the VPN. Fix: add a route for the AWS ranges through the VPN, or use BGP so that the failed path is withdrawn and the backup is chosen automatically, and test the switch.'
+reference_links:
+- https://docs.aws.amazon.com/directconnect/latest/UserGuide/Welcome.html
+- https://docs.aws.amazon.com/directconnect/latest/UserGuide/direct-connect-gateways.html
+- https://docs.aws.amazon.com/vpn/latest/s2svpn/VPC_VPN.html
+- https://docs.aws.amazon.com/vpn/latest/s2svpn/how_it_works.html
+concepts:
+- AWS.direct-connect-vpn
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the office router has a static route that sends the AWS ranges to the Direct Connect router. A static route does not change when the Direct Connect link fails, so the router keeps sending traffic into a dead path. The VPN tunnels are up, but no traffic is sent into them.
+  Why the other checks are not the problem: the VPN is up, and the VPC route for the office range is correct. The problem is on the office side, where the choice of path is fixed by a static route.
+  Fix: use BGP over both connections, so the router learns the AWS routes from both paths, and it moves traffic to the VPN when the Direct Connect session goes down. Until then, add a backup static route with a higher distance (less preferred) through the VPN. Then run a failover drill and record the time to switch.
+  A good answer names the static route as the weak point and does not blame the VPN, which was working.
+grader: manual-review
+status: PUBLISHED

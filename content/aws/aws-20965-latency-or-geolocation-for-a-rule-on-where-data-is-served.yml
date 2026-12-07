@@ -1,0 +1,34 @@
+id: aws-20965-latency-or-geolocation-for-a-rule-on-where-data-is-served
+technology: AWS
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Latency or Geolocation for a Rule on Where Data Is Served
+skills:
+- route-53
+- geolocation
+- design
+objectives:
+- Choose between latency and geolocation for a rule that depends on location.
+statement: 'A company serves a web app from a Region in Europe and a Region in North America. A written rule says that requests from European users must be answered from the European Region, while that Region is healthy. The team considers two Route 53 policies: latency-based routing, and geolocation routing. Choose one, or a combination. Explain the trade-offs, and say which one you would use for the rule itself.'
+examples:
+- input: A rule that European users must be answered from Europe, with two Regions
+  output: 'Recommendation: geolocation for the rule, because it decides by where the user is. Latency is the better choice for speed among users with no rule. Trade-offs: geolocation depends on the location database and needs a default record, and latency depends on measurements, not on a rule.'
+reference_links:
+- https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy.html
+- https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy-failover.html
+- https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy-weighted.html
+- https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy-latency.html
+concepts:
+- AWS.route53-routing-policies
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Latency-based routing picks the Region with the lowest measured delay. It helps speed, but it does not promise where a user is served. A European user could be sent to North America if that is faster at the time, which breaks the rule.
+  Geolocation routing picks the record by where the user is located. It can keep European users in Europe, which matches the rule. It needs a default record for locations with no rule, and the location data is not perfect, so a small number of users may be misplaced.
+  Recommendation: use geolocation for the European rule, and a default record for the rest. Use latency for the other users if speed matters more than location. Add health checks, so that a failed Region is skipped while the rule still applies to healthy Regions.
+  Check first: write the rule down in exact terms, confirm the default behaviour when the European Region is down, and test requests from European locations.
+  A good answer separates speed from the rule, and does not use latency for a rule that is about location.
+grader: manual-review
+status: PUBLISHED

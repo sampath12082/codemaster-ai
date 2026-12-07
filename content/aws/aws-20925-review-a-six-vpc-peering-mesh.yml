@@ -1,0 +1,39 @@
+id: aws-20925-review-a-six-vpc-peering-mesh
+technology: AWS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review a Six-VPC Peering Mesh
+skills:
+- vpc-peering
+- architecture-review
+- routing
+objectives:
+- Review a peering mesh with an overlap and recommend a fix and a scalable design.
+statement: |
+  A company has six VPCs and built a full mesh of VPC peering. Every VPC has a peering connection to every other VPC, which is 15 connections in total. Two of the VPCs came from an acquisition and both use the range 10.0.0.0/16, so those two cannot be peered. Each VPC route table has about five entries, and nobody is sure which entry belongs to which connection. The security team has asked for a review.
+
+  Write a short review. Name the two biggest risks. List three changes in priority order. Say how you would check the result.
+examples:
+- input: Six VPCs in a full mesh, two VPCs with the same range, route tables that nobody can read
+  output: 'Risks: the overlapping range blocks some pairs, and the mesh is hard to change safely. Changes: renumber one of the two overlapping VPCs, move to a transit gateway with route tables, and document each route. Check with route table reviews and connection tests.'
+reference_links:
+- https://docs.aws.amazon.com/vpc/latest/peering/what-is-vpc-peering.html
+- https://docs.aws.amazon.com/vpc/latest/peering/vpc-peering-routing.html
+- https://docs.aws.amazon.com/vpc/latest/peering/invalid-peering-configurations.html
+- https://docs.aws.amazon.com/vpc/latest/peering/vpc-peering-security-groups.html
+concepts:
+- AWS.vpc-peering
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Risk 1: the overlapping range. The two VPCs with 10.0.0.0/16 cannot peer, so the mesh is already incomplete. Any design that assumes a full mesh is wrong until this is fixed.
+  Risk 2: the mesh itself. Fifteen connections and about five routes per table are hard to change safely. Adding a seventh VPC means five new connections and new routes on every existing table. Nobody can tell which route belongs to which connection, so mistakes are likely.
+  Change 1: fix the overlap. Move one of the two VPCs to a new range, and plan the cut-over with a short change window and a rollback step.
+  Change 2: move the mesh to a transit gateway. Attach each VPC once, and use route tables to decide who reaches whom. This removes most of the pairs.
+  Change 3: document every route, with a name that says what it is for, and review the tables after each change.
+  Checks: after each change, list the routes on every table, test each pair that must work, and test each pair that must not work, such as the two VPCs that were blocked.
+  A good review states that a full mesh of peering is not a plan that scales, and names the overlap before anything else.
+grader: manual-review
+status: PUBLISHED

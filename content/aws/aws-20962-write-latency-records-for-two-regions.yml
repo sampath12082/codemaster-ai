@@ -1,0 +1,73 @@
+id: aws-20962-write-latency-records-for-two-regions
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Write Latency Records for Two Regions
+skills:
+- route-53
+- latency-routing
+- json
+objectives:
+- Write a Route 53 change batch with two latency records, one per Region.
+statement: |
+  Write a Route 53 change batch in JSON that creates two latency-based A records for one name.
+
+  Inputs:
+  - Name: app.example.com
+  - Record 1: Region eu-west-1, IP 198.51.100.10, SetIdentifier eu.
+  - Record 2: Region us-east-1, IP 198.51.100.20, SetIdentifier us.
+  - TTL: 60 for both records.
+
+  Constraints:
+  - Use Action UPSERT for both changes.
+  - Each record has its own SetIdentifier, and each one names its Region.
+  - Do not add any other field such as Weight, Failover or GeoLocation.
+
+  Expected result: after the change is applied, Route 53 answers each DNS query for app.example.com with the record for the Region that gives the user the lowest measured latency.
+examples:
+- input: Two records as listed above
+  output: A JSON object with a Comment and two Changes, one per record, each with Name, Type A, SetIdentifier, Region, TTL and one ResourceRecords value.
+- input: A change batch with a Weight field added to one record
+  output: Not allowed. Latency records must not carry a Weight field.
+reference_links:
+- https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy.html
+- https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy-failover.html
+- https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy-weighted.html
+- https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy-latency.html
+concepts:
+- AWS.route53-routing-policies
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  {
+    "Comment": "Latency records for app.example.com",
+    "Changes": [
+      {
+        "Action": "UPSERT",
+        "ResourceRecordSet": {
+          "Name": "app.example.com",
+          "Type": "A",
+          "SetIdentifier": "eu",
+          "Region": "eu-west-1",
+          "TTL": 60,
+          "ResourceRecords": [{ "Value": "198.51.100.10" }]
+        }
+      },
+      {
+        "Action": "UPSERT",
+        "ResourceRecordSet": {
+          "Name": "app.example.com",
+          "Type": "A",
+          "SetIdentifier": "us",
+          "Region": "us-east-1",
+          "TTL": 60,
+          "ResourceRecords": [{ "Value": "198.51.100.20" }]
+        }
+      }
+    ]
+  }
+  Check: the SetIdentifier values must be unique in the group. The Region field is what makes these latency records. A good answer also says that a health check can be added to each record, so that an unhealthy Region is skipped.
+grader: manual-review
+status: PUBLISHED
