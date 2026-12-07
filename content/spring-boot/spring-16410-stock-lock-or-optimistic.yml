@@ -1,0 +1,36 @@
+id: spring-16410-stock-lock-or-optimistic
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Locking Stock Changes in a 2.x Shop
+skills:
+- jpa
+- locking
+- transactions
+objectives:
+- Locking Stock Changes in a 2.x Shop
+statement: 'A team runs a shop on Spring Boot 2.7. Stock changes happen in about one order out of a hundred at the same moment, and an order must never fail because another order was processed first. Choose between: (a) a pessimistic write lock, (b) an optimistic @Version field with a retry, and (c) a single UPDATE statement that subtracts the quantity only when enough stock is left. Recommend one, say when you would not use the other two, and name the main cost of your choice.'
+examples:
+- input: 'Scenario: Locking Stock Changes in a 2.x Shop'
+  output: A recommendation with the trade-offs of the pessimistic lock and optimistic version, a when-not-to-use section, and the main cost.
+reference_links:
+- https://docs.spring.io/spring-data/jpa/reference/jpa/locking.html
+- https://docs.spring.io/spring-boot/reference/
+- https://hibernate.org/orm/documentation/
+concepts:
+- SPRING_BOOT.pessimistic-locking
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Recommendation: (c), a conditional UPDATE, when the change is only subtracting stock. The database checks and changes the number in one step, so no read-modify-write window exists and no lock has to be held in Java code.
+
+  Why not (a) here: the lock works and is correct, but every order waits for the row lock, and the transaction must stay open while the code runs. It is a good fit when the code between read and write is complicated and must not be interleaved.
+
+  Why not (b) here: optimistic locking is fine when conflicts are rare. Here an order could fail after the customer has paid, which the team does not accept, and the retry logic adds code.
+
+  Main cost of (c): the business rule (stock cannot go below zero) lives in the SQL, so it must be tested and kept in one place. Use (a) when the rule needs several steps that must all see the same row, and (b) when conflicts are rare and a clear retry is acceptable.
+grader: manual-review
+status: PUBLISHED

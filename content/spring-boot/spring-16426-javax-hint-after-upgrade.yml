@@ -1,0 +1,47 @@
+id: spring-16426-javax-hint-after-upgrade
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: A Timeout Hint After the Boot 3 Upgrade
+skills:
+- jpa
+- locking
+- transactions
+objectives:
+- A Timeout Hint After the Boot 3 Upgrade
+statement: |
+  A team moved a Spring Boot 2.7 service to Spring Boot 3.2. The code compiles and starts. Under load, requests for one product wait for a long time, and the 3-second timeout that the team set never seems to apply. The repository method is:
+
+  ```java
+  import jakarta.persistence.LockModeType;
+  import jakarta.persistence.QueryHint;
+  import org.springframework.data.jpa.repository.Lock;
+  import org.springframework.data.jpa.repository.QueryHints;
+
+  @Lock(LockModeType.PESSIMISTIC_WRITE)
+  @QueryHints(@QueryHint(name = "javax.persistence.lock.timeout", value = "3000"))
+  Optional<Product> findByIdForUpdate(@Param("id") Long id);
+  ```
+
+  Name the cause in one sentence and give the fix. Say why the compiler did not catch it.
+examples:
+- input: 'Scenario: A Timeout Hint After the Boot 3 Upgrade'
+  output: One-sentence cause (javax hint name in Boot 3, not checked by the compiler), the renamed hint, and a test that proves the timeout works.
+reference_links:
+- https://docs.spring.io/spring-data/jpa/reference/jpa/locking.html
+- https://docs.spring.io/spring-boot/reference/
+- https://jakarta.ee/specifications/persistence/
+concepts:
+- SPRING_BOOT.pessimistic-locking
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the hint name still uses the javax prefix from the Boot 2 code. The name is only a string, so the compiler does not check it. Hibernate 6 in Boot 3 reads the jakarta name, so the timeout is not applied and the wait is the database default.
+
+  Fix: change the name to jakarta.persistence.lock.timeout. Add a test that holds the row lock in a second transaction and checks that the request fails after about 3 seconds. Also search the code for other hint names that start with javax.persistence. A search that changes only the import lines misses strings.
+grader: manual-review
+status: PUBLISHED

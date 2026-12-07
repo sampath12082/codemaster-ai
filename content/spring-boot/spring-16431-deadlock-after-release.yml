@@ -1,0 +1,35 @@
+id: spring-16431-deadlock-after-release
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Deadlocks Between Two Stock Updates
+skills:
+- jpa
+- locking
+- transactions
+objectives:
+- Deadlocks Between Two Stock Updates
+statement: A Spring Boot 3.2 service that moves stock between two warehouses started to log deadlock errors at peak time. The code for a transfer locks the source product row, then locks the target product row. A second transfer runs the other way, from the target to the source, and it locks the target row first. The database kills one of the two transactions, and the caller sees an error. Name the cause, the check you would make first, and the fix you would ship first.
+examples:
+- input: 'Scenario: Deadlocks Between Two Stock Updates'
+  output: Cause (opposite lock order, deadlock), a check on the deadlock report, and the fix (sorted lock order and a retry).
+reference_links:
+- https://docs.spring.io/spring-data/jpa/reference/jpa/locking.html
+- https://docs.spring.io/spring-boot/reference/
+- https://jakarta.ee/specifications/persistence/
+concepts:
+- SPRING_BOOT.pessimistic-locking
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the two transactions lock the same two rows in opposite orders. Transaction 1 holds A and waits for B, while transaction 2 holds B and waits for A. Neither can move on, so the database detects a deadlock and rolls one back.
+
+  First check: confirm in the database log or deadlock report that the two statements lock the same two rows in different orders. Look at the order of the ids in each transfer.
+
+  First fix: always lock the rows in one fixed order, for example by ascending id. Sort the two ids in the service method before the first lock, so both transfers lock the lower id first. Also catch the deadlock error at the caller and retry the transfer once or twice with a short pause, because a retry after rollback is safe for this operation. Keep the transaction short.
+grader: manual-review
+status: PUBLISHED

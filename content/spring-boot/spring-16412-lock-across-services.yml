@@ -1,0 +1,35 @@
+id: spring-16412-lock-across-services
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: A Lock Shared by Two Services
+skills:
+- jpa
+- locking
+- transactions
+objectives:
+- A Lock Shared by Two Services
+statement: A team runs two Spring Boot 2.7 services. The order service and the warehouse service each read and change the same product row in one shared database. The order service takes a PESSIMISTIC_WRITE lock on the product row, then calls the warehouse service over HTTP to reserve a box, and then commits. Review this design. Name the risks, and propose a change that keeps the stock correct.
+examples:
+- input: 'Scenario: A Lock Shared by Two Services'
+  output: Risks (lock held across HTTP, shared table, no single transaction) and a design with one owner, short local transactions and a stored status.
+reference_links:
+- https://docs.spring.io/spring-data/jpa/reference/jpa/locking.html
+- https://docs.spring.io/spring-boot/reference/
+- https://hibernate.org/orm/documentation/
+concepts:
+- SPRING_BOOT.pessimistic-locking
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Risks:
+  - The lock lasts across an HTTP call, so every order for the product waits on a network call. A slow or failing warehouse service blocks the database row.
+  - Two services now share one table and one lock. A change in one service can break the other, and the schema becomes a shared contract.
+  - A failure after the HTTP call can leave the reservation done but the order rolled back, or the other way round. The lock does not fix this, because there is no single transaction across both services.
+
+  Better design: keep the stock change inside one service that owns the table. The order service makes a short local transaction that reserves stock with a conditional update or a short lock, commits, and then publishes a reservation request to the warehouse, with a stored status and a retry. Use the lock only inside the owning service, and keep the transaction free of network calls.
+grader: manual-review
+status: PUBLISHED

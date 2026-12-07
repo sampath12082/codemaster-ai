@@ -1,0 +1,77 @@
+id: spring-16425-per-row-lock-output
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Locks Are Per Row
+skills:
+- jpa
+- locking
+- transactions
+objectives:
+- Locks Are Per Row
+statement: This program is a plain Java model of row locks. It is not Spring code. The map owners remembers which name holds the lock on each row id. A lock on a free row, or on a row already held by the same name, returns true. Any other lock returns false. Read the code and predict the five printed lines.
+reference_links:
+- https://docs.spring.io/spring-data/jpa/reference/jpa/locking.html
+- https://docs.spring.io/spring-boot/reference/
+- https://jakarta.ee/specifications/persistence/
+concepts:
+- SPRING_BOOT.pessimistic-locking
+quiz:
+  snippet: |
+    import java.util.HashMap;
+    import java.util.Map;
+
+    public class Main {
+        static Map<Integer, String> owners = new HashMap<>();   // row id -> name holding its lock
+
+        static boolean lock(int rowId, String who) {
+            String holder = owners.get(rowId);
+            if (holder == null || holder.equals(who)) {
+                owners.put(rowId, who);
+                return true;
+            }
+            return false;
+        }
+
+        public static void main(String[] args) {
+            System.out.println(lock(1, "A"));   // row 1 is free
+            System.out.println(lock(2, "B"));   // row 2 is free, a different row
+            System.out.println(lock(1, "B"));   // row 1 is held by A
+            System.out.println(lock(2, "A"));   // row 2 is held by B
+            System.out.println(lock(1, "A"));   // A already holds row 1
+        }
+    }
+  options:
+  - |
+    true
+    true
+    false
+    false
+    true
+  - |
+    true
+    false
+    false
+    false
+    true
+  - |
+    true
+    true
+    true
+    true
+    true
+  - |
+    true
+    true
+    false
+    true
+    true
+  answer: 0
+  explanation: 'Row 1 is free, so A gets it: true. Row 2 is a different row and also free, so B gets it: true. B asks for row 1, which A holds: false. A asks for row 2, which B holds: false. A asks for row 1 again, which A already holds: true. The lesson is that a row lock is per row. Two writers on different rows do not wait for each other. Two writers on the same row do.'
+grader: quiz
+status: PUBLISHED

@@ -1,0 +1,36 @@
+id: spring-16409-last-seat-two-clicks
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Two Clicks for the Last Seat
+skills:
+- jpa
+- locking
+- transactions
+objectives:
+- Two Clicks for the Last Seat
+statement: A small cinema site runs on Spring Boot 2.7 with Spring Data JPA. Only one seat is left for the 19:00 show. Two users click Book at the same moment, and both requests read the seat as free. Explain to the interviewer how you would stop a double booking with a pessimistic lock, which parts of the code change, and what happens to the second user.
+examples:
+- input: 'Scenario: Two Clicks for the Last Seat'
+  output: Lock the seat row, one transaction for check and update, the second request waits and gets a clear message, a lock timeout, and a short transaction.
+reference_links:
+- https://docs.spring.io/spring-data/jpa/reference/jpa/locking.html
+- https://docs.spring.io/spring-boot/reference/
+- https://hibernate.org/orm/documentation/
+concepts:
+- SPRING_BOOT.pessimistic-locking
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A strong answer covers these points:
+  - Read the seat with a lock mode of PESSIMISTIC_WRITE in a repository method, so the first request holds the row.
+  - Put the read, the check that the seat is free, and the update in one @Transactional service method.
+  - The second request waits on the same row. When the first commits, the second reads the seat as booked and returns a clear "seat taken" answer.
+  - Set a lock timeout hint (javax.persistence.lock.timeout in 2.x, in milliseconds) so that the second request does not wait for ever. It then fails with a lock error that the controller turns into a friendly message.
+  - Keep the transaction short. Do not call a payment service inside the locked part.
+  - Trade-off: a lock makes the second user wait, which is acceptable for a small site. For very busy sites, an atomic conditional update may fit better.
+grader: manual-review
+status: PUBLISHED

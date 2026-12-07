@@ -1,0 +1,70 @@
+id: spring-16428-email-out-of-locked-transaction
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Taking a Network Call Out of the Lock
+skills:
+- jpa
+- locking
+- transactions
+objectives:
+- Taking a Network Call Out of the Lock
+statement: |
+  A ticket service in Spring Boot 3.0 reserves a ticket and sends a confirmation email. The whole method runs in one transaction, so the row lock is held while the email is sent. The current code is:
+
+  ```java
+  @Service
+  public class TicketService {
+
+      private final TicketRepository tickets;
+      private final Mailer mailer;
+
+      public TicketService(TicketRepository tickets, Mailer mailer) {
+          this.tickets = tickets;
+          this.mailer = mailer;
+      }
+
+      @Transactional
+      public void reserve(Long ticketId, String email) {
+          Ticket ticket = tickets.findByIdForUpdate(ticketId).orElseThrow();
+          ticket.setOwnerEmail(email);
+          mailer.sendConfirmation(email, ticketId);   // a network call while the lock is held
+      }
+  }
+  ```
+
+  Refactor the code so that the lock covers only the database work. Show the new service method and say where the email is sent and why.
+examples:
+- input: 'Scenario: Taking a Network Call Out of the Lock'
+  output: A short @Transactional service method, the email sent by the caller after commit, and a reason based on lock length.
+reference_links:
+- https://docs.spring.io/spring-data/jpa/reference/jpa/locking.html
+- https://docs.spring.io/spring-boot/reference/
+- https://jakarta.ee/specifications/persistence/
+concepts:
+- SPRING_BOOT.pessimistic-locking
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Service method, with the lock inside a short transaction:
+
+      @Transactional
+      public void reserveTicket(Long ticketId, String email) {
+          Ticket ticket = tickets.findByIdForUpdate(ticketId).orElseThrow();
+          ticket.setOwnerEmail(email);
+      }
+
+  Caller, with no transaction around the email:
+
+      public void reserve(Long ticketId, String email) {
+          ticketService.reserveTicket(ticketId, email);   // commits and releases the lock here
+          mailer.sendConfirmation(email, ticketId);       // sent after the lock is released
+      }
+
+  The email is sent after the commit. The lock is held only for the database work, so other ticket requests do not wait for the mail server. If the email fails, the reservation is still kept, and the team can retry the email from a stored status. Calling the mailer inside the transaction is the mistake to avoid.
+grader: manual-review
+status: PUBLISHED

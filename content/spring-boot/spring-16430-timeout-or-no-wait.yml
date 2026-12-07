@@ -1,0 +1,35 @@
+id: spring-16430-timeout-or-no-wait
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Waiting or Failing Fast on a Row Lock
+skills:
+- jpa
+- locking
+- transactions
+objectives:
+- Waiting or Failing Fast on a Row Lock
+statement: 'A team runs two Spring Boot 3.5 services that use the same PostgreSQL table of product stock. The checkout service changes stock while a customer waits on a page. The nightly restock job changes the same rows in a long batch that can run for minutes. Choose the lock behaviour for each service: wait for a short time, fail at once, or wait for ever. Explain the choice for each service, say when you would not use the other options, and name the main risk for each.'
+examples:
+- input: 'Scenario: Waiting or Failing Fast on a Row Lock'
+  output: Short timed wait for checkout, fail-fast with retry for the batch, why no unlimited wait, and the main risk for each.
+reference_links:
+- https://docs.spring.io/spring-data/jpa/reference/jpa/locking.html
+- https://docs.spring.io/spring-boot/reference/
+- https://jakarta.ee/specifications/persistence/
+concepts:
+- SPRING_BOOT.pessimistic-locking
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Checkout: wait for a short time, such as 2 seconds, with the jakarta.persistence.lock.timeout hint. A customer can tolerate a short wait, but not an unlimited one, and a clear error can be shown if the wait ends. Do not use wait-for-ever, because a stuck request holds a connection and a user keeps waiting. The main risk is the error rate during peaks, so watch the timeouts and tune the value.
+
+  Nightly restock: fail at once with a timeout of 0, and retry the row later in the batch. A long batch that waits on a checkout lock can block for minutes, and a fast failure lets the job skip a busy row and try again. The main risk is skipped rows, so the job must record them and retry them until all rows are done.
+
+  Do not use a plain wait-for-ever for either service. A lock wait with no limit turns a small contention problem into a stuck system. Also keep both transactions short, so the waits stay short whatever the timeout.
+grader: manual-review
+status: PUBLISHED

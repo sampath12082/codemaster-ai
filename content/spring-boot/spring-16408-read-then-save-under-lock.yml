@@ -1,0 +1,68 @@
+id: spring-16408-read-then-save-under-lock
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Moving a Stock Update Under a Lock
+skills:
+- jpa
+- locking
+- transactions
+objectives:
+- Moving a Stock Update Under a Lock
+statement: |
+  A shop service in Spring Boot 2.7 takes stock for an order. Two orders for the same product can run at the same time, and the stock can go below zero. The current code is:
+
+  ```java
+  @Service
+  public class StockService {
+
+      private final ProductRepository products;
+
+      public StockService(ProductRepository products) {
+          this.products = products;
+      }
+
+      public void takeStock(Long productId, int quantity) {
+          Product product = products.findById(productId).orElseThrow();
+          product.setStock(product.getStock() - quantity);
+          products.save(product);
+      }
+  }
+  ```
+
+  Refactor this code so that the read and the save cannot be interleaved by another order. Show the new repository method, the new service method, and say in one sentence why the lock must stay inside the transaction.
+examples:
+- input: 'Scenario: Moving a Stock Update Under a Lock'
+  output: New lock-annotated repository method, a @Transactional service method with a stock check, and a sentence on why the lock stays inside the transaction.
+reference_links:
+- https://docs.spring.io/spring-data/jpa/reference/jpa/locking.html
+- https://docs.spring.io/spring-boot/reference/
+- https://hibernate.org/orm/documentation/
+concepts:
+- SPRING_BOOT.pessimistic-locking
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Repository method, using the javax-based lock annotation of the 2.x line:
+
+      @Lock(LockModeType.PESSIMISTIC_WRITE)
+      @Query("select p from Product p where p.id = :id")
+      Optional<Product> findByIdForUpdate(@Param("id") Long id);
+
+  Service method:
+
+      @Transactional
+      public void takeStock(Long productId, int quantity) {
+          Product product = products.findByIdForUpdate(productId).orElseThrow();
+          if (product.getStock() < quantity) {
+              throw new IllegalStateException("not enough stock");
+          }
+          product.setStock(product.getStock() - quantity);
+      }
+
+  The row stays locked until the transaction commits, so the second order waits and then reads the new count. The save call is not needed with a managed entity inside a transaction, because changes are written at commit. Keep the method short and do not call other services while the lock is held.
+grader: manual-review
+status: PUBLISHED

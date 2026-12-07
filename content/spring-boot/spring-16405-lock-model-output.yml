@@ -1,0 +1,82 @@
+id: spring-16405-lock-model-output
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Predicting a Simulated Row Lock
+skills:
+- jpa
+- locking
+- transactions
+objectives:
+- Predicting a Simulated Row Lock
+statement: This small Java program is a model of one row lock. It is plain Java, not Spring code. The variable owner holds the name of the transaction that has the lock, or null when the row is free. Read the code. Which lines does the program print?
+reference_links:
+- https://docs.spring.io/spring-data/jpa/reference/jpa/locking.html
+- https://docs.spring.io/spring-boot/reference/
+- https://hibernate.org/orm/documentation/
+concepts:
+- SPRING_BOOT.pessimistic-locking
+quiz:
+  snippet: |
+    import java.util.ArrayList;
+    import java.util.List;
+
+    public class Main {
+        static String owner = null;   // who holds the row lock, or null when free
+
+        static boolean lock(String who) {
+            if (owner == null || owner.equals(who)) {
+                owner = who;
+                return true;
+            }
+            return false;
+        }
+
+        static void commit(String who) {
+            if (who.equals(owner)) {
+                owner = null;
+            }
+        }
+
+        public static void main(String[] args) {
+            List<String> log = new ArrayList<>();
+            log.add("A locks: " + lock("A"));
+            log.add("B locks: " + lock("B"));
+            commit("B");
+            log.add("B locks after B commit: " + lock("B"));
+            commit("A");
+            log.add("B locks after A commit: " + lock("B"));
+            for (String line : log) {
+                System.out.println(line);
+            }
+        }
+    }
+  options:
+  - |
+    A locks: true
+    B locks: false
+    B locks after B commit: false
+    B locks after A commit: true
+  - |
+    A locks: true
+    B locks: true
+    B locks after B commit: true
+    B locks after A commit: true
+  - |
+    A locks: true
+    B locks: false
+    B locks after B commit: false
+    B locks after A commit: false
+  - |
+    A locks: false
+    B locks: true
+    B locks after B commit: true
+    B locks after A commit: true
+  answer: 0
+  explanation: 'A takes the free row, so its lock succeeds. B finds the row held by A, so B gets false. B''s commit does nothing, because B does not hold the lock. So B still gets false. A''s commit frees the row, and then B''s lock succeeds. The model shows the rule of pessimistic locks: a lock stays with its owner until the owner commits, and only the owner can release it.'
+grader: quiz
+status: PUBLISHED

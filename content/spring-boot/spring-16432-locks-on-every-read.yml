@@ -1,0 +1,35 @@
+id: spring-16432-locks-on-every-read
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Locking Every Catalogue Read
+skills:
+- jpa
+- locking
+- transactions
+objectives:
+- Locking Every Catalogue Read
+statement: A team runs a Spring Boot 3.5 product catalogue with mostly reads. A developer proposes to use PESSIMISTIC_READ on every product list and product page, so that the pages always show a consistent price. Review the proposal. Say what is right and wrong with it, and propose a better design for the price on the page.
+examples:
+- input: 'Scenario: Locking Every Catalogue Read'
+  output: What is wrong (locks on every read), what is right (the consistency goal), and a better design using normal reads and locks only on the checkout write path.
+reference_links:
+- https://docs.spring.io/spring-data/jpa/reference/jpa/locking.html
+- https://docs.spring.io/spring-boot/reference/
+- https://jakarta.ee/specifications/persistence/
+concepts:
+- SPRING_BOOT.pessimistic-locking
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  What is wrong: a read lock on every page request holds locks on many rows, makes writers wait, and adds database load for no clear gain. A page that shows a price does not need to stop a price change from happening while it is being read. Most pages are fine with normal, non-locking reads that see the last committed value.
+
+  What is right: the goal of a consistent price is real when a price is used to charge money. That case should be solved at the write or checkout step, not on every read.
+
+  Better design: use normal reads for pages and caching where it helps. At checkout, read the price again inside the transaction that creates the order, and lock the stock row there if stock is changed. Use locks only on the write path, and keep them short. Measure the lock waits in production to confirm the design.
+grader: manual-review
+status: PUBLISHED
