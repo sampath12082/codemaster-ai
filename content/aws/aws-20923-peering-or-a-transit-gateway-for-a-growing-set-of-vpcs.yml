@@ -1,0 +1,34 @@
+id: aws-20923-peering-or-a-transit-gateway-for-a-growing-set-of-vpcs
+technology: AWS
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Peering or a Transit Gateway for a Growing Set of VPCs
+skills:
+- vpc-peering
+- transit-gateway
+- design
+objectives:
+- Compare VPC peering and a transit gateway for a team that will grow, and say when to switch.
+statement: A team has three VPCs that need to talk to each other. The team expects to grow to about ten VPCs over the next year. The VPCs are in one account and one Region. Choose between a set of VPC peering connections and a transit gateway. Explain the trade-offs in plain words, and say at what point you would change your mind.
+examples:
+- input: Three VPCs in one account and Region, expected to grow to about ten
+  output: 'A recommendation with the trade-offs: peering is simple for few pairs and has no hourly hub cost, but the pair count grows fast and peering is not transitive. A transit gateway gives a hub with route tables. Plan a switch when the pair count or the routing rules become hard to manage.'
+reference_links:
+- https://docs.aws.amazon.com/vpc/latest/peering/what-is-vpc-peering.html
+- https://docs.aws.amazon.com/vpc/latest/peering/vpc-peering-routing.html
+- https://docs.aws.amazon.com/vpc/latest/peering/invalid-peering-configurations.html
+- https://docs.aws.amazon.com/vpc/latest/peering/vpc-peering-security-groups.html
+concepts:
+- AWS.vpc-peering
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Peering: a direct link between two VPCs. It has no hub to manage, and traffic goes straight from one VPC to the other. But every pair needs its own connection. Three VPCs need three connections, ten VPCs need 45, and each change means editing routes on both sides. Peering is not transitive, so a VPC cannot use another VPC as a relay.
+  Transit gateway: a hub. Each VPC attaches once, and route tables decide who reaches whom. It adds a monthly charge for the gateway and per-attachment costs, plus charges for data processed. It makes the routing easier to see, and it can separate groups with route tables.
+  Recommendation: for three VPCs that all talk to each other, peering is simple and fine now. Because the team expects ten VPCs, a transit gateway is the better long-term design, and it is worth starting with it if the growth is certain. Say when to switch: when the pair count is hard to track, when routes change often, or when some VPCs must not reach others.
+  Check first: the address ranges must not overlap, because overlap rules out both options at the routing layer.
+  A good answer states the trade-off honestly and does not claim one option is always better.
+grader: manual-review
+status: PUBLISHED

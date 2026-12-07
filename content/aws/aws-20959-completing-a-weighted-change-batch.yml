@@ -1,0 +1,67 @@
+id: aws-20959-completing-a-weighted-change-batch
+technology: AWS
+versions:
+- CURRENT
+type: CODE_COMPLETION
+difficulty: MEDIUM
+level: L3
+title: Completing a Weighted Change Batch
+skills:
+- route-53
+- aws-cli
+- weighted-routing
+objectives:
+- Fill in a weighted record in a Route 53 change batch and explain what a weight means.
+statement: |
+  Complete the JSON change batch below. It creates two weighted A records for the same name. The current version has a weight of 90. Set the weight of the new version so that the two weights have a ratio of 90 to 10. Replace the null value of that Weight with the right number. Then run the command shown.
+
+  Then write one sentence that says whether a weight is a percentage.
+
+  ```json
+  {
+    "Comment": "Canary: current and new version",
+    "Changes": [
+      {
+        "Action": "UPSERT",
+        "ResourceRecordSet": {
+          "Name": "app.example.com",
+          "Type": "A",
+          "SetIdentifier": "current",
+          "Weight": 90,
+          "TTL": 60,
+          "ResourceRecords": [{ "Value": "198.51.100.10" }]
+        }
+      },
+      {
+        "Action": "UPSERT",
+        "ResourceRecordSet": {
+          "Name": "app.example.com",
+          "Type": "A",
+          "SetIdentifier": "new",
+          "Weight": null,
+          "TTL": 60,
+          "ResourceRecords": [{ "Value": "198.51.100.20" }]
+        }
+      }
+    ]
+  }
+  ```
+
+  Command: aws route53 change-resource-record-sets --hosted-zone-id Z0EXAMPLE12345 --change-batch file://change.json
+examples:
+- input: The JSON above, with the null Weight still to fill in
+  output: The new record's Weight set to 10, the same command run, plus a sentence that says weights are ratios, not percentages
+reference_links:
+- https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy.html
+- https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy-failover.html
+- https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy-weighted.html
+- https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy-latency.html
+concepts:
+- AWS.route53-routing-policies
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Fill-in: "Weight": 10 for the record with SetIdentifier new.
+  Sentence: a weight is a relative number, not a percentage. Route 53 compares the weights of the records in the group, so 90 and 10 give a 90 to 10 split. Weights of 9 and 1 would give the same split.
+  Notes: each record in the group needs a different SetIdentifier. Keep the TTL low while testing, but know that resolvers may still hold old answers for up to the TTL. A good answer also says that the split is for DNS answers, so a small number of users may not see the exact ratio.
+grader: manual-review
+status: PUBLISHED

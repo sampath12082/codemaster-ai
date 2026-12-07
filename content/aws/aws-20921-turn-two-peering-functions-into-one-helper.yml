@@ -1,0 +1,68 @@
+id: aws-20921-turn-two-peering-functions-into-one-helper
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Turn Two Peering Functions Into One Helper
+skills:
+- vpc-peering
+- boto3
+- refactoring
+objectives:
+- Refactor duplicated SDK peering code into one parameterised helper.
+statement: |
+  The boto3 code below (boto3 is the AWS SDK for Python, and ec2 is an EC2 client) has two functions that do the same steps: create a peering connection, accept it, and add a route on each side. Only the IDs and ranges differ. Refactor the code so that:
+  - the steps are written once, in one helper function that takes the IDs and ranges as parameters,
+  - peer_app1() and peer_app2() each call the helper with their own values,
+  - the same API calls are made with the same values.
+
+  ```python
+  import boto3
+
+  ec2 = boto3.client("ec2", region_name="eu-west-1")
+
+  def peer_app1():
+      pcx = ec2.create_vpc_peering_connection(VpcId="vpc-0hub0001", PeerVpcId="vpc-0app1001")
+      pcx_id = pcx["VpcPeeringConnection"]["VpcPeeringConnectionId"]
+      ec2.accept_vpc_peering_connection(VpcPeeringConnectionId=pcx_id)
+      ec2.create_route(RouteTableId="rtb-0hub0002", DestinationCidrBlock="10.1.0.0/16", VpcPeeringConnectionId=pcx_id)
+      ec2.create_route(RouteTableId="rtb-0app1002", DestinationCidrBlock="10.0.0.0/16", VpcPeeringConnectionId=pcx_id)
+
+  def peer_app2():
+      pcx = ec2.create_vpc_peering_connection(VpcId="vpc-0hub0001", PeerVpcId="vpc-0app2001")
+      pcx_id = pcx["VpcPeeringConnection"]["VpcPeeringConnectionId"]
+      ec2.accept_vpc_peering_connection(VpcPeeringConnectionId=pcx_id)
+      ec2.create_route(RouteTableId="rtb-0hub0002", DestinationCidrBlock="10.2.0.0/16", VpcPeeringConnectionId=pcx_id)
+      ec2.create_route(RouteTableId="rtb-0app2002", DestinationCidrBlock="10.0.0.0/16", VpcPeeringConnectionId=pcx_id)
+  ```
+
+  Then say in one sentence what you would change to add a third app VPC.
+examples:
+- input: Two functions with the same six steps and different IDs
+  output: One helper, for example peer_and_route(hub_vpc, hub_rtb, hub_cidr, app_vpc, app_rtb, app_cidr), and two one-line calls, one for each app.
+reference_links:
+- https://docs.aws.amazon.com/vpc/latest/peering/what-is-vpc-peering.html
+- https://docs.aws.amazon.com/vpc/latest/peering/vpc-peering-routing.html
+- https://docs.aws.amazon.com/vpc/latest/peering/invalid-peering-configurations.html
+- https://docs.aws.amazon.com/vpc/latest/peering/vpc-peering-security-groups.html
+concepts:
+- AWS.vpc-peering
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  def peer_and_route(hub_vpc_id, hub_rtb_id, hub_cidr, app_vpc_id, app_rtb_id, app_cidr):
+      pcx = ec2.create_vpc_peering_connection(VpcId=hub_vpc_id, PeerVpcId=app_vpc_id)
+      pcx_id = pcx["VpcPeeringConnection"]["VpcPeeringConnectionId"]
+      ec2.accept_vpc_peering_connection(VpcPeeringConnectionId=pcx_id)
+      ec2.create_route(RouteTableId=hub_rtb_id, DestinationCidrBlock=app_cidr, VpcPeeringConnectionId=pcx_id)
+      ec2.create_route(RouteTableId=app_rtb_id, DestinationCidrBlock=hub_cidr, VpcPeeringConnectionId=pcx_id)
+
+  def peer_app1():
+      peer_and_route("vpc-0hub0001", "rtb-0hub0002", "10.0.0.0/16", "vpc-0app1001", "rtb-0app1002", "10.1.0.0/16")
+
+  def peer_app2():
+      peer_and_route("vpc-0hub0001", "rtb-0hub0002", "10.0.0.0/16", "vpc-0app2001", "rtb-0app2002", "10.2.0.0/16")
+  Third app: add one function that calls peer_and_route with the new VPC, route table and range. Good answers keep the helper free of hard-coded IDs.
+grader: manual-review
+status: PUBLISHED

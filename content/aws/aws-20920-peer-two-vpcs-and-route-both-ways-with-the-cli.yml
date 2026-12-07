@@ -1,0 +1,67 @@
+id: aws-20920-peer-two-vpcs-and-route-both-ways-with-the-cli
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Peer Two VPCs and Route Both Ways With the CLI
+skills:
+- vpc-peering
+- aws-cli
+- scripting
+objectives:
+- Script a peering connection with its acceptance and routes on both sides.
+statement: |
+  Write a bash script that peers two VPCs in the same AWS account and Region, accepts the connection, and adds a route on each side. Use the AWS CLI with the ec2 commands.
+
+  Inputs (set as variables at the top of the script):
+  - VPC_A and VPC_B: the two VPC IDs.
+  - RTB_A and RTB_B: the route table ID of each VPC.
+  - CIDR_A and CIDR_B: the address range of each VPC.
+
+  What the script must do:
+  1. Create the peering connection and save its ID in a variable. Use --query to get only the ID.
+  2. Accept the peering connection.
+  3. Add a route in RTB_A for CIDR_B, and a route in RTB_B for CIDR_A. Both point at the peering connection.
+  4. Print the peering connection ID at the end.
+
+  Constraints: no hard-coded IDs inside the commands, and stop at the first error.
+examples:
+- input: VPC_A=vpc-0aaa1111, VPC_B=vpc-0bbb2222, RTB_A=rtb-0aaa3333, RTB_B=rtb-0bbb4444, CIDR_A=10.1.0.0/16, CIDR_B=10.2.0.0/16
+  output: The script prints one peering connection ID such as pcx-0ccc5555. Route table rtb-0aaa3333 has a route to 10.2.0.0/16 through that connection, and rtb-0bbb4444 has a route to 10.1.0.0/16 through it.
+reference_links:
+- https://docs.aws.amazon.com/vpc/latest/peering/what-is-vpc-peering.html
+- https://docs.aws.amazon.com/vpc/latest/peering/vpc-peering-routing.html
+- https://docs.aws.amazon.com/vpc/latest/peering/invalid-peering-configurations.html
+- https://docs.aws.amazon.com/vpc/latest/peering/vpc-peering-security-groups.html
+concepts:
+- AWS.vpc-peering
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  #!/bin/bash
+  # Peer two VPCs in the same account and Region, then add a route on each side.
+  set -euo pipefail
+
+  VPC_A="vpc-0aaa1111"
+  VPC_B="vpc-0bbb2222"
+  RTB_A="rtb-0aaa3333"
+  RTB_B="rtb-0bbb4444"
+  CIDR_A="10.1.0.0/16"
+  CIDR_B="10.2.0.0/16"
+
+  # 1. Create the request and keep only the ID of the new connection.
+  PCX_ID=$(aws ec2 create-vpc-peering-connection --vpc-id "$VPC_A" --peer-vpc-id "$VPC_B"   --query 'VpcPeeringConnection.VpcPeeringConnectionId' --output text)
+
+  # 2. Accept the request. The owner of VPC B must do this for a cross-account link.
+  aws ec2 accept-vpc-peering-connection --vpc-peering-connection-id "$PCX_ID"
+
+  # 3. Each VPC needs its own route to the other VPC's range.
+  aws ec2 create-route --route-table-id "$RTB_A" --destination-cidr-block "$CIDR_B" --vpc-peering-connection-id "$PCX_ID"
+  aws ec2 create-route --route-table-id "$RTB_B" --destination-cidr-block "$CIDR_A" --vpc-peering-connection-id "$PCX_ID"
+
+  # 4. Print the ID for the record.
+  echo "$PCX_ID"
+  Notes: a real run may need the status to show pending-acceptance before the accept call succeeds, so a retry or a short wait is acceptable. set -e stops the script at the first failed command. Any version that uses the same commands, passes the same values and stops on error is correct.
+grader: manual-review
+status: PUBLISHED

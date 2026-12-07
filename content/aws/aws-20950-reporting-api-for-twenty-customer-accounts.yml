@@ -1,0 +1,39 @@
+id: aws-20950-reporting-api-for-twenty-customer-accounts
+technology: AWS
+versions:
+- CURRENT
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Reporting API for Twenty Customer Accounts
+skills:
+- privatelink
+- endpoint-services
+- design
+objectives:
+- Design PrivateLink exposure of one API to many customers with overlapping ranges.
+statement: |
+  A software provider runs a reporting API in its own VPC. Twenty customers, each in a separate AWS account, want private access to it. Some customer address ranges overlap with the provider's range and with each other. No customer may see another customer's traffic or connections.
+
+  Propose a design. Say how the provider exposes the API, how each customer connects, how the overlapping ranges are handled, and how the provider controls who may connect. Explain each term you use in plain words.
+examples:
+- input: Twenty customer accounts, overlapping ranges, one API, no customer sees another
+  output: 'PrivateLink: the provider puts the API behind a Network Load Balancer and creates an endpoint service with acceptance required and an allowed list of customer accounts. Each customer creates an interface endpoint. Overlapping ranges are fine, because the endpoint uses private addresses in the customer''s own VPC.'
+reference_links:
+- https://docs.aws.amazon.com/vpc/latest/privatelink/what-is-privatelink.html
+- https://docs.aws.amazon.com/vpc/latest/privatelink/create-interface-endpoint.html
+- https://docs.aws.amazon.com/vpc/latest/privatelink/create-endpoint-service.html
+- https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-s3.html
+concepts:
+- AWS.private-link
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Exposure: the provider places the API behind a Network Load Balancer and creates an endpoint service from it.
+  Connection: each customer creates an interface endpoint in its own VPC, using its own subnets and security group. The customer's applications then call the endpoint's private addresses or private DNS name.
+  Overlap: PrivateLink works with overlapping ranges, because the customer sees only the endpoint's addresses, not the provider's network. No route exchange is needed between the networks.
+  Control: turn on acceptance for the endpoint service, so each connection request waits until the provider accepts it. Allow only the twenty customer accounts as principals. Use security groups on the provider's load balancer targets, so only the endpoint traffic reaches the API.
+  Isolation: each customer has its own endpoint and its own connection, so one customer does not see another's connection. Logs should record the source of each request.
+  Cost: each endpoint has an hourly and a data charge, so note that in the plan.
+  A good answer does not propose VPC peering for twenty overlapping networks, because overlap rules it out and the routes would be hard to control.
+grader: manual-review
+status: PUBLISHED

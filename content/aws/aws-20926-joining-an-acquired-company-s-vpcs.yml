@@ -1,0 +1,38 @@
+id: aws-20926-joining-an-acquired-company-s-vpcs
+technology: AWS
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Joining an Acquired Company's VPCs
+skills:
+- vpc-peering
+- case-study
+- network-segmentation
+objectives:
+- Plan a narrow peering path between two companies with overlapping address ranges, and test the blocked paths.
+statement: |
+  A software company bought a smaller company. The smaller company had four VPCs in its own AWS account. The larger company has five VPCs in its account. Two of the smaller company's VPCs use the range 10.0.0.0/16, which the larger company also uses. The larger company needs one reporting VPC to read from a database in one of the acquired VPCs, and the acquired company's teams need to keep running. A new rule says that acquired VPCs must not reach the rest of the company except for the reporting path.
+
+  Write a plan in plain words. Cover: how you would connect the reporting path, what you would do about the overlapping ranges, how you would stop the other paths, and how you would test the plan. Explain each term you use.
+examples:
+- input: Two accounts with overlapping ranges, one reporting path needed, all other paths blocked
+  output: A plan that uses a direct peering for the reporting path only, renumbers or replaces the overlapping VPCs, uses route tables and security groups to block other paths, and tests both the allowed and blocked paths.
+reference_links:
+- https://docs.aws.amazon.com/vpc/latest/peering/what-is-vpc-peering.html
+- https://docs.aws.amazon.com/vpc/latest/peering/vpc-peering-routing.html
+- https://docs.aws.amazon.com/vpc/latest/peering/invalid-peering-configurations.html
+- https://docs.aws.amazon.com/vpc/latest/peering/vpc-peering-security-groups.html
+concepts:
+- AWS.vpc-peering
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Reporting path: create one peering connection between the reporting VPC and the one acquired VPC that holds the database. Add routes on both sides only for that pair of ranges. Peering is direct, so it carries only this path, and it does not reach the other acquired VPCs.
+  Overlap: the two acquired VPCs with 10.0.0.0/16 cannot be peered with anything that uses that range. For the reporting path, the reporting VPC must not use the same range as the database VPC. If the database VPC is one of the overlapping ones, move it to a new range, or give the reporting path a service-level connection such as PrivateLink, which works with overlapping ranges.
+  Blocking other paths: do not create peering connections for the other acquired VPCs. Keep their routes out of the company's route tables. Add security group rules that allow only the reporting path. Check that no route exists for the acquired ranges except the one for the reporting path.
+  Testing: from the reporting VPC, test the database connection and confirm it works. From other company VPCs, test the acquired VPCs and confirm they fail. Review the route tables and record the result. Run the check again after each change.
+  Risks: a change in the acquired company's ranges, and teams who assume that all of their VPCs can reach each other. Name the owner of each route table in the plan.
+  A good plan states what the reporting path is, and states clearly what it does not allow.
+grader: manual-review
+status: PUBLISHED

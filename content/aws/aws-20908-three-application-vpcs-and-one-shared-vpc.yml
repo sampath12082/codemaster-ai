@@ -1,0 +1,35 @@
+id: aws-20908-three-application-vpcs-and-one-shared-vpc
+technology: AWS
+versions:
+- CURRENT
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Three Application VPCs and One Shared VPC
+skills:
+- transit-gateway
+- network-segmentation
+- design
+objectives:
+- Design attachment and route table segmentation for a hub and check that two spokes stay apart.
+statement: A company has three application VPCs, named app-1, app-2 and app-3. Each one must reach one shared services VPC. The two teams behind app-1 and app-2 must not reach each other. More VPCs may be added later. Explain the design you would choose. Say how the transit gateway attachments and route tables would be set up, and how you would check that app-1 cannot reach app-2. Explain every term you use in plain words.
+examples:
+- input: Three app VPCs, one shared VPC, no traffic allowed between app-1 and app-2
+  output: A transit gateway with one attachment per VPC, a route table for the app attachments that sees only the shared VPC, and a shared route table that learns each app. Checks use route table views and test connections.
+reference_links:
+- https://docs.aws.amazon.com/vpc/latest/tgw/what-is-transit-gateway.html
+- https://docs.aws.amazon.com/vpc/latest/tgw/tgw-route-tables.html
+- https://docs.aws.amazon.com/vpc/latest/tgw/tgw-vpc-attachments.html
+- https://docs.aws.amazon.com/vpc/latest/tgw/tgw-peering.html
+concepts:
+- AWS.transit-gateway
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A strong answer chooses one transit gateway in the Region, with one attachment per VPC.
+  Segmentation: create a route table for the app attachments (for example app-rt) and one for the shared attachment (shared-rt). Associate each app attachment with app-rt. Associate the shared attachment with shared-rt.
+  Routes: enable propagation from the shared attachment into app-rt, so each app learns the shared range. Enable propagation from each app attachment into shared-rt, so the shared VPC can reply. Do not propagate app-1 into app-rt, and do not propagate app-2 into app-rt, so the apps do not learn each other's ranges.
+  Scale: a new app VPC gets its own attachment, an association with app-rt and a propagation into shared-rt. No other change is needed.
+  Checks: list the routes of app-rt and confirm that no app range is present. Run a test from app-1 to a test address in app-2 and confirm it fails. Run a test from app-1 to shared services and confirm it works. Also check the VPC route tables and security groups.
+  Good answers say what a learner should not rely on: a missing route is not a security control by itself, and a stated rule must be checked after every change.
+grader: manual-review
+status: PUBLISHED

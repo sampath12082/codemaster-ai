@@ -1,0 +1,42 @@
+id: aws-20967-review-a-route-53-setup-with-three-weak-points
+technology: AWS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review a Route 53 Setup With Three Weak Points
+skills:
+- route-53
+- architecture-review
+- dns
+objectives:
+- Review a Route 53 setup with a missing health check, wrong weights and a long TTL.
+statement: |
+  A team sets up its public name for a web app with three things:
+  1. A failover pair where the primary record has no health check.
+  2. A weighted set where the live record has a weight of 0, and the new record has a weight of 100. The team says this is a safe trial.
+  3. A TTL of 86400 seconds (one day) on the records that change during a failover.
+
+  Write a short review. Name the two biggest risks. List three changes in priority order. Say how you would check the changes.
+examples:
+- input: A failover pair with no primary health check, a weighted set with weight 0 on the live record, and a one-day TTL
+  output: 'Risks: the failover never switches, and the weights send all traffic to the new record, so the trial is not safe. Changes: add a health check to the primary, fix the weights to a planned split, and lower the TTL before any change. Check with a test lookup and a controlled failure.'
+reference_links:
+- https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy.html
+- https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy-failover.html
+- https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy-weighted.html
+- https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy-latency.html
+concepts:
+- AWS.route53-routing-policies
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Risk 1: the failover never switches. The primary has no health check, so Route 53 assumes it is healthy. When the app fails, users keep getting the primary address.
+  Risk 2: the weights are wrong for a trial. With a weight of 0 on the live record and 100 on the new one, every user gets the new record. A trial should send only a small share to the new version, so the team can see the result without a full cutover.
+  Change 1: add a health check to the primary, test that it fails when the app is down, and then test the failover.
+  Change 2: set the weights to a planned split, for example 90 and 10, and check the split with several lookups.
+  Change 3: lower the TTL on the records before a change, to a value that suits the team, and note that a one-day TTL means a long wait after any switch.
+  Checks: run a lookup from several networks, check the answers, stop the primary in a test window, and confirm the switch and the time it took.
+  A good review ties each change to the risk it removes.
+grader: manual-review
+status: PUBLISHED

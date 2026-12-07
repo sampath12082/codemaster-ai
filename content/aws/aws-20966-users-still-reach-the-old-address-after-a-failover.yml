@@ -1,0 +1,36 @@
+id: aws-20966-users-still-reach-the-old-address-after-a-failover
+technology: AWS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Users Still Reach the Old Address After a Failover
+skills:
+- route-53
+- dns
+- troubleshooting
+objectives:
+- Explain why DNS caching delays a failover and what to set up before the next one.
+statement: |
+  A failover took place at 10:00. The health check showed the primary as unhealthy at 10:01, and Route 53 began answering with the secondary. Many users still reach the old primary address at 10:30. Some users reach the new address. The record's TTL is 3600 seconds (one hour). The support team asks why the failover is not working.
+
+  Task: Name the most likely cause, explain why some users still see the old address, and say what the team can do now and what it should set up before the next failover.
+examples:
+- input: The timeline and the TTL above
+  output: 'Cause: DNS resolvers and client caches hold the old answer for up to the TTL of one hour. Now: explain the delay and watch the switch finish. Before the next failover: lower the TTL in advance and test the time clients take to move.'
+reference_links:
+- https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy.html
+- https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy-failover.html
+- https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy-weighted.html
+- https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy-latency.html
+concepts:
+- AWS.route53-routing-policies
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: Route 53 changed its answer at 10:01, but DNS resolvers between the user and Route 53 cache the old answer until the TTL expires. With a TTL of 3600 seconds, a resolver can hold the old answer for up to an hour. Users behind that resolver keep reaching the old address until then. Some users use a resolver that has not cached the old answer yet, so they see the new address.
+  Now: tell the support team that the switch in Route 53 worked, and that the remaining delay comes from caching. Watch the traffic until it settles, and do not change the records during the wait, because that adds more cache changes.
+  Before the next failover: lower the TTL on the record well ahead of time, to a value the team can accept, and test how long clients take to move. Know that some clients ignore TTL, so the switch may be uneven.
+  A good answer explains that the health check was fast, and that DNS caching was slow. It does not blame Route 53.
+grader: manual-review
+status: PUBLISHED

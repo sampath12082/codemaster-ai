@@ -1,0 +1,43 @@
+id: aws-20905-two-attached-vpcs-that-cannot-reach-each-other
+technology: AWS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Two Attached VPCs That Cannot Reach Each Other
+skills:
+- transit-gateway
+- routing
+- troubleshooting
+objectives:
+- Find the missing VPC route and explain why the default route captures the traffic.
+statement: |
+  Two application VPCs are both attached to the same transit gateway. A server in app-b (10.2.0.0/16) cannot be reached from app-a (10.1.0.0/16). The transit gateway route table shows routes for both VPCs, because both attachments propagate. The team says the transit gateway is fine. The VPC route tables are below.
+
+  app-a route table (rtb-app-a):
+    10.1.0.0/16    local
+    0.0.0.0/0      igw-0a1b2c3d4e5f60009
+
+  app-b route table (rtb-app-b):
+    10.2.0.0/16    local
+    10.1.0.0/16    tgw-0a1b2c3d4e5f60003
+
+  Task: Name the missing route, give its destination and target, and explain in two sentences why the traffic from app-a goes to the wrong place.
+examples:
+- input: app-a route table and app-b route table, as above
+  output: The missing route is 10.2.0.0/16 with target tgw-0a1b2c3d4e5f60003 in rtb-app-a. The default route sends the traffic to the internet gateway.
+reference_links:
+- https://docs.aws.amazon.com/vpc/latest/tgw/what-is-transit-gateway.html
+- https://docs.aws.amazon.com/vpc/latest/tgw/tgw-route-tables.html
+- https://docs.aws.amazon.com/vpc/latest/tgw/tgw-vpc-attachments.html
+- https://docs.aws.amazon.com/vpc/latest/tgw/tgw-peering.html
+concepts:
+- AWS.transit-gateway
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Missing route: destination 10.2.0.0/16, target tgw-0a1b2c3d4e5f60003, in the route table rtb-app-a.
+  Why: the packets for 10.2.x.x do not match the local route for 10.1.0.0/16, so the only match left is the default route 0.0.0.0/0, which points at the internet gateway. The packets leave through the wrong target and never reach the transit gateway.
+  The transit gateway route table is fine because it already has the route for app-a's range. Routes are needed in the VPC route table of each side that sends traffic. Good answers mention the default route as the reason the traffic goes the wrong way. Also check the security groups and network ACLs after the route is fixed, because they can still block the traffic.
+grader: manual-review
+status: PUBLISHED

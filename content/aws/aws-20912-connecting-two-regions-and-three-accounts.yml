@@ -1,0 +1,40 @@
+id: aws-20912-connecting-two-regions-and-three-accounts
+technology: AWS
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Connecting Two Regions and Three Accounts
+skills:
+- transit-gateway
+- multi-account
+- multi-region
+- case-study
+objectives:
+- Plan a multi-account, two-Region transit gateway design with clear separation and tests.
+statement: |
+  A company has three AWS accounts: network, production and development. Production runs in two Regions. The network account owns the transit gateways. Production VPCs in the second Region must reach a shared database VPC in the first Region. Development VPCs must never reach production. The network team wants to share its transit gateways with the other accounts, instead of creating copies in each account.
+
+  Write a design plan in plain words. Cover: where the transit gateways live, how they are shared, how the route tables separate production from development, how the two Regions are joined, and how you would test the plan before it goes live. Explain each term you use.
+examples:
+- input: Three accounts, two Regions, production and development kept apart, one shared database VPC
+  output: A plan with a transit gateway per Region in the network account, shared to other accounts with AWS Resource Access Manager, separate route tables, a peering attachment between Regions with static routes, and tests before go-live.
+reference_links:
+- https://docs.aws.amazon.com/vpc/latest/tgw/what-is-transit-gateway.html
+- https://docs.aws.amazon.com/vpc/latest/tgw/tgw-route-tables.html
+- https://docs.aws.amazon.com/vpc/latest/tgw/tgw-vpc-attachments.html
+- https://docs.aws.amazon.com/vpc/latest/tgw/tgw-peering.html
+concepts:
+- AWS.transit-gateway
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Location: one transit gateway in each Region, both in the network account. A transit gateway works only inside its Region.
+  Sharing: share each transit gateway with the production and development accounts using AWS Resource Access Manager, so those accounts can attach their VPCs to it. Copies are not needed.
+  Separation: create a production route table and a development route table. Associate production attachments with the production table, and development attachments with the development table. Propagate only the shared database range into the production table, so development never learns production ranges.
+  Two Regions: create a transit gateway peering attachment between the two gateways. Add static routes that send the other Region's ranges through the peering attachment, because routes across a peering attachment are not learned dynamically in the same way.
+  Testing: test from a production VPC in the second Region to the database. Test from a development VPC to a production address and confirm that it fails. Check that the static routes match the VPC ranges, and run a failover drill on the peering path.
+  Risks to name: overlapping ranges between accounts, cost of traffic between Regions, and the need to update static routes when a VPC is added.
+  A good plan states the owner of each part, which is the network team for gateways and route tables.
+grader: manual-review
+status: PUBLISHED

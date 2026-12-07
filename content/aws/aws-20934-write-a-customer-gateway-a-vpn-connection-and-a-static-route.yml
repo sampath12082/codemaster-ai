@@ -1,0 +1,65 @@
+id: aws-20934-write-a-customer-gateway-a-vpn-connection-and-a-static-route
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Write a Customer Gateway, a VPN Connection and a Static Route
+skills:
+- site-to-site-vpn
+- cloudformation
+objectives:
+- Write CloudFormation for a Site-to-Site VPN with static routing and one office route.
+statement: |
+  Write the CloudFormation YAML for the Resources section that creates a Site-to-Site VPN to an existing virtual private gateway, with one static route for the office range.
+
+  Inputs are three parameters:
+  - CustomerGatewayIp (text): the public IP address of the office router.
+  - VpnGatewayId (text): the ID of the existing virtual private gateway.
+  - OfficeCidr (text): the office address range, for example 192.168.0.0/16.
+
+  Resources to create:
+  1. CustomerGateway: type AWS::EC2::CustomerGateway, BGP ASN 65000, IP address from CustomerGatewayIp, type ipsec.1.
+  2. SiteVpn: type AWS::EC2::VPNConnection, type ipsec.1, using the customer gateway and the virtual private gateway from the parameters. Set StaticRoutesOnly to true.
+  3. OfficeRoute: type AWS::EC2::VPNConnectionRoute, for the range in OfficeCidr, attached to SiteVpn.
+
+  Constraints: use Ref for every link between resources and parameters. Write only the Resources section. Do not add route table entries in this template.
+examples:
+- input: CustomerGatewayIp = 203.0.113.12, VpnGatewayId = vgw-0a1b2c3d4e5f60021, OfficeCidr = 192.168.0.0/16
+  output: 'Three resources: CustomerGateway (ipsec.1, ASN 65000), SiteVpn (ipsec.1, static routes only, linked to the gateways) and OfficeRoute (192.168.0.0/16 on SiteVpn).'
+- input: A deployment of the template above
+  output: The VPN connection exists with static routing and lists 192.168.0.0/16. The route table still needs its own entry.
+reference_links:
+- https://docs.aws.amazon.com/directconnect/latest/UserGuide/Welcome.html
+- https://docs.aws.amazon.com/directconnect/latest/UserGuide/direct-connect-gateways.html
+- https://docs.aws.amazon.com/vpn/latest/s2svpn/VPC_VPN.html
+- https://docs.aws.amazon.com/vpn/latest/s2svpn/how_it_works.html
+concepts:
+- AWS.direct-connect-vpn
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Resources:
+    CustomerGateway:
+      Type: AWS::EC2::CustomerGateway
+      Properties:
+        BgpAsn: 65000
+        IpAddress: !Ref CustomerGatewayIp
+        Type: ipsec.1
+
+    SiteVpn:
+      Type: AWS::EC2::VPNConnection
+      Properties:
+        Type: ipsec.1
+        CustomerGatewayId: !Ref CustomerGateway
+        VpnGatewayId: !Ref VpnGatewayId
+        StaticRoutesOnly: true
+
+    OfficeRoute:
+      Type: AWS::EC2::VPNConnectionRoute
+      Properties:
+        DestinationCidrBlock: !Ref OfficeCidr
+        VpnConnectionId: !Ref SiteVpn
+  Check: CustomerGatewayId uses the logical name of the customer gateway resource, which CloudFormation turns into its ID. A good answer states that VPC route tables still need an entry or propagation, because a VPN route alone does not change them.
+grader: manual-review
+status: PUBLISHED

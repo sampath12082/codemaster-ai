@@ -1,0 +1,39 @@
+id: aws-20953-review-an-endpoint-service-with-one-target-in-one-zone
+technology: AWS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review an Endpoint Service With One Target in One Zone
+skills:
+- privatelink
+- resilience
+- architecture-review
+objectives:
+- Review a PrivateLink service with single-zone targets and weak access rules.
+statement: |
+  A provider exposes its service through PrivateLink. The Network Load Balancer has targets in one Availability Zone only. Consumers are in three zones and use interface endpoints in all three. The consumer security groups allow all traffic from 0.0.0.0/0. Acceptance is turned off, so any allowed principal connects at once. There are no alarms for connection state or target health.
+
+  Write a short review. Name the two biggest risks. List three changes in priority order. Say how you would check the changes.
+examples:
+- input: Targets in one zone, open consumer security groups, acceptance off, no alarms
+  output: 'Risks: one zone is a single point of failure, and open security groups and automatic acceptance widen access. Changes: add targets in every zone the consumers use, tighten the security groups, turn on acceptance, and add alarms. Check with a zone failure test and a connection test.'
+reference_links:
+- https://docs.aws.amazon.com/vpc/latest/privatelink/what-is-privatelink.html
+- https://docs.aws.amazon.com/vpc/latest/privatelink/create-interface-endpoint.html
+- https://docs.aws.amazon.com/vpc/latest/privatelink/create-endpoint-service.html
+- https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-s3.html
+concepts:
+- AWS.private-link
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Risk 1: a single point of failure. The load balancer has targets in one zone only. If that zone fails, every consumer loses the service, even though their endpoints are in three zones.
+  Risk 2: widened access. Security groups that allow 0.0.0.0/0 accept any source that can reach them, and turning acceptance off lets any allowed principal connect without review.
+  Change 1: add targets in each zone that the consumers use, and check that load balancing spreads traffic across them.
+  Change 2: tighten the security groups so only the expected endpoint traffic is allowed, and turn acceptance on so each consumer is reviewed.
+  Change 3: add alarms for target health, connection state and pending requests.
+  Checks: run a test with one zone's targets stopped and confirm consumers still get responses. Run a connection test from a consumer that is not on the list and confirm it is refused.
+  A good review explains why the zone and the access rules matter for the same reason: they decide who can reach the service and whether it stays up.
+grader: manual-review
+status: PUBLISHED

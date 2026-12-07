@@ -1,0 +1,38 @@
+id: aws-20911-review-a-flat-transit-gateway-design
+technology: AWS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review a Flat Transit Gateway Design
+skills:
+- transit-gateway
+- architecture-review
+- network-segmentation
+objectives:
+- Review a flat transit gateway design and recommend segmentation by environment.
+statement: |
+  A team built one transit gateway for all of its VPCs. Every attachment uses the default route table, and propagation is on for every attachment. The VPCs include production, staging and developer sandboxes. A developer reports that a sandbox VPC can reach a production database.
+
+  Write a short review. Name the cause. List three changes you would make, in order of priority. Say what you would check after the changes to prove that sandboxes cannot reach production.
+examples:
+- input: One default route table, all attachments associated and propagated, production and sandboxes mixed
+  output: 'Cause: one shared table means every attachment learns every range. Changes: separate route tables by environment, propagate only what each side needs, and test that sandboxes cannot reach production.'
+reference_links:
+- https://docs.aws.amazon.com/vpc/latest/tgw/what-is-transit-gateway.html
+- https://docs.aws.amazon.com/vpc/latest/tgw/tgw-route-tables.html
+- https://docs.aws.amazon.com/vpc/latest/tgw/tgw-vpc-attachments.html
+- https://docs.aws.amazon.com/vpc/latest/tgw/tgw-peering.html
+concepts:
+- AWS.transit-gateway
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: when every attachment uses one route table and propagates into it, every attachment learns every range. A sandbox VPC therefore has a route to the production range, and nothing blocks it at the routing layer.
+  Change 1 (highest priority): create separate route tables, for example prod-rt, staging-rt and sandbox-rt. Associate each attachment with the table for its environment, and propagate only into the tables that should see it.
+  Change 2: keep production and sandboxes apart by design. If some shared service must be reachable by all, give it its own table and add only the routes that are needed.
+  Change 3: review the security groups and network ACLs on the production side, so a route that does exist still cannot open unwanted ports. Routing is not the only control.
+  After the changes: run a test from a sandbox to a production address and confirm that it fails. Run a test from production to the shared service and confirm that it works. Check the route tables and record the result, so the check is repeated after each new attachment.
+  A good review explains why the default table is risky and does not blame the developer.
+grader: manual-review
+status: PUBLISHED

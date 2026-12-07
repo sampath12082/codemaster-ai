@@ -1,0 +1,36 @@
+id: aws-20922-four-app-vpcs-and-one-database-vpc
+technology: AWS
+versions:
+- CURRENT
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Four App VPCs and One Database VPC
+skills:
+- vpc-peering
+- design
+- routing
+objectives:
+- Explain why peering a hub does not give spoke-to-spoke traffic, and pick the direct design.
+statement: |
+  A company has four application VPCs (app-1 to app-4) and one database VPC with the range 10.50.0.0/16. Every app must reach the database. No app must reach another app. A colleague says: "Peer all four apps to one hub VPC. Then the apps can reach each other through the hub, and we only need four connections."
+
+  Say whether the colleague is right. Explain what you would build instead, and why. Explain peering and transitive routing in plain words.
+examples:
+- input: Four app VPCs must reach one database VPC, and apps must not reach each other
+  output: Direct peering from each app to the database VPC, four connections in total, which keeps apps apart. The colleague's hub idea does not give app-to-app traffic, because peering is not transitive.
+reference_links:
+- https://docs.aws.amazon.com/vpc/latest/peering/what-is-vpc-peering.html
+- https://docs.aws.amazon.com/vpc/latest/peering/vpc-peering-routing.html
+- https://docs.aws.amazon.com/vpc/latest/peering/invalid-peering-configurations.html
+- https://docs.aws.amazon.com/vpc/latest/peering/vpc-peering-security-groups.html
+concepts:
+- AWS.vpc-peering
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  The colleague is wrong about the hub. Peering is not transitive, so a packet from app-1 cannot go through the hub VPC on its way to app-2. The hub would need a forwarding device in the middle, and that is a different design with its own risks.
+  Good design for this requirement: peer each app directly with the database VPC. That is four connections. Each app gets a route to 10.50.0.0/16 through its own connection, and the database VPC gets one route for each app range. No app learns another app's range, and no app can reach another app, which is what the requirement asks for.
+  If the apps later need to talk to each other, peering stops scaling, and a transit gateway is the better design. Mention that as the next step, not as the current design.
+  A good answer names the one-hop rule, says why a shared hub is not enough, and states the route entries needed on each side.
+grader: manual-review
+status: PUBLISHED

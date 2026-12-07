@@ -1,0 +1,38 @@
+id: aws-20946-acceptance-queue
+technology: AWS
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Acceptance Queue
+skills:
+- privatelink
+- endpoint-services
+objectives:
+- Trace a status update loop and count the requests in each state.
+statement: A service provider has three connection requests from consumers, and all three start as pending-acceptance. The script below plays the provider. It accepts the requests from vpc-1 and vpc-3 only. Then it counts the accepted requests and lists the pending ones. What does it print?
+reference_links:
+- https://docs.aws.amazon.com/vpc/latest/privatelink/what-is-privatelink.html
+- https://docs.aws.amazon.com/vpc/latest/privatelink/create-interface-endpoint.html
+- https://docs.aws.amazon.com/vpc/latest/privatelink/create-endpoint-service.html
+- https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-s3.html
+concepts:
+- AWS.private-link
+quiz:
+  snippet: |
+    requests = {"vpc-1": "pending-acceptance", "vpc-2": "pending-acceptance", "vpc-3": "pending-acceptance"}
+    for consumer in ["vpc-1", "vpc-3"]:
+        requests[consumer] = "available"
+    available = [c for c in requests if requests[c] == "available"]
+    pending = [c for c in requests if requests[c] == "pending-acceptance"]
+    print("available=" + str(len(available)) + " pending=" + ",".join(pending))
+  options:
+  - available=2 pending=vpc-2
+  - available=1 pending=vpc-1,vpc-3
+  - available=3 pending=none
+  - available=2 pending=vpc-1,vpc-3
+  answer: 0
+  explanation: 'The loop changes the status of vpc-1 and vpc-3 to available. vpc-2 keeps its status of pending-acceptance. The count of available requests is 2, and the only pending one is vpc-2. The output is "available=2 pending=vpc-2". Wrong options mix up the two statuses or forget the change in the loop. In the real service, a provider with acceptance turned on works in the same way: each new consumer waits in the pending state until the provider accepts or rejects it. Use acceptance when each customer must be approved one by one. Turn it off only when the provider trusts every principal that is allowed to connect.'
+grader: quiz
+status: PUBLISHED

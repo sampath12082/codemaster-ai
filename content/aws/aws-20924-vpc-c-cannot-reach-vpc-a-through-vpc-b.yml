@@ -1,0 +1,40 @@
+id: aws-20924-vpc-c-cannot-reach-vpc-a-through-vpc-b
+technology: AWS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: VPC C Cannot Reach VPC A Through VPC B
+skills:
+- vpc-peering
+- troubleshooting
+- routing
+objectives:
+- Diagnose a timeout caused by a peering chain, using the route and status evidence.
+statement: |
+  VPC A (10.1.0.0/16) is peered with VPC B (10.2.0.0/16). VPC B is also peered with VPC C (10.3.0.0/16). An application in C calls a service in A on port 443, and the calls time out. The team checked these things:
+  - Both peering connections show active.
+  - Security groups in A allow traffic from 10.3.0.0/16.
+  - Route tables in B have routes to A and to C, and both point at the right peering connections.
+  - The route table in C has a route to 10.1.0.0/16 that points at the B-to-C peering connection.
+
+  Task: Name the most likely cause, explain why each check is not the problem, and give the fix.
+examples:
+- input: The symptoms and checks above
+  output: 'Cause: VPC peering is not transitive, so traffic from C cannot pass through B to reach A. Fix: add a direct peering between A and C if ranges do not overlap, or move the design to a transit gateway.'
+reference_links:
+- https://docs.aws.amazon.com/vpc/latest/peering/what-is-vpc-peering.html
+- https://docs.aws.amazon.com/vpc/latest/peering/vpc-peering-routing.html
+- https://docs.aws.amazon.com/vpc/latest/peering/invalid-peering-configurations.html
+- https://docs.aws.amazon.com/vpc/latest/peering/vpc-peering-security-groups.html
+concepts:
+- AWS.vpc-peering
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: VPC peering is not transitive. The route in C sends A's range to the B-to-C connection, so the packets reach B. A packet that arrives over one peering connection cannot leave over another one, so B has no valid way to pass it on to A, and the packets are dropped. The calls time out.
+  Why the checks are not the problem: both connections are active, the security groups allow the traffic, and B's routes are correct for B's own traffic. The problem is the design, not a single setting.
+  Fix: create a direct peering connection between A and C, add the routes on both sides, and update the security groups to allow the traffic. If many VPCs need this, use a transit gateway. Remove the route in C that points A's range at the B-to-C connection, because it gives a false sign that the path works.
+  A good answer does not blame the team. It says that a chain of peerings is not a routing path.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,41 @@
+id: aws-20968-releasing-a-new-version-of-a-global-web-app
+technology: AWS
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Releasing a New Version of a Global Web App
+skills:
+- route-53
+- weighted-routing
+- failover
+- case-study
+objectives:
+- Plan a staged release across two Regions with a country rule, a backup and a rollback.
+statement: |
+  A company runs a global web app in two AWS Regions. It is about to release a new version. The company wants three things: a small trial with a few users first, then a step-by-step move to the new version, and a backup Region if the main Region fails. The users in one country must be served from the Region in that country for legal reasons. The release must be finished in about six weeks.
+
+  Write a plan in plain words. Cover: which routing policies you would use for the trial, the steps, the backup, the legal rule and the tests. Explain each term you use, and say how you would roll back if the new version has a problem.
+examples:
+- input: Two Regions, trial release, step-by-step move, backup Region, country rule, six weeks
+  output: A plan that uses weighted records for the trial and the steps, a failover or latency design with health checks for the backup, a geolocation record for the country rule, low TTLs before the change, tests at each step, and a rollback that sets the weight back to the old version.
+reference_links:
+- https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy.html
+- https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy-failover.html
+- https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy-weighted.html
+- https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy-latency.html
+concepts:
+- AWS.route53-routing-policies
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Trial and steps: weighted records for the two versions of the app, for example 95 to 5 for the first day, then 80 to 20, then 50 to 50, then all to the new version. Each step waits for checks to pass.
+  Backup: a health check on each Region's records. If the main Region fails, a failover or latency design moves users to the other Region. Test the switch in a window before the release.
+  Country rule: a geolocation record for the country, pointing at its own Region, with a default record for other countries. Check that the rule holds during the trial and the steps.
+  TTL: lower the TTL on the records a few days before the first step, so that a change reaches users quickly. Remember that caches can still hold old answers for up to the old TTL.
+  Tests: test each step with lookups from several networks, watch error rates, and run one controlled failure of the main Region.
+  Rollback: set the weight of the new version back to 0, and the old version back to 100. Keep the old version running until the last step is safe. Write the rollback steps down before the trial starts.
+  Risks: weights are approximate for small groups, caches delay changes, and the country rule must stay correct after any change.
+  A good plan names the owner of each step and the check that must pass before the next one.
+grader: manual-review
+status: PUBLISHED

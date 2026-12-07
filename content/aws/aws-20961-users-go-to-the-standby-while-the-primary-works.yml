@@ -1,0 +1,36 @@
+id: aws-20961-users-go-to-the-standby-while-the-primary-works
+technology: AWS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Users Go to the Standby While the Primary Works
+skills:
+- route-53
+- health-checks
+- troubleshooting
+objectives:
+- Diagnose a failover that switches for no reason because the health check tests the wrong port.
+statement: |
+  A failover pair has a primary record (203.0.113.10) and a secondary record (198.51.100.10). The primary has a health check set up as an HTTP check on port 80, path /health. The web app only accepts HTTPS on port 443, so port 80 is closed. The team tests the app in a browser, and it loads fine over HTTPS. But Route 53 answers with the secondary for every user, and the health check for the primary shows unhealthy.
+
+  Task: Name the cause, explain why the app can work while the check fails, and give the fix.
+examples:
+- input: The failover pair and the health check settings above
+  output: 'Cause: the health check uses HTTP on port 80, which is closed. Fix: change the check to HTTPS on port 443 with the right path, and confirm it shows healthy before the change is relied on.'
+reference_links:
+- https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy.html
+- https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy-failover.html
+- https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy-weighted.html
+- https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy-latency.html
+concepts:
+- AWS.route53-routing-policies
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the health check tests a port that is closed. The app is healthy on port 443 with HTTPS, but the check looks at port 80 over HTTP, so it fails every time. Route 53 reads the failure and keeps answering with the secondary.
+  Why the app works: the check and the users use different paths. The users reach the app on 443, and the health check does not.
+  Fix: change the health check to HTTPS on port 443, with the path /health (or a path that returns success). Check that the status shows healthy. Then test a real failure in a safe window to confirm that the failover still works when the primary is down.
+  A good answer tells the team to test the check itself, and does not simply remove the health check, which would remove the failover.
+grader: manual-review
+status: PUBLISHED

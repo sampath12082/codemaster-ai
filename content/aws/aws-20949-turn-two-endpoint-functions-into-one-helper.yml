@@ -1,0 +1,83 @@
+id: aws-20949-turn-two-endpoint-functions-into-one-helper
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Turn Two Endpoint Functions Into One Helper
+skills:
+- privatelink
+- boto3
+- refactoring
+objectives:
+- Refactor duplicated SDK endpoint code into one parameterised helper.
+statement: |
+  The boto3 code below (boto3 is the AWS SDK for Python, and ec2 is an EC2 client) has two functions that create an interface endpoint. The only differences are the service name, the security group and the private DNS setting. Refactor the code so that:
+  - the create call is written once, in one helper that takes these three values as parameters,
+  - create_reports_endpoint() and create_orders_endpoint() each call the helper,
+  - the same API call is made with the same values.
+
+  ```python
+  import boto3
+
+  ec2 = boto3.client("ec2", region_name="eu-west-1")
+
+  def create_reports_endpoint():
+      response = ec2.create_vpc_endpoint(
+          VpcId="vpc-0consumer1",
+          VpcEndpointType="Interface",
+          ServiceName="com.amazonaws.vpce.eu-west-1.vpce-svc-0reports01",
+          SubnetIds=["subnet-0aaa0001", "subnet-0bbb0002"],
+          SecurityGroupIds=["sg-0ccc0003"],
+          PrivateDnsEnabled=True,
+      )
+      return response["VpcEndpoint"]["VpcEndpointId"]
+
+  def create_orders_endpoint():
+      response = ec2.create_vpc_endpoint(
+          VpcId="vpc-0consumer1",
+          VpcEndpointType="Interface",
+          ServiceName="com.amazonaws.vpce.eu-west-1.vpce-svc-0orders02",
+          SubnetIds=["subnet-0aaa0001", "subnet-0bbb0002"],
+          SecurityGroupIds=["sg-0ddd0004"],
+          PrivateDnsEnabled=False,
+      )
+      return response["VpcEndpoint"]["VpcEndpointId"]
+  ```
+
+  Then say in one sentence what you would change to add a third service.
+examples:
+- input: Two functions with the same create call and different service names, groups and DNS settings
+  output: One helper, for example create_interface_endpoint(service_name, security_group_id, private_dns), and two one-line functions that call it with their own values.
+reference_links:
+- https://docs.aws.amazon.com/vpc/latest/privatelink/what-is-privatelink.html
+- https://docs.aws.amazon.com/vpc/latest/privatelink/create-interface-endpoint.html
+- https://docs.aws.amazon.com/vpc/latest/privatelink/create-endpoint-service.html
+- https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-s3.html
+concepts:
+- AWS.private-link
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  VPC_ID = "vpc-0consumer1"
+  SUBNETS = ["subnet-0aaa0001", "subnet-0bbb0002"]
+
+  def create_interface_endpoint(service_name, security_group_id, private_dns):
+      response = ec2.create_vpc_endpoint(
+          VpcId=VPC_ID,
+          VpcEndpointType="Interface",
+          ServiceName=service_name,
+          SubnetIds=SUBNETS,
+          SecurityGroupIds=[security_group_id],
+          PrivateDnsEnabled=private_dns,
+      )
+      return response["VpcEndpoint"]["VpcEndpointId"]
+
+  def create_reports_endpoint():
+      return create_interface_endpoint("com.amazonaws.vpce.eu-west-1.vpce-svc-0reports01", "sg-0ccc0003", True)
+
+  def create_orders_endpoint():
+      return create_interface_endpoint("com.amazonaws.vpce.eu-west-1.vpce-svc-0orders02", "sg-0ddd0004", False)
+  Third service: add one more one-line function that calls the helper with its service name, group and DNS setting. The helper does not change. Good answers keep the IDs out of the helper.
+grader: manual-review
+status: PUBLISHED
