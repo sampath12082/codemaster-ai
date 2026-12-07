@@ -1,0 +1,53 @@
+id: aws-20759-m-of-n-alarm-state
+technology: AWS
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Which State the Alarm Reaches
+skills:
+- cloudwatch
+- alarms
+- composite-alarms
+- evaluation
+objectives:
+- Predict the alarm state from the most recent window of points and the datapoints-to-alarm setting.
+statement: An alarm watches a metric with a threshold of 80. It uses 3 evaluation periods, and it needs 2 of them to be breaching before it goes to ALARM. The program below looks at the last 3 of 5 data points, oldest first, and works out the state. What does the program print?
+reference_links:
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/AlarmThatSendsEmail.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/Create_Composite_Alarm.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/APIReference/API_PutMetricAlarm.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/APIReference/API_PutCompositeAlarm.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Anomaly_Detection.html
+concepts:
+- AWS.cloudwatch-alarms
+quiz:
+  snippet: |
+    public class Main {
+        public static void main(String[] args) {
+            // Five data points, oldest first.
+            int[] points = {90, 95, 40, 85, 92};
+            int threshold = 80;
+            int evaluationPeriods = 3;
+            int datapointsToAlarm = 2;
+            // Look only at the most recent evaluationPeriods points.
+            int breaching = 0;
+            for (int i = points.length - evaluationPeriods; i < points.length; i++) {
+                if (points[i] > threshold) {
+                    breaching++;
+                }
+            }
+            String state = breaching >= datapointsToAlarm ? "ALARM" : "OK";
+            System.out.println(state);
+        }
+    }
+  options:
+  - OK
+  - ALARM
+  - INSUFFICIENT_DATA
+  - '2'
+  answer: 1
+  explanation: 'The program prints ALARM. The last three points are 40, 85 and 92. Two of them, 85 and 92, are above 80, and the alarm needs 2 breaching points, so it goes to ALARM. The first two points, 90 and 95, are outside the window and do not count. Option 1 is wrong because the program only prints OK when fewer than two points breach. Option 3 would be right only if no data had arrived. Option 4 prints a count, but the program prints a state. Use this logic to check your own alarm settings: count only the points in the window, and compare with the number the alarm needs.'
+grader: quiz
+status: PUBLISHED

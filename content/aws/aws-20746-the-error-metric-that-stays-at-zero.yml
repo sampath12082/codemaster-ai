@@ -1,0 +1,47 @@
+id: aws-20746-the-error-metric-that-stays-at-zero
+technology: AWS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: The Error Metric That Stays at Zero
+skills:
+- cloudwatch-logs
+- retention
+- logs-insights
+- metric-filters
+objectives:
+- Find why a metric filter never matches, and say what it counts after it is created.
+statement: |
+  A team added a metric filter to count errors in the group /orders/api. The dashboard shows zero errors all day. The app does write error lines, and the team can see them in the log group. The filter was created with this command:
+
+  ```bash
+  aws logs put-metric-filter --log-group-name /orders/api \
+    --filter-name OrderErrors --filter-pattern "error" \
+    --metric-transformations metricName=OrderErrorCount,metricNamespace=Orders,metricValue=1
+  ```
+
+  The app writes its errors with the word ERROR in capitals. Also, the filter was created after yesterday's errors had already been written.
+
+  Find the cause of the zero count. Explain what the filter matches, and what the team should expect from it now. Then write the corrected command.
+examples:
+- input: 'Scenario: The Error Metric That Stays at Zero'
+  output: The case-sensitive pattern (error versus ERROR), the rule that only new events count, and the corrected command
+reference_links:
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatchLogsConcepts.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/Working-with-log-groups-and-streams.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CWL_QuerySyntax.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/MonitoringLogData.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/SubscriptionFilters.html
+concepts:
+- AWS.cloudwatch-logs
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the filter pattern is error in lowercase, but the app writes ERROR in capitals. Metric filter patterns are case sensitive, so the filter matches nothing and the count stays at zero.
+  Expectation: a metric filter counts only events that arrive after it is created. Yesterday's errors are not counted. The new count starts from the time of the change.
+  Fix: change the pattern to ERROR, which matches the text the app writes. Corrected command:
+  aws logs put-metric-filter --log-group-name /orders/api --filter-name OrderErrors --filter-pattern "ERROR" --metric-transformations metricName=OrderErrorCount,metricNamespace=Orders,metricValue=1
+  Check: after the change, generate a known error in a test environment, and confirm the count rises. If old counts are needed, run a Logs Insights query on the past logs instead.
+grader: manual-review
+status: PUBLISHED

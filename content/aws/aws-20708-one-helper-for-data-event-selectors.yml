@@ -1,0 +1,76 @@
+id: aws-20708-one-helper-for-data-event-selectors
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: One Helper for Data Event Selectors
+skills:
+- cloudtrail
+- audit
+- management-events
+- data-events
+objectives:
+- Remove repeated selector blocks by moving them into one helper with parameters.
+statement: |
+  The Python code below builds three advanced event selectors for three buckets. Each one repeats the same three field selectors. Refactor the code so one helper function builds a data event selector from a name, a bucket and a prefix. Keep the same output for the three buckets. Keep the management selector as it is, and send the list in one put_event_selectors call.
+
+  Before:
+
+  ```python
+  selectors = [
+      {"Name": "Management events",
+       "FieldSelectors": [{"Field": "eventCategory", "Equals": ["Management"]}]},
+      {"Name": "Orders",
+       "FieldSelectors": [
+           {"Field": "eventCategory", "Equals": ["Data"]},
+           {"Field": "resources.type", "Equals": ["AWS::S3::Object"]},
+           {"Field": "resources.ARN", "StartsWith": ["arn:aws:s3:::orders-prod/"]}]},
+      {"Name": "Invoices",
+       "FieldSelectors": [
+           {"Field": "eventCategory", "Equals": ["Data"]},
+           {"Field": "resources.type", "Equals": ["AWS::S3::Object"]},
+           {"Field": "resources.ARN", "StartsWith": ["arn:aws:s3:::invoices-prod/"]}]},
+      {"Name": "Receipts",
+       "FieldSelectors": [
+           {"Field": "eventCategory", "Equals": ["Data"]},
+           {"Field": "resources.type", "Equals": ["AWS::S3::Object"]},
+           {"Field": "resources.ARN", "StartsWith": ["arn:aws:s3:::receipts-prod/"]}]},
+  ]
+  ```
+
+  Write the refactored code. Then say what changes if a fourth bucket is added.
+examples:
+- input: 'Scenario: One Helper for Data Event Selectors'
+  output: The refactored code gives the same three data selectors and the management selector, through one helper
+reference_links:
+- https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-concepts.html
+- https://docs.aws.amazon.com/awscloudtrail/latest/userguide/logging-management-events-with-cloudtrail.html
+- https://docs.aws.amazon.com/awscloudtrail/latest/userguide/logging-data-events-with-cloudtrail.html
+- https://docs.aws.amazon.com/awscloudtrail/latest/userguide/view-cloudtrail-events.html
+concepts:
+- AWS.cloudtrail-events
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  def data_selector(name: str, bucket: str) -> dict:
+      # Build one data event selector for all objects in a bucket.
+      return {
+          "Name": name,
+          "FieldSelectors": [
+              {"Field": "eventCategory", "Equals": ["Data"]},
+              {"Field": "resources.type", "Equals": ["AWS::S3::Object"]},
+              {"Field": "resources.ARN", "StartsWith": [f"arn:aws:s3:::{bucket}/"]},
+          ],
+      }
+
+  selectors = [
+      {"Name": "Management events",
+       "FieldSelectors": [{"Field": "eventCategory", "Equals": ["Management"]}]},
+      data_selector("Orders", "orders-prod"),
+      data_selector("Invoices", "invoices-prod"),
+      data_selector("Receipts", "receipts-prod"),
+  ]
+  Adding a fourth bucket is one more call to data_selector, with no copied block to keep in step. The behaviour is the same, because each selector keeps the same three field conditions.
+grader: manual-review
+status: PUBLISHED

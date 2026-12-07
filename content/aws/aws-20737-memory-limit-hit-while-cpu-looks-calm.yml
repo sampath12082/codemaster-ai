@@ -1,0 +1,36 @@
+id: aws-20737-memory-limit-hit-while-cpu-looks-calm
+technology: AWS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Memory Limit Hit While CPU Looks Calm
+skills:
+- cloudwatch
+- metrics
+- dimensions
+- statistics
+objectives:
+- Diagnose a slow API whose CPU graph hides a memory limit and a long metric period.
+statement: An API runs on EC2 instances in an Auto Scaling group. Users report slow responses, and some requests fail. The CloudWatch dashboard shows CPU at about 20 percent. The team checks the default EC2 metrics and sees no memory graph. The instances use basic monitoring, and the dashboard shows points every 5 minutes. Name the likely causes, in order of likelihood. For each cause, say which check confirms it, and what change you would make.
+examples:
+- input: 'Scenario: Memory Limit Hit While CPU Looks Calm'
+  output: Causes in order (missing memory metric with the agent fix, the 5-minute period with detailed monitoring, slow calls, and CPU credits) with the check for each
+reference_links:
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/cloudwatch_concepts.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/working_with_metrics.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/publishingMetrics.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/Statistics-definitions.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/APIReference/API_PutMetricData.html
+concepts:
+- AWS.cloudwatch-metrics
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause 1: memory is the limit, and the team cannot see it. EC2 does not publish memory use as a default metric. The fix is to install the CloudWatch agent on the instances, and publish the memory metric. The check is to look for the memory metric in the agent namespace after the agent starts.
+  Cause 2: the 5-minute period hides short spikes. Basic monitoring sends one point every five minutes. A spike that lasts a minute can disappear in the average. The fix is detailed monitoring, which sends points every minute, for the instances that need it, and a check of the period on the graph.
+  Cause 3: the slowness is in another service, such as a database or a remote call, so CPU stays low. The check is to compare the latency of each call. The fix is to publish the latency of the calls, and use a percentile.
+  Cause 4, if the instances are burstable: a T-family instance can run out of CPU credits, which limits its CPU even though the graph shows low use. The check is the CPU credit metric.
+  Make the first two changes first, because they are cheap and quick to confirm.
+grader: manual-review
+status: PUBLISHED

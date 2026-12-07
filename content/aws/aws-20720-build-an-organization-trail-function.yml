@@ -1,0 +1,64 @@
+id: aws-20720-build-an-organization-trail-function
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Build an Organization Trail Function
+skills:
+- cloudtrail
+- organizations
+- boto3
+objectives:
+- Write a boto3 function that creates and starts an organization trail with validation and checks its input.
+statement: |
+  Write a Python function create_org_audit_trail(bucket_name) that uses boto3 and runs in the management account. It must create an organization trail named org-audit, with multi-region logging and log file validation turned on. It must start logging on that trail. It must return the trail ARN text from the create response.
+
+  Input: bucket_name, a bucket name string such as central-audit-logs-111122223333.
+  Expected result: a string that looks like arn:aws:cloudtrail:us-east-1:111122223333:trail/org-audit, with the account id from your account.
+  Constraints: use only the create_trail and start_logging calls. Do not hard-code the account id. If bucket_name is empty, raise a ValueError before calling AWS.
+
+  Give the function and a short comment that says how you would test it without touching a live organization.
+examples:
+- input: 'Scenario: Build an Organization Trail Function'
+  output: The function returns the trail ARN for org-audit, raises ValueError for an empty bucket name, and starts logging after the trail is created
+reference_links:
+- https://docs.aws.amazon.com/awscloudtrail/latest/userguide/creating-an-organizational-trail.html
+- https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-log-file-validation-intro.html
+- https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-create-and-update-a-trail.html
+- https://docs.aws.amazon.com/organizations/latest/userguide/orgs_introduction.html
+concepts:
+- AWS.cloudtrail-org-trail
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  import boto3
+
+  cloudtrail = boto3.client("cloudtrail")
+
+
+  def create_org_audit_trail(bucket_name: str) -> str:
+      # Check the input first, so a mistake never reaches AWS.
+      if not bucket_name:
+          raise ValueError("bucket_name must not be empty")
+
+      # Create the organization trail. The flags turn on all regions and
+      # log file validation. This call works only from the management
+      # account or a delegated administrator account.
+      created = cloudtrail.create_trail(
+          Name="org-audit",
+          S3BucketName=bucket_name,
+          IsOrganizationTrail=True,
+          IsMultiRegionTrail=True,
+          EnableLogFileValidation=True,
+      )
+
+      # A trail created this way does not record events until logging starts.
+      cloudtrail.start_logging(Name="org-audit")
+
+      # Return the ARN so the caller can store it or show it.
+      return created["TrailARN"]
+
+  Test idea: stub the client with unittest.mock, check that create_trail receives the four flags, that start_logging is called after it, and that an empty name raises ValueError.
+grader: manual-review
+status: PUBLISHED

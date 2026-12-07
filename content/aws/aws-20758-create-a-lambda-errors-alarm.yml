@@ -1,0 +1,60 @@
+id: aws-20758-create-a-lambda-errors-alarm
+technology: AWS
+versions:
+- CURRENT
+type: CODE_COMPLETION
+difficulty: MEDIUM
+level: L3
+title: Create a Lambda Errors Alarm
+skills:
+- cloudwatch
+- alarms
+- boto3
+objectives:
+- Complete a put_metric_alarm call with M-of-N evaluation, a threshold, missing-data handling and an action.
+statement: |
+  Complete the Python function below. It creates an alarm on the Errors metric of the Lambda function orders-processor. The alarm must go to ALARM when 3 of the last 5 one-minute points have 10 or more errors. A minute with no data should count as OK, because no errors means no data for this metric. The alarm action is the SNS topic that is passed in. Fill in the lines marked TODO.
+
+  Then write one sentence that explains why 3 of 5 is better than a single minute for this alarm.
+
+  ```python
+  import boto3
+
+  cloudwatch = boto3.client("cloudwatch")
+
+
+  def create_order_errors_alarm(topic_arn: str) -> None:
+      cloudwatch.put_metric_alarm(
+          AlarmName="orders-lambda-errors",
+          Namespace="AWS/Lambda",
+          MetricName="Errors",
+          Dimensions=[{"Name": "FunctionName", "Value": "orders-processor"}],
+          Statistic="Sum",
+          Period=60,
+          # TODO: set EvaluationPeriods to 5 and DatapointsToAlarm to 3.
+          # TODO: set Threshold to 10, ComparisonOperator to GreaterThanOrEqualToThreshold,
+          #       TreatMissingData to notBreaching, and AlarmActions to [topic_arn].
+      )
+  ```
+examples:
+- input: 'Scenario: Create a Lambda Errors Alarm'
+  output: A reasoned answer that covers the trade-offs, the safe default and a way to check the result
+reference_links:
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/AlarmThatSendsEmail.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/Create_Composite_Alarm.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/APIReference/API_PutMetricAlarm.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/APIReference/API_PutCompositeAlarm.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Anomaly_Detection.html
+concepts:
+- AWS.cloudwatch-alarms
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+          EvaluationPeriods=5,
+          DatapointsToAlarm=3,
+          Threshold=10,
+          ComparisonOperator="GreaterThanOrEqualToThreshold",
+          TreatMissingData="notBreaching",
+          AlarmActions=[topic_arn],
+  Why 3 of 5: one minute with 10 errors can be a short burst that clears by itself. Requiring 3 of the last 5 minutes means the errors last, so the page is worth the sleep. The trade-off is that a real outage is reported a couple of minutes later. The reviewer should check that the comparison operator and the threshold match the rule in the statement, and that the missing-data option is notBreaching as stated.
+grader: manual-review
+status: PUBLISHED

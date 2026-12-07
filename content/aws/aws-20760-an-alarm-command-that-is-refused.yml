@@ -1,0 +1,48 @@
+id: aws-20760-an-alarm-command-that-is-refused
+technology: AWS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: An Alarm Command That Is Refused
+skills:
+- cloudwatch
+- alarms
+- composite-alarms
+- evaluation
+objectives:
+- Find the swapped evaluation and datapoints values that make a put-metric-alarm call fail, and correct them.
+statement: |
+  A team wants an alarm on the 5xx error count of a load balancer. The alarm must go to ALARM when 2 of the last 3 one-minute points are above 20. The engineer ran this command, and it returned an error:
+
+  ```bash
+  aws cloudwatch put-metric-alarm --alarm-name orders-5xx \
+    --namespace AWS/ApplicationELB --metric-name HTTPCode_Target_5XX_Count \
+    --dimensions Name=LoadBalancer,Value=app/orders/50dc6c495c0c9188 \
+    --statistic Sum --period 60 --evaluation-periods 2 --datapoints-to-alarm 3 \
+    --threshold 20 --comparison-operator GreaterThanThreshold \
+    --treat-missing-data notBreaching --alarm-actions arn:aws:sns:us-east-1:111122223333:ops-alerts
+  ```
+
+  Find the cause of the error. Then write the corrected command with the same intent. Explain in one sentence why the number of datapoints to alarm can not be larger than the evaluation periods.
+examples:
+- input: 'Scenario: An Alarm Command That Is Refused'
+  output: The datapoints value is larger than the evaluation periods, so the window is too small; the corrected values are 3 evaluation periods and 2 datapoints
+reference_links:
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/AlarmThatSendsEmail.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/Create_Composite_Alarm.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/APIReference/API_PutMetricAlarm.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/APIReference/API_PutCompositeAlarm.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Anomaly_Detection.html
+concepts:
+- AWS.cloudwatch-alarms
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the command sets --evaluation-periods 2 and --datapoints-to-alarm 3. The alarm can only look at 2 points, so it can never see 3 breaching points. The request is refused.
+  Intent: 2 of the last 3 points, so the evaluation periods must be 3 and the datapoints to alarm must be 2.
+  Corrected command:
+  aws cloudwatch put-metric-alarm --alarm-name orders-5xx --namespace AWS/ApplicationELB --metric-name HTTPCode_Target_5XX_Count --dimensions Name=LoadBalancer,Value=app/orders/50dc6c495c0c9188 --statistic Sum --period 60 --evaluation-periods 3 --datapoints-to-alarm 2 --threshold 20 --comparison-operator GreaterThanThreshold --treat-missing-data notBreaching --alarm-actions arn:aws:sns:us-east-1:111122223333:ops-alerts
+  Why: the datapoints to alarm is the count of breaching points inside the window. A window of 2 cannot hold 3 breaching points, so the setting has to fit inside the evaluation periods.
+grader: manual-review
+status: PUBLISHED

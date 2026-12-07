@@ -1,0 +1,37 @@
+id: aws-20735-the-cpu-graph-looks-fine-but-users-wait
+technology: AWS
+versions:
+- CURRENT
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: The CPU Graph Looks Fine but Users Wait
+skills:
+- cloudwatch
+- metrics
+- dimensions
+- statistics
+objectives:
+- Choose a user-facing metric and a percentile statistic instead of CPU average, and say how to alarm on it.
+statement: A video streaming company runs its player service on a group of EC2 instances. The team's dashboard shows average CPU at 30 percent, and it looks healthy. Support tickets say that videos take many seconds to start during the evening peak. The on-call lead asks you what the team should measure instead, how to measure it, and how to alarm on it. Explain your choice in plain words. Keep it to the metric and the statistic. Do not describe the video player.
+examples:
+- input: 'Scenario: The CPU Graph Looks Fine but Users Wait'
+  output: A user-facing latency metric with a percentile statistic, an alarm on it, and the cost trade-off of per-request values
+reference_links:
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/cloudwatch_concepts.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/working_with_metrics.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/publishingMetrics.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/Statistics-definitions.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/APIReference/API_PutMetricData.html
+concepts:
+- AWS.cloudwatch-metrics
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Problem: CPU is a machine signal. It can be low while users wait for slow calls, for example a call to a database or to a remote service. Average CPU also hides the slow tail. A few slow starts barely change the average.
+  Measure instead: the time from the play request to the first frame, as a value per request, published to CloudWatch with the service name as a dimension, and with the region if needed.
+  Statistic: use a percentile, such as p95 or p99, not the average, because the users who wait are the slow tail. Publish the individual values, because a stored average cannot give a percentile later.
+  Keep CPU as a supporting metric for capacity, not the main signal for users.
+  Alarm: on the p99 time to first frame over a period of one or a few minutes, with an evaluation setting that stops one short spike from paging anyone. Add a second alarm on the error rate.
+  Trade-off: publishing one value per request costs more than publishing one minute summary. Sample the requests if the volume is high, and say so on the dashboard.
+grader: manual-review
+status: PUBLISHED

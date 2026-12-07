@@ -1,0 +1,61 @@
+id: aws-20704-select-object-data-events-for-one-prefix
+technology: AWS
+versions:
+- CURRENT
+type: CODE_COMPLETION
+difficulty: MEDIUM
+level: L3
+title: Select Object Data Events for One Prefix
+skills:
+- cloudtrail
+- event-selectors
+- s3-data-events
+objectives:
+- Write an advanced event selector that limits data events to one S3 prefix.
+statement: |
+  Complete the Python function below. It sets the advanced event selectors on an existing trail. The new selector must record data events for objects under the prefix orders/ in the bucket orders-prod-logs. Fill in the line marked TODO. Use the field name resources.ARN with the StartsWith operator.
+
+  Then write one sentence that says why the function keeps the management selector in the list it sends.
+
+  ```python
+  import boto3
+
+  cloudtrail = boto3.client("cloudtrail")
+
+
+  def use_orders_data_events(trail_name: str) -> None:
+      selectors = [
+          {
+              "Name": "Management events",
+              "FieldSelectors": [
+                  {"Field": "eventCategory", "Equals": ["Management"]},
+              ],
+          },
+          {
+              "Name": "Orders bucket objects",
+              "FieldSelectors": [
+                  {"Field": "eventCategory", "Equals": ["Data"]},
+                  {"Field": "resources.type", "Equals": ["AWS::S3::Object"]},
+                  # TODO: add the prefix filter for orders-prod-logs/orders/
+              ],
+          },
+      ]
+      cloudtrail.put_event_selectors(TrailName=trail_name, AdvancedEventSelectors=selectors)
+  ```
+examples:
+- input: 'Scenario: Select Object Data Events for One Prefix'
+  output: A reasoned answer that covers the trade-offs, the safe default and a way to check the result
+reference_links:
+- https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-concepts.html
+- https://docs.aws.amazon.com/awscloudtrail/latest/userguide/logging-management-events-with-cloudtrail.html
+- https://docs.aws.amazon.com/awscloudtrail/latest/userguide/logging-data-events-with-cloudtrail.html
+- https://docs.aws.amazon.com/awscloudtrail/latest/userguide/view-cloudtrail-events.html
+concepts:
+- AWS.cloudtrail-events
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Missing line: {"Field": "resources.ARN", "StartsWith": ["arn:aws:s3:::orders-prod-logs/orders/"]},
+  The StartsWith operator matches the start of the object ARN, so only objects under the orders/ prefix are recorded.
+  Why keep the management selector: PutEventSelectors replaces the whole set of selectors on the trail. If the function sent only the data selector, the trail would stop recording management events. The reviewer should check that the answer keeps both selectors in one list.
+grader: manual-review
+status: PUBLISHED

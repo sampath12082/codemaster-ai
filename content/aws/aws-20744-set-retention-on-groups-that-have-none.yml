@@ -1,0 +1,58 @@
+id: aws-20744-set-retention-on-groups-that-have-none
+technology: AWS
+versions:
+- CURRENT
+type: CODE_COMPLETION
+difficulty: MEDIUM
+level: L3
+title: Set Retention on Groups That Have None
+skills:
+- cloudwatch-logs
+- retention
+- boto3
+objectives:
+- Complete a paginated loop that sets retention only on groups without one.
+statement: |
+  Complete the Python function below. It looks at every log group in the account. If a group has no retention period, the function sets one, using the number of days passed in. Groups that already have a retention period are left alone. The function returns the number of groups it changed. Fill in the two lines marked TODO.
+
+  Then write one sentence that says why the function skips groups that already have a retention period.
+
+  ```python
+  import boto3
+
+  logs = boto3.client("logs")
+
+
+  def set_retention_where_missing(days: int) -> int:
+      changed = 0
+      paginator = logs.get_paginator("describe_log_groups")
+      for page in paginator.paginate():
+          for group in page["logGroups"]:
+              # TODO: skip this group if it already has a retentionInDays value.
+              # TODO: otherwise set the retention with put_retention_policy, then count the change.
+              pass
+      return changed
+  ```
+examples:
+- input: 'Scenario: Set Retention on Groups That Have None'
+  output: A reasoned answer that covers the trade-offs, the safe default and a way to check the result
+reference_links:
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatchLogsConcepts.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/Working-with-log-groups-and-streams.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CWL_QuerySyntax.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/MonitoringLogData.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/SubscriptionFilters.html
+concepts:
+- AWS.cloudwatch-logs
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+              if "retentionInDays" in group:
+                  continue
+              logs.put_retention_policy(
+                  logGroupName=group["logGroupName"],
+                  retentionInDays=days,
+              )
+              changed += 1
+  Why skip: a group with a retention period already has a rule that someone chose on purpose. Overwriting it would change how long its events are kept, which can break an audit or a support process. The reviewer should check that the paginator is used, so groups past the first page are also covered, and that the count increases only after a successful call.
+grader: manual-review
+status: PUBLISHED

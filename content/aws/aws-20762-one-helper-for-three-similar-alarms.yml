@@ -1,0 +1,89 @@
+id: aws-20762-one-helper-for-three-similar-alarms
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: One Helper for Three Similar Alarms
+skills:
+- cloudwatch
+- alarms
+- boto3
+- refactoring
+objectives:
+- Replace three near-identical put_metric_alarm blocks with one helper and a table of values.
+statement: |
+  The Python code below creates three alarms for one service. The three calls are the same, except for the alarm name, the metric name and the threshold. Refactor the code so one helper builds an alarm from those three values, and a list of three sets of values drives it. Keep the same settings on each alarm: Sum over 60 seconds, 3 evaluation periods, 2 datapoints to alarm, and the same action topic.
+
+  Before:
+
+  ```python
+  import boto3
+
+  cloudwatch = boto3.client("cloudwatch")
+
+  def create_alarms(topic_arn):
+      cloudwatch.put_metric_alarm(
+          AlarmName="orders-5xx", Namespace="AWS/ApplicationELB",
+          MetricName="HTTPCode_Target_5XX_Count", Statistic="Sum", Period=60,
+          EvaluationPeriods=3, DatapointsToAlarm=2, Threshold=20,
+          ComparisonOperator="GreaterThanThreshold", AlarmActions=[topic_arn])
+      cloudwatch.put_metric_alarm(
+          AlarmName="orders-timeouts", Namespace="AWS/ApplicationELB",
+          MetricName="TargetResponseTimeout", Statistic="Sum", Period=60,
+          EvaluationPeriods=3, DatapointsToAlarm=2, Threshold=5,
+          ComparisonOperator="GreaterThanThreshold", AlarmActions=[topic_arn])
+      cloudwatch.put_metric_alarm(
+          AlarmName="orders-rejects", Namespace="AWS/ApplicationELB",
+          MetricName="RejectedConnectionCount", Statistic="Sum", Period=60,
+          EvaluationPeriods=3, DatapointsToAlarm=2, Threshold=50,
+          ComparisonOperator="GreaterThanThreshold", AlarmActions=[topic_arn])
+  ```
+
+  Write the refactored code. Then say what the change makes easier when a fourth alarm is needed.
+examples:
+- input: 'Scenario: One Helper for Three Similar Alarms'
+  output: Refactored code with an ALARM_SPECS table and one helper that keeps the shared settings in one place
+reference_links:
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/AlarmThatSendsEmail.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/Create_Composite_Alarm.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/APIReference/API_PutMetricAlarm.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/APIReference/API_PutCompositeAlarm.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Anomaly_Detection.html
+concepts:
+- AWS.cloudwatch-alarms
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  import boto3
+
+  cloudwatch = boto3.client("cloudwatch")
+
+  # Each row holds the values that differ between the alarms.
+  ALARM_SPECS = [
+      ("orders-5xx", "HTTPCode_Target_5XX_Count", 20),
+      ("orders-timeouts", "TargetResponseTimeout", 5),
+      ("orders-rejects", "RejectedConnectionCount", 50),
+  ]
+
+  def _create_alarm(name, metric_name, threshold, topic_arn):
+      # The settings that are the same for every alarm live here, once.
+      cloudwatch.put_metric_alarm(
+          AlarmName=name,
+          Namespace="AWS/ApplicationELB",
+          MetricName=metric_name,
+          Statistic="Sum",
+          Period=60,
+          EvaluationPeriods=3,
+          DatapointsToAlarm=2,
+          Threshold=threshold,
+          ComparisonOperator="GreaterThanThreshold",
+          AlarmActions=[topic_arn],
+      )
+
+  def create_alarms(topic_arn):
+      for name, metric_name, threshold in ALARM_SPECS:
+          _create_alarm(name, metric_name, threshold, topic_arn)
+  A fourth alarm needs one new row in ALARM_SPECS, with no copied block. A change to the shared settings, such as the period, is made in one place. The behaviour is the same for the three alarms.
+grader: manual-review
+status: PUBLISHED

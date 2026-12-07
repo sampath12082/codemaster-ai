@@ -1,0 +1,37 @@
+id: aws-20765-alarms-fire-every-time-we-deploy
+technology: AWS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Alarms Fire Every Time We Deploy
+skills:
+- cloudwatch
+- alarms
+- composite-alarms
+- evaluation
+objectives:
+- Diagnose latency alarms that fire during every deploy and fix them with evaluation settings, not by ignoring the metric.
+statement: Every deploy of the orders service causes its latency alarm to go to ALARM for about two minutes. The alarm is a single-period alarm on the average latency, with a threshold of 800 milliseconds. The deploy restarts the instances one at a time. Users see no errors during the deploys. The team wants the pages to stop without losing a real latency problem. Describe the checks you would make, in order. Name the most likely cause, and the change you would make to fix it.
+examples:
+- input: 'Scenario: Alarms Fire Every Time We Deploy'
+  output: Checks in order (deploy timing, the cold-start metric, one-period evaluation, missing data, errors), the likely cause (a single period) and the fix
+reference_links:
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/AlarmThatSendsEmail.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/Create_Composite_Alarm.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/APIReference/API_PutMetricAlarm.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/APIReference/API_PutCompositeAlarm.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Anomaly_Detection.html
+concepts:
+- AWS.cloudwatch-alarms
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  1. Check the timing. Compare the alarm's state changes with the deploy times. If they match, the restart is the cause, not a random problem.
+  2. Check the metric. Look at the average latency during a deploy. A restarted instance has a cold cache and slow first requests, which lift the average for a short time.
+  3. Check the evaluation settings. A single period means one slow minute is enough. This is the most likely cause, because the alarm reacts to one short window.
+  4. Check the missing data option. If the restarted instance has no data for a minute, the alarm may flip state. Confirm which option is set, and whether the gap matters.
+  5. Check the errors. The statement says there are no user errors, so this is not a real fault.
+  Fix: use M-of-N evaluation, such as 3 of 5 minutes, so a two-minute deploy window does not page. Keep the single-minute check only for a high-severity latency level. Add a deploy window or a suppression in the deploy pipeline, if the team wants the alarm silent during the change, and state that the suppression must end when the deploy ends.
+grader: manual-review
+status: PUBLISHED
