@@ -1,0 +1,59 @@
+id: aws-21006-write-a-health-check-that-looks-for-text
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Write a Health Check That Looks for Text
+skills:
+- route53
+- health-checks
+- aws-cli
+objectives:
+- Write a Route 53 health check JSON config that matches the text in a response body.
+statement: |
+  Write the JSON file for a Route 53 health check. The file is passed to the create-health-check command with --health-check-config.
+
+  What to build:
+  - The check looks at the HTTPS endpoint shop.example.com on port 443.
+  - The path is /health.
+  - The check is healthy only if the response body contains the text OK. Use the string-match type for this, not a plain HTTPS check.
+  - It runs every 10 seconds, which is the fast interval.
+  - It marks the endpoint unhealthy after 2 failed checks in a row.
+
+  Rules:
+  1. The Type must be HTTPS_STR_MATCH.
+  2. Do not set IPAddress. The check uses the domain name.
+  3. RequestInterval must be 10 and FailureThreshold must be 2.
+
+  Example: the input is the list of values above. The expected output is one JSON object with seven fields: Type, FullyQualifiedDomainName, Port, ResourcePath, SearchString, RequestInterval and FailureThreshold. Show the JSON. Then say in one sentence when you would not use the fast 10 second interval.
+examples:
+- input: 'Scenario: Write a Health Check That Looks for Text'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover.html
+- https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/health-checks-types.html
+- https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover-determining-health-of-endpoints.html
+- https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy.html
+- https://docs.aws.amazon.com/cli/latest/reference/route53/create-health-check.html
+concepts:
+- AWS.route53-health-checks
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  {
+    "Type": "HTTPS_STR_MATCH",
+    "FullyQualifiedDomainName": "shop.example.com",
+    "Port": 443,
+    "ResourcePath": "/health",
+    "SearchString": "OK",
+    "RequestInterval": 10,
+    "FailureThreshold": 2
+  }
+  Notes for the reviewer:
+  - The Type decides which fields are needed. A string-match type needs SearchString. Route 53 reads the start of the response body to find the text.
+  - No IPAddress is set, so the check follows the domain name through DNS.
+  - The fast 10 second interval finds outages sooner, but it costs more per check. Do not use it for a check that only needs to notice an outage in a minute or so, or for many checks on one site.
+  - Save the JSON to a file and pass it with file://. The caller reference must still be unique for each new check.
+grader: manual-review
+status: PUBLISHED

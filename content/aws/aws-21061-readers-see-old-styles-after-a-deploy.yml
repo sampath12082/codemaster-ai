@@ -1,0 +1,40 @@
+id: aws-21061-readers-see-old-styles-after-a-deploy
+technology: AWS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Readers See Old Styles After a Deploy
+skills:
+- cloudfront
+- caching
+- troubleshooting
+objectives:
+- Diagnose why a changed file kept its old copy after an invalidation and set up safer caching.
+statement: |
+  Incident setting: a news site deployed a new stylesheet at 10:00. The file name is still site.css, and the team overwrote the file in the bucket. The team then ran an invalidation for /* at 10:20. Two hours later, many readers still see the old styles. The cache hit ratio on the distribution is high. The origin serves the new file correctly when it is requested directly. The response headers from the origin show Cache-Control: max-age=86400 for site.css.
+
+  Diagnose the cause. Name the evidence you would collect, give the fix for this incident, and the change that stops it from happening again.
+examples:
+- input: 'Scenario: Readers See Old Styles After a Deploy'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-restricting-access-to-s3.html
+- https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/DownloadDistValuesCacheBehavior.html
+- https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/high_availability_origin_failover.html
+- https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/controlling-the-cache-key.html
+- https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Invalidation.html
+concepts:
+- AWS.cloudfront-origins
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the file name did not change, and the origin asks browsers and CloudFront to keep the file for one day. The invalidation was made at 10:20, but the invalidation may not have reached every edge location before some readers requested the file again, or the browsers still hold the old file for up to one day. The high hit ratio shows that most requests are answered from the cache, so the old copy keeps being served.
+  Evidence:
+  - Run curl -I on the CloudFront URL for site.css. Read the Age and X-Cache headers, and the Cache-Control value. An Age that counts up shows a cached copy.
+  - Check the invalidation status in the console, and confirm it completed.
+  - Compare the file's content from the origin and from a browser with a fresh reload.
+  Fix for this incident: create a new invalidation for /site.css, wait for it to finish, and tell readers to reload. Confirm with curl that the Age has reset.
+  Prevent: give new versions of files a new name, such as site.abc123.css, from a build hash. Set a shorter Cache-Control on files that change, and keep the long time only for hashed names. Do not rely on invalidation for normal deploys, because it takes time and has a cost.
+grader: manual-review
+status: PUBLISHED

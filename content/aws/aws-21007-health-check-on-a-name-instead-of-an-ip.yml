@@ -1,0 +1,55 @@
+id: aws-21007-health-check-on-a-name-instead-of-an-ip
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Health Check on a Name Instead of an IP
+skills:
+- route53
+- health-checks
+- refactoring
+objectives:
+- Refactor a health check that is tied to an IP address and plain HTTP.
+statement: |
+  A teammate set up this health check for the public site www.example.com.
+
+  ```json
+  {
+    "Type": "HTTP",
+    "IPAddress": "203.0.113.10",
+    "Port": 80,
+    "RequestInterval": 30,
+    "FailureThreshold": 3
+  }
+  ```
+
+  The site now accepts only HTTPS. The servers are replaced from time to time, so the IP address changes. Refactor the config so it follows the site name, checks HTTPS on port 443, and calls the path /health. Keep the 30 second interval and the threshold of 3.
+
+  Show the new JSON. Then say in two sentences what was wrong with the old config.
+examples:
+- input: 'Scenario: Health Check on a Name Instead of an IP'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover.html
+- https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/health-checks-types.html
+- https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover-determining-health-of-endpoints.html
+- https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy.html
+- https://docs.aws.amazon.com/cli/latest/reference/route53/create-health-check.html
+concepts:
+- AWS.route53-health-checks
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  {
+    "Type": "HTTPS",
+    "FullyQualifiedDomainName": "www.example.com",
+    "Port": 443,
+    "ResourcePath": "/health",
+    "RequestInterval": 30,
+    "FailureThreshold": 3
+  }
+  What was wrong: the check was tied to one fixed IP address, so after a server change it tested the wrong machine. It also used plain HTTP on port 80, which the site no longer answers, so the check would fail even when the site was healthy.
+  Note: use a health path that tests the application, not a page that a CDN can serve from its own cache. Otherwise the check can pass while the origin is down.
+grader: manual-review
+status: PUBLISHED

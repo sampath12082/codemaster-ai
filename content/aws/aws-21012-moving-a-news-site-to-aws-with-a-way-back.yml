@@ -1,0 +1,39 @@
+id: aws-21012-moving-a-news-site-to-aws-with-a-way-back
+technology: AWS
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Moving a News Site to AWS With a Way Back
+skills:
+- route53
+- migration
+- failover
+objectives:
+- Plan a DNS cutover with health checks, a short TTL and a tested fallback.
+statement: |
+  Case setting: a regional news site runs in its own data center. The company is moving the public site to AWS over one month. During the first month, the old data center must stay ready as a fallback if the new site has a serious fault. Readers use the name www.news.example.com. The new site runs on a load balancer in one AWS Region. The old site has a fixed public IP address.
+
+  Design the DNS side of the move. Cover the records and their types, the health checks and what each one watches, the record TTL plan before and during the cutover, how the fallback works, and how the team tests the fallback before the move. Explain each choice in plain words, and say what you would not do.
+examples:
+- input: 'Scenario: Moving a News Site to AWS With a Way Back'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover.html
+- https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/health-checks-types.html
+- https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover-determining-health-of-endpoints.html
+- https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy.html
+- https://docs.aws.amazon.com/cli/latest/reference/route53/create-health-check.html
+concepts:
+- AWS.route53-health-checks
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Records: a failover pair for www.news.example.com. The primary is the new AWS load balancer, as an alias record that uses target health. The secondary is the old data center's IP address. The name is served by Route 53 for the whole move.
+  Health checks: an HTTPS check on a health path of the new site, on port 443. Attach it to the primary. The old data center gets its own check, so the team sees its state, even though it is the secondary.
+  TTL plan: before the cutover, lower the TTL to 60 seconds, and wait for the old TTL to pass. After the cutover, keep the TTL short for the first weeks, then raise it once the site is stable.
+  Fallback: if the new site is unhealthy, Route 53 answers with the old data center. The fallback works only if the data center's firewall allows the checkers and the site is still up.
+  Test: plan a failover test in a quiet period, from outside the network with dig. Check that both directions work, and that the new site returns when its check passes again.
+  Do not: remove the old data center before the fallback has been tested, and do not leave a one-day TTL in place during a move.
+grader: manual-review
+status: PUBLISHED

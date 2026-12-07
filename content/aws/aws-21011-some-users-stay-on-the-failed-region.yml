@@ -1,0 +1,40 @@
+id: aws-21011-some-users-stay-on-the-failed-region
+technology: AWS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Some Users Stay on the Failed Region
+skills:
+- route53
+- dns
+- troubleshooting
+objectives:
+- Diagnose why one network kept a failed address after a Route 53 failover.
+statement: |
+  Incident setting: the main Region of a web app failed at 14:00. The Route 53 failover switched most users to the standby Region within about two minutes. The health check showed the change on time. But one office network kept getting errors for about 50 minutes. Users on other networks did not see the problem. The record TTL is 3600 seconds (one hour). The app runs on Java servers that look up the host name once and then reuse the address.
+
+  Diagnose the likely cause. Name the evidence you would collect, give the fix for this incident, and the change that stops it from happening again.
+examples:
+- input: 'Scenario: Some Users Stay on the Failed Region'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover.html
+- https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/health-checks-types.html
+- https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover-determining-health-of-endpoints.html
+- https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy.html
+- https://docs.aws.amazon.com/cli/latest/reference/route53/create-health-check.html
+concepts:
+- AWS.route53-health-checks
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Likely cause: the office network uses a DNS resolver that keeps the old answer until the TTL runs out, or the app itself caches the address. Only one network is affected, which points to a cache close to those users, not to Route 53.
+  Evidence:
+  - From a machine on the office network, run dig www.example.com and read the answer and its remaining TTL. If the old IP comes back with a TTL still counting down, the resolver is caching it.
+  - Run the same dig against a Route 53 name server, if you can reach one. If that returns the standby IP, Route 53 is correct, and the cache is the problem.
+  - Check the app's logs for the connection address. A Java process can cache a DNS result for a set time, and a long-lived connection pool can keep old connections open.
+  Fix for this incident: flush the resolver cache where the team can, restart the app servers so they look up the name again, and confirm the answer is the standby IP.
+  Prevent: lower the TTL before any planned risky change. Set the app's DNS cache time to a short value. Make connection pools close and reopen connections after a set time. Add a runbook step that checks DNS from the affected networks during a failover test.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,42 @@
+id: aws-21004-users-still-reach-the-failed-server
+technology: AWS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Users Still Reach the Failed Server
+skills:
+- route53
+- failover
+- health-checks
+objectives:
+- Find why a failover record kept answering with a failed endpoint and fix it.
+statement: |
+  A web server in Region A stopped at 09:00. The health check hc-aa11 showed Unhealthy at 09:03. At 09:30 some users still reach the old server. The team checks the record set for www.example.com:
+
+  - Record A, failover PRIMARY, value 203.0.113.10. No health check is attached to this record.
+  - Record B, failover SECONDARY, value 198.51.100.20. Health check hc-aa11 is attached to this record.
+  - The TTL on both records is 86400 seconds (one day).
+
+  Find the causes that keep users on the failed server. Give the fix for each cause. Then say how you would test the fix from outside the network before you rely on it.
+examples:
+- input: 'Scenario: Users Still Reach the Failed Server'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover.html
+- https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/health-checks-types.html
+- https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover-determining-health-of-endpoints.html
+- https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy.html
+- https://docs.aws.amazon.com/cli/latest/reference/route53/create-health-check.html
+concepts:
+- AWS.route53-health-checks
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause 1: the health check is attached to the wrong record. Route 53 uses the health of the PRIMARY record to decide whether to answer with it. A PRIMARY record with no health check is treated as healthy, so Route 53 keeps answering with 203.0.113.10 even though hc-aa11 is Unhealthy.
+  Fix 1: attach hc-aa11 to the PRIMARY record. Remove it from the SECONDARY record unless it has its own purpose, or give the secondary its own check for its own endpoint.
+  Cause 2: the TTL is 86400 seconds. DNS resolvers keep an answer until the TTL runs out, so users keep the old IP for up to a day, even after Route 53 changes its answer.
+  Fix 2: plan for a lower TTL, for example 60 seconds, before a risky change. Lower the TTL in advance, because resolvers still hold the old long TTL until it expires.
+  Test: from a machine outside the network, run dig www.example.com A, or nslookup, and check that the answer is the secondary IP. Run it against a Route 53 name server as well, to separate Route 53's answer from a resolver's cached answer. Watch the remaining TTL in the output. Then stop the primary in a test environment, confirm the health check turns Unhealthy, and confirm the answer changes.
+grader: manual-review
+status: PUBLISHED

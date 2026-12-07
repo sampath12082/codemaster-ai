@@ -1,0 +1,39 @@
+id: aws-21008-failover-for-a-checkout-api
+technology: AWS
+versions:
+- CURRENT
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Failover for a Checkout API
+skills:
+- route53
+- failover
+- multi-region
+objectives:
+- Design a two-Region failover for an API, with health checks, TTL and a test plan.
+statement: |
+  Interview setting: an online shop runs its checkout API in two AWS Regions. A checkout is the step where a customer places and pays for an order. Customers should use the nearer Region while it is healthy. If one Region fails, the other should take over with as little downtime as possible.
+
+  Question for the candidate: which Route 53 routing setup do you choose, and what do you configure? Explain the health check, the record TTL, what the load balancers need to allow, and how you test a failover before you need it.
+examples:
+- input: 'Scenario: Failover for a Checkout API'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover.html
+- https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/health-checks-types.html
+- https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover-determining-health-of-endpoints.html
+- https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy.html
+- https://docs.aws.amazon.com/cli/latest/reference/route53/create-health-check.html
+concepts:
+- AWS.route53-health-checks
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Setup: one latency-based record for each Region, each pointing at that Region's load balancer. Attach an endpoint health check to each record that calls a health path on the load balancer. Route 53 answers with the lowest-latency record that is healthy, so it skips a failed Region.
+  Health path: a light check that the API process is up and can reach its main store. Do not call the payment provider from the health check. A small outage there would mark a whole Region unhealthy.
+  TTL: a short TTL, such as 60 seconds, so users move sooner. Accept the extra DNS queries as the cost.
+  Load balancers and security groups: allow the Route 53 health checkers' traffic on the health port, or the check fails for the wrong reason.
+  State: carts and sessions must not live only in one Region, or customers lose their basket on a move. Keep shared state in a store that both Regions can reach, or accept a re-login after failover.
+  Test: in staging, make the health path fail and confirm that dig returns the other Region within the expected time. Repeat after each change to the records. Run a planned failover in a quiet period.
+grader: manual-review
+status: PUBLISHED
