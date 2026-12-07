@@ -1,0 +1,38 @@
+id: aws-21505-why-every-call-fails-after-the-new-scp
+technology: AWS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Why Every Call Fails After the New SCP
+skills:
+- scps
+- allow-list
+- debugging
+objectives:
+- Explain why deleting the default SCP blocks calls that IAM policies allow.
+statement: |
+  A platform team wanted to allow only Amazon S3 in its member accounts. The team deleted the default SCP named FullAWSAccess, which allows all actions. It then attached this SCP to the OU instead:
+
+  {"Version":"2012-10-17","Statement":[{"Effect":"Allow","Action":"s3:*","Resource":"*"}]}
+
+  Now every other call fails, even calls to Amazon EC2 and IAM. The team says its IAM policies are correct.
+
+  Find the problem. Explain why the IAM policies that allow the calls do not help. Then say the fix in plain words, and name one thing the team should test before it changes the OU again.
+examples:
+- input: 'Scenario: Why Every Call Fails After the New SCP'
+  output: A short explanation of the SCP allow list problem, the fix, and one test
+reference_links:
+- https://docs.aws.amazon.com/controltower/latest/userguide/what-is-control-tower.html
+- https://docs.aws.amazon.com/controltower/latest/userguide/guardrails.html
+- https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html
+concepts:
+- AWS.secfw-control-tower-guardrails
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Problem: the team used an allow list, but the only Allow in the SCP is s3:*. An SCP Allow does not grant access. It sets the most an account may do. With FullAWSAccess removed, EC2 and IAM are outside the ceiling, so they are denied even when an IAM policy allows them. A call must be allowed by the SCP and by the IAM policy.
+  Fix: attach FullAWSAccess again, so the ceiling is open, and use Deny statements for the services the team does not want. If the team really wants an allow list, it must list every service the workloads need.
+  Test first: in a sandbox account in the same OU, make one call to each service the workloads use, and check the result before the change reaches production.
+grader: manual-review
+status: PUBLISHED

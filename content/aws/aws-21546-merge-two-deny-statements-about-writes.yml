@@ -1,0 +1,46 @@
+id: aws-21546-merge-two-deny-statements-about-writes
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Merge Two Deny Statements About Writes
+skills:
+- s3
+- refactoring
+- bucket-policy
+objectives:
+- Merge Deny statements that share a Principal, Resource and Condition, and say when not to.
+statement: |
+  A teammate wrote these two Deny statements in a bucket policy. Both have Principal "*", the same Resource and the same Condition. Each has one action.
+
+  {"Version":"2012-10-17","Statement":[
+   {"Sid":"A","Effect":"Deny","Principal":"*","Action":"s3:PutObject",
+    "Resource":"arn:aws:s3:::example-reports-111122223333/*",
+    "Condition":{"Bool":{"aws:SecureTransport":"false"}}},
+   {"Sid":"B","Effect":"Deny","Principal":"*","Action":"s3:DeleteObject",
+    "Resource":"arn:aws:s3:::example-reports-111122223333/*",
+    "Condition":{"Bool":{"aws:SecureTransport":"false"}}}]}
+
+  Refactor the policy so it has one Deny statement with both actions in a list. Keep the same result. Then say in one sentence why these two statements can be merged safely, and when two Deny statements must not be merged.
+examples:
+- input: 'Scenario: Merge Two Deny Statements About Writes'
+  output: One Deny statement with two actions in a list and the same condition
+reference_links:
+- https://docs.aws.amazon.com/artifact/latest/ug/what-is-aws-artifact.html
+- https://docs.aws.amazon.com/whitepapers/latest/aws-risk-and-compliance/shared-responsibility-model.html
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/amazon-s3-policy-keys.html
+concepts:
+- AWS.secfw-shared-compliance
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  {"Version":"2012-10-17","Statement":[
+   {"Sid":"DenyInsecureWrites","Effect":"Deny","Principal":"*",
+    "Action":["s3:PutObject","s3:DeleteObject"],
+    "Resource":"arn:aws:s3:::example-reports-111122223333/*",
+    "Condition":{"Bool":{"aws:SecureTransport":"false"}}}]}
+  Sentence: these two can be merged because Principal, Resource and Condition are identical, so a request is denied in the same cases as before.
+  When not to merge: if the conditions differ, one statement with two condition keys denies only when all of them match. That is a different result from two separate Deny statements, which deny when either one matches. Merge only when the rules match exactly.
+grader: manual-review
+status: PUBLISHED

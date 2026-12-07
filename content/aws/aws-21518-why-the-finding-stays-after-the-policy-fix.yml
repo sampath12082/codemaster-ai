@@ -1,0 +1,41 @@
+id: aws-21518-why-the-finding-stays-after-the-policy-fix
+technology: AWS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Why the Finding Stays After the Policy Fix
+skills:
+- iam
+- access-analyzer
+- least-privilege
+objectives:
+- Find the second public path, the ACL, that keeps an external finding active after a policy fix.
+statement: |
+  A team got an external access finding on a bucket named public-reports. The bucket policy had a statement with Principal "*", which means anyone. The team removed that statement from the bucket policy. Two days later the finding still shows as active. The team says Access Analyzer is broken.
+
+  A reviewer then runs this command and reads the output:
+  aws s3api get-bucket-acl --bucket public-reports
+
+  The output includes this grant:
+  {"Grantee": {"Type": "Group", "URI": "http://acs.amazonaws.com/groups/global/AllUsers"}, "Permission": "READ"}
+
+  Find the cause. Say what to change. Then say how you would check the result, and why the finding stays until that change is made.
+examples:
+- input: 'Scenario: Why the Finding Stays After the Policy Fix'
+  output: The cause, the fix (ACL and Block Public Access), and how to check the result
+reference_links:
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/what-is-access-analyzer.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-policy-generation.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-reference-policy-checks.html
+concepts:
+- AWS.secfw-access-analyzer
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the bucket policy was fixed, but a second path still gives public access. The ACL grants read to the public group, so the analyzer still finds sharing outside the zone of trust. The analyzer is not broken. It is reporting the access that still exists.
+  Fix: remove the public grant from the ACL. Turn on S3 Block Public Access for the bucket, which stops public ACLs and public policies from taking effect.
+  Check: look at the bucket's policy and its ACL, and confirm that no public grant remains. Then check that the finding is resolved after the analyzer updates. Test with an anonymous request from outside your account and confirm it is refused.
+  Why the finding stays: the analyzer works from what the resource allows now, and the public ACL still allows it.
+grader: manual-review
+status: PUBLISHED

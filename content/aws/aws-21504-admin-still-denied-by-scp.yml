@@ -1,0 +1,40 @@
+id: aws-21504-admin-still-denied-by-scp
+technology: AWS
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Can an Administrator Stop Logging?
+skills:
+- control-tower
+- guardrails
+- landing-zone
+objectives:
+- Predict that an SCP Deny blocks an administrator's CloudTrail call.
+statement: An IAM user in account 111122223333 has the AdministratorAccess policy. That policy allows every action. The account sits in an OU that has the SCP shown below attached. No other SCP applies. The user runs the command shown below, in that account. What is the result?
+reference_links:
+- https://docs.aws.amazon.com/controltower/latest/userguide/what-is-control-tower.html
+- https://docs.aws.amazon.com/controltower/latest/userguide/guardrails.html
+- https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html
+concepts:
+- AWS.secfw-control-tower-guardrails
+quiz:
+  snippet: |
+    SCP attached to the OU:
+    {"Version":"2012-10-17","Statement":[{"Effect":"Deny","Action":"cloudtrail:StopLogging","Resource":"*"}]}
+
+    Command run by the user:
+    aws cloudtrail stop-logging --name org-trail
+  options:
+  - AccessDenied. The SCP denies the action, and an SCP limit applies even to an administrator
+  - The trail stops, because AdministratorAccess allows every action
+  - The trail stops only after the management account approves the call
+  - AccessDenied, but only if the user has no IAM policy at all
+  answer: 0
+  explanation: |
+    AccessDenied. An SCP sets the most that the accounts in an OU can do. It is checked on top of the IAM policies. An explicit Deny in an SCP cannot be overridden by an Allow in an IAM policy, so the administrator policy does not help.
+    Option 2 is wrong because this SCP applies to the user, so the trail does not stop. Option 3 invents an approval step that this command does not use. Option 4 is wrong because the Deny applies whether or not the user has other policies.
+    Use SCPs for limits like this one, because they hold for every user in the account. Do not rely only on IAM policies to stop a risky action in member accounts.
+grader: quiz
+status: PUBLISHED

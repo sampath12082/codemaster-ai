@@ -1,0 +1,43 @@
+id: aws-21507-merge-two-deny-statements-in-an-scp
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Merge Two Deny Statements in an SCP
+skills:
+- scps
+- refactoring
+- guardrails
+objectives:
+- Merge Deny statements that share the same Resource and Condition, and say when not to.
+statement: |
+  A teammate wrote this SCP. The two Deny statements have the same Resource and the same Condition. Each one holds one action.
+
+  {"Version":"2012-10-17","Statement":[
+   {"Sid":"A","Effect":"Deny","Action":"cloudtrail:StopLogging","Resource":"*",
+    "Condition":{"ArnNotLike":{"aws:PrincipalArn":"arn:aws:iam::*:role/LogAdmin"}}},
+   {"Sid":"B","Effect":"Deny","Action":"cloudtrail:DeleteTrail","Resource":"*",
+    "Condition":{"ArnNotLike":{"aws:PrincipalArn":"arn:aws:iam::*:role/LogAdmin"}}}]}
+
+  Refactor the SCP so it has one Deny statement with both actions in a list. Keep the same effect. Then say in one sentence why these two statements can be merged safely, and when two Deny statements must not be merged.
+examples:
+- input: 'Scenario: Merge Two Deny Statements in an SCP'
+  output: One Deny statement with both actions in a list and the same condition
+reference_links:
+- https://docs.aws.amazon.com/controltower/latest/userguide/what-is-control-tower.html
+- https://docs.aws.amazon.com/controltower/latest/userguide/guardrails.html
+- https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html
+concepts:
+- AWS.secfw-control-tower-guardrails
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  {"Version":"2012-10-17","Statement":[
+   {"Sid":"DenyTrailChangesExceptLogAdmin","Effect":"Deny",
+    "Action":["cloudtrail:StopLogging","cloudtrail:DeleteTrail"],"Resource":"*",
+    "Condition":{"ArnNotLike":{"aws:PrincipalArn":"arn:aws:iam::*:role/LogAdmin"}}}]}
+  Why it is safe: Effect, Resource and Condition are the same, so a call is denied in the same cases as before.
+  When not to merge: if the Conditions differ, one merged statement would deny only when all the conditions in it match, which is a different result. Only merge statements whose Effect, Resource and Condition are identical.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,58 @@
+id: aws-21506-write-an-scp-with-one-exception
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Write an SCP With One Exception
+skills:
+- scps
+- conditions
+- guardrails
+objectives:
+- Write a Deny SCP with a role-based exception using a condition key.
+statement: |
+  Write one service control policy (SCP) in JSON. It must deny cloudtrail:StopLogging and cloudtrail:DeleteTrail in every member account. The only exception is the IAM role named LogAdmin, in any account.
+
+  Input: none. You write the policy.
+
+  Expected result:
+  - A call to cloudtrail:StopLogging by a role named DevRole is denied.
+  - A call to cloudtrail:StopLogging by the role arn:aws:iam::111122223333:role/LogAdmin is not blocked by this SCP.
+  - A call to cloudtrail:DescribeTrails by any role is not blocked by this SCP.
+
+  Constraints:
+  - Use one statement with Effect Deny.
+  - Put both actions in a list.
+  - Use the condition key aws:PrincipalArn with the ArnNotLike operator and the pattern arn:aws:iam::*:role/LogAdmin.
+  - Do not use a wildcard in Action.
+examples:
+- input: 'Scenario: Write an SCP With One Exception'
+  output: One SCP JSON document with a Deny statement, two actions and an ArnNotLike exception for LogAdmin
+reference_links:
+- https://docs.aws.amazon.com/controltower/latest/userguide/what-is-control-tower.html
+- https://docs.aws.amazon.com/controltower/latest/userguide/guardrails.html
+- https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html
+concepts:
+- AWS.secfw-control-tower-guardrails
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  {
+    "Version": "2012-10-17",
+    "Statement": [
+      {
+        "Sid": "DenyTrailChangesExceptLogAdmin",
+        "Effect": "Deny",
+        "Action": ["cloudtrail:StopLogging", "cloudtrail:DeleteTrail"],
+        "Resource": "*",
+        "Condition": {
+          "ArnNotLike": {"aws:PrincipalArn": "arn:aws:iam::*:role/LogAdmin"}
+        }
+      }
+    ]
+  }
+  Why it works: the Deny applies to every caller whose role ARN does not match LogAdmin. DevRole does not match, so it is denied. LogAdmin matches the exception, so the Deny does not apply to it. DescribeTrails is not in the Action list, so this SCP does not affect it.
+  Check: read the policy against each expected result, and test in a sandbox OU before attaching it to production.
+grader: manual-review
+status: PUBLISHED
