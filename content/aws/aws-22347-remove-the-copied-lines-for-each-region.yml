@@ -1,0 +1,66 @@
+id: aws-22347-remove-the-copied-lines-for-each-region
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Remove the Copied Lines for Each Region
+skills:
+- ec2
+- ami
+- images
+- regions
+objectives:
+- Remove the Copied Lines for Each Region
+statement: |
+  The script below copies one AMI to two regions. The two copy commands are almost the same. Refactor the script to use one function for the copy and call it once per region. Keep the same result: one copy in each region, and both IDs printed.
+
+  ```bash
+  aws ec2 copy-image --name base --source-region us-east-1 \
+    --source-image-id ami-0123456789abcdef0 --region eu-west-1 \
+    --query ImageId --output text
+  aws ec2 copy-image --name base --source-region us-east-1 \
+    --source-image-id ami-0123456789abcdef0 --region ap-south-1 \
+    --query ImageId --output text
+  ```
+
+  Show the new script and say in one sentence what a function makes easier to change.
+examples:
+- input: 'Scenario: Remove the Copied Lines for Each Region'
+  output: A working answer that meets every rule in the statement, with the reason for each step
+reference_links:
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/AMIs.html
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/copy-ami.html
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/deregister-ami.html
+concepts:
+- AWS.ec2-amis
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Refactored script:
+
+  ```bash
+  #!/usr/bin/env bash
+  set -euo pipefail
+
+  SOURCE_ID="ami-0123456789abcdef0"
+  SOURCE_REGION="us-east-1"
+
+  # One function holds the copy command. Change it in one place.
+  copy_to() {
+    local target_region="$1"
+    aws ec2 copy-image --name base --source-region "$SOURCE_REGION" \
+      --source-image-id "$SOURCE_ID" --region "$target_region" \
+      --query ImageId --output text
+  }
+
+  # Call the function once for each target region.
+  for region in eu-west-1 ap-south-1; do
+    copy_to "$region"
+  done
+  ```
+
+  Sentence: one function means a change to the copy options happens in one place, not in every copy of the command.
+  Accept a version that uses an array of regions. Reject a version that hard-codes the same command twice.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,62 @@
+id: aws-22386-read-the-instance-id-with-imdsv2-in-python
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Read the Instance ID With IMDSv2 in Python
+skills:
+- ec2
+- imds
+- ssrf
+- credentials
+objectives:
+- Read the Instance ID With IMDSv2 in Python
+statement: |
+  Write a Python function named get_instance_id. It takes no arguments. It must:
+
+  1. request an IMDSv2 token with a PUT to http://169.254.169.254/latest/api/token, with a TTL header of 21600 seconds,
+  2. use that token to read http://169.254.169.254/latest/meta-data/instance-id,
+  3. return the instance id as text, such as i-0abc1234def567890.
+
+  Rules: use only the Python standard library (urllib.request). Set a timeout of 2 seconds on each request. Do not read the role credentials. Expected result: on an EC2 instance, the function returns the instance id string. Off EC2, it raises an error.
+examples:
+- input: 'Scenario: Read the Instance ID With IMDSv2 in Python'
+  output: A working answer that meets every rule in the statement, with the reason for each step
+reference_links:
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/configuring-instance-metadata-service.html
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instancedata-data-retrieval.html
+concepts:
+- AWS.ec2-imdsv2
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Reference solution:
+
+  ```python
+  import urllib.request
+
+  METADATA = "http://169.254.169.254"
+
+  def get_instance_id():
+      # 1. Ask for a session token. This must be a PUT request.
+      token_request = urllib.request.Request(
+          METADATA + "/latest/api/token",
+          method="PUT",
+          headers={"X-aws-ec2-metadata-token-ttl-seconds": "21600"},
+      )
+      with urllib.request.urlopen(token_request, timeout=2) as reply:
+          token = reply.read().decode("utf-8")
+
+      # 2. Read the instance id, sending the token in a header.
+      id_request = urllib.request.Request(
+          METADATA + "/latest/meta-data/instance-id",
+          headers={"X-aws-ec2-metadata-token": token},
+      )
+      with urllib.request.urlopen(id_request, timeout=2) as reply:
+          return reply.read().decode("utf-8")
+  ```
+
+  Reviewers: the function must use PUT for the token and send the token in the correct header. Accept any structure that does this. Reject a version that calls the old GET-only path without a token.
+grader: manual-review
+status: PUBLISHED

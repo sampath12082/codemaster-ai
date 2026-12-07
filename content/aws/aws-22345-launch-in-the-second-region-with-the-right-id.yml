@@ -1,0 +1,57 @@
+id: aws-22345-launch-in-the-second-region-with-the-right-id
+technology: AWS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Launch in the Second Region With the Right ID
+skills:
+- ec2
+- ami
+- images
+- regions
+objectives:
+- Launch in the Second Region With the Right ID
+statement: |
+  A deploy script copies a base image to Ireland, then tries to start a server there. The launch fails with an error that the image does not exist in eu-west-1. The script is below. It has two problems. Find both and fix them.
+
+  ```bash
+  # Copy the base image from Virginia to Ireland.
+  aws ec2 copy-image --name base --source-region us-east-1 \
+    --source-image-id ami-0123456789abcdef0 --region eu-west-1 \
+    --query ImageId --output text
+  # Start a server in Ireland.
+  aws ec2 run-instances --region eu-west-1 \
+    --image-id ami-0123456789abcdef0 --instance-type t3.micro --count 1
+  ```
+
+  Say what each problem is, and give the corrected lines.
+examples:
+- input: 'Scenario: Launch in the Second Region With the Right ID'
+  output: A working answer that meets every rule in the statement, with the reason for each step
+reference_links:
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/AMIs.html
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/copy-ami.html
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/deregister-ami.html
+concepts:
+- AWS.ec2-amis
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Problem 1: the launch uses the source AMI ID. The copy has a new ID in eu-west-1, so the launch must use that new ID. Problem 2: the copy takes time, and the script starts the launch before the copy is ready. The script must wait for the new image.
+
+  Corrected lines:
+
+  ```bash
+  NEW_ID=$(aws ec2 copy-image --name base --source-region us-east-1 \
+    --source-image-id ami-0123456789abcdef0 --region eu-west-1 \
+    --query ImageId --output text)
+  # Wait until the copy is ready before launching.
+  aws ec2 wait image-available --region eu-west-1 --image-ids "$NEW_ID"
+  aws ec2 run-instances --region eu-west-1 \
+    --image-id "$NEW_ID" --instance-type t3.micro --count 1
+  ```
+
+  Accept either a wait command or a status check that loops until the image is available. Reject a fix that only adds a sleep with no check.
+grader: manual-review
+status: PUBLISHED

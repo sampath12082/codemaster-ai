@@ -1,0 +1,79 @@
+id: aws-22387-move-the-token-request-into-one-function
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Move the Token Request Into One Function
+skills:
+- ec2
+- imds
+- ssrf
+- credentials
+objectives:
+- Move the Token Request Into One Function
+statement: |
+  The script below reads two values from the metadata service. It repeats the token request in each read. Refactor it so that one function gets the token, and both reads use it. Keep the same result.
+
+  ```python
+  import urllib.request
+
+  def read_values():
+      token_request = urllib.request.Request(
+          "http://169.254.169.254/latest/api/token", method="PUT",
+          headers={"X-aws-ec2-metadata-token-ttl-seconds": "21600"})
+      token = urllib.request.urlopen(token_request, timeout=2).read().decode()
+      instance = urllib.request.urlopen(urllib.request.Request(
+          "http://169.254.169.254/latest/meta-data/instance-id",
+          headers={"X-aws-ec2-metadata-token": token}), timeout=2).read().decode()
+      token_again = urllib.request.urlopen(urllib.request.Request(
+          "http://169.254.169.254/latest/api/token", method="PUT",
+          headers={"X-aws-ec2-metadata-token-ttl-seconds": "21600"}), timeout=2).read().decode()
+      zone = urllib.request.urlopen(urllib.request.Request(
+          "http://169.254.169.254/latest/meta-data/placement/availability-zone",
+          headers={"X-aws-ec2-metadata-token": token_again}), timeout=2).read().decode()
+      return instance, zone
+  ```
+
+  Show the new version and say in one sentence why a single token request is better.
+examples:
+- input: 'Scenario: Move the Token Request Into One Function'
+  output: A working answer that meets every rule in the statement, with the reason for each step
+reference_links:
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/configuring-instance-metadata-service.html
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instancedata-data-retrieval.html
+concepts:
+- AWS.ec2-imdsv2
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Refactored version:
+
+  ```python
+  import urllib.request
+
+  METADATA = "http://169.254.169.254"
+
+  def get_token():
+      # One place for the token request.
+      request = urllib.request.Request(
+          METADATA + "/latest/api/token", method="PUT",
+          headers={"X-aws-ec2-metadata-token-ttl-seconds": "21600"})
+      return urllib.request.urlopen(request, timeout=2).read().decode()
+
+  def read_path(token, path):
+      # One place for each metadata read.
+      request = urllib.request.Request(
+          METADATA + path, headers={"X-aws-ec2-metadata-token": token})
+      return urllib.request.urlopen(request, timeout=2).read().decode()
+
+  def read_values():
+      token = get_token()          # one token, reused for both reads
+      instance = read_path(token, "/latest/meta-data/instance-id")
+      zone = read_path(token, "/latest/meta-data/placement/availability-zone")
+      return instance, zone
+  ```
+
+  Sentence: one token request means fewer calls to the service, and a change to the token rules happens in one place. Accept a version with a class. Reject a version that requests a new token for each read without a reason.
+grader: manual-review
+status: PUBLISHED

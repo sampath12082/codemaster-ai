@@ -1,0 +1,48 @@
+id: aws-22365-move-the-address-without-losing-it
+technology: AWS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Move the Address Without Losing It
+skills:
+- ec2
+- elastic-ip
+- public-addressing
+objectives:
+- Move the Address Without Losing It
+statement: |
+  A maintenance script moves a stable public address from an old server to a new server. The script runs without an error, but clients can no longer reach the service, and the address is gone from the account. The script is below.
+
+  ```bash
+  # Move the stable address from the old server to the new one.
+  aws ec2 release-address --allocation-id eipalloc-0123456789abcdef0
+  aws ec2 associate-address --instance-id i-0newnew1234567890 \
+    --allocation-id eipalloc-0123456789abcdef0
+  ```
+
+  Find the wrong line, fix the script, and say in one sentence what the release command does to the address.
+examples:
+- input: 'Scenario: Move the Address Without Losing It'
+  output: A working answer that meets every rule in the statement, with the reason for each step
+reference_links:
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/elastic-ip-addresses-eip.html
+- https://docs.aws.amazon.com/vpc/latest/userguide/vpc-eips.html
+concepts:
+- AWS.ec2-elastic-ips
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  The wrong line is the release-address command. Releasing an Elastic IP gives the address back to AWS, so the account no longer has it, and the next associate call cannot use it. The fix is to remove the release and move the address with the reassociation flag.
+
+  Corrected script:
+
+  ```bash
+  # Move the stable address to the new server. Do not release it.
+  aws ec2 associate-address --instance-id i-0newnew1234567890 \
+    --allocation-id eipalloc-0123456789abcdef0 --allow-reassociation
+  ```
+
+  Sentence: a release gives the address back to AWS, so it is lost to the account. Accept a fix that keeps the address and moves it. Reject a fix that releases and then requests a new address, because the clients' address changes.
+grader: manual-review
+status: PUBLISHED

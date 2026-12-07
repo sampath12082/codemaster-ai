@@ -1,0 +1,66 @@
+id: aws-22306-check-and-switch-credit-mode-from-the-command-line
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Check and Switch Credit Mode From the Command Line
+skills:
+- ec2
+- burstable-instances
+- cpu-credits
+objectives:
+- Check and Switch Credit Mode From the Command Line
+statement: |
+  Write a bash script named switch-credits.sh. It takes one argument, an instance id such as i-0abc1234def567890. The script must:
+
+  1. print the current credit setting of that instance (for example standard),
+  2. set the setting to unlimited,
+  3. print the setting again.
+
+  Rules: use the AWS CLI commands describe-instance-credit-specifications and modify-instance-credit-specification. Do not hard-code a region; the CLI reads the configured region. If no argument is given, print a usage message to standard error and exit with code 1.
+
+  Example: ./switch-credits.sh i-0abc1234def567890 prints the word standard, then changes the setting, then prints the word unlimited.
+examples:
+- input: 'Scenario: Check and Switch Credit Mode From the Command Line'
+  output: A working answer that meets every rule in the statement, with the reason for each step
+reference_links:
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/burstable-credits-baseline-concepts.html
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/burstable-performance-instances.html
+concepts:
+- AWS.ec2-burstable-credits
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Reference script (comments explain each step):
+
+  ```bash
+  #!/usr/bin/env bash
+  # Usage: ./switch-credits.sh <instance-id>
+  set -euo pipefail
+
+  # Stop with a usage message when the instance id is missing.
+  if [ "$#" -lt 1 ]; then
+    echo "usage: $0 <instance-id>" >&2
+    exit 1
+  fi
+  INSTANCE_ID="$1"
+
+  # 1. Print the current credit setting, as a single word.
+  aws ec2 describe-instance-credit-specifications \
+    --instance-ids "$INSTANCE_ID" \
+    --query 'InstanceCreditSpecifications[0].CpuCredits' --output text
+
+  # 2. Change the setting to unlimited.
+  aws ec2 modify-instance-credit-specification \
+    --instance-credit-specifications "InstanceId=$INSTANCE_ID,CpuCredits=unlimited" > /dev/null
+
+  # 3. Print the setting again to confirm the change.
+  aws ec2 describe-instance-credit-specifications \
+    --instance-ids "$INSTANCE_ID" \
+    --query 'InstanceCreditSpecifications[0].CpuCredits' --output text
+  ```
+
+  Reviewers: the region must come from the CLI configuration, not from the script. Accept a script that prints only the two words. Reject a script that hard-codes a region.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,67 @@
+id: aws-22346-copy-an-ami-and-wait-until-it-is-ready
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Copy an AMI and Wait Until It Is Ready
+skills:
+- ec2
+- ami
+- images
+- regions
+objectives:
+- Copy an AMI and Wait Until It Is Ready
+statement: |
+  Write a bash script named copy-ami.sh. It takes three arguments in this order: the source AMI ID, the source region, and the target region. It must:
+
+  1. copy the AMI to the target region with the name "copy-of-base",
+  2. wait until the new AMI is available in the target region,
+  3. print only the new AMI ID on standard output.
+
+  Rules: if fewer than three arguments are given, print a usage message to standard error and exit with code 1. Use the AWS CLI commands copy-image and wait image-available.
+
+  Example: ./copy-ami.sh ami-0123456789abcdef0 us-east-1 eu-west-1 prints one line such as ami-0bbb222 (the new ID is different from the source ID).
+examples:
+- input: 'Scenario: Copy an AMI and Wait Until It Is Ready'
+  output: A working answer that meets every rule in the statement, with the reason for each step
+reference_links:
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/AMIs.html
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/copy-ami.html
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/deregister-ami.html
+concepts:
+- AWS.ec2-amis
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Reference script (comments explain each step):
+
+  ```bash
+  #!/usr/bin/env bash
+  # Usage: ./copy-ami.sh <source-ami-id> <source-region> <target-region>
+  set -euo pipefail
+
+  # Stop with a usage message when an argument is missing.
+  if [ "$#" -lt 3 ]; then
+    echo "usage: $0 <source-ami-id> <source-region> <target-region>" >&2
+    exit 1
+  fi
+  SOURCE_ID="$1"
+  SOURCE_REGION="$2"
+  TARGET_REGION="$3"
+
+  # 1. Start the copy. Keep only the new ID in the output.
+  NEW_ID=$(aws ec2 copy-image --name "copy-of-base" \
+    --source-region "$SOURCE_REGION" --source-image-id "$SOURCE_ID" \
+    --region "$TARGET_REGION" --query ImageId --output text)
+
+  # 2. Wait until the copy is ready. This prints nothing on success.
+  aws ec2 wait image-available --region "$TARGET_REGION" --image-ids "$NEW_ID"
+
+  # 3. Print only the new AMI ID.
+  echo "$NEW_ID"
+  ```
+
+  Reviewers: the output must be one line with the new ID. Accept a script that uses a different wait method, as long as it waits for the image. Reject a script that prints the source ID.
+grader: manual-review
+status: PUBLISHED

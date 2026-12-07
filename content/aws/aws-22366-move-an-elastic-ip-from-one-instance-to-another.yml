@@ -1,0 +1,58 @@
+id: aws-22366-move-an-elastic-ip-from-one-instance-to-another
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Move an Elastic IP From One Instance to Another
+skills:
+- ec2
+- elastic-ip
+- public-addressing
+objectives:
+- Move an Elastic IP From One Instance to Another
+statement: |
+  Write a bash script named move-eip.sh. It takes two arguments: an Elastic IP allocation ID (for example eipalloc-0123456789abcdef0) and a new instance ID (for example i-0abc1234def567890). It must:
+
+  1. attach the Elastic IP to the new instance, moving it if it is already attached elsewhere,
+  2. print only the association ID returned by the CLI.
+
+  Rules: if fewer than two arguments are given, print a usage message to standard error and exit with code 1. Never call release-address. Use the AWS CLI command associate-address with the query option that returns the association ID.
+examples:
+- input: 'Scenario: Move an Elastic IP From One Instance to Another'
+  output: A working answer that meets every rule in the statement, with the reason for each step
+reference_links:
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/elastic-ip-addresses-eip.html
+- https://docs.aws.amazon.com/vpc/latest/userguide/vpc-eips.html
+concepts:
+- AWS.ec2-elastic-ips
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Reference script (comments explain each step):
+
+  ```bash
+  #!/usr/bin/env bash
+  # Usage: ./move-eip.sh <allocation-id> <instance-id>
+  set -euo pipefail
+
+  # Stop with a usage message when an argument is missing.
+  if [ "$#" -lt 2 ]; then
+    echo "usage: $0 <allocation-id> <instance-id>" >&2
+    exit 1
+  fi
+  ALLOCATION_ID="$1"
+  INSTANCE_ID="$2"
+
+  # Attach the address to the new instance. The flag lets it move from
+  # another instance. The address itself is never released.
+  aws ec2 associate-address \
+    --allocation-id "$ALLOCATION_ID" \
+    --instance-id "$INSTANCE_ID" \
+    --allow-reassociation \
+    --query AssociationId --output text
+  ```
+
+  Reviewers: the output must be one line with the association ID. Reject a script that calls release-address at any point.
+grader: manual-review
+status: PUBLISHED

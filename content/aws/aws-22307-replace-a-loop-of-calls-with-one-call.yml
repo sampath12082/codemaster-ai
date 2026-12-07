@@ -1,0 +1,58 @@
+id: aws-22307-replace-a-loop-of-calls-with-one-call
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace a Loop of Calls With One Call
+skills:
+- ec2
+- burstable-instances
+- cpu-credits
+objectives:
+- Replace a Loop of Calls With One Call
+statement: |
+  The function below sets unlimited mode for a list of instances. It makes one API call for each instance. Refactor it so that it makes one call for the whole list. Keep the same result, and handle an empty list safely. Before the change, an empty list makes no calls.
+
+  ```python
+  def unlimited_all(ec2, instance_ids):
+      for instance_id in instance_ids:
+          ec2.modify_instance_credit_specification(
+              InstanceCreditSpecifications=[
+                  {"InstanceId": instance_id, "CpuCredits": "unlimited"}
+              ]
+          )
+  ```
+
+  Show the new function and say in one sentence why one call can be better, and what limit you would check first.
+examples:
+- input: 'Scenario: Replace a Loop of Calls With One Call'
+  output: A working answer that meets every rule in the statement, with the reason for each step
+reference_links:
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/burstable-credits-baseline-concepts.html
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/burstable-performance-instances.html
+concepts:
+- AWS.ec2-burstable-credits
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Refactored function:
+
+  ```python
+  def unlimited_all(ec2, instance_ids):
+      # An empty list needs no call at all, so return early.
+      if not instance_ids:
+          return
+      # Build one entry per instance and send them in a single call.
+      ec2.modify_instance_credit_specification(
+          InstanceCreditSpecifications=[
+              {"InstanceId": instance_id, "CpuCredits": "unlimited"}
+              for instance_id in instance_ids
+          ]
+      )
+  ```
+
+  Sentence: one call means fewer round trips and one place to handle errors. Check the documented limit on how many entries one call accepts before you send a very long list.
+  Reject a version that drops the empty-list check, because an empty list can cause an error.
+grader: manual-review
+status: PUBLISHED
