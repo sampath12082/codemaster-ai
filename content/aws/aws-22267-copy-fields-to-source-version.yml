@@ -1,0 +1,45 @@
+id: aws-22267-copy-fields-to-source-version
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Create a Version From a Source Version
+skills:
+- ec2
+- cli
+- refactoring
+objectives:
+- Refactor a version command so it copies the source version and changes one setting.
+statement: |
+  A deploy script builds a new launch template version by repeating every setting in the JSON. The only setting that changes each release is the AMI ID.
+
+  ```bash
+  aws ec2 create-launch-template-version --launch-template-id lt-0123456789abcdef0 \
+    --launch-template-data '{"ImageId":"ami-0fedcba9876543210","InstanceType":"m7g.large",
+    "SecurityGroupIds":["sg-0123456789abcdef0"],"IamInstanceProfile":{"Name":"web-role"},
+    "MetadataOptions":{"HttpTokens":"required"}}'
+  ```
+
+  Rewrite the command so that it copies version 1 with --source-version and changes only the AMI ID. Keep the same result. Say in one sentence why this version is safer to maintain.
+examples:
+- input: The long command above with all settings repeated
+  output: A command with --source-version 1 and --launch-template-data '{"ImageId":"ami-0fedcba9876543210"}'. The sentence says the other settings are kept from the source, so a setting is not lost by copying it by hand.
+reference_links:
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-launch-templates.html
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/manage-launch-template-versions.html
+- https://docs.aws.amazon.com/autoscaling/ec2/userguide/create-launch-template.html
+- https://docs.aws.amazon.com/autoscaling/ec2/userguide/start-instance-refresh.html
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ami-create-ebs.html
+- https://docs.aws.amazon.com/cli/latest/reference/ec2/create-launch-template-version.html
+concepts:
+- AWS.launch-templates
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Model answer (for the reviewer):
+  aws ec2 create-launch-template-version --launch-template-id lt-0123456789abcdef0 --source-version 1 --launch-template-data '{"ImageId":"ami-0fedcba9876543210"}'
+  Sentence: the other settings are copied from version 1, so the release changes only the AMI and a setting cannot be dropped by mistake.
+  Reviewer: accept the shorter command with the same result. A reply that keeps the full JSON is correct but does not meet the refactoring goal.
+grader: manual-review
+status: PUBLISHED

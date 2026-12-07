@@ -1,0 +1,39 @@
+id: aws-22290-all-targets-unhealthy-after-deploy
+technology: AWS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Every Target Unhealthy After a Deploy
+skills:
+- elb
+- security-groups
+- troubleshooting
+objectives:
+- Diagnose unhealthy targets caused by a security group that blocks the health check port.
+statement: |
+  After a deploy, all 8 targets in the target group web-tg show unhealthy. The app process is running on every instance, and the team can see it listening on port 8080 from inside the instance with curl. The target group health check uses port 8080 and the path /health. The load balancer and the target group were not changed. The instances' security group was changed last week to allow only SSH from the office and the HTTPS port 443 from the internet.
+
+  Find the most likely cause. Then name the change that fixes it and say why it is the right fix.
+examples:
+- input: All targets unhealthy, the app listens on 8080 from inside, and the security group changed to allow only SSH and 443
+  output: 'Cause: the instances'' security group does not allow the load balancer to reach port 8080, so the health checks never arrive. Fix: allow inbound traffic on port 8080 from the load balancer''s security group. This is the right fix because it restores only the path the load balancer needs.'
+reference_links:
+- https://docs.aws.amazon.com/elasticloadbalancing/latest/application/introduction.html
+- https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-health-checks.html
+- https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-target-groups.html
+- https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-deregistration-delay.html
+- https://docs.aws.amazon.com/cli/latest/reference/elbv2/create-target-group.html
+- https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-elasticloadbalancingv2-targetgroup.html
+concepts:
+- AWS.alb-target-groups
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Model answer (for the reviewer):
+  Cause: the health check comes from the load balancer to port 8080 on each target. The instances' security group was changed to allow only SSH from the office and port 443. Port 8080 is closed to the load balancer, so every check times out and the targets are marked unhealthy. The app is fine from inside the instance, which is why curl works there.
+  Confirm: check the target's security group rules, and check the target group's reason for the unhealthy state, which shows a timeout.
+  Fix: add an inbound rule on port 8080 whose source is the load balancer's security group. This is better than opening the port to the whole internet, because only the load balancer can reach it.
+  Trade-off: the rule adds one more allowed path, so the team keeps it narrow and reviews it. A reviewer should accept the source-group rule, and should not accept opening 8080 to 0.0.0.0/0.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,50 @@
+id: aws-22225-results-lost-on-interruption
+technology: AWS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Results Lost When Spot Instances Stop
+skills:
+- ec2
+- spot
+- troubleshooting
+objectives:
+- Find why interrupted Spot work is lost and fix it with durable checkpoints.
+statement: |
+  A team runs a long data job on Spot Instances. Each worker keeps its results in memory and writes one file at the end. The file goes to a folder on the instance store. When a Spot Instance is interrupted, the whole job's output for that worker is lost, and the team must start again from zero.
+
+  The worker code looks like this:
+
+  ```python
+  results = []
+  for item in work_queue:
+      results.append(process(item))
+  write_file("/mnt/scratch/results.json", results)   # written only after the loop
+  ```
+
+  Find the cause in one sentence. Then give two changes that keep the work safe after an interruption.
+examples:
+- input: The worker code above on Spot Instances with instance store output
+  output: 'Cause: results live in memory and are written only at the end, to instance store, which is lost with the instance. Changes: save each result to durable storage such as S3 or a database as it is produced, and save progress so the job can resume from the last item.'
+reference_links:
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-spot-instances.html
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/spot-interruptions.html
+- https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html
+- https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-purchasing-options.html
+- https://docs.aws.amazon.com/cli/latest/reference/ec2/run-instances.html
+concepts:
+- AWS.ec2-purchase-options
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Model answer (for the reviewer):
+  Cause: the work is saved only once, at the end, and only to instance store. An interruption loses the memory and the store together.
+  Changes:
+  1. Write each result to durable storage, such as an S3 object or a DynamoDB item, as soon as it is produced. The data then survives the instance.
+  2. Save a checkpoint, such as the last finished item ID. When the job restarts, it skips items that are done.
+  3. Watch for the interruption notice on the instance metadata service and stop taking new items when it appears. This gives the worker about two minutes to save.
+  Trade-off: writing each result costs some time and some storage calls. A reviewer should accept checkpoints in durable storage, and should not accept more memory or a bigger instance as the fix.
+grader: manual-review
+status: PUBLISHED

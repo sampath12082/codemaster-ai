@@ -1,0 +1,38 @@
+id: aws-22251-errors-during-scale-in
+technology: AWS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Errors During Scale-In
+skills:
+- auto-scaling
+- load-balancing
+- troubleshooting
+objectives:
+- Diagnose errors during scale-in and fix them with connection draining.
+statement: |
+  Every evening, when the group web-asg scales in, users see 502 errors for about one minute. The errors happen on requests that were in progress when an instance was removed. The application logs show no crash. The team uses an Application Load Balancer, and the target group has its deregistration delay set to 0 seconds.
+
+  Find the most likely cause. Then name the setting or change that fixes it, and say what the fix trades away.
+examples:
+- input: A 502 burst during scale-in, zero deregistration delay, and no crash in the logs
+  output: 'Cause: instances are removed while requests are still running, because the target group does not drain connections. Fix: set the deregistration delay to a time that lets in-flight requests finish, for example 60 seconds, or use a lifecycle hook to finish work before the instance is terminated. Trade-off: scale-in takes longer.'
+reference_links:
+- https://docs.aws.amazon.com/autoscaling/ec2/userguide/what-is-amazon-ec2-auto-scaling.html
+- https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-target-tracking.html
+- https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-health-checks.html
+- https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scheduled-scaling.html
+- https://docs.aws.amazon.com/cli/latest/reference/autoscaling/put-scaling-policy.html
+- https://docs.aws.amazon.com/cli/latest/reference/autoscaling/update-auto-scaling-group.html
+concepts:
+- AWS.ec2-auto-scaling
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Model answer (for the reviewer):
+  Cause: with a deregistration delay of 0, the load balancer stops sending new requests to the instance and does not wait for the requests already in progress. The instance is then terminated, and those requests fail.
+  Fix: set the target group's deregistration delay to a time longer than the slowest normal request, for example 60 seconds. For work that must finish before the instance goes, use an Auto Scaling lifecycle hook, so the group waits until the instance says it is done.
+  Trade-off: scale-in takes longer, so the group carries extra instances for a bit more time. A reviewer should accept the drain setting with a time that matches the request length, and should not accept "turn off scale-in".
+grader: manual-review
+status: PUBLISHED

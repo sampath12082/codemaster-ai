@@ -1,0 +1,44 @@
+id: aws-22288-deep-health-check-everywhere
+technology: AWS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: A Health Check That Calls the Database
+skills:
+- elb
+- health-checks
+- architecture
+- resilience
+objectives:
+- Review a health check that depends on shared systems and propose a shallow check with separate alarms.
+statement: |
+  A team's /health endpoint runs a query on the main database and calls two third-party services before it returns 200. All 25 targets in one target group use this endpoint. Last month the database had a short slow patch for 40 seconds. All 25 targets were marked unhealthy, and the site showed an error page for the whole time.
+
+  Review this design. Name the main risk. Propose a better health check design, and say where a deeper check still has a place. Keep the answer to about 200 words.
+examples:
+- input: A health check that calls the database and two third-party services, with all targets failing during a 40-second database slowdown
+  output: 'Risk: a problem in a shared dependency removes every target, even when the app can still serve. Better: a shallow check that shows the process can serve, and separate deeper checks used for alarms and dashboards, not for removing targets.'
+reference_links:
+- https://docs.aws.amazon.com/elasticloadbalancing/latest/application/introduction.html
+- https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-health-checks.html
+- https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-target-groups.html
+- https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-deregistration-delay.html
+- https://docs.aws.amazon.com/cli/latest/reference/elbv2/create-target-group.html
+- https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-elasticloadbalancingv2-targetgroup.html
+concepts:
+- AWS.alb-target-groups
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Model answer (for the reviewer):
+  Main risk: the health check depends on systems outside the app. A slow database or a third-party outage makes every target fail together. The load balancer then has no targets to send to, so a small dependency problem becomes a full outage.
+  Better design:
+  - Keep /health shallow. It should check that the process is running and can accept a request, and it should return quickly.
+  - Move the database and third-party checks to a separate endpoint, such as /deep-health, that is used for alarms and dashboards. Do not use it as the load balancer's health check.
+  - Alarm on the deep checks and on the error rate, so the team sees a dependency problem without removing all targets.
+  - Use the readiness idea for startup, and a shallow liveness idea for running. Keep both fast.
+  Where a deeper check has a place: a dependency that the app cannot work without, when a target should be removed only if it fails for its own reasons, not because another service is slow.
+  Trade-offs: a shallow check can say a target is up while its dependency is down. A reviewer should accept a clear split between the load balancer check and the alarm checks.
+grader: manual-review
+status: PUBLISHED

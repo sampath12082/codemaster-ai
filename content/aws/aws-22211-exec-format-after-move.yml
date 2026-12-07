@@ -1,0 +1,47 @@
+id: aws-22211-exec-format-after-move
+technology: AWS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Service Fails After Moving to Graviton
+skills:
+- ec2
+- graviton
+- troubleshooting
+objectives:
+- Diagnose an exec format error caused by a CPU architecture mismatch.
+statement: |
+  A team moved a Linux service from x86 instances to Graviton instances. The new instances start, but the service does not run. The start script prints this error:
+
+  ```
+  ./server: cannot execute binary file: Exec format error
+  ```
+
+  The team copied the same build artifact that they used on x86. The instance is the new m7g.large type. Find the cause, say how you would confirm it, and give the fix.
+examples:
+- input: The error above after a copy of an x86 build to a Graviton instance
+  output: 'Cause: the binary was built for x86_64 and the instance is arm64. Confirm with uname -m on the instance and file on the binary. Fix: build for arm64, or use a multi-architecture image.'
+reference_links:
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-types.html
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-resize.html
+- https://docs.aws.amazon.com/compute-optimizer/latest/ug/what-is-compute-optimizer.html
+- https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/Install-CloudWatch-Agent.html
+- https://docs.aws.amazon.com/cli/latest/reference/ec2/modify-instance-attribute.html
+- https://docs.aws.amazon.com/cli/latest/reference/ec2/wait/instance-stopped.html
+concepts:
+- AWS.ec2-instance-families
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Model answer (for the reviewer):
+  Cause: the Exec format error means the CPU cannot run the program's machine code. The artifact was built for x86_64, and the Graviton instance is arm64 (aarch64).
+  Confirm:
+  - On the instance, run uname -m. Expect aarch64.
+  - On the binary, run file ./server. An x86-64 binary says so.
+  Fix:
+  - Build the artifact for arm64 in a build pipeline that targets Linux arm64, then deploy that artifact.
+  - If the service runs in a container, publish a multi-architecture image with both amd64 and arm64 builds.
+  Trade-off: a second build target adds pipeline time. Do not fix this by running the instance in emulation for production, because that is slow and not a real fix.
+grader: manual-review
+status: PUBLISHED

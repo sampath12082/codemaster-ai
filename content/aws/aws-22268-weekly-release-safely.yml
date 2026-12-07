@@ -1,0 +1,42 @@
+id: aws-22268-weekly-release-safely
+technology: AWS
+versions:
+- CURRENT
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Shipping an App Every Week
+skills:
+- ec2
+- immutable-deployment
+- launch-templates
+- release
+objectives:
+- Design a weekly release that uses baked images, launch template versions and instance refresh.
+statement: |
+  A product team ships a new version of its web app every week. Today they copy a running server, update it by hand, and then point a group at it. Last month a bad copy went live, and it took a day to find the one server that differed from the others. The team asks you how to ship weekly without this problem.
+
+  Answer in your own words. Say how you would build the image, how you would publish the release, how you would roll it out, and how you would undo it.
+examples:
+- input: Weekly releases from hand-updated servers, with one bad copy that went live
+  output: Bake a new AMI in a pipeline for each release, add a new launch template version that points to it, roll out with an instance refresh that keeps enough healthy instances, and roll back by pointing the group at the previous version.
+reference_links:
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-launch-templates.html
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/manage-launch-template-versions.html
+- https://docs.aws.amazon.com/autoscaling/ec2/userguide/create-launch-template.html
+- https://docs.aws.amazon.com/autoscaling/ec2/userguide/start-instance-refresh.html
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ami-create-ebs.html
+- https://docs.aws.amazon.com/cli/latest/reference/ec2/create-launch-template-version.html
+concepts:
+- AWS.launch-templates
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Model answer (for the reviewer):
+  1. Build: a pipeline starts from a base image, installs the app and its packages, runs tests, and bakes a new AMI. Each AMI has a version tag and is never edited after it is made.
+  2. Publish: create a new launch template version with the new AMI ID. Keep the old version. Tag the version with the release.
+  3. Roll out: start an instance refresh on the group. Set the minimum healthy percentage so enough instances keep serving traffic while the others are replaced.
+  4. Check: watch the load balancer's health checks and the error rate during the refresh.
+  5. Undo: point the group back at the previous version, and start another refresh. The old AMI still exists, so rollback is quick.
+  Trade-off: baking an image takes time each week. A reviewer should accept a plan where every running server comes from a tested, unchanged image, and the rollback is a pointer change, not a hand fix.
+grader: manual-review
+status: PUBLISHED

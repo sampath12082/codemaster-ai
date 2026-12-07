@@ -1,0 +1,39 @@
+id: aws-22271-slow-scale-out-during-deploy
+technology: AWS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Scale-Out Stalls During a Deploy
+skills:
+- ec2
+- launch-templates
+- troubleshooting
+objectives:
+- Diagnose slow instance starts caused by boot-time installs and fix them with a baked image.
+statement: |
+  During a deploy, the group web-asg replaces its instances. Each new instance takes about 12 minutes before it passes its health check. The deploy takes almost an hour, and the team sees the group running short of healthy instances for long stretches. The logs show each new instance spending most of its boot time running package installs from the user data.
+
+  Find the most likely cause. Then name the fix and say what the fix costs.
+examples:
+- input: 12-minute boots caused by package installs in the user data, during a rolling deploy
+  output: 'Cause: the boot-time installs take most of the start time, so each replacement is slow. Fix: bake the packages and the app into the AMI, and keep only small settings in the user data. Cost: a pipeline step to build the AMI.'
+reference_links:
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-launch-templates.html
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/manage-launch-template-versions.html
+- https://docs.aws.amazon.com/autoscaling/ec2/userguide/create-launch-template.html
+- https://docs.aws.amazon.com/autoscaling/ec2/userguide/start-instance-refresh.html
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ami-create-ebs.html
+- https://docs.aws.amazon.com/cli/latest/reference/ec2/create-launch-template-version.html
+concepts:
+- AWS.launch-templates
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Model answer (for the reviewer):
+  Cause: the time to ready is spent on package installs at every boot. A rolling replacement waits for each new instance, so the whole deploy is slow.
+  Fix: move the installs into an AMI built by a pipeline. Keep only small per-environment settings in the user data. The new instances then start in a few minutes.
+  Cost: an AMI build step and storage for the images. Also check that the instance refresh minimum healthy percentage still keeps enough capacity during the rollout.
+  A reviewer should accept a fix that moves the slow work out of boot, and should not accept a longer health check grace period as the only fix.
+grader: manual-review
+status: PUBLISHED

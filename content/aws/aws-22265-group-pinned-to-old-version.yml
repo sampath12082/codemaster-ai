@@ -1,0 +1,49 @@
+id: aws-22265-group-pinned-to-old-version
+technology: AWS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Old AMI Keeps Launching
+skills:
+- auto-scaling
+- launch-templates
+- troubleshooting
+objectives:
+- Find why a group keeps an old launch template version and point it at the new one.
+statement: |
+  A team built a new AMI with a security patch and added it as version 2 of the launch template lt-0123456789abcdef0. The group web-asg still launches instances from the old AMI. The team checked and the template has the new AMI in version 2.
+
+  The group is set like this:
+
+  ```bash
+  aws autoscaling describe-auto-scaling-groups --auto-scaling-group-names web-asg \
+    --query "AutoScalingGroups[0].LaunchTemplate"
+  # { "LaunchTemplateId": "lt-0123456789abcdef0", "Version": "1" }
+  ```
+
+  Find the cause in one sentence. Then give the command that points the group at the newest version, and the command that starts a rolling replacement of the existing instances.
+examples:
+- input: The group pinned to version 1 while version 2 holds the new AMI
+  output: 'Cause: the group points to the fixed version 1, so it never uses version 2. Fix: update the group to use $Latest, or to version 2, then start an instance refresh.'
+reference_links:
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-launch-templates.html
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/manage-launch-template-versions.html
+- https://docs.aws.amazon.com/autoscaling/ec2/userguide/create-launch-template.html
+- https://docs.aws.amazon.com/autoscaling/ec2/userguide/start-instance-refresh.html
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ami-create-ebs.html
+- https://docs.aws.amazon.com/cli/latest/reference/ec2/create-launch-template-version.html
+concepts:
+- AWS.launch-templates
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Model answer (for the reviewer):
+  Cause: the group's launch template setting names version 1. A new version does not change a group that points to a fixed version.
+  Fix to point at the newest version:
+  aws autoscaling update-auto-scaling-group --auto-scaling-group-name web-asg --launch-template "LaunchTemplateId=lt-0123456789abcdef0,Version=\$Latest"
+  Start a rolling replacement of the existing instances:
+  aws autoscaling start-instance-refresh --auto-scaling-group-name web-asg
+  Trade-off: $Latest picks up every future version, so the team must test each version before it is created. A fixed version 2 is safer when a release must not change. A reviewer should accept either choice, if the reason is clear.
+grader: manual-review
+status: PUBLISHED

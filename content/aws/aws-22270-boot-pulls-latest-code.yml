@@ -1,0 +1,44 @@
+id: aws-22270-boot-pulls-latest-code
+technology: AWS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review a Template That Pulls the Latest Code
+skills:
+- ec2
+- security
+- launch-templates
+- architecture
+objectives:
+- Review user data that pulls code and secrets at boot, and propose a baked, secret-safe design.
+statement: |
+  A team's launch template has user data that clones the main branch of the app repository and runs npm install every time an instance starts. The template also contains a database password in the user data, so that the app can connect at boot. The group runs 30 instances in two Availability Zones.
+
+  Review this design. Name the two biggest risks. Then propose a better design. Keep the answer to about 200 words.
+examples:
+- input: User data that clones the main branch, installs packages and holds a database password, on 30 instances
+  output: 'Risks: instances differ from each other because each one pulls whatever the branch holds at that time, and the password is visible to anyone who can read the template. Better: bake a tested image, pin the version, and fetch the secret at boot from a secret store with an IAM role.'
+reference_links:
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-launch-templates.html
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/manage-launch-template-versions.html
+- https://docs.aws.amazon.com/autoscaling/ec2/userguide/create-launch-template.html
+- https://docs.aws.amazon.com/autoscaling/ec2/userguide/start-instance-refresh.html
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ami-create-ebs.html
+- https://docs.aws.amazon.com/cli/latest/reference/ec2/create-launch-template-version.html
+concepts:
+- AWS.launch-templates
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Model answer (for the reviewer):
+  Risk 1: the instances are not the same. Each one clones the branch when it starts, so a change pushed in the middle of a scale-out gives two versions of the app in the fleet. Nobody tested the new one.
+  Risk 2: the password is in the user data, and anyone who can read the template or the instance metadata can see it. A password in a template is also hard to rotate.
+  Better design:
+  - Bake an image in a pipeline from a tagged, tested commit. The launch template points to that AMI.
+  - Keep the user data small. It sets only per-environment values.
+  - Give the instance an IAM role, and let the app fetch the database secret from a secret store at start. Turn on rotation.
+  - Use IMDSv2 on the template, and keep the role's permissions narrow.
+  Trade-off: the pipeline adds build time. A reviewer should accept a design where every instance runs the same tested image and no secret is in the template.
+grader: manual-review
+status: PUBLISHED

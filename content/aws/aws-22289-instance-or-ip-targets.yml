@@ -1,0 +1,41 @@
+id: aws-22289-instance-or-ip-targets
+technology: AWS
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Instance Targets or IP Targets
+skills:
+- elb
+- ecs
+- target-groups
+- architecture
+objectives:
+- Choose instance or IP target types for EC2 and container services behind one load balancer.
+statement: |
+  A team is moving two services behind an Application Load Balancer. The first service runs on an EC2 Auto Scaling group. The second service runs in containers on Amazon ECS, with each task getting its own network interface and IP address. Both services need the same load balancer.
+
+  Choose the target type for each service, and explain the choice. Say what the team must check in the security groups for each choice.
+examples:
+- input: An Auto Scaling group of EC2 instances and an ECS service where each task has its own IP address
+  output: 'EC2 group: instance target type, so the load balancer sends traffic to the instance ID. ECS service with awsvpc networking: IP target type, so the load balancer sends traffic to each task''s IP. Check the security group of each target allows traffic from the load balancer''s security group on the app port.'
+reference_links:
+- https://docs.aws.amazon.com/elasticloadbalancing/latest/application/introduction.html
+- https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-health-checks.html
+- https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-target-groups.html
+- https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-deregistration-delay.html
+- https://docs.aws.amazon.com/cli/latest/reference/elbv2/create-target-group.html
+- https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-elasticloadbalancingv2-targetgroup.html
+concepts:
+- AWS.alb-target-groups
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Model answer (for the reviewer):
+  EC2 Auto Scaling group: use the instance target type. The group registers and removes instances, and the load balancer sends traffic to the instance ID.
+  ECS service in awsvpc mode: use the IP target type. Each task has its own IP address in the subnet, and the load balancer sends traffic to that address.
+  Security groups: for both, the target's security group must allow the app port from the load balancer's security group. Use the load balancer's security group as the source of the rule, not an address range.
+  Trade-off: IP targets suit containers and can point at addresses outside the instance model, but the team must keep the registration in step with the tasks. Instance targets are simple for a fixed fleet of instances.
+  A reviewer should accept a clear choice per service with the security group check named, and should not accept one target type for both without reason.
+grader: manual-review
+status: PUBLISHED

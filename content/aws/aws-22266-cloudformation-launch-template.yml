@@ -1,0 +1,66 @@
+id: aws-22266-cloudformation-launch-template
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Write a Launch Template in CloudFormation
+skills:
+- ec2
+- cloudformation
+- launch-templates
+objectives:
+- Write a CloudFormation launch template with parameters, IMDSv2 and user data.
+statement: |
+  Write a CloudFormation YAML resource named WebLaunchTemplate. It defines the launch template for the web tier.
+
+  Requirements:
+  - Type: AWS::EC2::LaunchTemplate.
+  - LaunchTemplateName: web-lt.
+  - The AMI comes from the parameter WebAmiId, using !Ref.
+  - The instance type is m7g.large.
+  - The security group comes from the resource WebSecurityGroup, using !Ref.
+  - The IAM instance profile name comes from the resource WebInstanceProfile, using !Ref.
+  - Require IMDSv2 by setting HttpTokens to required in MetadataOptions.
+  - User data is a short bash script that writes the text ready to /var/www/ready. Use !Base64 with a block scalar.
+
+  Constraints: write only the resource block. Do not write any AMI ID, account number or secret into the template. WebAmiId, WebSecurityGroup and WebInstanceProfile are defined elsewhere in the same template.
+examples:
+- input: Parameter WebAmiId, resource WebSecurityGroup and resource WebInstanceProfile exist elsewhere
+  output: A WebLaunchTemplate resource of type AWS::EC2::LaunchTemplate with LaunchTemplateName web-lt, the !Ref to WebAmiId, InstanceType m7g.large, SecurityGroupIds, IamInstanceProfile, MetadataOptions with HttpTokens required, and UserData with !Base64.
+- input: A template that writes ami-0123456789abcdef0 directly into ImageId
+  output: Not accepted. The AMI must come from the parameter, not from a fixed ID in the template.
+reference_links:
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-launch-templates.html
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/manage-launch-template-versions.html
+- https://docs.aws.amazon.com/autoscaling/ec2/userguide/create-launch-template.html
+- https://docs.aws.amazon.com/autoscaling/ec2/userguide/start-instance-refresh.html
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ami-create-ebs.html
+- https://docs.aws.amazon.com/cli/latest/reference/ec2/create-launch-template-version.html
+concepts:
+- AWS.launch-templates
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Model answer (for the reviewer):
+  Resources:
+    WebLaunchTemplate:
+      Type: AWS::EC2::LaunchTemplate
+      Properties:
+        LaunchTemplateName: web-lt
+        LaunchTemplateData:
+          ImageId: !Ref WebAmiId
+          InstanceType: m7g.large
+          SecurityGroupIds:
+            - !Ref WebSecurityGroup
+          IamInstanceProfile:
+            Name: !Ref WebInstanceProfile
+          MetadataOptions:
+            HttpTokens: required
+          UserData: !Base64 |
+            #!/bin/bash
+            mkdir -p /var/www
+            echo ready > /var/www/ready
+  Reviewer notes: the AMI comes from a parameter, so the same template works in each environment. HttpTokens required turns on IMDSv2. The user data is short, because a baked AMI is the better place for big installs. A reply that writes an AMI ID or an account number into the template does not meet the task.
+grader: manual-review
+status: PUBLISHED

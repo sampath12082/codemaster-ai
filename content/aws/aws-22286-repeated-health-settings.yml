@@ -1,0 +1,87 @@
+id: aws-22286-repeated-health-settings
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Remove Repeated Health Check Settings
+skills:
+- elb
+- cloudformation
+- refactoring
+objectives:
+- Refactor repeated target group health settings so the shared values sit in one place.
+statement: |
+  A stack has three target groups, for the web, API and admin apps. Each one repeats the same health check settings. Only the path and the port differ.
+
+  ```yaml
+  WebTargetGroup:
+    Type: AWS::ElasticLoadBalancingV2::TargetGroup
+    Properties:
+      Protocol: HTTP
+      Port: 8080
+      VpcId: !Ref VpcId
+      HealthCheckIntervalSeconds: 15
+      HealthyThresholdCount: 3
+      UnhealthyThresholdCount: 2
+      HealthCheckPath: /health
+  ApiTargetGroup:
+    Type: AWS::ElasticLoadBalancingV2::TargetGroup
+    Properties:
+      Protocol: HTTP
+      Port: 9090
+      VpcId: !Ref VpcId
+      HealthCheckIntervalSeconds: 15
+      HealthyThresholdCount: 3
+      UnhealthyThresholdCount: 2
+      HealthCheckPath: /api/health
+  AdminTargetGroup:
+    Type: AWS::ElasticLoadBalancingV2::TargetGroup
+    Properties:
+      Protocol: HTTP
+      Port: 7070
+      VpcId: !Ref VpcId
+      HealthCheckIntervalSeconds: 15
+      HealthyThresholdCount: 3
+      UnhealthyThresholdCount: 2
+      HealthCheckPath: /admin/health
+  ```
+
+  Rewrite the stack so the shared health settings are written once. Use a parameter for the interval, and keep the path and port per group. Show the rewritten groups.
+examples:
+- input: The three target groups above, with the same health settings repeated
+  output: One interval parameter and the shared thresholds written in one place, with a group for each app that sets only its port and path. The health behaviour stays the same for all three.
+reference_links:
+- https://docs.aws.amazon.com/elasticloadbalancing/latest/application/introduction.html
+- https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-health-checks.html
+- https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-target-groups.html
+- https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-deregistration-delay.html
+- https://docs.aws.amazon.com/cli/latest/reference/elbv2/create-target-group.html
+- https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-elasticloadbalancingv2-targetgroup.html
+concepts:
+- AWS.alb-target-groups
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Model answer (for the reviewer):
+  Parameters:
+    HealthIntervalSeconds:
+      Type: Number
+      Default: 15
+    VpcId:
+      Type: AWS::EC2::VPC::Id
+  A reusable approach: repeat the shared properties in each group, and reference the interval parameter in each one. CloudFormation does not have a simple include for properties, so the goal is one place for the values, not one block.
+  WebTargetGroup:
+    Type: AWS::ElasticLoadBalancingV2::TargetGroup
+    Properties:
+      Protocol: HTTP
+      Port: 8080
+      VpcId: !Ref VpcId
+      HealthCheckIntervalSeconds: !Ref HealthIntervalSeconds
+      HealthyThresholdCount: 3
+      UnhealthyThresholdCount: 2
+      HealthCheckPath: /health
+  (ApiTargetGroup and AdminTargetGroup follow the same pattern with their own port and path.)
+  Reviewer: accept a version where the interval is set in one place and each group differs only in port and path. A reply that changes the thresholds is not a refactor.
+grader: manual-review
+status: PUBLISHED

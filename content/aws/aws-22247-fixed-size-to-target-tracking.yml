@@ -1,0 +1,48 @@
+id: aws-22247-fixed-size-to-target-tracking
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace a Fixed Size With Target Tracking
+skills:
+- auto-scaling
+- cli
+- refactoring
+objectives:
+- Refactor fixed-size scaling by hand into a target tracking policy.
+statement: |
+  The team keeps the group web-asg at a fixed size. The commands below set the minimum and maximum both to 4, and a cron job changes the size by hand at busy times.
+
+  ```bash
+  aws autoscaling update-auto-scaling-group --auto-scaling-group-name web-asg --min-size 4 --max-size 4
+  # cron, 08:00 weekdays
+  aws autoscaling set-desired-capacity --auto-scaling-group-name web-asg --desired-capacity 10
+  # cron, 20:00 weekdays
+  aws autoscaling set-desired-capacity --auto-scaling-group-name web-asg --desired-capacity 4
+  ```
+
+  Rewrite the setup so the group scales on its own. Use a minimum of 2 and a maximum of 10, a target tracking policy on average CPU at 50, and remove the two cron jobs. Say in one sentence what the change gains and what it risks.
+examples:
+- input: The fixed-size setup above with two cron jobs
+  output: One update command with min 2 and max 10, one target tracking policy with ASGAverageCPUUtilization at 50.0, no cron jobs. The sentence names the gain (instances follow the load) and the risk (scaling takes a few minutes).
+reference_links:
+- https://docs.aws.amazon.com/autoscaling/ec2/userguide/what-is-amazon-ec2-auto-scaling.html
+- https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-target-tracking.html
+- https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-health-checks.html
+- https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scheduled-scaling.html
+- https://docs.aws.amazon.com/cli/latest/reference/autoscaling/put-scaling-policy.html
+- https://docs.aws.amazon.com/cli/latest/reference/autoscaling/update-auto-scaling-group.html
+concepts:
+- AWS.ec2-auto-scaling
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Model answer (for the reviewer):
+  aws autoscaling update-auto-scaling-group --auto-scaling-group-name web-asg --min-size 2 --max-size 10
+  aws autoscaling put-scaling-policy --auto-scaling-group-name web-asg --policy-name cpu-target-50 --policy-type TargetTrackingScaling --target-tracking-configuration '{"PredefinedMetricSpecification":{"PredefinedMetricType":"ASGAverageCPUUtilization"},"TargetValue":50.0}'
+  Gain: the group follows the real load, so it costs less at quiet times and copes with unexpected peaks.
+  Risk: scaling is not instant, so a sudden spike can be slow to absorb. Keep a minimum that covers normal traffic.
+  Reviewer: accept the update, the policy and the removal of the cron jobs. Do not accept a plan that keeps the fixed size.
+grader: manual-review
+status: PUBLISHED
