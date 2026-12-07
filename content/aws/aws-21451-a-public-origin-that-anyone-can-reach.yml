@@ -1,0 +1,36 @@
+id: aws-21451-a-public-origin-that-anyone-can-reach
+technology: AWS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: A Public Origin That Anyone Can Reach
+skills:
+- shield
+- architecture-review
+- origin-restriction
+objectives:
+- Review a public origin for DDoS exposure and order the fixes.
+statement: |
+  A team runs its web application on an Application Load Balancer in public subnets. The security group allows HTTPS from 0.0.0.0/0. CloudFront sits in front, but the load balancer is still open to the internet. The team has Shield Standard on and has not turned on WAF or Shield Advanced.
+
+  Review this design for DDoS resilience. Name two risks and suggest two changes, in order of importance.
+examples:
+- input: 'Scenario: A Public Origin That Anyone Can Reach'
+  output: Two risks, the direct origin and the missing HTTP protection, and two changes in order
+reference_links:
+- https://docs.aws.amazon.com/waf/latest/developerguide/shield-chapter.html
+- https://docs.aws.amazon.com/waf/latest/developerguide/waf-managed-rule-groups.html
+- https://docs.aws.amazon.com/waf/latest/developerguide/waf-rule-statement-type-rate-based.html
+concepts:
+- AWS.shield-ddos
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Risk 1: the origin is reachable directly, so an attacker can skip CloudFront and its caching and edge protections. Attacks go straight to the load balancer.
+  Risk 2: there is no HTTP-level protection. Shield Standard covers volumetric floods, but it does not filter web requests by content or rate.
+  Change 1: restrict the origin to CloudFront. Use the CloudFront origin-facing managed prefix list in the load balancer's security group, or require a secret header from CloudFront and check it at the origin.
+  Change 2: add a WAF web ACL on CloudFront with managed rule groups and a rate-based rule on sensitive paths. Consider Shield Advanced for the protected resources if the site is critical and the cost is justified.
+  Also: keep the subnets across several Availability Zones, and write a runbook for an attack.
+grader: manual-review
+status: PUBLISHED

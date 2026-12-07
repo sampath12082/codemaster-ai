@@ -1,0 +1,42 @@
+id: aws-21404-endpoint-policy-must-allow
+technology: AWS
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Predicting a Request Through an Endpoint Policy
+skills:
+- vpc-endpoints
+- endpoint-policy
+- policy-evaluation
+objectives:
+- Predict a denial caused by an endpoint policy that does not allow the bucket.
+statement: A gateway endpoint for S3 has the endpoint policy below. A role in the VPC has an identity policy that allows s3:GetObject on every bucket. The role calls s3:GetObject on an object in the bucket app-logs-111122223333 through this endpoint. What is the result?
+reference_links:
+- https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints.html
+- https://docs.aws.amazon.com/vpc/latest/privatelink/gateway-endpoints.html
+- https://docs.aws.amazon.com/vpc/latest/privatelink/create-interface-endpoint.html
+- https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-access.html
+- https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-ddb.html
+concepts:
+- AWS.vpc-endpoints
+quiz:
+  snippet: |
+    Endpoint policy:
+    {"Statement": [
+      {"Effect": "Allow", "Principal": "*", "Action": "s3:GetObject",
+       "Resource": "arn:aws:s3:::app-assets-111122223333/*"}
+    ]}
+
+    Request: the role calls s3:GetObject on
+    arn:aws:s3:::app-logs-111122223333/2026/01.csv through this endpoint.
+  options:
+  - Allowed, because the role's identity policy allows the read
+  - Denied, because the endpoint policy does not allow this bucket
+  - Denied, because gateway endpoints cannot be used for S3
+  - Allowed, because endpoint policies apply only to interface endpoints
+  answer: 1
+  explanation: Denied, because the endpoint policy does not allow this bucket. A request that goes through an endpoint must pass the endpoint policy as well as the caller's own policies. The endpoint policy allows only the app-assets bucket, so a read from app-logs is not allowed on this path. The identity policy's allow does not override the endpoint policy. Option 3 is wrong because gateway endpoints do work for S3. Option 4 is wrong because endpoint policies apply to gateway endpoints too. Use an endpoint policy to limit which buckets a VPC can reach through an endpoint. Do not use it as the only control, because it does not grant access.
+grader: quiz
+status: PUBLISHED

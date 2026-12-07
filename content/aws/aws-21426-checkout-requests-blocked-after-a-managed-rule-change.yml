@@ -1,0 +1,37 @@
+id: aws-21426-checkout-requests-blocked-after-a-managed-rule-change
+technology: AWS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Checkout Requests Blocked After a Managed Rule Change
+skills:
+- waf
+- troubleshooting
+- false-positives
+objectives:
+- Find a false positive in managed rule logs and choose a narrow fix.
+statement: |
+  A shop turned on the AWS managed Common rule set in Block mode. The next morning, customers report that checkout fails with HTTP 403. Only the checkout page with a large cart is affected. The logs show that the rule SizeRestrictions_BODY blocked the requests. The team's first idea is to turn off the whole Common rule set.
+
+  Find the cause and write a safer fix. Say what you would check first, and why turning off the whole group is a poor choice.
+examples:
+- input: 'Scenario: Checkout Requests Blocked After a Managed Rule Change'
+  output: A reasoned answer that names the rule, the log check, a rule-level override or scope-down, and why the whole group stays on
+reference_links:
+- https://docs.aws.amazon.com/waf/latest/developerguide/waf-managed-rule-groups.html
+- https://docs.aws.amazon.com/waf/latest/developerguide/web-acl.html
+- https://docs.aws.amazon.com/waf/latest/developerguide/waf-rule-statement-type-rate-based.html
+- https://docs.aws.amazon.com/waf/latest/developerguide/shield-chapter.html
+concepts:
+- AWS.waf-managed-rules
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the rule SizeRestrictions_BODY blocks request bodies above a size limit. A large cart sends a big request body to checkout, so the rule matches a normal request. This is a false positive.
+  First check: read the WAF logs for the blocked requests. Confirm the rule name, the path and the body size, and confirm that the requests are normal customers and not attacks.
+  Safer fix: set SizeRestrictions_BODY to Count with a rule action override, or add a scope-down statement that skips this rule for the /checkout path. Keep the rest of the Common rule set in Block mode.
+  Why not turn off the whole group: that removes protection from cross-site scripting, path traversal and other attacks that the group also blocks. A rule-level change keeps the rest of the protection, and it limits the change to the one rule that causes the problem.
+  After the change, test the checkout with a large cart before you return the rule to Block for other paths.
+grader: manual-review
+status: PUBLISHED

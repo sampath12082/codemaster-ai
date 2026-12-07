@@ -1,0 +1,40 @@
+id: aws-21425-earlier-terminating-block-wins
+technology: AWS
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Predicting a Web ACL Decision
+skills:
+- waf
+- web-acl
+- rule-order
+objectives:
+- Predict the result when an earlier terminating Block rule matches first.
+statement: A web ACL has the rules below, and its default action is Allow. A request comes from an IP in the blocked IP set and asks for the path /admin/users. Which result does the request get?
+reference_links:
+- https://docs.aws.amazon.com/waf/latest/developerguide/waf-managed-rule-groups.html
+- https://docs.aws.amazon.com/waf/latest/developerguide/web-acl.html
+- https://docs.aws.amazon.com/waf/latest/developerguide/waf-rule-statement-type-rate-based.html
+- https://docs.aws.amazon.com/waf/latest/developerguide/shield-chapter.html
+concepts:
+- AWS.waf-managed-rules
+quiz:
+  snippet: |
+    Web ACL default action: Allow
+
+    Priority 0: rule "block-bad-ips"  action Block  matches: source IP is in the blocked IP set
+    Priority 1: rule "count-admin"    action Count  matches: path starts with /admin
+    Priority 2: rule "block-admin"    action Block  matches: path starts with /admin
+
+    Request: source IP is in the blocked IP set, path is /admin/users
+  options:
+  - Allowed by the default action, because no rule blocks the path
+  - Counted by count-admin, then blocked by block-admin
+  - Blocked by block-bad-ips, and no later rule runs
+  - Blocked by block-admin, because it is the last rule
+  answer: 2
+  explanation: Blocked by block-bad-ips, and no later rule runs. Rules run in priority order, lowest number first. Rule 0 matches, and its Block action is terminating, so the web ACL stops there. The Count rule and the second block rule never run. Option 1 is wrong because a rule does match, so the default action does not apply. Option 2 is wrong because count-admin would only run if rule 0 did not end the check. Option 4 is wrong because the last rule is not reached. Use this order when you want a blocked-source list to stop a request before any tuning rule. Do not assume that a Count rule records every match. A terminating rule earlier in the order can stop it first.
+grader: quiz
+status: PUBLISHED

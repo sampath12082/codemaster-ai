@@ -1,0 +1,43 @@
+id: aws-21412-a-game-backend-that-reaches-aws-services-privately
+technology: AWS
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: A Game Backend That Reaches AWS Services Privately
+skills:
+- vpc-endpoints
+- case-study
+- nat-gateway
+objectives:
+- Plan endpoints for a backend that reaches several AWS services and an on-premises tool.
+statement: |
+  A mobile game company runs its backend in private subnets of one VPC. The backend reads game assets from S3, stores player scores in DynamoDB, and reads an API key from Secrets Manager. Some tools that run in the company's office also need to call DynamoDB over a private link (Direct Connect).
+
+  In this case, a "private subnet" is a subnet with no route to the internet. The team has a NAT gateway today, and its cost has grown. The security team wants all calls to stay on the AWS network, and it wants a record of which buckets and tables each part of the system uses.
+
+  Write a short plan. Cover: the endpoint type for each service, how you would limit what each endpoint can reach, one cost trade-off, and one thing you would check before you remove the NAT gateway.
+examples:
+- input: 'Scenario: A Game Backend That Reaches AWS Services Privately'
+  output: A plan with one endpoint type per service, endpoint policies, a cost trade-off and a NAT check
+reference_links:
+- https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints.html
+- https://docs.aws.amazon.com/vpc/latest/privatelink/gateway-endpoints.html
+- https://docs.aws.amazon.com/vpc/latest/privatelink/create-interface-endpoint.html
+- https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-access.html
+- https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-ddb.html
+concepts:
+- AWS.vpc-endpoints
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Plan:
+  - S3: gateway endpoint in the route tables of the backend subnets. Add an endpoint policy that lists only the asset buckets.
+  - DynamoDB for the backend: gateway endpoint with an endpoint policy that lists only the score tables.
+  - DynamoDB for the office tools: interface endpoint in the VPC, reached over Direct Connect, because a gateway endpoint cannot be used from on-premises networks.
+  - Secrets Manager: interface endpoint in two Availability Zones, with a security group that allows HTTPS from the backend only, and private DNS turned on.
+  Limits: the endpoint policies, route tables and security groups together show which parts can reach which resources. The record the security team wants can come from these policies and from the VPC flow logs.
+  Cost trade-off: the interface endpoints have hourly and per-gigabyte charges, while the gateway endpoints are free. The team should compare these charges with the NAT gateway cost before it decides.
+  Before removing the NAT gateway: check that no backend call needs a public internet address, such as a third-party API. The endpoints do not cover those calls, so keep a NAT path for them or move those calls to a planned path.
+grader: manual-review
+status: PUBLISHED

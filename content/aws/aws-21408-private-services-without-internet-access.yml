@@ -1,0 +1,38 @@
+id: aws-21408-private-services-without-internet-access
+technology: AWS
+versions:
+- CURRENT
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Private Services Without Internet Access
+skills:
+- vpc-endpoints
+- design
+- private-subnets
+objectives:
+- Choose gateway or interface endpoints for each service in a private-subnet design.
+statement: |
+  A web app runs in private subnets in one VPC. It has no internet access today. It must call S3 and DynamoDB, and it must call Secrets Manager to read database passwords. The team wants to remove the NAT gateway and keep the traffic on the AWS network.
+
+  Which endpoints would you create for each service, and why? Name one cost and one security point for each type you choose.
+examples:
+- input: 'Scenario: Private Services Without Internet Access'
+  output: A reasoned answer that picks a gateway endpoint for S3 and DynamoDB, an interface endpoint for Secrets Manager, and names one cost and one security point
+reference_links:
+- https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints.html
+- https://docs.aws.amazon.com/vpc/latest/privatelink/gateway-endpoints.html
+- https://docs.aws.amazon.com/vpc/latest/privatelink/create-interface-endpoint.html
+- https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-access.html
+- https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-ddb.html
+concepts:
+- AWS.vpc-endpoints
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  S3 and DynamoDB: gateway endpoints. They are free, they use route tables, and they work without a network interface. Attach them to every private route table that the app uses. Add an endpoint policy if only some buckets or tables should be reachable.
+  Secrets Manager: an interface endpoint, because it is not a gateway service. Put it in at least two subnets in different Availability Zones, use a security group that allows HTTPS from the app, and turn on private DNS so the normal service name resolves inside the VPC.
+  Cost point: interface endpoints have an hourly charge and a per-gigabyte charge, so they cost money even when idle. Gateway endpoints have no charge.
+  Security point: a gateway endpoint cannot be limited by security groups. Limit it with its endpoint policy and with the route tables. An interface endpoint can be limited by its security group.
+  Check that the NAT gateway is not needed for these three services. The app may still need a NAT path for other internet calls, which these endpoints do not cover.
+grader: manual-review
+status: PUBLISHED

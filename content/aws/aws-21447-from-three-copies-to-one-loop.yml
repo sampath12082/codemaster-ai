@@ -1,0 +1,46 @@
+id: aws-21447-from-three-copies-to-one-loop
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: From Three Copies to One Loop
+skills:
+- shield
+- aws-cli
+- refactoring
+objectives:
+- Refactor repeated Shield CLI calls into one loop over a list.
+statement: |
+  A team protects three load balancers with the same commands, copied three times. The only difference is the name and the ARN. Refactor the script below so that the protection call appears once, in a loop over a list of pairs. Keep the same names and ARNs.
+
+  Before:
+  ```bash
+  aws shield create-protection --name web-1 --resource-arn "$ARN_1"
+  aws shield create-protection --name web-2 --resource-arn "$ARN_2"
+  aws shield create-protection --name web-3 --resource-arn "$ARN_3"
+  ```
+
+  Show the new script. Then say in one sentence why a loop is easier to review.
+examples:
+- input: 'Scenario: From Three Copies to One Loop'
+  output: A loop over a list of name and ARN pairs with one protection call, plus a one-sentence reason
+reference_links:
+- https://docs.aws.amazon.com/waf/latest/developerguide/shield-chapter.html
+- https://docs.aws.amazon.com/waf/latest/developerguide/waf-managed-rule-groups.html
+- https://docs.aws.amazon.com/waf/latest/developerguide/waf-rule-statement-type-rate-based.html
+concepts:
+- AWS.shield-ddos
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  PAIRS=("web-1 $ARN_1" "web-2 $ARN_2" "web-3 $ARN_3")
+  for pair in "${PAIRS[@]}"; do
+    name="${pair%% *}"
+    arn="${pair#* }"
+    aws shield create-protection --name "$name" --resource-arn "$arn"
+  done
+  Reason: one call is checked once, and the list of names and ARNs is the only thing that changes when the team adds a load balancer.
+  Check: the name and ARN are split on the first space, so the ARN must not contain a space. Load balancer ARNs do not contain spaces.
+grader: manual-review
+status: PUBLISHED

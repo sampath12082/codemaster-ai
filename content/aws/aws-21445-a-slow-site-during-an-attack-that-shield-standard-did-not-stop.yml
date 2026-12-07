@@ -1,0 +1,38 @@
+id: aws-21445-a-slow-site-during-an-attack-that-shield-standard-did-not-stop
+technology: AWS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: A Slow Site During an Attack That Shield Standard Did Not Stop
+skills:
+- shield
+- troubleshooting
+- waf
+objectives:
+- Diagnose an HTTP flood that a network-layer DDoS service does not stop.
+statement: |
+  During an attack, a news site was slow for hours. The team blamed AWS Shield Standard and said it had failed. The logs show many GET requests to /search with random query strings, from many IP addresses. The origin server's CPU was high, and the network traffic was not unusually large.
+
+  Find the likely cause and write the next steps. Say whether Shield Standard failed, and say what should change.
+examples:
+- input: 'Scenario: A Slow Site During an Attack That Shield Standard Did Not Stop'
+  output: A reasoned answer that names the HTTP flood, says Shield Standard did not fail, and lists WAF and caching steps
+reference_links:
+- https://docs.aws.amazon.com/waf/latest/developerguide/shield-chapter.html
+- https://docs.aws.amazon.com/waf/latest/developerguide/waf-managed-rule-groups.html
+- https://docs.aws.amazon.com/waf/latest/developerguide/waf-rule-statement-type-rate-based.html
+concepts:
+- AWS.shield-ddos
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Likely cause: an application-layer (HTTP) flood. The requests look like normal GET requests, and each one makes the origin do real work, such as a database search. Shield Standard is built for volumetric network attacks, so it did not treat these requests as an attack. It did not fail. It was not designed to inspect HTTP content.
+  Next steps:
+  1. Add a WAF rate-based rule for the /search path, with the IP address as the key, and a limit chosen from normal traffic.
+  2. Cache search results at CloudFront where the content allows it, and reject random query strings that the site does not use.
+  3. Consider Shield Advanced if the site faces repeated large attacks, since it adds detection and response support for the protected resources.
+  4. Update the runbook so that the first step in an HTTP flood is a WAF review, not a Shield review.
+  Do not turn off the search feature without a plan, because real users depend on it.
+grader: manual-review
+status: PUBLISHED
