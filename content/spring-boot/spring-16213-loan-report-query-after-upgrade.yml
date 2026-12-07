@@ -1,0 +1,44 @@
+id: spring-16213-loan-report-query-after-upgrade
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: A Loan Report That Changed After the Hibernate 6 Upgrade
+skills:
+- hibernate-6
+- jakarta-migration
+- query-language
+- id-generation
+- upgrade-planning
+objectives:
+- A Loan Report That Changed After the Hibernate 6 Upgrade
+statement: |
+  A library's loan service has a report that lists overdue loans, one row per loan, sorted by due date. The report is written in JPQL, the query language of JPA, which uses entity and field names instead of table names. The query compares the loan's status field, an enum with values such as ACTIVE, RETURNED and OVERDUE, with a text value. The text value was written by hand in the query string.
+
+  After the upgrade to Spring Boot 3.2, the report fails on its first call. The logs show a type mismatch between the status field and the text value. The same query worked on Boot 2.7.
+
+  Work through the case. Explain what changed and why. Describe how you would fix the query and the mapping, how you would test the report, and how you would roll the change out to library staff. Explain each decision in plain words.
+examples:
+- input: 'Scenario: A Loan Report That Changed After the Hibernate 6 Upgrade'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-data/jpa/reference/
+- https://docs.spring.io/spring-framework/reference/
+- https://hibernate.org/orm/documentation/
+concepts:
+- SPRING_BOOT.hibernate-6-changes
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  What changed: Hibernate 6 checks the types in a query more strictly. The status field is an enum, so the query should compare it with an enum value, not with a text string. Hibernate 5 was more lenient here, so the same text string passed, and Hibernate 6 reports the mismatch.
+
+  Fix the query: pass the enum value as a parameter, for example where loan.status = :status, and call setParameter with LoanStatus.OVERDUE. Keep the mapping explicit with @Enumerated(EnumType.STRING), so the database stores readable names and the mapping does not depend on the order of the enum constants. Check the other queries that use enum fields the same way.
+
+  Test the report: write an integration test that runs against the same kind of database used in production, with loans in each status and due dates before and after today. Check that the rows come back in due-date order and that each loan appears once. Compare the output of the new report with the old output for a copy of the real data.
+
+  Roll out: deploy to staging first and check the report with the staff who use it. Keep the Boot 2.7 build available for a rollback. For the first week, run the old and new reports side by side for a sample of loans and record any difference. If a difference appears, stop and check the query before going further. Tell the library staff what changed, and what to report if a row looks wrong.
+grader: manual-review
+status: PUBLISHED

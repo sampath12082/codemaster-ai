@@ -1,0 +1,44 @@
+id: spring-16212-shared-entity-module-two-boot-lines
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: A Shared Entity Module Across Two Boot Lines
+skills:
+- hibernate-6
+- jakarta-migration
+- query-language
+- id-generation
+- upgrade-planning
+objectives:
+- A Shared Entity Module Across Two Boot Lines
+statement: |
+  A company has three services. Two run on Spring Boot 2.7 and one runs on Spring Boot 3.2. All three depend on one shared module called core-model. That module holds the JPA entity classes, and its classes import javax.persistence annotations. The team wants a new service on Boot 3.2 to use the same entities.
+
+  Review this design. Name the main technical problem. Propose two options, and give the trade-offs of each.
+examples:
+- input: 'Scenario: A Shared Entity Module Across Two Boot Lines'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-data/jpa/reference/
+- https://docs.spring.io/spring-framework/reference/
+- https://hibernate.org/orm/documentation/
+concepts:
+- SPRING_BOOT.hibernate-6-changes
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Main problem: the entity classes import javax.persistence, but Boot 3.2 and Hibernate 6 need jakarta.persistence. One set of source files cannot import both packages cleanly, so the new service cannot use the shared module as it is. Hibernate 5 and Hibernate 6 also differ in query checks and mapping details, so the same entity may behave differently in each service.
+
+  Option 1: move the shared module to jakarta and upgrade the two Boot 2.7 services in the same release wave. This gives one set of entities and simpler code. The trade-off is a coordinated upgrade, so the two older services must be ready at the same time.
+
+  Option 2: keep two versions of the module, one for javax and one for jakarta, and generate or copy the entities. This lets each service move at its own pace. The trade-off is duplication, and the two copies can drift apart unless tests check that both behave the same.
+
+  Option 3, often the best choice: stop sharing entities. Each service keeps its own entity mapping and its own database access, and the services share only plain data contracts such as API request and response classes. The trade-off is some repeated mapping code, which is usually cheaper than coupling three upgrades together.
+
+  Recommend option 3 for the long term, and option 1 if the team can upgrade all services within a short window.
+grader: manual-review
+status: PUBLISHED
