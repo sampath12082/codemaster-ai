@@ -1,0 +1,45 @@
+id: spring-16113-moving-old-order-history-into-a-new-system
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Moving Old Order History Into a New System
+skills:
+- jdbc-batching
+- bulk-writes
+- sql-performance
+objectives:
+- Design a restartable batch migration with checkpoints, idempotent writes and count checks.
+statement: |
+  Case setting: a shop is moving five million old order records from an old database into a new Spring Boot system. Each order has a few columns and a list of lines. After the move, the old system keeps sending about 200,000 changes a night, and the new system must match it. The move must be safe to stop and restart, and the team must prove that no order is lost or doubled. Staff can see the result the next morning.
+
+  Design the migration. Cover how the rows move, how batches are sized and where JPA is or is not used, how a stopped job resumes without duplicates, how the nightly changes are applied, how counts are checked against the old system, how bad rows are reported, how the team tests it, and what it measures in production. Explain each technology choice in plain words, and say what you would not do.
+examples:
+- input: 'Scenario: Moving Old Order History Into a New System'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/jdbc/core.html
+- https://docs.spring.io/spring-boot/appendix/application-properties/index.html
+- https://docs.jboss.org/hibernate/orm/6.2/userguide/html_single/Hibernate_User_Guide.html
+- https://jdbc.postgresql.org/documentation/use/
+concepts:
+- SPRING_BOOT.jdbc-batching
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Path: copy the old rows into a staging table, then load the new tables in chunks, with JdbcTemplate.batchUpdate for the bulk load. JPA is kept for the small day-to-day changes in the app, not for five million rows.
+  Batches: chunks of about 1,000 rows, each in its own transaction, so one failure undoes one chunk only.
+  Resume: a checkpoint table stores the last committed key. A rerun starts after it. Each insert uses a unique key from the old system, and a database-specific upsert (insert or update) keeps a repeated chunk from creating a duplicate.
+  Nightly changes: the 200,000 changes go through the same chunked path, with a timestamp watermark, so each change is applied once.
+  Checks: row counts per table and per day, totals of key amounts, and a sample comparison of 500 orders, all compared with the old system after each run.
+  Bad rows: a report table with the source key, the reason and the time. Good rows continue.
+  Tests: a full dry run on a copy of production data, a stop-and-restart test in the middle of a chunk, and a run of the same night's file twice.
+  Production: rows per second, lag between old and new, failed chunks, and the report count, with alerts.
+  Not to do: one giant transaction for five million rows, JPA saveAll for the bulk load, IDENTITY ids for the imported orders, and deleting the old system's data before the counts match.
+grader: manual-review
+status: PUBLISHED

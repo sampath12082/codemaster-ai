@@ -9,7 +9,7 @@ Target for every metric: 95%. Metrics below target are flagged INCOMPLETE.
 | Technology | Concepts | Question types | Difficulty | Versions | Coding challenges | Tagged items | Status |
 |---|---|---|---|---|---|---|---|
 | Java | 100.0% | 100.0% | 99.8% | 100.0% | 100.0% | 5736 / 5766 | COMPLETE |
-| Spring Boot | 99.0% | 98.1% | 97.7% | 98.5% | 98.0% | 2795 / 2805 | COMPLETE |
+| Spring Boot | 99.5% | 98.6% | 98.2% | 99.0% | 98.5% | 2809 / 2819 | COMPLETE |
 | AWS | 69.0% | 5.5% | 10.0% | 69.0% | 0.0% | 147 / 181 | INCOMPLETE |
 | Distributed systems | 100.0% | 100.0% | 98.9% | 100.0% | 100.0% | 1992 / 1992 | COMPLETE |
 | Solution architecture | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 448 / 448 | COMPLETE |
@@ -201,7 +201,7 @@ None.
 
 **Status: COMPLETE.** 0 of 5 metrics are below the 95% target.
 
-Published items: 2805. Tagged: 2795. Untagged: 10. Countable concepts: 200. Versions: 2.5, 2.7, 3.0, 3.2, 3.5.
+Published items: 2819. Tagged: 2809. Untagged: 10. Countable concepts: 200. Versions: 2.5, 2.7, 3.0, 3.2, 3.5.
 
 Untagged items are not counted, so every number below is a lower bound until they are tagged.
 
@@ -209,11 +209,11 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 | Metric | Achieved / possible | Value | Target | Status |
 |---|---|---|---|---|
-| Concept coverage | 198 / 200 | 99.0% | 95% | OK |
-| Question type coverage | 2747 / 2800 | 98.1% | 95% | OK |
-| Difficulty coverage | 1563 / 1600 | 97.7% | 95% | OK |
-| Version coverage | 891 / 905 | 98.5% | 95% | OK |
-| Coding challenge coverage | 196 / 200 | 98.0% | 95% | OK |
+| Concept coverage | 199 / 200 | 99.5% | 95% | OK |
+| Question type coverage | 2761 / 2800 | 98.6% | 95% | OK |
+| Difficulty coverage | 1571 / 1600 | 98.2% | 95% | OK |
+| Version coverage | 896 / 905 | 99.0% | 95% | OK |
+| Coding challenge coverage | 197 / 200 | 98.5% | 95% | OK |
 
 ### Coverage by domain
 
@@ -223,7 +223,7 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 |---|---|---|---|---|---|
 | Core container and dependency injection | 33 | 100.0% | 100.0% | 100.0% | OK |
 | Web and REST | 30 | 100.0% | 100.0% | 100.0% | OK |
-| Data access | 31 | 93.5% | 87.8% | 87.5% | INCOMPLETE |
+| Data access | 31 | 96.8% | 91.0% | 90.7% | INCOMPLETE |
 | Security | 30 | 100.0% | 100.0% | 97.5% | OK |
 | Observability and operations | 24 | 100.0% | 100.0% | 100.0% | OK |
 | Messaging and integration | 5 | 100.0% | 100.0% | 100.0% | OK |
@@ -237,50 +237,46 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 
 | Format | Items | Concepts with the format | Concepts without |
 |---|---|---|---|
-| MCQ | 204 | 198 | 2 |
-| MULTI_SELECT | 196 | 196 | 4 |
-| FILL_BLANK | 199 | 197 | 3 |
-| TRUE_FALSE | 207 | 196 | 4 |
-| OUTPUT_PREDICTION | 199 | 196 | 4 |
-| DEBUGGING | 198 | 196 | 4 |
-| CODE_COMPLETION | 197 | 196 | 4 |
-| CODING_CHALLENGE | 213 | 196 | 4 |
-| REFACTORING | 197 | 196 | 4 |
-| SCENARIO_INTERVIEW | 197 | 196 | 4 |
-| ARCHITECTURE_REVIEW | 197 | 196 | 4 |
-| DESIGN_DECISION | 197 | 196 | 4 |
-| PRODUCTION_DIAGNOSIS | 197 | 196 | 4 |
-| CASE_STUDY | 197 | 196 | 4 |
+| MCQ | 205 | 199 | 1 |
+| MULTI_SELECT | 197 | 197 | 3 |
+| FILL_BLANK | 200 | 198 | 2 |
+| TRUE_FALSE | 208 | 197 | 3 |
+| OUTPUT_PREDICTION | 200 | 197 | 3 |
+| DEBUGGING | 199 | 197 | 3 |
+| CODE_COMPLETION | 198 | 197 | 3 |
+| CODING_CHALLENGE | 214 | 197 | 3 |
+| REFACTORING | 198 | 197 | 3 |
+| SCENARIO_INTERVIEW | 198 | 197 | 3 |
+| ARCHITECTURE_REVIEW | 198 | 197 | 3 |
+| DESIGN_DECISION | 198 | 197 | 3 |
+| PRODUCTION_DIAGNOSIS | 198 | 197 | 3 |
+| CASE_STUDY | 198 | 197 | 3 |
 
 ### Difficulty levels (Level 3)
 
 | Level | Source | Items | Concepts with the level | Concepts without |
 |---|---|---|---|---|
-| L1 Beginner | not produced by the mapping | 199 | 188 | 12 |
-| L2 Basic | mapped from EASY | 403 | 197 | 3 |
-| L3 Intermediate | mapped from MEDIUM | 416 | 197 | 3 |
-| L4 Advanced | mapped from HARD | 410 | 197 | 3 |
-| L5 Senior Engineer | not produced by the mapping | 579 | 196 | 4 |
-| L6 Lead Engineer | not produced by the mapping | 197 | 196 | 4 |
-| L7 Architect | not produced by the mapping | 394 | 196 | 4 |
-| L8 Engineering Manager | not produced by the mapping | 197 | 196 | 4 |
+| L1 Beginner | not produced by the mapping | 200 | 189 | 11 |
+| L2 Basic | mapped from EASY | 405 | 198 | 2 |
+| L3 Intermediate | mapped from MEDIUM | 418 | 198 | 2 |
+| L4 Advanced | mapped from HARD | 412 | 198 | 2 |
+| L5 Senior Engineer | not produced by the mapping | 582 | 197 | 3 |
+| L6 Lead Engineer | not produced by the mapping | 198 | 197 | 3 |
+| L7 Architect | not produced by the mapping | 396 | 197 | 3 |
+| L8 Engineering Manager | not produced by the mapping | 198 | 197 | 3 |
 
 ### Versions
 
 | Version | Applicable concepts | Covered | Value |
 |---|---|---|---|
-| 2.5 | 167 | 164 | 98.2% |
-| 2.7 | 169 | 166 | 98.2% |
-| 3.0 | 176 | 172 | 97.7% |
-| 3.2 | 196 | 194 | 99.0% |
-| 3.5 | 197 | 195 | 99.0% |
+| 2.5 | 167 | 165 | 98.8% |
+| 2.7 | 169 | 167 | 98.8% |
+| 3.0 | 176 | 173 | 98.3% |
+| 3.2 | 196 | 195 | 99.5% |
+| 3.5 | 197 | 196 | 99.5% |
 
-### Missing concepts (2 of 200)
+### Missing concepts (1 of 200)
 
-
-**Data access > JPA and Hibernate > Fetching and performance**
-
-- `SPRING_BOOT.jdbc-batching` JDBC batching for inserts and updates [2.5, 2.7, 3.0, 3.2, 3.5]
 
 **Data access > JPA and Hibernate > Hibernate versions**
 

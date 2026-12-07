@@ -1,0 +1,53 @@
+id: spring-16112-review-an-import-service-design
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review an Import Service Design
+skills:
+- jdbc-batching
+- bulk-writes
+- sql-performance
+objectives:
+- Review an import design and rank risks in locking, transactions, memory, id generation and logs.
+statement: |
+  A developer proposes this design for a nightly import of two million rows in a Spring Boot app.
+
+  - The whole file is read into one List before the import starts.
+  - One @Transactional method loops over the rows and calls repository.save for each row. There is no flush and no clear.
+  - The entities use GenerationType.IDENTITY for their ids.
+  - spring.jpa.properties.hibernate.jdbc.batch_size is set to 1000.
+  - Each row is logged at INFO level with its full text.
+  - A bad row throws an exception, which rolls back the whole file. The error message has no row number.
+  - The job runs at 2 a.m. on each of the three app servers at the same time.
+
+  List the main risks, rank them, and propose a better design for each. Say which settings are right and should stay.
+examples:
+- input: 'Scenario: Review an Import Service Design'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/jdbc/core.html
+- https://docs.spring.io/spring-boot/appendix/application-properties/index.html
+- https://docs.jboss.org/hibernate/orm/6.2/userguide/html_single/Hibernate_User_Guide.html
+- https://jdbc.postgresql.org/documentation/use/
+concepts:
+- SPRING_BOOT.jdbc-batching
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Ranked risks:
+  1. Three servers run the job at the same time: the same rows can be imported three times. Use a lock or a unique key per file and period, and run the job on one node.
+  2. One transaction for two million rows: long locks, a large undo log, and a single failure loses all the work. Use chunks, each committed, with a checkpoint row so a rerun can resume.
+  3. Whole file held in memory: read the file as a stream, one line at a time.
+  4. No flush or clear: the persistence context grows and the job runs out of memory. Flush and clear each chunk.
+  5. IDENTITY ids: Hibernate cannot batch these inserts, so the batch size of 1000 does nothing. Use a SEQUENCE generator.
+  6. INFO logs of every full row: large log volume and personal data in logs. Log counts and the line numbers of errors instead.
+  7. Errors without row numbers, and a rollback of everything: write each bad row to a report with its line number, and keep the good rows.
+  Keep: the batch_size setting is correct and belongs in the config. Using one service method for the import is sound as long as the transaction is per chunk.
+grader: manual-review
+status: PUBLISHED

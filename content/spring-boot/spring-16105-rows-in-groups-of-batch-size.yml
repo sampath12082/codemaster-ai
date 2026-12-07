@@ -1,0 +1,57 @@
+id: spring-16105-rows-in-groups-of-batch-size
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Counting the Sends
+skills:
+- jdbc-batching
+- bulk-writes
+- sql-performance
+objectives:
+- Trace how a list is split into fixed-size groups and count the sends.
+statement: A batch writer sends a list of rows in groups of at most batchSize. The program below does that with plain loops, and it counts how many groups it sends and how many rows went out in total. What does the program print?
+reference_links:
+- https://docs.spring.io/spring-framework/reference/data-access/jdbc/core.html
+- https://docs.spring.io/spring-boot/appendix/application-properties/index.html
+- https://docs.jboss.org/hibernate/orm/6.2/userguide/html_single/Hibernate_User_Guide.html
+- https://jdbc.postgresql.org/documentation/use/
+concepts:
+- SPRING_BOOT.jdbc-batching
+quiz:
+  snippet: |
+    import java.util.ArrayList;
+    import java.util.List;
+
+    public class Main {
+        public static void main(String[] args) {
+            List<Integer> rows = new ArrayList<>();
+            for (int i = 1; i <= 10; i++) {
+                rows.add(i);
+            }
+            int batchSize = 4;
+            int sends = 0;
+            int rowsSent = 0;
+            for (int start = 0; start < rows.size(); start += batchSize) {
+                int end = Math.min(start + batchSize, rows.size());
+                sends++;
+                rowsSent += end - start;
+            }
+            System.out.println("sends=" + sends + " rows=" + rowsSent);
+        }
+    }
+  options:
+  - sends=3 rows=10
+  - sends=10 rows=10
+  - sends=2 rows=8
+  - sends=4 rows=10
+  answer: 0
+  explanation: The 10 rows go out in groups of 4, 4 and 2. That is three sends, and all 10 rows are sent. The output is "sends=3 rows=10". The loop adds one send per group, and the last group is smaller when the rows do not fill it. A wrong guess of 10 sends would mean one row per send, which is what batching avoids. A count of 8 rows would mean the last group was dropped. Batches are a way to cut round trips; the number of rows stays the same.
+grader: quiz
+status: PUBLISHED
