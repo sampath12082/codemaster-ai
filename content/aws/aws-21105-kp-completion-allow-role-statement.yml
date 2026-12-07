@@ -1,0 +1,58 @@
+id: aws-21105-kp-completion-allow-role-statement
+technology: AWS
+versions:
+- CURRENT
+type: CODE_COMPLETION
+difficulty: MEDIUM
+level: L3
+title: Add a Role to a Key Policy
+skills:
+- kms
+- key-policy
+- access-control
+objectives:
+- Complete a read-modify-write of a key policy without dropping existing statements.
+statement: |
+  Complete the Python function below. It adds one statement to the key policy. The statement lets one role encrypt and decrypt with the key. The function keeps every statement that is already in the policy. Your task is the last two lines: save the new policy with put_key_policy, and return it.
+
+  ```python
+  import json
+  import boto3
+
+  kms = boto3.client("kms")
+
+  # Add one statement that lets a role encrypt and decrypt with the key.
+  # Keep all existing statements.
+  def allow_role_to_use_key(key_id, role_arn):
+      current = kms.get_key_policy(KeyId=key_id, PolicyName="default")
+      policy = json.loads(current["Policy"])
+      policy["Statement"].append({
+          "Sid": "AllowAppEncryptDecrypt",
+          "Effect": "Allow",
+          "Principal": {"AWS": role_arn},
+          "Action": ["kms:Encrypt", "kms:Decrypt"],
+          "Resource": "*",
+      })
+      # TODO: save the policy back to the key with put_key_policy, then return it
+  ```
+
+  In one sentence, say why the function must keep the existing statements.
+examples:
+- input: 'Scenario: Add a Role to a Key Policy'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/kms/latest/developerguide/key-policies.html
+- https://docs.aws.amazon.com/kms/latest/developerguide/key-policy-default.html
+- https://docs.aws.amazon.com/kms/latest/developerguide/cross-account-use.html
+- https://docs.aws.amazon.com/kms/latest/developerguide/policy-evaluation.html
+concepts:
+- AWS.kms-key-policies
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Add these two lines at the end of the function:
+      kms.put_key_policy(KeyId=key_id, PolicyName="default", Policy=json.dumps(policy))
+      return policy
+  Why it matters: put_key_policy replaces the whole key policy. If the function sent only the new statement, the root statement and the key administrator statements would be removed, and people could be locked out of the key. In a key policy, "Resource": "*" means this key only.
+  Sentence: The function must keep the existing statements, because put_key_policy replaces the whole policy, so dropping one removes that access from the key.
+grader: manual-review
+status: PUBLISHED

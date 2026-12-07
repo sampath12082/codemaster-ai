@@ -1,0 +1,38 @@
+id: aws-21160-ps-debugging-decrypt-denied
+technology: AWS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: SecureString Reads Fail After a Key Change
+skills:
+- parameter-store
+- ssm
+- secrets
+objectives:
+- Find the KMS and decryption causes behind two SecureString read failures.
+statement: |
+  The team moved a SecureString parameter from the default AWS managed key to a customer managed KMS key. A service that reads the parameter now gets AccessDeniedException. The IAM policy of the service role allows ssm:GetParameter on the parameter.
+
+  The team also finds that a second service gets encrypted text, which looks like random characters, when it reads the same parameter.
+
+  Find both causes. Give the fix for each.
+examples:
+- input: 'Scenario: SecureString Reads Fail After a Key Change'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-parameter-store.html
+- https://docs.aws.amazon.com/systems-manager/latest/userguide/parameter-store-advanced-parameters.html
+- https://docs.aws.amazon.com/systems-manager/latest/APIReference/API_PutParameter.html
+- https://docs.aws.amazon.com/systems-manager/latest/APIReference/API_GetParameter.html
+concepts:
+- AWS.parameter-store
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause 1: the first service's role has no permission to decrypt with the new customer managed key. Reading the parameter is not enough, because the key must allow the decrypt.
+  Fix 1: give the role kms:Decrypt on that key in the key policy, or in IAM with the key policy delegating to IAM. Then test the read.
+  Cause 2: the second service calls get_parameter without WithDecryption=True, so Parameter Store returns the encrypted form.
+  Fix 2: pass WithDecryption=True in that call. Check both services with a test read, and check the CloudTrail events for the Decrypt calls.
+grader: manual-review
+status: PUBLISHED

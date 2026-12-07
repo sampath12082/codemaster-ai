@@ -1,0 +1,59 @@
+id: aws-21145-sm-output-labels-after-finish
+technology: AWS
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Tracing the Labels
+skills:
+- secrets-manager
+- rotation
+- security
+objectives:
+- Trace the version labels through a rotation and find the version apps read.
+statement: The script traces the labels of two versions during a rotation. It uses the same label names that Secrets Manager uses. Read the code, then say what it prints. The last line shows which version an app gets when it asks for the current value.
+reference_links:
+- https://docs.aws.amazon.com/secretsmanager/latest/userguide/rotating-secrets.html
+- https://docs.aws.amazon.com/secretsmanager/latest/userguide/rotating-secrets-lambda-function-overview.html
+- https://docs.aws.amazon.com/secretsmanager/latest/userguide/security-encryption.html
+- https://docs.aws.amazon.com/secretsmanager/latest/userguide/manage_delete-restore-secret.html
+concepts:
+- AWS.secrets-manager-rotation
+quiz:
+  snippet: |
+    versions = {"v1": "AWSCURRENT"}
+
+    # createSecret: the new value gets the pending label
+    versions["v2"] = "AWSPENDING"
+
+    # testSecret passes, then finishSecret moves the labels
+    versions["v1"] = "AWSPREVIOUS"
+    versions["v2"] = "AWSCURRENT"
+
+    for name in sorted(versions):
+        print(name, versions[name])
+
+    current = [name for name in versions if versions[name] == "AWSCURRENT"]
+    print("apps read", current[0])
+  options:
+  - |
+    v1 AWSCURRENT
+    v2 AWSPENDING
+    apps read v1
+  - |
+    v1 AWSPREVIOUS
+    v2 AWSCURRENT
+    apps read v2
+  - |
+    v1 AWSPREVIOUS
+    v2 AWSPENDING
+    apps read v1
+  - |
+    v1 AWSCURRENT
+    v2 AWSCURRENT
+    apps read v2
+  answer: 1
+  explanation: The script gives the pending label to v2 when the new value is created. The finish step moves AWSCURRENT to v2 and sets v1 to AWSPREVIOUS. The list is sorted, so v1 prints first. The last lines find the one version with AWSCURRENT, which is v2. Option 0 shows the state before finish, so apps would still read the old value. Option 2 forgets to move the current label. Option 3 shows two current versions, which cannot happen, because a label sits on one version at a time.
+grader: quiz
+status: PUBLISHED

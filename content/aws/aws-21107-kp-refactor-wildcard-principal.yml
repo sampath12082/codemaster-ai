@@ -1,0 +1,52 @@
+id: aws-21107-kp-refactor-wildcard-principal
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Narrow a Wildcard Key Policy
+skills:
+- kms
+- key-policy
+- access-control
+objectives:
+- Replace a wildcard principal and kms:* with one role and the two actions it needs.
+statement: |
+  A teammate added this statement so a new service could use the key:
+
+  ```json
+  {
+    "Sid": "Everyone",
+    "Effect": "Allow",
+    "Principal": {"AWS": "*"},
+    "Action": "kms:*",
+    "Resource": "*"
+  }
+  ```
+
+  The statement lets any AWS principal try to use the key, and it allows every KMS action. That includes scheduling the key for deletion.
+
+  Refactor the statement so that only the role arn:aws:iam::111122223333:role/order-api can encrypt and decrypt. Use two actions and a named principal. Show the new statement in JSON. Then say in two sentences what changed and why.
+examples:
+- input: 'Scenario: Narrow a Wildcard Key Policy'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/kms/latest/developerguide/key-policies.html
+- https://docs.aws.amazon.com/kms/latest/developerguide/key-policy-default.html
+- https://docs.aws.amazon.com/kms/latest/developerguide/cross-account-use.html
+- https://docs.aws.amazon.com/kms/latest/developerguide/policy-evaluation.html
+concepts:
+- AWS.kms-key-policies
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  {
+    "Sid": "OrderApiEncryptDecrypt",
+    "Effect": "Allow",
+    "Principal": {"AWS": "arn:aws:iam::111122223333:role/order-api"},
+    "Action": ["kms:Encrypt", "kms:Decrypt"],
+    "Resource": "*"
+  }
+  What changed: the principal names one role instead of every AWS principal, and the actions list only the two calls the service needs instead of kms:*. Key administration stays in a separate statement for key admins, so the order API role cannot delete or change the key.
+grader: manual-review
+status: PUBLISHED

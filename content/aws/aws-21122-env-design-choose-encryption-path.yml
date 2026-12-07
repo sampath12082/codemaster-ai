@@ -1,0 +1,41 @@
+id: aws-21122-env-design-choose-encryption-path
+technology: AWS
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Direct, Per-Message or Cached Data Keys
+skills:
+- kms
+- envelope-encryption
+- data-keys
+objectives:
+- Choose a KMS call pattern for high message volume, with limits on key reuse.
+statement: |
+  Setting: an app writes about 2 million small messages an hour. Each message holds 200 bytes of personal data. Each message must be encrypted at rest. The team has three options:
+
+  1. kms:Encrypt on each message, so one KMS call per message.
+  2. A new data key from kms:GenerateDataKey for each message, then encryption in the app.
+  3. A data key from GenerateDataKey that is reused for a short time for many messages, with the encrypted copy stored with each message. A caching library manages the reuse.
+
+  Choose one option. Explain the trade-offs for request volume, exposure of the key, and reading the messages back. Say when the other two options would be the right choice.
+examples:
+- input: 'Scenario: Direct, Per-Message or Cached Data Keys'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/kms/latest/developerguide/concepts.html
+- https://docs.aws.amazon.com/kms/latest/developerguide/data-keys.html
+- https://docs.aws.amazon.com/kms/latest/developerguide/encrypt_context.html
+- https://docs.aws.amazon.com/kms/latest/APIReference/API_GenerateDataKey.html
+- https://docs.aws.amazon.com/kms/latest/APIReference/API_Encrypt.html
+concepts:
+- AWS.kms-envelope-encryption
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Choose option 3, with the AWS Encryption SDK caching and strict limits on age and message count.
+  Why: 2 million messages an hour is about 550 requests a second. Options 1 and 2 make one KMS call per message, which costs more, may hit the request quota, and needs a quota increase. Option 3 makes far fewer calls, because one data key covers many messages.
+  Trade-off: a reused key protects more messages, and it stays in memory longer. Limit the cache by time and by message count, so one key never covers too much data. Each message stores its own encrypted key copy, so reading back still works after the cache expires.
+  Option 1 is right when volume is low and simplicity matters. Option 2 is right when each object is large or must have its own key for audit.
+grader: manual-review
+status: PUBLISHED

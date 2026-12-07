@@ -1,0 +1,58 @@
+id: aws-21103-kp-output-explicit-deny
+technology: AWS
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Reading an Explicit Deny
+skills:
+- kms
+- key-policy
+- access-control
+objectives:
+- Trace how an explicit Deny overrides an Allow for one action.
+statement: 'This script models one rule from KMS key policies: an explicit Deny always wins over an Allow. Each rule is a tuple of effect, principal and action. The rules in the list are the only rules in the model. What does the script print?'
+reference_links:
+- https://docs.aws.amazon.com/kms/latest/developerguide/key-policies.html
+- https://docs.aws.amazon.com/kms/latest/developerguide/key-policy-default.html
+- https://docs.aws.amazon.com/kms/latest/developerguide/cross-account-use.html
+- https://docs.aws.amazon.com/kms/latest/developerguide/policy-evaluation.html
+concepts:
+- AWS.kms-key-policies
+quiz:
+  snippet: |
+    key_policy = [
+        ("Allow", "role/app", "kms:Decrypt"),
+        ("Allow", "role/app", "kms:Encrypt"),
+        ("Deny", "role/app", "kms:Decrypt"),
+    ]
+
+    def allowed(statements, principal, action):
+        granted = False
+        for effect, who, act in statements:
+            if who == principal and act == action:
+                if effect == "Deny":
+                    return False
+                granted = True
+        return granted
+
+    for action in ["kms:Decrypt", "kms:Encrypt"]:
+        print(action, allowed(key_policy, "role/app", action))
+  options:
+  - |
+    kms:Decrypt True
+    kms:Encrypt True
+  - |
+    kms:Decrypt False
+    kms:Encrypt True
+  - |
+    kms:Decrypt True
+    kms:Encrypt False
+  - |
+    kms:Decrypt False
+    kms:Encrypt False
+  answer: 1
+  explanation: The Decrypt allow is cancelled by the later Deny for the same role and action, so Decrypt prints False. The Encrypt rule has only an Allow, so it prints True. Option 0 ignores the Deny. Option 2 reverses both results. Option 3 wrongly cancels Encrypt as well. The key idea is that a Deny anywhere in the policy beats any Allow. Real KMS policies also use wildcards and conditions, but the deny-wins rule is the same. When you read a key policy, look for Deny statements first.
+grader: quiz
+status: PUBLISHED

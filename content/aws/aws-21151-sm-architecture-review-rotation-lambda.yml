@@ -1,0 +1,47 @@
+id: aws-21151-sm-architecture-review-rotation-lambda
+technology: AWS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review a Rotation Setup
+skills:
+- secrets-manager
+- rotation
+- security
+objectives:
+- Review a rotation setup and rank risks in access, logging, rotation frequency and alarms.
+statement: |
+  A team sets up rotation for 80 secrets. The design has these parts:
+
+  - One rotation Lambda role has administrator access to the whole account.
+  - Every secret uses the default AWS managed key, and a resource policy lets all roles in the account read it.
+  - The rotation Lambda writes the old and new password to the logs at INFO level, for debugging.
+  - Rotation runs every day, so the team sees fast results.
+  - The apps use one shared IAM user with access keys, and that user can read all secrets.
+  - No alarm is set for failed rotations.
+
+  List the risks in rank order. For each risk, give the change. Say which parts are sound.
+examples:
+- input: 'Scenario: Review a Rotation Setup'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/secretsmanager/latest/userguide/rotating-secrets.html
+- https://docs.aws.amazon.com/secretsmanager/latest/userguide/rotating-secrets-lambda-function-overview.html
+- https://docs.aws.amazon.com/secretsmanager/latest/userguide/security-encryption.html
+- https://docs.aws.amazon.com/secretsmanager/latest/userguide/manage_delete-restore-secret.html
+concepts:
+- AWS.secrets-manager-rotation
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Ranked risks:
+  1. One shared IAM user with access keys reads all secrets. A leaked key exposes everything. Give each app its own role, and use temporary credentials.
+  2. Passwords are written to the logs. Log storage then holds secrets, which many people can read. Remove the lines, and never log values.
+  3. The rotation role has administrator access. A bug or a compromise could change anything. Limit it to the one secret and the database it changes.
+  4. Every role can read every secret. Write resource policies per secret or per tag, so each app reads only its own secrets.
+  5. Daily rotation causes churn and can cause outages. Use the interval your policy requires, such as 30 days.
+  6. No alarms. Failed rotations go unseen. Alarm on failed rotation events and on authentication errors.
+  Sound parts: the use of Secrets Manager, managed rotation where supported, and the default key as a starting point. A customer managed key adds control over the key policy and audit, and is worth considering for sensitive secrets.
+grader: manual-review
+status: PUBLISHED

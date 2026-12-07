@@ -1,0 +1,47 @@
+id: aws-21104-kp-debugging-cross-account-denied
+technology: AWS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Cross-Account Decrypt Denied
+skills:
+- kms
+- key-policy
+- access-control
+objectives:
+- Find the missing key policy grant behind a cross-account AccessDenied.
+statement: |
+  A Lambda function runs in account 222233334444. It reads files that were encrypted with a customer managed KMS key in account 111122223333. The calls fail with AccessDeniedException on kms:Decrypt.
+
+  The Lambda role in account 222233334444 has this IAM policy statement:
+
+  ```json
+  {
+    "Effect": "Allow",
+    "Action": "kms:Decrypt",
+    "Resource": "arn:aws:kms:eu-west-1:111122223333:key/1234abcd-12ab-34cd-56ef-1234567890ab"
+  }
+  ```
+
+  The key policy in account 111122223333 has only one statement. It lets the root user of account 111122223333 manage the key.
+
+  Find the cause. Give the fix in the key policy. Say what else must stay the same.
+examples:
+- input: 'Scenario: Cross-Account Decrypt Denied'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/kms/latest/developerguide/key-policies.html
+- https://docs.aws.amazon.com/kms/latest/developerguide/key-policy-default.html
+- https://docs.aws.amazon.com/kms/latest/developerguide/cross-account-use.html
+- https://docs.aws.amazon.com/kms/latest/developerguide/policy-evaluation.html
+concepts:
+- AWS.kms-key-policies
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the key policy in the key's account does not allow the Lambda role. An IAM allow in the other account is only half of a cross-account grant. KMS also needs the key policy in the key's account to allow the call.
+  Fix: add a statement to the key policy in account 111122223333 that allows the role arn:aws:iam::222233334444:role/reader-lambda-role to use kms:Decrypt on this key. Keep the IAM allow in account 222233334444, because both sides must allow the call. Keep the root statement and the rest of the key policy as they are.
+  Check: run the Lambda again. Then look at the CloudTrail event for the Decrypt call to confirm it succeeded. Confirm that the Lambda and the key are in the same Region, eu-west-1 in this example, because the key ARN names a Region.
+grader: manual-review
+status: PUBLISHED

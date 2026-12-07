@@ -1,0 +1,46 @@
+id: aws-21138-rot-architecture-review-yearly-key
+technology: AWS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review a Rotation Design
+skills:
+- kms
+- key-rotation
+- key-management
+objectives:
+- Review a rotation design and rank the risks from deletion rights, duplicate keys and monitoring.
+statement: |
+  A team proposes this rotation design for a key used by an invoice storage service:
+
+  - Automatic rotation is turned on for the key.
+  - The app stores the key ARN in its configuration, with the full account and key ID.
+  - Nobody checks the rotation flag after the first year.
+  - The key policy lets the storage team schedule deletion, with the shortest waiting period of 7 days.
+  - Old files are never re-encrypted. The team says rotation makes that unnecessary.
+  - An annual manual job also creates a new key every year.
+
+  List the risks, ranked. For each risk, give the change you would ask for. Say which parts of the design are sound.
+examples:
+- input: 'Scenario: Review a Rotation Design'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/kms/latest/developerguide/rotate-keys.html
+- https://docs.aws.amazon.com/kms/latest/developerguide/importing-keys.html
+- https://docs.aws.amazon.com/kms/latest/APIReference/API_EnableKeyRotation.html
+- https://docs.aws.amazon.com/kms/latest/APIReference/API_GetKeyRotationStatus.html
+concepts:
+- AWS.kms-rotation
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Ranked risks:
+  1. Deletion rights with a 7-day waiting period. An accidental or hostile deletion could make every invoice unreadable after the wait. Restrict deletion to a small admin role, use a longer waiting period, and alarm on ScheduleKeyDeletion events.
+  2. A new key every year together with rotation. This creates two sources of truth. Apps can be left on an old key ARN. Choose one approach, which should be rotation.
+  3. Nobody checks the flag. Rotation could be turned off by mistake with no one told. Add a scheduled check and an alarm on the flag.
+  4. The ARN is hard-coded in the config. Use an alias so the app follows one name.
+  5. Old files are never re-encrypted. That is fine while the old material is kept, but if policy requires re-encryption of old data, add a planned job.
+  Sound: rotation is on, there is one key for the service, and a waiting period is set before deletion.
+grader: manual-review
+status: PUBLISHED

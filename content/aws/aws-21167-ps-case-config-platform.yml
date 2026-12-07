@@ -1,0 +1,41 @@
+id: aws-21167-ps-case-config-platform
+technology: AWS
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Configuration for Twenty-Five Services
+skills:
+- parameter-store
+- ssm
+- secrets
+objectives:
+- Design a Parameter Store configuration platform with naming, access, reviews, drift checks and migration.
+statement: |
+  Case setting: a company runs 25 services in development, test and production. The services need settings and a few secrets. Today the settings live in code, in environment files and in a shared spreadsheet. A release broke production last month, because a setting had a different value in test.
+
+  Design the configuration platform with Parameter Store. Cover the naming tree, who may read and change which path, which values are secure, how services read settings and when they refresh, how changes are reviewed and audited, how drift between environments is found, what the advanced tier is for, and how you move from the spreadsheet without downtime. Explain each choice in plain words.
+examples:
+- input: 'Scenario: Configuration for Twenty-Five Services'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-parameter-store.html
+- https://docs.aws.amazon.com/systems-manager/latest/userguide/parameter-store-advanced-parameters.html
+- https://docs.aws.amazon.com/systems-manager/latest/APIReference/API_PutParameter.html
+- https://docs.aws.amazon.com/systems-manager/latest/APIReference/API_GetParameter.html
+concepts:
+- AWS.parameter-store
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Naming tree: /company/environment/service/name, for example /company/prod/orders/db-host. The same tree exists in each environment, so the names match.
+  Access: each service role reads only its own path. Only the owning team can write to it. Human access goes through a separate group with change rights in production.
+  Secure values: SecureString for passwords and keys, with a customer managed key per environment. Plain String for everything else.
+  Reading: each service reads its path once at start-up and refreshes on a timer. Calls are backed off, so a release does not cause throttling.
+  Changes: settings live in version control. A change goes through review and is applied by a pipeline. CloudTrail records every write, and an alarm covers writes to production.
+  Drift: a scheduled job compares each environment's tree with the expected list, and reports missing or different names.
+  Advanced tier: use it for values above 4 KB, and for parameter policies such as expiry dates on API keys.
+  Migration: copy the spreadsheet into the tree, run the services in read-both mode, compare the values, and then switch each service with a rollback path.
+  Not do: one flat list for everything, plain text secrets, or edits made directly in production without review.
+grader: manual-review
+status: PUBLISHED

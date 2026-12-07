@@ -1,0 +1,63 @@
+id: aws-21162-ps-refactor-one-call-per-request
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Stop Reading Settings on Every Request
+skills:
+- parameter-store
+- ssm
+- secrets
+objectives:
+- Replace per-request parameter reads with one startup load by path.
+statement: |
+  Each request to this handler makes three calls to Parameter Store. The values change only a few times a year. Under load, the calls are slow, and the service is throttled.
+
+  ```python
+  import boto3
+  ssm = boto3.client("ssm")
+
+  def handle_request(request):
+      timeout = ssm.get_parameter(Name="/shop/prod/timeout")["Parameter"]["Value"]
+      region = ssm.get_parameter(Name="/shop/prod/region")["Parameter"]["Value"]
+      pay_url = ssm.get_parameter(Name="/shop/prod/pay-url")["Parameter"]["Value"]
+      # ... uses timeout, region and pay_url
+  ```
+
+  Refactor it to read the settings once, when the module loads, with one call by path. Keep the values in a module dictionary. Show the refactored code. Then say in two sentences what the change saves, and what the team must do when a setting changes.
+examples:
+- input: 'Scenario: Stop Reading Settings on Every Request'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-parameter-store.html
+- https://docs.aws.amazon.com/systems-manager/latest/userguide/parameter-store-advanced-parameters.html
+- https://docs.aws.amazon.com/systems-manager/latest/APIReference/API_PutParameter.html
+- https://docs.aws.amazon.com/systems-manager/latest/APIReference/API_GetParameter.html
+concepts:
+- AWS.parameter-store
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  import boto3
+
+  ssm = boto3.client("ssm")
+
+  def load_shop_settings():
+      settings = {}
+      resp = ssm.get_parameters_by_path(Path="/shop/prod/", Recursive=False, WithDecryption=True)
+      for p in resp["Parameters"]:
+          settings[p["Name"].split("/")[-1]] = p["Value"]
+      return settings
+
+  # Read once when the module loads, not on every request.
+  SETTINGS = load_shop_settings()
+
+  def handle_request(request):
+      timeout = SETTINGS["timeout"]
+      region = SETTINGS["region"]
+      pay_url = SETTINGS["pay-url"]
+      # ... uses timeout, region and pay_url
+  What it saves: three calls on every request, so less latency and less throttling. When a setting changes, the team must restart the service or refresh the dictionary, so the new value is used.
+grader: manual-review
+status: PUBLISHED

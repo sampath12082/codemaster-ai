@@ -1,0 +1,59 @@
+id: aws-21116-env-output-direct-limit
+technology: AWS
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Choosing Direct or Envelope Encryption
+skills:
+- kms
+- envelope-encryption
+- data-keys
+objectives:
+- Trace a size threshold for choosing direct or envelope encryption.
+statement: The script models the size rule for one KMS Encrypt call on a symmetric key. The limit is 4,096 bytes. Bigger data needs envelope encryption. What does the script print?
+reference_links:
+- https://docs.aws.amazon.com/kms/latest/developerguide/concepts.html
+- https://docs.aws.amazon.com/kms/latest/developerguide/data-keys.html
+- https://docs.aws.amazon.com/kms/latest/developerguide/encrypt_context.html
+- https://docs.aws.amazon.com/kms/latest/APIReference/API_GenerateDataKey.html
+- https://docs.aws.amazon.com/kms/latest/APIReference/API_Encrypt.html
+concepts:
+- AWS.kms-envelope-encryption
+quiz:
+  snippet: |
+    DIRECT_LIMIT = 4096  # most bytes one Encrypt call accepts for a symmetric key
+
+    def how_to_encrypt(size):
+        if size <= DIRECT_LIMIT:
+            return "direct"
+        return "envelope"
+
+    for size in [512, 4096, 4097, 2000000]:
+        print(size, how_to_encrypt(size))
+  options:
+  - |
+    512 direct
+    4096 envelope
+    4097 envelope
+    2000000 envelope
+  - |
+    512 direct
+    4096 direct
+    4097 envelope
+    2000000 envelope
+  - |
+    512 envelope
+    4096 direct
+    4097 direct
+    2000000 envelope
+  - |
+    512 direct
+    4096 direct
+    4097 direct
+    2000000 direct
+  answer: 1
+  explanation: 'The limit is inclusive, so 4096 bytes is still direct. 4097 is one byte over, so it needs envelope. 512 and 2000000 are clear from the rule. Option 0 is wrong at 4096. Option 2 reverses the rule. Option 3 ignores the limit. The point for real code: check the size first, and use GenerateDataKey for anything above the limit.'
+grader: quiz
+status: PUBLISHED

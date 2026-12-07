@@ -1,0 +1,38 @@
+id: aws-21121-env-scenario-export-50mb
+technology: AWS
+versions:
+- CURRENT
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Encrypting a 50 MB Export
+skills:
+- kms
+- envelope-encryption
+- data-keys
+objectives:
+- Design a one-key-per-file envelope for a nightly export with a restore path and tests.
+statement: |
+  Interview setting: a team produces a 50 MB export file every night. The file must be encrypted before it leaves the app. The restore job must be able to read it for 30 days. The team wants one KMS data key call for each night's file, not one call per block.
+
+  Question for the candidate: how would you design the encryption? Cover the KMS calls, where the encrypted key is stored, how the restore job reads the file, what happens if the restore job uses the wrong encryption context, and how you test the restore. Explain the terms in plain words.
+examples:
+- input: 'Scenario: Encrypting a 50 MB Export'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/kms/latest/developerguide/concepts.html
+- https://docs.aws.amazon.com/kms/latest/developerguide/data-keys.html
+- https://docs.aws.amazon.com/kms/latest/developerguide/encrypt_context.html
+- https://docs.aws.amazon.com/kms/latest/APIReference/API_GenerateDataKey.html
+- https://docs.aws.amazon.com/kms/latest/APIReference/API_Encrypt.html
+concepts:
+- AWS.kms-envelope-encryption
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Design: call GenerateDataKey once for the export with KeySpec AES_256 and an encryption context that names the export and its date. Encrypt the file in the app with the plaintext key. Store the encrypted key (CiphertextBlob) with the file, in the file header or in a small object next to it. Drop the plaintext key.
+  Restore: the restore job calls Decrypt with the stored encrypted key and the same encryption context, then decrypts the file.
+  Wrong context: Decrypt fails. That is a useful safety check, because a file cannot be opened by mistake under another export's name.
+  Retention: the restore role needs Decrypt on the key for the full 30 days. After that, delete the file. Schedule key deletion only when no file uses the key.
+  Test: each week, restore a sample file in staging, compare checksums, and check that a wrong context is refused.
+grader: manual-review
+status: PUBLISHED
