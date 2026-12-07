@@ -1,0 +1,42 @@
+id: spring-16211-missing-sequence-after-upgrade
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Inserts Fail After a Boot 3 Upgrade
+skills:
+- hibernate-6
+- jakarta-migration
+- query-language
+- id-generation
+- upgrade-planning
+objectives:
+- Inserts Fail After a Boot 3 Upgrade
+statement: |
+  The team deployed the Boot 3.2 version of a catalogue service last night. Today, adding a new book fails with a database error that says a sequence named book_seq does not exist. The logs show that other tables fail in the same way. The database still holds the old sequence named hibernate_sequence. The same service worked on Boot 2.7.
+
+  Diagnose the cause. Describe how you would confirm it, how you would fix the service now, and how you would stop the same problem from happening again.
+examples:
+- input: 'Scenario: Inserts Fail After a Boot 3 Upgrade'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-data/jpa/reference/
+- https://docs.spring.io/spring-framework/reference/
+- https://hibernate.org/orm/documentation/
+concepts:
+- SPRING_BOOT.hibernate-6-changes
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: Hibernate 6 asks for per-entity sequence names by default, such as book_seq, but the schema only has the old shared hibernate_sequence. The application code did not change, so the difference is in how Hibernate names the sequences.
+
+  Confirm: turn on SQL logging for a short time and read the statements that fail. Compare the sequence names in the SQL with the sequences that exist in the database. Repeat the start-up in a staging copy of the schema with ddl-auto set to validate, which reports the missing sequences before any user is affected.
+
+  Fix now: the safest fix is to return to the Boot 2.7 build, or to add the legacy naming setting and redeploy. Creating sequences with the expected names is a faster option, but each new sequence must start above the largest existing ID in its table, or inserts will collide with old rows. Check the data before choosing this route.
+
+  Prevent: add an integration test that runs against a copy of the production schema with ddl-auto set to validate, deploy to staging first, and add the ID naming strategy to the upgrade checklist. Record the impact too: count the failed writes and check that no partial data was saved.
+grader: manual-review
+status: PUBLISHED

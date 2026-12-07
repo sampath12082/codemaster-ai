@@ -1,0 +1,42 @@
+id: spring-16209-catalogue-service-boot-3-plan
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Plan the Persistence Upgrade of a Catalogue Service
+skills:
+- hibernate-6
+- jakarta-migration
+- query-language
+- id-generation
+- upgrade-planning
+objectives:
+- Plan the Persistence Upgrade of a Catalogue Service
+statement: |
+  A small library team runs a catalogue service. It keeps books, authors and loan records in a relational database. It uses JPA entities, which are Java classes mapped to database tables, and Spring Data repositories, which are interfaces that read and write those entities. The service runs on Spring Boot 2.7 and must move to Spring Boot 3.2 next month.
+
+  Explain how you would plan the persistence part of this upgrade. Cover the import changes, the custom queries, the database schema and the tests you would run before release. Say what you would check first and why.
+examples:
+- input: 'Scenario: Plan the Persistence Upgrade of a Catalogue Service'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-data/jpa/reference/
+- https://docs.spring.io/spring-framework/reference/
+- https://hibernate.org/orm/documentation/
+concepts:
+- SPRING_BOOT.hibernate-6-changes
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Start with an inventory, not with code changes. Search the project for javax.persistence imports and move them to jakarta.persistence. Set the build to Java 17 or later, because Boot 3 needs it. Update the Boot version and the Hibernate version together, since a half-upgraded build can hide the real cause of a failure.
+
+  Queries are the main risk. List every @Query, JPQL string and Criteria query. Hibernate 6 checks types more strictly, so a comparison of an enum field with a text value can fail where Hibernate 5 accepted it. Run each query in an integration test against the same kind of database that production uses, with realistic rows. An in-memory database that behaves differently can pass a query that fails in production.
+
+  For the schema, run the application with spring.jpa.hibernate.ddl-auto set to validate against a copy of the production schema. This shows the names and types Hibernate expects and reports mismatches before release. Check the generated ID sequence names as well, because Hibernate 6 names sequences differently by default.
+
+  For the tests, keep the existing suite, add one test for each custom query, and compare the SQL in the logs before and after the upgrade for a few key use cases. For the release, deploy to a staging environment first, keep the Boot 2.7 build ready for a rollback, take a database backup before the change, and watch the error logs closely on the first day.
+grader: manual-review
+status: PUBLISHED
