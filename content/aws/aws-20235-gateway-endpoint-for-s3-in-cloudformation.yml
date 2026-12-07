@@ -1,0 +1,53 @@
+id: aws-20235-gateway-endpoint-for-s3-in-cloudformation
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Gateway Endpoint for S3 in CloudFormation
+skills:
+- infrastructure-as-code
+- cloudformation
+- vpc-endpoints
+objectives:
+- Write a CloudFormation gateway endpoint whose service name follows the stack's Region.
+statement: |
+  Write a CloudFormation resource of type AWS::EC2::VPCEndpoint. It creates a gateway endpoint for S3 in a VPC, and attaches the endpoint to two private route tables.
+
+  Rules:
+  1. The VPC ID comes from a parameter named VpcId.
+  2. The two route tables come from parameters named PrivateRouteTableA and PrivateRouteTableB.
+  3. The endpoint type is Gateway.
+  4. The service name must use the Region of the stack, not a fixed Region. Build it with !Sub.
+  5. Output the resource YAML only, with the logical name S3GatewayEndpoint.
+
+  Example: the template is deployed to eu-west-1 with the three parameters set to example values. The service name resolves to com.amazonaws.eu-west-1.s3, and the route table list holds both route tables.
+examples:
+- input: Deployed to eu-west-1, with VpcId, PrivateRouteTableA and PrivateRouteTableB set
+  output: A resource with ServiceName com.amazonaws.eu-west-1.s3, type Gateway, and both route tables in RouteTableIds
+- input: Deployed to eu-central-1 with the same parameters
+  output: The same resource, but ServiceName is com.amazonaws.eu-central-1.s3
+reference_links:
+- https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html
+- https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints.html
+- https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs.html
+- https://docs.aws.amazon.com/wellarchitected/latest/cost-optimization-pillar/welcome.html
+concepts:
+- AWS.cost-data-transfer
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  S3GatewayEndpoint:
+    Type: AWS::EC2::VPCEndpoint
+    Properties:
+      VpcId: !Ref VpcId
+      VpcEndpointType: Gateway
+      # The Region comes from the stack, so the same template works in any Region.
+      ServiceName: !Sub "com.amazonaws.${AWS::Region}.s3"
+      RouteTableIds:
+        - !Ref PrivateRouteTableA
+        - !Ref PrivateRouteTableB
+  The Parameters section must declare VpcId, PrivateRouteTableA and PrivateRouteTableB as String values.
+  Why: a gateway endpoint for S3 has no charge of its own, and it keeps S3 traffic off the NAT gateway. Using AWS::Region avoids a hard-coded Region that would break in another Region. A reviewer should reject a fixed Region name in ServiceName and any missing route table.
+grader: manual-review
+status: PUBLISHED

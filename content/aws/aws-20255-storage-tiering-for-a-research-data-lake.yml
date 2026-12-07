@@ -1,0 +1,41 @@
+id: aws-20255-storage-tiering-for-a-research-data-lake
+technology: AWS
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Storage Tiering for a Research Data Lake
+skills:
+- cost-optimisation
+- s3
+- storage-classes
+- lifecycle-rules
+objectives:
+- Plan storage tiering for a long-lived research dataset, respecting retention rules and access patterns.
+statement: |
+  Case setting: a research institute keeps about 400 TB of experiment data in S3. Raw sensor files are read during analysis for a few months, then rarely. Processed results are read by many teams all year. Each project has its own retention rules set by a funder. The storage bill has grown faster than the number of projects, and the finance office asks for a plan that cuts it without breaking any retention rule.
+
+  Describe the plan. Cover how you map the data by access pattern and by retention rule, the storage classes you would use, how lifecycle rules and Intelligent-Tiering fit, how you handle versions and tiny files, how you check retention, and what you would not do.
+examples:
+- input: 'Scenario: Storage Tiering for a Research Data Lake'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/intro-lifecycle-rules.html
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/intelligent-tiering.html
+- https://docs.aws.amazon.com/wellarchitected/latest/cost-optimization-pillar/welcome.html
+concepts:
+- AWS.cost-storage-tiering
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Map: a report of each prefix with its size, its read pattern from request metrics, and its funder retention rule. Give each prefix an owner.
+  Raw files: a lifecycle rule that moves them to Standard-IA after the analysis window, then to Glacier Instant Retrieval or Flexible Retrieval after the rarely-read period, depending on the time a restore must take. Respect each class's minimum duration.
+  Processed results: keep them in S3 Standard or Intelligent-Tiering, because many teams read them all year, and monitoring fees are small for large files.
+  Tiny files: keep objects under 128 KB out of the Standard-IA-type classes, with a size filter, or combine them.
+  Versions: expire noncurrent versions on a set schedule, but never before the funder's retention allows.
+  Retention: each rule is written from the funder's period, reviewed yearly, and tested on a sample prefix before it applies to the whole bucket. Object Lock is used only where the funder requires an immutable copy.
+  Measure: storage cost per TB by class, retrieval fees, and the number of restore complaints.
+  Not to do: change retention periods to save money, move processed results that teams read daily into an archive class, or apply a rule to the whole bucket without a sample test.
+grader: manual-review
+status: PUBLISHED

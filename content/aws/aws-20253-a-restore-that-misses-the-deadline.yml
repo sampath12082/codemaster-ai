@@ -1,0 +1,37 @@
+id: aws-20253-a-restore-that-misses-the-deadline
+technology: AWS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: A Restore That Misses the Deadline
+skills:
+- cost-optimisation
+- s3
+- storage-classes
+- lifecycle-rules
+objectives:
+- Trace a missed restore deadline to an archive class that cannot meet the promise, and fix the tier mapping.
+statement: |
+  Incident setting: a support engineer needs a customer's 2021 invoice PDF within one hour, as the service agreement requires. The invoice is in an S3 bucket, in Glacier Deep Archive, because a lifecycle rule moved all invoices there after 90 days. The restore takes hours, and the deadline is missed. A week later, a clean-up job restored 40,000 old objects for a legal request, and the retrieval charges spiked.
+
+  Diagnose the likely cause. Name the evidence you would check. Give the action for the customer now, and the change that stops this from happening again.
+examples:
+- input: 'Scenario: A Restore That Misses the Deadline'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/intro-lifecycle-rules.html
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/intelligent-tiering.html
+- https://docs.aws.amazon.com/wellarchitected/latest/cost-optimization-pillar/welcome.html
+concepts:
+- AWS.cost-storage-tiering
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Likely cause: the lifecycle rule moved invoices into a class built for rare, slow restores, without checking the service agreement. A restore in that class takes hours, so a one-hour promise cannot be met from there. The bulk restore then added retrieval charges.
+  Evidence: the lifecycle rule and its prefix, the storage class and the date each object moved, the restore requests and their times in the S3 logs or the console, the retrieval lines in the bill for the clean-up week, and the agreement's time limit for each record type.
+  Action now: restore the invoice the customer needs with the fastest restore option the class offers, and tell the customer the real time. Stop the bulk restore unless the legal team confirms the scope.
+  Prevention: map each data type to its restore promise before choosing a class. Keep records with a time promise in a class with a fast restore, such as Glacier Instant Retrieval or Standard-IA. Use Deep Archive only for records with a long or no promise. Add an alert on retrieval fees and on restore requests.
+grader: manual-review
+status: PUBLISHED

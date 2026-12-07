@@ -1,0 +1,38 @@
+id: aws-20237-a-video-pipeline-with-rising-transfer-costs
+technology: AWS
+versions:
+- CURRENT
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: A Video Pipeline With Rising Transfer Costs
+skills:
+- cost-optimisation
+- networking
+- nat-gateway
+- data-transfer
+objectives:
+- Find the largest transfer paths in a media pipeline and cut them without hurting quality.
+statement: |
+  Interview setting: a video company runs encoding workers on EC2 in zone A. The source files sit in an S3 bucket. Finished videos are stored in zone B and then sent to viewers over the internet. The data transfer bill has grown by half in three months, and the team does not know which part of the pipeline causes most of it.
+
+  Explain how you would find the cause and reduce the cost. Cover what you measure first, the paths you check, the changes you would consider, and how you would test that viewers still get the same quality.
+examples:
+- input: 'Scenario: A Video Pipeline With Rising Transfer Costs'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html
+- https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints.html
+- https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs.html
+- https://docs.aws.amazon.com/wellarchitected/latest/cost-optimization-pillar/welcome.html
+concepts:
+- AWS.cost-data-transfer
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Measure first: the data transfer lines in the cost report by usage type and by day, and VPC flow logs for the worker subnet. Find the top paths in GB, not the total bill.
+  Likely paths: workers reading source files over a NAT gateway instead of an S3 gateway endpoint, cross-zone traffic when workers in zone A write to storage in zone B, and large video files sent straight to the internet from EC2 instead of through a content delivery network.
+  Changes: add an S3 gateway endpoint so source reads skip the NAT gateway. Place the workers and the finished-file storage in the same zone where the design allows it, keeping a copy elsewhere for recovery. Serve finished videos through a content delivery network, so viewers pull from edge locations and the origin sends fewer GB. Choose encoding settings that give the same quality with smaller files, but test that first.
+  Test: encode a set of sample files before and after each change. Compare the GB on each path, the encode time, and the viewer quality score.
+  Not to do: change the storage class of videos that viewers stream all day, or remove a recovery copy to save transfer cost.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,60 @@
+id: aws-20263-a-lambda-function-resource-with-sized-settings
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: A Lambda Function Resource With Sized Settings
+skills:
+- infrastructure-as-code
+- cloudformation
+- lambda-sizing
+objectives:
+- Write a Lambda resource with memory, timeout and architecture set from measured data and within the service limits.
+statement: |
+  Write a CloudFormation resource of type AWS::Lambda::Function. The logical name is ThumbnailFunction.
+
+  Rules:
+  1. Runtime is python3.12, and the handler is app.handler.
+  2. The role is the ARN given by the parameter FunctionRoleArn.
+  3. The code comes from the S3 bucket named by the parameter CodeBucket, with the key named by the parameter CodeKey.
+  4. Memory is 512 MB and the timeout is 10 seconds. Add a comment that says these values come from measured runs.
+  5. The architecture is arm64.
+  6. Memory must stay within 128 to 10240 MB, and the timeout within 1 to 900 seconds.
+  7. Output the resource YAML only.
+
+  Examples: a request for 512 MB and 10 seconds gives MemorySize 512 and Timeout 10. A request for 20000 MB is not valid, because the memory limit is 10240 MB, so the template must not use it.
+examples:
+- input: MemorySize 512 and Timeout 10, arm64
+  output: A resource with MemorySize 512, Timeout 10 and Architectures set to arm64
+- input: MemorySize 20000
+  output: Not valid. The template must use a memory value from 128 to 10240 MB
+reference_links:
+- https://docs.aws.amazon.com/lambda/latest/dg/configuration-function-common.html
+- https://docs.aws.amazon.com/lambda/latest/dg/configuration-concurrency.html
+- https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html
+- https://docs.aws.amazon.com/wellarchitected/latest/cost-optimization-pillar/welcome.html
+concepts:
+- AWS.cost-serverless-break-even
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  ThumbnailFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: app.handler
+      Role: !Ref FunctionRoleArn
+      Code:
+        S3Bucket: !Ref CodeBucket
+        S3Key: !Ref CodeKey
+      # 512 MB and 10 seconds come from measured runs, not from guesses.
+      MemorySize: 512
+      Timeout: 10
+      Architectures:
+        - arm64
+  The Parameters section must declare FunctionRoleArn, CodeBucket and CodeKey as String values.
+  Why: the memory and timeout are set from data, with a comment that says so. The memory and timeout limits are written into the rules, so a reviewer can check them. arm64 is a choice to test, not a guaranteed saving, so the comment should say that the team measured it.
+  A reviewer should reject a memory value above 10240 and a timeout above 900.
+grader: manual-review
+status: PUBLISHED

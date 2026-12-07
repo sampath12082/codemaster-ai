@@ -1,0 +1,57 @@
+id: aws-20236-read-from-a-local-copy-instead-of-across-regions
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Read From a Local Copy Instead of Across Regions
+skills:
+- python
+- s3
+- refactoring
+- data-transfer
+objectives:
+- Move repeated cross-Region reads to a local copy and reuse the client.
+statement: |
+  An application runs in eu-west-1. Each request reads a report from a bucket in us-east-1. The function also builds a new client on every call, which is slow and does not help the cost.
+
+  ```python
+  import boto3
+
+  def get_report(report_key):
+      s3 = boto3.client("s3", region_name="us-east-1")
+      obj = s3.get_object(Bucket="reports-111122223333", Key=report_key)
+      return obj["Body"].read()
+  ```
+
+  Refactor the function in two ways:
+  1. Read from a bucket in eu-west-1. Name it "reports-eu-111122223333". Replication copies each report into it.
+  2. Create the client once, at module level, and reuse it on every call.
+
+  Show the new code. Then say in two sentences what the change saves, and what it adds.
+examples:
+- input: 'Scenario: Read From a Local Copy Instead of Across Regions'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html
+- https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints.html
+- https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs.html
+- https://docs.aws.amazon.com/wellarchitected/latest/cost-optimization-pillar/welcome.html
+concepts:
+- AWS.cost-data-transfer
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  import boto3
+
+  LOCAL_BUCKET = "reports-eu-111122223333"  # filled by replication from us-east-1
+  # Created once when the module loads, and reused by every call.
+  _s3 = boto3.client("s3", region_name="eu-west-1")
+
+  def get_report(report_key):
+      obj = _s3.get_object(Bucket=LOCAL_BUCKET, Key=report_key)
+      return obj["Body"].read()
+  What it saves: reads stay inside the Region, so each request no longer pays the cross-Region transfer charge.
+  What it adds: replication itself is charged per GB copied, so the change pays off only when the reports are read more often than they are copied. Check the read and copy counts first.
+grader: manual-review
+status: PUBLISHED

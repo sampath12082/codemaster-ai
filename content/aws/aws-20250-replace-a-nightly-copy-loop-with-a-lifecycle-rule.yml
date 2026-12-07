@@ -1,0 +1,55 @@
+id: aws-20250-replace-a-nightly-copy-loop-with-a-lifecycle-rule
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace a Nightly Copy Loop With a Lifecycle Rule
+skills:
+- lifecycle-rules
+- refactoring
+- s3
+objectives:
+- Replace a fragile nightly copy script with a lifecycle rule and state what the rule does and does not promise.
+statement: |
+  A team moves old files to a cheaper class with a nightly job. The job lists the keys under logs/, skips the ones younger than 30 days, and calls a copy command for each old key.
+
+  ```bash
+  #!/bin/bash
+  # Nightly: move logs older than 30 days to STANDARD_IA.
+  BUCKET="example-logs-111122223333"
+  for key in $(aws s3api list-objects-v2 --bucket "$BUCKET" --prefix logs/ \
+      --query "Contents[?LastModified<='2026-11-07'].Key" --output text); do
+    aws s3 cp "s3://$BUCKET/$key" "s3://$BUCKET/$key" --storage-class STANDARD_IA
+  done
+  ```
+
+  Refactor the job away. Show the lifecycle JSON that does the same job for keys under logs/, with the transition after 30 days. Then write two sentences: one on what the rule gives the team, and one on what the rule does not promise (think about timing).
+examples:
+- input: 'Scenario: Replace a Nightly Copy Loop With a Lifecycle Rule'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/intro-lifecycle-rules.html
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/intelligent-tiering.html
+- https://docs.aws.amazon.com/wellarchitected/latest/cost-optimization-pillar/welcome.html
+concepts:
+- AWS.cost-storage-tiering
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  {
+    "Rules": [
+      {
+        "ID": "logs-to-standard-ia",
+        "Status": "Enabled",
+        "Filter": { "Prefix": "logs/" },
+        "Transitions": [ { "Days": 30, "StorageClass": "STANDARD_IA" } ]
+      }
+    ]
+  }
+  Apply it with aws s3api put-bucket-lifecycle-configuration, and delete the nightly job.
+  What it gives: S3 does the work on a schedule, with no script to run, fail, or hard-code a date. The fixed date in the old script also goes stale every day.
+  What it does not promise: the move happens after the day count, but not at an exact moment. Lifecycle actions run asynchronously, so a move can happen a little after the due day. It also still charges one transition request per object, so a bucket with tiny files needs the size filter from the other exercise.
+grader: manual-review
+status: PUBLISHED

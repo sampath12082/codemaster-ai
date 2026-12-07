@@ -1,0 +1,60 @@
+id: aws-20233-route-table-decides-the-path
+technology: AWS
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Which Path the S3 Traffic Takes
+skills:
+- cost-optimisation
+- networking
+- nat-gateway
+- data-transfer
+objectives:
+- Predict which path S3 traffic takes once a gateway endpoint is in the route table.
+statement: |
+  The script below adds up the GB sent to S3 each day for one week. A flag says whether the S3 gateway endpoint is in the route table. When the endpoint is there, the traffic uses it. When it is not, the traffic goes through the NAT gateway.
+
+  Read the script. Which output does it print?
+reference_links:
+- https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html
+- https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints.html
+- https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs.html
+- https://docs.aws.amazon.com/wellarchitected/latest/cost-optimization-pillar/welcome.html
+concepts:
+- AWS.cost-data-transfer
+quiz:
+  snippet: |
+    # GB sent from private subnets to S3, for each day of one week.
+    daily_gb = [12, 9, 15, 0, 7]
+    # True when the S3 gateway endpoint is in the route table.
+    endpoint_in_route_table = True
+
+    through_nat = 0
+    through_endpoint = 0
+    for gb in daily_gb:
+        if endpoint_in_route_table:
+            through_endpoint += gb
+        else:
+            through_nat += gb
+
+    print("through NAT:", through_nat)
+    print("through endpoint:", through_endpoint)
+  options:
+  - |
+    through NAT: 43
+    through endpoint: 0
+  - |
+    through NAT: 0
+    through endpoint: 43
+  - |
+    through NAT: 0
+    through endpoint: 15
+  - |
+    through NAT: 43
+    through endpoint: 43
+  answer: 1
+  explanation: 'The flag is True, so every day''s traffic goes to the endpoint and none goes to the NAT gateway. The total is 12 + 9 + 15 + 0 + 7 = 43, so the output is "through NAT: 0" and "through endpoint: 43". The biggest day, 15, is a trap: it is only one day, not the total. The route table decides the path. Adding the endpoint changes the route, and the NAT gateway then sees none of this traffic.'
+grader: quiz
+status: PUBLISHED

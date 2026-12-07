@@ -1,0 +1,64 @@
+id: aws-20249-lifecycle-rule-for-backups-with-a-size-filter
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Lifecycle Rule for Backups With a Size Filter
+skills:
+- lifecycle-rules
+- json
+- s3
+objectives:
+- Write a lifecycle JSON with a prefix and size filter, ordered transitions and version clean-up.
+statement: |
+  Write an S3 lifecycle configuration in JSON for one bucket. Use one rule with the ID backups-tiering.
+
+  Rules:
+  1. The rule applies only to objects under the prefix backups/ that are larger than 128 KB (131072 bytes). Use a Filter with an And condition for both.
+  2. After 30 days, move each matching object to STANDARD_IA.
+  3. After 180 days, move each matching object to DEEP_ARCHIVE.
+  4. Delete the current object after 2555 days.
+  5. Delete noncurrent versions 30 days after they stop being current.
+  6. The rule is enabled.
+
+  Output the JSON only.
+examples:
+- input: A backups/ object of 5 MB, now 200 days old
+  output: Moved to STANDARD_IA at day 30, moved to DEEP_ARCHIVE at day 180, and still present at day 200
+- input: A backups/ object of 10 KB
+  output: No transition. The size filter does not match it, so it stays in S3 Standard
+reference_links:
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/intro-lifecycle-rules.html
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/intelligent-tiering.html
+- https://docs.aws.amazon.com/wellarchitected/latest/cost-optimization-pillar/welcome.html
+concepts:
+- AWS.cost-storage-tiering
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  {
+    "Rules": [
+      {
+        "ID": "backups-tiering",
+        "Status": "Enabled",
+        "Filter": {
+          "And": {
+            "Prefix": "backups/",
+            "ObjectSizeGreaterThan": 131072
+          }
+        },
+        "Transitions": [
+          { "Days": 30, "StorageClass": "STANDARD_IA" },
+          { "Days": 180, "StorageClass": "DEEP_ARCHIVE" }
+        ],
+        "Expiration": { "Days": 2555 },
+        "NoncurrentVersionExpiration": { "NoncurrentDays": 30 }
+      }
+    ]
+  }
+  Why: the And filter keeps tiny files out, so they do not pay the 128 KB minimum. The transitions go from warmer to colder classes in day order. Expiration is later than the last transition, as the rule requires. Noncurrent versions get their own clean-up, so old versions do not grow the bill.
+  A reviewer should reject a size filter in bytes that is not 131072, and any transition earlier than the class's minimum duration as the only reason for a move.
+grader: manual-review
+status: PUBLISHED

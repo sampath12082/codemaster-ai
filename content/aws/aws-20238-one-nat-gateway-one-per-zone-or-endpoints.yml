@@ -1,0 +1,42 @@
+id: aws-20238-one-nat-gateway-one-per-zone-or-endpoints
+technology: AWS
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: One NAT Gateway, One Per Zone, or Endpoints
+skills:
+- cost-optimisation
+- networking
+- nat-gateway
+- data-transfer
+objectives:
+- Choose a NAT and endpoint layout across zones, with trade-offs for cost and zone failure.
+statement: |
+  Setting: a company has private subnets in three Availability Zones. Each subnet sends traffic to the internet, to S3 and to DynamoDB. The company wants the lowest transfer cost that still survives a zone failure for the internet path.
+
+  Choose one of these designs, and explain it:
+  1. One NAT gateway in zone A, used by all three zones.
+  2. One NAT gateway in each zone, with each zone's subnets using their own gateway.
+  3. Gateway endpoints for S3 and DynamoDB, plus one NAT gateway per zone for the other internet traffic.
+
+  Explain the trade-offs for cost, resilience and operations. Say when the other designs would be better.
+examples:
+- input: 'Scenario: One NAT Gateway, One Per Zone, or Endpoints'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html
+- https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints.html
+- https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs.html
+- https://docs.aws.amazon.com/wellarchitected/latest/cost-optimization-pillar/welcome.html
+concepts:
+- AWS.cost-data-transfer
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Choose design 3. Gateway endpoints for S3 and DynamoDB keep those flows off the NAT gateways, and they have no charge of their own. One NAT gateway per zone keeps the internet path alive if one zone fails.
+  Design 1 is cheapest on hourly fees but fragile: if zone A fails, the other zones lose the internet path. Traffic from zones B and C that goes through the zone A gateway also crosses zones, and that is charged.
+  Design 2 is resilient, but it pays an hourly charge for three gateways, and the S3 and DynamoDB traffic still goes through them and is charged per GB. Design 3 fixes that part.
+  When design 1 is right: a dev or test account where a zone outage is acceptable. When design 2 alone is right: the company has no S3 or DynamoDB traffic to move. Measure the hourly and per-GB charges on real traffic before choosing.
+grader: manual-review
+status: PUBLISHED

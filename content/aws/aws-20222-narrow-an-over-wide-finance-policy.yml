@@ -1,0 +1,59 @@
+id: aws-20222-narrow-an-over-wide-finance-policy
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Narrow an Over-Wide Finance Policy
+skills:
+- iam
+- least-privilege
+- refactoring
+objectives:
+- Replace wildcard actions with the few read actions a role needs, and drop a service the role does not use.
+statement: |
+  A finance role has this policy. It was written in a hurry, so the team could look at a cost report one time.
+
+  ```json
+  {
+    "Version": "2012-10-17",
+    "Statement": [
+      { "Effect": "Allow", "Action": "ce:*", "Resource": "*" },
+      { "Effect": "Allow", "Action": "ec2:*", "Resource": "*" }
+    ]
+  }
+  ```
+
+  Refactor it to least privilege. The role must read Cost Explorer reports, including Savings Plans coverage and utilisation, and must not change any EC2 resource or any Cost Explorer setting. Show the new policy. Then say in two sentences what was too wide before.
+examples:
+- input: 'Scenario: Narrow an Over-Wide Finance Policy'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-reserved-instances.html
+- https://docs.aws.amazon.com/cost-management/latest/userguide/ce-what-is.html
+- https://docs.aws.amazon.com/wellarchitected/latest/cost-optimization-pillar/welcome.html
+concepts:
+- AWS.cost-commitments
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  {
+    "Version": "2012-10-17",
+    "Statement": [
+      {
+        "Sid": "ReadCostReports",
+        "Effect": "Allow",
+        "Action": [
+          "ce:GetCostAndUsage",
+          "ce:GetSavingsPlansCoverage",
+          "ce:GetSavingsPlansUtilization"
+        ],
+        "Resource": "*"
+      }
+    ]
+  }
+  The ec2:* statement is removed completely, because finance reads costs and does not manage instances. The ce:* wildcard is replaced by the three read actions the reports need, so that no Cost Explorer setting can be changed by this role.
+  What was too wide: the wildcards granted every Cost Explorer and every EC2 action, including delete and change actions, when the role only needed to read three reports.
+grader: manual-review
+status: PUBLISHED

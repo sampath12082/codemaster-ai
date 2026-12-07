@@ -1,0 +1,43 @@
+id: aws-20240-review-a-multi-zone-data-design
+technology: AWS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review a Multi-Zone Data Design
+skills:
+- cost-optimisation
+- networking
+- nat-gateway
+- data-transfer
+objectives:
+- Review a multi-zone design and rank its transfer and resilience risks.
+statement: |
+  A colleague's design reads:
+
+  "Put every microservice in its own Availability Zone, to spread the risk. Send all service-to-service calls through one shared NAT gateway in zone A. Send every log line, in full, to a bucket in another Region every minute, so nothing is lost."
+
+  Review the design. List the main cost and reliability risks in order. Propose a better design. Say which part of the colleague's idea is sound and should stay.
+examples:
+- input: 'Scenario: Review a Multi-Zone Data Design'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html
+- https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints.html
+- https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs.html
+- https://docs.aws.amazon.com/wellarchitected/latest/cost-optimization-pillar/welcome.html
+concepts:
+- AWS.cost-data-transfer
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Main risks, most serious first:
+  1. Service-to-service calls go through a NAT gateway in one zone. Calls from other zones cross zones, and every GB is charged. Calls that stay inside the VPC do not need the NAT gateway at all.
+  2. Zone A is a single point of failure for every outbound path.
+  3. Full log lines copied across Regions every minute create a large steady charge, and they may carry personal data across a border the team has not reviewed.
+  4. Spreading every service across zones increases cross-zone traffic for chatty pairs, even when they do not need the spread.
+  5. No measurement or budget alert for transfer cost.
+  Better design: keep the chatty pairs in one zone with a standby for failover. Use private routing inside the VPC for service calls. Use one NAT gateway per zone for internet access. Send logs to a local bucket, and copy only summaries or the logs that need recovery, with a review of the data that leaves the Region.
+  Sound part to keep: spreading the services for resilience is right for the parts that need to survive a zone failure.
+grader: manual-review
+status: PUBLISHED

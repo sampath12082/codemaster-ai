@@ -1,0 +1,37 @@
+id: aws-20234-a-bill-spike-after-a-move-to-another-zone
+technology: AWS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: A Bill Spike After a Move to Another Zone
+skills:
+- cost-optimisation
+- networking
+- debugging
+objectives:
+- Trace a data transfer spike to cross-zone traffic and pick cuts that keep the resilience goal.
+statement: |
+  A team moved its API servers to a subnet in a different Availability Zone, to be closer to the database. The database stayed in zone A, and the API moved to zone B. Next month, the data transfer part of the bill rose sharply. The API sends about 2 TB a day to the database and reads large result sets. Nothing else changed.
+
+  Find the most likely cause. Give two changes that cut the charge, and keep resilience where it matters. Say what you would check in the cost report and in VPC flow logs before you change anything.
+examples:
+- input: 'Scenario: A Bill Spike After a Move to Another Zone'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html
+- https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints.html
+- https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs.html
+- https://docs.aws.amazon.com/wellarchitected/latest/cost-optimization-pillar/welcome.html
+concepts:
+- AWS.cost-data-transfer
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Likely cause: the API and the database now talk across Availability Zones. Every GB of that traffic is charged, in both directions. About 2 TB a day is roughly 60 TB a month, so the charge grows quickly.
+  Change 1: keep the hot path in one zone. Place the API and its main database node in the same zone, and keep a standby in the other zone for failover, which costs a little but keeps the resilience goal.
+  Change 2: reduce the bytes. Return only the columns and rows the API needs, compress large responses, and cache results that do not change often.
+  Check first: the data transfer lines in the cost report by day, so the spike starts on the move date, and the VPC flow logs, which show the traffic between the API and database addresses and their zones. Confirm the flow before a change, so the fix targets the real cause.
+  Trade-off: a single-zone design is cheaper but less resilient. Keep the zone spread for the parts that must survive a zone failure.
+grader: manual-review
+status: PUBLISHED

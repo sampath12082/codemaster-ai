@@ -1,0 +1,58 @@
+id: aws-20264-create-the-client-once-not-on-every-call
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Create the Client Once, Not on Every Call
+skills:
+- python
+- lambda
+- refactoring
+objectives:
+- Move client creation out of the handler so warm environments reuse it, and link that to duration cost.
+statement: |
+  A Lambda function writes one record to DynamoDB for each call. The handler builds a new client on every invocation.
+
+  ```python
+  import boto3
+
+  def handler(event, context):
+      # A new client is built on every call, which adds time to each run.
+      dynamodb = boto3.client("dynamodb")
+      dynamodb.put_item(
+          TableName="orders",
+          Item={"id": {"S": event["id"]}, "status": {"S": "new"}},
+      )
+      return {"ok": True}
+  ```
+
+  Refactor the code so the client is created once, when the module loads, and the handler only uses it. Show the new code. Then say in two sentences what changes for run time, and why that changes the bill.
+examples:
+- input: 'Scenario: Create the Client Once, Not on Every Call'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/lambda/latest/dg/configuration-function-common.html
+- https://docs.aws.amazon.com/lambda/latest/dg/configuration-concurrency.html
+- https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html
+- https://docs.aws.amazon.com/wellarchitected/latest/cost-optimization-pillar/welcome.html
+concepts:
+- AWS.cost-serverless-break-even
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  import boto3
+
+  # Created once when the module loads. Warm environments reuse it on later calls.
+  _dynamodb = boto3.client("dynamodb")
+
+  def handler(event, context):
+      _dynamodb.put_item(
+          TableName="orders",
+          Item={"id": {"S": event["id"]}, "status": {"S": "new"}},
+      )
+      return {"ok": True}
+  What changes: the client is built once per execution environment, not on each call, so each run spends less time in setup. Lambda bills duration, so less time per run means fewer GB-seconds and a lower duration charge.
+  Note: the saving is real but small per call. Check it with the duration figures in the monitoring data, not by assumption.
+grader: manual-review
+status: PUBLISHED
