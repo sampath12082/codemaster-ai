@@ -1,0 +1,48 @@
+id: aws-20150-product-photo-resize-night
+technology: AWS
+versions:
+- CURRENT
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Resizing Two Million Product Photos Overnight
+skills:
+- batch-processing
+- s3
+- sqs
+- workers
+objectives:
+- Design an overnight resize job for millions of photos with a deadline, queues and checks.
+statement: |
+  Interview setting: an online shop stores two million product photos in S3, which is object storage. Each night it needs a small, a medium and a large version of every new photo. The work must finish before the shop opens at 7 AM. Some photos are damaged. Those should be reported, but they must not stop the other photos.
+
+  The first idea is one Lambda function per photo, started by an S3 event on each upload. Discuss that idea. Then propose a design for the overnight work and the first-time backfill of the two million existing photos. Say how you would size the workers, handle failed photos and check that the job finished.
+examples:
+- input: 'Scenario: Resizing Two Million Product Photos Overnight'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/batch/latest/userguide/what-is-batch.html
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html
+- https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetObject.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/APIReference/API_SendMessageBatch.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html
+- https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html
+- https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html
+concepts:
+- AWS.arch-batch-processing
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A strong answer covers:
+  - The first idea: an S3 event per upload works well for new photos that arrive one at a time. It is a poor fit for a backfill of two million files at once, because the start-up of each invocation and the burst would have to be managed. A queue is a better buffer.
+  - Design: a lister writes the keys to an SQS queue, in batches of 10 per call. Workers read the queue, resize the photos and write the results to S3. Use a concurrency limit on the workers, so the job does not overwhelm the other systems.
+  - Sizing: estimate the time per photo, then pick the number of workers so the queue drains before 7 AM. Leave a margin for slow photos.
+  - Heavy images: if the resizing needs more than Lambda's limit of 15 minutes or more memory, use AWS Batch or containers on ECS. Explain why.
+  - Failures: retry a photo a few times, then send it to a dead-letter queue and list it in a report. Good photos keep going.
+  - Check: count the source keys, the queue messages, the successful results and the dead-letter messages. The job is done when the counts match.
+  - Terms: explain S3, queue, dead-letter queue and concurrency in plain words.
+
+  Reviewer notes: full credit goes to an answer that does not run a million Lambda functions at the same moment, that sizes the workers from the deadline, and that keeps bad photos out of the way.
+grader: manual-review
+status: PUBLISHED

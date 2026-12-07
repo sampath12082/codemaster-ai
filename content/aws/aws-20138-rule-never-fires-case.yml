@@ -1,0 +1,45 @@
+id: aws-20138-rule-never-fires-case
+technology: AWS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Events Stop Reaching the Billing Queue
+skills:
+- event-driven
+- eventbridge
+- sqs
+- lambda
+objectives:
+- Find why an EventBridge rule silently matches nothing, and prevent a silent drop in the future.
+statement: |
+  Incident setting: since yesterday, no OrderPlaced events reach the billing queue. The producer team says it publishes events. Its events have the detail-type "orderplaced" in lower case. The EventBridge rule's pattern says "OrderPlaced" with capital letters. The rule is turned on. The queue's dead-letter queue is empty.
+
+  Task: find the cause and fix it. Then say how you would stop this from happening again.
+examples:
+- input: 'Scenario: Events Stop Reaching the Billing Queue'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-what-is.html
+- https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-event-patterns.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-at-least-once-delivery.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html
+- https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html
+- https://docs.aws.amazon.com/lambda/latest/dg/invocation-retries.html
+- https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html
+concepts:
+- AWS.arch-event-driven
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: event pattern matching is case-sensitive. The rule looks for "OrderPlaced", but the events say "orderplaced", so nothing matches. The rule is on, so it is not the problem. Nothing was delivered to the target, so the dead-letter queue is empty. An empty dead-letter queue does not show that the events are fine. It only shows that no failed delivery happened.
+
+  Fix: agree the exact name in a shared contract, then either change the rule pattern or change the producer, so both use the same text. Replay or send the missing events again if they are still needed.
+
+  Prevent it: test the rule with an event that has the producer's real format, using the console test-event feature or a test in the pipeline. Watch the rule's MatchedEvents metric and alarm when it drops to zero during normal hours. Keep the event schema in a shared file that both teams review.
+
+  Reviewer notes: full credit goes to an answer that names case sensitivity, explains why the empty dead-letter queue does not prove the events are fine, and proposes a test or alarm.
+grader: manual-review
+status: PUBLISHED

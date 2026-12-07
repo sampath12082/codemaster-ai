@@ -1,0 +1,50 @@
+id: aws-20154-migrate-nightly-reports
+technology: AWS
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Moving Nightly Reports to a Batch Platform
+skills:
+- batch-processing
+- s3
+- sqs
+- workers
+objectives:
+- Plan a move of nightly reports to a queued batch platform, with a comparison and a rollback.
+statement: |
+  Case setting: an online shop builds its nightly reports with one script on one server. The script reads sales files from a shared drive, builds 40 reports and emails them to managers. It takes about 6 hours, and it is sometimes late. Managers then see yesterday's numbers in the morning. The team wants to move this work to AWS.
+
+  Plan the move. Cover: where the input files will live, how the work is split and queued, how workers run and fail, how the team proves that the new reports match the old ones, and how you would roll back to the old server during the first month. Explain any term you use.
+examples:
+- input: 'Scenario: Moving Nightly Reports to a Batch Platform'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/batch/latest/userguide/what-is-batch.html
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html
+- https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetObject.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/APIReference/API_SendMessageBatch.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html
+- https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html
+- https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html
+concepts:
+- AWS.arch-batch-processing
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A strong answer includes:
+  - Input: copy the sales files to S3 each night, with one prefix per day. Keep the shared drive as the source until the copy is proven.
+  - Split and queue: a lister writes one message per report or per group of files to an SQS queue. Each worker builds one report at a time.
+  - Workers: AWS Batch or ECS tasks if a report needs long run times, or Lambda for short reports. Explain the 15-minute Lambda limit.
+  - Failures: a retry limit, a dead-letter queue for a broken report, and an alert to the team. A failed report does not stop the other 39.
+  - Proof: run both systems for a month. Compare each report's totals and row counts each morning. Keep the diff in a log.
+  - Output: write reports to S3, and send the emails from a final step that runs only when all reports are complete, or send the finished ones on time and mark the rest as late.
+  - Rollback: keep the old server running for the first month, and keep its schedule. If the check fails, the managers still get the old report.
+  - Terms: explain S3 prefix, queue, dead-letter queue and rollback.
+  - Not to do: a switch on one night with no comparison, and a worker that writes straight over the old reports.
+
+  Reviewer notes: full credit goes to an answer that plans the comparison before the switch, and that keeps the old path until the new one has proven itself.
+grader: manual-review
+status: PUBLISHED

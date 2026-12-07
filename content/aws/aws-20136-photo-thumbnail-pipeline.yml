@@ -1,0 +1,48 @@
+id: aws-20136-photo-thumbnail-pipeline
+technology: AWS
+versions:
+- CURRENT
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Creating Thumbnails After a Photo Upload
+skills:
+- event-driven
+- eventbridge
+- sqs
+- lambda
+objectives:
+- Design a photo thumbnail pipeline that absorbs bursts and never loses a photo.
+statement: |
+  Interview setting: users upload photos to a web app. Each upload should create three thumbnail sizes, and a row should be saved in a database. A thumbnail can be a few seconds late, but no photo may be left without thumbnails. The team expects a sudden burst of 10,000 uploads in one minute.
+
+  Describe the flow from the upload to the finished thumbnails. Name the AWS services you would use, such as S3 event notifications, EventBridge, SQS and Lambda. Say how failed work is retried and parked, and what you would monitor. Explain any term you use.
+examples:
+- input: 'Scenario: Creating Thumbnails After a Photo Upload'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-what-is.html
+- https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-event-patterns.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-at-least-once-delivery.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html
+- https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html
+- https://docs.aws.amazon.com/lambda/latest/dg/invocation-retries.html
+- https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html
+concepts:
+- AWS.arch-event-driven
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A strong answer covers:
+  - Flow: the user uploads the original to S3. S3 sends an event that starts the pipeline. An event goes to EventBridge, or to a queue directly, so the processing is separate from the upload.
+  - Queue: an SQS queue holds the work. It smooths the burst so the Lambda functions work at a steady pace, and a 10,000-upload spike becomes a backlog rather than a failure.
+  - Workers: a Lambda function reads from the queue, makes the three sizes, writes them to S3, and saves the database row. The function is idempotent, so a repeat does not add extra rows.
+  - Failure handling: a retry limit on the queue, and a dead-letter queue for photos that keep failing. A person or a repair job checks the dead-letter queue.
+  - The "no photo left behind" rule: a check or a sweep that finds originals with no thumbnails and sends them back into the queue.
+  - Monitoring: queue depth, age of the oldest message, Lambda errors, the number of dead-letter messages, and the count of photos with and without thumbnails.
+  - Terms: explain S3 event notification, EventBridge, SQS, dead-letter queue and idempotent.
+
+  Reviewer notes: full credit goes to an answer that uses a queue to absorb the burst, names the parked failures, and measures the backlog. Penalise answers that run all three sizes inside the upload request itself.
+grader: manual-review
+status: PUBLISHED

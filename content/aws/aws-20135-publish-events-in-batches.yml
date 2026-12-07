@@ -1,0 +1,68 @@
+id: aws-20135-publish-events-in-batches
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Send Events in Batches
+skills:
+- event-driven
+- eventbridge
+- sqs
+- lambda
+objectives:
+- Refactor a per-event publish loop into batches of 10 and check for rejected entries.
+statement: |
+  A Python function sends one event per call to EventBridge. The client is a boto3 EventBridge client.
+
+  Before:
+
+      import json
+
+      def publish_orders(client, orders):
+          for order in orders:
+              client.put_events(Entries=[{
+                  "Source": "orders",
+                  "DetailType": "OrderPlaced",
+                  "Detail": json.dumps(order),
+              }])
+
+  Task: refactor the function so each put_events call sends up to 10 orders. EventBridge accepts up to 10 entries in one PutEvents call. Keep the function name and the arguments. After each call, check the FailedEntryCount in the response. Say in one sentence what should happen to the failed entries.
+examples:
+- input: 'Scenario: Send Events in Batches'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-what-is.html
+- https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-event-patterns.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-at-least-once-delivery.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html
+- https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html
+- https://docs.aws.amazon.com/lambda/latest/dg/invocation-retries.html
+- https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html
+concepts:
+- AWS.arch-event-driven
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+      import json
+
+      def publish_orders(client, orders):
+          for start in range(0, len(orders), 10):
+              chunk = orders[start:start + 10]
+              entries = [
+                  {"Source": "orders", "DetailType": "OrderPlaced", "Detail": json.dumps(order)}
+                  for order in chunk
+              ]
+              response = client.put_events(Entries=entries)
+              # PutEvents can accept some entries and reject others, without raising an error.
+              if response.get("FailedEntryCount", 0) > 0:
+                  # Retry the failed entries, or record them for a person to check.
+                  raise RuntimeError("some events were not accepted, see the Entries result")
+
+  Why the failed-entries check matters: a PutEvents call can return success for the call while some entries failed. Reading FailedEntryCount is how the code finds them. A good sentence for the last part: the failed entries should be sent again, with a limit on retries, and any that still fail should be logged for a person to check.
+
+  Reviewer notes: full credit goes to an answer that batches to 10, keeps the same behaviour, and checks the failure count. Do not fail an answer that raises the error in a different way, if it still stops the silent loss of events.
+grader: manual-review
+status: PUBLISHED

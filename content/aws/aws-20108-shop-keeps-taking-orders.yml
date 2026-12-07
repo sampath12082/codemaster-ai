@@ -1,0 +1,49 @@
+id: aws-20108-shop-keeps-taking-orders
+technology: AWS
+versions:
+- CURRENT
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Keeping a Shop Open During a Zone Outage
+skills:
+- architecture
+- high-availability
+- load-balancing
+- auto-scaling
+- vpc
+- rds
+objectives:
+- Design a small web shop so it keeps taking orders when one zone fails, and plan the tests.
+statement: |
+  Interview setting: a small online shop runs a web app on AWS. The app has a load balancer, app servers and a relational database. (A relational database stores data in tables with rows and links between them.) The owner says the shop must keep taking orders if one Availability Zone fails.
+
+  Explain how you would design the app servers, the database and the network to meet that goal. Say what you would not do, and what you would test before the launch. Explain any term you use, such as Multi-AZ or NAT gateway.
+examples:
+- input: 'Scenario: Keeping a Shop Open During a Zone Outage'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/elasticloadbalancing/latest/application/introduction.html
+- https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-health-checks.html
+- https://docs.aws.amazon.com/autoscaling/ec2/userguide/what-is-amazon-ec2-auto-scaling.html
+- https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-autoscaling-autoscalinggroup.html
+- https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.html
+- https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-secrets-manager.html
+- https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html
+- https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html
+concepts:
+- AWS.arch-three-tier-web
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A strong answer covers:
+  - App tier: an Application Load Balancer in public subnets in two zones. The app servers run in private subnets in two zones, in an Auto Scaling group with ELB health checks. The servers keep no user data, so any server can take any request.
+  - Sessions: stored outside the servers, for example in a shared cache, so a replaced server does not log users out.
+  - Database: RDS with Multi-AZ, so a standby in the other zone takes over automatically. The app reconnects after failover. The team should expect a short pause during failover.
+  - Network: NAT gateway in each zone, route tables per zone, and database subnets with no route to the internet.
+  - Not to do: one NAT gateway for both zones, sessions kept in one server's memory, a database in a single zone, manual failover steps.
+  - Tests: a planned test that stops the app servers in one zone and checks the group replaces them. A failover test on the database that measures the outage time. Check the error rate and the order count during each test.
+  - Terms: explain Multi-AZ (a standby copy in another zone), NAT gateway (lets private servers reach the internet) and Availability Zone (a data centre area).
+
+  Reviewer notes: full credit goes to an answer that names the zone-level failure of each tier and a test for each. Penalise answers that assume the zone never fails or that only add capacity.
+grader: manual-review
+status: PUBLISHED

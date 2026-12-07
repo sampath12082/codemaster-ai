@@ -1,0 +1,58 @@
+id: aws-20139-review-event-call-chain
+technology: AWS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review a Chain of Services Calling Each Other
+skills:
+- event-driven
+- eventbridge
+- sqs
+- lambda
+objectives:
+- Review a synchronous chain of event-driven services and propose a safer queue-based flow.
+statement: |
+  A team shows this design for an order flow.
+
+  1. Service A publishes an OrderPlaced event to EventBridge.
+  2. A rule invokes Service B's Lambda function directly.
+  3. Service B calls Service C's API and waits for the answer.
+  4. Service C calls Service D's API and waits as well.
+  5. Each service has its own retries. No queue sits between the services, and there is no dead-letter queue.
+
+  Task: review the design. Name the risks, and say what each risk would do to the order flow. Propose the changes you would make first.
+examples:
+- input: 'Scenario: Review a Chain of Services Calling Each Other'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-what-is.html
+- https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-event-patterns.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-at-least-once-delivery.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html
+- https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html
+- https://docs.aws.amazon.com/lambda/latest/dg/invocation-retries.html
+- https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html
+concepts:
+- AWS.arch-event-driven
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Risks:
+  1. The chain is synchronous (each service waits for the next). One slow service slows the whole order. A timeout at D fails the flow at A, even though the order might have been saved.
+  2. Each service retries on its own. A retry in B can repeat a call to C, and C can repeat to D. Without idempotent calls, one order can be charged or emailed several times.
+  3. No queue between services means no buffer. A traffic spike or a short outage at D loses work, or fails it.
+  4. No dead-letter queue means failed events have no parking place. A person cannot see what was lost.
+  5. The event triggers a direct call, so A is not really decoupled from B. B's behaviour still depends on C and D.
+
+  Changes first:
+  - Put an SQS queue between B and the next step, so B accepts the work and C and D run at their own pace.
+  - Give each message an order ID, and make each step idempotent.
+  - Add a dead-letter queue and an alarm on it.
+  - Limit retries, and use a timeout that fits each call.
+
+  Reviewer notes: a strong answer puts the duplicate-work risk and the missing queue first. Full credit goes to an answer that explains the effect on users, not only the architecture names.
+grader: manual-review
+status: PUBLISHED

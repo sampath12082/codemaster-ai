@@ -1,0 +1,48 @@
+id: aws-20110-health-check-redirect-after-deploy
+technology: AWS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Targets Marked Unhealthy After a Deploy
+skills:
+- architecture
+- high-availability
+- load-balancing
+- auto-scaling
+- vpc
+- rds
+objectives:
+- Find why a deploy made every target unhealthy, and fix the health check the right way.
+statement: |
+  Incident setting: after a deploy, the shop shows errors. The load balancer's target group lists every app server as unhealthy. When no target is healthy, the load balancer returns 503 errors to users. The app servers are running, and their CPU is normal. The health check path is /health, and the health check expects a 200 status code. The new version of the app redirects /health (status 302) to the login page.
+
+  Task: name the cause. Say what you would check first. Then say how to fix it without weakening the health check.
+examples:
+- input: 'Scenario: Targets Marked Unhealthy After a Deploy'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/elasticloadbalancing/latest/application/introduction.html
+- https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-health-checks.html
+- https://docs.aws.amazon.com/autoscaling/ec2/userguide/what-is-amazon-ec2-auto-scaling.html
+- https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-autoscaling-autoscalinggroup.html
+- https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.html
+- https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-secrets-manager.html
+- https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html
+- https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html
+concepts:
+- AWS.arch-three-tier-web
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the health check gets a 302 redirect, not the 200 success code. The target is marked unhealthy, so the load balancer has no healthy targets and returns 503 to users.
+
+  Check first: the target health reason shown for the target group (it shows the code the target returned). Then request /health on one server directly from inside the network and look at the status line and the Location header.
+
+  Fix: make /health a simple page that returns 200 with no login, no redirect and no session check. Keep the check light. It should show that the app process is up. It should not test every outside service, because a slow outside service would then remove every server at once.
+
+  Do not: change the matcher to accept 200 to 399 just to get past the error, unless the team has decided that a redirect is a healthy answer. A redirect for a health check is a sign that the route was put behind the login.
+
+  Reviewer notes: full credit goes to an answer that checks the target health reason before changing anything, and that keeps the check simple.
+grader: manual-review
+status: PUBLISHED

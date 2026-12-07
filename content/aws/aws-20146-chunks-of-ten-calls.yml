@@ -1,0 +1,50 @@
+id: aws-20146-chunks-of-ten-calls
+technology: AWS
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: How Many Batch Calls
+skills:
+- batch-processing
+- s3
+- sqs
+- workers
+objectives:
+- Predict how a list is split into groups of ten, which is how batch calls are sized.
+statement: |
+  This short Python script builds 25 S3 keys and splits them into groups of at most 10. Each group would be one SendMessageBatch call. The script uses plain Python and does not call AWS.
+
+  What does the script print? Then explain in one sentence why the last group has 5 keys.
+reference_links:
+- https://docs.aws.amazon.com/batch/latest/userguide/what-is-batch.html
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html
+- https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetObject.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/APIReference/API_SendMessageBatch.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html
+- https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html
+- https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html
+concepts:
+- AWS.arch-batch-processing
+quiz:
+  snippet: |
+    keys = [f"photo-{n:02d}.jpg" for n in range(1, 26)]  # 25 keys
+
+    calls = []
+    for start in range(0, len(keys), 10):
+        batch = keys[start:start + 10]
+        calls.append(batch)
+
+    print(len(calls), [len(c) for c in calls], calls[-1][0])
+  options:
+  - 3 [10, 10, 5] photo-21.jpg
+  - 3 [10, 10, 5] photo-25.jpg
+  - 25 [1, 1, 1] photo-01.jpg
+  - 2 [10, 15] photo-11.jpg
+  answer: 0
+  explanation: The output is 3 [10, 10, 5] photo-21.jpg. The first group holds photo-01 to photo-10, the second holds photo-11 to photo-20, and the third holds the last five, photo-21 to photo-25. The last group has 5 keys because 25 keys minus 20 already grouped is 5. The second option is wrong because the first key of the last group is photo-21, not photo-25. The third option is wrong because the script groups by ten, not by one. The fourth option is wrong because no group holds 15 keys.
+grader: quiz
+status: PUBLISHED

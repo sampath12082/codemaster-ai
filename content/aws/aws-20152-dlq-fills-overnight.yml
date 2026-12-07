@@ -1,0 +1,49 @@
+id: aws-20152-dlq-fills-overnight
+technology: AWS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: The Dead-Letter Queue Fills Each Night
+skills:
+- batch-processing
+- s3
+- sqs
+- workers
+objectives:
+- Find why big jobs end up in the dead-letter queue, and clear it safely after the fix.
+statement: |
+  Incident setting: each night, about 3,000 messages land in the dead-letter queue (DLQ) of a job queue. The main queue's redrive policy moves a message to the DLQ after 5 receives. The worker logs show "timeout while downloading file" for large files only. Small files work. The workers run in containers with a 5-minute task timeout. Large files take about 8 minutes to download and process.
+
+  Task: explain the cause. Then give the fixes, and say how you would clear the DLQ safely.
+examples:
+- input: 'Scenario: The Dead-Letter Queue Fills Each Night'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/batch/latest/userguide/what-is-batch.html
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html
+- https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetObject.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/APIReference/API_SendMessageBatch.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html
+- https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html
+- https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html
+concepts:
+- AWS.arch-batch-processing
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the large jobs need about 8 minutes, but each task stops at 5 minutes. The task is killed before the message is deleted. The message comes back after its visibility timeout. Each time it is tried, the receive count goes up. After 5 receives, SQS moves it to the DLQ. Small files finish in time, so they never reach the DLQ.
+
+  Fixes:
+  - Give the large jobs a task timeout that fits the real work, or give them their own queue and worker type.
+  - Split large files into parts with ranged reads, so each message is shorter.
+  - Extend the visibility timeout while a job runs, with ChangeMessageVisibility, if a job can run longer than expected.
+  - Make the writes safe to repeat, so a retry does not duplicate results.
+
+  Clear the DLQ safely: fix the cause first, then move the messages back to the main queue in a controlled way, with a watch on the errors. Do not delete them until a person has checked a sample, because they hold real jobs.
+
+  Reviewer notes: full credit goes to an answer that matches the 8 minutes against the 5-minute limit, and that does not simply raise the retry count.
+grader: manual-review
+status: PUBLISHED

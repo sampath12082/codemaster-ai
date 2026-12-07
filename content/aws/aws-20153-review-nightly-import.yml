@@ -1,0 +1,59 @@
+id: aws-20153-review-nightly-import
+technology: AWS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review a Nightly Import Design
+skills:
+- batch-processing
+- s3
+- sqs
+- workers
+objectives:
+- Review a nightly import that cannot fit Lambda's limit, and propose a queued, restartable design.
+statement: |
+  A team shows this nightly import design.
+
+  1. A scheduled trigger starts one Lambda function.
+  2. The function lists every file in an S3 bucket. The bucket holds about one million objects.
+  3. The function downloads each file in a loop, processes it, and writes to the database one row per call.
+  4. If the job fails, a person runs the whole job again by hand.
+  5. The job takes about 14 hours. The team knows Lambda has a 15-minute limit, and they plan to raise the timeout.
+
+  Task: review the design. Name each risk, and say what it would do. Then propose the changes you would make first.
+examples:
+- input: 'Scenario: Review a Nightly Import Design'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/batch/latest/userguide/what-is-batch.html
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html
+- https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetObject.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/APIReference/API_SendMessageBatch.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html
+- https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html
+- https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html
+concepts:
+- AWS.arch-batch-processing
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Risks:
+  1. A 14-hour job cannot run inside one Lambda call. The 15-minute limit stops it, so raising the timeout is not a fix.
+  2. Listing and processing in one function means a failure loses all progress. There are no checkpoints, so a re-run starts from the beginning.
+  3. A single loop is slow. One row per database call adds a round trip for each row.
+  4. A manual rerun can process the same file twice unless every write is safe to repeat.
+  5. Nothing tells the team which files failed. No dead-letter queue, no report.
+
+  Changes first:
+  - Split the work: the lister writes one message per file (or per group of files) to an SQS queue. Workers read the queue, so the work runs in parallel and each message is short.
+  - Make each write safe to repeat, using a key built from the file name and its version.
+  - Write rows in batches, not one call per row.
+  - Add a dead-letter queue and a report of failed files, and a rule that only failed files are retried.
+  - Record progress, so the job can be checked against the bucket at the end.
+
+  Reviewer notes: full credit goes to an answer that rejects the timeout increase at once and names the 15-minute limit. Penalise answers that do not explain how the team would know the job finished.
+grader: manual-review
+status: PUBLISHED

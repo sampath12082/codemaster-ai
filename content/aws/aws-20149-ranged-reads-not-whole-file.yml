@@ -1,0 +1,60 @@
+id: aws-20149-ranged-reads-not-whole-file
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Read a Large File in Ranges
+skills:
+- batch-processing
+- s3
+- sqs
+- workers
+objectives:
+- Refactor a whole-file read into ranged reads so memory stays small.
+statement: |
+  A worker counts the lines in a large file stored in S3. It reads the whole file into memory, which fails for files bigger than the worker's memory.
+
+  Before:
+
+      def count_lines(s3, bucket, key):
+          body = s3.get_object(Bucket=bucket, Key=key)["Body"].read()
+          return body.count(b"\n")
+
+  Task: refactor the function so it never holds the whole file in memory. Read the file in parts of 8 MiB, using the Range parameter of get_object. Keep the same name, arguments and return value. Then answer in one sentence: why does counting the newline bytes in each part still give the right total, even when a part ends in the middle of a line?
+examples:
+- input: 'Scenario: Read a Large File in Ranges'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/batch/latest/userguide/what-is-batch.html
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html
+- https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetObject.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/APIReference/API_SendMessageBatch.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html
+- https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html
+- https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html
+concepts:
+- AWS.arch-batch-processing
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+      CHUNK = 8 * 1024 * 1024  # 8 MiB per request
+
+      def count_lines(s3, bucket, key):
+          size = s3.head_object(Bucket=bucket, Key=key)["ContentLength"]
+          total = 0
+          for start in range(0, size, CHUNK):
+              end = min(start + CHUNK, size) - 1   # the Range end is inclusive
+              part = s3.get_object(Bucket=bucket, Key=key, Range=f"bytes={start}-{end}")["Body"].read()
+              total += part.count(b"\n")
+          return total
+
+  Why it still works: every newline byte is in exactly one part, so adding the counts for the parts gives the same total. The parts do not need to end on a line boundary, because the code counts bytes, not lines.
+
+  Why it helps: memory stays at about one part at a time. A part that fails can be fetched again without restarting the whole file.
+
+  Reviewer notes: an empty file has size 0, so the loop makes no call and returns 0. Full credit goes to an answer that uses an inclusive end in the Range header.
+grader: manual-review
+status: PUBLISHED

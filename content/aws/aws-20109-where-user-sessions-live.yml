@@ -1,0 +1,54 @@
+id: aws-20109-where-user-sessions-live
+technology: AWS
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Where to Keep User Sessions
+skills:
+- architecture
+- high-availability
+- load-balancing
+- auto-scaling
+- vpc
+- rds
+objectives:
+- Choose where session data lives so a replaced server does not log users out, and justify it.
+statement: |
+  Setting: an online shop runs its web app on several servers behind a load balancer. A user logs in and fills a cart. The login session and cart must survive when a server is replaced or removed by scaling in. The team has three options:
+
+  A. Keep the session in each server's memory, and turn on sticky sessions. Sticky sessions make the load balancer send one user to the same server every time.
+  B. Store sessions in a shared cache, such as Amazon ElastiCache (a managed in-memory cache).
+  C. Store the session in a signed cookie, which the browser keeps and sends back with each request.
+
+  Which option would you choose, and why? Say when each option is the wrong choice.
+examples:
+- input: 'Scenario: Where to Keep User Sessions'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/elasticloadbalancing/latest/application/introduction.html
+- https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-health-checks.html
+- https://docs.aws.amazon.com/autoscaling/ec2/userguide/what-is-amazon-ec2-auto-scaling.html
+- https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-resource-autoscaling-autoscalinggroup.html
+- https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.html
+- https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-secrets-manager.html
+- https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html
+- https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html
+concepts:
+- AWS.arch-three-tier-web
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Recommended: B, a shared cache, for most shops. Every server can read the session, so a replaced server does not log the user out. The cache can be in more than one zone. Sessions can be expired on the cache side.
+
+  Why not A: sticky sessions still lose the session when the server that holds it is replaced or removed, and load can become uneven. It is only a short-term fix for an app that cannot be changed.
+
+  Why not C for most cases: the cookie is sent with every request, so it adds size to each call. The server cannot take back a cookie that is already in a browser before it expires, unless the design adds a list of revoked sessions. Keep secret data out of cookies unless it is encrypted and signed.
+
+  When C is right: a very small amount of data that is not secret, such as a language choice.
+  When A is right: a short-lived app or a legacy app that cannot be changed yet, with a plan to move to B.
+  When B is wrong: a tiny site with one server, where the cache adds cost and one more thing to run.
+
+  Reviewer notes: a strong answer names the failure case for each option, and links it to scaling in and server replacement.
+grader: manual-review
+status: PUBLISHED

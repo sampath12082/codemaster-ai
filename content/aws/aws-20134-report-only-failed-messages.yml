@@ -1,0 +1,74 @@
+id: aws-20134-report-only-failed-messages
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Report Only the Failed Messages
+skills:
+- event-driven
+- eventbridge
+- sqs
+- lambda
+objectives:
+- Write a batch handler that reports only the failed message IDs back to SQS.
+statement: |
+  Write a Python Lambda handler named handle_orders(event, context). It receives a batch of messages from an SQS queue.
+
+  Inputs:
+  - event["Records"] is a list. Each record has messageId (text) and body (text).
+  - body is a JSON string with an orderId, for example {"orderId": "o-1", "total": 40}.
+  - A function process_order(order) already exists. It takes a dict and raises an exception when the order cannot be processed. You do not write it.
+
+  What to do:
+  - Handle each record in turn. Parse the body with json.loads, then call process_order.
+  - If anything fails for one record, remember that record's messageId and keep going with the others.
+  - Return a dict: {"batchItemFailures": [{"itemIdentifier": messageId}, ...]}. The list holds only the failed records. Use an empty list when every record works.
+
+  Constraints:
+  - Do not raise an exception for one bad record. That would make SQS retry the whole batch.
+  - Assume the event source mapping already has partial batch responses turned on.
+
+  Example 1: records A (works), B (fails), C (works). Output: {"batchItemFailures": [{"itemIdentifier": "B"}]}.
+  Example 2: no records. Output: {"batchItemFailures": []}.
+
+  Signature:
+      def handle_orders(event, context):
+examples:
+- input: Records A (works), B (fails), C (works)
+  output: '{"batchItemFailures": [{"itemIdentifier": "B"}]}'
+- input: No records
+  output: '{"batchItemFailures": []}'
+reference_links:
+- https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-what-is.html
+- https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-event-patterns.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-at-least-once-delivery.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html
+- https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html
+- https://docs.aws.amazon.com/lambda/latest/dg/invocation-retries.html
+- https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html
+concepts:
+- AWS.arch-event-driven
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  import json
+
+  def handle_orders(event, context):
+      failures = []
+      for record in event["Records"]:
+          try:
+              # Read the order from the message body, then process it.
+              order = json.loads(record["body"])
+              process_order(order)
+          except Exception:
+              # Remember only this message. SQS retries just the failed ones.
+              failures.append({"itemIdentifier": record["messageId"]})
+      # An empty list means every message in the batch was handled.
+      return {"batchItemFailures": failures}
+
+  Reviewer notes: the broad except is acceptable here because the handler reports the failure to Lambda instead of hiding it. A message that is always bad will be retried until it reaches the dead-letter queue, so the answer should mention that.
+grader: manual-review
+status: PUBLISHED

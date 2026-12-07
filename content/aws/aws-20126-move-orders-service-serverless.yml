@@ -1,0 +1,48 @@
+id: aws-20126-move-orders-service-serverless
+technology: AWS
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Moving an Orders Service to Serverless
+skills:
+- serverless
+- api-gateway
+- lambda
+- dynamodb
+objectives:
+- Plan a staged move of an orders service to a serverless design, with safe data moves and rollback.
+statement: |
+  Case setting: a small company runs its orders service on two servers and a relational database. Traffic is uneven. Most of it arrives in the afternoon, and almost none at night. The servers cost money even at night, and each patch takes the service down for a short time. The company wants to move the API to API Gateway, Lambda and DynamoDB over the next year, with no long outage.
+
+  Explain the plan. Cover: which parts move first, how old and new code run side by side, how the data moves, what could go wrong (for example, a duplicate order during the switch), and how you would know the move worked. Explain any term you use.
+examples:
+- input: 'Scenario: Moving an Orders Service to Serverless'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/apigateway/latest/developerguide/welcome.html
+- https://docs.aws.amazon.com/apigateway/latest/developerguide/limits.html
+- https://docs.aws.amazon.com/lambda/latest/dg/welcome.html
+- https://docs.aws.amazon.com/lambda/latest/dg/services-apigateway.html
+- https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Introduction.html
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.ReadWriteCapacityMode.html
+- https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html
+concepts:
+- AWS.arch-serverless-api
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A strong answer includes:
+  - Order of moves: start with read-only and low-risk routes (for example, order status). Move the writes last, after the reads have run well.
+  - Side by side: put API Gateway in front of both. Send some paths to the new Lambda functions and the rest to the old servers. This is sometimes called a strangler approach. Use a feature flag or a weight to move a small share of traffic at a time.
+  - Data: backfill the old data into DynamoDB in batches. Then keep the two stores in step during the move, and decide which store is the source of truth for each route.
+  - Duplicates: every write carries a client-supplied order ID, and the new writes use a conditional put. Both stores must accept the same ID once only.
+  - Checks: compare counts and totals between the old database and the new table each day. Track error rates, latency and the 504 count from API Gateway.
+  - Rollback: keep the old servers running until the new path has run for a full cycle with no mismatch. Turn the weight back to the old route if a check fails.
+  - Terms: explain backfill, feature flag, idempotent (safe to repeat), and source of truth.
+  - Not to do: a big-bang switch, a scan for list pages, and waiting calls to outside services inside the request.
+
+  Reviewer notes: full credit goes to an answer that puts the duplicate-order risk and the rollback in the plan. Penalise answers that do not explain how old and new data are compared.
+grader: manual-review
+status: PUBLISHED

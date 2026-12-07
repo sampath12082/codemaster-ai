@@ -1,0 +1,56 @@
+id: aws-20118-proxy-response-status
+technology: AWS
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Which Status Code Comes Back
+skills:
+- serverless
+- api-gateway
+- lambda
+- dynamodb
+objectives:
+- Predict the status code and body from a handler that returns 200 for a found order and 404 for a missing one.
+statement: |
+  This short Python script models a Lambda handler with a fake table. It uses no AWS code, so it runs on any machine. The table holds one order, with the ID o-1.
+
+  What does the script print? Then explain in one sentence why the second call gets a 404.
+reference_links:
+- https://docs.aws.amazon.com/apigateway/latest/developerguide/welcome.html
+- https://docs.aws.amazon.com/apigateway/latest/developerguide/limits.html
+- https://docs.aws.amazon.com/lambda/latest/dg/welcome.html
+- https://docs.aws.amazon.com/lambda/latest/dg/services-apigateway.html
+- https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Introduction.html
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.ReadWriteCapacityMode.html
+- https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html
+concepts:
+- AWS.arch-serverless-api
+quiz:
+  snippet: |
+    import json
+
+    # A fake table: one order, with the ID "o-1".
+    orders = {"o-1": {"orderId": "o-1", "total": 40}}
+
+    def handler(event):
+        order_id = event["pathParameters"]["orderId"]
+        item = orders.get(order_id)
+        if item is None:
+            return {"statusCode": 404, "body": json.dumps({"message": "not found"})}
+        return {"statusCode": 200, "body": json.dumps(item)}
+
+    first = handler({"pathParameters": {"orderId": "o-1"}})
+    second = handler({"pathParameters": {"orderId": "o-9"}})
+    print(first["statusCode"], second["statusCode"], second["body"])
+  options:
+  - '200 404 {"message": "not found"}'
+  - '200 200 {"orderId": "o-1", "total": 40}'
+  - '404 404 {"message": "not found"}'
+  - '200 404 {"orderId": "o-9"}'
+  answer: 0
+  explanation: 'The output is: 200 404 {"message": "not found"}. The first call asks for o-1, which is in the fake table, so it gets 200. The second call asks for o-9, which is not in the table. The lookup returns None, so the handler returns 404 with a message. The second option is wrong because o-9 is not in the table. The third option is wrong because o-1 exists and gets 200. The fourth option is wrong because a 404 response never includes the order, and the body is the message, not the item.'
+grader: quiz
+status: PUBLISHED
