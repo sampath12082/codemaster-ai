@@ -1,0 +1,52 @@
+id: aws-21620-deny-on-secure-requests
+technology: AWS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Why the App Cannot Upload Anymore
+skills:
+- s3-policy
+- debugging
+- tls
+objectives:
+- Find a reversed condition that blocks the secure path.
+statement: |
+  A team wanted to block plain HTTP to its bucket. They added this statement to the bucket policy. Now the app's uploads fail with AccessDenied, but only when the app uses HTTPS. A quick test with plain HTTP also fails.
+
+  ```json
+  {
+    "Sid": "DenyInsecureTransport",
+    "Effect": "Deny",
+    "Principal": "*",
+    "Action": "s3:*",
+    "Resource": ["arn:aws:s3:::example-uploads", "arn:aws:s3:::example-uploads/*"],
+    "Condition": {"Bool": {"aws:SecureTransport": "true"}}
+  }
+  ```
+
+  Explain the bug in plain words. Then give the corrected Condition line.
+examples:
+- input: 'Scenario: Why the App Cannot Upload Anymore'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/security-best-practices.html
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/bucket-policies.html
+- https://docs.aws.amazon.com/elasticloadbalancing/latest/application/create-https-listener.html
+- https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/using-https-viewers-to-cloudfront.html
+- https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/using-https-cloudfront-to-origin.html
+- https://docs.aws.amazon.com/acm/latest/userguide/acm-overview.html
+concepts:
+- AWS.secfw-encryption-in-transit
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  The bug: the condition says "true". So the Deny matches every request that uses TLS. The HTTPS uploads are denied. Plain HTTP requests have SecureTransport false, so this Deny does not match them, and they are not blocked by this statement at all. The test result comes from the other rules, not from the fix the team wanted.
+
+  The fix: change the value to "false":
+  "Condition": {"Bool": {"aws:SecureTransport": "false"}}
+
+  After the fix: HTTPS uploads work, and plain HTTP requests are denied.
+  Check it: run one HTTPS upload and one HTTP request, and confirm the first works and the second fails with AccessDenied.
+grader: manual-review
+status: PUBLISHED

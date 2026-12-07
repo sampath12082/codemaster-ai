@@ -1,0 +1,65 @@
+id: aws-21621-bucket-policy-tls-only
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Write a TLS-Only Bucket Policy
+skills:
+- s3-policy
+- json-policy
+- tls
+objectives:
+- Write a bucket policy that refuses plain HTTP.
+statement: |
+  Write a bucket policy in JSON for a bucket named example-reports. The policy must:
+  1. Deny every S3 action on the bucket and on its objects when the request does not use TLS.
+  2. Allow nothing else. It must not add any Allow statement.
+  3. Use Principal "*" so that it applies to every caller.
+
+  Example check: a request that uses HTTPS must not be denied by this policy. A request over plain HTTP must be denied.
+
+  Expected result: one valid JSON document with one Deny statement, two Resource entries and one Bool condition. Give the whole JSON.
+
+  Hints: the key is aws:SecureTransport. Think about which value means "not TLS".
+examples:
+- input: 'Scenario: Write a TLS-Only Bucket Policy'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/security-best-practices.html
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/bucket-policies.html
+- https://docs.aws.amazon.com/elasticloadbalancing/latest/application/create-https-listener.html
+- https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/using-https-viewers-to-cloudfront.html
+- https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/using-https-cloudfront-to-origin.html
+- https://docs.aws.amazon.com/acm/latest/userguide/acm-overview.html
+concepts:
+- AWS.secfw-encryption-in-transit
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  ```json
+  {
+    "Version": "2012-10-17",
+    "Statement": [
+      {
+        "Sid": "DenyPlainHttp",
+        "Effect": "Deny",
+        "Principal": "*",
+        "Action": "s3:*",
+        "Resource": [
+          "arn:aws:s3:::example-reports",
+          "arn:aws:s3:::example-reports/*"
+        ],
+        "Condition": {
+          "Bool": {
+            "aws:SecureTransport": "false"
+          }
+        }
+      }
+    ]
+  }
+  ```
+  Why this works: the Deny applies only when SecureTransport is false, which means plain HTTP. HTTPS requests do not match the condition, so they are not denied by this statement. The bucket ARN covers bucket-level calls, and the /* ARN covers object calls.
+  Reviewer notes: a correct answer has no Allow statement. A policy that uses the value true with Deny is wrong. A policy that names only /* is incomplete, because bucket-level calls would stay open.
+grader: manual-review
+status: PUBLISHED

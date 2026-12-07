@@ -1,0 +1,42 @@
+id: aws-21651-ssrf-metadata-leak
+technology: AWS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: A Server Leaked Its Instance Credentials
+skills:
+- ec2
+- ssrf
+- incident
+objectives:
+- Diagnose and contain a metadata credential leak through SSRF.
+statement: |
+  A web app lets users enter a link, and the server fetches the link to show a preview. Security staff find that a user entered an address that points to the EC2 instance metadata service, and the response included the temporary credentials for the instance role. The instance uses the old version of the metadata service, which accepts plain requests.
+
+  Explain what most likely happened, what you do in the first hour, what you fix, and how you prevent it. Keep each part short.
+examples:
+- input: 'Scenario: A Server Leaked Its Instance Credentials'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/waf/latest/developerguide/what-is-aws-waf.html
+- https://docs.aws.amazon.com/waf/latest/developerguide/aws-managed-rule-groups-list.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/configuring-instance-metadata-service.html
+- https://docs.aws.amazon.com/inspector/latest/user/what-is-inspector.html
+concepts:
+- AWS.secfw-owasp-controls
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  What happened: a server-side request forgery (SSRF) attack. The server fetched a URL that the user chose, and the user pointed it at the metadata service. The old metadata service accepted a plain request, so the server returned the role credentials.
+
+  First hour: rotate the instance role's session by revoking its active sessions, so the leaked credentials stop working. Check CloudTrail for calls made with those credentials. Block the user account that made the request.
+
+  Fix: require IMDSv2 on the instance, so the metadata service needs a session token. Validate the URLs the app fetches. Allow only the hosts the feature needs, and block link-local and private addresses.
+
+  Prevent: give the instance role only the permissions it needs. Add a test for the preview feature that tries metadata addresses. Review new features that fetch URLs.
+  Reviewer note: a strong answer treats the credentials as already leaked and does not wait for proof of misuse.
+grader: manual-review
+status: PUBLISHED

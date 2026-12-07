@@ -1,0 +1,46 @@
+id: aws-21644-s3-block-public-policy-effect
+technology: AWS
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Does a Public Read Policy Work After Block Public Access
+skills:
+- s3
+- policy-evaluation
+- owasp
+objectives:
+- Predict what Block Public Access does to a public bucket policy.
+statement: |
+  A bucket named example-site has Block Public Access turned on for all four settings. Its bucket policy below allows everyone to read objects. No other policy applies. A visitor who is not signed in asks for one object by its public URL.
+
+  What happens to the request?
+reference_links:
+- https://docs.aws.amazon.com/waf/latest/developerguide/what-is-aws-waf.html
+- https://docs.aws.amazon.com/waf/latest/developerguide/aws-managed-rule-groups-list.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/configuring-instance-metadata-service.html
+- https://docs.aws.amazon.com/inspector/latest/user/what-is-inspector.html
+concepts:
+- AWS.secfw-owasp-controls
+quiz:
+  snippet: '{"Version":"2012-10-17","Statement":[{"Sid":"PublicRead","Effect":"Allow","Principal":"*","Action":"s3:GetObject","Resource":"arn:aws:s3:::example-site/*"}]}'
+  options:
+  - The object is returned to the visitor
+  - The request is denied with AccessDenied
+  - The object is returned only over HTTPS
+  - The bucket policy is rejected when it is saved, so the object is deleted
+  answer: 1
+  explanation: |
+    The request is denied with AccessDenied. Block Public Access overrides a bucket policy that would otherwise make objects public. The policy still exists, and it still says Allow for everyone, but the block means the public access does not work.
+
+    Why the other options are wrong:
+    - The object is not returned. The block wins over the public allow.
+    - HTTPS does not change this. The block applies to the request type, not to the protocol.
+    - Saving the policy is not blocked by this setting, and nothing is deleted. The policy is stored, but the public access does not work.
+
+    Use this to check your setup. Test a public URL after you change the block settings. Do not rely on reading the policy alone.
+grader: quiz
+status: PUBLISHED

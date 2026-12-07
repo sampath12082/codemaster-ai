@@ -1,0 +1,62 @@
+id: aws-21622-add-bucket-arn-to-policy
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Cover Bucket Calls as Well as Object Calls
+skills:
+- s3-policy
+- refactoring
+- tls
+objectives:
+- Refactor a policy so bucket and object calls are both covered.
+statement: |
+  The bucket policy below denies plain HTTP, but it misses some calls. Bucket-level calls, such as listing the objects in a bucket, use the bucket ARN, not the object ARN.
+
+  Before:
+  ```json
+  {
+    "Sid": "DenyPlainHttp",
+    "Effect": "Deny",
+    "Principal": "*",
+    "Action": "s3:*",
+    "Resource": "arn:aws:s3:::example-reports/*",
+    "Condition": {"Bool": {"aws:SecureTransport": "false"}}
+  }
+  ```
+
+  Refactor the statement so that it covers both kinds of call. Then write one sentence on what the change protects.
+examples:
+- input: 'Scenario: Cover Bucket Calls as Well as Object Calls'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/security-best-practices.html
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/bucket-policies.html
+- https://docs.aws.amazon.com/elasticloadbalancing/latest/application/create-https-listener.html
+- https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/using-https-viewers-to-cloudfront.html
+- https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/using-https-cloudfront-to-origin.html
+- https://docs.aws.amazon.com/acm/latest/userguide/acm-overview.html
+concepts:
+- AWS.secfw-encryption-in-transit
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  After:
+  ```json
+  {
+    "Sid": "DenyPlainHttp",
+    "Effect": "Deny",
+    "Principal": "*",
+    "Action": "s3:*",
+    "Resource": [
+      "arn:aws:s3:::example-reports",
+      "arn:aws:s3:::example-reports/*"
+    ],
+    "Condition": {"Bool": {"aws:SecureTransport": "false"}}
+  }
+  ```
+  The sentence: the change makes the Deny cover listing the bucket as well as reading and writing objects, so plain HTTP cannot list the bucket either.
+  Reviewer note: a strong answer says that the single /* resource only matches objects. It does not match the bucket itself.
+grader: manual-review
+status: PUBLISHED

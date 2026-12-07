@@ -1,0 +1,45 @@
+id: aws-21626-review-cloudfront-http-origin
+technology: AWS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review a CloudFront Setup With a Plain HTTP Origin
+skills:
+- cloudfront
+- tls
+- architecture
+objectives:
+- Review a CloudFront design for TLS on both legs of the path.
+statement: |
+  A team's design is below. Viewers use HTTPS to reach CloudFront, and CloudFront has a certificate. CloudFront reaches the origin, an Application Load Balancer, over plain HTTP on port 80. The load balancer listens on port 80 only. The team says the design is safe because the viewer leg is encrypted.
+
+  Review the design. Say what is safe, what is not, and what you would change. Give at least two specific fixes.
+examples:
+- input: 'Scenario: Review a CloudFront Setup With a Plain HTTP Origin'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/security-best-practices.html
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/bucket-policies.html
+- https://docs.aws.amazon.com/elasticloadbalancing/latest/application/create-https-listener.html
+- https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/using-https-viewers-to-cloudfront.html
+- https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/using-https-cloudfront-to-origin.html
+- https://docs.aws.amazon.com/acm/latest/userguide/acm-overview.html
+concepts:
+- AWS.secfw-encryption-in-transit
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Safe: the viewer leg uses HTTPS, with a certificate that CloudFront presents. A viewer protocol policy can redirect or refuse plain HTTP.
+
+  Not safe: the hop from CloudFront to the origin is plain HTTP. Anyone who can see that network path can read the traffic, and the origin has no proof of identity for the request.
+
+  Changes:
+  1. Add an HTTPS listener on the load balancer, with a certificate from ACM. Set the CloudFront origin protocol policy to https-only.
+  2. Use a security policy on the listener that allows only current TLS versions the business needs.
+  3. Close port 80 on the load balancer, or redirect it, once the origin uses HTTPS.
+  4. Use a security group on the load balancer that allows only CloudFront's managed prefix list, if the team uses that pattern.
+
+  Reviewer note: a strong review checks both legs of the path, not only the one the team named.
+grader: manual-review
+status: PUBLISHED

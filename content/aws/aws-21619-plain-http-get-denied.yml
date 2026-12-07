@@ -1,0 +1,46 @@
+id: aws-21619-plain-http-get-denied
+technology: AWS
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: What Happens to a Plain HTTP Read
+skills:
+- s3-policy
+- policy-evaluation
+- tls
+objectives:
+- Predict the outcome of a plain HTTP request against a TLS-only bucket policy.
+statement: |
+  The bucket policy below is the only policy on bucket example-reports. No other policy allows the request. A user sends a GET request for one object over plain HTTP, not HTTPS. The request is authenticated and the user has an IAM policy that allows s3:GetObject.
+
+  What does S3 do with the request?
+reference_links:
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/security-best-practices.html
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/bucket-policies.html
+- https://docs.aws.amazon.com/elasticloadbalancing/latest/application/create-https-listener.html
+- https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/using-https-viewers-to-cloudfront.html
+- https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/using-https-cloudfront-to-origin.html
+- https://docs.aws.amazon.com/acm/latest/userguide/acm-overview.html
+concepts:
+- AWS.secfw-encryption-in-transit
+quiz:
+  snippet: '{"Version":"2012-10-17","Statement":[{"Sid":"DenyInsecureTransport","Effect":"Deny","Principal":"*","Action":"s3:*","Resource":["arn:aws:s3:::example-reports","arn:aws:s3:::example-reports/*"],"Condition":{"Bool":{"aws:SecureTransport":"false"}}}]}'
+  options:
+  - The request succeeds and the file is returned
+  - The request is denied with an AccessDenied error
+  - S3 redirects the request to HTTPS and then succeeds
+  - The request is denied only when the user has no IAM policy
+  answer: 1
+  explanation: |
+    The request is denied with AccessDenied. The Deny statement matches the request. The object's ARN matches the second resource. The condition aws:SecureTransport is false, because the request used plain HTTP. An explicit Deny always wins over an Allow in an IAM policy. So the IAM Allow does not help.
+
+    Why the other options are wrong:
+    - The request does not succeed. The Deny wins.
+    - S3 does not redirect a denied request to HTTPS. It returns an error.
+    - The IAM policy is not the reason. The bucket policy denies the request even when the user has an allow.
+
+    Use this kind of bucket policy to block all plain HTTP access. Test it with a plain HTTP request to confirm it is refused.
+grader: quiz
+status: PUBLISHED
