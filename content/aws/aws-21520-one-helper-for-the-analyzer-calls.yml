@@ -1,0 +1,65 @@
+id: aws-21520-one-helper-for-the-analyzer-calls
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: One Helper for the Analyzer Calls
+skills:
+- boto3
+- refactoring
+- access-analyzer
+objectives:
+- Move a repeated list_findings call into one helper function and loop over the analyzers.
+statement: |
+  A developer wrote this Python script. It uses boto3, the AWS SDK for Python. It calls list_findings three times, once for each of three analyzers, and the code is copied each time. The status filter is the same in all three copies.
+
+  import boto3
+
+  client = boto3.client("accessanalyzer")
+
+  findings_a = client.list_findings(
+      analyzerArn="arn:aws:access-analyzer:eu-west-1:111122223333:analyzer/team-a",
+      filter={"status": {"eq": ["ACTIVE"]}})["findings"]
+  print("team-a:", len(findings_a))
+
+  findings_b = client.list_findings(
+      analyzerArn="arn:aws:access-analyzer:eu-west-1:111122223333:analyzer/team-b",
+      filter={"status": {"eq": ["ACTIVE"]}})["findings"]
+  print("team-b:", len(findings_b))
+
+  findings_c = client.list_findings(
+      analyzerArn="arn:aws:access-analyzer:eu-west-1:111122223333:analyzer/team-c",
+      filter={"status": {"eq": ["ACTIVE"]}})["findings"]
+  print("team-c:", len(findings_c))
+
+  Refactor the script. Write one function, active_findings(client, analyzer_arn), that makes the call and returns the list of findings. Then loop over the three analyzer names and print the count for each. Keep the same output.
+examples:
+- input: 'Scenario: One Helper for the Analyzer Calls'
+  output: A helper function with the call and filter, and a loop that prints the same counts
+reference_links:
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/what-is-access-analyzer.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-policy-generation.html
+- https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-reference-policy-checks.html
+concepts:
+- AWS.secfw-access-analyzer
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  import boto3
+
+  client = boto3.client("accessanalyzer")
+
+  def active_findings(client, analyzer_arn):
+      # One place for the call and the filter, so a change is made once.
+      response = client.list_findings(
+          analyzerArn=analyzer_arn,
+          filter={"status": {"eq": ["ACTIVE"]}})
+      return response["findings"]
+
+  for name in ["team-a", "team-b", "team-c"]:
+      arn = "arn:aws:access-analyzer:eu-west-1:111122223333:analyzer/" + name
+      print(name + ":", len(active_findings(client, arn)))
+  Note for review: a real script must follow nextToken pages when a list is long. This exercise leaves paging out, and the learner should say so if asked.
+grader: manual-review
+status: PUBLISHED

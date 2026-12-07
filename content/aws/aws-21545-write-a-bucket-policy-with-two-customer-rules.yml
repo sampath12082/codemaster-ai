@@ -1,0 +1,68 @@
+id: aws-21545-write-a-bucket-policy-with-two-customer-rules
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Write a Bucket Policy With Two Customer Rules
+skills:
+- s3
+- bucket-policy
+- encryption
+objectives:
+- Write a bucket policy with two Deny statements for TLS and for KMS encryption.
+statement: |
+  Write one bucket policy in JSON for the bucket example-reports-111122223333. It must have two Deny statements:
+  1. Deny any request that does not use TLS (HTTPS). Use the aws:SecureTransport key with the Bool operator. The rule applies to all S3 actions.
+  2. Deny PutObject unless the upload uses KMS encryption. The header x-amz-server-side-encryption must be aws:kms.
+
+  Input: the bucket name above.
+
+  Expected result:
+  - A GetObject request over plain HTTP is denied.
+  - A PutObject request with AES256 encryption is denied.
+  - A PutObject request with aws:kms encryption over HTTPS is not denied by this policy.
+
+  Constraints:
+  - Both statements have Effect Deny and Principal "*".
+  - The Resource lists the bucket ARN and the object ARN with /* at the end.
+  - Do not add any Allow statement.
+examples:
+- input: 'Scenario: Write a Bucket Policy With Two Customer Rules'
+  output: One bucket policy with two Deny statements, one for TLS and one for KMS uploads
+reference_links:
+- https://docs.aws.amazon.com/artifact/latest/ug/what-is-aws-artifact.html
+- https://docs.aws.amazon.com/whitepapers/latest/aws-risk-and-compliance/shared-responsibility-model.html
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/amazon-s3-policy-keys.html
+concepts:
+- AWS.secfw-shared-compliance
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  {
+    "Version": "2012-10-17",
+    "Statement": [
+      {
+        "Sid": "DenyInsecureTransport",
+        "Effect": "Deny",
+        "Principal": "*",
+        "Action": "s3:*",
+        "Resource": [
+          "arn:aws:s3:::example-reports-111122223333",
+          "arn:aws:s3:::example-reports-111122223333/*"
+        ],
+        "Condition": {"Bool": {"aws:SecureTransport": "false"}}
+      },
+      {
+        "Sid": "DenyUnencryptedUploads",
+        "Effect": "Deny",
+        "Principal": "*",
+        "Action": "s3:PutObject",
+        "Resource": "arn:aws:s3:::example-reports-111122223333/*",
+        "Condition": {"StringNotEquals": {"s3:x-amz-server-side-encryption": "aws:kms"}}
+      }
+    ]
+  }
+  Check each expected result against the statements. The first statement refuses plain HTTP. The second refuses uploads without aws:kms.
+grader: manual-review
+status: PUBLISHED

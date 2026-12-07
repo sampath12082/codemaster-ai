@@ -1,0 +1,35 @@
+id: aws-21562-the-app-fails-after-a-key-was-scheduled-for-deletion
+technology: AWS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: The App Fails After a Key Was Scheduled for Deletion
+skills:
+- kms
+- encryption
+- key-policy
+objectives:
+- Trace an app failure to a pending key deletion and recover the key before the window ends.
+statement: |
+  Incident setting: at 09:00 an app starts failing to read its files, with an error that the key is unavailable. The day before, an engineer scheduled a customer managed key for deletion, to clean up old keys. The engineer thought the key was not in use. The waiting period is 7 days.
+
+  Diagnose the cause. Name the evidence to collect, in order. Give the steps for right now, and the change that prevents a repeat.
+examples:
+- input: 'Scenario: The App Fails After a Key Was Scheduled for Deletion'
+  output: The cause, the evidence in order, the steps to recover now, and the prevention step
+reference_links:
+- https://docs.aws.amazon.com/kms/latest/developerguide/concepts.html
+- https://docs.aws.amazon.com/kms/latest/developerguide/key-policies.html
+- https://docs.aws.amazon.com/kms/latest/developerguide/deleting-keys.html
+concepts:
+- AWS.secfw-kms-key-types
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the key is pending deletion. During the waiting period KMS cannot use the key to encrypt or decrypt, so the app fails.
+  Evidence, in order: the key state, which shows PendingDeletion, from the key's details. The CloudTrail event for the scheduled deletion, to see who made it, when, and for which key ID. A list of the resources that use the key, such as buckets and databases. The usage of the key in the logs before the change.
+  Now: cancel the deletion with aws kms cancel-key-deletion --key-id KEY_ID. The key comes back in the disabled state, so enable it with aws kms enable-key --key-id KEY_ID. Then check that the app reads its files.
+  Prevention: before any deletion, list the resources that use the key and check the usage logs for a long period. Use the longest waiting period that the process allows, and require a second person to review the request.
+grader: manual-review
+status: PUBLISHED

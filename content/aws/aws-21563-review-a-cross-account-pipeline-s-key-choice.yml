@@ -1,0 +1,43 @@
+id: aws-21563-review-a-cross-account-pipeline-s-key-choice
+technology: AWS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review a Cross-Account Pipeline's Key Choice
+skills:
+- kms
+- encryption
+- key-policy
+objectives:
+- Review a cross-account design that wrongly relies on AWS managed keys for shared decryption.
+statement: |
+  A team's design has these parts:
+
+  1. Data is written in account 111122223333 and read by a processing job in account 444455556666.
+  2. Both accounts use AWS managed keys for S3 and for the database.
+  3. The team says the processing job can decrypt the data, because it has S3 read permission.
+  4. No one owns the key policy or the deletion settings.
+  5. Key rotation is left to AWS.
+
+  List the main risks, rank them from most to least serious, and propose a fix for each. Say which part of the design you would keep.
+examples:
+- input: 'Scenario: Review a Cross-Account Pipeline''s Key Choice'
+  output: Ranked risks, a fix for each, and the part of the design to keep
+reference_links:
+- https://docs.aws.amazon.com/kms/latest/developerguide/concepts.html
+- https://docs.aws.amazon.com/kms/latest/developerguide/key-policies.html
+- https://docs.aws.amazon.com/kms/latest/developerguide/deleting-keys.html
+concepts:
+- AWS.secfw-kms-key-types
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Ranked risks:
+  1. The belief that S3 read permission is enough to decrypt. AWS managed keys cannot be shared with another account, so the processing job's decrypt calls will be refused, and the job fails or is blocked. Fix: use a customer managed key, and write a key policy that names the processing job's role.
+  2. Two AWS managed keys, one per account, for one data flow. The keys do not cover the other account. Fix: a single customer managed key, owned by the data team.
+  3. No owner for the key policy or the deletion settings. Nobody can answer an audit question or stop a bad deletion. Fix: name key administrators and review the key policy on a schedule.
+  4. Reading the job's failure as a permissions bug in S3 alone. This sends the team to the wrong fix. Fix: check the key policy and the key's sharing first.
+  5. Rotation left to AWS. For AWS managed keys this is normal, but for a customer managed key you choose whether to turn on automatic rotation. Keep: the use of KMS encryption on both accounts, which is the right instinct.
+grader: manual-review
+status: PUBLISHED

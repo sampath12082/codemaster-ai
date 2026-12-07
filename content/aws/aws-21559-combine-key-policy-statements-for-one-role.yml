@@ -1,0 +1,42 @@
+id: aws-21559-combine-key-policy-statements-for-one-role
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Combine Key Policy Statements for One Role
+skills:
+- kms
+- key-policy
+- refactoring
+objectives:
+- Merge Allow statements in a key policy that share a principal, without changing access.
+statement: |
+  A key policy has three statements that name the same role, arn:aws:iam::111122223333:role/ReportWriter. None has a Condition. Each statement allows one action: kms:Encrypt in the first, kms:GenerateDataKey in the second, and kms:Decrypt in the third. Every statement has Resource "*", which key policies use.
+
+  {"Version":"2012-10-17","Statement":[
+   {"Sid":"A","Effect":"Allow","Principal":{"AWS":"arn:aws:iam::111122223333:role/ReportWriter"},"Action":"kms:Encrypt","Resource":"*"},
+   {"Sid":"B","Effect":"Allow","Principal":{"AWS":"arn:aws:iam::111122223333:role/ReportWriter"},"Action":"kms:GenerateDataKey","Resource":"*"},
+   {"Sid":"C","Effect":"Allow","Principal":{"AWS":"arn:aws:iam::111122223333:role/ReportWriter"},"Action":"kms:Decrypt","Resource":"*"}]}
+
+  Refactor the policy into one statement that lists the three actions. Keep the same access. Then say in one sentence what must match before two Allow statements can be merged safely.
+examples:
+- input: 'Scenario: Combine Key Policy Statements for One Role'
+  output: One Allow statement with the three KMS actions in a list and the same principal
+reference_links:
+- https://docs.aws.amazon.com/kms/latest/developerguide/concepts.html
+- https://docs.aws.amazon.com/kms/latest/developerguide/key-policies.html
+- https://docs.aws.amazon.com/kms/latest/developerguide/deleting-keys.html
+concepts:
+- AWS.secfw-kms-key-types
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  {"Version":"2012-10-17","Statement":[
+   {"Sid":"ReportWriterDataKeys","Effect":"Allow",
+    "Principal":{"AWS":"arn:aws:iam::111122223333:role/ReportWriter"},
+    "Action":["kms:Encrypt","kms:GenerateDataKey","kms:Decrypt"],
+    "Resource":"*"}]}
+  Sentence: two Allow statements can be merged when their Principal, Resource and Condition are the same, because then they allow the same callers in the same cases.
+grader: manual-review
+status: PUBLISHED

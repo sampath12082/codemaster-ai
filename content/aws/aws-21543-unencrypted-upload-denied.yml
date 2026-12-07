@@ -1,0 +1,41 @@
+id: aws-21543-unencrypted-upload-denied
+technology: AWS
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: What Happens to This Upload?
+skills:
+- compliance
+- shared-responsibility
+- audit
+objectives:
+- Predict that an explicit bucket Deny refuses an upload that uses the wrong encryption setting.
+statement: |
+  The bucket policy from the previous item is in place. It denies PutObject unless the header x-amz-server-side-encryption is aws:kms.
+
+  A user uploads a file with PutObject and sets the header x-amz-server-side-encryption to AES256. AES256 is the S3-managed setting, not KMS. The user has an identity policy that allows s3:PutObject on the bucket. No other policy applies. What is the result?
+reference_links:
+- https://docs.aws.amazon.com/artifact/latest/ug/what-is-aws-artifact.html
+- https://docs.aws.amazon.com/whitepapers/latest/aws-risk-and-compliance/shared-responsibility-model.html
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/amazon-s3-policy-keys.html
+concepts:
+- AWS.secfw-shared-compliance
+quiz:
+  snippet: |
+    Bucket policy (Deny): PutObject is denied unless x-amz-server-side-encryption is aws:kms.
+    Upload request: PutObject, header x-amz-server-side-encryption = AES256.
+    User identity policy: allows s3:PutObject on the bucket.
+  options:
+  - Denied, because the header value is not aws:kms and the bucket policy has an explicit Deny
+  - Allowed, because the identity policy allows PutObject and no Deny applies
+  - Allowed, because AES256 is also a valid encryption setting
+  - Denied, because the user is not the bucket owner
+  answer: 0
+  explanation: |
+    Denied. The bucket policy's Deny matches, because the header is not aws:kms. An explicit Deny wins over the identity policy's Allow.
+    Option 2 is wrong because a Deny does apply here. Option 3 is partly true, since AES256 is a valid S3 setting in general, but this company's rule forbids it, so the Deny applies. Option 4 is wrong because bucket ownership is not a test in this policy.
+    Use this to check that a rule works. Try one upload that must fail, and one that must pass.
+grader: quiz
+status: PUBLISHED
