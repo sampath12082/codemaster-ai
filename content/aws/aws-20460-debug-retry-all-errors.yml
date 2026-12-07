@@ -1,0 +1,65 @@
+id: aws-20460-debug-retry-all-errors
+technology: AWS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Stop Retrying Errors That Never Succeed
+skills:
+- retries
+- backoff
+- jitter
+objectives:
+- Retry only the errors that can change.
+- Read the error code from a ClientError.
+statement: |
+  This Python helper retries a call. It retries every error, including an AccessDenied error. An AccessDenied error means the role lacks permission, so it fails every time. The helper wastes three tries and waits on each one. Find the bug and fix it so only throttling and temporary errors are retried.
+
+  ```python
+  import time
+
+  def call_with_retries(call, max_attempts=3):
+      for attempt in range(max_attempts):
+          try:
+              return call()
+          except Exception:
+              if attempt == max_attempts - 1:
+                  raise
+              time.sleep(2 ** attempt)
+  ```
+
+  The error code is available on botocore's ClientError as e.response["Error"]["Code"].
+examples:
+- input: call raises AccessDenied
+  output: raise at once, with no retry
+reference_links:
+- https://docs.aws.amazon.com/sdkref/latest/guide/feature-retry-behavior.html
+- https://docs.aws.amazon.com/general/latest/gr/api-retries.html
+concepts:
+- AWS.reliability-retries
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer gives the same result as the model answer, or an equivalent one. Check the edge cases named in the statement.
+
+  ```python
+  import time
+  from botocore.exceptions import ClientError
+
+  # Errors that mean "try again later". Anything else is raised at once.
+  TRANSIENT = {"Throttling", "ThrottlingException", "RequestLimitExceeded"}
+
+  def call_with_retries(call, max_attempts=3):
+      for attempt in range(max_attempts):
+          try:
+              return call()
+          except ClientError as e:
+              code = e.response["Error"]["Code"]
+              # A permission or input error will not change on retry, so raise it now.
+              if code not in TRANSIENT or attempt == max_attempts - 1:
+                  raise
+              time.sleep(2 ** attempt)
+  ```
+  The bug is catching every exception. The fix retries only the transient codes and raises the rest at once.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,51 @@
+id: aws-20434-refactor-subnet-list
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Move Subnets Out of a Command
+skills:
+- multi-az
+- availability-zones
+- high-availability
+objectives:
+- Move values into one list.
+- Join values for the CLI option.
+statement: |
+  This shell command hardcodes one subnet. Refactor it so the subnets come from a list at the top of the script and the command reads that list. The new script must pass both subnets to the same option.
+
+  Before:
+  ```
+  aws autoscaling update-auto-scaling-group \
+    --auto-scaling-group-name web-asg \
+    --vpc-zone-identifier "subnet-0aaa1111"
+  ```
+examples:
+- input: the command above
+  output: A script with SUBNETS defined as two subnet ids, joined with commas in the update call
+reference_links:
+- https://docs.aws.amazon.com/elasticloadbalancing/latest/application/introduction.html
+- https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.html
+concepts:
+- AWS.reliability-multi-az
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer gives the same result as the model answer, or an equivalent one. Check the edge cases named in the statement.
+
+  ```bash
+  #!/usr/bin/env bash
+  # Subnets in two different zones. Add more here if the fleet spans more zones.
+  SUBNETS=("subnet-0aaa1111" "subnet-0bbb2222")
+
+  # Join the array with commas, the form the CLI expects.
+  ZONE_IDS=$(IFS=,; echo "${SUBNETS[*]}")
+
+  aws autoscaling update-auto-scaling-group \
+    --auto-scaling-group-name web-asg \
+    --vpc-zone-identifier "${ZONE_IDS}"
+  ```
+  The script keeps the same command and adds the second zone from a single list.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,57 @@
+id: aws-20408-refactor-hardcoded-vault
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Remove Hardcoded Names From a Backup Script
+skills:
+- aws-backup
+- backup-plans
+- recovery-points
+objectives:
+- Move environment values out of commands.
+- Keep the behaviour the same while refactoring.
+statement: |
+  This shell script starts a backup job. The account id, Region and vault name are typed into the command. Refactor it so the three values are variables at the top of the script. The behaviour must stay the same.
+
+  Before:
+  ```
+  aws backup start-backup-job --backup-vault-name team-vault \
+    --resource-arn arn:aws:rds:eu-west-1:111122223333:db:orders-db \
+    --iam-role-arn arn:aws:iam::111122223333:role/AWSBackupServiceRole
+  ```
+
+  Keep the same CLI command. Use variables for the vault name, the account id and the Region, and build the ARNs from them.
+examples:
+- input: the script above with hardcoded values
+  output: A script with VAULT, ACCOUNT_ID and REGION variables at the top, and the ARNs built from them
+reference_links:
+- https://docs.aws.amazon.com/aws-backup/latest/devguide/how-it-works.html
+- https://docs.aws.amazon.com/aws-backup/latest/devguide/vault-lock.html
+concepts:
+- AWS.backup-service
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A correct answer gives the same result as the model answer, or an equivalent one. Check the edge cases named in the statement.
+
+  #!/usr/bin/env bash
+  # Settings that change between environments are collected here.
+  VAULT="team-vault"
+  ACCOUNT_ID="111122223333"
+  REGION="eu-west-1"
+  DB_NAME="orders-db"
+
+  # Build the ARNs from the settings above.
+  DB_ARN="arn:aws:rds:${REGION}:${ACCOUNT_ID}:db:${DB_NAME}"
+  ROLE_ARN="arn:aws:iam::${ACCOUNT_ID}:role/AWSBackupServiceRole"
+
+  aws backup start-backup-job \
+    --backup-vault-name "${VAULT}" \
+    --resource-arn "${DB_ARN}" \
+    --iam-role-arn "${ROLE_ARN}" \
+    --region "${REGION}"
+  # The behaviour matches the original: same vault, same database, same role.
+grader: manual-review
+status: PUBLISHED
