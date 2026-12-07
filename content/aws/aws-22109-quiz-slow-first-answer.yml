@@ -1,0 +1,46 @@
+id: aws-22109-quiz-slow-first-answer
+technology: AWS
+versions:
+- CURRENT
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: A Slow First Answer in a Quiz App
+skills:
+- lambda
+- cold-start
+- latency
+- scenario
+objectives:
+- Plan a fix for a slow first request, covering code changes, provisioned concurrency and measurement.
+statement: |
+  A small team runs a quiz website. Players send each answer through one API. The API calls a Lambda function, and that function is the only place where answers are checked.
+
+  Users report that the first answer after a quiet period takes about two seconds. Later answers take about 100 milliseconds. The function loads a large set of libraries at the top of the file. It also opens a database connection inside the handler.
+
+  Write a short plan for the team. Cover these points:
+  - what causes the slow first answer, and which code runs in that slow part,
+  - the code changes you would make first, and why they are safe,
+  - when you would consider provisioned concurrency, and when you would not,
+  - how you would measure the result, using the logs and metrics that Lambda gives you.
+
+  Keep the answer to about 300 words.
+examples:
+- input: 'Scenario: A Slow First Answer in a Quiz App'
+  output: 'A short plan: init-phase cause, module-level connection and smaller imports, provisioned concurrency only for a known peak, and measurement from Init Duration and latency.'
+reference_links:
+- https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtime-environment.html
+- https://docs.aws.amazon.com/lambda/latest/dg/best-practices.html
+- https://docs.aws.amazon.com/lambda/latest/dg/python-handler.html
+- https://docs.aws.amazon.com/lambda/latest/dg/provisioned-concurrency.html
+concepts:
+- AWS.lambda-execution-environment
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A strong answer names the cause: the two-second delay is the init phase of a new execution environment, which loads the libraries. Warm answers are faster because they skip init. The database connection inside the handler is a second cost, because it is rebuilt on every request, including warm ones.
+  Code changes first: move the database connection to module level, so it is set up once per environment. Import only the libraries the function needs, and move rarely used imports into the code path that needs them. These changes do not change the answers the function returns, so they are safe.
+  Provisioned concurrency: consider it only when the quiz has a known peak, with a latency target that code changes cannot reach. Do not use it for low traffic, because it is billed while configured even when idle. Do not use it to hide slow code.
+  Measurement: the REPORT line in the logs shows Init Duration on cold starts. Track Duration and the 95th percentile latency in CloudWatch, before and after the change. Compare the first request after a quiet period with later ones.
+  Weak answers say only "add more memory" or "use provisioned concurrency", without naming the init phase or the connection in the handler.
+grader: manual-review
+status: PUBLISHED

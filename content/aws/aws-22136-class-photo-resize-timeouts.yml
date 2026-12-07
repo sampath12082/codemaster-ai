@@ -1,0 +1,47 @@
+id: aws-22136-class-photo-resize-timeouts
+technology: AWS
+versions:
+- CURRENT
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Big Class Photos Time Out
+skills:
+- lambda
+- memory
+- timeout
+- scenario
+objectives:
+- Tune memory and timeout for a CPU-heavy job from measurements, balancing speed and cost.
+statement: |
+  A school club runs a Lambda function that resizes class photos. When a teacher uploads a photo, the function makes a smaller copy for the website. Small photos finish in about one second. Large photos, about 30 MB each, take about 12 seconds of work, and the function stops at its 10-second timeout. The function is set to 128 MB.
+
+  The club has a small budget. The club wants large photos to finish, without paying for a size it does not need.
+
+  Explain how you would tune the function. Cover these points:
+  - which setting you would change first, and why,
+  - how you would choose the new values, using measurements,
+  - how you would check that the result is good, and that the cost stays reasonable,
+  - what you would do if a very large photo still does not finish.
+
+  Keep the answer to about 250 words.
+examples:
+- input: 'Scenario: Big Class Photos Time Out'
+  output: Raise memory first, measure several sizes, set the timeout from the measured run with a margin, check cost, and split or move very large work.
+reference_links:
+- https://docs.aws.amazon.com/lambda/latest/dg/configuration-memory.html
+- https://docs.aws.amazon.com/lambda/latest/dg/configuration-timeout.html
+- https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html
+- https://docs.aws.amazon.com/lambda/latest/dg/monitoring-metrics.html
+concepts:
+- AWS.lambda-sizing
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A strong answer changes memory first. The photo work is CPU-heavy, and Lambda gives CPU in step with memory, so 128 MB is likely too little for a 30 MB image. The timeout must also rise above the new run time, so the timeout is the second change.
+  Measure: run three or four large photos at 512, 1024 and 2048 MB. Record the Duration and Max Memory Used values from the REPORT lines. Pick the size where the run time stops falling quickly, and where the GB-seconds per photo is lowest.
+  Set the timeout: use the measured time with a margin, for example 30 seconds for a 12-second run.
+  Cost check: the cost is memory times run time, so a faster run at a higher size can cost about the same. Look at the monthly total, not the setting alone.
+  Very large photos: if a photo still does not finish within 1,800 seconds, the design is wrong for Lambda. Split the work into smaller steps, or move the job to a container or a batch service.
+  Weak answers only raise the timeout, which does not give the function enough CPU to finish sooner.
+grader: manual-review
+status: PUBLISHED

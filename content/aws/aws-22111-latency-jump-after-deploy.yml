@@ -1,0 +1,48 @@
+id: aws-22111-latency-jump-after-deploy
+technology: AWS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Latency Jump After Each Deploy
+skills:
+- lambda
+- cold-start
+- deployment
+- observability
+objectives:
+- Diagnose a cold-start regression after a deploy from its init duration and warm latency.
+statement: |
+  Since last Tuesday, the 99th percentile latency of an order-status function has doubled. The team deployed a new version that day. The function's job is to return the status of one order.
+
+  The logs show that the slow requests are the first request on a new environment. A typical REPORT line for those requests includes Init Duration: 3900 ms. Warm requests take about 120 ms, the same as before the release.
+
+  The release added this line at the top of the module:
+
+  ```python
+  import heavy_ml_toolkit
+  ```
+
+  The package is large. Only one rarely used path in the handler calls it.
+
+  Find the most likely cause. Then explain what you would change, and how you would check that it worked. Write about 250 words.
+examples:
+- input: 'Scenario: Latency Jump After Each Deploy'
+  output: The cause (a large import in init), the fix (lazy import or smaller package) and the checks (Init Duration, p99 latency and an alarm).
+reference_links:
+- https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtime-environment.html
+- https://docs.aws.amazon.com/lambda/latest/dg/best-practices.html
+- https://docs.aws.amazon.com/lambda/latest/dg/python-handler.html
+- https://docs.aws.amazon.com/lambda/latest/dg/provisioned-concurrency.html
+concepts:
+- AWS.lambda-execution-environment
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the large import runs in the init phase of every new environment. Warm requests are unaffected, which matches the 120 ms figure. The cold starts grew because the import added several seconds to init.
+  Change: import the toolkit inside the rarely used branch, so only requests that need it load it. Or move that feature out of this function. Check the package size as well, because a smaller package also starts faster.
+  Check: compare Init Duration in the REPORT lines before and after the fix, on a test alias. Track the 99th percentile latency and the count of cold starts in CloudWatch. Set an alarm on Init Duration for the function, so the next large import is caught before users notice it.
+  Last step if needed: provisioned concurrency on the alias, to hide cold starts at peak times. Do not start there, because it treats the symptom and costs money while idle.
+  Weak answers blame the database or the network, which do not match the warm latency.
+grader: manual-review
+status: PUBLISHED

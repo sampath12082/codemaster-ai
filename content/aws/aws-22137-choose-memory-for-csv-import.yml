@@ -1,0 +1,40 @@
+id: aws-22137-choose-memory-for-csv-import
+technology: AWS
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Choosing Memory for a CSV Import Function
+skills:
+- lambda
+- memory
+- timeout
+- performance-tuning
+objectives:
+- Choose a memory setting for a job that mixes CPU work and waiting, using tests rather than habit.
+statement: |
+  A finance team runs a Lambda function that reads a CSV file of up to 200,000 rows and writes each row to a database. The team must choose one memory setting for the function. The options are 512 MB, 1,024 MB and 2,048 MB.
+
+  The work has two parts. Parsing the file uses the CPU. Writing each row waits on the database, and that part does not get faster with more CPU.
+
+  Choose one memory setting, or a rule for choosing it, and explain your choice. Say when your choice is right, and when a different setting would be better. Write about 250 words.
+examples:
+- input: 'Scenario: Choosing Memory for a CSV Import Function'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/lambda/latest/dg/configuration-memory.html
+- https://docs.aws.amazon.com/lambda/latest/dg/configuration-timeout.html
+- https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html
+- https://docs.aws.amazon.com/lambda/latest/dg/monitoring-metrics.html
+concepts:
+- AWS.lambda-sizing
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A strong answer does not pick one size from a guess. It says to test all three sizes with a realistic file, and to choose the size with the lowest total cost that still finishes within the timeout and with a safe margin. Each size should be run several times, because timing varies.
+  It should note the two parts. More memory helps the parsing, but the database writes are waiting time, so their cost is the same at every size. If the database is the slow part, a bigger size costs more and gives little. In that case the better fix is batching the database writes, not more memory.
+  Right choice: the size from testing that gives the lowest total cost within the time limit, with the Max Memory Used value below the setting by a clear margin.
+  Wrong choice: 2,048 MB by default, because the largest setting is not always the cheapest. Wrong choice: 512 MB without measurement, if the parsing is slow and the file is large.
+  Check: the cost per import, and the run time under the real file size, after each change.
+grader: manual-review
+status: PUBLISHED

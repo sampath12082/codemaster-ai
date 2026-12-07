@@ -1,0 +1,40 @@
+id: aws-22112-review-flag-read-per-request
+technology: AWS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review a Feature Flag Read on Every Request
+skills:
+- lambda
+- configuration
+- caching
+- design-review
+objectives:
+- Review a per-request configuration read and propose a cached design with a refresh rule.
+statement: |
+  A team is reviewing the design of an order API. The API uses one Lambda function behind an API gateway. On every request, the function calls AWS Systems Manager Parameter Store to read twelve feature flags. That call takes about 80 ms. The flags change about once a day. The database call that follows takes about 20 ms.
+
+  The design document says: "Read the flags on every request, so that a change takes effect at once."
+
+  Review the design. Say what you would keep, what you would change, and what risk each option carries. Name the AWS feature you would use, if any, and say what its refresh rule is. Write about 250 words.
+examples:
+- input: 'Scenario: Review a Feature Flag Read on Every Request'
+  output: Keep the flags, cache them in init with a refresh interval, name the trade-off and the failure plan.
+reference_links:
+- https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtime-environment.html
+- https://docs.aws.amazon.com/lambda/latest/dg/best-practices.html
+- https://docs.aws.amazon.com/lambda/latest/dg/python-handler.html
+- https://docs.aws.amazon.com/lambda/latest/dg/provisioned-concurrency.html
+concepts:
+- AWS.lambda-execution-environment
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A strong answer agrees that instant flag changes are worth something, but says the cost is high here. Each request pays 80 ms, four times the database call. Flags change once a day, so a fresh read on every request buys almost nothing.
+  Change: read the flags once in the init phase, and keep them in a module-level variable. Refresh them on a timer, for example every 60 seconds, by checking the age of the copy in the handler. The trade-off is that a change can take up to one refresh interval to appear.
+  AWS option: the AWS AppConfig Lambda extension runs beside the function and keeps a local cache of configuration, so the function reads from memory. Check the current extension documentation for how refreshes work.
+  Risk to name: a stale flag can keep an old rule for up to the refresh interval. Make the handler safe if the read fails, by using the last known value and logging a warning.
+  Weak answers only say "cache it" without a refresh rule or a failure plan.
+grader: manual-review
+status: PUBLISHED

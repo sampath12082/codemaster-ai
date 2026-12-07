@@ -1,0 +1,84 @@
+id: aws-22121-traffic-stop-resume-script
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: A Script That Stops and Resumes a Function
+skills:
+- lambda
+- aws-cli
+- bash
+- incident-response
+objectives:
+- Write a small CLI script that stops and resumes calls to a Lambda function safely.
+statement: |
+  Write a Bash script named traffic.sh. It takes two arguments: a function name and an action. The action is either stop or resume.
+
+  Behaviour:
+  - stop: set the function's reserved concurrency to 0, using put-function-concurrency. This stops new calls.
+  - resume: remove the reserved concurrency, using delete-function-concurrency.
+  - Any other action: print a usage line to standard error and exit with status 1.
+  - At the end of a successful stop or resume, print the output of get-function-concurrency for that function.
+
+  Constraints:
+  - Start with #!/bin/bash and the line set -euo pipefail.
+  - Use the AWS CLI only. Do not call any other tool.
+  - Write only the script.
+
+  Worked example:
+  - Command: ./traffic.sh orders-api stop
+  - The script runs: aws lambda put-function-concurrency --function-name orders-api --reserved-concurrent-executions 0
+  - Then it runs get-function-concurrency for orders-api and prints the result.
+  - Command: ./traffic.sh orders-api resume runs aws lambda delete-function-concurrency --function-name orders-api.
+
+  Hints:
+  - Use a case statement on the second argument.
+  - Use "$1" and "$2" with double quotes.
+  - Print the usage line with a redirect to standard error (>&2).
+examples:
+- input: 'Scenario: A Script That Stops and Resumes a Function'
+  output: For stop, a put-function-concurrency call with 0; for resume, a delete call; for anything else, a usage message and exit status 1.
+reference_links:
+- https://docs.aws.amazon.com/lambda/latest/dg/lambda-concurrency.html
+- https://docs.aws.amazon.com/lambda/latest/dg/configuration-concurrency.html
+- https://docs.aws.amazon.com/lambda/latest/dg/provisioned-concurrency.html
+- https://docs.aws.amazon.com/lambda/latest/dg/invocation-scaling.html
+- https://docs.aws.amazon.com/servicequotas/latest/userguide/intro.html
+concepts:
+- AWS.lambda-concurrency
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  #!/bin/bash
+  # Usage: traffic.sh <function-name> <stop|resume>
+  set -euo pipefail
+
+  name="${1:-}"
+  action="${2:-}"
+
+  if [ -z "$name" ]; then
+    echo "usage: traffic.sh <function-name> <stop|resume>" >&2
+    exit 1
+  fi
+
+  case "$action" in
+    stop)
+      # Reserved concurrency 0 means no new copies can run, so new calls are throttled.
+      aws lambda put-function-concurrency --function-name "$name" --reserved-concurrent-executions 0
+      ;;
+    resume)
+      # Removing the reserved setting returns the function to the shared pool.
+      aws lambda delete-function-concurrency --function-name "$name"
+      ;;
+    *)
+      echo "usage: traffic.sh <function-name> <stop|resume>" >&2
+      exit 1
+      ;;
+  esac
+
+  aws lambda get-function-concurrency --function-name "$name"
+
+  Checks: stop uses value 0, resume uses delete, unknown actions exit with status 1, and the output is printed. A weak answer uses a hard-coded function name, or misses the usage check.
+grader: manual-review
+status: PUBLISHED

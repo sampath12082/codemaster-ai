@@ -1,0 +1,54 @@
+id: aws-22104-client-at-module-level
+technology: AWS
+versions:
+- CURRENT
+type: CODE_COMPLETION
+difficulty: MEDIUM
+level: L3
+title: Creating the S3 Client Once
+skills:
+- lambda
+- boto3
+- s3
+- cold-start
+objectives:
+- Place a reusable SDK client at module level in a Lambda Python file.
+statement: |
+  Complete the Python Lambda file below. The function reads one object from S3. Create the S3 client once, at module level, so that every request in the same execution environment reuses it.
+
+  Fill in the line marked TODO. Do not move the client into the handler.
+
+  ```python
+  import json
+  import boto3
+
+  # TODO: create the S3 client here, once, at module level
+
+  def handler(event, context):
+      bucket = event["bucket"]
+      key = event["key"]
+      obj = s3.get_object(Bucket=bucket, Key=key)
+      body = obj["Body"].read().decode("utf-8")
+      return {"statusCode": 200, "body": json.dumps({"length": len(body)})}
+  ```
+
+  Then write one sentence that says why the client belongs at module level.
+examples:
+- input: 'Scenario: Creating the S3 Client Once'
+  output: The line s3 = boto3.client("s3") above the handler, plus one sentence about the init phase and reuse.
+reference_links:
+- https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtime-environment.html
+- https://docs.aws.amazon.com/lambda/latest/dg/best-practices.html
+- https://docs.aws.amazon.com/lambda/latest/dg/python-handler.html
+- https://docs.aws.amazon.com/lambda/latest/dg/provisioned-concurrency.html
+concepts:
+- AWS.lambda-execution-environment
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Missing line:
+  s3 = boto3.client("s3")
+
+  The sentence should say that module-level code runs in the init phase, once per execution environment. Later requests reuse the client, so each request skips the client setup. A client created inside the handler would be rebuilt on every request.
+  Check: the learner must not add a second client inside the handler, and must keep the name s3 that the handler uses.
+grader: manual-review
+status: PUBLISHED

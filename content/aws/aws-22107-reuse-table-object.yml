@@ -1,0 +1,65 @@
+id: aws-22107-reuse-table-object
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Reuse a DynamoDB Table Object Across Calls
+skills:
+- lambda
+- boto3
+- dynamodb
+- init-phase
+objectives:
+- Write a Lambda module that creates its DynamoDB table object once and reuses it.
+statement: |
+  Write a Python module named orders_api.py for a Lambda function. The module must do three things.
+
+  1. At module level, read the table name from the environment variable TABLE_NAME. Create one DynamoDB Table object with boto3.resource("dynamodb").Table(...). Do this once, outside the handler.
+  2. Define a function named handler(event, context). It reads event["id"] and calls table.get_item with Key={"pk": event["id"]}.
+  3. Return the item dictionary when get_item returns an "Item" key. Return None when there is no "Item" key.
+
+  Constraints:
+  - The handler must not call boto3.resource and must not read the environment variable.
+  - Use only boto3 and the Python standard library.
+  - Write only the module.
+
+  Worked example:
+  - Environment: TABLE_NAME is orders.
+  - Event: {"id": "42"}.
+  - If the table holds an item with pk 42, the handler returns that item dictionary, for example {"pk": "42", "status": "shipped"}.
+  - If the table holds no item with pk 42, the handler returns None.
+
+  Hints:
+  - Two imports are needed: os and boto3.
+  - The two module-level lines are the table name and the table object.
+  - get_item returns a dictionary. Use its get method with the key "Item".
+examples:
+- input: 'Scenario: Reuse a DynamoDB Table Object Across Calls'
+  output: The stored item for the given id, or None when no item has that id.
+reference_links:
+- https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtime-environment.html
+- https://docs.aws.amazon.com/lambda/latest/dg/best-practices.html
+- https://docs.aws.amazon.com/lambda/latest/dg/python-handler.html
+- https://docs.aws.amazon.com/lambda/latest/dg/provisioned-concurrency.html
+concepts:
+- AWS.lambda-execution-environment
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  import os
+
+  import boto3
+
+  # Init phase: this runs once per execution environment, before the first request.
+  TABLE_NAME = os.environ["TABLE_NAME"]
+  table = boto3.resource("dynamodb").Table(TABLE_NAME)
+
+  def handler(event, context):
+      # Per-request work only: one read by key, then return the item or None.
+      response = table.get_item(Key={"pk": event["id"]})
+      return response.get("Item")
+
+  Checks: the resource and the table are created once, at module level. The handler only reads the event and calls get_item. A missing item gives None, because get returns None when the key is absent.
+grader: manual-review
+status: PUBLISHED

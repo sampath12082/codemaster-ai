@@ -1,0 +1,43 @@
+id: aws-22124-reserved-limit-or-queue-for-burst
+technology: AWS
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Reserved Limit or a Queue for a Burst
+skills:
+- lambda
+- concurrency
+- throttling
+- scaling
+objectives:
+- Choose between a reserved concurrency cap and a queue to protect a database during a burst.
+statement: |
+  A team runs an order-import function. A partner sends a file of up to 10,000 orders at the end of each day. Each order is written to a database that can handle about 20 writes at a time. Right now the function scales freely, and the database slows down during the burst.
+
+  The team has two main options:
+  Option 1: set reserved concurrency to 20 on the import function, and let the partner's calls be throttled when the limit is reached.
+  Option 2: put the orders on a queue first, and let the function read from the queue at its own pace, with a reserved limit of 20 as well.
+
+  Choose an option, or a combination, and explain your choice. Say when the single-option choice is right, and when it is wrong. Write about 250 words.
+examples:
+- input: 'Scenario: Reserved Limit or a Queue for a Burst'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/lambda/latest/dg/lambda-concurrency.html
+- https://docs.aws.amazon.com/lambda/latest/dg/configuration-concurrency.html
+- https://docs.aws.amazon.com/lambda/latest/dg/provisioned-concurrency.html
+- https://docs.aws.amazon.com/lambda/latest/dg/invocation-scaling.html
+- https://docs.aws.amazon.com/servicequotas/latest/userguide/intro.html
+concepts:
+- AWS.lambda-concurrency
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A strong answer picks Option 2, or Option 2 with a reserved limit. It gives the reason: a queue keeps the 10,000 orders safe. Under Option 1 alone, throttled calls return errors, so the partner must retry each one, and some data may be lost if the partner does not retry.
+  Option 1 alone is acceptable when the caller can retry reliably, and the burst is small. It is simpler, with fewer parts to run.
+  Option 2 is right when work must not be lost, and when the burst is larger than the database can take in one go. It adds a queue to run and monitor, and a delay before orders are written, which the business must accept.
+  Wrong choice: Option 1 alone for a partner with no retry logic. Wrong choice: a queue with no limit, because the function would still scale to the database's breaking point.
+  Check: a queue age alarm, and a limit that matches the database's measured safe value.
+grader: manual-review
+status: PUBLISHED

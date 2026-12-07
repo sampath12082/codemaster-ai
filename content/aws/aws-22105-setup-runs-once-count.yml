@@ -1,0 +1,51 @@
+id: aws-22105-setup-runs-once-count
+technology: AWS
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Counting Setup Runs
+skills:
+- lambda
+- serverless
+- cold-start
+- init-phase
+objectives:
+- Predict how often setup code outside the handler runs for several requests.
+statement: The script below simulates one execution environment that handles three requests in a row. The setup call sits outside the handler, and the handler runs once for each request. Read the script, then choose the single line it prints.
+reference_links:
+- https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtime-environment.html
+- https://docs.aws.amazon.com/lambda/latest/dg/best-practices.html
+- https://docs.aws.amazon.com/lambda/latest/dg/python-handler.html
+- https://docs.aws.amazon.com/lambda/latest/dg/provisioned-concurrency.html
+concepts:
+- AWS.lambda-execution-environment
+quiz:
+  snippet: |
+    init_log = []
+
+    def make_connection():
+        init_log.append("init")
+        return "db-connection-1"
+
+    # Outside the handler: runs once when the environment starts.
+    connection = make_connection()
+
+    def handler(request):
+        # Inside the handler: runs for every request.
+        return request + " uses " + connection
+
+    requests = ["r1", "r2", "r3"]
+    for r in requests:
+        handler(r)
+    print(len(init_log), "init run(s) for", len(requests), "requests")
+  options:
+  - 1 init run(s) for 3 requests
+  - 3 init run(s) for 3 requests
+  - 0 init run(s) for 3 requests
+  - 4 init run(s) for 3 requests
+  answer: 0
+  explanation: 'The script prints "1 init run(s) for 3 requests". The setup function make_connection sits outside the handler, so it runs once when the simulated environment starts. The handler runs three times, once for each request, but it does not run the setup again. The option "3 init run(s)" is wrong because the setup did not run once per request. The option "0 init run(s)" is wrong because the setup did run once, so the count is not zero. The option "4 init run(s)" is wrong because nothing runs the setup a fourth time. Lesson: code outside the handler is paid for once per environment, and the handler is paid for on each request.'
+grader: quiz
+status: PUBLISHED

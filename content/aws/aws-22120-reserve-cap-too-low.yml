@@ -1,0 +1,44 @@
+id: aws-22120-reserve-cap-too-low
+technology: AWS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: HTTP 429 at Fifty Calls With Spare Capacity
+skills:
+- lambda
+- concurrency
+- throttling
+- aws-cli
+objectives:
+- Diagnose throttling caused by a reserved concurrency cap and name the fix.
+statement: |
+  A team's order function starts to return HTTP 429 errors when about 50 calls run at the same time. The other functions in the account are idle, and the account has plenty of unused concurrency. The team ran this command:
+
+  aws lambda get-function-concurrency --function-name orders-api
+
+  The output was:
+
+  {"ReservedConcurrentExecutions": 50}
+
+  Find the most likely cause. Then name the CLI command that removes the cap, and the command that sets a cap of 200 instead, for a peak the team expects. Write about 150 words.
+examples:
+- input: 'Scenario: HTTP 429 at Fifty Calls With Spare Capacity'
+  output: The cause (a reserved cap of 50 on this function) and the delete and put commands.
+reference_links:
+- https://docs.aws.amazon.com/lambda/latest/dg/lambda-concurrency.html
+- https://docs.aws.amazon.com/lambda/latest/dg/configuration-concurrency.html
+- https://docs.aws.amazon.com/lambda/latest/dg/provisioned-concurrency.html
+- https://docs.aws.amazon.com/lambda/latest/dg/invocation-scaling.html
+- https://docs.aws.amazon.com/servicequotas/latest/userguide/intro.html
+concepts:
+- AWS.lambda-concurrency
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the function has a reserved concurrency of 50. The reserved setting caps the function, so the 51st call at the same time is throttled. The idle account capacity is not the cause, because the reserved cap applies to this function alone.
+  Remove the cap: aws lambda delete-function-concurrency --function-name orders-api
+  Set a new cap of 200: aws lambda put-function-concurrency --function-name orders-api --reserved-concurrent-executions 200
+  Check: a good answer says the account total is not the limit here, and that the cap is the setting to change. It also notes that the cap should match a measured peak, and that the team should watch the Throttles metric after the change.
+grader: manual-review
+status: PUBLISHED

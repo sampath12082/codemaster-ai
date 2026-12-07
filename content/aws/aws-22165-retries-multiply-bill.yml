@@ -1,0 +1,39 @@
+id: aws-22165-retries-multiply-bill
+technology: AWS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Retries Multiply the Bill After a Release
+skills:
+- lambda
+- pricing
+- retries
+- production
+objectives:
+- Diagnose a bill rise caused by automatic retries of failed asynchronous calls.
+statement: |
+  A function is called asynchronously when a file lands in storage. Asynchronous means that the caller does not wait for the result. Last week the team released a new version. About one call in four now fails, because a setting name was misspelled in the new code. The number of uploads is the same as before.
+
+  The bill for the function rose about three times. The error count is high, and each failed call is repeated by Lambda. By default, Lambda retries a failed asynchronous call twice.
+
+  Find the most likely cause. Then say what you would change, and what you would check to make sure the bill returns to normal. Write about 200 words.
+examples:
+- input: 'Scenario: Retries Multiply the Bill After a Release'
+  output: The cause (failures retried twice, so one upload gives up to three runs), the fix (correct the setting, limit retries or use a failure destination), and the checks (errors and invocations back to normal).
+reference_links:
+- https://docs.aws.amazon.com/lambda/latest/dg/configuration-memory.html
+- https://docs.aws.amazon.com/lambda/latest/dg/monitoring-metrics.html
+- https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html
+- https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html
+concepts:
+- AWS.lambda-pricing
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the release breaks about one call in four. Each failure is retried twice, so one failing upload can produce three billed runs. With the same uploads and more runs, the duration charge and request charge rise together. The bill rise matches the error rate, not the traffic.
+  Change: fix the misspelled setting and release again. Until the fix is out, reduce the damage: set the maximum retry attempts for the asynchronous invocation to a lower number, or send failures to an on-failure destination so they are kept and reviewed, not run again and again.
+  Check: the error count should fall to near zero, and the invocation count should return to the number of uploads. Compare the daily bill with the number of uploads for a week. Set an alarm on the error rate, so the next bad release is caught early.
+  Weak answers blame traffic growth or a price change, because the upload count did not change.
+grader: manual-review
+status: PUBLISHED

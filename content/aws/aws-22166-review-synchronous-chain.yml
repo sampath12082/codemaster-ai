@@ -1,0 +1,40 @@
+id: aws-22166-review-synchronous-chain
+technology: AWS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review a Chain of Waiting Functions
+skills:
+- lambda
+- pricing
+- architecture
+- design-review
+objectives:
+- Review a chain of synchronous Lambda calls and describe how waiting time adds to cost.
+statement: |
+  A team has a checkout flow built from three Lambda functions. The web front end calls function A and waits for the answer. Function A calls function B and waits. Function B calls function C and waits. Function C sends a message to a warehouse, which takes about 900 milliseconds. Each function is set to 512 MB.
+
+  The team says the design is clean, because each step has one job. Each function bills for its full run time, which includes the time it spends waiting for the next function.
+
+  Review the design. Say what you would change, and how you would describe the cost effect to the team. Name the kind of change you would make. Write about 250 words.
+examples:
+- input: 'Scenario: Review a Chain of Waiting Functions'
+  output: The chain bills the waiting time at each level. Change the warehouse step to a queue or an asynchronous call, and show the GB-seconds before and after.
+reference_links:
+- https://docs.aws.amazon.com/lambda/latest/dg/configuration-memory.html
+- https://docs.aws.amazon.com/lambda/latest/dg/monitoring-metrics.html
+- https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html
+- https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/billing-what-is.html
+concepts:
+- AWS.lambda-pricing
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  A strong answer says that the three functions are paid for while they wait. Function A pays for the time it spends waiting for B, and B pays while it waits for C. So the warehouse call of 900 milliseconds is billed three times over, at every level of the chain. The cost grows with each extra step.
+  Change: decouple the warehouse step. Function C should hand its message to a queue or an asynchronous call, and then return. Function A and B should return as soon as their own work is done. The warehouse work then runs without anyone waiting for it.
+  Describe the cost: the warehouse call is one job, but the chain bills it as a long wait at each level. Show the GB-seconds of the chain, before and after, for a typical checkout.
+  Also check the design for the user. The checkout waits for three functions in a row, so any slow step slows the whole answer. Keep only the steps that the user must see before the answer.
+  Weak answers only praise the separation of jobs, without the waiting cost.
+grader: manual-review
+status: PUBLISHED
