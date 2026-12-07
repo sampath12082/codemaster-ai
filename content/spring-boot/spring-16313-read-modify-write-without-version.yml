@@ -1,0 +1,74 @@
+id: spring-16313-read-modify-write-without-version
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Stop Lost Price Changes
+skills:
+- jpa
+- locking
+- concurrency
+objectives:
+- Stop Lost Price Changes
+statement: |
+  Two staff members can change the same product price at the same time. The second save overwrites the first, and nobody is warned. The current code, using Spring Boot 2.5 with javax.persistence, is below.
+
+      @Entity
+      public class Product {
+          @Id
+          private Long id;
+          private int price;
+          // setters and getters omitted
+      }
+
+      @Service
+      public class PriceService {
+          @Transactional
+          public void changePrice(Long productId, int newPrice) {
+              Product product = products.findById(productId).orElseThrow();
+              product.setPrice(newPrice);
+          }
+      }
+
+  Refactor so that a second save based on an old read is refused. Show the changed entity field and the controller code that turns the refusal into an HTTP 409 response. The service method may stay as it is.
+examples:
+- input: 'Scenario: Stop Lost Price Changes'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-data/jpa/reference/jpa/locking.html
+- https://docs.jboss.org/hibernate/orm/5.6/userguide/html_single/Hibernate_User_Guide.html
+concepts:
+- SPRING_BOOT.optimistic-locking
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Entity change: add a version field.
+
+      @Entity
+      public class Product {
+          @Id
+          private Long id;
+          private int price;
+
+          @Version
+          private Long version;
+      }
+
+  Service: no change is needed for the normal path. The update now includes WHERE version = ?, so an old copy is refused.
+
+  Controller: map the failure to a clear response.
+
+      @RestControllerAdvice
+      public class ConflictAdvice {
+          @ExceptionHandler(ObjectOptimisticLockingFailureException.class)
+          public ResponseEntity<String> conflict() {
+              return ResponseEntity.status(HttpStatus.CONFLICT)
+                  .body("This price changed while you were editing. Reload and try again.");
+          }
+      }
+
+  Also add a migration that creates the version column and sets it to 0 for existing rows. Do not silently retry the change, because the second person may not know the price moved.
+grader: manual-review
+status: PUBLISHED

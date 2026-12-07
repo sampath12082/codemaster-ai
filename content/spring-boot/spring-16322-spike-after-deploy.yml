@@ -1,0 +1,43 @@
+id: spring-16322-spike-after-deploy
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Conflict Errors Jump After a Release
+skills:
+- jpa
+- locking
+- concurrency
+objectives:
+- Conflict Errors Jump After a Release
+statement: |
+  A Spring Boot 3.5 service runs a shared task board. At 09:00 the team released a new version. From 09:05, the error rate for PATCH /tasks/{id} rose from about 0.1 percent to 6 percent.
+
+  The logs show many entries with ObjectOptimisticLockingFailureException. The cause is jakarta.persistence.OptimisticLockException. Users say they change one field of a task, then see "please retry". The release changed the task form. Before the release, a change sent only the changed field. After the release, every field change sends the whole task, including its version number from the moment the page was loaded.
+
+  Explain the likely cause, how you would confirm it, what you would do now, and what you would change later. Name the measures you would watch.
+examples:
+- input: 'Scenario: Conflict Errors Jump After a Release'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-data/jpa/reference/jpa/locking.html
+- https://docs.jboss.org/hibernate/orm/5.6/userguide/html_single/Hibernate_User_Guide.html
+concepts:
+- SPRING_BOOT.optimistic-locking
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Likely cause: each small change now sends the whole task, with the version it had when the page loaded. If a user changes two fields, the first save bumps the version and the second save carries the old version, so it is refused. Several fast edits by one person, or edits by two people, collide much more often than before. The version check is working as designed; the change in the client makes it fire often.
+
+  Confirm: compare the release diff for the form. Count PATCH requests per task per minute before and after 09:00. Check that refused requests carry a version older than the stored one. Look at the trace for one failing request to see which version was sent. Check that the failures start at the deploy time, not earlier.
+
+  Now: roll back the form change, or ship a hotfix that sends only changed fields. Until then, the page can reload the task after each save so it has the newest version. Keep the 409 message clear so users know to reload.
+
+  Later: send only changed fields, and have the server return the new version in every successful response so the page can use it. Show the newest text when a save is refused.
+
+  Measures: refused saves per 1000 requests (goal back to the old rate), the share of PATCH requests with a stale version, the p95 response time, and the number of user reports about lost or repeated changes (goal zero).
+grader: manual-review
+status: PUBLISHED

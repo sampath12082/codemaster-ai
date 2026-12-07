@@ -1,0 +1,61 @@
+id: spring-16312-copy-loses-version
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Why Every Rename Now Fails
+skills:
+- jpa
+- locking
+- concurrency
+objectives:
+- Why Every Rename Now Fails
+statement: |
+  A team added a @Version field to the Note class. After that change, every rename fails with an optimistic locking error, even when only one person uses the note. The service code is below. The database row for the note is at version 4.
+
+      @Service
+      public class NoteService {
+
+          private final NoteRepository notes;
+
+          public NoteService(NoteRepository notes) {
+              this.notes = notes;
+          }
+
+          @Transactional
+          public void rename(Long id, String newText) {
+              Note copy = new Note();
+              copy.setId(id);
+              copy.setText(newText);
+              notes.save(copy);
+          }
+      }
+
+  Find the bug. Explain why the save fails, and show the smallest fix.
+examples:
+- input: 'Scenario: Why Every Rename Now Fails'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-data/jpa/reference/jpa/locking.html
+- https://docs.jboss.org/hibernate/orm/5.6/userguide/html_single/Hibernate_User_Guide.html
+concepts:
+- SPRING_BOOT.optimistic-locking
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Bug: the method builds a new Note object. Its version is not the one that was read from the database. It is either null or 0, depending on the field type, and it is never 4. The stored row is at version 4. When the save runs, the framework compares the copy's version with the stored version. They do not match, so the save is refused with an optimistic locking error.
+
+  Fix: read the note first, change its text, and save that same object. The version it carries is the one that was read.
+
+      @Transactional
+      public void rename(Long id, String newText) {
+          Note note = notes.findById(id).orElseThrow();
+          note.setText(newText);
+          // The version stays as it was read. The framework adds one on update.
+      }
+
+  Test: call rename twice in a row. Both calls should work, and the version should go up by one each time.
+grader: manual-review
+status: PUBLISHED

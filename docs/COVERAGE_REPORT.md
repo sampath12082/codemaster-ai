@@ -9,7 +9,7 @@ Target for every metric: 95%. Metrics below target are flagged INCOMPLETE.
 | Technology | Concepts | Question types | Difficulty | Versions | Coding challenges | Tagged items | Status |
 |---|---|---|---|---|---|---|---|
 | Java | 100.0% | 100.0% | 99.8% | 100.0% | 100.0% | 5736 / 5766 | COMPLETE |
-| Spring Boot | 100.0% | 99.1% | 98.7% | 99.3% | 99.0% | 2823 / 2833 | COMPLETE |
+| Spring Boot | 100.0% | 99.5% | 99.1% | 99.7% | 99.5% | 2835 / 2845 | COMPLETE |
 | AWS | 69.0% | 5.5% | 10.0% | 69.0% | 0.0% | 147 / 181 | INCOMPLETE |
 | Distributed systems | 100.0% | 100.0% | 98.9% | 100.0% | 100.0% | 1992 / 1992 | COMPLETE |
 | Solution architecture | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 448 / 448 | COMPLETE |
@@ -201,7 +201,7 @@ None.
 
 **Status: COMPLETE.** 0 of 5 metrics are below the 95% target.
 
-Published items: 2833. Tagged: 2823. Untagged: 10. Countable concepts: 200. Versions: 2.5, 2.7, 3.0, 3.2, 3.5.
+Published items: 2845. Tagged: 2835. Untagged: 10. Countable concepts: 200. Versions: 2.5, 2.7, 3.0, 3.2, 3.5.
 
 Untagged items are not counted, so every number below is a lower bound until they are tagged.
 
@@ -210,10 +210,10 @@ Untagged items are not counted, so every number below is a lower bound until the
 | Metric | Achieved / possible | Value | Target | Status |
 |---|---|---|---|---|
 | Concept coverage | 200 / 200 | 100.0% | 95% | OK |
-| Question type coverage | 2775 / 2800 | 99.1% | 95% | OK |
-| Difficulty coverage | 1579 / 1600 | 98.7% | 95% | OK |
-| Version coverage | 899 / 905 | 99.3% | 95% | OK |
-| Coding challenge coverage | 198 / 200 | 99.0% | 95% | OK |
+| Question type coverage | 2787 / 2800 | 99.5% | 95% | OK |
+| Difficulty coverage | 1585 / 1600 | 99.1% | 95% | OK |
+| Version coverage | 902 / 905 | 99.7% | 95% | OK |
+| Coding challenge coverage | 199 / 200 | 99.5% | 95% | OK |
 
 ### Coverage by domain
 
@@ -223,7 +223,7 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 |---|---|---|---|---|---|
 | Core container and dependency injection | 33 | 100.0% | 100.0% | 100.0% | OK |
 | Web and REST | 30 | 100.0% | 100.0% | 100.0% | OK |
-| Data access | 31 | 100.0% | 94.2% | 94.0% | INCOMPLETE |
+| Data access | 31 | 100.0% | 97.0% | 96.4% | OK |
 | Security | 30 | 100.0% | 100.0% | 97.5% | OK |
 | Observability and operations | 24 | 100.0% | 100.0% | 100.0% | OK |
 | Messaging and integration | 5 | 100.0% | 100.0% | 100.0% | OK |
@@ -238,40 +238,40 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 | Format | Items | Concepts with the format | Concepts without |
 |---|---|---|---|
 | MCQ | 206 | 200 | 0 |
-| MULTI_SELECT | 198 | 198 | 2 |
+| MULTI_SELECT | 199 | 199 | 1 |
 | FILL_BLANK | 201 | 199 | 1 |
-| TRUE_FALSE | 209 | 198 | 2 |
-| OUTPUT_PREDICTION | 201 | 198 | 2 |
-| DEBUGGING | 200 | 198 | 2 |
-| CODE_COMPLETION | 199 | 198 | 2 |
-| CODING_CHALLENGE | 215 | 198 | 2 |
-| REFACTORING | 199 | 198 | 2 |
-| SCENARIO_INTERVIEW | 199 | 198 | 2 |
-| ARCHITECTURE_REVIEW | 199 | 198 | 2 |
-| DESIGN_DECISION | 199 | 198 | 2 |
-| PRODUCTION_DIAGNOSIS | 199 | 198 | 2 |
-| CASE_STUDY | 199 | 198 | 2 |
+| TRUE_FALSE | 210 | 199 | 1 |
+| OUTPUT_PREDICTION | 202 | 199 | 1 |
+| DEBUGGING | 201 | 199 | 1 |
+| CODE_COMPLETION | 200 | 199 | 1 |
+| CODING_CHALLENGE | 216 | 199 | 1 |
+| REFACTORING | 200 | 199 | 1 |
+| SCENARIO_INTERVIEW | 200 | 199 | 1 |
+| ARCHITECTURE_REVIEW | 200 | 199 | 1 |
+| DESIGN_DECISION | 200 | 199 | 1 |
+| PRODUCTION_DIAGNOSIS | 200 | 199 | 1 |
+| CASE_STUDY | 200 | 199 | 1 |
 
 ### Difficulty levels (Level 3)
 
 | Level | Source | Items | Concepts with the level | Concepts without |
 |---|---|---|---|---|
-| L1 Beginner | not produced by the mapping | 201 | 190 | 10 |
+| L1 Beginner | not produced by the mapping | 202 | 191 | 9 |
 | L2 Basic | mapped from EASY | 407 | 199 | 1 |
-| L3 Intermediate | mapped from MEDIUM | 420 | 199 | 1 |
-| L4 Advanced | mapped from HARD | 414 | 199 | 1 |
-| L5 Senior Engineer | not produced by the mapping | 585 | 198 | 2 |
-| L6 Lead Engineer | not produced by the mapping | 199 | 198 | 2 |
-| L7 Architect | not produced by the mapping | 398 | 198 | 2 |
-| L8 Engineering Manager | not produced by the mapping | 199 | 198 | 2 |
+| L3 Intermediate | mapped from MEDIUM | 422 | 199 | 1 |
+| L4 Advanced | mapped from HARD | 416 | 200 | 0 |
+| L5 Senior Engineer | not produced by the mapping | 588 | 199 | 1 |
+| L6 Lead Engineer | not produced by the mapping | 200 | 199 | 1 |
+| L7 Architect | not produced by the mapping | 400 | 199 | 1 |
+| L8 Engineering Manager | not produced by the mapping | 200 | 199 | 1 |
 
 ### Versions
 
 | Version | Applicable concepts | Covered | Value |
 |---|---|---|---|
-| 2.5 | 167 | 165 | 98.8% |
-| 2.7 | 169 | 167 | 98.8% |
-| 3.0 | 176 | 174 | 98.9% |
+| 2.5 | 167 | 166 | 99.4% |
+| 2.7 | 169 | 168 | 99.4% |
+| 3.0 | 176 | 175 | 99.4% |
 | 3.2 | 196 | 196 | 100.0% |
 | 3.5 | 197 | 197 | 100.0% |
 

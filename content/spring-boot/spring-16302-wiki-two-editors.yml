@@ -1,0 +1,44 @@
+id: spring-16302-wiki-two-editors
+technology: SPRING_BOOT
+versions:
+- '2.5'
+- '2.7'
+- '3.0'
+- '3.2'
+- '3.5'
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: Two Editors on One Wiki Page
+skills:
+- jpa
+- locking
+- concurrency
+objectives:
+- Two Editors on One Wiki Page
+statement: |
+  A small team runs an internal wiki. Each page is stored as one row in a database. Two editors, Mei and Tom, open the same page at 10:00. Mei changes the first paragraph and saves at 10:02. Tom still has the old text on his screen. He changes the last paragraph and saves at 10:03.
+
+  The team uses Spring Boot with JPA. The page class has a @Version field.
+
+  Questions:
+  1. What should happen to Tom's save?
+  2. What should Tom see on his screen?
+  3. Which parts does Spring and JPA do for you, and which parts must your code do?
+  4. How would you test this before release?
+examples:
+- input: 'Scenario: Two Editors on One Wiki Page'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-data/jpa/reference/jpa/locking.html
+- https://docs.jboss.org/hibernate/orm/5.6/userguide/html_single/Hibernate_User_Guide.html
+concepts:
+- SPRING_BOOT.optimistic-locking
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  1. Tom's save should be refused. When he saves, his copy has the old version. The stored version is now one higher, so the UPDATE matches no row. JPA reports an optimistic locking failure, and Spring turns it into an ObjectOptimisticLockingFailureException. Nothing is silently overwritten, so Mei's paragraph is safe.
+  2. Tom should see a clear message, such as "This page changed while you were editing." The screen should show the current text, and he should be able to copy his paragraph into the new text and save again. Automatic merging of different paragraphs is a product decision and should not be done silently.
+  3. Spring and JPA do these things for you: they add the version to the UPDATE's WHERE clause, increase the version after a successful update, and raise the failure when no row matches. Your code must map the failure to a clear response, for example HTTP 409 Conflict, return the current page, and decide whether any retry is safe.
+  4. Tests should load the same page twice, save the first copy, then save the second copy and expect the refusal. Add a test that a save with the newest version works. Without the version field, the second save would overwrite Mei's change, so this test would fail. This shows the feature works.
+grader: manual-review
+status: PUBLISHED

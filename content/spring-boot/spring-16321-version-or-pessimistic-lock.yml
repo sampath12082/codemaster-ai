@@ -1,0 +1,47 @@
+id: spring-16321-version-or-pessimistic-lock
+technology: SPRING_BOOT
+versions:
+- '3.0'
+- '3.2'
+- '3.5'
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Version Check or Pessimistic Lock for a Wiki
+skills:
+- jpa
+- locking
+- concurrency
+objectives:
+- Version Check or Pessimistic Lock for a Wiki
+statement: |
+  A team builds a wiki with Spring Boot 3.2 and JPA, using the jakarta.persistence package. A page is edited by a few people at a time. An edit is slow, because the editor reads the page and types for a minute or two.
+
+  The team asks: should each page use a @Version field (optimistic locking), or a pessimistic lock (PESSIMISTIC_WRITE) that holds a database lock while the editor works?
+
+  Recommend one option. Explain when the other option would be the right choice. Cover:
+  - what happens to the second editor in each option,
+  - how long a lock or transaction is held,
+  - the cost of keeping a database connection open while a person types,
+  - what the user interface must do.
+examples:
+- input: 'Scenario: Version Check or Pessimistic Lock for a Wiki'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.spring.io/spring-data/jpa/reference/jpa/locking.html
+- https://docs.jboss.org/hibernate/orm/5.6/userguide/html_single/Hibernate_User_Guide.html
+concepts:
+- SPRING_BOOT.optimistic-locking
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Recommendation: use @Version (optimistic locking). Each save checks that the page still has the version the editor read. When two people overlap, the second save is refused and the editor sees the newest text. No database lock or open transaction is held while a person reads or types, so the database stays fast for other users.
+
+  Pessimistic lock: a PESSIMISTIC_WRITE lock must be held inside an open transaction. If the transaction covers the minute the editor spends typing, the database keeps a connection and a row lock for that minute. Other editors then wait or time out, and a crashed browser can leave the lock held until the timeout. This is a poor fit for slow human edits.
+
+  When pessimistic is right: a short step inside one transaction, where a conflict would be expensive and a retry is not acceptable. For example, taking the last seat in a short booking step. It should last milliseconds, not minutes.
+
+  User interface: show a clear message when a save is refused, show the current page, and let the editor copy their change into the new text before saving again. Do not merge silently.
+
+  Note for the decision record: conflicts should be rare for a small team. Track the number of refused saves to confirm this.
+grader: manual-review
+status: PUBLISHED
