@@ -1,0 +1,41 @@
+id: aws-21062-a-photo-service-with-public-and-paid-files
+technology: AWS
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: A Photo Service With Public and Paid Files
+skills:
+- cloudfront
+- origin-failover
+- signed-urls
+- architecture
+objectives:
+- Design CloudFront origins, behaviors, signed access and a read failover for a photo service.
+statement: |
+  Case setting: a photo service stores uploads in a private S3 bucket. Free photos are public to all readers. Paid photos are only for customers who have paid. The service also has an API that tells the app which photos a customer can see. The team wants fast delivery of photos in many countries, and wants the original files kept private.
+
+  Design the CloudFront side of the service. Cover the origins, the cache behaviors, how free and paid photos are kept apart, how the bucket and the API are locked down, how a second copy of the photo bucket is used if the first one fails, and what the team measures in production. Explain each choice in plain words, and say what you would not do.
+examples:
+- input: 'Scenario: A Photo Service With Public and Paid Files'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-restricting-access-to-s3.html
+- https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/DownloadDistValuesCacheBehavior.html
+- https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/high_availability_origin_failover.html
+- https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/controlling-the-cache-key.html
+- https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Invalidation.html
+concepts:
+- AWS.cloudfront-origins
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Origins: one private bucket through OAC for the photo files, and the API load balancer as a custom origin. Originals stay in a separate private bucket that CloudFront does not serve.
+  Behaviors: /free/* serves public renditions with a long cache. /paid/* needs a signed URL or signed cookie, checked by CloudFront, so only paying customers can read these files. /api/* is not cached.
+  Cache key: do not put the signed parameters in the cache key for public files. Keep paid files out of shared caches for other customers, using the signing check at the edge.
+  Locking: the bucket accepts only CloudFront through OAC. The API accepts only CloudFront. Originals are not reachable through any behavior.
+  Second copy: keep a replica of the photo bucket in another Region. Use an origin group so CloudFront tries the second origin when the first returns server errors for reads. This only covers read requests such as GET. Uploads still need their own plan.
+  Measure: cache hit ratio per behavior, the rate of signed-URL rejections, origin errors, and how often failover happens.
+  Do not: serve originals through CloudFront, do not cache paid files for everyone, and do not treat a replica as a backup for deleted photos. A replica copies deletes too.
+grader: manual-review
+status: PUBLISHED

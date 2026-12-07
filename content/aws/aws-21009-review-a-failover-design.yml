@@ -1,0 +1,48 @@
+id: aws-21009-review-a-failover-design
+technology: AWS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review a Failover Design
+skills:
+- route53
+- failover
+- architecture-review
+objectives:
+- Review a failover design and rank the risks in checks, TTL and security rules.
+statement: |
+  A developer proposes this failover design for www.example.com.
+
+  - The www name has two records in a failover pair.
+  - The health check is attached only to the SECONDARY record.
+  - The record TTL is 86400 seconds.
+  - The health check calls the home page at / on port 80, using plain HTTP. The site only accepts HTTPS.
+  - The home page is served from a CDN cache, so it can answer even when the origin server is down.
+  - The origin's security group allows traffic only from the load balancer. Route 53 health checkers are blocked.
+  - The primary and secondary each run in a different Region.
+
+  List the main risks and rank them. For each risk, propose a better design. Say which parts are right and should stay.
+examples:
+- input: 'Scenario: Review a Failover Design'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover.html
+- https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/health-checks-types.html
+- https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover-determining-health-of-endpoints.html
+- https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy.html
+- https://docs.aws.amazon.com/cli/latest/reference/route53/create-health-check.html
+concepts:
+- AWS.route53-health-checks
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Ranked risks:
+  1. The health check is on the wrong record. A PRIMARY without a check is always used, so failover never starts when the primary fails.
+  2. The health checkers are blocked by the security group. The primary looks unhealthy to Route 53 even when it works, so the failover can start for no reason. Allow the health checker traffic on the health port, or use a health path the checkers can reach.
+  3. The health check calls the home page, which the CDN can serve from its cache. The check can pass while the origin is down. Use a path that reaches the origin, such as /health on the app.
+  4. The check uses HTTP on port 80, but the site only accepts HTTPS. Use an HTTPS check on port 443.
+  5. A TTL of 86400 seconds. Users keep the old IP for up to a day after the switch. Use a shorter TTL, such as 60 seconds, and accept the extra queries.
+  Keep: the failover pair itself, and the separate Regions. A standby in another Region is a sound design, if the checks and the TTL are fixed.
+grader: manual-review
+status: PUBLISHED

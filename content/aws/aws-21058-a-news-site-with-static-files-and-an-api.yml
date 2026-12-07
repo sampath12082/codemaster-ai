@@ -1,0 +1,40 @@
+id: aws-21058-a-news-site-with-static-files-and-an-api
+technology: AWS
+versions:
+- CURRENT
+type: SCENARIO_INTERVIEW
+difficulty: HARD
+level: L5
+title: A News Site With Static Files and an API
+skills:
+- cloudfront
+- cache-behaviors
+- origin-access
+- architecture
+objectives:
+- Design CloudFront origins and behaviors for a site with static files, a cacheable page area and a personal API.
+statement: |
+  Interview setting: a news site serves its articles through an API on a load balancer. Its images, scripts and styles sit in a private S3 bucket. Anonymous readers see the same pages. Logged-in readers see their own saved list on each page, so their pages must not be shared with anyone else.
+
+  Question for the candidate: how do you set up CloudFront for this site? Cover the origins, the cache behaviors, the cache key and cookies, how you lock the bucket and the load balancer, and what you measure after launch.
+examples:
+- input: 'Scenario: A News Site With Static Files and an API'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-restricting-access-to-s3.html
+- https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/DownloadDistValuesCacheBehavior.html
+- https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/high_availability_origin_failover.html
+- https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/controlling-the-cache-key.html
+- https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Invalidation.html
+concepts:
+- AWS.cloudfront-origins
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Origins: the S3 bucket through OAC for static files, and the load balancer as a custom origin for the API and the pages.
+  Behaviors: /assets/* goes to S3 with a long-lived caching policy. /api/* goes to the load balancer with caching disabled, so personal responses are never stored. The default * goes to the load balancer with a short cache for anonymous pages.
+  Cache key and cookies: the default behavior should not put every cookie in the cache key. Include only a session cookie that changes the page. Logged-in responses must be marked private, or they must not be cached at all, so one reader's page is never served to another.
+  Locking: the bucket accepts only CloudFront through OAC. The load balancer accepts traffic only from CloudFront, for example through a managed prefix list for CloudFront or a secret header that CloudFront adds. Otherwise users can bypass the CDN.
+  Measure: cache hit ratio per behavior, origin latency, 5xx errors, and the rate of cache misses on the API. Check that no personal response appears in the cache.
+  Do not: set the default behavior to cache everything, and do not leave the load balancer open to the internet.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,78 @@
+id: aws-21056-bucket-policy-for-oac-and-tls-only
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Bucket Policy for OAC and TLS Only
+skills:
+- cloudfront
+- s3
+- origin-access
+- bucket-policy
+objectives:
+- Write a bucket policy that allows OAC reads for one distribution and denies non-TLS requests.
+statement: |
+  Write a bucket policy for a private bucket. It must do two things.
+
+  1. Allow CloudFront to read objects, but only for one distribution.
+  2. Deny every request to the bucket that does not use HTTPS.
+
+  Inputs: the bucket is example-site-111122223333. The distribution is E1EXAMPLE2345 in account 111122223333.
+
+  Constraints:
+  - The allow statement uses the service principal cloudfront.amazonaws.com, the action s3:GetObject, and a condition on AWS:SourceArn.
+  - The deny statement applies to all principals with "*", uses the action s3:*, and has the condition Bool on aws:SecureTransport set to false.
+  - The allow statement must not use "*" as the principal.
+
+  Expected result: one JSON policy with two statements. Show the JSON. Then say in one sentence why the deny statement matters even when OAC is set up.
+examples:
+- input: 'Scenario: Bucket Policy for OAC and TLS Only'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-restricting-access-to-s3.html
+- https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/DownloadDistValuesCacheBehavior.html
+- https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/high_availability_origin_failover.html
+- https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/controlling-the-cache-key.html
+- https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Invalidation.html
+concepts:
+- AWS.cloudfront-origins
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  {
+    "Version": "2012-10-17",
+    "Statement": [
+      {
+        // Allow CloudFront, and only the distribution named in the condition.
+        "Sid": "AllowCloudFrontOacRead",
+        "Effect": "Allow",
+        "Principal": { "Service": "cloudfront.amazonaws.com" },
+        "Action": "s3:GetObject",
+        "Resource": "arn:aws:s3:::example-site-111122223333/*",
+        "Condition": {
+          "StringEquals": {
+            "AWS:SourceArn": "arn:aws:cloudfront::111122223333:distribution/E1EXAMPLE2345"
+          }
+        }
+      },
+      {
+        // Deny every request that is not sent over HTTPS, for every caller.
+        "Sid": "DenyInsecureTransport",
+        "Effect": "Deny",
+        "Principal": "*",
+        "Action": "s3:*",
+        "Resource": [
+          "arn:aws:s3:::example-site-111122223333",
+          "arn:aws:s3:::example-site-111122223333/*"
+        ],
+        "Condition": {
+          "Bool": { "aws:SecureTransport": "false" }
+        }
+      }
+    ]
+  }
+  Note for the reviewer: JSON does not allow comments, so the comments above are explanation only. Submit the JSON without them.
+  Why the deny matters: OAC protects the bucket from the public internet, but a deny on insecure transport stops any caller, including a misconfigured tool, from sending plain HTTP requests.
+grader: manual-review
+status: PUBLISHED

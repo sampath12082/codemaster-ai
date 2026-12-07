@@ -1,0 +1,42 @@
+id: aws-21057-split-one-behavior-into-three
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Split One Behavior Into Three
+skills:
+- cloudfront
+- cache-behaviors
+- refactoring
+objectives:
+- Split one catch-all cache behavior into separate behaviors for static files, APIs and pages.
+statement: |
+  A teammate set up a CloudFront distribution with only one cache behavior, the default *. Every path goes to one application origin. Caching is turned off. All cookies, all query strings and all headers are forwarded to the origin and included in the cache key.
+
+  The site has three kinds of traffic:
+  - Images, scripts and styles under /assets/ are the same for every visitor and rarely change.
+  - API calls under /api/ need the visitor's cookie and must never be cached.
+  - Everything else is a normal page that the application serves.
+
+  Refactor the setup into separate cache behaviors. For each behavior, say the path pattern, the origin, the cache setting and what the origin request should forward. Then say in two sentences what was wrong with the single behavior.
+examples:
+- input: 'Scenario: Split One Behavior Into Three'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-restricting-access-to-s3.html
+- https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/DownloadDistValuesCacheBehavior.html
+- https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/high_availability_origin_failover.html
+- https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/controlling-the-cache-key.html
+- https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Invalidation.html
+concepts:
+- AWS.cloudfront-origins
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Behavior 0, path /assets/*: origin is the S3 bucket through OAC. Use the managed caching policy CachingOptimized, which caches for a long time and ignores cookies and query strings. Forward nothing extra to S3.
+  Behavior 1, path /api/*: origin is the application load balancer. Use the managed caching policy CachingDisabled, so responses are not cached. Use an origin request policy that forwards only the cookies and headers the API needs. Allow all HTTP methods the API uses.
+  Default behavior, path *: origin is the application load balancer. Use a cache policy with a short TTL for normal pages, and forward only the cookies the page needs. Keep the default last.
+  What was wrong: the single behavior caches nothing, so static files travel to the origin on every request. It also puts every cookie and query string in the cache key, so almost no two requests share a cache entry. Both problems raise origin load and delay.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,44 @@
+id: aws-21054-403-after-moving-to-a-private-bucket
+technology: AWS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: 403 After Moving to a Private Bucket
+skills:
+- cloudfront
+- origins
+- cache-behaviors
+- origin-access
+objectives:
+- Find why a private S3 origin returns 403 and fix the origin and the bucket policy.
+statement: |
+  A static site was served from a public S3 bucket through CloudFront. The team made the bucket private and set up origin access control (OAC) on the origin. Now every page returns 403 AccessDenied from the CloudFront domain.
+
+  The team checked these facts:
+  - The origin domain in the distribution is example-site.s3-website.eu-west-1.amazonaws.com.
+  - OAC is attached to the origin.
+  - The bucket policy has no statement for cloudfront.amazonaws.com.
+  - Block Public Access is on for the bucket.
+
+  Find the causes that keep the pages blocked. Give the fix for each cause. Then say how you would confirm the fix from outside, and why the bucket's own address should still return 403 after the fix.
+examples:
+- input: 'Scenario: 403 After Moving to a Private Bucket'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-restricting-access-to-s3.html
+- https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/DownloadDistValuesCacheBehavior.html
+- https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/high_availability_origin_failover.html
+- https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/controlling-the-cache-key.html
+- https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Invalidation.html
+concepts:
+- AWS.cloudfront-origins
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause 1: the origin uses the S3 static website endpoint. OAC does not work with a website endpoint, so CloudFront cannot sign its requests. Fix 1: change the origin domain to the bucket's REST endpoint, such as example-site.s3.eu-west-1.amazonaws.com, and keep OAC attached.
+  Cause 2: the bucket policy does not allow the CloudFront service principal. Fix 2: add a statement that allows s3:GetObject for the principal cloudfront.amazonaws.com, with a condition on AWS:SourceArn set to the distribution's ARN. The console can create this statement when you attach OAC.
+  After the fix, error responses may stay cached for a short time. Create an invalidation for the paths that returned 403, then test.
+  Confirm: request a page from the CloudFront domain and expect 200. Request the same object directly from the bucket's REST address and expect 403, because the bucket is private. Both results together show the site works and the bucket is not public.
+grader: manual-review
+status: PUBLISHED
