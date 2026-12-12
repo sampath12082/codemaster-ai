@@ -1,0 +1,39 @@
+id: aws-22484-pinning-cuts-sharing
+technology: AWS
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Pinning Cuts Sharing
+skills:
+- rds
+- rds-proxy
+- connection-pooling
+objectives:
+- Trace how pinned sessions reduce the benefit of the proxy.
+statement: The script models a proxy with a pool of 2 database connections. Each client session either shares a connection, or is pinned and keeps one connection for itself. Pinned sessions use a connection for the whole run. What does the script print?
+reference_links:
+- https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-proxy.html
+- https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-proxy-managing.html
+- https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-proxy-planning.html
+concepts:
+- AWS.rds-proxy
+quiz:
+  snippet: |-
+    POOL = 2
+    sessions = ["share", "pin", "share", "pin", "share"]
+
+    pinned = sessions.count("pin")
+    free = POOL - pinned
+    waiting = sessions.count("share") if free <= 0 else 0
+    print(pinned, free, waiting)
+  options:
+  - 2 0 3
+  - 2 0 0
+  - 1 1 0
+  - 2 -1 3
+  answer: 0
+  explanation: There are 2 pinned sessions, and each holds one of the 2 pooled connections for the whole run, so free is 0. With no free connection, the 3 sharing sessions have to wait, so waiting is 3. The output is 2 0 3. In RDS Proxy, a session gets pinned when it uses state that cannot be shared, such as some SET statements or temporary tables. A pinned session stops multiplexing. Watch the pinning metric and keep session state out of the application code.
+grader: quiz
+status: PUBLISHED

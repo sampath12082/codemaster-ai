@@ -10,7 +10,7 @@ Target for every metric: 95%. Metrics below target are flagged INCOMPLETE.
 |---|---|---|---|---|---|---|---|
 | Java | 100.0% | 100.0% | 99.8% | 100.0% | 100.0% | 5736 / 5766 | COMPLETE |
 | Spring Boot | 100.0% | 100.0% | 99.6% | 100.0% | 100.0% | 2865 / 2875 | COMPLETE |
-| AWS | 93.6% | 57.5% | 59.7% | 93.6% | 54.2% | 1625 / 1659 | INCOMPLETE |
+| AWS | 95.1% | 59.0% | 61.2% | 95.1% | 55.7% | 1667 / 1701 | INCOMPLETE |
 | Distributed systems | 100.0% | 100.0% | 98.9% | 100.0% | 100.0% | 1992 / 1992 | COMPLETE |
 | Solution architecture | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 448 / 448 | COMPLETE |
 
@@ -310,9 +310,9 @@ None.
 
 ## AWS
 
-**Status: INCOMPLETE.** 5 of 5 metrics are below the 95% target.
+**Status: INCOMPLETE.** 3 of 5 metrics are below the 95% target.
 
-Published items: 1659. Tagged: 1625. Untagged: 34. Countable concepts: 203. Versions: CURRENT.
+Published items: 1701. Tagged: 1667. Untagged: 34. Countable concepts: 203. Versions: CURRENT.
 
 Untagged items are not counted, so every number below is a lower bound until they are tagged.
 
@@ -320,11 +320,11 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 | Metric | Achieved / possible | Value | Target | Status |
 |---|---|---|---|---|
-| Concept coverage | 190 / 203 | 93.6% | 95% | INCOMPLETE |
-| Question type coverage | 1634 / 2842 | 57.5% | 95% | INCOMPLETE |
-| Difficulty coverage | 970 / 1624 | 59.7% | 95% | INCOMPLETE |
-| Version coverage | 190 / 203 | 93.6% | 95% | INCOMPLETE |
-| Coding challenge coverage | 110 / 203 | 54.2% | 95% | INCOMPLETE |
+| Concept coverage | 193 / 203 | 95.1% | 95% | OK |
+| Question type coverage | 1676 / 2842 | 59.0% | 95% | INCOMPLETE |
+| Difficulty coverage | 994 / 1624 | 61.2% | 95% | INCOMPLETE |
+| Version coverage | 193 / 203 | 95.1% | 95% | OK |
+| Coding challenge coverage | 113 / 203 | 55.7% | 95% | INCOMPLETE |
 
 ### Coverage by domain
 
@@ -333,7 +333,7 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 | Domain | Concepts | Concept coverage | Question types | Difficulty | Status |
 |---|---|---|---|---|---|
 | Compute | 27 | 100.0% | 93.1% | 92.6% | INCOMPLETE |
-| Storage and databases | 31 | 80.6% | 6.9% | 12.1% | INCOMPLETE |
+| Storage and databases | 31 | 90.3% | 16.6% | 21.8% | INCOMPLETE |
 | Messaging and integration | 42 | 83.3% | 7.5% | 14.0% | INCOMPLETE |
 | Security | 18 | 100.0% | 100.0% | 99.3% | OK |
 | Monitoring and operations | 10 | 100.0% | 100.0% | 98.8% | OK |
@@ -347,55 +347,46 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 
 | Format | Items | Concepts with the format | Concepts without |
 |---|---|---|---|
-| MCQ | 159 | 158 | 45 |
-| MULTI_SELECT | 122 | 127 | 76 |
-| FILL_BLANK | 118 | 120 | 83 |
-| TRUE_FALSE | 121 | 121 | 82 |
-| OUTPUT_PREDICTION | 114 | 115 | 88 |
-| DEBUGGING | 110 | 110 | 93 |
-| CODE_COMPLETION | 110 | 110 | 93 |
-| CODING_CHALLENGE | 110 | 110 | 93 |
-| REFACTORING | 110 | 110 | 93 |
-| SCENARIO_INTERVIEW | 111 | 113 | 90 |
-| ARCHITECTURE_REVIEW | 110 | 110 | 93 |
-| DESIGN_DECISION | 110 | 110 | 93 |
-| PRODUCTION_DIAGNOSIS | 110 | 110 | 93 |
-| CASE_STUDY | 110 | 110 | 93 |
+| MCQ | 162 | 161 | 42 |
+| MULTI_SELECT | 125 | 130 | 73 |
+| FILL_BLANK | 121 | 123 | 80 |
+| TRUE_FALSE | 124 | 124 | 79 |
+| OUTPUT_PREDICTION | 117 | 118 | 85 |
+| DEBUGGING | 113 | 113 | 90 |
+| CODE_COMPLETION | 113 | 113 | 90 |
+| CODING_CHALLENGE | 113 | 113 | 90 |
+| REFACTORING | 113 | 113 | 90 |
+| SCENARIO_INTERVIEW | 114 | 116 | 87 |
+| ARCHITECTURE_REVIEW | 113 | 113 | 90 |
+| DESIGN_DECISION | 113 | 113 | 90 |
+| PRODUCTION_DIAGNOSIS | 113 | 113 | 90 |
+| CASE_STUDY | 113 | 113 | 90 |
 
 ### Difficulty levels (Level 3)
 
 | Level | Source | Items | Concepts with the level | Concepts without |
 |---|---|---|---|---|
-| L1 Beginner | not produced by the mapping | 103 | 103 | 100 |
-| L2 Basic | mapped from EASY | 222 | 138 | 65 |
-| L3 Intermediate | mapped from MEDIUM | 273 | 154 | 49 |
-| L4 Advanced | mapped from HARD | 257 | 135 | 68 |
-| L5 Senior Engineer | not produced by the mapping | 330 | 110 | 93 |
-| L6 Lead Engineer | not produced by the mapping | 110 | 110 | 93 |
-| L7 Architect | not produced by the mapping | 220 | 110 | 93 |
-| L8 Engineering Manager | not produced by the mapping | 110 | 110 | 93 |
+| L1 Beginner | not produced by the mapping | 106 | 106 | 97 |
+| L2 Basic | mapped from EASY | 228 | 141 | 62 |
+| L3 Intermediate | mapped from MEDIUM | 279 | 157 | 46 |
+| L4 Advanced | mapped from HARD | 263 | 138 | 65 |
+| L5 Senior Engineer | not produced by the mapping | 339 | 113 | 90 |
+| L6 Lead Engineer | not produced by the mapping | 113 | 113 | 90 |
+| L7 Architect | not produced by the mapping | 226 | 113 | 90 |
+| L8 Engineering Manager | not produced by the mapping | 113 | 113 | 90 |
 
 ### Versions
 
 | Version | Applicable concepts | Covered | Value |
 |---|---|---|---|
-| CURRENT | 203 | 190 | 93.6% |
+| CURRENT | 203 | 193 | 95.1% |
 
-### Missing concepts (13 of 203)
+### Missing concepts (10 of 203)
 
-
-**Storage and databases > Object storage > S3 configuration and access**
-
-- `AWS.s3-mfa-delete` S3 MFA Delete and who can enable it [CURRENT]
 
 **Storage and databases > Block and file storage > Volumes and file systems**
 
 - `AWS.efs-shared-storage` EFS shared POSIX file systems [CURRENT]
-
-**Storage and databases > Relational databases > RDS and Aurora**
-
-- `AWS.rds-multi-az` RDS Multi-AZ for availability [CURRENT]
-- `AWS.rds-proxy` RDS Proxy connection pooling [CURRENT]
 
 **Storage and databases > NoSQL > DynamoDB modelling**
 

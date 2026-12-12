@@ -1,0 +1,35 @@
+id: aws-22487-replace-per-function-connections-with-a-proxy
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace Per-Function Connections With a Proxy
+skills:
+- rds
+- rds-proxy
+- connection-pooling
+objectives:
+- Change a Lambda design to protect the database from connection storms.
+statement: |-
+  Fifty Lambda functions each open a new database connection on every invocation and close it at the end. At peak the database shows connection errors. The function code holds the database password in an environment variable.
+
+  Refactor the design. Say what changes in the code, in the infrastructure and in the credentials.
+examples:
+- input: 'Scenario: Replace Per-Function Connections With a Proxy'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-proxy.html
+- https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-proxy-managing.html
+- https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-proxy-planning.html
+concepts:
+- AWS.rds-proxy
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Infrastructure: add an RDS Proxy and point the functions at the proxy endpoint. Put the functions in the same VPC, with a security group that allows the proxy.
+  Code: open the connection outside the handler so warm environments reuse it. Keep the handler short, and do not keep session state.
+  Credentials: move the password to Secrets Manager for the proxy. Use IAM authentication from the functions where the driver supports it, so no password is in the environment.
+  Check: the database connection count stays flat at peak, and the error rate drops.
+grader: manual-review
+status: PUBLISHED

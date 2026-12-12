@@ -1,0 +1,35 @@
+id: aws-22476-failover-took-almost-four-minutes
+technology: AWS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Failover Took Almost Four Minutes
+skills:
+- rds
+- multi-az
+- high-availability
+objectives:
+- Find the causes of a slow recovery after a Multi-AZ failover.
+statement: |-
+  The last failover test took 4 minutes before the application worked again. The database events show the failover itself finished in about 90 seconds. The application uses a connection pool with a 10 minute idle timeout and no validation query, and many writes were running when the primary failed.
+
+  Diagnose the extra time and say how you would bring it down.
+examples:
+- input: 'Scenario: Failover Took Almost Four Minutes'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.html
+- https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/multi-az-db-clusters-concepts.html
+- https://docs.aws.amazon.com/cli/latest/reference/rds/reboot-db-instance.html
+concepts:
+- AWS.rds-multi-az
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  The failover is about 90 seconds, which is normal for a Multi-AZ instance. The other time comes from the client side and the engine.
+  Causes: the pool holds dead connections and hands them out, because it has no validation. Clients cache the old address. After promotion the new primary may run crash recovery for the open transactions, and the cache is cold.
+  Fix: add validation and a short max lifetime to the pool, shorten DNS caching, retry with backoff, and keep transactions short. Warm the cache if the workload needs it.
+  Measure: record time to the first successful query in each test, and track it over time.
+grader: manual-review
+status: PUBLISHED
