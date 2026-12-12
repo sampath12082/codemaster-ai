@@ -19,6 +19,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.FutureTask;
+import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -28,7 +29,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * Runs learner code in a locked-down Docker container. This is the only class that starts Docker.
- * Java and Python are supported; SQL reports INTERNAL_ERROR until its driver exists.
+ * Java, Python, Spring and SQL Server are supported.
  *
  * <p>Learner code is judged from outside its container. Each run gets only the test inputs of its own
  * tier. Visible tests run in a container that never receives a hidden input, so a learner's code cannot
@@ -182,6 +183,37 @@ public class ProcessContainerRunner implements ContainerRunner {
         }
     }
 
+    /** Each SQL run starts a whole database server, so only a few may run at once. */
+    private static final Semaphore SQL_SLOTS = new Semaphore(2);
+
+    @Override
+    public ExecutionResult runSql(SqlExecutionSpec spec) {
+        int total = spec.tests().size();
+        boolean acquired = false;
+        try {
+            acquired = SQL_SLOTS.tryAcquire(60, TimeUnit.SECONDS);
+            if (!acquired) {
+                throw new RunnerFailure("the SQL grader is busy");
+            }
+            requireImage(spec.image());
+            ContainerOutput out = runContainer(spec.image(), spec.limits(),
+                    Map.of(SqlServerScript.SETUP_FILE, spec.setup(), SqlServerScript.SOLUTION_FILE, spec.code(),
+                            SqlServerScript.SCRIPT_FILE, SqlServerScript.script()),
+                    SqlServerScript.script(), true);
+            return SqlJudge.judge(spec, out.timedOut(), out.outputOverflow(), out.exitCode(), out.stdout(),
+                    out.runtimeMs());
+        } catch (RunnerFailure e) {
+            return internalError(total, e.getMessage());
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return internalError(total, "interrupted while waiting for the SQL grader");
+        } finally {
+            if (acquired) {
+                SQL_SLOTS.release();
+            }
+        }
+    }
+
     /** A missing image is a setup problem, reported as an internal error, never as a failed submission. */
     private void requireImage(String image) throws RunnerFailure {
         if (READY_IMAGES.contains(image)) {
@@ -193,8 +225,8 @@ public class ProcessContainerRunner implements ContainerRunner {
                     .redirectError(ProcessBuilder.Redirect.DISCARD)
                     .start();
             if (!process.waitFor(20, TimeUnit.SECONDS) || process.exitValue() != 0) {
-                throw new RunnerFailure("the grader image " + image + " is not built on this machine. "
-                        + "Run tools/spring-runner/build-images.ps1 to build it.");
+                throw new RunnerFailure("the grader image " + image + " is not on this machine. "
+                        + "Build it with tools/spring-runner/build-images.ps1, or pull it with docker pull.");
             }
         } catch (IOException e) {
             throw new RunnerFailure("docker is not available: " + e.getMessage());
@@ -436,6 +468,11 @@ public class ProcessContainerRunner implements ContainerRunner {
 
     private ContainerOutput runContainer(String image, Limits limits, Map<String, String> files, String script)
             throws RunnerFailure {
+        return runContainer(image, limits, files, script, false);
+    }
+
+    private ContainerOutput runContainer(String image, Limits limits, Map<String, String> files, String script,
+            boolean sqlServer) throws RunnerFailure {
         try {
             Path dir = scratchRoot == null
                     ? Files.createTempDirectory("cm-run-")
@@ -449,7 +486,7 @@ public class ProcessContainerRunner implements ContainerRunner {
                     Files.writeString(path, file.getValue());
                     makeReadable(path);
                 }
-                return execute(image, limits, dir, script);
+                return execute(image, limits, dir, script, sqlServer);
             } finally {
                 deleteRecursively(dir);
             }
@@ -458,12 +495,19 @@ public class ProcessContainerRunner implements ContainerRunner {
         }
     }
 
-    private ContainerOutput execute(String image, Limits limits, Path dir, String script) throws RunnerFailure {
+    private ContainerOutput execute(String image, Limits limits, Path dir, String script, boolean sqlServer)
+            throws RunnerFailure {
         String name = "cm-" + UUID.randomUUID();
-        List<String> command = DockerCommand.build(name, image, dir, limits, script);
+        ProcessBuilder builder = new ProcessBuilder(sqlServer
+                ? DockerCommand.buildSql(name, image, dir, limits)
+                : DockerCommand.build(name, image, dir, limits, script));
+        if (sqlServer) {
+            // A password used by this run only. The prefix satisfies SQL Server's complexity rule.
+            builder.environment().put(DockerCommand.SA_PASSWORD_VARIABLE, "Sa1!" + UUID.randomUUID());
+        }
         Process process;
         try {
-            process = new ProcessBuilder(command).redirectErrorStream(false).start();
+            process = builder.redirectErrorStream(false).start();
         } catch (IOException e) {
             throw new RunnerFailure("docker is not available: " + e.getMessage());
         }

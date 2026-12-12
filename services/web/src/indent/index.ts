@@ -5,11 +5,12 @@
 import { createJavaState, formatJava, javaLine, javaNewLineIndent, setIndent } from './java';
 import { createPyState, formatPython, indentColumn, pyNewLineIndent, pyScan } from './python';
 
-export type Language = 'java' | 'python';
+export type Language = 'java' | 'python' | 'sql';
 
-/** Python for the Python technology; Java for Java and Spring Boot. */
+/** Python for the Python technology, SQL for SQL Server; Java for Java and Spring Boot. */
 export function languageFor(technology: string): Language {
-  return technology === 'PYTHON' ? 'python' : 'java';
+  if (technology === 'PYTHON') return 'python';
+  return technology === 'SQL_SERVER' ? 'sql' : 'java';
 }
 
 export interface Edited {
@@ -47,6 +48,12 @@ export function enterEdit(lang: Language, doc: string, from: number, to: number)
   const afterTrim = after.replace(/^[ \t]+/, '');
   const head = doc.slice(0, from);
   const tail = doc.slice(le);
+
+  // SQL has no block syntax to follow: the new line keeps the indentation of the line it came from.
+  if (lang === 'sql') {
+    const breakText = '\n' + ' '.repeat(indentColumn(prefix));
+    return { doc: head + breakText + afterTrim + tail, caret: head.length + breakText.length };
+  }
 
   let ind: number | null;
   let st: ReturnType<typeof createJavaState> | ReturnType<typeof createPyState>;
@@ -86,7 +93,8 @@ export function pasteEdit(lang: Language, doc: string, from: number, to: number,
   const raw = doc.slice(0, from) + pasted + doc.slice(to);
   const caretPos = from + pasted.length;
   const pastedLines = pasted.split('\n');
-  if (pastedLines.length === 1) return { doc: raw, caret: caretPos };
+  // SQL is pasted as it is.
+  if (pastedLines.length === 1 || lang === 'sql') return { doc: raw, caret: caretPos };
 
   const L = doc.slice(0, from).split('\n').length - 1;
   const M = L + pastedLines.length - 1;
@@ -144,6 +152,7 @@ export function pasteEdit(lang: Language, doc: string, from: number, to: number,
 
 /** Format code: re-indents the whole document. The caret stays on the same code. */
 export function formatDocument(lang: Language, doc: string, caret: number): FormatResult {
+  if (lang === 'sql') return { ok: true, doc, caret };
   let formatted: string;
   try {
     formatted = lang === 'java' ? formatJava(doc) : formatPython(doc);

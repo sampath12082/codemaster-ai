@@ -18,7 +18,8 @@ final class SqlResultComparer {
         List<List<String>> rows = new ArrayList<>();
         for (String line : output.split("\\R")) {
             String trimmed = line.strip();
-            if (trimmed.isEmpty() || trimmed.startsWith("(") && trimmed.endsWith("rows affected)")) {
+            if (trimmed.isEmpty() || trimmed.startsWith("(") && trimmed.endsWith("rows affected)")
+                    || trimmed.startsWith("Warning: Null value is eliminated")) {
                 continue;
             }
             List<String> cells = new ArrayList<>();

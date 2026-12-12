@@ -20,6 +20,12 @@ public interface ContainerRunner {
                 0, 0, "", "Spring grading is not available in this runner mode.", java.util.List.of());
     }
 
+    /** Grades a SQL submission; runners that cannot grade SQL report an internal error, never a pass. */
+    default ExecutionResult runSql(SqlExecutionSpec spec) {
+        return new ExecutionResult(ExecutionResult.Status.INTERNAL_ERROR, false, 0, spec.tests().size(),
+                0, 0, "", "SQL grading is not available in this runner mode.", java.util.List.of());
+    }
+
     /**
      * Runs only the visible tests of the spec, for the "run sample tests" action. Hidden tests are neither
      * run nor reported. Runners that cannot do this report an internal error, never a pass.

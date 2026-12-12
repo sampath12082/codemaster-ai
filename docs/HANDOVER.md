@@ -100,7 +100,7 @@ Validate (needs PyYAML: `python -m pip install pyyaml`; Spring items also need `
 ```powershell
 python scripts\validate-content.py
 ```
-It takes several minutes with the Spring items. Run it in the background or accept the wait. Exit code 1 means a failure. Items with `sql-server-docker` are reported as SKIP, which is expected.
+It takes several minutes with the Spring items. Run it in the background or accept the wait. Exit code 1 means a failure. Items with `sql-server-docker` run in a throwaway SQL Server container, so they need Docker and the `mcr.microsoft.com/mssql/server:2022-latest` image (about 7 s each).
 
 Batch workflow that has been used so far:
 1. `git checkout main; git pull; git checkout -b content/<topic>-batch-N`
@@ -124,7 +124,7 @@ Batch workflow that has been used so far:
 
 1. Content volume. The validator reports 88 items with #34 applied. Keep adding Java and Spring batches. Cover more versions: Java 8 APIs, Java 17 records and sealed types, Java 21 virtual threads and pattern matching for switch.
 2. Spring Boot 2.x items (tags 2.5 and 2.7). These need a separate `javax` grader or a grader variant. Decide the harness first.
-3. SQL Server grader (`sql-server-docker`). Two SQL items are skipped now.
+3. SQL Server grader (`sql-server-docker`): done. Each run starts SQL Server Express in its own container (no network, 2 GB, at most 2 at once), loads the item's `setup`, and runs the learner's query as a login that owns only that database. The container script is `services/core-api/src/main/resources/sql/run.sh`, shared with the validator. The grading host needs the SQL Server image (`docker pull mcr.microsoft.com/mssql/server:2022-latest`). Items have one data set, so a learner could return the expected rows literally: hidden tests with different data are not supported yet.
 4. Backend: per-test results on submission. The API returns only `passed` and `failed` counts. Add a per-case result list to `SubmissionResult`, then show it in the React problem page.
 5. React app end-to-end: done. Run `npm run test:react` from `e2e/` (32 Playwright tests: sign-in, theme switch, library filters and cards, problem submit, interview timer). The run starts its own SQL Server (compose project `cme2e`, port 14334), the core-api on port 8095 with the Docker runner, and the web build on port 5183, then removes its containers and volume. It needs Docker, JDK 21, Maven (set `MVN` if `mvn` is not on PATH), and the Playwright Chromium. It refuses ports 8081, 5173 and 1433. The old `e2e/` suite (`npm test`) still targets 8081 and does not include the React tests.
 6. Publishing: pull `main`, restart the backend and rebuild the web app, then run the tunnel steps from section 3.

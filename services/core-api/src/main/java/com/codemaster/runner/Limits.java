@@ -32,6 +32,11 @@ public record Limits(
         return new Limits(512, 1.0, Duration.ofSeconds(15), 64, 64);
     }
 
+    /** Limits for SQL runs. The container starts its own SQL Server, which needs about 2 GB of memory. */
+    public static Limits sql() {
+        return new Limits(2048, 2.0, Duration.ofSeconds(60), 512, 64);
+    }
+
     public Limits {
         if (memoryMb <= 0 || cpus <= 0 || maxProcesses <= 0 || maxOutputKb <= 0) {
             throw new IllegalArgumentException("limits must be positive");

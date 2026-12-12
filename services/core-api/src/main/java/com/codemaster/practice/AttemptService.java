@@ -17,6 +17,8 @@ import com.codemaster.runner.HttpCheck;
 import com.codemaster.runner.HttpExpectation;
 import com.codemaster.runner.HttpRequest;
 import com.codemaster.runner.SpringExecutionSpec;
+import com.codemaster.runner.SqlExecutionSpec;
+import com.codemaster.runner.SqlTest;
 import com.codemaster.runner.Language;
 import com.codemaster.runner.Limits;
 import java.time.Clock;
@@ -39,6 +41,8 @@ public class AttemptService {
     static final String SPRING_IMAGE = "codemaster/spring-runner:3.5";
     static final String SPRING_SECURITY_IMAGE = "codemaster/spring-runner-security:3.5";
     static final String SPRING_BOOT = "SPRING_BOOT";
+    static final String SQL_SERVER = "SQL_SERVER";
+    static final String SQL_IMAGE = "mcr.microsoft.com/mssql/server:2022-latest";
     static final int MAX_CODE_CHARS = 20_000;
 
     private final QuestionCatalog catalog;
@@ -83,6 +87,9 @@ public class AttemptService {
         if (SPRING_BOOT.equals(grading.technology())) {
             throw new UnsupportedQuestionException("Custom input is not available for this question yet.");
         }
+        if (isSql(grading)) {
+            throw new UnsupportedQuestionException("Custom input is not available for SQL questions.");
+        }
         Target target = target(questionId, grading);
         checkCode(code);
         if (input == null || input.isBlank()) {
@@ -119,6 +126,15 @@ public class AttemptService {
             throw new UnsupportedQuestionException("Sample runs are not available for this question yet. "
                     + "Submit to grade it.");
         }
+        if (isSql(grading)) {
+            checkCode(code);
+            ExecutionResult result = runSql(questionId, grading, code,
+                    grading.sqlTests().stream().filter(t -> !t.hidden()).toList());
+            if (result.status() == ExecutionResult.Status.INTERNAL_ERROR) {
+                throw new GraderUnavailableException(result.stderr());
+            }
+            return toResult(result, Language.SQL, SAMPLE_TIMEOUT_SECONDS);
+        }
         Target target = target(questionId, grading);
         checkCode(code);
         List<TestCase> visible = grading.tests().stream().filter(t -> !t.hidden()).toList();
@@ -148,6 +164,11 @@ public class AttemptService {
         if (SPRING_BOOT.equals(grading.technology())) {
             return submitSpring(userId, questionId, view, grading, code);
         }
+        if (isSql(grading)) {
+            checkCode(code);
+            return recordGraded(userId, questionId, view,
+                    runSql(questionId, grading, code, grading.sqlTests()), Language.SQL);
+        }
         Target target = target(questionId, grading);
         if (grading.entryMethod() == null) {
             throw new IllegalStateException("question " + questionId + " has no entry method in its signature");
@@ -157,6 +178,17 @@ public class AttemptService {
         ExecutionResult result = runner.run(new ExecutionSpec(
                 target.image(), target.language(), code, grading.tests(), Limits.hidden(), grading.entryMethod()));
         return recordGraded(userId, questionId, view, result, target.language());
+    }
+
+    private static boolean isSql(Grading grading) {
+        return SQL_SERVER.equals(grading.technology()) && "sql-server-docker".equals(grading.grader());
+    }
+
+    private ExecutionResult runSql(String questionId, Grading grading, String code, List<SqlTest> tests) {
+        if (grading.setup() == null || tests.isEmpty()) {
+            throw new IllegalStateException("question " + questionId + " has no setup or expected rows");
+        }
+        return runner.runSql(new SqlExecutionSpec(SQL_IMAGE, code, grading.setup(), tests, Limits.sql()));
     }
 
     private static Target target(String questionId, Grading grading) {

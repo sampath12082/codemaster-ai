@@ -102,7 +102,9 @@ const theme = EditorView.theme(
   { dark: false },
 );
 
-const languageSupport = (language: Language) => (language === 'java' ? java() : python());
+// SQL is edited as plain text: no SQL language package is installed.
+const languageSupport = (language: Language): Extension =>
+  language === 'sql' ? [] : language === 'java' ? java() : python();
 
 /** Java only: a closing brace typed at the start of a line moves to the indentation of its opening line. */
 function javaIndentOnInput(language: Language): Extension {
