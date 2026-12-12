@@ -1,0 +1,42 @@
+id: aws-22727-counting-deliveries
+technology: AWS
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Counting Deliveries
+skills:
+- sns
+- sqs
+- fan-out
+- pub-sub
+objectives:
+- Trace fan out with a failing consumer.
+statement: The script models a topic that copies each message to every queue. What does it print?
+reference_links:
+- https://docs.aws.amazon.com/sns/latest/dg/sns-common-scenarios.html
+- https://docs.aws.amazon.com/sns/latest/dg/sns-sqs-as-subscriber.html
+concepts:
+- AWS.sns-fanout
+quiz:
+  snippet: |-
+    queues = {"billing": [], "email": [], "audit": []}
+
+    def publish(msg):
+        for q in queues.values():
+            q.append(msg)
+
+    publish("o1")
+    queues["email"].clear()
+    publish("o2")
+    print({name: len(q) for name, q in queues.items()})
+  options:
+  - '{''billing'': 0, ''email'': 1, ''audit'': 0}'
+  - '{''billing'': 2, ''email'': 2, ''audit'': 2}'
+  - '{''billing'': 1, ''email'': 1, ''audit'': 1}'
+  - '{''billing'': 2, ''email'': 1, ''audit'': 2}'
+  answer: 3
+  explanation: Each publish gives every queue its own copy. The email consumer drained its queue after the first message, which does not affect the copies in the other queues. Consuming from one queue never removes a message from another.
+grader: quiz
+status: PUBLISHED

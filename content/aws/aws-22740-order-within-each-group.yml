@@ -1,0 +1,44 @@
+id: aws-22740-order-within-each-group
+technology: AWS
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Order Within Each Group
+skills:
+- sns
+- fifo
+- fan-out
+- ordering
+objectives:
+- Trace ordered delivery to two queues.
+statement: The script models a FIFO topic that copies to two queues, with duplicate ids dropped. What does it print?
+reference_links:
+- https://docs.aws.amazon.com/sns/latest/dg/sns-fifo-topics.html
+concepts:
+- AWS.sns-fifo-fanout
+quiz:
+  snippet: |-
+    seen = set()
+    q1, q2 = [], []
+
+    def publish(group, dedup_id):
+        if dedup_id in seen:
+            return
+        seen.add(dedup_id)
+        for q in (q1, q2):
+            q.append(group + dedup_id)
+
+    for g, i in [("a", "1"), ("b", "2"), ("a", "1"), ("a", "3")]:
+        publish(g, i)
+    print(q1, q1 == q2)
+  options:
+  - '[''a1'', ''a3'', ''b2''] True'
+  - '[''a1'', ''b2'', ''a3''] True'
+  - '[''a1'', ''b2'', ''a1'', ''a3''] True'
+  - '[''a1'', ''b2'', ''a3''] False'
+  answer: 1
+  explanation: The repeated id 1 is dropped before fan out, so neither queue sees it twice. Both queues receive the same sequence. Group a's messages keep their order, and each queue would let consumers of a and b work in parallel.
+grader: quiz
+status: PUBLISHED
