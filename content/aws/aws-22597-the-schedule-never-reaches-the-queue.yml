@@ -1,0 +1,35 @@
+id: aws-22597-the-schedule-never-reaches-the-queue
+technology: AWS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: The Schedule Never Reaches the Queue
+skills:
+- eventbridge
+- scheduler
+- cron
+- scheduling
+objectives:
+- Find why a target is not invoked.
+statement: |-
+  A schedule targets an SQS queue. It never delivers a message. The execution role has a policy that allows sqs:SendMessage on the queue, and its trust policy allows lambda.amazonaws.com.
+
+  Find the cause and fix it, and say how you would notice this earlier.
+examples:
+- input: 'Scenario: The Schedule Never Reaches the Queue'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/scheduler/latest/UserGuide/what-is-scheduler.html
+- https://docs.aws.amazon.com/scheduler/latest/UserGuide/schedule-types.html
+- https://docs.aws.amazon.com/scheduler/latest/UserGuide/managing-targets.html
+concepts:
+- AWS.eventbridge-scheduler
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the trust policy lets Lambda assume the role, not Scheduler. Scheduler cannot assume it.
+  Fix: set the trust principal to scheduler.amazonaws.com, with a condition on aws:SourceAccount to prevent misuse. Keep the permission for sqs:SendMessage, and add KMS permissions if the queue uses a customer managed key.
+  Notice earlier: add a dead letter queue, and alarm on the TargetErrorCount and InvocationDroppedCount metrics. Test a new schedule with a near one-time run.
+grader: manual-review
+status: PUBLISHED

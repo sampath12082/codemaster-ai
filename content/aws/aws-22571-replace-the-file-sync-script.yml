@@ -1,0 +1,35 @@
+id: aws-22571-replace-the-file-sync-script
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace the File Sync Script
+skills:
+- efs
+- nfs
+- shared-storage
+- storage
+objectives:
+- Remove a fragile sync between instances.
+statement: |-
+  Three web servers each keep user uploads on their own EBS volume. A cron job runs rsync between them every five minutes. Users often get a missing file error right after an upload, and a deleted file sometimes comes back.
+
+  Refactor the design. Describe the target, the migration steps and the trade-offs.
+examples:
+- input: 'Scenario: Replace the File Sync Script'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/efs/latest/ug/how-it-works.html
+- https://docs.aws.amazon.com/efs/latest/ug/performance.html
+- https://docs.aws.amazon.com/efs/latest/ug/mounting-fs-mount-helper.html
+concepts:
+- AWS.efs-shared-storage
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Target: store uploads in one shared place. If the application needs a POSIX directory, mount a Regional EFS file system on all servers. If it only puts and gets whole files, S3 is cheaper and scales better, but the code must change.
+  Migration to EFS: create the file system and mount targets, copy the data with DataSync or rsync while the site runs, stop writes briefly, run a final pass, mount at the old path, then remove the cron job.
+  Trade-offs: each file operation on EFS has more latency than local EBS, so keep caches and temporary files local. Cost per GB is higher than EBS, which lifecycle to Infrequent Access reduces. Set up backups with AWS Backup.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,38 @@
+id: aws-22570-build-a-shared-volume-for-containers
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Build a Shared Volume for Containers
+skills:
+- efs
+- nfs
+- shared-storage
+- storage
+objectives:
+- Write the steps to give ECS tasks a shared directory.
+statement: |-
+  Write the AWS CLI commands and the task definition fragment that give ECS tasks on Fargate a shared directory on EFS.
+
+  Requirements: encryption at rest, one access point with user 1000 and root directory /app-data, traffic encrypted in transit, and the tasks may only use that access point. Name the network rule you need.
+examples:
+- input: 'Scenario: Build a Shared Volume for Containers'
+  output: Tasks in every zone read and write the same directory through the access point
+reference_links:
+- https://docs.aws.amazon.com/efs/latest/ug/how-it-works.html
+- https://docs.aws.amazon.com/efs/latest/ug/performance.html
+- https://docs.aws.amazon.com/efs/latest/ug/mounting-fs-mount-helper.html
+concepts:
+- AWS.efs-shared-storage
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  aws efs create-file-system --encrypted
+  aws efs create-mount-target --file-system-id fs-ID --subnet-id subnet-ID --security-groups sg-efs   (once per zone)
+  aws efs create-access-point --file-system-id fs-ID --posix-user Uid=1000,Gid=1000 --root-directory 'Path=/app-data,CreationInfo={OwnerUid=1000,OwnerGid=1000,Permissions=750}'
+  Task definition: volumes: [{ name: shared, efsVolumeConfiguration: { fileSystemId: fs-ID, transitEncryption: ENABLED, authorizationConfig: { accessPointId: fsap-ID, iam: ENABLED } } }] plus mountPoints in the container.
+  IAM: the task role allows elasticfilesystem:ClientMount and ClientWrite with a condition on elasticfilesystem:AccessPointArn.
+  Network: allow TCP 2049 on sg-efs from the task security group.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,38 @@
+id: aws-22576-moving-a-media-pipeline-to-shared-storage
+technology: AWS
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Moving a Media Pipeline to Shared Storage
+skills:
+- efs
+- nfs
+- shared-storage
+- storage
+objectives:
+- Plan a migration from a self managed NFS server.
+statement: |-
+  A media company runs one NFS server on EC2 that holds 20 TB. Two hundred render workers in three zones mount it. The server is a single point of failure, patching needs downtime, and the disk fills up every quarter. Most files are not read again after a month.
+
+  Write a case study answer. Cover the target design, migration, performance, security, cost and rollback.
+examples:
+- input: 'Scenario: Moving a Media Pipeline to Shared Storage'
+  output: A plan that covers target, migration, performance, security, cost and rollback
+reference_links:
+- https://docs.aws.amazon.com/efs/latest/ug/how-it-works.html
+- https://docs.aws.amazon.com/efs/latest/ug/performance.html
+- https://docs.aws.amazon.com/efs/latest/ug/mounting-fs-mount-helper.html
+concepts:
+- AWS.efs-shared-storage
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Target: a Regional EFS file system with a mount target in each zone, access points per pipeline stage, and TLS with a security group limited to the workers.
+  Migration: copy with AWS DataSync while the old server runs, repeat incremental passes, freeze writes, run a final pass with verification, then repoint mounts in waves.
+  Performance: measure the current throughput and IOPS first. Use Elastic throughput and General Purpose mode, and load test with a real render. Keep scratch files on local disk.
+  Cost: lifecycle to Infrequent Access and Archive for files not read for a month, and estimate access charges before choosing. Compare with keeping finished assets in S3.
+  Security and safety: AWS Backup, a tested restore, and alarms on throughput and client connections.
+  Rollback: keep the old server read only until the new setup has run a full production cycle.
+grader: manual-review
+status: PUBLISHED

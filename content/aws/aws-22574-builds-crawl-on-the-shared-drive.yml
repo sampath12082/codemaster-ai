@@ -1,0 +1,36 @@
+id: aws-22574-builds-crawl-on-the-shared-drive
+technology: AWS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Builds Crawl on the Shared Drive
+skills:
+- efs
+- nfs
+- shared-storage
+- storage
+objectives:
+- Find why a small file workload is slow on EFS.
+statement: |-
+  A team moved its source checkout and package folder to EFS so that build runners can share them. A build that took 4 minutes on local disk now takes 30 minutes. Throughput graphs are low and far from any limit.
+
+  Diagnose the problem and propose fixes.
+examples:
+- input: 'Scenario: Builds Crawl on the Shared Drive'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/efs/latest/ug/how-it-works.html
+- https://docs.aws.amazon.com/efs/latest/ug/performance.html
+- https://docs.aws.amazon.com/efs/latest/ug/mounting-fs-mount-helper.html
+concepts:
+- AWS.efs-shared-storage
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the workload touches hundreds of thousands of small files one after another. Each open, stat and write is a network round trip, so latency dominates and throughput stays low. More throughput does not help much.
+  Evidence: many metadata operations with tiny I/O size, and low throughput use.
+  Fixes: build on local instance store or EBS and share only the outputs. Cache dependencies as one archive that is unpacked locally, or use S3 or a package proxy. Where EFS stays, run file operations in parallel and keep General Purpose performance mode.
+  Avoid: switching to Max I/O, which adds latency per operation.
+grader: manual-review
+status: PUBLISHED

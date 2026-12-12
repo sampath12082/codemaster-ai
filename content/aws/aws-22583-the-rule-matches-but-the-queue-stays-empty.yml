@@ -1,0 +1,35 @@
+id: aws-22583-the-rule-matches-but-the-queue-stays-empty
+technology: AWS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: The Rule Matches but the Queue Stays Empty
+skills:
+- eventbridge
+- events
+- event-patterns
+- routing
+objectives:
+- Find why a rule target receives nothing.
+statement: |-
+  A rule on a custom bus targets an SQS queue that is encrypted with the AWS managed key for SQS. The MatchedEvents metric goes up, FailedInvocations also goes up, and the queue stays empty.
+
+  Find the cause and fix it.
+examples:
+- input: 'Scenario: The Rule Matches but the Queue Stays Empty'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-rules.html
+- https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-event-patterns.html
+- https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-rule-dlq.html
+concepts:
+- AWS.eventbridge-rules
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: EventBridge cannot use the AWS managed key alias/aws/sqs, because its key policy cannot be changed to allow the service. The send fails.
+  Fix: encrypt the queue with a customer managed KMS key whose policy lets events.amazonaws.com use kms:GenerateDataKey and kms:Decrypt, or use SQS managed encryption. Also check that the queue policy allows events.amazonaws.com to call sqs:SendMessage, with a condition on the rule ARN.
+  Prevent: add a dead letter queue to the target and alarm on FailedInvocations.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,36 @@
+id: aws-22602-everything-fires-at-midnight
+technology: AWS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Everything Fires at Midnight
+skills:
+- eventbridge
+- scheduler
+- cron
+- scheduling
+objectives:
+- Spread a burst of scheduled work.
+statement: |-
+  Ten thousand customer schedules all run at 00:00. The target function is throttled, the database runs out of connections, and some invocations land in the dead letter queue.
+
+  Diagnose the problem and give a plan.
+examples:
+- input: 'Scenario: Everything Fires at Midnight'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/scheduler/latest/UserGuide/what-is-scheduler.html
+- https://docs.aws.amazon.com/scheduler/latest/UserGuide/schedule-types.html
+- https://docs.aws.amazon.com/scheduler/latest/UserGuide/managing-targets.html
+concepts:
+- AWS.eventbridge-scheduler
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the schedules are aligned to the same instant, so the whole load arrives at once and exceeds function concurrency and the database pool.
+  Immediate: redrive the dead letter queue at a controlled rate after checking that the handler is idempotent.
+  Fix: use a flexible time window so that invocations spread out. Put an SQS queue between Scheduler and the workers, and limit the event source maximum concurrency to what the database can take. Use RDS Proxy for connections if needed.
+  Prevent: alarms on throttles, queue age and dead letter depth, and a load test with the real number of schedules.
+grader: manual-review
+status: PUBLISHED

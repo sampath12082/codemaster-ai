@@ -10,7 +10,7 @@ Target for every metric: 95%. Metrics below target are flagged INCOMPLETE.
 |---|---|---|---|---|---|---|---|
 | Java | 100.0% | 100.0% | 99.8% | 100.0% | 100.0% | 5736 / 5766 | COMPLETE |
 | Spring Boot | 100.0% | 100.0% | 99.6% | 100.0% | 100.0% | 2865 / 2875 | COMPLETE |
-| AWS | 97.0% | 60.9% | 63.2% | 97.0% | 57.6% | 1723 / 1757 | INCOMPLETE |
+| AWS | 98.5% | 62.4% | 64.7% | 98.5% | 59.1% | 1765 / 1799 | INCOMPLETE |
 | Distributed systems | 100.0% | 100.0% | 98.9% | 100.0% | 100.0% | 1992 / 1992 | COMPLETE |
 | Solution architecture | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 448 / 448 | COMPLETE |
 
@@ -312,7 +312,7 @@ None.
 
 **Status: INCOMPLETE.** 3 of 5 metrics are below the 95% target.
 
-Published items: 1757. Tagged: 1723. Untagged: 34. Countable concepts: 203. Versions: CURRENT.
+Published items: 1799. Tagged: 1765. Untagged: 34. Countable concepts: 203. Versions: CURRENT.
 
 Untagged items are not counted, so every number below is a lower bound until they are tagged.
 
@@ -320,11 +320,11 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 | Metric | Achieved / possible | Value | Target | Status |
 |---|---|---|---|---|
-| Concept coverage | 197 / 203 | 97.0% | 95% | OK |
-| Question type coverage | 1732 / 2842 | 60.9% | 95% | INCOMPLETE |
-| Difficulty coverage | 1026 / 1624 | 63.2% | 95% | INCOMPLETE |
-| Version coverage | 197 / 203 | 97.0% | 95% | OK |
-| Coding challenge coverage | 117 / 203 | 57.6% | 95% | INCOMPLETE |
+| Concept coverage | 200 / 203 | 98.5% | 95% | OK |
+| Question type coverage | 1774 / 2842 | 62.4% | 95% | INCOMPLETE |
+| Difficulty coverage | 1050 / 1624 | 64.7% | 95% | INCOMPLETE |
+| Version coverage | 200 / 203 | 98.5% | 95% | OK |
+| Coding challenge coverage | 120 / 203 | 59.1% | 95% | INCOMPLETE |
 
 ### Coverage by domain
 
@@ -333,8 +333,8 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 | Domain | Concepts | Concept coverage | Question types | Difficulty | Status |
 |---|---|---|---|---|---|
 | Compute | 27 | 100.0% | 93.1% | 92.6% | INCOMPLETE |
-| Storage and databases | 31 | 96.8% | 23.0% | 28.2% | INCOMPLETE |
-| Messaging and integration | 42 | 88.1% | 12.2% | 18.8% | INCOMPLETE |
+| Storage and databases | 31 | 100.0% | 26.3% | 31.5% | INCOMPLETE |
+| Messaging and integration | 42 | 92.9% | 17.0% | 23.5% | INCOMPLETE |
 | Security | 18 | 100.0% | 100.0% | 99.3% | OK |
 | Monitoring and operations | 10 | 100.0% | 100.0% | 98.8% | OK |
 | Networking and edge | 7 | 100.0% | 100.0% | 98.2% | OK |
@@ -347,51 +347,45 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 
 | Format | Items | Concepts with the format | Concepts without |
 |---|---|---|---|
-| MCQ | 166 | 165 | 38 |
-| MULTI_SELECT | 129 | 134 | 69 |
-| FILL_BLANK | 125 | 127 | 76 |
-| TRUE_FALSE | 128 | 128 | 75 |
-| OUTPUT_PREDICTION | 121 | 122 | 81 |
-| DEBUGGING | 117 | 117 | 86 |
-| CODE_COMPLETION | 117 | 117 | 86 |
-| CODING_CHALLENGE | 117 | 117 | 86 |
-| REFACTORING | 117 | 117 | 86 |
-| SCENARIO_INTERVIEW | 118 | 120 | 83 |
-| ARCHITECTURE_REVIEW | 117 | 117 | 86 |
-| DESIGN_DECISION | 117 | 117 | 86 |
-| PRODUCTION_DIAGNOSIS | 117 | 117 | 86 |
-| CASE_STUDY | 117 | 117 | 86 |
+| MCQ | 169 | 168 | 35 |
+| MULTI_SELECT | 132 | 137 | 66 |
+| FILL_BLANK | 128 | 130 | 73 |
+| TRUE_FALSE | 131 | 131 | 72 |
+| OUTPUT_PREDICTION | 124 | 125 | 78 |
+| DEBUGGING | 120 | 120 | 83 |
+| CODE_COMPLETION | 120 | 120 | 83 |
+| CODING_CHALLENGE | 120 | 120 | 83 |
+| REFACTORING | 120 | 120 | 83 |
+| SCENARIO_INTERVIEW | 121 | 123 | 80 |
+| ARCHITECTURE_REVIEW | 120 | 120 | 83 |
+| DESIGN_DECISION | 120 | 120 | 83 |
+| PRODUCTION_DIAGNOSIS | 120 | 120 | 83 |
+| CASE_STUDY | 120 | 120 | 83 |
 
 ### Difficulty levels (Level 3)
 
 | Level | Source | Items | Concepts with the level | Concepts without |
 |---|---|---|---|---|
-| L1 Beginner | not produced by the mapping | 110 | 110 | 93 |
-| L2 Basic | mapped from EASY | 236 | 145 | 58 |
-| L3 Intermediate | mapped from MEDIUM | 287 | 161 | 42 |
-| L4 Advanced | mapped from HARD | 271 | 142 | 61 |
-| L5 Senior Engineer | not produced by the mapping | 351 | 117 | 86 |
-| L6 Lead Engineer | not produced by the mapping | 117 | 117 | 86 |
-| L7 Architect | not produced by the mapping | 234 | 117 | 86 |
-| L8 Engineering Manager | not produced by the mapping | 117 | 117 | 86 |
+| L1 Beginner | not produced by the mapping | 113 | 113 | 90 |
+| L2 Basic | mapped from EASY | 242 | 148 | 55 |
+| L3 Intermediate | mapped from MEDIUM | 293 | 164 | 39 |
+| L4 Advanced | mapped from HARD | 277 | 145 | 58 |
+| L5 Senior Engineer | not produced by the mapping | 360 | 120 | 83 |
+| L6 Lead Engineer | not produced by the mapping | 120 | 120 | 83 |
+| L7 Architect | not produced by the mapping | 240 | 120 | 83 |
+| L8 Engineering Manager | not produced by the mapping | 120 | 120 | 83 |
 
 ### Versions
 
 | Version | Applicable concepts | Covered | Value |
 |---|---|---|---|
-| CURRENT | 203 | 197 | 97.0% |
+| CURRENT | 203 | 200 | 98.5% |
 
-### Missing concepts (6 of 203)
+### Missing concepts (3 of 203)
 
-
-**Storage and databases > Block and file storage > Volumes and file systems**
-
-- `AWS.efs-shared-storage` EFS shared POSIX file systems [CURRENT]
 
 **Messaging and integration > Event buses > EventBridge**
 
-- `AWS.eventbridge-rules` EventBridge event buses, rules and targets [CURRENT]
-- `AWS.eventbridge-scheduler` EventBridge Scheduler for one-time and recurring invocations [CURRENT]
 - `AWS.eventbridge-pipes` EventBridge Pipes between sources and targets [CURRENT]
 
 **Messaging and integration > Streaming > Kinesis and MSK**

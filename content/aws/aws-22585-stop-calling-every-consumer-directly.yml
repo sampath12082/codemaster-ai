@@ -1,0 +1,37 @@
+id: aws-22585-stop-calling-every-consumer-directly
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Stop Calling Every Consumer Directly
+skills:
+- eventbridge
+- events
+- event-patterns
+- routing
+objectives:
+- Replace direct calls with an event bus.
+statement: |-
+  When an order is placed, the order service calls billing, shipping, email and analytics one after another over HTTP. A slow email service makes checkout slow, and each new consumer needs a code change in the order service.
+
+  Refactor the design with EventBridge and describe what changes for failures and consistency.
+examples:
+- input: 'Scenario: Stop Calling Every Consumer Directly'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-rules.html
+- https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-event-patterns.html
+- https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-rule-dlq.html
+concepts:
+- AWS.eventbridge-rules
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  The order service publishes one OrderPlaced event to a custom bus. Each consumer owns a rule and a target, usually an SQS queue in front of its worker, so it can absorb load and retry on its own.
+  Reliability: publish through an outbox so that an order is never saved without its event. Check FailedEntryCount. Give each target a dead letter queue.
+  Semantics: delivery is at least once and order is not guaranteed, so consumers are idempotent and use an order version.
+  Contract: version the event and keep changes backward compatible.
+  Keep a direct call only where checkout truly needs the answer, such as payment authorisation.
+grader: manual-review
+status: PUBLISHED
