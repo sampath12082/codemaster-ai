@@ -1,0 +1,38 @@
+id: aws-22989-safe-read-modify-write
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Safe Read Modify Write
+skills:
+- dynamodb
+- consistency
+- reads
+objectives:
+- Prevent lost updates.
+statement: Write a function that applies a change to an item's quantity so that two concurrent callers cannot overwrite each other's result.
+examples:
+- input: 'Scenario: Safe Read Modify Write'
+  output: Every change is applied exactly once per successful call
+reference_links:
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/HowItWorks.ReadConsistency.html
+concepts:
+- AWS.dynamodb-consistency
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  def change(table, pk, delta, retries=5):
+      for _ in range(retries):
+          item = table.get_item(Key={'pk': pk}, ConsistentRead=True)['Item']
+          try:
+              table.update_item(Key={'pk': pk}, UpdateExpression='SET qty = :q, ver = :n',
+                  ConditionExpression='ver = :v',
+                  ExpressionAttributeValues={':q': item['qty'] + delta, ':n': item['ver'] + 1, ':v': item['ver']})
+              return
+          except table.meta.client.exceptions.ConditionalCheckFailedException:
+              continue
+      raise RuntimeError('too much contention')
+  For a simple add, ADD or SET qty = qty + :d in one update is atomic and needs no read.
+grader: manual-review
+status: PUBLISHED
