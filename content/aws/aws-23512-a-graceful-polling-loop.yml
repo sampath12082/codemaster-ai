@@ -1,0 +1,38 @@
+id: aws-23512-a-graceful-polling-loop
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: A Graceful Polling Loop
+skills:
+- sqs
+- long-polling
+- cost
+- consumers
+objectives:
+- Write a stoppable consumer.
+statement: Write a loop that long polls, processes and deletes messages, and stops cleanly on a shutdown signal.
+examples:
+- input: 'Scenario: A Graceful Polling Loop'
+  output: Messages processed and a clean exit
+reference_links:
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-short-and-long-polling.html
+concepts:
+- AWS.sqs-long-polling
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  stop = threading.Event()
+  signal.signal(signal.SIGTERM, lambda *_: stop.set())
+  while not stop.is_set():
+      r = sqs.receive_message(QueueUrl=url, WaitTimeSeconds=20, MaxNumberOfMessages=10)
+      for m in r.get('Messages', []):
+          try:
+              handle(m)
+              sqs.delete_message(QueueUrl=url, ReceiptHandle=m['ReceiptHandle'])
+          except Exception:
+              log.exception('failed')
+  Shutdown may wait up to 20 seconds, which the task stop timeout must allow.
+grader: manual-review
+status: PUBLISHED

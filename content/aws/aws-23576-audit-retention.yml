@@ -1,0 +1,37 @@
+id: aws-23576-audit-retention
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Audit Retention
+skills:
+- sqs
+- retention
+- defaults
+- dead-letter-queues
+objectives:
+- Find risky queues.
+statement: Write a function that reports dead-letter queues whose retention is not greater than their source queue's.
+examples:
+- input: 'Scenario: Audit Retention'
+  output: Pairs of source and dead-letter queues at risk
+reference_links:
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/quotas-messages.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html
+concepts:
+- AWS.sqs-retention
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  def audit(attrs):
+      by_arn = {a['QueueArn']: a for a in attrs}
+      bad = []
+      for a in attrs:
+          if 'RedrivePolicy' not in a: continue
+          dlq = by_arn.get(json.loads(a['RedrivePolicy'])['deadLetterTargetArn'])
+          if dlq and int(dlq['MessageRetentionPeriod']) <= int(a['MessageRetentionPeriod']):
+              bad.append((a['QueueArn'], dlq['QueueArn']))
+      return bad
+grader: manual-review
+status: PUBLISHED

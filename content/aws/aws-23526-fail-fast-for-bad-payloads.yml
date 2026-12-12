@@ -1,0 +1,39 @@
+id: aws-23526-fail-fast-for-bad-payloads
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Fail Fast for Bad Payloads
+skills:
+- sqs
+- dead-letter-queues
+- redrive-policy
+- consumers
+objectives:
+- Separate permanent and temporary errors.
+statement: Write a handler that sends invalid payloads straight to a quarantine queue and lets temporary errors retry.
+examples:
+- input: 'Scenario: Fail Fast for Bad Payloads'
+  output: Bad payloads quarantined and only temporary failures retried
+reference_links:
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html
+concepts:
+- AWS.sqs-max-receive-count
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  def handler(event, context):
+      failed = []
+      for m in event['Records']:
+          try:
+              process(json.loads(m['body']))
+          except (ValueError, KeyError) as e:
+              sqs.send_message(QueueUrl=QUARANTINE, MessageBody=m['body'],
+                  MessageAttributes={'reason': {'DataType': 'String', 'StringValue': str(e)[:200]}})
+          except Exception:
+              failed.append({'itemIdentifier': m['messageId']})
+      return {'batchItemFailures': failed}
+  Enable ReportBatchItemFailures on the mapping, and keep a redrive policy as the safety net.
+grader: manual-review
+status: PUBLISHED

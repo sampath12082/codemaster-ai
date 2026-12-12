@@ -1,0 +1,34 @@
+id: aws-23537-scale-on-backlog
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Scale on Backlog
+skills:
+- sqs
+- cloudwatch
+- monitoring
+- alarms
+objectives:
+- Publish a custom metric.
+statement: Write a scheduled function that publishes backlog per running task for a queue consumer.
+examples:
+- input: 'Scenario: Scale on Backlog'
+  output: A metric that scaling can track
+reference_links:
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-available-cloudwatch-metrics.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-monitoring-using-cloudwatch.html
+concepts:
+- AWS.sqs-monitoring
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  def handler(event, context):
+      n = int(sqs.get_queue_attributes(QueueUrl=Q, AttributeNames=['ApproximateNumberOfMessages'])['Attributes']['ApproximateNumberOfMessages'])
+      svc = ecs.describe_services(cluster=C, services=[S])['services'][0]
+      value = n / max(svc['runningCount'], 1)
+      cw.put_metric_data(Namespace='App', MetricData=[{'MetricName': 'BacklogPerTask', 'Value': value}])
+  Use it in a target tracking policy with the target derived from latency and processing time.
+grader: manual-review
+status: PUBLISHED
