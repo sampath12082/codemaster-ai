@@ -1,0 +1,37 @@
+id: aws-22626-write-a-safe-consume-loop
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Write a Safe Consume Loop
+skills:
+- msk
+- kafka
+- streaming
+- partitions
+objectives:
+- Process messages without losing them.
+statement: Write a consumer loop (Java or Python) that reads an orders topic, processes each record, and commits only after processing succeeds. It must not lose records on a crash and must tolerate duplicates. Say how you handle a record that always fails.
+examples:
+- input: 'Scenario: Write a Safe Consume Loop'
+  output: No lost records after a crash; repeated records have no extra effect
+reference_links:
+- https://docs.aws.amazon.com/msk/latest/developerguide/what-is-msk.html
+- https://docs.aws.amazon.com/msk/latest/developerguide/bestpractices.html
+- https://docs.aws.amazon.com/msk/latest/developerguide/serverless.html
+concepts:
+- AWS.msk-managed-kafka
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  consumer = KafkaConsumer('orders', group_id='billing', enable_auto_commit=False, bootstrap_servers=servers)
+  for record in consumer:
+      try:
+          process(record)            # idempotent: keyed by order id
+      except PermanentError as e:
+          producer.send('orders.dlq', key=record.key, value=record.value).get()
+      consumer.commit({TopicPartition(record.topic, record.partition): OffsetAndMetadata(record.offset + 1, '', -1)})
+  Transient errors are retried with backoff before moving on. Committing after processing gives at least once delivery, so process must be idempotent. The OffsetAndMetadata arguments depend on the client version. Keep processing within max.poll.interval.ms or use smaller batches.
+grader: manual-review
+status: PUBLISHED

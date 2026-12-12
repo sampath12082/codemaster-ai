@@ -1,0 +1,36 @@
+id: aws-22613-retire-a-pass-through-function
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Retire a Pass Through Function
+skills:
+- eventbridge
+- pipes
+- integration
+- events
+objectives:
+- Replace integration code with a pipe.
+statement: |-
+  A Lambda function reads a Kinesis stream, keeps records with level ERROR, looks up the service owner in a table, and puts an event on a custom bus. It has custom retry code that sometimes drops records.
+
+  Refactor this using EventBridge Pipes. Say what stays in code and how failures are handled.
+examples:
+- input: 'Scenario: Retire a Pass Through Function'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-pipes.html
+- https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-pipes-event-filtering.html
+- https://docs.aws.amazon.com/eventbridge/latest/userguide/pipes-enrichment.html
+concepts:
+- AWS.eventbridge-pipes
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Pipe: source the Kinesis stream, filter on the level field inside data, enrichment a small function or an Express workflow that looks up the owner, target the custom event bus with an input transformer if the shape differs.
+  Stays in code: only the owner lookup. Polling, batching, filtering and retry move to configuration.
+  Failures: set maximum retry attempts and record age, turn on bisect on error if useful, send failed batches to a dead letter queue, and alarm on it.
+  Migration: run the pipe to a test bus beside the old function, compare counts, then switch and remove the function.
+grader: manual-review
+status: PUBLISHED

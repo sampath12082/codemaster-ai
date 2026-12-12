@@ -1,0 +1,35 @@
+id: aws-22644-the-backlog-never-drains
+technology: AWS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: The Backlog Never Drains
+skills:
+- async
+- decoupling
+- queues
+- events
+objectives:
+- Recover from a growing queue.
+statement: |-
+  After a two hour outage of a downstream API, the queue holds 500,000 messages. Workers are back, but many calls time out, the age of the oldest message still rises, and retention is 4 days. Some messages now reach the dead letter queue.
+
+  Diagnose it and give a recovery plan.
+examples:
+- input: 'Scenario: The Backlog Never Drains'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html
+- https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/design-interactions-in-a-distributed-system-to-mitigate-or-withstand-failures.html
+- https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html
+concepts:
+- AWS.async-decoupling
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the workers replay at full speed and overload the recovering API, so calls time out, messages return and are tried again, and the receive count pushes good messages to the dead letter queue.
+  Plan: cap concurrency to what the API can take and raise it slowly. Use backoff, for example by changing message visibility. Raise maxReceiveCount or pause redrive while recovering. Extend retention if the drain time gets close to the limit. Drop or expire messages that are now useless. Redrive the dead letter queue at a controlled rate afterwards.
+  Prevent: a circuit breaker and a tested drain calculation.
+grader: manual-review
+status: PUBLISHED
