@@ -1,0 +1,33 @@
+id: aws-22694-duplicate-invoices-after-an-outage
+technology: AWS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Duplicate Invoices After an Outage
+skills:
+- sqs
+- fifo
+- deduplication
+- idempotency
+objectives:
+- Find how duplicates passed a FIFO queue.
+statement: |-
+  After a 20 minute network outage, the producer resent all unconfirmed messages with the same deduplication ids. Some invoices were created twice.
+
+  Diagnose and prevent it.
+examples:
+- input: 'Scenario: Duplicate Invoices After an Outage'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/using-messagededuplicationid-property.html
+concepts:
+- AWS.sqs-deduplication-id
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: some messages had in fact reached the queue before the outage. The retries came more than five minutes later, outside the window, so they were treated as new.
+  Repair: find duplicates by business key and reverse them.
+  Prevent: consumer side idempotency on the invoice key with a longer retention, and a unique constraint in the database. Do not rely on the queue window for long retries.
+grader: manual-review
+status: PUBLISHED

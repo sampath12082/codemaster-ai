@@ -1,0 +1,47 @@
+id: aws-22703-a-safe-long-job-runner
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: A Safe Long Job Runner
+skills:
+- sqs
+- visibility-timeout
+- heartbeat
+- long-running-jobs
+objectives:
+- Combine heartbeat, deletion and failure handling.
+statement: Write a function that runs a long job for a message with a heartbeat. It must stop the heartbeat when the job ends, delete on success, give up if an extension fails, and respect the 12 hour ceiling.
+examples:
+- input: 'Scenario: A Safe Long Job Runner'
+  output: The message stays hidden only while the job is healthy
+reference_links:
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/working-with-messages.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html
+concepts:
+- AWS.sqs-visibility-extension
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  def run(sqs, url, msg, job, timeout=120):
+      h, start = msg['ReceiptHandle'], time.monotonic()
+      stop, lost = threading.Event(), threading.Event()
+      def beat():
+          while not stop.wait(timeout / 3):
+              if time.monotonic() - start > 11.5 * 3600:
+                  lost.set(); return
+              try:
+                  sqs.change_message_visibility(QueueUrl=url, ReceiptHandle=h, VisibilityTimeout=timeout)
+              except Exception:
+                  lost.set(); return
+      t = threading.Thread(target=beat, daemon=True); t.start()
+      try:
+          job(msg, cancelled=lost)
+          if not lost.is_set():
+              sqs.delete_message(QueueUrl=url, ReceiptHandle=h)
+      finally:
+          stop.set(); t.join()
+  The job checks cancelled at safe points. A production version would retry a failed extension before giving up.
+grader: manual-review
+status: PUBLISHED

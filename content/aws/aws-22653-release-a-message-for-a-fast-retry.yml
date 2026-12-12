@@ -1,0 +1,40 @@
+id: aws-22653-release-a-message-for-a-fast-retry
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Release a Message for a Fast Retry
+skills:
+- sqs
+- visibility-timeout
+- queues
+objectives:
+- Return a message early when a dependency is down.
+statement: Write a function that processes one received message. On success it deletes the message. If a dependency returns a temporary error, it makes the message visible again after a delay that grows with the receive count. On a permanent error it lets the message reach the dead letter queue.
+examples:
+- input: 'Scenario: Release a Message for a Fast Retry'
+  output: Temporary errors are retried with backoff; bad messages reach the DLQ
+reference_links:
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html
+concepts:
+- AWS.sqs-visibility-timeout
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  def handle(sqs, url, msg):
+      handle_ = msg['ReceiptHandle']
+      try:
+          process(msg['Body'])
+      except TemporaryError:
+          n = int(msg['Attributes']['ApproximateReceiveCount'])
+          delay = min(900, 10 * 2 ** (n - 1))
+          sqs.change_message_visibility(QueueUrl=url, ReceiptHandle=handle_, VisibilityTimeout=delay)
+          return
+      except PermanentError:
+          log_failure(msg)
+          return   # not deleted: redelivered until maxReceiveCount, then moved to the DLQ
+      sqs.delete_message(QueueUrl=url, ReceiptHandle=handle_)
+  Request the ApproximateReceiveCount attribute on receive, and set the redrive policy on the queue. Setting maxReceiveCount high enough matters, so that temporary errors do not fill the DLQ.
+grader: manual-review
+status: PUBLISHED

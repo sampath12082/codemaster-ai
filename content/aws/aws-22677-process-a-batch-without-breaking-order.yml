@@ -1,0 +1,41 @@
+id: aws-22677-process-a-batch-without-breaking-order
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Process a Batch Without Breaking Order
+skills:
+- sqs
+- fifo
+- message-group-id
+- ordering
+objectives:
+- Handle partial failure in a FIFO batch.
+statement: Write a Lambda handler for a FIFO queue event source with partial batch responses. If one message of a group fails, the later messages of the same group must not be processed in this batch, and must return to the queue. Other groups must continue.
+examples:
+- input: 'Scenario: Process a Batch Without Breaking Order'
+  output: Order kept within each group; healthy groups are not blocked
+reference_links:
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/using-messagegroupid-property.html
+concepts:
+- AWS.sqs-message-group-id
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  def handler(event, context):
+      failed_groups, failures = set(), []
+      for r in event['Records']:
+          g = r['attributes']['MessageGroupId']
+          if g in failed_groups:
+              failures.append({'itemIdentifier': r['messageId']})
+              continue
+          try:
+              process(json.loads(r['body']))
+          except Exception:
+              failed_groups.add(g)
+              failures.append({'itemIdentifier': r['messageId']})
+      return {'batchItemFailures': failures}
+  Enable ReportBatchItemFailures. Processing must be idempotent.
+grader: manual-review
+status: PUBLISHED
