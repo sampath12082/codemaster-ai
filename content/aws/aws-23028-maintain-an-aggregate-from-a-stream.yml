@@ -1,0 +1,40 @@
+id: aws-23028-maintain-an-aggregate-from-a-stream
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Maintain an Aggregate From a Stream
+skills:
+- dynamodb
+- streams
+- lambda
+- change-data-capture
+objectives:
+- Update a count safely.
+statement: Write a stream handler that keeps an order count per customer in another table and does not count a record twice when a batch is retried.
+examples:
+- input: 'Scenario: Maintain an Aggregate From a Stream'
+  output: Counts stay correct through retries
+reference_links:
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Streams.html
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Streams.Lambda.html
+concepts:
+- AWS.dynamodb-streams
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  def handler(event, context):
+      for r in event['Records']:
+          if r['eventName'] != 'INSERT': continue
+          cid = r['dynamodb']['NewImage']['customerId']['S']
+          try:
+              client.transact_write_items(TransactItems=[
+                  {'Put': {'TableName': 'Seen', 'Item': {'pk': {'S': r['eventID']}}, 'ConditionExpression': 'attribute_not_exists(pk)'}},
+                  {'Update': {'TableName': 'Counts', 'Key': {'pk': {'S': cid}}, 'UpdateExpression': 'ADD n :one',
+                              'ExpressionAttributeValues': {':one': {'N': '1'}}}}])
+          except client.exceptions.TransactionCanceledException as e:
+              if e.response['CancellationReasons'][0]['Code'] != 'ConditionalCheckFailed': raise
+  Use TTL on the Seen table.
+grader: manual-review
+status: PUBLISHED

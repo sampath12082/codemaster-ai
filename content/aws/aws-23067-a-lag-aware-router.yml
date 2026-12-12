@@ -1,0 +1,41 @@
+id: aws-23067-a-lag-aware-router
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: A Lag Aware Router
+skills:
+- rds
+- read-replicas
+- replication
+- scaling
+objectives:
+- Send reads by replica health.
+statement: Write a data source router that uses the replica for reads only while its lag is below a limit and falls back to the primary otherwise, without checking the lag on every query.
+examples:
+- input: 'Scenario: A Lag Aware Router'
+  output: Reads use the replica only while it is healthy
+reference_links:
+- https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.html
+concepts:
+- AWS.rds-read-replicas
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  class Router:
+      def __init__(self, primary, replica, lag_fn, limit=2.0, ttl=5.0):
+          self.p, self.r, self.lag_fn, self.limit, self.ttl = primary, replica, lag_fn, limit, ttl
+          self.checked, self.ok = 0.0, False
+      def reader(self):
+          now = time.monotonic()
+          if now - self.checked > self.ttl:
+              try: self.ok = self.lag_fn() <= self.limit
+              except Exception: self.ok = False
+              self.checked = now
+          return self.r if self.ok else self.p
+      def writer(self):
+          return self.p
+  Make sure the primary can take the fallback load, or shed low priority reads.
+grader: manual-review
+status: PUBLISHED

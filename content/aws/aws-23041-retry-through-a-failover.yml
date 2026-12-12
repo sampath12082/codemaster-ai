@@ -1,0 +1,39 @@
+id: aws-23041-retry-through-a-failover
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Retry Through a Failover
+skills:
+- aurora
+- failover
+- high-availability
+objectives:
+- Write resilient transaction code.
+statement: Write a function that runs a transaction and retries safely when the connection drops or the server is read only, without applying a change twice.
+examples:
+- input: 'Scenario: Retry Through a Failover'
+  output: The change is applied once even when retried
+reference_links:
+- https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Concepts.AuroraHighAvailability.html
+- https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-failover.html
+concepts:
+- AWS.aurora-failover
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  def run(pool, work, attempts=6):
+      for i in range(attempts):
+          conn = None
+          try:
+              conn = pool.get()
+              with conn.transaction():
+                  return work(conn)
+          except (ConnectionLost, ReadOnlyError):
+              if conn: pool.discard(conn)
+              time.sleep(min(2 ** i * 0.2, 5) * random.random())
+      raise Unavailable()
+  A commit can succeed although the reply is lost, so work must record a request id with a unique constraint and treat a repeat as done.
+grader: manual-review
+status: PUBLISHED

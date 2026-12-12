@@ -1,0 +1,37 @@
+id: aws-23065-routing-reads-and-writes
+technology: AWS
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Routing Reads and Writes
+skills:
+- rds
+- read-replicas
+- replication
+- scaling
+objectives:
+- Trace a simple router.
+statement: The script sends reads to a replica unless the user wrote recently. What does it print?
+reference_links:
+- https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_ReadRepl.html
+concepts:
+- AWS.rds-read-replicas
+quiz:
+  snippet: |-
+    def route(op, now, last_write, window=5):
+        if op == "write":
+            return "primary"
+        return "primary" if now - last_write < window else "replica"
+
+    print(route("write", 10, 0), route("read", 12, 10), route("read", 20, 10))
+  options:
+  - replica primary replica
+  - primary primary primary
+  - primary primary replica
+  - primary replica replica
+  answer: 2
+  explanation: Writes go to the primary. A read 2 seconds after the user's write also goes there, to see it. A read 10 seconds later can use the replica. The window must exceed the usual lag, and is a heuristic, not a guarantee.
+grader: quiz
+status: PUBLISHED

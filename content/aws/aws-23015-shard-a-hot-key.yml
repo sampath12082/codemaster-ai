@@ -1,0 +1,43 @@
+id: aws-23015-shard-a-hot-key
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Shard a Hot Key
+skills:
+- dynamodb
+- partition-key
+- sort-key
+- data-modeling
+objectives:
+- Write and read a sharded key.
+statement: Write functions that spread writes for one hot key across 10 shards and read all items back in time order.
+examples:
+- input: 'Scenario: Shard a Hot Key'
+  output: Writes spread across shards, reads merged in order
+reference_links:
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-partition-key-design.html
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-sort-keys.html
+concepts:
+- AWS.dynamodb-key-design
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  SHARDS = 10
+  def put(table, key, ts, item_id, data):
+      shard = int(hashlib.md5(item_id.encode()).hexdigest(), 16) % SHARDS
+      table.put_item(Item={'pk': f'{key}#{shard}', 'sk': f'{ts}#{item_id}', **data})
+  def read_all(table, key):
+      items = []
+      for s in range(SHARDS):
+          kwargs = {'KeyConditionExpression': Key('pk').eq(f'{key}#{s}')}
+          while True:
+              r = table.query(**kwargs)
+              items += r['Items']
+              if 'LastEvaluatedKey' not in r: break
+              kwargs['ExclusiveStartKey'] = r['LastEvaluatedKey']
+      return sorted(items, key=lambda i: i['sk'])
+  Shards can be queried in parallel. More shards raise write room and read cost.
+grader: manual-review
+status: PUBLISHED
