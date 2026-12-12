@@ -10,7 +10,7 @@ Target for every metric: 95%. Metrics below target are flagged INCOMPLETE.
 |---|---|---|---|---|---|---|---|
 | Java | 100.0% | 100.0% | 99.8% | 100.0% | 100.0% | 5736 / 5766 | COMPLETE |
 | Spring Boot | 100.0% | 100.0% | 99.6% | 100.0% | 100.0% | 2865 / 2875 | COMPLETE |
-| AWS | 100.0% | 85.5% | 86.0% | 100.0% | 84.2% | 2429 / 2463 | INCOMPLETE |
+| AWS | 100.0% | 88.2% | 88.5% | 100.0% | 87.2% | 2508 / 2542 | INCOMPLETE |
 | Distributed systems | 100.0% | 100.0% | 98.9% | 100.0% | 100.0% | 1992 / 1992 | COMPLETE |
 | Solution architecture | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 448 / 448 | COMPLETE |
 
@@ -312,7 +312,7 @@ None.
 
 **Status: INCOMPLETE.** 3 of 5 metrics are below the 95% target.
 
-Published items: 2463. Tagged: 2429. Untagged: 34. Countable concepts: 203. Versions: CURRENT.
+Published items: 2542. Tagged: 2508. Untagged: 34. Countable concepts: 203. Versions: CURRENT.
 
 Untagged items are not counted, so every number below is a lower bound until they are tagged.
 
@@ -321,10 +321,10 @@ Untagged items are not counted, so every number below is a lower bound until the
 | Metric | Achieved / possible | Value | Target | Status |
 |---|---|---|---|---|
 | Concept coverage | 203 / 203 | 100.0% | 95% | OK |
-| Question type coverage | 2429 / 2842 | 85.5% | 95% | INCOMPLETE |
-| Difficulty coverage | 1396 / 1624 | 86.0% | 95% | INCOMPLETE |
+| Question type coverage | 2507 / 2842 | 88.2% | 95% | INCOMPLETE |
+| Difficulty coverage | 1438 / 1624 | 88.5% | 95% | INCOMPLETE |
 | Version coverage | 203 / 203 | 100.0% | 95% | OK |
-| Coding challenge coverage | 171 / 203 | 84.2% | 95% | INCOMPLETE |
+| Coding challenge coverage | 177 / 203 | 87.2% | 95% | INCOMPLETE |
 
 ### Coverage by domain
 
@@ -341,39 +341,39 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 | Architecture concerns | 23 | 100.0% | 100.0% | 100.0% | OK |
 | Reference architectures | 4 | 100.0% | 100.0% | 100.0% | OK |
 | Security frameworks | 23 | 100.0% | 100.0% | 98.9% | OK |
-| AWS migration | 18 | 100.0% | 7.1% | 12.5% | INCOMPLETE |
+| AWS migration | 18 | 100.0% | 38.1% | 41.7% | INCOMPLETE |
 
 ### Question formats (Level 2)
 
 | Format | Items | Concepts with the format | Concepts without |
 |---|---|---|---|
-| MCQ | 189 | 188 | 15 |
-| MULTI_SELECT | 176 | 181 | 22 |
-| FILL_BLANK | 174 | 176 | 27 |
-| TRUE_FALSE | 182 | 173 | 30 |
-| OUTPUT_PREDICTION | 170 | 171 | 32 |
-| DEBUGGING | 171 | 171 | 32 |
-| CODE_COMPLETION | 171 | 171 | 32 |
-| CODING_CHALLENGE | 171 | 171 | 32 |
-| REFACTORING | 171 | 171 | 32 |
-| SCENARIO_INTERVIEW | 170 | 172 | 31 |
-| ARCHITECTURE_REVIEW | 171 | 171 | 32 |
-| DESIGN_DECISION | 171 | 171 | 32 |
-| PRODUCTION_DIAGNOSIS | 171 | 171 | 32 |
-| CASE_STUDY | 171 | 171 | 32 |
+| MCQ | 193 | 192 | 11 |
+| MULTI_SELECT | 180 | 185 | 18 |
+| FILL_BLANK | 179 | 181 | 22 |
+| TRUE_FALSE | 188 | 178 | 25 |
+| OUTPUT_PREDICTION | 176 | 177 | 26 |
+| DEBUGGING | 177 | 177 | 26 |
+| CODE_COMPLETION | 177 | 177 | 26 |
+| CODING_CHALLENGE | 177 | 177 | 26 |
+| REFACTORING | 177 | 177 | 26 |
+| SCENARIO_INTERVIEW | 176 | 178 | 25 |
+| ARCHITECTURE_REVIEW | 177 | 177 | 26 |
+| DESIGN_DECISION | 177 | 177 | 26 |
+| PRODUCTION_DIAGNOSIS | 177 | 177 | 26 |
+| CASE_STUDY | 177 | 177 | 26 |
 
 ### Difficulty levels (Level 3)
 
 | Level | Source | Items | Concepts with the level | Concepts without |
 |---|---|---|---|---|
-| L1 Beginner | not produced by the mapping | 164 | 164 | 39 |
-| L2 Basic | mapped from EASY | 308 | 179 | 24 |
-| L3 Intermediate | mapped from MEDIUM | 388 | 187 | 16 |
-| L4 Advanced | mapped from HARD | 374 | 182 | 21 |
-| L5 Senior Engineer | not produced by the mapping | 511 | 171 | 32 |
-| L6 Lead Engineer | not produced by the mapping | 171 | 171 | 32 |
-| L7 Architect | not produced by the mapping | 342 | 171 | 32 |
-| L8 Engineering Manager | not produced by the mapping | 171 | 171 | 32 |
+| L1 Beginner | not produced by the mapping | 170 | 170 | 33 |
+| L2 Basic | mapped from EASY | 317 | 182 | 21 |
+| L3 Intermediate | mapped from MEDIUM | 398 | 190 | 13 |
+| L4 Advanced | mapped from HARD | 386 | 188 | 15 |
+| L5 Senior Engineer | not produced by the mapping | 529 | 177 | 26 |
+| L6 Lead Engineer | not produced by the mapping | 177 | 177 | 26 |
+| L7 Architect | not produced by the mapping | 354 | 177 | 26 |
+| L8 Engineering Manager | not produced by the mapping | 177 | 177 | 26 |
 
 ### Versions
 
