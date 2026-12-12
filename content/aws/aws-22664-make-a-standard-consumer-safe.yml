@@ -1,0 +1,33 @@
+id: aws-22664-make-a-standard-consumer-safe
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Make a Standard Consumer Safe
+skills:
+- sqs
+- fifo
+- standard-queue
+- ordering
+objectives:
+- Handle duplicates and reordering in code.
+statement: Write a handler for a standard queue of account balance snapshots. Each message has accountId, version and balance. Messages can arrive twice or out of order. The stored balance must never go back to an older version.
+examples:
+- input: 'Scenario: Make a Standard Consumer Safe'
+  output: Old or repeated snapshots are ignored
+reference_links:
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-queue-types.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-fifo-queues.html
+concepts:
+- AWS.sqs-standard-fifo
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Use a conditional write:
+  table.update_item(Key={'pk': m['accountId']}, UpdateExpression='SET balance = :b, version = :v',
+      ConditionExpression='attribute_not_exists(version) OR version < :v',
+      ExpressionAttributeValues={':b': Decimal(str(m['balance'])), ':v': m['version']})
+  Catch ConditionalCheckFailedException and treat it as success, then delete the message. This handles both duplicates and late messages without a FIFO queue. It works because each message carries a full snapshot; deltas would need a different design.
+grader: manual-review
+status: PUBLISHED

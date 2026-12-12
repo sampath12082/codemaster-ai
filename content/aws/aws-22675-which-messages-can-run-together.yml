@@ -1,0 +1,48 @@
+id: aws-22675-which-messages-can-run-together
+technology: AWS
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Which Messages Can Run Together
+skills:
+- sqs
+- fifo
+- message-group-id
+- ordering
+objectives:
+- Trace parallel work across groups.
+statement: A model takes the first pending message of each group as one parallel round. What does it print?
+reference_links:
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/using-messagegroupid-property.html
+concepts:
+- AWS.sqs-message-group-id
+quiz:
+  snippet: |-
+    queue = [("a", 1), ("a", 2), ("b", 1), ("c", 1), ("b", 2)]
+
+    def rounds(q):
+        pending = list(q)
+        result = []
+        while pending:
+            seen, batch = set(), []
+            for item in pending:
+                if item[0] not in seen:
+                    seen.add(item[0])
+                    batch.append(item)
+            for item in batch:
+                pending.remove(item)
+            result.append("".join(g + str(n) for g, n in batch))
+        return result
+
+    print(rounds(queue))
+  options:
+  - '[''a1b1c1b2'', ''a2'']'
+  - '[''a1'', ''a2'', ''b1'', ''c1'', ''b2'']'
+  - '[''a1a2b1c1b2'']'
+  - '[''a1b1c1'', ''a2b2'']'
+  answer: 3
+  explanation: In the first round one message of each of the groups a, b and c can run. The second messages of a and b wait for the first ones to finish, then run together. More groups means more parallel work. The model is simpler than SQS, which can also return several messages of one group in a batch.
+grader: quiz
+status: PUBLISHED

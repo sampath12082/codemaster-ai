@@ -1,0 +1,42 @@
+id: aws-22688-which-sends-are-delivered
+technology: AWS
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Which Sends Are Delivered
+skills:
+- sqs
+- fifo
+- deduplication
+- idempotency
+objectives:
+- Apply the deduplication window.
+statement: The script models a window of 300 seconds that starts at the first accepted send of an id. What does it print?
+reference_links:
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/using-messagededuplicationid-property.html
+concepts:
+- AWS.sqs-deduplication-id
+quiz:
+  snippet: |-
+    def delivered(sends, window=300):
+        first = {}
+        out = []
+        for t, dedup_id in sends:
+            if dedup_id in first and t - first[dedup_id] < window:
+                continue
+            first[dedup_id] = t
+            out.append((t, dedup_id))
+        return out
+
+    print(delivered([(0, "a"), (100, "a"), (200, "b"), (301, "a")]))
+  options:
+  - '[(100, ''a''), (200, ''b''), (301, ''a'')]'
+  - '[(0, ''a''), (100, ''a''), (200, ''b''), (301, ''a'')]'
+  - '[(0, ''a''), (200, ''b'')]'
+  - '[(0, ''a''), (200, ''b''), (301, ''a'')]'
+  answer: 3
+  explanation: The send at 100 is inside the window of the first a, so it is dropped. b is a different id. The send at 301 is past the window, so it is delivered again. A very late retry can therefore still create a duplicate.
+grader: quiz
+status: PUBLISHED

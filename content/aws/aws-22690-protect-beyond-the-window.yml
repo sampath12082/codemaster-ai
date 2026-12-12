@@ -1,0 +1,39 @@
+id: aws-22690-protect-beyond-the-window
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Protect Beyond the Window
+skills:
+- sqs
+- fifo
+- deduplication
+- idempotency
+objectives:
+- Add consumer side deduplication.
+statement: A producer can retry a message hours later. Write the consumer logic that applies each event once, using DynamoDB, and keeps the table from growing forever.
+examples:
+- input: 'Scenario: Protect Beyond the Window'
+  output: A repeated event has no second effect
+reference_links:
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/using-messagededuplicationid-property.html
+concepts:
+- AWS.sqs-deduplication-id
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  def apply_once(event):
+      try:
+          client.transact_write_items(TransactItems=[
+              {'Put': {'TableName': 'Processed', 'Item': {'pk': {'S': event['eventId']}, 'ttl': {'N': str(int(time.time()) + 7 * 86400)}},
+                       'ConditionExpression': 'attribute_not_exists(pk)'}},
+              business_update(event),
+          ])
+      except client.exceptions.TransactionCanceledException as e:
+          if e.response['CancellationReasons'][0]['Code'] == 'ConditionalCheckFailed':
+              return   # already applied
+          raise
+  The marker and the change commit together. TTL removes old markers. Choose the retention longer than the longest possible retry.
+grader: manual-review
+status: PUBLISHED

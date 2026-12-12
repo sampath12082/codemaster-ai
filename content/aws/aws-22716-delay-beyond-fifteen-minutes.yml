@@ -1,0 +1,38 @@
+id: aws-22716-delay-beyond-fifteen-minutes
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Delay Beyond Fifteen Minutes
+skills:
+- sqs
+- delay-queues
+- message-timers
+- scheduling
+objectives:
+- Chain delays for a longer wait.
+statement: Write a consumer that handles a message with a runAt timestamp on a standard queue. If the time has not come, it must requeue with the largest useful delay, and run the job once the time is reached. State one better alternative.
+examples:
+- input: 'Scenario: Delay Beyond Fifteen Minutes'
+  output: The job runs at or shortly after runAt
+reference_links:
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-delay-queues.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-message-timers.html
+concepts:
+- AWS.sqs-delay-timers
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  def handle(msg):
+      job = json.loads(msg['Body'])
+      wait = job['runAt'] - time.time()
+      if wait > 0:
+          sqs.send_message(QueueUrl=url, MessageBody=msg['Body'], DelaySeconds=min(900, math.ceil(wait)))
+      else:
+          run_once(job['jobId'], job)
+      sqs.delete_message(QueueUrl=url, ReceiptHandle=msg['ReceiptHandle'])
+  run_once must be idempotent, since a crash between send and delete creates a second copy, and copies can multiply.
+  Better: an EventBridge Scheduler one-time schedule, which needs no hops and can be cancelled.
+grader: manual-review
+status: PUBLISHED
