@@ -1,0 +1,52 @@
+id: aws-22582-a-small-pattern-matcher
+technology: AWS
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: A Small Pattern Matcher
+skills:
+- eventbridge
+- events
+- event-patterns
+- routing
+objectives:
+- Trace how an event pattern selects events.
+statement: The script is a small model of pattern matching. What does it print?
+reference_links:
+- https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-rules.html
+- https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-event-patterns.html
+- https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-rule-dlq.html
+concepts:
+- AWS.eventbridge-rules
+quiz:
+  snippet: |-
+    def matches(pattern, event):
+        for key, rule in pattern.items():
+            if key not in event:
+                return False
+            if isinstance(rule, dict):
+                if not matches(rule, event[key]):
+                    return False
+            elif event[key] not in rule:
+                return False
+        return True
+
+    pattern = {"source": ["shop"], "detail": {"status": ["FAILED", "CANCELLED"]}}
+    events = [
+        {"source": "shop", "detail": {"status": "FAILED", "total": 5}},
+        {"source": "shop", "detail": {"status": "failed"}},
+        {"source": "shop", "detail": {"total": 9}},
+        {"source": "shop", "region": "eu", "detail": {"status": "CANCELLED"}},
+    ]
+    print([matches(pattern, e) for e in events])
+  options:
+  - '[True, False, True, True]'
+  - '[True, False, False, True]'
+  - '[True, True, False, True]'
+  - '[False, False, False, True]'
+  answer: 1
+  explanation: The first event matches, and the extra total field is ignored. The second fails because failed differs in case from FAILED. The third has no status field. The fourth matches through CANCELLED, and the extra region field is ignored.
+grader: quiz
+status: PUBLISHED

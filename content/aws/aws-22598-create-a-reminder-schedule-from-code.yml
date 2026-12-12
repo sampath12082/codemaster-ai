@@ -1,0 +1,43 @@
+id: aws-22598-create-a-reminder-schedule-from-code
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Create a Reminder Schedule From Code
+skills:
+- eventbridge
+- scheduler
+- cron
+- scheduling
+objectives:
+- Write code that creates a self cleaning one-time schedule.
+statement: Write a Python function with boto3 that creates a one-time reminder for an appointment id at a given local time and time zone. It must send the id to an SQS queue, delete itself after running, retry failed deliveries and use a dead letter queue. Calling the function twice for the same appointment must not create two reminders.
+examples:
+- input: 'Scenario: Create a Reminder Schedule From Code'
+  output: One schedule per appointment, which removes itself after it runs
+reference_links:
+- https://docs.aws.amazon.com/scheduler/latest/UserGuide/what-is-scheduler.html
+- https://docs.aws.amazon.com/scheduler/latest/UserGuide/schedule-types.html
+- https://docs.aws.amazon.com/scheduler/latest/UserGuide/managing-targets.html
+concepts:
+- AWS.eventbridge-scheduler
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  def create_reminder(client, appt_id, when, tz, queue_arn, role_arn, dlq_arn):
+      try:
+          client.create_schedule(
+              Name=f'reminder-{appt_id}',
+              ScheduleExpression=f"at({when:%Y-%m-%dT%H:%M:%S})",
+              ScheduleExpressionTimezone=tz,
+              FlexibleTimeWindow={'Mode': 'OFF'},
+              ActionAfterCompletion='DELETE',
+              Target={'Arn': queue_arn, 'RoleArn': role_arn, 'Input': json.dumps({'appointmentId': appt_id}),
+                      'RetryPolicy': {'MaximumRetryAttempts': 10, 'MaximumEventAgeInSeconds': 3600},
+                      'DeadLetterConfig': {'Arn': dlq_arn}})
+      except client.exceptions.ConflictException:
+          pass  # already exists: call update_schedule if the time changed
+  The name is derived from the id, so it is unique per appointment. The consumer must still be idempotent. The appointment id must use only characters allowed in a schedule name.
+grader: manual-review
+status: PUBLISHED

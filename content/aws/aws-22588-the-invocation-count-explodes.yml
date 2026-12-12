@@ -1,0 +1,37 @@
+id: aws-22588-the-invocation-count-explodes
+technology: AWS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: The Invocation Count Explodes
+skills:
+- eventbridge
+- events
+- event-patterns
+- routing
+objectives:
+- Find and stop an event loop.
+statement: |-
+  A rule matches object tagging changes for a bucket and runs a function that adds a tag to the same object. After the deploy, Lambda invocations and the bill climb without stopping, and other functions start to be throttled.
+
+  Diagnose it, stop it safely and prevent a repeat.
+examples:
+- input: 'Scenario: The Invocation Count Explodes'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-rules.html
+- https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-event-patterns.html
+- https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-rule-dlq.html
+concepts:
+- AWS.eventbridge-rules
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: a loop. The function's tag write raises another tagging event, which the rule matches again.
+  Stop: disable the rule, or set the function's reserved concurrency to zero. Disabling the rule is the smaller change.
+  Confirm: MatchedEvents and Invocations rise together for the same objects.
+  Fix: make the pattern exclude the function's own writes, for example by the requester, or skip objects that already carry the tag. Make the function do nothing when there is nothing to change.
+  Prevent: reserved concurrency as a blast radius limit, budget and invocation alarms, and a review of any consumer that writes to its own source.
+grader: manual-review
+status: PUBLISHED

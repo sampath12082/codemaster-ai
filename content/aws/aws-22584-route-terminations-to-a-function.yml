@@ -1,0 +1,34 @@
+id: aws-22584-route-terminations-to-a-function
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Route Terminations to a Function
+skills:
+- eventbridge
+- events
+- event-patterns
+- routing
+objectives:
+- Create a rule, a target and the permission with the CLI.
+statement: Write the AWS CLI commands that send every EC2 instance termination on the default bus to a Lambda function called audit-terminations. Include the event pattern, the target with a dead letter queue, and the permission that lets the rule invoke the function.
+examples:
+- input: 'Scenario: Route Terminations to a Function'
+  output: A terminated instance results in one invocation of the function
+reference_links:
+- https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-rules.html
+- https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-event-patterns.html
+- https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-rule-dlq.html
+concepts:
+- AWS.eventbridge-rules
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Pattern: {"source":["aws.ec2"],"detail-type":["EC2 Instance State-change Notification"],"detail":{"state":["terminated"]}}
+  aws events put-rule --name ec2-terminated --event-pattern file://pattern.json
+  aws events put-targets --rule ec2-terminated --targets '[{"Id":"audit","Arn":"FUNCTION_ARN","DeadLetterConfig":{"Arn":"DLQ_ARN"}}]'
+  aws lambda add-permission --function-name audit-terminations --statement-id ec2-terminated --action lambda:InvokeFunction --principal events.amazonaws.com --source-arn RULE_ARN
+  The dead letter queue policy must also allow events.amazonaws.com to send messages.
+grader: manual-review
+status: PUBLISHED
