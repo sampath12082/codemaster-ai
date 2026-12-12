@@ -1,0 +1,36 @@
+id: aws-22729-build-a-fan-out-with-code
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Build a Fan Out With Code
+skills:
+- sns
+- sqs
+- fan-out
+- pub-sub
+objectives:
+- Create a topic, queues and subscriptions.
+statement: Write a boto3 script that creates a topic and two queues, billing and shipping, lets the topic send to them, and subscribes each with raw message delivery. It should be safe to run twice.
+examples:
+- input: 'Scenario: Build a Fan Out With Code'
+  output: Both queues receive every published message
+reference_links:
+- https://docs.aws.amazon.com/sns/latest/dg/sns-common-scenarios.html
+- https://docs.aws.amazon.com/sns/latest/dg/sns-sqs-as-subscriber.html
+concepts:
+- AWS.sns-fanout
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  topic = sns.create_topic(Name='orders')['TopicArn']
+  for name in ('billing', 'shipping'):
+      url = sqs.create_queue(QueueName=name)['QueueUrl']
+      arn = sqs.get_queue_attributes(QueueUrl=url, AttributeNames=['QueueArn'])['Attributes']['QueueArn']
+      policy = {'Version': '2012-10-17', 'Statement': [{'Effect': 'Allow', 'Principal': {'Service': 'sns.amazonaws.com'}, 'Action': 'sqs:SendMessage', 'Resource': arn, 'Condition': {'ArnEquals': {'aws:SourceArn': topic}}}]}
+      sqs.set_queue_attributes(QueueUrl=url, Attributes={'Policy': json.dumps(policy)})
+      sns.subscribe(TopicArn=topic, Protocol='sqs', Endpoint=arn, Attributes={'RawMessageDelivery': 'true'})
+  Creating a topic or queue with the same name and attributes returns the existing one, and subscribing the same endpoint again returns the same subscription.
+grader: manual-review
+status: PUBLISHED

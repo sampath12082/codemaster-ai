@@ -1,0 +1,38 @@
+id: aws-22781-write-a-publisher-that-hides-the-choice
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Write a Publisher That Hides the Choice
+skills:
+- sns
+- sqs
+- eventbridge
+- kinesis
+- service-selection
+objectives:
+- Abstract publishing behind a function.
+statement: Write a publish_event function that sends a domain event to an SNS topic with an eventType attribute, rejects events without an id, and batches up to the service limit. Say what a consumer must do.
+examples:
+- input: 'Scenario: Write a Publisher That Hides the Choice'
+  output: Events published in batches, with failures surfaced
+reference_links:
+- https://docs.aws.amazon.com/sns/latest/dg/welcome.html
+- https://docs.aws.amazon.com/decision-guides/latest/sns-or-sqs-or-eventbridge/sns-or-sqs-or-eventbridge.html
+concepts:
+- AWS.sns-messaging-choice
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  def publish_events(events):
+      for e in events:
+          if 'id' not in e: raise ValueError('id required')
+      for i in range(0, len(events), 10):
+          chunk = events[i:i+10]
+          r = sns.publish_batch(TopicArn=TOPIC, PublishBatchRequestEntries=[{'Id': str(n), 'Message': json.dumps(e),
+              'MessageAttributes': {'eventType': {'DataType': 'String', 'StringValue': e['type']}}} for n, e in enumerate(chunk)])
+          if r.get('Failed'): raise RuntimeError(r['Failed'])
+  Production code retries only the failed entries. Consumers subscribe their own queue and are idempotent on id. A batch is also limited by total payload size.
+grader: manual-review
+status: PUBLISHED
