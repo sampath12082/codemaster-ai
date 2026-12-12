@@ -1,0 +1,38 @@
+id: aws-23183-audit-replication-status
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Audit Replication Status
+skills:
+- s3
+- replication
+- object-ownership
+- cross-account
+objectives:
+- Report objects that have not replicated.
+statement: Write a script that walks a list of keys, reads each object's replication status and reports those that failed or are still pending after one hour.
+examples:
+- input: 'Scenario: Audit Replication Status'
+  output: A list of failed, stuck and unmatched keys
+reference_links:
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication.html
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication-change-owner.html
+concepts:
+- AWS.s3-replication-ownership
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  def audit(s3, bucket, keys, now):
+      report = {'FAILED': [], 'STUCK': [], 'MISSING': []}
+      for k in keys:
+          h = s3.head_object(Bucket=bucket, Key=k)
+          st = h.get('ReplicationStatus')
+          if st == 'FAILED': report['FAILED'].append(k)
+          elif st == 'PENDING' and now - h['LastModified'] > timedelta(hours=1): report['STUCK'].append(k)
+          elif st is None: report['MISSING'].append(k)
+      return report
+  Paginate the key listing, throttle the calls and prefer S3 Inventory with the replication status field for large buckets.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,37 @@
+id: aws-23196-a-stable-shard-function
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: A Stable Shard Function
+skills:
+- s3
+- performance
+- prefixes
+- request-rates
+objectives:
+- Spread keys deterministically.
+statement: Write a function that builds an object key with one of N shard prefixes, the same every time for the same record ID, and a function that lists a day across all shards.
+examples:
+- input: 'Scenario: A Stable Shard Function'
+  output: Keys spread across shards and listable by day
+reference_links:
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/optimizing-performance.html
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/optimizing-performance-guidelines.html
+concepts:
+- AWS.s3-request-rate-prefixes
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  def key_for(record_id, day, n=16):
+      shard = int(hashlib.sha256(record_id.encode()).hexdigest(), 16) % n
+      return f'data/{shard:02d}/{day}/{record_id}'
+  def list_day(s3, bucket, day, n=16):
+      pages = s3.get_paginator('list_objects_v2')
+      for i in range(n):
+          for p in pages.paginate(Bucket=bucket, Prefix=f'data/{i:02d}/{day}/'):
+              yield from p.get('Contents', [])
+  Do not use the built-in hash, which changes between processes. Changing N needs a plan for old keys.
+grader: manual-review
+status: PUBLISHED
