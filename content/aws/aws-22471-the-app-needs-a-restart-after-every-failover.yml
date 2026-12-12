@@ -1,0 +1,34 @@
+id: aws-22471-the-app-needs-a-restart-after-every-failover
+technology: AWS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: The App Needs a Restart After Every Failover
+skills:
+- rds
+- multi-az
+- high-availability
+objectives:
+- Find why an application keeps connecting to the old primary after a failover.
+statement: |-
+  A Java service uses a Multi-AZ RDS instance through its endpoint name. After each failover test, the database is healthy again in about two minutes, but the service keeps failing with connection errors until someone restarts it. The team found this line in the JVM security settings: `networkaddress.cache.ttl=-1`. The pool opens connections at start and keeps them for as long as they work.
+
+  Find the cause and describe the fix and how you would confirm it.
+examples:
+- input: 'Scenario: The App Needs a Restart After Every Failover'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.html
+- https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/multi-az-db-clusters-concepts.html
+- https://docs.aws.amazon.com/cli/latest/reference/rds/reboot-db-instance.html
+concepts:
+- AWS.rds-multi-az
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the value -1 tells the JVM to cache a resolved address forever. After the failover the endpoint name points to a new address, but the JVM keeps returning the old one. The pool also keeps broken connections and does not test them.
+  Fix: set a short cache, such as 30 seconds or less. Set a maximum connection lifetime and a validation check in the pool, so dead connections are removed and new ones are opened. Add a retry for short connection errors.
+  Confirm: in a test account run reboot-db-instance with --force-failover while the service handles traffic. Errors should stop within a few minutes without a restart.
+grader: manual-review
+status: PUBLISHED

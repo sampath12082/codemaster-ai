@@ -1,0 +1,45 @@
+id: aws-22470-a-cached-address-after-failover
+technology: AWS
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: A Cached Address After Failover
+skills:
+- rds
+- multi-az
+- high-availability
+objectives:
+- Trace a client that caches a database address and find when it is stale.
+statement: The script models a client that keeps a database address for CACHE_SECONDS before it looks it up again. The database address changes at second 160, when a failover finishes. The client first looks it up at second 0. What does the script print?
+reference_links:
+- https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.html
+- https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/multi-az-db-clusters-concepts.html
+- https://docs.aws.amazon.com/cli/latest/reference/rds/reboot-db-instance.html
+concepts:
+- AWS.rds-multi-az
+quiz:
+  snippet: |-
+    CACHE_SECONDS = 300
+    address_changes = {0: "10.0.1.5", 160: "10.0.2.9"}
+
+    def real(t):
+        return address_changes[max(k for k in address_changes if k <= t)]
+
+    cached, cached_at = real(0), 0
+    result = []
+    for t in (100, 200, 400):
+        if t - cached_at >= CACHE_SECONDS:
+            cached, cached_at = real(t), t
+        result.append(cached == real(t))
+    print(result)
+  options:
+  - '[True, False, True]'
+  - '[True, True, True]'
+  - '[True, False, False]'
+  - '[False, False, True]'
+  answer: 0
+  explanation: Trace it. At 100 the client still holds the address from second 0, and the real address has not changed yet, so True. At 200 only 200 seconds have passed since the lookup, which is less than 300, so the client keeps 10.0.1.5. The real address is now 10.0.2.9, so False. At 400 the cache is older than 300 seconds, so the client looks up again and gets 10.0.2.9, so True. The output is [True, False, True]. The lesson is that a failover is not the end of the outage for a client that caches the address. Keep DNS caches short, or let the driver reconnect on errors.
+grader: quiz
+status: PUBLISHED

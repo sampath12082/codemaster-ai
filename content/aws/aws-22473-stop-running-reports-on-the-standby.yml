@@ -1,0 +1,35 @@
+id: aws-22473-stop-running-reports-on-the-standby
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Stop Running Reports on the Standby
+skills:
+- rds
+- multi-az
+- high-availability
+objectives:
+- Change a design that wrongly counts on the Multi-AZ standby for reads.
+statement: |-
+  A team runs one Multi-AZ MySQL instance. Their plan says: nightly reports will read from the standby, so the primary stays fast. The plan fails when they try to connect to the standby.
+
+  Refactor the design so the reports run without hurting the primary, and keep the high availability. Say what you keep, what you add and what you check.
+examples:
+- input: 'Scenario: Stop Running Reports on the Standby'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.html
+- https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/multi-az-db-clusters-concepts.html
+- https://docs.aws.amazon.com/cli/latest/reference/rds/reboot-db-instance.html
+concepts:
+- AWS.rds-multi-az
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Keep: the Multi-AZ setting, for failover. The standby cannot be reached, so it is not part of the reporting path.
+  Add: a read replica for the reports, with its own endpoint. Point the reporting jobs at that endpoint. Size the replica for the report load.
+  Optionally move to a Multi-AZ DB cluster, where two standbys serve reads through a reader endpoint.
+  Check: replica lag is within what the reports can accept, the primary CPU drops during the report window, and the reports use the replica endpoint, not the primary.
+grader: manual-review
+status: PUBLISHED
