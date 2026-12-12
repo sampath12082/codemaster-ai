@@ -1,0 +1,36 @@
+id: aws-22547-review-a-cross-region-transaction-design
+technology: AWS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review a Cross Region Transaction Design
+skills:
+- dynamodb
+- global-tables
+- multi-region
+- replication
+objectives:
+- Review a design that expects atomic updates across Regions.
+statement: |-
+  A design writes a transaction in us-east-1 that moves money between two items of a global table, and assumes that eu-west-1 will always show both changes together. A job in eu-west-1 reads balances right after the write and makes decisions.
+
+  Review the design and list the changes you would ask for.
+examples:
+- input: 'Scenario: Review a Cross Region Transaction Design'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/GlobalTables.html
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/globaltables_HowItWorks.html
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/V2globaltables_reqs_bestpractices.html
+concepts:
+- AWS.dynamodb-global-tables
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Finding: a transaction is atomic in the Region where it ran. In other Regions the changes arrive as separate item changes, so a reader may see one item changed and not the other for a short time.
+  Changes: make the decision logic read from the same Region as the write, or tolerate the delay with a check that both parts are present. Use idempotent events and a version or a state on the transfer item.
+  Also: avoid writes to the same item from two Regions, use conditional writes, and route a given account to one home Region.
+  Test: simulate a delay in replication and check what the job decides.
+grader: manual-review
+status: PUBLISHED

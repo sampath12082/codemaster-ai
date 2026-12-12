@@ -1,0 +1,44 @@
+id: aws-22556-place-an-order-and-reserve-stock
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Place an Order and Reserve Stock
+skills:
+- dynamodb
+- transactions
+- acid
+- conditional-writes
+objectives:
+- Write the CLI call that writes an order and lowers stock atomically.
+statement: |-
+  Write an AWS CLI command and the JSON file for it. The transaction must do two things.
+
+  1. Put an item in the Orders table with pk=o-1001 and qty=2, only if it does not already exist.
+  2. Subtract 2 from the stock attribute of the item pk=sku-7 in the Stock table, only if stock is at least 2.
+
+  Use a client request token of o-1001. Name the exception you handle when the stock is too low.
+
+  Expected result: either both writes happen, or neither does.
+examples:
+- input: 'Scenario: Place an Order and Reserve Stock'
+  output: Both writes applied together, or a TransactionCanceledException
+reference_links:
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/transactions.html
+- https://docs.aws.amazon.com/amazondynamodb/latest/APIReference/API_TransactWriteItems.html
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/transaction-apis.html
+concepts:
+- AWS.dynamodb-transactions
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  tx.json:
+  [
+   {"Put": {"TableName": "Orders", "Item": {"pk": {"S": "o-1001"}, "qty": {"N": "2"}}, "ConditionExpression": "attribute_not_exists(pk)"}},
+   {"Update": {"TableName": "Stock", "Key": {"pk": {"S": "sku-7"}}, "UpdateExpression": "SET stock = stock - :q", "ConditionExpression": "stock >= :q", "ExpressionAttributeValues": {":q": {"N": "2"}}}}
+  ]
+  Command: aws dynamodb transact-write-items --transact-items file://tx.json --client-request-token o-1001
+  Exception: TransactionCanceledException. The CancellationReasons list shows ConditionalCheckFailed for the stock action when stock is too low.
+grader: manual-review
+status: PUBLISHED

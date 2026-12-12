@@ -1,0 +1,42 @@
+id: aws-22528-build-a-usage-plan-for-one-customer
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Build a Usage Plan for One Customer
+skills:
+- api-gateway
+- throttling
+- usage-plans
+- rate-limiting
+objectives:
+- Write the CLI steps that create a plan and attach a key.
+statement: |-
+  Write AWS CLI commands that do this, in us-east-1.
+
+  1. Create a usage plan named gold for API abc123, stage prod, with a rate of 50 requests per second, a burst of 100 and a quota of 10000 requests per MONTH.
+  2. Create an enabled API key named acme.
+  3. Link the key to the plan.
+
+  Use shell variables for ids. Then say which setting on the methods makes API Gateway check the key.
+
+  Expected result: calls that send the key follow the plan.
+examples:
+- input: 'Scenario: Build a Usage Plan for One Customer'
+  output: A key linked to a plan with rate, burst and quota
+reference_links:
+- https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-request-throttling.html
+- https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-api-usage-plans.html
+- https://docs.aws.amazon.com/apigateway/latest/developerguide/limits.html
+concepts:
+- AWS.api-gateway-throttling
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  PLAN_ID=$(aws apigateway create-usage-plan --name gold --throttle burstLimit=100,rateLimit=50 --quota limit=10000,period=MONTH --api-stages apiId=abc123,stage=prod --query id --output text)
+  KEY_ID=$(aws apigateway create-api-key --name acme --enabled --query id --output text)
+  aws apigateway create-usage-plan-key --usage-plan-id $PLAN_ID --key-id $KEY_ID --key-type API_KEY
+  Method setting: set apiKeyRequired to true on each method, and deploy the stage. Without that, the key is not checked and the plan is not applied. Clients send the key in the x-api-key header.
+grader: manual-review
+status: PUBLISHED

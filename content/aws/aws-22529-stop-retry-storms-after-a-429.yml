@@ -1,0 +1,38 @@
+id: aws-22529-stop-retry-storms-after-a-429
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Stop Retry Storms After a 429
+skills:
+- api-gateway
+- throttling
+- usage-plans
+- rate-limiting
+objectives:
+- Change client retry code that makes throttling worse.
+statement: |-
+  A client library retries a failed call at once, up to 10 times, with no wait, for every error including 429 and 400. At peak, thousands of clients do this, and the throttling gets worse. The team asks for a refactor.
+
+  Describe the new retry design in words and short steps.
+examples:
+- input: 'Scenario: Stop Retry Storms After a 429'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-request-throttling.html
+- https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-api-usage-plans.html
+- https://docs.aws.amazon.com/apigateway/latest/developerguide/limits.html
+concepts:
+- AWS.api-gateway-throttling
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Retry only errors that can pass: 429, 5xx and network timeouts. Do not retry 400 or 403.
+  Use exponential backoff with a base delay, a cap on the delay and full jitter, which means a random wait between zero and the current delay. Limit the tries, for example to 5.
+  Honour a Retry-After header if the server sends one.
+  Add a client side limiter or circuit breaker, so a client stops calling for a short time after repeated failures.
+  Use the AWS SDK retry mode where the client is an SDK client.
+  Measure the 429 rate and the retry count per request after the change.
+grader: manual-review
+status: PUBLISHED

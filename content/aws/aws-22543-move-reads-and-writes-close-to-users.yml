@@ -1,0 +1,36 @@
+id: aws-22543-move-reads-and-writes-close-to-users
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Move Reads and Writes Close to Users
+skills:
+- dynamodb
+- global-tables
+- multi-region
+- replication
+objectives:
+- Change a single Region table design to serve users in two continents.
+statement: |-
+  An app keeps one DynamoDB table in us-east-1. Users in Europe see 150 ms extra latency on each call, and a Region outage would stop the app. The app reads an item, changes it and writes it back.
+
+  Refactor the design to use a global table. Say what changes in the table, the app and the data model.
+examples:
+- input: 'Scenario: Move Reads and Writes Close to Users'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/GlobalTables.html
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/globaltables_HowItWorks.html
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/V2globaltables_reqs_bestpractices.html
+concepts:
+- AWS.dynamodb-global-tables
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Table: add a replica in eu-west-1 and deploy the app stack in both Regions. Route users to the nearest Region with Route 53 latency routing or Global Accelerator.
+  App: use the local Region endpoint for reads and writes. Add a health check and a failover path to the other Region.
+  Data model: avoid read, change and write back on the same item from two Regions. Use conditional writes with a version attribute, keep one writer Region per item when possible, and split counters by Region.
+  Test: write in both Regions, check the latency, and run a failover test.
+grader: manual-review
+status: PUBLISHED

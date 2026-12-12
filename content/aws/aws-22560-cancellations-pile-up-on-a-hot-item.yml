@@ -1,0 +1,35 @@
+id: aws-22560-cancellations-pile-up-on-a-hot-item
+technology: AWS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Cancellations Pile Up on a Hot Item
+skills:
+- dynamodb
+- transactions
+- acid
+- conditional-writes
+objectives:
+- Find why transactions are cancelled and costs rise.
+statement: |-
+  After a team moved all writes to transactions, the write bill roughly doubled. During a sale, many calls fail with TransactionCanceledException and the reason TransactionConflict. Almost every transaction updates the stock row of one popular product.
+
+  Diagnose the cause and give the steps to fix it.
+examples:
+- input: 'Scenario: Cancellations Pile Up on a Hot Item'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/transactions.html
+- https://docs.aws.amazon.com/amazondynamodb/latest/APIReference/API_TransactWriteItems.html
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/transaction-apis.html
+concepts:
+- AWS.dynamodb-transactions
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the bill doubles because each transactional write uses twice the capacity. The conflicts come from many transactions touching the same hot item at once. A transaction that finds another one in progress on the item is cancelled with TransactionConflict.
+  Steps: use plain conditional writes where only one item is changed. Keep transactions for multi item invariants. Reduce contention on the hot item by sharding the stock count into several items, or by reserving stock in batches. Retry conflicts with backoff and jitter, and use the client request token.
+  Prevent: metrics for TransactionConflict, throttles and consumed capacity, and a load test before a sale.
+grader: manual-review
+status: PUBLISHED

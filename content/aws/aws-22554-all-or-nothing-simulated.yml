@@ -1,0 +1,49 @@
+id: aws-22554-all-or-nothing-simulated
+technology: AWS
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: All or Nothing, Simulated
+skills:
+- dynamodb
+- transactions
+- acid
+- conditional-writes
+objectives:
+- Trace a transfer that is cancelled and rolled back.
+statement: The script models a transaction with a rollback. Account A starts with 50 and B with 10. What does the script print?
+reference_links:
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/transactions.html
+- https://docs.aws.amazon.com/amazondynamodb/latest/APIReference/API_TransactWriteItems.html
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/transaction-apis.html
+concepts:
+- AWS.dynamodb-transactions
+quiz:
+  snippet: |-
+    accounts = {"A": 50, "B": 10}
+
+    def transfer(src, dst, amount):
+        snapshot = dict(accounts)
+        try:
+            accounts[src] -= amount
+            if accounts[src] < 0:
+                raise ValueError("insufficient")
+            accounts[dst] += amount
+            return "ok"
+        except ValueError:
+            accounts.clear()
+            accounts.update(snapshot)
+            return "cancelled"
+
+    print(transfer("A", "B", 30), transfer("A", "B", 30), accounts)
+  options:
+  - 'ok ok {''A'': -10, ''B'': 70}'
+  - 'cancelled cancelled {''A'': 50, ''B'': 10}'
+  - 'ok cancelled {''A'': -10, ''B'': 40}'
+  - 'ok cancelled {''A'': 20, ''B'': 40}'
+  answer: 3
+  explanation: 'The first transfer moves 30, so A is 20 and B is 40. The second would make A negative, so it raises an error and the snapshot is restored. A stays 20 and B stays 40, and the call returns cancelled. A DynamoDB transaction does the same job: the failed condition cancels all the actions, and no partial change is visible.'
+grader: quiz
+status: PUBLISHED

@@ -1,0 +1,36 @@
+id: aws-22541-a-counter-loses-updates
+technology: AWS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: A Counter Loses Updates
+skills:
+- dynamodb
+- global-tables
+- multi-region
+- replication
+objectives:
+- Find why a counter shows too small a value in a global table.
+statement: |-
+  A game keeps a score counter in one item of a global table. Players in two Regions add points with an update expression, SET score = score + :n. Over a day the score is lower than the sum of all points.
+
+  Find the cause. Describe two fixes.
+examples:
+- input: 'Scenario: A Counter Loses Updates'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/GlobalTables.html
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/globaltables_HowItWorks.html
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/V2globaltables_reqs_bestpractices.html
+concepts:
+- AWS.dynamodb-global-tables
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: each Region applies the add on its local copy. Replication then copies the whole item value, and last writer wins keeps only one of the changes when the two Regions write at nearly the same time. The other increment is lost.
+  Fix 1: give each Region its own counter item or attribute, such as score_us and score_eu, and write only the local one. Add them when reading.
+  Fix 2: send all writes for one item to one home Region, for example by player home Region, and read elsewhere.
+  Also: log each point event as its own item with a unique id, and total them, because separate items never conflict.
+grader: manual-review
+status: PUBLISHED

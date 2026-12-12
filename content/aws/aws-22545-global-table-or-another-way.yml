@@ -1,0 +1,37 @@
+id: aws-22545-global-table-or-another-way
+technology: AWS
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Global Table or Another Way
+skills:
+- dynamodb
+- global-tables
+- multi-region
+- replication
+objectives:
+- Choose a multi-Region data design for a checkout service.
+statement: |-
+  A checkout service must survive the loss of one Region and answer users in two continents. The data is orders, which are written once and rarely changed, and a stock count that is updated often. Options: a DynamoDB global table, one Region table with cross Region backups, or a global table for orders with the stock count owned by one Region.
+
+  Choose and defend a design. Cover consistency, conflicts, recovery and cost.
+examples:
+- input: 'Scenario: Global Table or Another Way'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/GlobalTables.html
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/globaltables_HowItWorks.html
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/V2globaltables_reqs_bestpractices.html
+concepts:
+- AWS.dynamodb-global-tables
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Orders: global table. Each order has a unique id, is written in one Region and read in the other, so conflicts are rare and local reads are fast.
+  Stock count: the count is the same item changed from both Regions, which would lose updates. Keep one owner Region for each product, or split the count by Region and rebalance. Use conditional updates.
+  Recovery: point in time recovery for mistakes, and a failover drill for Region loss. Backups alone give a slow recovery.
+  Cost: replicated writes cost in every Region, plus storage and data transfer. Estimate the write rate times the number of replicas.
+  Trade off: the design accepts a second or so of lag for local speed and a Region level failover.
+grader: manual-review
+status: PUBLISHED
