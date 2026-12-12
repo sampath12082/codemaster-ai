@@ -317,11 +317,13 @@ export function Problem({ id, trackId = null }: { id: string; trackId?: string |
     <>
       {isCode(question) && (
         <section className="workspace">
-          {question.signature
-            ? <p className="muted">Write the body of the method below. Its signature and parameters are in the statement.</p>
-            : <p className="muted">Write the whole Java file, with its package line. Your code runs against the requests in the statement.</p>}
+          {question.technology === 'SQL_SERVER'
+            ? <p className="muted">Write a T-SQL query. It runs on SQL Server against the tables in the statement.</p>
+            : question.signature
+              ? <p className="muted">Write the body of the method below. Its signature and parameters are in the statement.</p>
+              : <p className="muted">Write the whole Java file, with its package line. Your code runs against the requests in the statement.</p>}
           <Editor
-            label={question.signature ? 'Solution code' : 'Full Java file'}
+            label={question.technology === 'SQL_SERVER' ? 'SQL query' : question.signature ? 'Solution code' : 'Full Java file'}
             value={code}
             onChange={edit}
             language={languageFor(question.technology)}
@@ -343,7 +345,14 @@ export function Problem({ id, trackId = null }: { id: string; trackId?: string |
             </button>
           </div>
           {error && <p role="alert" className="error">{error}</p>}
-          <TestResults questionId={id} code={code} result={result} busy={busy} onRun={runSamples} />
+          <TestResults
+            questionId={id}
+            code={code}
+            result={result}
+            busy={busy}
+            onRun={runSamples}
+            customInput={question.technology !== 'SQL_SERVER'}
+          />
           {/* Solved means a graded submission passed, so sample runs never unlock it. The server checks the same. */}
           {offersReferenceSolution(question, status === 'solved') && (
             <ReferenceSolution questionId={question.id} />

@@ -17,6 +17,7 @@ import com.codemaster.assessment.AssessmentParser;
 import com.codemaster.quiz.QuizKey;
 import com.codemaster.quiz.QuizParser;
 import com.codemaster.runner.HttpCheck;
+import com.codemaster.runner.SqlTest;
 import com.codemaster.runner.TestCase;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -197,6 +198,11 @@ public class QuestionCatalog {
                     str(raw.get("reference_solution")),
                     httpChecks((List<Object>) raw.getOrDefault("tests", List.of())));
         }
+        if ("sql-server-docker".equals(grader)) {
+            return new Grading(view.id(), view.technology(), null, List.of(), grader,
+                    str(raw.get("reference_solution")), List.of(), str(raw.get("setup")),
+                    sqlTests((List<Object>) raw.getOrDefault("tests", List.of())));
+        }
         List<TestCase> tests = new ArrayList<>();
         for (Object o : (List<Object>) raw.getOrDefault("tests", List.of())) {
             Map<String, Object> t = (Map<String, Object>) o;
@@ -208,6 +214,23 @@ public class QuestionCatalog {
         String entry = m.find() ? m.group(1) : null;
         return new Grading(view.id(), view.technology(), entry, List.copyOf(tests),
                 grader, str(raw.get("reference_solution")), List.of());
+    }
+
+    /** The expected rows of a SQL item. Cells are compared as the text sqlcmd prints, so null is NULL. */
+    @SuppressWarnings("unchecked")
+    static List<SqlTest> sqlTests(List<Object> tests) {
+        List<SqlTest> found = new ArrayList<>();
+        for (Object o : tests) {
+            Map<String, Object> t = (Map<String, Object>) o;
+            if (!(t.get("rows") instanceof List<?> rows)) {
+                throw new IllegalStateException("SQL test without rows: " + t);
+            }
+            List<List<String>> cells = rows.stream()
+                    .map(row -> ((List<Object>) row).stream().map(c -> c == null ? "NULL" : c.toString()).toList())
+                    .toList();
+            found.add(new SqlTest(cells, Boolean.TRUE.equals(t.get("ordered")), Boolean.TRUE.equals(t.get("hidden"))));
+        }
+        return List.copyOf(found);
     }
 
     /** The MockMvc checks of a spring-mockmvc item, read with the keys scripts/validate-content.py uses. */

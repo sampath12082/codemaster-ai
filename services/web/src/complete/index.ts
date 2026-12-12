@@ -7,5 +7,6 @@ import { javaCompletions } from './java';
 import { pythonCompletions } from './python';
 
 export function completionFor(lang: Language, doc: string, pos: number, explicit: boolean): CompletionResult | null {
+  if (lang === 'sql') return null;
   return lang === 'java' ? javaCompletions(doc, pos, explicit) : pythonCompletions(doc, pos, explicit);
 }

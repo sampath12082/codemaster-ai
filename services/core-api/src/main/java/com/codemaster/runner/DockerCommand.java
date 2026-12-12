@@ -54,4 +54,43 @@ final class DockerCommand {
         args.add(script);
         return args;
     }
+
+    /** The user the SQL Server image is built to run as. */
+    private static final String MSSQL_USER = "10001:10001";
+    /** Name of the variable that carries the administrator password. Its value is not on the command line. */
+    static final String SA_PASSWORD_VARIABLE = "MSSQL_SA_PASSWORD";
+
+    /**
+     * The command for a SQL Server run. It keeps the same isolation as other runs (no network, read-only root,
+     * not root, no new privileges) with three differences the server needs: the NET_BIND_SERVICE capability,
+     * without which its binary cannot be executed, writable memory-backed data directories, and higher limits.
+     */
+    static List<String> buildSql(String containerName, String image, Path inputDir, Limits limits) {
+        List<String> args = new ArrayList<>(List.of("docker", "run", "--rm", "--name", containerName,
+                "--network", "none",
+                "--memory", limits.memoryMb() + "m",
+                "--memory-swap", limits.memoryMb() + "m",
+                "--cpus", String.valueOf(limits.cpus()),
+                "--pids-limit", String.valueOf(limits.maxProcesses()),
+                "--cap-drop", "ALL",
+                "--cap-add", "NET_BIND_SERVICE",
+                "--security-opt", "no-new-privileges",
+                "--read-only",
+                "--tmpfs", WORK_MOUNT + ":rw,size=16m,uid=10001,gid=10001",
+                "--tmpfs", "/var/opt/mssql:rw,size=512m,uid=10001,gid=10001",
+                "--tmpfs", "/tmp:rw,size=64m",
+                "--user", MSSQL_USER,
+                "--workdir", WORK_MOUNT,
+                "-e", "ACCEPT_EULA=Y",
+                // Express may be used in production; the Developer edition may not.
+                "-e", "MSSQL_PID=Express",
+                "-e", "MSSQL_MEMORY_LIMIT_MB=" + (limits.memoryMb() * 3 / 4),
+                "-e", SA_PASSWORD_VARIABLE,
+                "-v", inputDir.toAbsolutePath() + ":" + INPUT_MOUNT + ":ro",
+                "--entrypoint", "sh",
+                image,
+                // The script is a file because it holds quotes, which Windows mangles in a command argument.
+                INPUT_MOUNT + "/" + SqlServerScript.SCRIPT_FILE));
+        return args;
+    }
 }

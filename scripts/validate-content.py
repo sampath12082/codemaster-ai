@@ -28,11 +28,13 @@ from __future__ import annotations
 
 import base64
 import json
+import os
 import re
 import shutil
 import subprocess
 import sys
 import tempfile
+import uuid
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -419,6 +421,66 @@ def run_python(item: dict) -> list[str]:
         return []
 
 
+SQL_IMAGE = "mcr.microsoft.com/mssql/server:2022-latest"
+# The same script the server runs (runner/SqlServerScript).
+SQL_SCRIPT = Path(__file__).resolve().parent.parent / "services/core-api/src/main/resources/sql/run.sh"
+
+
+def sql_cell(value) -> str:
+    """A cell as sqlcmd prints it, matching how the server reads the expected rows."""
+    if value is None:
+        return "NULL"
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    return str(value)
+
+
+def run_sql(item: dict) -> list[str]:
+    """Runs the reference query in a throwaway SQL Server container with the grader's isolation flags.
+
+    The flags mirror DockerCommand.buildSql, so change them together.
+    """
+    name = f"cm-validate-{uuid.uuid4()}"
+    with tempfile.TemporaryDirectory(prefix="cm-validate-") as tmp:
+        workdir = Path(tmp)
+        (workdir / "setup.sql").write_text(item["setup"], encoding="utf-8", newline="\n")
+        (workdir / "solution.sql").write_text(item["reference_solution"], encoding="utf-8", newline="\n")
+        (workdir / "run.sh").write_text(SQL_SCRIPT.read_text(encoding="utf-8"), encoding="utf-8", newline="\n")
+        command = ["docker", "run", "--rm", "--name", name, "--network", "none",
+                   "--memory", "2048m", "--memory-swap", "2048m", "--cpus", "2", "--pids-limit", "512",
+                   "--cap-drop", "ALL", "--cap-add", "NET_BIND_SERVICE",
+                   "--security-opt", "no-new-privileges", "--read-only",
+                   "--tmpfs", "/work:rw,size=16m,uid=10001,gid=10001",
+                   "--tmpfs", "/var/opt/mssql:rw,size=512m,uid=10001,gid=10001",
+                   "--tmpfs", "/tmp:rw,size=64m", "--user", "10001:10001", "--workdir", "/work",
+                   "-e", "ACCEPT_EULA=Y", "-e", "MSSQL_PID=Express", "-e", "MSSQL_MEMORY_LIMIT_MB=1536",
+                   "-e", "MSSQL_SA_PASSWORD", "-v", f"{workdir}:/input:ro", "--entrypoint", "sh",
+                   SQL_IMAGE, "/input/run.sh"]
+        environment = dict(os.environ, MSSQL_SA_PASSWORD=f"Sa1!{uuid.uuid4()}")
+        try:
+            ran = subprocess.run(command, capture_output=True, text=True, encoding="utf-8", timeout=90,
+                                 env=environment)
+        except FileNotFoundError:
+            return ["docker is not available, so the reference query was not run"]
+        except subprocess.TimeoutExpired:
+            subprocess.run(["docker", "rm", "-f", name], capture_output=True)
+            return ["the reference query did not finish within 90 seconds"]
+        if ran.returncode != 0 or "CM_ROWS\n" not in ran.stdout:
+            return [f"reference query failed (exit {ran.returncode}): {(ran.stdout + ran.stderr).strip()[-500:]}"]
+        rows = [[cell.strip() for cell in line.strip().split("|")]
+                for line in ran.stdout.split("CM_ROWS\n", 1)[1].splitlines()
+                if line.strip() and not line.strip().endswith("rows affected)")
+                and not line.strip().startswith("Warning: Null value is eliminated")]
+    failed = 0
+    for test in item["tests"]:
+        expected = [[sql_cell(c) for c in row] for row in test["rows"]]
+        actual = rows
+        if not test.get("ordered"):
+            expected, actual = sorted(expected), sorted(rows)
+        failed += expected != actual
+    return [f"{failed} of {len(item['tests'])} tests failed, the query returned {rows[:10]}"] if failed else []
+
+
 def jstr(value) -> str:
     """Java string literal. JSON string escaping is valid Java for these inputs."""
     return json.dumps(str(value))
@@ -545,6 +607,13 @@ def main() -> int:
                 failures += 1
             else:
                 print(f"PASS  {item_id}: {len(item['tests'])} unittest cases ran against the reference solution")
+        elif grader == "sql-server-docker":
+            sql_problems = run_sql(item)
+            if sql_problems:
+                print(f"FAIL  {item_id}: " + "; ".join(sql_problems))
+                failures += 1
+            else:
+                print(f"PASS  {item_id}: {len(item['tests'])} result sets matched the reference query")
         elif grader in SPRING_HARNESSES:
             spring_problems = run_spring(item, SPRING_HARNESSES[grader])
             if spring_problems:

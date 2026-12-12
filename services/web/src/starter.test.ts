@@ -63,3 +63,11 @@ describe('springStarter', () => {
     );
   });
 });
+
+describe('SQL starter', () => {
+  it('is a comment, not a Java file', () => {
+    expect(starterFor({ signature: null, constraints: [], technology: 'SQL_SERVER' })).toBe(
+      '-- Write your T-SQL query here.\n',
+    );
+  });
+});

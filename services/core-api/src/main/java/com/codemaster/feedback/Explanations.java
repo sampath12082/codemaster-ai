@@ -140,7 +140,11 @@ public final class Explanations {
 
     /** Explains a compiler message. The message is the compiler's own text, not the learner's code. */
     public static Advice compile(Language language, String message) {
-        List<Rule> rules = language == Language.JAVA ? JAVA_COMPILE : PYTHON_COMPILE;
+        List<Rule> rules = switch (language) {
+            case JAVA -> JAVA_COMPILE;
+            case PYTHON -> PYTHON_COMPILE;
+            case SQL -> List.of();
+        };
         String text = message == null ? "" : message;
         for (Rule rule : rules) {
             if (text.contains(rule.contains())) {

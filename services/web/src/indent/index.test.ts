@@ -116,3 +116,15 @@ describe('formatDocument', () => {
     expect(r.ok).toBe(false);
   });
 });
+
+describe('SQL editing', () => {
+  it('is chosen for SQL Server and keeps the line indentation', () => {
+    expect(languageFor('SQL_SERVER')).toBe('sql');
+    expect(enterEdit('sql', '  SELECT 1', 10, 10).doc).toBe('  SELECT 1\n  ');
+  });
+
+  it('never rewrites pasted or formatted SQL', () => {
+    expect(pasteEdit('sql', '', 0, 0, 'SELECT {\n  1').doc).toBe('SELECT {\n  1');
+    expect(formatDocument('sql', 'select 1\n      from t', 0)).toEqual({ ok: true, doc: 'select 1\n      from t', caret: 0 });
+  });
+});

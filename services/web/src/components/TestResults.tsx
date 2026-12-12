@@ -9,12 +9,14 @@ type Tab = 'all' | 'custom';
  * The panel under the editor. "All cases" shows the last run (sample or submit). Hidden cases show only their
  * outcome. "Custom input" runs the learner's code on an input they type; nothing is recorded either way.
  */
-export function TestResults({ questionId, code, result, busy, onRun }: {
+export function TestResults({ questionId, code, result, busy, onRun, customInput = true }: {
   questionId: string;
   code: string;
   result: SubmissionResult | null;
   busy: boolean;
   onRun: () => void;
+  /** SQL questions have no input to type, so they have no custom tab. */
+  customInput?: boolean;
 }) {
   const [open, setOpen] = useState(true);
   const [tab, setTab] = useState<Tab>('all');
@@ -40,10 +42,12 @@ export function TestResults({ questionId, code, result, busy, onRun }: {
         <>
           <div role="tablist" className="results-tabs">
             <button role="tab" type="button" aria-selected={tab === 'all'} onClick={() => setTab('all')}>All cases</button>
-            <button role="tab" type="button" aria-selected={tab === 'custom'} onClick={() => setTab('custom')}>Custom input</button>
+            {customInput && (
+              <button role="tab" type="button" aria-selected={tab === 'custom'} onClick={() => setTab('custom')}>Custom input</button>
+            )}
           </div>
           {tab === 'all' && <AllCases result={result} />}
-          {tab === 'custom' && <CustomInput questionId={questionId} code={code} />}
+          {customInput && tab === 'custom' && <CustomInput questionId={questionId} code={code} />}
         </>
       )}
     </section>

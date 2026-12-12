@@ -36,9 +36,13 @@ export function pythonStarter(signature: string): string {
  * signature: they are submitted as a full Java file, so they start from a file with the package line.
  */
 export function starterFor(question: Pick<Question, 'signature' | 'constraints'> & { technology?: string }): string {
+  if (question.technology === 'SQL_SERVER') return SQL_STARTER;
   if (!question.signature) return springStarter(question.constraints);
   return question.technology === 'PYTHON' ? pythonStarter(question.signature) : signatureStarter(question.signature);
 }
+
+/** Starter text for a SQL item: the answer is one T-SQL query against the tables in the statement. */
+export const SQL_STARTER = '-- Write your T-SQL query here.\n';
 
 /** The package the constraints name, such as com.codemaster.catalog, or com.codemaster when none is named. */
 export function springPackage(constraints: string[]): string {
