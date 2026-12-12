@@ -1,0 +1,34 @@
+id: aws-22924-create-a-hardened-queue
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Create a Hardened Queue
+skills:
+- sqs
+- encryption
+- kms
+- security
+objectives:
+- Provision encryption and policy from the CLI.
+statement: Write the commands that create a key, a queue encrypted with it, and a policy that denies non TLS access. List the permissions for producer and consumer roles.
+examples:
+- input: 'Scenario: Create a Hardened Queue'
+  output: Only the two roles can use the queue, over TLS, with encrypted bodies
+reference_links:
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-server-side-encryption.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-data-encryption.html
+concepts:
+- AWS.sqs-encryption
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  KEY=$(aws kms create-key --query KeyMetadata.KeyId --output text)
+  aws sqs create-queue --queue-name payments --attributes KmsMasterKeyId=$KEY,KmsDataKeyReusePeriodSeconds=300
+  aws sqs set-queue-attributes --queue-url URL --attributes file://policy.json   (Policy with the TLS deny)
+  Producer: sqs:SendMessage, kms:GenerateDataKey, kms:Decrypt on the key.
+  Consumer: sqs:ReceiveMessage, sqs:DeleteMessage, sqs:GetQueueAttributes, kms:Decrypt on the key.
+  Grant key use to these roles in the key policy.
+grader: manual-review
+status: PUBLISHED

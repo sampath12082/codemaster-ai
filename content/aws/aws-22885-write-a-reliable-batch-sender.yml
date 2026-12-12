@@ -1,0 +1,41 @@
+id: aws-22885-write-a-reliable-batch-sender
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Write a Reliable Batch Sender
+skills:
+- sqs
+- batching
+- cost
+objectives:
+- Send any number of messages with retries.
+statement: Write a function that sends a list of bodies in batches of up to ten, retries only failed entries with backoff, and raises with the remaining bodies if they still fail. Ids must be unique within each batch.
+examples:
+- input: 'Scenario: Write a Reliable Batch Sender'
+  output: All messages sent, or a clear error naming what is left
+reference_links:
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-batch-api-actions.html
+concepts:
+- AWS.sqs-batch-calls
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  def send_all(sqs, url, bodies, attempts=4):
+      pending = list(bodies)
+      for attempt in range(attempts):
+          failed = []
+          for i in range(0, len(pending), 10):
+              chunk = pending[i:i+10]
+              r = sqs.send_message_batch(QueueUrl=url, Entries=[{'Id': str(n), 'MessageBody': b} for n, b in enumerate(chunk)])
+              for f in r.get('Failed', []):
+                  if f['SenderFault']: raise ValueError(f['Message'])
+                  failed.append(chunk[int(f['Id'])])
+          if not failed: return
+          pending = failed
+          time.sleep(2 ** attempt * 0.1)
+      raise RuntimeError(f'{len(pending)} messages not sent')
+  The total size of a batch is also limited, so large bodies need smaller chunks. Retries can create duplicates.
+grader: manual-review
+status: PUBLISHED

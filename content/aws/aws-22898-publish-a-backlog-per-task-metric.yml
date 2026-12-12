@@ -1,0 +1,36 @@
+id: aws-22898-publish-a-backlog-per-task-metric
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Publish a Backlog Per Task Metric
+skills:
+- sqs
+- auto-scaling
+- competing-consumers
+- backlog
+objectives:
+- Compute a scaling metric in code.
+statement: Write a function that reads the queue depth and the running task count of an ECS service and publishes a custom CloudWatch metric of backlog per task. Handle zero tasks.
+examples:
+- input: 'Scenario: Publish a Backlog Per Task Metric'
+  output: A metric that rises with backlog and falls as tasks are added
+reference_links:
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-available-cloudwatch-metrics.html
+- https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-using-sqs-queue.html
+concepts:
+- AWS.sqs-consumer-scaling
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  def publish(sqs, ecs, cw, url, cluster, service):
+      attrs = sqs.get_queue_attributes(QueueUrl=url, AttributeNames=['ApproximateNumberOfMessages'])['Attributes']
+      visible = int(attrs['ApproximateNumberOfMessages'])
+      running = ecs.describe_services(cluster=cluster, services=[service])['services'][0]['runningCount']
+      cw.put_metric_data(Namespace='App', MetricData=[{'MetricName': 'BacklogPerTask',
+          'Value': visible / max(running, 1), 'Unit': 'Count',
+          'Dimensions': [{'Name': 'Service', 'Value': service}]}])
+  Run it each minute and use target tracking with a target of acceptable delay divided by processing time. Metric math on the alarm can do the same without code.
+grader: manual-review
+status: PUBLISHED
