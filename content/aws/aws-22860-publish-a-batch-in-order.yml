@@ -1,0 +1,34 @@
+id: aws-22860-publish-a-batch-in-order
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Publish a Batch in Order
+skills:
+- sns
+- standard-topic
+- fifo-topic
+objectives:
+- Write code for ordered batch publishing.
+statement: Write a function that publishes a list of account events to a FIFO topic in batches, keeps order per account and stops if any entry fails, so that later events are not published ahead.
+examples:
+- input: 'Scenario: Publish a Batch in Order'
+  output: Events published in order per account, with failures stopping the run
+reference_links:
+- https://docs.aws.amazon.com/sns/latest/dg/sns-fifo-topics.html
+- https://docs.aws.amazon.com/sns/latest/dg/sns-create-topic.html
+concepts:
+- AWS.sns-topic-types
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  for i in range(0, len(events), 10):
+      chunk = events[i:i+10]
+      r = sns.publish_batch(TopicArn=TOPIC, PublishBatchRequestEntries=[{'Id': str(n), 'Message': json.dumps(e),
+          'MessageGroupId': e['accountId'], 'MessageDeduplicationId': e['eventId']} for n, e in enumerate(chunk)])
+      if r.get('Failed'):
+          raise PublishError(chunk, r['Failed'])   # retry from here; dedup ids make resending safe
+  Entries after a failed one for the same account may already be accepted, so for strict order publish one entry per account in each batch, or check sequence numbers in the consumer.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,43 @@
+id: aws-22830-retry-or-dead-letter
+technology: AWS
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Retry or Dead Letter
+skills:
+- sns
+- dead-letter-queue
+- redrive
+- reliability
+objectives:
+- Trace how failures are handled.
+statement: 'The script models delivery: server errors are retried up to 3 times, client errors are not retried. What does it print?'
+reference_links:
+- https://docs.aws.amazon.com/sns/latest/dg/sns-dead-letter-queues.html
+- https://docs.aws.amazon.com/sns/latest/dg/sns-message-delivery-retries.html
+concepts:
+- AWS.sns-subscription-dlq
+quiz:
+  snippet: |-
+    def deliver(statuses, retries=3):
+        attempts = 0
+        for s in statuses[: retries + 1]:
+            attempts += 1
+            if s == 200:
+                return ("ok", attempts)
+            if 400 <= s < 500:
+                return ("dlq", attempts)
+        return ("dlq", attempts)
+
+    print(deliver([500, 200]), deliver([403, 200]), deliver([500, 500, 500, 500, 200]))
+  options:
+  - ('ok', 2) ('dlq', 4) ('dlq', 3)
+  - ('dlq', 1) ('dlq', 1) ('dlq', 4)
+  - ('ok', 2) ('dlq', 1) ('dlq', 4)
+  - ('ok', 2) ('ok', 2) ('ok', 5)
+  answer: 2
+  explanation: A server error is retried and then succeeds. A client error goes straight to the dead letter queue. Four server errors use up the first attempt and three retries, so the later success is never tried. The real retry counts and rules differ by endpoint type.
+grader: quiz
+status: PUBLISHED
