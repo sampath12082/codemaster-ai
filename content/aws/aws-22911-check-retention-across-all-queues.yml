@@ -1,0 +1,37 @@
+id: aws-22911-check-retention-across-all-queues
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Check Retention Across All Queues
+skills:
+- sqs
+- dead-letter-queue
+- retention
+objectives:
+- Write an audit script.
+statement: Write a script that finds every queue with a redrive policy and reports those whose dead letter queue retention is not longer than the source retention.
+examples:
+- input: 'Scenario: Check Retention Across All Queues'
+  output: A list of queues whose retention should change
+reference_links:
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/quotas-messages.html
+concepts:
+- AWS.sqs-dlq-retention
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  for page in sqs.get_paginator('list_queues').paginate():
+      for url in page.get('QueueUrls', []):
+          a = sqs.get_queue_attributes(QueueUrl=url, AttributeNames=['RedrivePolicy', 'MessageRetentionPeriod'])['Attributes']
+          if 'RedrivePolicy' not in a: continue
+          arn = json.loads(a['RedrivePolicy'])['deadLetterTargetArn']
+          name, account = arn.split(':')[-1], arn.split(':')[-2]
+          dlq = sqs.get_queue_url(QueueName=name, QueueOwnerAWSAccountId=account)['QueueUrl']
+          r = int(sqs.get_queue_attributes(QueueUrl=dlq, AttributeNames=['MessageRetentionPeriod'])['Attributes']['MessageRetentionPeriod'])
+          if r <= int(a['MessageRetentionPeriod']):
+              print('FIX', url, a['MessageRetentionPeriod'], r)
+grader: manual-review
+status: PUBLISHED

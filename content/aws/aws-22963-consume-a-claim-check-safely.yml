@@ -1,0 +1,35 @@
+id: aws-22963-consume-a-claim-check-safely
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Consume a Claim Check Safely
+skills:
+- sqs
+- message-size
+- s3
+- claim-check
+objectives:
+- Read, process and clean up.
+statement: Write a consumer that reads a pointer message, downloads the object, processes it and cleans up. Say what happens if it crashes at each step.
+examples:
+- input: 'Scenario: Consume a Claim Check Safely'
+  output: Safe to retry at every step
+reference_links:
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-s3-messages.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/quotas-messages.html
+concepts:
+- AWS.sqs-large-payloads
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  def handle(msg):
+      ref = json.loads(msg['Body'])
+      obj = s3.get_object(Bucket=ref['bucket'], Key=ref['key'])
+      process(obj['Body'])                       # idempotent, keyed by ref['key']
+      sqs.delete_message(QueueUrl=URL, ReceiptHandle=msg['ReceiptHandle'])
+  Leave object removal to a lifecycle rule. A crash before delete redelivers the message and the object still exists. If the code removed the object first, a crash would leave a message that can never be processed.
+  Validate that the bucket is one you expect.
+grader: manual-review
+status: PUBLISHED

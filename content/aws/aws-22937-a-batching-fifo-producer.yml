@@ -1,0 +1,37 @@
+id: aws-22937-a-batching-fifo-producer
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: A Batching FIFO Producer
+skills:
+- sqs
+- fifo
+- throughput
+- scaling
+objectives:
+- Send ordered batches efficiently.
+statement: Write a producer that collects events, sends them with send_message_batch to a FIFO queue, sets group and deduplication ids, and keeps order within a group when a batch partly fails.
+examples:
+- input: 'Scenario: A Batching FIFO Producer'
+  output: Batches sent with order kept per group
+reference_links:
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/high-throughput-fifo.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/quotas-messages.html
+concepts:
+- AWS.sqs-fifo-throughput
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Group the pending events by group id and take at most one event of each group into a batch, up to ten. Send it. For failed entries, put them back at the front of their group's queue before sending later events of that group.
+  while any(queues.values()):
+      batch = [(g, q[0]) for g, q in queues.items() if q][:10]
+      r = sqs.send_message_batch(QueueUrl=URL, Entries=[{'Id': str(i), 'MessageBody': json.dumps(e), 'MessageGroupId': g,
+          'MessageDeduplicationId': e['id']} for i, (g, e) in enumerate(batch)])
+      failed = {int(f['Id']) for f in r.get('Failed', [])}
+      for i, (g, _) in enumerate(batch):
+          if i not in failed: queues[g].popleft()
+  Add backoff and a retry limit.
+grader: manual-review
+status: PUBLISHED
