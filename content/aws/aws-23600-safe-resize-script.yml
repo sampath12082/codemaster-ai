@@ -1,0 +1,35 @@
+id: aws-23600-safe-resize-script
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Safe Resize Script
+skills:
+- ec2
+- ebs
+- filesystem
+- operations
+objectives:
+- Automate growth.
+statement: Write a script that snapshots, enlarges and waits for a volume before extending the file system.
+examples:
+- input: 'Scenario: Safe Resize Script'
+  output: A larger usable file system
+reference_links:
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/recognize-expanded-volume-linux.html
+- https://docs.aws.amazon.com/ebs/latest/userguide/ebs-modify-volume.html
+concepts:
+- AWS.ec2-filesystem-growth
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  snap = ec2.create_snapshot(VolumeId=v)
+  ec2.get_waiter('snapshot_completed').wait(SnapshotIds=[snap['SnapshotId']])
+  ec2.modify_volume(VolumeId=v, Size=new)
+  while ec2.describe_volumes_modifications(VolumeIds=[v])['VolumesModifications'][0]['ModificationState'] == 'modifying':
+      time.sleep(10)
+  ssm.send_command(InstanceIds=[i], DocumentName='AWS-RunShellScript', Parameters={'commands': ['growpart /dev/nvme0n1 1', 'resize2fs /dev/nvme0n1p1']})
+  Check the command result and for a failed modification state.
+grader: manual-review
+status: PUBLISHED

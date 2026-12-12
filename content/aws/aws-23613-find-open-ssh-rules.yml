@@ -1,0 +1,37 @@
+id: aws-23613-find-open-ssh-rules
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Find Open SSH Rules
+skills:
+- ec2
+- networking
+- ssh
+- troubleshooting
+objectives:
+- Audit exposure.
+statement: Write a function that lists security groups allowing port 22 from anywhere.
+examples:
+- input: 'Scenario: Find Open SSH Rules'
+  output: Group IDs open to the world
+reference_links:
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/connect-to-linux-instance.html
+- https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/TroubleshootingInstancesConnecting.html
+concepts:
+- AWS.ec2-ssh-connectivity
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  def open_ssh(ec2):
+      out = []
+      for p in ec2.get_paginator('describe_security_groups').paginate():
+          for g in p['SecurityGroups']:
+              for r in g['IpPermissions']:
+                  covers = r['IpProtocol'] == '-1' or (r['IpProtocol'] == 'tcp' and r['FromPort'] <= 22 <= r['ToPort'])
+                  wide = any(x['CidrIp'] == '0.0.0.0/0' for x in r.get('IpRanges', [])) or any(x['CidrIpv6'] == '::/0' for x in r.get('Ipv6Ranges', []))
+                  if covers and wide: out.append(g['GroupId'])
+      return sorted(set(out))
+grader: manual-review
+status: PUBLISHED

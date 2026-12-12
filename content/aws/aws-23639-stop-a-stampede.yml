@@ -1,0 +1,41 @@
+id: aws-23639-stop-a-stampede
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Stop a Stampede
+skills:
+- elasticache
+- caching
+- patterns
+- performance
+objectives:
+- Protect the database.
+statement: Write code so only one caller reloads an expired popular key.
+examples:
+- input: 'Scenario: Stop a Stampede'
+  output: One reload for many concurrent misses
+reference_links:
+- https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/Strategies.html
+- https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/WhatIs.html
+concepts:
+- AWS.elasticache-patterns
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  def get(key):
+      v = r.get(key)
+      if v is not None: return v
+      if r.set(f'lock:{key}', token, nx=True, ex=10):
+          try:
+              v = db.load(key)
+              r.set(key, v, ex=300 + random.randint(0, 60))
+              return v
+          finally:
+              release(key, token)
+      time.sleep(0.05)
+      return r.get(key) or db.load(key)
+  Release only if the lock still holds your token.
+grader: manual-review
+status: PUBLISHED
