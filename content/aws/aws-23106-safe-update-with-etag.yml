@@ -1,0 +1,39 @@
+id: aws-23106-safe-update-with-etag
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Safe Update With ETag
+skills:
+- s3
+- consistency
+- concurrency
+objectives:
+- Write a retrying conditional update.
+statement: Write a function that applies a change to a JSON object so that concurrent writers never lose updates.
+examples:
+- input: 'Scenario: Safe Update With ETag'
+  output: Every change is preserved or the caller is told it failed
+reference_links:
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/conditional-writes.html
+concepts:
+- AWS.s3-consistency
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  def update(s3, b, k, change, attempts=8):
+      for i in range(attempts):
+          r = s3.get_object(Bucket=b, Key=k)
+          data, tag = json.load(r['Body']), r['ETag']
+          try:
+              s3.put_object(Bucket=b, Key=k, Body=json.dumps(change(data)), IfMatch=tag)
+              return
+          except ClientError as e:
+              if e.response['ResponseMetadata']['HTTPStatusCode'] not in (409, 412): raise
+              time.sleep(random.random() * 0.05 * 2 ** i)
+      raise RuntimeError('too much contention')
+  The change function must be safe to run again.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,42 @@
+id: aws-23132-an-idempotent-upload-processor
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: An Idempotent Upload Processor
+skills:
+- s3
+- events
+- lambda
+- sqs
+objectives:
+- Process each object version once.
+statement: Write a handler for S3 events that arrive through SQS. It must decode keys, ignore test events, skip already processed object versions and report partial failures.
+examples:
+- input: 'Scenario: An Idempotent Upload Processor'
+  output: Each object version processed once
+reference_links:
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/EventNotifications.html
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/notification-how-to-event-types-and-destinations.html
+concepts:
+- AWS.s3-event-notifications
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  def handler(event, context):
+      failures = []
+      for m in event['Records']:
+          try:
+              body = json.loads(m['body'])
+              if body.get('Event') == 's3:TestEvent': continue
+              for r in body['Records']:
+                  b, k = r['s3']['bucket']['name'], unquote_plus(r['s3']['object']['key'])
+                  ver = r['s3']['object'].get('versionId') or r['s3']['object']['sequencer']
+                  if claim(f'{b}/{k}/{ver}'): process(b, k); done(f'{b}/{k}/{ver}')
+          except Exception:
+              failures.append({'itemIdentifier': m['messageId']})
+      return {'batchItemFailures': failures}
+  claim is a conditional write that can be retried after a failure.
+grader: manual-review
+status: PUBLISHED
