@@ -1,0 +1,36 @@
+id: aws-22641-break-a-chain-of-synchronous-calls
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Break a Chain of Synchronous Calls
+skills:
+- async
+- decoupling
+- queues
+- events
+objectives:
+- Reduce coupling in a request path.
+statement: |-
+  An upload endpoint calls a virus scanner, a thumbnail maker, a search indexer and a mailer in turn before it answers. It takes 25 seconds and fails if any one of them is slow.
+
+  Refactor it. Say what stays synchronous and how errors reach the user.
+examples:
+- input: 'Scenario: Break a Chain of Synchronous Calls'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html
+- https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/design-interactions-in-a-distributed-system-to-mitigate-or-withstand-failures.html
+- https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html
+concepts:
+- AWS.async-decoupling
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Synchronous: check the request and store the file in S3, then answer 202 with an upload id.
+  Asynchronous: the object created event goes to a queue for the scanner. A clean result publishes an event that fans out to thumbnail, index and mail, each with its own queue and dead letter queue.
+  User view: a status record per upload, updated by each step, read by polling or pushed over a WebSocket. The file is not shown before the scan passes.
+  Make steps idempotent, and alarm on queue age and dead letters.
+grader: manual-review
+status: PUBLISHED

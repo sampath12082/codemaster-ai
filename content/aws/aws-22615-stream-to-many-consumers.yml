@@ -1,0 +1,37 @@
+id: aws-22615-stream-to-many-consumers
+technology: AWS
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Stream to Many Consumers
+skills:
+- eventbridge
+- pipes
+- integration
+- events
+objectives:
+- Design fan out from a single change stream.
+statement: |-
+  A table's change stream must feed search indexing, an audit archive and a notification service. Two more consumers are expected next year. A DynamoDB stream supports only a small number of concurrent readers.
+
+  Decide how to use pipes and buses, and defend it.
+examples:
+- input: 'Scenario: Stream to Many Consumers'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-pipes.html
+- https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-pipes-event-filtering.html
+- https://docs.aws.amazon.com/eventbridge/latest/userguide/pipes-enrichment.html
+concepts:
+- AWS.eventbridge-pipes
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Use one pipe from the stream to a custom event bus, then one rule per consumer, each with its own queue and dead letter queue.
+  Why: only one reader on the stream, new consumers need no change to the source, and each fails on its own.
+  Trade-offs: order is not guaranteed after the bus, so consumers use a version number. There is an added hop and a per event cost.
+  If a consumer needs strict order or very high volume, give it its own pipe or a Kinesis stream for DynamoDB instead.
+  Publish a stable event shape with an input transformer so that table changes do not break consumers.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,42 @@
+id: aws-22640-build-an-idempotent-consumer
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Build an Idempotent Consumer
+skills:
+- async
+- decoupling
+- queues
+- events
+objectives:
+- Write a handler that survives redelivery.
+statement: Write a Python Lambda handler for an SQS batch of payment messages. It must charge each payment only once, even if a message is delivered again, and must return only the failed messages to the queue. State what the event source mapping needs.
+examples:
+- input: 'Scenario: Build an Idempotent Consumer'
+  output: Each payment charged once; failed messages retried alone
+reference_links:
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html
+- https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/design-interactions-in-a-distributed-system-to-mitigate-or-withstand-failures.html
+- https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html
+concepts:
+- AWS.async-decoupling
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  def handler(event, context):
+      failures = []
+      for r in event['Records']:
+          try:
+              p = json.loads(r['body'])
+              if claim(p['paymentId']):          # conditional put: attribute_not_exists, status IN_PROGRESS with expiry
+                  gateway.charge(p, idempotency_key=p['paymentId'])
+                  mark_done(p['paymentId'])
+          except Exception:
+              failures.append({'itemIdentifier': r['messageId']})
+      return {'batchItemFailures': failures}
+  claim must allow a retry when an earlier attempt failed or its lease expired, or a failed charge is skipped for ever. The provider idempotency key protects against a crash after the charge.
+  The event source mapping needs ReportBatchItemFailures, and the queue needs a dead letter queue.
+grader: manual-review
+status: PUBLISHED
