@@ -1,0 +1,43 @@
+id: aws-23145-a-resumable-uploader
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: A Resumable Uploader
+skills:
+- s3
+- multipart-upload
+- large-objects
+- performance
+objectives:
+- Upload in parts and resume.
+statement: Write a function that uploads a large file in parts, resumes an existing upload id by skipping parts already sent, and aborts only when asked.
+examples:
+- input: 'Scenario: A Resumable Uploader'
+  output: An interrupted upload continues where it stopped
+reference_links:
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html
+- https://docs.aws.amazon.com/AmazonS3/latest/userguide/qfacts.html
+concepts:
+- AWS.s3-multipart-upload
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  def upload(s3, b, k, path, upload_id=None, size=64*1024*1024):
+      size = max(size, math.ceil(os.path.getsize(path) / 10000))
+      upload_id = upload_id or s3.create_multipart_upload(Bucket=b, Key=k)['UploadId']
+      done = {}
+      for page in s3.get_paginator('list_parts').paginate(Bucket=b, Key=k, UploadId=upload_id):
+          done.update({p['PartNumber']: p['ETag'] for p in page.get('Parts', [])})
+      with open(path, 'rb') as f:
+          n = 1
+          while chunk := f.read(size):
+              if n not in done:
+                  done[n] = s3.upload_part(Bucket=b, Key=k, UploadId=upload_id, PartNumber=n, Body=chunk)['ETag']
+              n += 1
+      s3.complete_multipart_upload(Bucket=b, Key=k, UploadId=upload_id,
+          MultipartUpload={'Parts': [{'PartNumber': i, 'ETag': done[i]} for i in sorted(done)]})
+  Resume assumes the same part size and file; verify with checksums.
+grader: manual-review
+status: PUBLISHED
