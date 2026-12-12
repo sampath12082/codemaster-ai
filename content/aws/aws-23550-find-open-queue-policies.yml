@@ -1,0 +1,38 @@
+id: aws-23550-find-open-queue-policies
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Find Open Queue Policies
+skills:
+- sqs
+- queue-policy
+- iam
+- cross-account
+objectives:
+- Audit for wide access.
+statement: Write a function that lists queues whose policy allows any principal without a condition.
+examples:
+- input: 'Scenario: Find Open Queue Policies'
+  output: Queue URLs with unconditional public access
+reference_links:
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-overview-of-managing-access.html
+concepts:
+- AWS.sqs-queue-policies
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  def open_queues(sqs):
+      out = []
+      for page in sqs.get_paginator('list_queues').paginate():
+          for url in page.get('QueueUrls', []):
+              p = sqs.get_queue_attributes(QueueUrl=url, AttributeNames=['Policy'])['Attributes'].get('Policy')
+              for s in json.loads(p)['Statement'] if p else []:
+                  who = s.get('Principal')
+                  if s['Effect'] == 'Allow' and who in ('*', {'AWS': '*'}) and 'Condition' not in s:
+                      out.append(url)
+      return sorted(set(out))
+  A weak condition can still be too open, so review conditions too.
+grader: manual-review
+status: PUBLISHED

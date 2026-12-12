@@ -1,0 +1,41 @@
+id: aws-23563-selective-redrive
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Selective Redrive
+skills:
+- sqs
+- dead-letter-queues
+- redrive
+- recovery
+objectives:
+- Move only repairable messages.
+statement: Write code that resends messages from the dead-letter queue only when a predicate accepts them.
+examples:
+- input: 'Scenario: Selective Redrive'
+  output: Accepted messages moved and counted
+reference_links:
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-configure-dead-letter-queue-redrive.html
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html
+concepts:
+- AWS.sqs-redrive-to-source
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  def selective(sqs, dlq, src, ok, limit=1000):
+      moved = 0
+      while moved < limit:
+          r = sqs.receive_message(QueueUrl=dlq, MaxNumberOfMessages=10, WaitTimeSeconds=2, MessageAttributeNames=['All'])
+          msgs = r.get('Messages', [])
+          if not msgs: break
+          for m in msgs:
+              if ok(m):
+                  sqs.send_message(QueueUrl=src, MessageBody=m['Body'], MessageAttributes=m.get('MessageAttributes', {}))
+                  sqs.delete_message(QueueUrl=dlq, ReceiptHandle=m['ReceiptHandle'])
+                  moved += 1
+      return moved
+  Rejected messages reappear after the visibility timeout; a crash between send and delete can duplicate, so consumers must be idempotent. For FIFO queues also pass the group and deduplication ids.
+grader: manual-review
+status: PUBLISHED
