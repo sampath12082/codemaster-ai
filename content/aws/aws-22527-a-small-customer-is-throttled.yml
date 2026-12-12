@@ -1,0 +1,35 @@
+id: aws-22527-a-small-customer-is-throttled
+technology: AWS
+versions:
+- CURRENT
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: A Small Customer Is Throttled
+skills:
+- api-gateway
+- throttling
+- usage-plans
+- rate-limiting
+objectives:
+- Find why a low volume client gets 429 responses.
+statement: |-
+  A customer sends 2 requests per second to the orders API. Their usage plan allows 100 requests per second, and the API key is correct. They still get 429 responses several times a day. The metrics show that another API in the same account and Region, a search API, had a burst of about 12,000 requests per second at the same moments.
+
+  Find the cause and describe the fix.
+examples:
+- input: 'Scenario: A Small Customer Is Throttled'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-request-throttling.html
+- https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-api-usage-plans.html
+- https://docs.aws.amazon.com/apigateway/latest/developerguide/limits.html
+concepts:
+- AWS.api-gateway-throttling
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the account level limit is shared by every API in the Region. The search burst used the allowance, so even a small and valid customer of the orders API was throttled. The usage plan does not guarantee capacity, it only caps the client.
+  Fix: set stage or method limits on the search API so that it cannot use the whole account allowance. Ask for an account limit increase if the combined traffic is real. Move the search API to its own account if the traffic is large and unpredictable. Add an alarm on the Count and 4XX metrics and on throttled requests.
+  Check: the customer's 429 count should fall to zero at the next search burst.
+grader: manual-review
+status: PUBLISHED

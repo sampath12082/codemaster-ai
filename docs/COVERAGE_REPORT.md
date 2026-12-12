@@ -10,7 +10,7 @@ Target for every metric: 95%. Metrics below target are flagged INCOMPLETE.
 |---|---|---|---|---|---|---|---|
 | Java | 100.0% | 100.0% | 99.8% | 100.0% | 100.0% | 5736 / 5766 | COMPLETE |
 | Spring Boot | 100.0% | 100.0% | 99.6% | 100.0% | 100.0% | 2865 / 2875 | COMPLETE |
-| AWS | 95.1% | 59.0% | 61.2% | 95.1% | 55.7% | 1667 / 1701 | INCOMPLETE |
+| AWS | 97.0% | 60.9% | 63.2% | 97.0% | 57.6% | 1723 / 1757 | INCOMPLETE |
 | Distributed systems | 100.0% | 100.0% | 98.9% | 100.0% | 100.0% | 1992 / 1992 | COMPLETE |
 | Solution architecture | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 448 / 448 | COMPLETE |
 
@@ -312,7 +312,7 @@ None.
 
 **Status: INCOMPLETE.** 3 of 5 metrics are below the 95% target.
 
-Published items: 1701. Tagged: 1667. Untagged: 34. Countable concepts: 203. Versions: CURRENT.
+Published items: 1757. Tagged: 1723. Untagged: 34. Countable concepts: 203. Versions: CURRENT.
 
 Untagged items are not counted, so every number below is a lower bound until they are tagged.
 
@@ -320,11 +320,11 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 | Metric | Achieved / possible | Value | Target | Status |
 |---|---|---|---|---|
-| Concept coverage | 193 / 203 | 95.1% | 95% | OK |
-| Question type coverage | 1676 / 2842 | 59.0% | 95% | INCOMPLETE |
-| Difficulty coverage | 994 / 1624 | 61.2% | 95% | INCOMPLETE |
-| Version coverage | 193 / 203 | 95.1% | 95% | OK |
-| Coding challenge coverage | 113 / 203 | 55.7% | 95% | INCOMPLETE |
+| Concept coverage | 197 / 203 | 97.0% | 95% | OK |
+| Question type coverage | 1732 / 2842 | 60.9% | 95% | INCOMPLETE |
+| Difficulty coverage | 1026 / 1624 | 63.2% | 95% | INCOMPLETE |
+| Version coverage | 197 / 203 | 97.0% | 95% | OK |
+| Coding challenge coverage | 117 / 203 | 57.6% | 95% | INCOMPLETE |
 
 ### Coverage by domain
 
@@ -333,8 +333,8 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 | Domain | Concepts | Concept coverage | Question types | Difficulty | Status |
 |---|---|---|---|---|---|
 | Compute | 27 | 100.0% | 93.1% | 92.6% | INCOMPLETE |
-| Storage and databases | 31 | 90.3% | 16.6% | 21.8% | INCOMPLETE |
-| Messaging and integration | 42 | 83.3% | 7.5% | 14.0% | INCOMPLETE |
+| Storage and databases | 31 | 96.8% | 23.0% | 28.2% | INCOMPLETE |
+| Messaging and integration | 42 | 88.1% | 12.2% | 18.8% | INCOMPLETE |
 | Security | 18 | 100.0% | 100.0% | 99.3% | OK |
 | Monitoring and operations | 10 | 100.0% | 100.0% | 98.8% | OK |
 | Networking and edge | 7 | 100.0% | 100.0% | 98.2% | OK |
@@ -347,54 +347,46 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 
 | Format | Items | Concepts with the format | Concepts without |
 |---|---|---|---|
-| MCQ | 162 | 161 | 42 |
-| MULTI_SELECT | 125 | 130 | 73 |
-| FILL_BLANK | 121 | 123 | 80 |
-| TRUE_FALSE | 124 | 124 | 79 |
-| OUTPUT_PREDICTION | 117 | 118 | 85 |
-| DEBUGGING | 113 | 113 | 90 |
-| CODE_COMPLETION | 113 | 113 | 90 |
-| CODING_CHALLENGE | 113 | 113 | 90 |
-| REFACTORING | 113 | 113 | 90 |
-| SCENARIO_INTERVIEW | 114 | 116 | 87 |
-| ARCHITECTURE_REVIEW | 113 | 113 | 90 |
-| DESIGN_DECISION | 113 | 113 | 90 |
-| PRODUCTION_DIAGNOSIS | 113 | 113 | 90 |
-| CASE_STUDY | 113 | 113 | 90 |
+| MCQ | 166 | 165 | 38 |
+| MULTI_SELECT | 129 | 134 | 69 |
+| FILL_BLANK | 125 | 127 | 76 |
+| TRUE_FALSE | 128 | 128 | 75 |
+| OUTPUT_PREDICTION | 121 | 122 | 81 |
+| DEBUGGING | 117 | 117 | 86 |
+| CODE_COMPLETION | 117 | 117 | 86 |
+| CODING_CHALLENGE | 117 | 117 | 86 |
+| REFACTORING | 117 | 117 | 86 |
+| SCENARIO_INTERVIEW | 118 | 120 | 83 |
+| ARCHITECTURE_REVIEW | 117 | 117 | 86 |
+| DESIGN_DECISION | 117 | 117 | 86 |
+| PRODUCTION_DIAGNOSIS | 117 | 117 | 86 |
+| CASE_STUDY | 117 | 117 | 86 |
 
 ### Difficulty levels (Level 3)
 
 | Level | Source | Items | Concepts with the level | Concepts without |
 |---|---|---|---|---|
-| L1 Beginner | not produced by the mapping | 106 | 106 | 97 |
-| L2 Basic | mapped from EASY | 228 | 141 | 62 |
-| L3 Intermediate | mapped from MEDIUM | 279 | 157 | 46 |
-| L4 Advanced | mapped from HARD | 263 | 138 | 65 |
-| L5 Senior Engineer | not produced by the mapping | 339 | 113 | 90 |
-| L6 Lead Engineer | not produced by the mapping | 113 | 113 | 90 |
-| L7 Architect | not produced by the mapping | 226 | 113 | 90 |
-| L8 Engineering Manager | not produced by the mapping | 113 | 113 | 90 |
+| L1 Beginner | not produced by the mapping | 110 | 110 | 93 |
+| L2 Basic | mapped from EASY | 236 | 145 | 58 |
+| L3 Intermediate | mapped from MEDIUM | 287 | 161 | 42 |
+| L4 Advanced | mapped from HARD | 271 | 142 | 61 |
+| L5 Senior Engineer | not produced by the mapping | 351 | 117 | 86 |
+| L6 Lead Engineer | not produced by the mapping | 117 | 117 | 86 |
+| L7 Architect | not produced by the mapping | 234 | 117 | 86 |
+| L8 Engineering Manager | not produced by the mapping | 117 | 117 | 86 |
 
 ### Versions
 
 | Version | Applicable concepts | Covered | Value |
 |---|---|---|---|
-| CURRENT | 203 | 193 | 95.1% |
+| CURRENT | 203 | 197 | 97.0% |
 
-### Missing concepts (10 of 203)
+### Missing concepts (6 of 203)
 
 
 **Storage and databases > Block and file storage > Volumes and file systems**
 
 - `AWS.efs-shared-storage` EFS shared POSIX file systems [CURRENT]
-
-**Storage and databases > NoSQL > DynamoDB modelling**
-
-- `AWS.dynamodb-transactions` DynamoDB transactions and their limits [CURRENT]
-
-**Storage and databases > NoSQL > DynamoDB global**
-
-- `AWS.dynamodb-global-tables` DynamoDB global tables and conflict behaviour [CURRENT]
 
 **Messaging and integration > Event buses > EventBridge**
 
@@ -405,11 +397,6 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 **Messaging and integration > Streaming > Kinesis and MSK**
 
 - `AWS.msk-managed-kafka` Amazon MSK managed Kafka clusters [CURRENT]
-
-**Messaging and integration > API integration > API Gateway**
-
-- `AWS.api-gateway-rest-vs-http` API Gateway REST APIs versus HTTP APIs [CURRENT]
-- `AWS.api-gateway-throttling` API Gateway throttling, usage plans and quotas [CURRENT]
 
 **Messaging and integration > API integration > Integration patterns**
 

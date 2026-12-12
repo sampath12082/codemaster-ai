@@ -1,0 +1,36 @@
+id: aws-22561-review-a-bulk-update-design
+technology: AWS
+versions:
+- CURRENT
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review a Bulk Update Design
+skills:
+- dynamodb
+- transactions
+- acid
+- conditional-writes
+objectives:
+- Review a design that tries to do large atomic updates.
+statement: |-
+  A design updates 400 related items in a single logical step, and wraps them all in one transaction call. It also expects the same transaction to update a table in a second Region through a global table.
+
+  Review the design and list the changes you would ask for.
+examples:
+- input: 'Scenario: Review a Bulk Update Design'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/transactions.html
+- https://docs.aws.amazon.com/amazondynamodb/latest/APIReference/API_TransactWriteItems.html
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/transaction-apis.html
+concepts:
+- AWS.dynamodb-transactions
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Findings: a transaction takes at most 100 actions and 4 MB, so 400 items do not fit. Transactions are also not atomic across Regions, and a global table replicates the items as separate changes.
+  Changes: reduce what must be atomic. Group the items into units that must change together, and use a transaction for each unit. Use a state item to track a larger job, and make each step idempotent so it can be retried.
+  For other Regions, accept a delay and make readers tolerate partial arrival.
+  Cost: note that each transaction costs double capacity. Test the size and the failure cases.
+grader: manual-review
+status: PUBLISHED

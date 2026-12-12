@@ -1,0 +1,36 @@
+id: aws-22546-replicas-fall-behind
+technology: AWS
+versions:
+- CURRENT
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Replicas Fall Behind
+skills:
+- dynamodb
+- global-tables
+- multi-region
+- replication
+objectives:
+- Find why changes take minutes to reach another Region.
+statement: |-
+  A global table with replicas in us-east-1 and ap-southeast-1 normally replicates in under a second. After a promotion launch, the ReplicationLatency metric climbs to several minutes, and users in Asia see old data. The ap-southeast-1 replica uses provisioned capacity with auto scaling and shows write throttle events.
+
+  Diagnose the cause and give the steps to fix it.
+examples:
+- input: 'Scenario: Replicas Fall Behind'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/GlobalTables.html
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/globaltables_HowItWorks.html
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/V2globaltables_reqs_bestpractices.html
+concepts:
+- AWS.dynamodb-global-tables
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the replica Region cannot apply the incoming writes fast enough, because its provisioned write capacity and auto scaling lag the burst, so replicated writes are throttled and queue up.
+  Steps: raise the minimum write capacity of the replica, or move to on demand mode. Check the hot partition. Watch ReplicationLatency and PendingReplicationCount.
+  Check the app: slow the batch writes if they are the source. Keep both Regions at the same write capacity settings.
+  Prevent: alarms on ReplicationLatency, a load test of the launch, and capacity that matches the write rate of every Region.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,36 @@
+id: aws-22557-replace-two-writes-with-one-transaction
+technology: AWS
+versions:
+- CURRENT
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace Two Writes With One Transaction
+skills:
+- dynamodb
+- transactions
+- acid
+- conditional-writes
+objectives:
+- Remove a gap where the order exists but the stock is not reserved.
+statement: |-
+  A service writes the order item first, and then in a second call it lowers the stock. If the service crashes between the calls, the order exists but the stock is not lowered. Sometimes two orders also take the last item.
+
+  Refactor the code. Describe the new calls and how you handle failures and retries.
+examples:
+- input: 'Scenario: Replace Two Writes With One Transaction'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/transactions.html
+- https://docs.aws.amazon.com/amazondynamodb/latest/APIReference/API_TransactWriteItems.html
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/transaction-apis.html
+concepts:
+- AWS.dynamodb-transactions
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Use one TransactWriteItems call with a Put for the order, guarded by attribute_not_exists, and an Update on the stock with the condition stock >= :q.
+  Retries: send a client request token that comes from the order id, so a retry after a timeout does not run twice. Also keep the order condition as a second guard.
+  Failures: on TransactionCanceledException, read the reasons. A stock reason means sold out and the user is told. A conflict reason means retry with backoff.
+  Tests: two parallel orders for the last item, where only one succeeds, and a crash test after the call.
+grader: manual-review
+status: PUBLISHED

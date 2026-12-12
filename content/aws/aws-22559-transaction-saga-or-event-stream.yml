@@ -1,0 +1,36 @@
+id: aws-22559-transaction-saga-or-event-stream
+technology: AWS
+versions:
+- CURRENT
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Transaction, Saga or Event Stream
+skills:
+- dynamodb
+- transactions
+- acid
+- conditional-writes
+objectives:
+- Choose how to keep several records consistent.
+statement: |-
+  A booking flow writes a booking, a payment hold and a seat count, which live in three DynamoDB tables in one Region. A later step calls an external card service that can fail. The team can use one DynamoDB transaction, a saga with compensating steps, or an event stream that updates the other tables.
+
+  Choose and defend a design.
+examples:
+- input: 'Scenario: Transaction, Saga or Event Stream'
+  output: A reasoned answer that covers trade-offs, evidence, a plan and measures
+reference_links:
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/transactions.html
+- https://docs.aws.amazon.com/amazondynamodb/latest/APIReference/API_TransactWriteItems.html
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/transaction-apis.html
+concepts:
+- AWS.dynamodb-transactions
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Inside DynamoDB: use one transaction for the three table writes, because they are in one Region and account, are small and must stay together.
+  External card call: a transaction cannot include it. Use a saga: write a pending state in the transaction, call the card service with an idempotency key, then confirm or cancel with another transaction.
+  Event stream: good for read models and notifications, not for the core invariant, because it is eventually consistent.
+  Cost and risk: the transaction costs twice the capacity but removes partial states. The saga adds states and timeouts that need a sweeper and alarms.
+grader: manual-review
+status: PUBLISHED

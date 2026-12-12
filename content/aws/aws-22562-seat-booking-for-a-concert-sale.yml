@@ -1,0 +1,38 @@
+id: aws-22562-seat-booking-for-a-concert-sale
+technology: AWS
+versions:
+- CURRENT
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Seat Booking for a Concert Sale
+skills:
+- dynamodb
+- transactions
+- acid
+- conditional-writes
+objectives:
+- Plan consistent seat booking for a very busy sale.
+statement: |-
+  A ticket company sells 50,000 seats in 10 minutes. Each booking must take the seat, create an order and lower the available count for the section. Two buyers must never get the same seat. Payment happens at an external service that can be slow or fail. The company wants fair access, no double sales and a manageable bill.
+
+  Write a case study answer. Cover the data model, the transaction, handling of payment, contention, retries, testing and cost.
+examples:
+- input: 'Scenario: Seat Booking for a Concert Sale'
+  output: A plan that covers data model, transaction, payment, contention, tests and cost
+reference_links:
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/transactions.html
+- https://docs.aws.amazon.com/amazondynamodb/latest/APIReference/API_TransactWriteItems.html
+- https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/transaction-apis.html
+concepts:
+- AWS.dynamodb-transactions
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Data model: one item per seat with a status, a section counter item split into shards, and an order item.
+  Transaction: one TransactWriteItems that sets the seat from AVAILABLE to HELD with a hold expiry, writes the order as PENDING, and lowers a section shard with a condition. Use a client request token from the booking attempt.
+  Payment: call the external service after the hold, with an idempotency key. On success run a second transaction to SOLD. On failure or timeout release the hold. A sweeper frees expired holds, and TTL can clean old orders.
+  Contention: seats are separate items, so conflicts are rare. Counters are sharded, and a waiting room limits the arrival rate. Retry TransactionConflict with backoff.
+  Testing: parallel bookings of the same seat, payment failures and crashes after each step.
+  Cost: each transaction uses double capacity, so estimate the units for the peak, and use on demand or a raised minimum for the sale.
+grader: manual-review
+status: PUBLISHED
