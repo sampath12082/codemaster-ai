@@ -11,6 +11,7 @@ import com.codemaster.runner.ContainerRunner;
 import com.codemaster.runner.ExecutionResult;
 import com.codemaster.runner.ExecutionSpec;
 import com.codemaster.runner.Language;
+import com.codemaster.runner.SqlExecutionSpec;
 import java.nio.file.Path;
 import java.time.Clock;
 import java.time.Instant;
@@ -121,10 +122,39 @@ class AttemptServiceTest {
     }
 
     @Test
-    void sqlQuestionsAreStillRefused() {
-        assertThatThrownBy(() -> service.submit("alice", "sql-001-filter-and-order", CODE))
-                .isInstanceOf(AttemptService.UnsupportedQuestionException.class);
+    void sqlQuestionsAreNotGradedWithoutASqlRunner() {
+        assertThatThrownBy(() -> service.submit("alice", "sql-001-filter-and-order", "SELECT 1"))
+                .isInstanceOf(AttemptService.GraderUnavailableException.class);
         assertThat(specs).isEmpty();
+        assertThat(recorded).isEmpty();
+    }
+
+    @Test
+    void sqlQuestionsSendTheSetupToTheSqlRunnerAndRecordThePass() {
+        List<SqlExecutionSpec> sqlSpecs = new ArrayList<>();
+        ContainerRunner sql = new ContainerRunner() {
+            @Override
+            public ExecutionResult run(ExecutionSpec spec) {
+                throw new AssertionError("SQL must not go to the code runner");
+            }
+
+            @Override
+            public ExecutionResult runSql(SqlExecutionSpec spec) {
+                sqlSpecs.add(spec);
+                return completed(1, 0);
+            }
+        };
+        var sqlService = new AttemptService(QuestionCatalog.fromDirectory(Path.of("../../content"), true),
+                sql, recorder, Clock.fixed(NOW, ZoneOffset.UTC));
+
+        var result = sqlService.submit("alice", "sql-001-filter-and-order", "SELECT title FROM questions");
+
+        assertThat(result.passedAll()).isTrue();
+        assertThat(sqlSpecs).singleElement().satisfies(spec -> {
+            assertThat(spec.setup()).contains("CREATE TABLE questions");
+            assertThat(spec.tests()).singleElement().satisfies(t -> assertThat(t.ordered()).isTrue());
+        });
+        assertThat(recorded).singleElement().satisfies(e -> assertThat(e.type()).isEqualTo(EventType.SUBMISSION_PASSED));
     }
 
     @Test
