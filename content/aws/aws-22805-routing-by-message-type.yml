@@ -1,0 +1,44 @@
+id: aws-22805-routing-by-message-type
+technology: AWS
+versions:
+- CURRENT
+type: OUTPUT_PREDICTION
+difficulty: HARD
+level: L4
+title: Routing by Message Type
+skills:
+- sns
+- subscriptions
+- protocols
+objectives:
+- Trace an endpoint's handling.
+statement: The script models an endpoint that only accepts one trusted topic. What does it print?
+reference_links:
+- https://docs.aws.amazon.com/sns/latest/dg/sns-create-subscribe-endpoint-to-topic.html
+- https://docs.aws.amazon.com/sns/latest/dg/SendMessageToHttp.prepare.html
+concepts:
+- AWS.sns-protocols
+quiz:
+  snippet: |-
+    TRUSTED = "arn:orders"
+
+    def handle(msg):
+        if msg["TopicArn"] != TRUSTED:
+            return 403
+        if msg["Type"] == "SubscriptionConfirmation":
+            return "confirmed"
+        if msg["Type"] == "Notification":
+            return 200
+        return 400
+
+    msgs = [("SubscriptionConfirmation", "arn:orders"), ("Notification", "arn:evil"), ("Notification", "arn:orders")]
+    print([handle({"Type": t, "TopicArn": a}) for t, a in msgs])
+  options:
+  - '[403, 403, 200]'
+  - '[''confirmed'', 403, 200]'
+  - '[''confirmed'', 400, 200]'
+  - '[''confirmed'', 200, 200]'
+  answer: 1
+  explanation: The first confirms. The second comes from an unknown topic and is refused before its type is looked at. The third is accepted. A real endpoint must also verify the message signature, since a topic ARN in the body can be forged.
+grader: quiz
+status: PUBLISHED

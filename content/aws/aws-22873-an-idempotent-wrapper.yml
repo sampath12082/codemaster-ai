@@ -1,0 +1,46 @@
+id: aws-22873-an-idempotent-wrapper
+technology: AWS
+versions:
+- CURRENT
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: An Idempotent Wrapper
+skills:
+- sqs
+- sns
+- idempotency
+- at-least-once
+objectives:
+- Write reusable idempotency logic.
+statement: Write a function once(key, work) that runs work at most once successfully per key, lets a later attempt retry after a failure or a crash, and returns the stored result for repeats.
+examples:
+- input: 'Scenario: An Idempotent Wrapper'
+  output: Repeats return the stored result; failures can be retried
+reference_links:
+- https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues-at-least-once-delivery.html
+- https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html
+concepts:
+- AWS.at-least-once-consumers
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  def once(key, work, lease=60):
+      now = int(time.time())
+      try:
+          table.put_item(Item={'pk': key, 'status': 'RUNNING', 'until': now + lease},
+              ConditionExpression='attribute_not_exists(pk) OR (#s = :r AND #u < :now)',
+              ExpressionAttributeNames={'#s': 'status', '#u': 'until'},
+              ExpressionAttributeValues={':r': 'RUNNING', ':now': now})
+      except ConditionalCheckFailed:
+          item = table.get_item(Key={'pk': key}, ConsistentRead=True)['Item']
+          if item['status'] == 'DONE': return item['result']
+          raise InProgress()
+      try:
+          result = work()
+      except Exception:
+          table.delete_item(Key={'pk': key}); raise
+      table.put_item(Item={'pk': key, 'status': 'DONE', 'result': result})
+      return result
+  A crash after work and before the final write can repeat work, so external effects also need their own key. Powertools for AWS Lambda offers this pattern.
+grader: manual-review
+status: PUBLISHED
