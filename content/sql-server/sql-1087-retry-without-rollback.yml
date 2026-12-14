@@ -1,0 +1,79 @@
+id: sql-1087-retry-without-rollback
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Retry Without Rollback
+skills:
+- deadlocks
+- concurrency
+- error-handling
+objectives:
+- Retry from a clean state.
+statement: |-
+  Each attempt adds 10 to account 1. The first attempt fails after the update. The result must be 110.
+
+  Fix this query:
+
+  ```sql
+  DECLARE @try INT = 0;
+  WHILE @try < 2
+  BEGIN
+    SET @try += 1;
+    BEGIN TRY
+      UPDATE acct SET bal = bal + 10 WHERE id = 1;
+      IF @try = 1 THROW 50001, 'victim', 1;
+      BREAK;
+    END TRY
+    BEGIN CATCH
+    END CATCH;
+  END;
+  SELECT bal FROM acct WHERE id = 1;
+  ```
+
+  Tables:
+
+  ```sql
+  CREATE TABLE acct (id INT PRIMARY KEY, bal INT NOT NULL CHECK (bal >= 0), ver INT NOT NULL DEFAULT 1);
+  INSERT INTO acct (id, bal) VALUES (1, 100), (2, 50);
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: '110'
+reference_links:
+- https://learn.microsoft.com/en-us/sql/relational-databases/sql-server-deadlocks-guide
+concepts:
+- SQL_SERVER.deadlocks
+setup: |
+  CREATE TABLE acct (id INT PRIMARY KEY, bal INT NOT NULL CHECK (bal >= 0), ver INT NOT NULL DEFAULT 1);
+  INSERT INTO acct (id, bal) VALUES (1, 100), (2, 50);
+tests:
+- rows:
+  - - 110
+  ordered: true
+  hidden: false
+reference_solution: |
+  DECLARE @try INT = 0;
+  WHILE @try < 2
+  BEGIN
+    SET @try += 1;
+    BEGIN TRY
+      BEGIN TRAN;
+      UPDATE acct SET bal = bal + 10 WHERE id = 1;
+      IF @try = 1 THROW 50001, 'victim', 1;
+      COMMIT;
+      BREAK;
+    END TRY
+    BEGIN CATCH
+      IF XACT_STATE() <> 0 ROLLBACK;
+    END CATCH;
+  END;
+  SELECT bal FROM acct WHERE id = 1;
+grader: sql-server-docker
+status: PUBLISHED

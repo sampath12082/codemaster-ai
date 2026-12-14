@@ -1,0 +1,59 @@
+id: sql-989-row-counts-from-the-wrong-source
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Row Counts From the Wrong Source
+skills:
+- monitoring
+- dmv
+- extended-events
+objectives:
+- Use metadata correctly.
+statement: |-
+  The monitoring query must return the number of rows in q from partition metadata, but double counts nonclustered indexes.
+
+  Fix this query:
+
+  ```sql
+  SELECT SUM(rows) FROM sys.partitions WHERE object_id = OBJECT_ID('q');
+  ```
+
+  Tables:
+
+  ```sql
+  CREATE TABLE q (id INT PRIMARY KEY, proc_name NVARCHAR(10) NOT NULL, execs INT NOT NULL, total_ms INT NOT NULL,
+      reads INT NOT NULL);
+  INSERT INTO q VALUES (1, N'search', 1000, 50000, 900000), (2, N'report', 2, 40000, 500000),
+      (3, N'login', 50000, 25000, 100000), (4, N'export', 1, 30000, 2000000);
+  CREATE INDEX ix ON q(proc_name);
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: '4'
+reference_links:
+- https://learn.microsoft.com/en-us/sql/relational-databases/system-dynamic-management-views/system-dynamic-management-views
+- https://learn.microsoft.com/en-us/sql/relational-databases/extended-events/extended-events
+concepts:
+- SQL_SERVER.monitoring-dmvs
+setup: |
+  CREATE TABLE q (id INT PRIMARY KEY, proc_name NVARCHAR(10) NOT NULL, execs INT NOT NULL, total_ms INT NOT NULL,
+      reads INT NOT NULL);
+  INSERT INTO q VALUES (1, N'search', 1000, 50000, 900000), (2, N'report', 2, 40000, 500000),
+      (3, N'login', 50000, 25000, 100000), (4, N'export', 1, 30000, 2000000);
+  CREATE INDEX ix ON q(proc_name);
+tests:
+- rows:
+  - - 4
+  ordered: true
+  hidden: false
+reference_solution: |
+  SELECT SUM(rows) FROM sys.partitions WHERE object_id = OBJECT_ID('q') AND index_id IN (0, 1);
+grader: sql-server-docker
+status: PUBLISHED

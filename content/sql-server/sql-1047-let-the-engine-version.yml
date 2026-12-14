@@ -1,0 +1,58 @@
+id: sql-1047-let-the-engine-version
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Let the Engine Version
+skills:
+- versioning
+- snapshot
+- concurrency
+objectives:
+- Replace a manual stamp.
+statement: |-
+  Code bumps the version in a second statement.
+
+  Rewrite this query without changing its result:
+
+  ```sql
+  UPDATE acct SET bal = 90 WHERE id = 1;
+  UPDATE acct SET ver = ver + 1 WHERE id = 1;
+  SELECT id, bal, ver FROM acct WHERE id = 1;
+  ```
+
+  Tables:
+
+  ```sql
+  CREATE TABLE acct (id INT PRIMARY KEY, bal INT NOT NULL CHECK (bal >= 0), ver INT NOT NULL DEFAULT 1);
+  INSERT INTO acct (id, bal) VALUES (1, 100), (2, 50);
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: 1, 90, 2
+reference_links:
+- https://learn.microsoft.com/en-us/sql/t-sql/statements/set-transaction-isolation-level-transact-sql
+- https://learn.microsoft.com/en-us/sql/relational-databases/sql-server-transaction-locking-and-row-versioning-guide
+concepts:
+- SQL_SERVER.row-versioning
+setup: |
+  CREATE TABLE acct (id INT PRIMARY KEY, bal INT NOT NULL CHECK (bal >= 0), ver INT NOT NULL DEFAULT 1);
+  INSERT INTO acct (id, bal) VALUES (1, 100), (2, 50);
+tests:
+- rows:
+  - - 1
+    - 90
+    - 2
+  ordered: true
+  hidden: false
+reference_solution: |
+  UPDATE acct SET bal = 90, ver = ver + 1 WHERE id = 1;
+  SELECT id, bal, ver FROM acct WHERE id = 1;
+grader: sql-server-docker
+status: PUBLISHED

@@ -1,0 +1,57 @@
+id: sql-1103-check-and-write-together
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Check and Write Together
+skills:
+- concurrency
+- rowversion
+- updates
+objectives:
+- Remove the race.
+statement: |-
+  The version is checked first and then updated separately.
+
+  Rewrite this query without changing its result:
+
+  ```sql
+  IF EXISTS (SELECT 1 FROM acct WHERE id = 1 AND ver = 1)
+    UPDATE acct SET bal = 60, ver = ver + 1 WHERE id = 1;
+  SELECT bal, ver FROM acct WHERE id = 1;
+  ```
+
+  Tables:
+
+  ```sql
+  CREATE TABLE acct (id INT PRIMARY KEY, bal INT NOT NULL CHECK (bal >= 0), ver INT NOT NULL DEFAULT 1);
+  INSERT INTO acct (id, bal) VALUES (1, 100), (2, 50);
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: 60, 2
+reference_links:
+- https://learn.microsoft.com/en-us/sql/t-sql/data-types/rowversion-transact-sql
+- https://learn.microsoft.com/en-us/sql/relational-databases/sql-server-transaction-locking-and-row-versioning-guide
+concepts:
+- SQL_SERVER.optimistic-concurrency
+setup: |
+  CREATE TABLE acct (id INT PRIMARY KEY, bal INT NOT NULL CHECK (bal >= 0), ver INT NOT NULL DEFAULT 1);
+  INSERT INTO acct (id, bal) VALUES (1, 100), (2, 50);
+tests:
+- rows:
+  - - 60
+    - 2
+  ordered: true
+  hidden: false
+reference_solution: |
+  UPDATE acct SET bal = 60, ver = ver + 1 WHERE id = 1 AND ver = 1;
+  SELECT bal, ver FROM acct WHERE id = 1;
+grader: sql-server-docker
+status: PUBLISHED

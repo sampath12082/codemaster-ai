@@ -1,0 +1,76 @@
+id: sql-1085-retry-loop
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: CODE_COMPLETION
+difficulty: MEDIUM
+level: L3
+title: Retry Loop
+skills:
+- deadlocks
+- concurrency
+- error-handling
+objectives:
+- Retry a failed unit of work.
+statement: |-
+  The first try raises a simulated deadlock. Retry up to 3 times and return the number of tries.
+
+  Complete the query:
+
+  ```sql
+  DECLARE @try INT = 0;
+  WHILE @try < 3
+  BEGIN
+    SET @try += 1;
+    BEGIN ____
+      IF @try = 1 THROW 50001, 'simulated deadlock', 1;
+      ____;
+    END TRY
+    BEGIN CATCH
+      IF ERROR_NUMBER() <> 50001 THROW;
+    END CATCH;
+  END;
+  SELECT @try;
+  ```
+
+  Tables:
+
+  ```sql
+  CREATE TABLE acct (id INT PRIMARY KEY, bal INT NOT NULL CHECK (bal >= 0), ver INT NOT NULL DEFAULT 1);
+  INSERT INTO acct (id, bal) VALUES (1, 100), (2, 50);
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: '2'
+reference_links:
+- https://learn.microsoft.com/en-us/sql/relational-databases/sql-server-deadlocks-guide
+concepts:
+- SQL_SERVER.deadlocks
+setup: |
+  CREATE TABLE acct (id INT PRIMARY KEY, bal INT NOT NULL CHECK (bal >= 0), ver INT NOT NULL DEFAULT 1);
+  INSERT INTO acct (id, bal) VALUES (1, 100), (2, 50);
+tests:
+- rows:
+  - - 2
+  ordered: true
+  hidden: false
+reference_solution: |
+  DECLARE @try INT = 0;
+  WHILE @try < 3
+  BEGIN
+    SET @try += 1;
+    BEGIN TRY
+      IF @try = 1 THROW 50001, 'simulated deadlock', 1;
+      BREAK;
+    END TRY
+    BEGIN CATCH
+      IF ERROR_NUMBER() <> 50001 THROW;
+    END CATCH;
+  END;
+  SELECT @try;
+grader: sql-server-docker
+status: PUBLISHED
