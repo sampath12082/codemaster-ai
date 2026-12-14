@@ -1,0 +1,62 @@
+id: sql-389-one-statement-instead-of-select-then-delete
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: One Statement Instead of Select Then Delete
+skills:
+- output
+- auditing
+- dml
+objectives:
+- Avoid a race with OUTPUT.
+statement: |-
+  Rows are read and then deleted in two statements, so they can differ.
+
+  Rewrite this query without changing its result:
+
+  ```sql
+  DECLARE @r TABLE (sku NVARCHAR(5), qty INT);
+  INSERT INTO @r SELECT sku, qty FROM stock WHERE qty = 0;
+  DELETE FROM stock WHERE qty = 0;
+  SELECT sku, qty FROM @r;
+  ```
+
+  Tables:
+
+  ```sql
+  CREATE TABLE stock (sku NVARCHAR(5) PRIMARY KEY, qty INT NOT NULL, price INT NOT NULL);
+  CREATE TABLE delivery (sku NVARCHAR(5) NOT NULL, qty INT NOT NULL);
+  INSERT INTO stock VALUES (N'A1', 10, 5), (N'B2', 0, 8), (N'C3', 4, 12);
+  INSERT INTO delivery VALUES (N'B2', 6), (N'C3', 1), (N'D4', 9);
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: B2, 0
+reference_links:
+- https://learn.microsoft.com/en-us/sql/t-sql/queries/output-clause-transact-sql
+concepts:
+- SQL_SERVER.output-clause
+setup: |
+  CREATE TABLE stock (sku NVARCHAR(5) PRIMARY KEY, qty INT NOT NULL, price INT NOT NULL);
+  CREATE TABLE delivery (sku NVARCHAR(5) NOT NULL, qty INT NOT NULL);
+  INSERT INTO stock VALUES (N'A1', 10, 5), (N'B2', 0, 8), (N'C3', 4, 12);
+  INSERT INTO delivery VALUES (N'B2', 6), (N'C3', 1), (N'D4', 9);
+tests:
+- rows:
+  - - B2
+    - 0
+  ordered: true
+  hidden: false
+reference_solution: |
+  DECLARE @r TABLE (sku NVARCHAR(5), qty INT);
+  DELETE FROM stock OUTPUT deleted.sku, deleted.qty INTO @r WHERE qty = 0;
+  SELECT sku, qty FROM @r;
+grader: sql-server-docker
+status: PUBLISHED
