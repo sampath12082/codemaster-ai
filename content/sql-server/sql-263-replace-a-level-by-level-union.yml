@@ -1,0 +1,72 @@
+id: sql-263-replace-a-level-by-level-union
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace a Level by Level Union
+skills:
+- cte
+- recursion
+- hierarchy
+objectives:
+- Use recursion.
+statement: |-
+  The query joins a fixed number of levels and breaks when the tree gets deeper.
+
+  Rewrite this query without changing its result:
+
+  ```sql
+  SELECT id FROM emp WHERE boss_id IS NULL
+  UNION ALL
+  SELECT b.id FROM emp a JOIN emp b ON b.boss_id = a.id WHERE a.boss_id IS NULL
+  UNION ALL
+  SELECT c.id FROM emp a JOIN emp b ON b.boss_id = a.id
+    JOIN emp c ON c.boss_id = b.id WHERE a.boss_id IS NULL
+  UNION ALL
+  SELECT d.id FROM emp a JOIN emp b ON b.boss_id = a.id
+    JOIN emp c ON c.boss_id = b.id JOIN emp d ON d.boss_id = c.id WHERE a.boss_id IS NULL
+  ORDER BY id;
+  ```
+
+  Tables:
+
+  ```sql
+  CREATE TABLE emp (id INT PRIMARY KEY, name NVARCHAR(10) NOT NULL, boss_id INT NULL, dept NVARCHAR(10) NOT NULL,
+      salary INT NOT NULL);
+  INSERT INTO emp VALUES (1, N'Ada', NULL, N'exec', 300), (2, N'Ben', 1, N'it', 200), (3, N'Cal', 1, N'ops', 180),
+      (4, N'Dee', 2, N'it', 150), (5, N'Eli', 2, N'it', 220), (6, N'Fay', 3, N'ops', 120), (7, N'Gus', 4, N'it', 90);
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: 1; 2; 3; 4; 5; 6; 7
+reference_links:
+- https://learn.microsoft.com/en-us/sql/t-sql/queries/with-common-table-expression-transact-sql
+concepts:
+- SQL_SERVER.recursive-ctes
+setup: |
+  CREATE TABLE emp (id INT PRIMARY KEY, name NVARCHAR(10) NOT NULL, boss_id INT NULL, dept NVARCHAR(10) NOT NULL,
+      salary INT NOT NULL);
+  INSERT INTO emp VALUES (1, N'Ada', NULL, N'exec', 300), (2, N'Ben', 1, N'it', 200), (3, N'Cal', 1, N'ops', 180),
+      (4, N'Dee', 2, N'it', 150), (5, N'Eli', 2, N'it', 220), (6, N'Fay', 3, N'ops', 120), (7, N'Gus', 4, N'it', 90);
+tests:
+- rows:
+  - - 1
+  - - 2
+  - - 3
+  - - 4
+  - - 5
+  - - 6
+  - - 7
+  ordered: true
+  hidden: false
+reference_solution: |
+  WITH t AS (SELECT id FROM emp WHERE boss_id IS NULL UNION ALL
+  SELECT e.id FROM emp e JOIN t ON e.boss_id = t.id) SELECT id FROM t ORDER BY id;
+grader: sql-server-docker
+status: PUBLISHED

@@ -1,0 +1,64 @@
+id: sql-192-top-two-days-per-runner
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Top Two Days per Runner
+skills:
+- window-functions
+- row-number
+- rank
+- ntile
+objectives:
+- Take a top group per partition.
+statement: |-
+  Return runner, day and km for each runner's two longest runs (earlier day wins ties), ordered by runner then km descending then day.
+
+  Tables:
+
+  ```sql
+  CREATE TABLE runs (id INT PRIMARY KEY, runner NVARCHAR(10) NOT NULL, day INT NOT NULL, km INT NOT NULL);
+  INSERT INTO runs VALUES
+      (1, N'Ana', 1, 5), (2, N'Ana', 2, 8), (3, N'Ana', 3, 8), (4, N'Ana', 5, 4),
+      (5, N'Bo', 1, 10), (6, N'Bo', 2, 3), (7, N'Bo', 4, 6);
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: Ana, 2, 8; Ana, 3, 8; Bo, 1, 10; Bo, 4, 6
+reference_links:
+- https://learn.microsoft.com/en-us/sql/t-sql/functions/ranking-functions-transact-sql
+- https://learn.microsoft.com/en-us/sql/t-sql/queries/select-over-clause-transact-sql
+concepts:
+- SQL_SERVER.window-ranking
+setup: |
+  CREATE TABLE runs (id INT PRIMARY KEY, runner NVARCHAR(10) NOT NULL, day INT NOT NULL, km INT NOT NULL);
+  INSERT INTO runs VALUES
+      (1, N'Ana', 1, 5), (2, N'Ana', 2, 8), (3, N'Ana', 3, 8), (4, N'Ana', 5, 4),
+      (5, N'Bo', 1, 10), (6, N'Bo', 2, 3), (7, N'Bo', 4, 6);
+tests:
+- rows:
+  - - Ana
+    - 2
+    - 8
+  - - Ana
+    - 3
+    - 8
+  - - Bo
+    - 1
+    - 10
+  - - Bo
+    - 4
+    - 6
+  ordered: true
+  hidden: false
+reference_solution: |
+  SELECT runner, day, km FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY runner ORDER BY km DESC, day) AS rn
+  FROM runs) t WHERE rn <= 2 ORDER BY runner, km DESC, day;
+grader: sql-server-docker
+status: PUBLISHED

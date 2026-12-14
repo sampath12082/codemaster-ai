@@ -1,0 +1,71 @@
+id: sql-179-replace-self-joins-with-one-pivot
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace Self Joins With One Pivot
+skills:
+- pivot
+- unpivot
+- conditional-aggregation
+objectives:
+- Pivot in one pass.
+statement: |-
+  Each year column comes from another join.
+
+  Rewrite this query without changing its result:
+
+  ```sql
+  SELECT a.product, a.total AS y2023, b.total AS y2024
+  FROM (SELECT product, SUM(qty) AS total FROM sales WHERE yr = 2023 GROUP BY product) a
+  JOIN (SELECT product, SUM(qty) AS total FROM sales WHERE yr = 2024 GROUP BY product) b
+    ON b.product = a.product
+  ORDER BY a.product DESC;
+  ```
+
+  Tables:
+
+  ```sql
+  CREATE TABLE sales (id INT PRIMARY KEY, region NVARCHAR(10) NOT NULL, product NVARCHAR(10) NOT NULL,
+      yr INT NOT NULL, qty INT NOT NULL);
+  INSERT INTO sales VALUES
+      (1, N'east', N'pen', 2023, 10), (2, N'east', N'pen', 2024, 30), (3, N'east', N'ink', 2024, 5),
+      (4, N'west', N'pen', 2023, 20), (5, N'west', N'ink', 2023, 15), (6, N'west', N'ink', 2024, 25),
+      (7, N'north', N'pad', 2024, 40);
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: pen, 30, 30; ink, 15, 30
+reference_links:
+- https://learn.microsoft.com/en-us/sql/t-sql/queries/from-using-pivot-and-unpivot
+concepts:
+- SQL_SERVER.pivot-unpivot
+setup: |
+  CREATE TABLE sales (id INT PRIMARY KEY, region NVARCHAR(10) NOT NULL, product NVARCHAR(10) NOT NULL,
+      yr INT NOT NULL, qty INT NOT NULL);
+  INSERT INTO sales VALUES
+      (1, N'east', N'pen', 2023, 10), (2, N'east', N'pen', 2024, 30), (3, N'east', N'ink', 2024, 5),
+      (4, N'west', N'pen', 2023, 20), (5, N'west', N'ink', 2023, 15), (6, N'west', N'ink', 2024, 25),
+      (7, N'north', N'pad', 2024, 40);
+tests:
+- rows:
+  - - pen
+    - 30
+    - 30
+  - - ink
+    - 15
+    - 30
+  ordered: true
+  hidden: false
+reference_solution: |
+  SELECT product, SUM(CASE WHEN yr = 2023 THEN qty ELSE 0 END) AS y2023,
+  SUM(CASE WHEN yr = 2024 THEN qty ELSE 0 END) AS y2024 FROM sales WHERE product IN (N'pen', N'ink')
+  GROUP BY product ORDER BY product DESC;
+grader: sql-server-docker
+status: PUBLISHED

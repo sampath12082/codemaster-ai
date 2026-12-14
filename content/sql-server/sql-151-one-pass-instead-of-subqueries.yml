@@ -1,0 +1,74 @@
+id: sql-151-one-pass-instead-of-subqueries
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: One Pass Instead of Subqueries
+skills:
+- group-by
+- having
+- aggregates
+objectives:
+- Aggregate once.
+statement: |-
+  Each total is computed by a separate correlated subquery.
+
+  Rewrite this query without changing its result:
+
+  ```sql
+  SELECT DISTINCT s.region,
+    (SELECT SUM(qty) FROM sales x WHERE x.region = s.region) AS total,
+    (SELECT COUNT(DISTINCT product) FROM sales y WHERE y.region = s.region) AS products
+  FROM sales s
+  ORDER BY s.region;
+  ```
+
+  Tables:
+
+  ```sql
+  CREATE TABLE sales (id INT PRIMARY KEY, region NVARCHAR(10) NOT NULL, product NVARCHAR(10) NOT NULL,
+      yr INT NOT NULL, qty INT NOT NULL);
+  INSERT INTO sales VALUES
+      (1, N'east', N'pen', 2023, 10), (2, N'east', N'pen', 2024, 30), (3, N'east', N'ink', 2024, 5),
+      (4, N'west', N'pen', 2023, 20), (5, N'west', N'ink', 2023, 15), (6, N'west', N'ink', 2024, 25),
+      (7, N'north', N'pad', 2024, 40);
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: east, 45, 2; north, 40, 1; west, 60, 2
+reference_links:
+- https://learn.microsoft.com/en-us/sql/t-sql/queries/select-group-by-transact-sql
+- https://learn.microsoft.com/en-us/sql/t-sql/queries/select-having-transact-sql
+concepts:
+- SQL_SERVER.group-by-having
+setup: |
+  CREATE TABLE sales (id INT PRIMARY KEY, region NVARCHAR(10) NOT NULL, product NVARCHAR(10) NOT NULL,
+      yr INT NOT NULL, qty INT NOT NULL);
+  INSERT INTO sales VALUES
+      (1, N'east', N'pen', 2023, 10), (2, N'east', N'pen', 2024, 30), (3, N'east', N'ink', 2024, 5),
+      (4, N'west', N'pen', 2023, 20), (5, N'west', N'ink', 2023, 15), (6, N'west', N'ink', 2024, 25),
+      (7, N'north', N'pad', 2024, 40);
+tests:
+- rows:
+  - - east
+    - 45
+    - 2
+  - - north
+    - 40
+    - 1
+  - - west
+    - 60
+    - 2
+  ordered: true
+  hidden: false
+reference_solution: |
+  SELECT region, SUM(qty) AS total, COUNT(DISTINCT product) AS products FROM sales GROUP BY region
+  ORDER BY region;
+grader: sql-server-docker
+status: PUBLISHED

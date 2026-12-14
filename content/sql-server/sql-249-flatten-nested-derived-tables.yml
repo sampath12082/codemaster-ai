@@ -1,0 +1,66 @@
+id: sql-249-flatten-nested-derived-tables
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Flatten Nested Derived Tables
+skills:
+- cte
+- with
+- readability
+objectives:
+- Use named steps.
+statement: |-
+  Two levels of nesting hide the intent.
+
+  Rewrite this query without changing its result:
+
+  ```sql
+  SELECT dept, n
+  FROM (SELECT dept, COUNT(*) AS n
+        FROM (SELECT dept FROM emp WHERE boss_id IS NOT NULL) s
+        GROUP BY dept) c
+  WHERE n > 1
+  ORDER BY dept;
+  ```
+
+  Tables:
+
+  ```sql
+  CREATE TABLE emp (id INT PRIMARY KEY, name NVARCHAR(10) NOT NULL, boss_id INT NULL, dept NVARCHAR(10) NOT NULL,
+      salary INT NOT NULL);
+  INSERT INTO emp VALUES (1, N'Ada', NULL, N'exec', 300), (2, N'Ben', 1, N'it', 200), (3, N'Cal', 1, N'ops', 180),
+      (4, N'Dee', 2, N'it', 150), (5, N'Eli', 2, N'it', 220), (6, N'Fay', 3, N'ops', 120), (7, N'Gus', 4, N'it', 90);
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: it, 4; ops, 2
+reference_links:
+- https://learn.microsoft.com/en-us/sql/t-sql/queries/with-common-table-expression-transact-sql
+concepts:
+- SQL_SERVER.common-table-expressions
+setup: |
+  CREATE TABLE emp (id INT PRIMARY KEY, name NVARCHAR(10) NOT NULL, boss_id INT NULL, dept NVARCHAR(10) NOT NULL,
+      salary INT NOT NULL);
+  INSERT INTO emp VALUES (1, N'Ada', NULL, N'exec', 300), (2, N'Ben', 1, N'it', 200), (3, N'Cal', 1, N'ops', 180),
+      (4, N'Dee', 2, N'it', 150), (5, N'Eli', 2, N'it', 220), (6, N'Fay', 3, N'ops', 120), (7, N'Gus', 4, N'it', 90);
+tests:
+- rows:
+  - - it
+    - 4
+  - - ops
+    - 2
+  ordered: true
+  hidden: false
+reference_solution: |
+  WITH staff AS (SELECT dept FROM emp WHERE boss_id IS NOT NULL),
+  counts AS (SELECT dept, COUNT(*) AS n FROM staff GROUP BY dept)
+  SELECT dept, n FROM counts WHERE n > 1 ORDER BY dept;
+grader: sql-server-docker
+status: PUBLISHED
