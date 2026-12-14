@@ -1,0 +1,58 @@
+id: sql-1383-rerunnable-migration
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Rerunnable Migration
+skills:
+- migrations
+- deployment
+- online
+objectives:
+- Make it idempotent.
+statement: |-
+  A check is written around the column add.
+
+  Rewrite this query without changing its result:
+
+  ```sql
+  IF NOT EXISTS (SELECT 1 FROM sys.columns WHERE object_id = OBJECT_ID('p') AND name = 'note')
+    ALTER TABLE p ADD note INT;
+  GO
+  SELECT COUNT(*) FROM sys.columns WHERE object_id = OBJECT_ID('p') AND name = 'note';
+  ```
+
+  Tables:
+
+  ```sql
+  CREATE TABLE p (id INT PRIMARY KEY, name NVARCHAR(10) NOT NULL, price INT NOT NULL);
+  INSERT INTO p VALUES (1, N'pen', 2), (2, N'pad', 5);
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: '1'
+reference_links:
+- https://learn.microsoft.com/en-us/sql/t-sql/statements/alter-table-transact-sql
+- https://learn.microsoft.com/en-us/sql/t-sql/statements/create-index-transact-sql
+concepts:
+- SQL_SERVER.zero-downtime-migrations
+setup: |
+  CREATE TABLE p (id INT PRIMARY KEY, name NVARCHAR(10) NOT NULL, price INT NOT NULL);
+  INSERT INTO p VALUES (1, N'pen', 2), (2, N'pad', 5);
+tests:
+- rows:
+  - - 1
+  ordered: true
+  hidden: false
+reference_solution: |
+  ALTER TABLE p ADD note INT;
+  GO
+  SELECT COUNT(*) FROM sys.columns WHERE object_id = OBJECT_ID('p') AND name = 'note';
+grader: sql-server-docker
+status: PUBLISHED

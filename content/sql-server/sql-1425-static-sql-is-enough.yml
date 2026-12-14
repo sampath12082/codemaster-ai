@@ -1,0 +1,60 @@
+id: sql-1425-static-sql-is-enough
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Static SQL Is Enough
+skills:
+- security
+- dynamic-sql
+objectives:
+- Drop needless dynamic SQL.
+statement: |-
+  Dynamic SQL is used for a fixed query.
+
+  Rewrite this query without changing its result:
+
+  ```sql
+  DECLARE @d NVARCHAR(10) = N'it';
+  EXEC (N'SELECT name FROM emp WHERE dept = ''' + @d + N'''');
+  ```
+
+  Tables:
+
+  ```sql
+  CREATE TABLE emp (id INT PRIMARY KEY, name NVARCHAR(10) NOT NULL, dept NVARCHAR(10) NOT NULL, salary INT NOT NULL,
+      email NVARCHAR(30) NOT NULL);
+  INSERT INTO emp VALUES (1, N'Asha', N'sales', 100, N'asha@x.com'), (2, N'Bo', N'it', 200, N'bo@x.com'),
+      (3, N'Chen', N'sales', 300, N'chen@x.com');
+  CREATE USER ann WITHOUT LOGIN;
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: Bo
+reference_links:
+- https://learn.microsoft.com/en-us/sql/relational-databases/security/sql-injection
+- https://learn.microsoft.com/en-us/sql/relational-databases/system-stored-procedures/sp-executesql-transact-sql
+concepts:
+- SQL_SERVER.sql-injection
+setup: |
+  CREATE TABLE emp (id INT PRIMARY KEY, name NVARCHAR(10) NOT NULL, dept NVARCHAR(10) NOT NULL, salary INT NOT NULL,
+      email NVARCHAR(30) NOT NULL);
+  INSERT INTO emp VALUES (1, N'Asha', N'sales', 100, N'asha@x.com'), (2, N'Bo', N'it', 200, N'bo@x.com'),
+      (3, N'Chen', N'sales', 300, N'chen@x.com');
+  CREATE USER ann WITHOUT LOGIN;
+tests:
+- rows:
+  - - Bo
+  ordered: true
+  hidden: false
+reference_solution: |
+  DECLARE @d NVARCHAR(10) = N'it';
+  SELECT name FROM emp WHERE dept = @d;
+grader: sql-server-docker
+status: PUBLISHED

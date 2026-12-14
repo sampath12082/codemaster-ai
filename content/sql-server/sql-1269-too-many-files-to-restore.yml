@@ -1,0 +1,55 @@
+id: sql-1269-too-many-files-to-restore
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Too Many Files to Restore
+skills:
+- backup
+- restore
+- recovery
+objectives:
+- Use the latest differential.
+statement: |-
+  Return the ids needed to restore to the end: full, latest differential, then later logs.
+
+  Fix this query:
+
+  ```sql
+  SELECT id FROM bk ORDER BY at_min;
+  ```
+
+  Tables:
+
+  ```sql
+  CREATE TABLE bk (id INT PRIMARY KEY, kind CHAR(1) NOT NULL, at_min INT NOT NULL);
+  INSERT INTO bk VALUES (1, 'D', 0), (2, 'L', 60), (3, 'I', 120), (4, 'L', 180), (5, 'L', 240), (6, 'I', 300), (7, 'L', 360);
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: 1; 6; 7
+reference_links:
+- https://learn.microsoft.com/en-us/sql/relational-databases/backup-restore/back-up-and-restore-of-sql-server-databases
+concepts:
+- SQL_SERVER.backup-restore
+setup: |
+  CREATE TABLE bk (id INT PRIMARY KEY, kind CHAR(1) NOT NULL, at_min INT NOT NULL);
+  INSERT INTO bk VALUES (1, 'D', 0), (2, 'L', 60), (3, 'I', 120), (4, 'L', 180), (5, 'L', 240), (6, 'I', 300), (7, 'L', 360);
+tests:
+- rows:
+  - - 1
+  - - 6
+  - - 7
+  ordered: true
+  hidden: false
+reference_solution: |
+  DECLARE @d INT = (SELECT MAX(at_min) FROM bk WHERE kind = 'I');
+  SELECT id FROM bk WHERE kind = 'D' OR at_min = @d OR (kind = 'L' AND at_min > @d) ORDER BY at_min;
+grader: sql-server-docker
+status: PUBLISHED

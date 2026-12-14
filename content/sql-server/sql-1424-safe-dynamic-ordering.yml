@@ -1,0 +1,59 @@
+id: sql-1424-safe-dynamic-ordering
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Safe Dynamic Ordering
+skills:
+- security
+- dynamic-sql
+objectives:
+- Allow list a column.
+statement: |-
+  Order names by the column requested in @c, allowing only name or salary, using dynamic SQL. Use salary.
+
+  Tables:
+
+  ```sql
+  CREATE TABLE emp (id INT PRIMARY KEY, name NVARCHAR(10) NOT NULL, dept NVARCHAR(10) NOT NULL, salary INT NOT NULL,
+      email NVARCHAR(30) NOT NULL);
+  INSERT INTO emp VALUES (1, N'Asha', N'sales', 100, N'asha@x.com'), (2, N'Bo', N'it', 200, N'bo@x.com'),
+      (3, N'Chen', N'sales', 300, N'chen@x.com');
+  CREATE USER ann WITHOUT LOGIN;
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: Asha; Bo; Chen
+reference_links:
+- https://learn.microsoft.com/en-us/sql/relational-databases/security/sql-injection
+- https://learn.microsoft.com/en-us/sql/relational-databases/system-stored-procedures/sp-executesql-transact-sql
+concepts:
+- SQL_SERVER.sql-injection
+setup: |
+  CREATE TABLE emp (id INT PRIMARY KEY, name NVARCHAR(10) NOT NULL, dept NVARCHAR(10) NOT NULL, salary INT NOT NULL,
+      email NVARCHAR(30) NOT NULL);
+  INSERT INTO emp VALUES (1, N'Asha', N'sales', 100, N'asha@x.com'), (2, N'Bo', N'it', 200, N'bo@x.com'),
+      (3, N'Chen', N'sales', 300, N'chen@x.com');
+  CREATE USER ann WITHOUT LOGIN;
+tests:
+- rows:
+  - - Asha
+  - - Bo
+  - - Chen
+  ordered: true
+  hidden: false
+reference_solution: |
+  DECLARE @c SYSNAME = N'salary';
+  IF @c IN (N'name', N'salary')
+  BEGIN
+    DECLARE @q NVARCHAR(200) = N'SELECT name FROM emp ORDER BY ' + QUOTENAME(@c);
+    EXEC sp_executesql @q;
+  END;
+grader: sql-server-docker
+status: PUBLISHED

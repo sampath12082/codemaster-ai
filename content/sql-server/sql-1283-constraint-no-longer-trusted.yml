@@ -1,0 +1,58 @@
+id: sql-1283-constraint-no-longer-trusted
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Constraint No Longer Trusted
+skills:
+- corruption
+- dbcc
+- integrity
+objectives:
+- Revalidate a constraint.
+statement: |-
+  A foreign key was re enabled without checking. Make it trusted and return is_not_trusted.
+
+  Fix this query:
+
+  ```sql
+  ALTER TABLE c CHECK CONSTRAINT fk;
+  SELECT CAST(is_not_trusted AS INT) FROM sys.foreign_keys WHERE name = 'fk';
+  ```
+
+  Tables:
+
+  ```sql
+  CREATE TABLE a (id INT PRIMARY KEY);
+  CREATE TABLE c (aid INT CONSTRAINT fk REFERENCES a(id));
+  ALTER TABLE c NOCHECK CONSTRAINT fk;
+  ALTER TABLE c CHECK CONSTRAINT fk;
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: '0'
+reference_links:
+- https://learn.microsoft.com/en-us/sql/t-sql/database-console-commands/dbcc-checkdb-transact-sql
+concepts:
+- SQL_SERVER.integrity-checks
+setup: |
+  CREATE TABLE a (id INT PRIMARY KEY);
+  CREATE TABLE c (aid INT CONSTRAINT fk REFERENCES a(id));
+  ALTER TABLE c NOCHECK CONSTRAINT fk;
+  ALTER TABLE c CHECK CONSTRAINT fk;
+tests:
+- rows:
+  - - 0
+  ordered: true
+  hidden: false
+reference_solution: |
+  ALTER TABLE c WITH CHECK CHECK CONSTRAINT fk;
+  SELECT CAST(is_not_trusted AS INT) FROM sys.foreign_keys WHERE name = 'fk';
+grader: sql-server-docker
+status: PUBLISHED
