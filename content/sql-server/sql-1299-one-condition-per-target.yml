@@ -1,0 +1,52 @@
+id: sql-1299-one-condition-per-target
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: One Condition Per Target
+skills:
+- disaster-recovery
+- planning
+objectives:
+- Summarise compliance.
+statement: |-
+  Two counts are calculated separately.
+
+  Rewrite this query without changing its result:
+
+  ```sql
+  SELECT (SELECT COUNT(*) FROM rep WHERE lag_s <= 30), (SELECT COUNT(*) FROM rep WHERE lag_s > 30);
+  ```
+
+  Tables:
+
+  ```sql
+  CREATE TABLE rep (name NVARCHAR(10) PRIMARY KEY, mode NVARCHAR(5) NOT NULL, lag_s INT NOT NULL, healthy BIT NOT NULL);
+  INSERT INTO rep VALUES (N'dr', N'async', 45, 1), (N'ha', N'sync', 0, 1), (N'old', N'async', 900, 0), (N'rpt', N'async', 5, 1);
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: 2, 2
+reference_links:
+- https://learn.microsoft.com/en-us/sql/database-engine/sql-server-business-continuity-dr
+concepts:
+- SQL_SERVER.rpo-rto
+setup: |
+  CREATE TABLE rep (name NVARCHAR(10) PRIMARY KEY, mode NVARCHAR(5) NOT NULL, lag_s INT NOT NULL, healthy BIT NOT NULL);
+  INSERT INTO rep VALUES (N'dr', N'async', 45, 1), (N'ha', N'sync', 0, 1), (N'old', N'async', 900, 0), (N'rpt', N'async', 5, 1);
+tests:
+- rows:
+  - - 2
+    - 2
+  ordered: true
+  hidden: false
+reference_solution: |
+  SELECT SUM(CASE WHEN lag_s <= 30 THEN 1 ELSE 0 END), SUM(CASE WHEN lag_s > 30 THEN 1 ELSE 0 END) FROM rep;
+grader: sql-server-docker
+status: PUBLISHED

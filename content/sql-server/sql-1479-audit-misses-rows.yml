@@ -1,0 +1,71 @@
+id: sql-1479-audit-misses-rows
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Audit Misses Rows
+skills:
+- security
+- audit
+- compliance
+objectives:
+- Handle sets in triggers.
+statement: |-
+  Updating two rows logs only one. Create a trigger that logs all and return the count.
+
+  Fix this query:
+
+  ```sql
+  GO
+  CREATE TRIGGER tr ON emp AFTER UPDATE AS
+  DECLARE @i INT = (SELECT TOP (1) id FROM inserted);
+  INSERT INTO lg VALUES (@i, 0, 0, N'x');
+  GO
+  UPDATE emp SET salary = salary + 1 WHERE dept = N'sales';
+  SELECT COUNT(*) FROM lg;
+  ```
+
+  Tables:
+
+  ```sql
+  CREATE TABLE emp (id INT PRIMARY KEY, name NVARCHAR(10) NOT NULL, dept NVARCHAR(10) NOT NULL, salary INT NOT NULL,
+      email NVARCHAR(30) NOT NULL);
+  INSERT INTO emp VALUES (1, N'Asha', N'sales', 100, N'asha@x.com'), (2, N'Bo', N'it', 200, N'bo@x.com'),
+      (3, N'Chen', N'sales', 300, N'chen@x.com');
+  CREATE USER ann WITHOUT LOGIN;
+  CREATE TABLE lg (id INT, old INT, new INT, who SYSNAME);
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: '2'
+reference_links:
+- https://learn.microsoft.com/en-us/sql/relational-databases/security/auditing/sql-server-audit-database-engine
+concepts:
+- SQL_SERVER.auditing
+setup: |
+  CREATE TABLE emp (id INT PRIMARY KEY, name NVARCHAR(10) NOT NULL, dept NVARCHAR(10) NOT NULL, salary INT NOT NULL,
+      email NVARCHAR(30) NOT NULL);
+  INSERT INTO emp VALUES (1, N'Asha', N'sales', 100, N'asha@x.com'), (2, N'Bo', N'it', 200, N'bo@x.com'),
+      (3, N'Chen', N'sales', 300, N'chen@x.com');
+  CREATE USER ann WITHOUT LOGIN;
+  CREATE TABLE lg (id INT, old INT, new INT, who SYSNAME);
+tests:
+- rows:
+  - - 2
+  ordered: true
+  hidden: false
+reference_solution: |
+  GO
+  CREATE TRIGGER tr ON emp AFTER UPDATE AS
+  INSERT INTO lg SELECT i.id, d.salary, i.salary, N'x' FROM inserted i JOIN deleted d ON d.id = i.id;
+  GO
+  UPDATE emp SET salary = salary + 1 WHERE dept = N'sales';
+  SELECT COUNT(*) FROM lg;
+grader: sql-server-docker
+status: PUBLISHED

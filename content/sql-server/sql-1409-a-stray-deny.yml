@@ -1,0 +1,67 @@
+id: sql-1409-a-stray-deny
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: A Stray Deny
+skills:
+- security
+- permissions
+- schemas
+objectives:
+- Restore access.
+statement: |-
+  ann was granted access but a leftover deny blocks it. Return the count.
+
+  Fix this query:
+
+  ```sql
+  EXECUTE AS USER = 'ann';
+  SELECT COUNT(*) FROM emp;
+  REVERT;
+  ```
+
+  Tables:
+
+  ```sql
+  CREATE TABLE emp (id INT PRIMARY KEY, name NVARCHAR(10) NOT NULL, dept NVARCHAR(10) NOT NULL, salary INT NOT NULL,
+      email NVARCHAR(30) NOT NULL);
+  INSERT INTO emp VALUES (1, N'Asha', N'sales', 100, N'asha@x.com'), (2, N'Bo', N'it', 200, N'bo@x.com'),
+      (3, N'Chen', N'sales', 300, N'chen@x.com');
+  CREATE USER ann WITHOUT LOGIN;
+  GRANT SELECT ON emp TO ann;
+  DENY SELECT ON emp TO ann;
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: '3'
+reference_links:
+- https://learn.microsoft.com/en-us/sql/relational-databases/security/permissions-database-engine
+concepts:
+- SQL_SERVER.permissions-schemas
+setup: |
+  CREATE TABLE emp (id INT PRIMARY KEY, name NVARCHAR(10) NOT NULL, dept NVARCHAR(10) NOT NULL, salary INT NOT NULL,
+      email NVARCHAR(30) NOT NULL);
+  INSERT INTO emp VALUES (1, N'Asha', N'sales', 100, N'asha@x.com'), (2, N'Bo', N'it', 200, N'bo@x.com'),
+      (3, N'Chen', N'sales', 300, N'chen@x.com');
+  CREATE USER ann WITHOUT LOGIN;
+  GRANT SELECT ON emp TO ann;
+  DENY SELECT ON emp TO ann;
+tests:
+- rows:
+  - - 3
+  ordered: true
+  hidden: false
+reference_solution: |
+  GRANT SELECT ON emp TO ann;
+  EXECUTE AS USER = 'ann';
+  SELECT COUNT(*) FROM emp;
+  REVERT;
+grader: sql-server-docker
+status: PUBLISHED

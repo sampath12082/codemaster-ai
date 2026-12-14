@@ -1,0 +1,54 @@
+id: sql-1493-old-failures-raise-alerts
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Old Failures Raise Alerts
+skills:
+- jobs
+- maintenance
+- alerting
+objectives:
+- Look at the latest run.
+statement: |-
+  Alerts fire for jobs that have since succeeded. Return only jobs failing now.
+
+  Fix this query:
+
+  ```sql
+  SELECT DISTINCT job FROM hist WHERE ok = 0 ORDER BY job;
+  ```
+
+  Tables:
+
+  ```sql
+  CREATE TABLE hist (job NVARCHAR(10) NOT NULL, run_no INT NOT NULL, ok BIT NOT NULL, secs INT NOT NULL);
+  INSERT INTO hist VALUES (N'backup', 1, 1, 60), (N'backup', 2, 0, 5), (N'index', 1, 1, 300), (N'index', 2, 1, 900),
+      (N'stats', 1, 0, 2), (N'stats', 2, 1, 30);
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: backup
+reference_links:
+- https://learn.microsoft.com/en-us/sql/ssms/agent/sql-server-agent
+concepts:
+- SQL_SERVER.agent-jobs
+setup: |
+  CREATE TABLE hist (job NVARCHAR(10) NOT NULL, run_no INT NOT NULL, ok BIT NOT NULL, secs INT NOT NULL);
+  INSERT INTO hist VALUES (N'backup', 1, 1, 60), (N'backup', 2, 0, 5), (N'index', 1, 1, 300), (N'index', 2, 1, 900),
+      (N'stats', 1, 0, 2), (N'stats', 2, 1, 30);
+tests:
+- rows:
+  - - backup
+  ordered: true
+  hidden: false
+reference_solution: |
+  SELECT job FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY job ORDER BY run_no DESC) r FROM hist) x WHERE r = 1 AND ok = 0;
+grader: sql-server-docker
+status: PUBLISHED

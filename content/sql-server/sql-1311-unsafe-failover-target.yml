@@ -1,0 +1,51 @@
+id: sql-1311-unsafe-failover-target
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Unsafe Failover Target
+skills:
+- high-availability
+- replicas
+objectives:
+- Pick a safe replica.
+statement: |-
+  The script offers asynchronous replicas as no loss targets. Return the safe names.
+
+  Fix this query:
+
+  ```sql
+  SELECT name FROM rep WHERE healthy = 1 AND lag_s < 10;
+  ```
+
+  Tables:
+
+  ```sql
+  CREATE TABLE rep (name NVARCHAR(10) PRIMARY KEY, mode NVARCHAR(5) NOT NULL, lag_s INT NOT NULL, healthy BIT NOT NULL);
+  INSERT INTO rep VALUES (N'dr', N'async', 45, 1), (N'ha', N'sync', 0, 1), (N'old', N'async', 900, 0), (N'rpt', N'async', 5, 1);
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: ha
+reference_links:
+- https://learn.microsoft.com/en-us/sql/database-engine/availability-groups/windows/overview-of-always-on-availability-groups-sql-server
+concepts:
+- SQL_SERVER.availability-groups
+setup: |
+  CREATE TABLE rep (name NVARCHAR(10) PRIMARY KEY, mode NVARCHAR(5) NOT NULL, lag_s INT NOT NULL, healthy BIT NOT NULL);
+  INSERT INTO rep VALUES (N'dr', N'async', 45, 1), (N'ha', N'sync', 0, 1), (N'old', N'async', 900, 0), (N'rpt', N'async', 5, 1);
+tests:
+- rows:
+  - - ha
+  ordered: true
+  hidden: false
+reference_solution: |
+  SELECT name FROM rep WHERE mode = N'sync' AND healthy = 1;
+grader: sql-server-docker
+status: PUBLISHED

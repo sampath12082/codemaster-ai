@@ -13,7 +13,7 @@ Target for every metric: 95%. Metrics below target are flagged INCOMPLETE.
 | AWS | 100.0% | 100.0% | 99.5% | 100.0% | 100.0% | 2844 / 2878 | COMPLETE |
 | Distributed systems | 100.0% | 100.0% | 98.9% | 100.0% | 100.0% | 1992 / 1992 | COMPLETE |
 | Solution architecture | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 448 / 448 | COMPLETE |
-| SQL Server | 82.4% | 82.4% | 82.4% | 82.4% | 82.4% | 1248 / 1248 | INCOMPLETE |
+| SQL Server | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 1514 / 1514 | COMPLETE |
 
 ## Focus areas (target 95% on all three)
 
@@ -610,19 +610,19 @@ None.
 
 ## SQL Server
 
-**Status: INCOMPLETE.** 5 of 5 metrics are below the 95% target.
+**Status: COMPLETE.** 0 of 5 metrics are below the 95% target.
 
-Published items: 1248. Tagged: 1248. Untagged: 0. Countable concepts: 108. Versions: 2019, 2022.
+Published items: 1514. Tagged: 1514. Untagged: 0. Countable concepts: 108. Versions: 2019, 2022.
 
 ### Metrics
 
 | Metric | Achieved / possible | Value | Target | Status |
 |---|---|---|---|---|
-| Concept coverage | 89 / 108 | 82.4% | 95% | INCOMPLETE |
-| Question type coverage | 1246 / 1512 | 82.4% | 95% | INCOMPLETE |
-| Difficulty coverage | 712 / 864 | 82.4% | 95% | INCOMPLETE |
-| Version coverage | 178 / 216 | 82.4% | 95% | INCOMPLETE |
-| Coding challenge coverage | 89 / 108 | 82.4% | 95% | INCOMPLETE |
+| Concept coverage | 108 / 108 | 100.0% | 95% | OK |
+| Question type coverage | 1512 / 1512 | 100.0% | 95% | OK |
+| Difficulty coverage | 864 / 864 | 100.0% | 95% | OK |
+| Version coverage | 216 / 216 | 100.0% | 95% | OK |
+| Coding challenge coverage | 108 / 108 | 100.0% | 95% | OK |
 
 ### Coverage by domain
 
@@ -636,87 +636,51 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 | Indexing and performance | 23 | 100.0% | 100.0% | 100.0% | OK |
 | Transactions and concurrency | 8 | 100.0% | 100.0% | 100.0% | OK |
 | Storage, scale and data lifecycle | 9 | 100.0% | 100.0% | 100.0% | OK |
-| High availability, disaster recovery and replication | 10 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
-| Security and administration | 9 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
+| High availability, disaster recovery and replication | 10 | 100.0% | 100.0% | 100.0% | OK |
+| Security and administration | 9 | 100.0% | 100.0% | 100.0% | OK |
 
 ### Question formats (Level 2)
 
 | Format | Items | Concepts with the format | Concepts without |
 |---|---|---|---|
-| MCQ | 89 | 89 | 19 |
-| MULTI_SELECT | 89 | 89 | 19 |
-| FILL_BLANK | 89 | 89 | 19 |
-| TRUE_FALSE | 89 | 89 | 19 |
-| OUTPUT_PREDICTION | 89 | 89 | 19 |
-| DEBUGGING | 89 | 89 | 19 |
-| CODE_COMPLETION | 89 | 89 | 19 |
-| CODING_CHALLENGE | 91 | 89 | 19 |
-| REFACTORING | 89 | 89 | 19 |
-| SCENARIO_INTERVIEW | 89 | 89 | 19 |
-| ARCHITECTURE_REVIEW | 89 | 89 | 19 |
-| DESIGN_DECISION | 89 | 89 | 19 |
-| PRODUCTION_DIAGNOSIS | 89 | 89 | 19 |
-| CASE_STUDY | 89 | 89 | 19 |
+| MCQ | 108 | 108 | 0 |
+| MULTI_SELECT | 108 | 108 | 0 |
+| FILL_BLANK | 108 | 108 | 0 |
+| TRUE_FALSE | 108 | 108 | 0 |
+| OUTPUT_PREDICTION | 108 | 108 | 0 |
+| DEBUGGING | 108 | 108 | 0 |
+| CODE_COMPLETION | 108 | 108 | 0 |
+| CODING_CHALLENGE | 110 | 108 | 0 |
+| REFACTORING | 108 | 108 | 0 |
+| SCENARIO_INTERVIEW | 108 | 108 | 0 |
+| ARCHITECTURE_REVIEW | 108 | 108 | 0 |
+| DESIGN_DECISION | 108 | 108 | 0 |
+| PRODUCTION_DIAGNOSIS | 108 | 108 | 0 |
+| CASE_STUDY | 108 | 108 | 0 |
 
 ### Difficulty levels (Level 3)
 
 | Level | Source | Items | Concepts with the level | Concepts without |
 |---|---|---|---|---|
-| L1 Beginner | not produced by the mapping | 89 | 89 | 19 |
-| L2 Basic | mapped from EASY | 179 | 89 | 19 |
-| L3 Intermediate | mapped from MEDIUM | 179 | 89 | 19 |
-| L4 Advanced | mapped from HARD | 178 | 89 | 19 |
-| L5 Senior Engineer | not produced by the mapping | 267 | 89 | 19 |
-| L6 Lead Engineer | not produced by the mapping | 89 | 89 | 19 |
-| L7 Architect | not produced by the mapping | 178 | 89 | 19 |
-| L8 Engineering Manager | not produced by the mapping | 89 | 89 | 19 |
+| L1 Beginner | not produced by the mapping | 108 | 108 | 0 |
+| L2 Basic | mapped from EASY | 217 | 108 | 0 |
+| L3 Intermediate | mapped from MEDIUM | 217 | 108 | 0 |
+| L4 Advanced | mapped from HARD | 216 | 108 | 0 |
+| L5 Senior Engineer | not produced by the mapping | 324 | 108 | 0 |
+| L6 Lead Engineer | not produced by the mapping | 108 | 108 | 0 |
+| L7 Architect | not produced by the mapping | 216 | 108 | 0 |
+| L8 Engineering Manager | not produced by the mapping | 108 | 108 | 0 |
 
 ### Versions
 
 | Version | Applicable concepts | Covered | Value |
 |---|---|---|---|
-| 2019 | 108 | 89 | 82.4% |
-| 2022 | 108 | 89 | 82.4% |
+| 2019 | 108 | 108 | 100.0% |
+| 2022 | 108 | 108 | 100.0% |
 
-### Missing concepts (19 of 108)
+### Missing concepts (0 of 108)
 
-
-**High availability, disaster recovery and replication > Protection > Backup and recovery**
-
-- `SQL_SERVER.recovery-models` Recovery models [2019, 2022]
-- `SQL_SERVER.backup-restore` Full, differential and log backups and point-in-time restore [2019, 2022]
-- `SQL_SERVER.integrity-checks` Corruption detection and DBCC CHECKDB [2019, 2022]
-- `SQL_SERVER.rpo-rto` Recovery objectives and disaster recovery planning [2019, 2022]
-
-**High availability, disaster recovery and replication > Availability > High availability**
-
-- `SQL_SERVER.availability-groups` Always On availability groups [2019, 2022]
-- `SQL_SERVER.failover-clustering` Failover cluster instances [2019, 2022]
-- `SQL_SERVER.log-shipping` Log shipping [2019, 2022]
-
-**High availability, disaster recovery and replication > Availability > Data movement**
-
-- `SQL_SERVER.replication` Snapshot, transactional and merge replication [2019, 2022]
-- `SQL_SERVER.change-data-capture` Change tracking and change data capture [2019, 2022]
-- `SQL_SERVER.zero-downtime-migrations` Schema changes and migrations with little downtime [2019, 2022]
-
-**Security and administration > Security > Access control**
-
-- `SQL_SERVER.logins-users-roles` Logins, users and roles [2019, 2022]
-- `SQL_SERVER.permissions-schemas` Permissions, schemas and ownership chaining [2019, 2022]
-- `SQL_SERVER.sql-injection` SQL injection prevention [2019, 2022]
-- `SQL_SERVER.row-level-security` Row-level security [2019, 2022]
-
-**Security and administration > Security > Data protection**
-
-- `SQL_SERVER.encryption` TDE, Always Encrypted and connection encryption [2019, 2022]
-- `SQL_SERVER.data-masking` Dynamic data masking [2019, 2022]
-- `SQL_SERVER.auditing` SQL Server Audit and change accountability [2019, 2022]
-
-**Security and administration > Administration > Operations**
-
-- `SQL_SERVER.agent-jobs` SQL Server Agent jobs, alerts and maintenance [2019, 2022]
-- `SQL_SERVER.server-configuration` Instance configuration: memory, parallelism and tempdb files [2019, 2022]
+None.
 
 ### Not measurable yet
 

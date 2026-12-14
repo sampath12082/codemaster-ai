@@ -1,0 +1,51 @@
+id: sql-1270-files-for-a-point-in-time
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Files for a Point in Time
+skills:
+- backup
+- restore
+- recovery
+objectives:
+- Choose a chain.
+statement: |-
+  Return the ids needed to restore to minute 200: full, the latest differential before 200, then logs up to the first one at or after 200.
+
+  Tables:
+
+  ```sql
+  CREATE TABLE bk (id INT PRIMARY KEY, kind CHAR(1) NOT NULL, at_min INT NOT NULL);
+  INSERT INTO bk VALUES (1, 'D', 0), (2, 'L', 60), (3, 'I', 120), (4, 'L', 180), (5, 'L', 240), (6, 'I', 300), (7, 'L', 360);
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: 1; 3; 4; 5
+reference_links:
+- https://learn.microsoft.com/en-us/sql/relational-databases/backup-restore/back-up-and-restore-of-sql-server-databases
+concepts:
+- SQL_SERVER.backup-restore
+setup: |
+  CREATE TABLE bk (id INT PRIMARY KEY, kind CHAR(1) NOT NULL, at_min INT NOT NULL);
+  INSERT INTO bk VALUES (1, 'D', 0), (2, 'L', 60), (3, 'I', 120), (4, 'L', 180), (5, 'L', 240), (6, 'I', 300), (7, 'L', 360);
+tests:
+- rows:
+  - - 1
+  - - 3
+  - - 4
+  - - 5
+  ordered: true
+  hidden: false
+reference_solution: |
+  DECLARE @d INT = (SELECT MAX(at_min) FROM bk WHERE kind = 'I' AND at_min <= 200);
+  DECLARE @e INT = (SELECT MIN(at_min) FROM bk WHERE kind = 'L' AND at_min >= 200);
+  SELECT id FROM bk WHERE (kind = 'D' AND at_min = 0) OR at_min = @d OR (kind = 'L' AND at_min > @d AND at_min <= @e) ORDER BY at_min;
+grader: sql-server-docker
+status: PUBLISHED

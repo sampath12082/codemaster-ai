@@ -1,0 +1,55 @@
+id: sql-1367-duplicate-rows-in-the-feed
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Duplicate Rows in the Feed
+skills:
+- change-tracking
+- cdc
+- integration
+objectives:
+- Return latest change per key.
+statement: |-
+  Return each id once with its latest operation.
+
+  Fix this query:
+
+  ```sql
+  SELECT id, op FROM ch ORDER BY id;
+  ```
+
+  Tables:
+
+  ```sql
+  CREATE TABLE ch (ver INT, id INT, op CHAR(1));
+  INSERT INTO ch VALUES (1,10,'I'),(2,10,'U'),(3,11,'I');
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: 10, U; 11, I
+reference_links:
+- https://learn.microsoft.com/en-us/sql/relational-databases/track-changes/track-data-changes-sql-server
+concepts:
+- SQL_SERVER.change-data-capture
+setup: |
+  CREATE TABLE ch (ver INT, id INT, op CHAR(1));
+  INSERT INTO ch VALUES (1,10,'I'),(2,10,'U'),(3,11,'I');
+tests:
+- rows:
+  - - 10
+    - U
+  - - 11
+    - I
+  ordered: true
+  hidden: false
+reference_solution: |
+  SELECT id, op FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY id ORDER BY ver DESC) AS r FROM ch) x WHERE r = 1 ORDER BY id;
+grader: sql-server-docker
+status: PUBLISHED

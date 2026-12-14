@@ -1,0 +1,69 @@
+id: sql-1467-mask-at-the-column
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Mask at the Column
+skills:
+- security
+- masking
+objectives:
+- Replace a masking view.
+statement: |-
+  A view hides salary by hand.
+
+  Rewrite this query without changing its result:
+
+  ```sql
+  CREATE VIEW v AS SELECT id, name, 0 AS salary FROM emp;
+  GO
+  GRANT SELECT ON v TO ann;
+  EXECUTE AS USER = 'ann';
+  SELECT name, salary FROM v WHERE id = 1;
+  REVERT;
+  ```
+
+  Tables:
+
+  ```sql
+  CREATE TABLE emp (id INT PRIMARY KEY, name NVARCHAR(10) NOT NULL, dept NVARCHAR(10) NOT NULL, salary INT NOT NULL,
+      email NVARCHAR(30) NOT NULL);
+  INSERT INTO emp VALUES (1, N'Asha', N'sales', 100, N'asha@x.com'), (2, N'Bo', N'it', 200, N'bo@x.com'),
+      (3, N'Chen', N'sales', 300, N'chen@x.com');
+  CREATE USER ann WITHOUT LOGIN;
+  GRANT SELECT ON emp TO ann;
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: Asha, 0
+reference_links:
+- https://learn.microsoft.com/en-us/sql/relational-databases/security/dynamic-data-masking
+concepts:
+- SQL_SERVER.data-masking
+setup: |
+  CREATE TABLE emp (id INT PRIMARY KEY, name NVARCHAR(10) NOT NULL, dept NVARCHAR(10) NOT NULL, salary INT NOT NULL,
+      email NVARCHAR(30) NOT NULL);
+  INSERT INTO emp VALUES (1, N'Asha', N'sales', 100, N'asha@x.com'), (2, N'Bo', N'it', 200, N'bo@x.com'),
+      (3, N'Chen', N'sales', 300, N'chen@x.com');
+  CREATE USER ann WITHOUT LOGIN;
+  GRANT SELECT ON emp TO ann;
+tests:
+- rows:
+  - - Asha
+    - 0
+  ordered: true
+  hidden: false
+reference_solution: |
+  ALTER TABLE emp ALTER COLUMN salary ADD MASKED WITH (FUNCTION = 'default()');
+  GO
+  EXECUTE AS USER = 'ann';
+  SELECT name, salary FROM emp WHERE id = 1;
+  REVERT;
+grader: sql-server-docker
+status: PUBLISHED

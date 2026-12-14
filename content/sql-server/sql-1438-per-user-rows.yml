@@ -1,0 +1,56 @@
+id: sql-1438-per-user-rows
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Per User Rows
+skills:
+- security
+- rls
+objectives:
+- Write a predicate.
+statement: |-
+  Secure table n so each user sees rows whose owner is their name. Return ann's count.
+
+  Tables:
+
+  ```sql
+  CREATE TABLE n (owner SYSNAME, v INT);
+  INSERT INTO n VALUES (N'ann', 1), (N'ann', 2), (N'bob', 3);
+  CREATE USER ann WITHOUT LOGIN;
+  GRANT SELECT ON n TO ann;
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: '2'
+reference_links:
+- https://learn.microsoft.com/en-us/sql/relational-databases/security/row-level-security
+concepts:
+- SQL_SERVER.row-level-security
+setup: |
+  CREATE TABLE n (owner SYSNAME, v INT);
+  INSERT INTO n VALUES (N'ann', 1), (N'ann', 2), (N'bob', 3);
+  CREATE USER ann WITHOUT LOGIN;
+  GRANT SELECT ON n TO ann;
+tests:
+- rows:
+  - - 2
+  ordered: true
+  hidden: false
+reference_solution: |
+  GO
+  CREATE FUNCTION dbo.own(@o SYSNAME) RETURNS TABLE WITH SCHEMABINDING AS RETURN SELECT 1 AS ok WHERE @o = USER_NAME();
+  GO
+  CREATE SECURITY POLICY p ADD FILTER PREDICATE dbo.own(owner) ON dbo.n;
+  GO
+  EXECUTE AS USER = 'ann';
+  SELECT COUNT(*) FROM n;
+  REVERT;
+grader: sql-server-docker
+status: PUBLISHED

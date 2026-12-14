@@ -1,0 +1,56 @@
+id: sql-1271-one-pass-for-latest-times
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: One Pass for Latest Times
+skills:
+- backup
+- restore
+- recovery
+objectives:
+- Aggregate by type.
+statement: |-
+  Three subqueries find the latest of each type.
+
+  Rewrite this query without changing its result:
+
+  ```sql
+  SELECT (SELECT MAX(at_min) FROM bk WHERE kind = 'D'), (SELECT MAX(at_min) FROM bk WHERE kind = 'I'),
+         (SELECT MAX(at_min) FROM bk WHERE kind = 'L');
+  ```
+
+  Tables:
+
+  ```sql
+  CREATE TABLE bk (id INT PRIMARY KEY, kind CHAR(1) NOT NULL, at_min INT NOT NULL);
+  INSERT INTO bk VALUES (1, 'D', 0), (2, 'L', 60), (3, 'I', 120), (4, 'L', 180), (5, 'L', 240), (6, 'I', 300), (7, 'L', 360);
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: 0, 300, 360
+reference_links:
+- https://learn.microsoft.com/en-us/sql/relational-databases/backup-restore/back-up-and-restore-of-sql-server-databases
+concepts:
+- SQL_SERVER.backup-restore
+setup: |
+  CREATE TABLE bk (id INT PRIMARY KEY, kind CHAR(1) NOT NULL, at_min INT NOT NULL);
+  INSERT INTO bk VALUES (1, 'D', 0), (2, 'L', 60), (3, 'I', 120), (4, 'L', 180), (5, 'L', 240), (6, 'I', 300), (7, 'L', 360);
+tests:
+- rows:
+  - - 0
+    - 300
+    - 360
+  ordered: true
+  hidden: false
+reference_solution: |
+  SELECT MAX(CASE WHEN kind = 'D' THEN at_min END), MAX(CASE WHEN kind = 'I' THEN at_min END),
+         MAX(CASE WHEN kind = 'L' THEN at_min END) FROM bk;
+grader: sql-server-docker
+status: PUBLISHED
