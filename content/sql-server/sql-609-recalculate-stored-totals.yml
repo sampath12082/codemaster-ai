@@ -1,0 +1,62 @@
+id: sql-609-recalculate-stored-totals
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: CODE_COMPLETION
+difficulty: MEDIUM
+level: L3
+title: Recalculate Stored Totals
+skills:
+- denormalization
+- redundancy
+- consistency
+objectives:
+- Refresh a redundant column.
+statement: |-
+  Set every order total from its lines and return id and total ordered by id.
+
+  Complete the query:
+
+  ```sql
+  UPDATE o SET total = (SELECT ISNULL(____(amount), 0) FROM line l WHERE l.order_id = o.____) FROM ord o;
+  SELECT id, total FROM ord ORDER BY id;
+  ```
+
+  Tables:
+
+  ```sql
+  CREATE TABLE ord (id INT PRIMARY KEY, total INT NOT NULL DEFAULT 0);
+  CREATE TABLE line (id INT IDENTITY(1,1) PRIMARY KEY, order_id INT NOT NULL, amount INT NOT NULL);
+  INSERT INTO ord (id, total) VALUES (1, 30), (2, 0);
+  INSERT INTO line (order_id, amount) VALUES (1, 10), (1, 20), (2, 15), (2, 5);
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: 1, 30; 2, 20
+reference_links:
+- https://learn.microsoft.com/en-us/sql/relational-databases/views/create-indexed-views
+- https://learn.microsoft.com/en-us/sql/relational-databases/tables/tables
+concepts:
+- SQL_SERVER.denormalization
+setup: |
+  CREATE TABLE ord (id INT PRIMARY KEY, total INT NOT NULL DEFAULT 0);
+  CREATE TABLE line (id INT IDENTITY(1,1) PRIMARY KEY, order_id INT NOT NULL, amount INT NOT NULL);
+  INSERT INTO ord (id, total) VALUES (1, 30), (2, 0);
+  INSERT INTO line (order_id, amount) VALUES (1, 10), (1, 20), (2, 15), (2, 5);
+tests:
+- rows:
+  - - 1
+    - 30
+  - - 2
+    - 20
+  ordered: true
+  hidden: false
+reference_solution: |
+  UPDATE o SET total = (SELECT ISNULL(SUM(amount), 0) FROM line l WHERE l.order_id = o.id) FROM ord o;
+  SELECT id, total FROM ord ORDER BY id;
+grader: sql-server-docker
+status: PUBLISHED

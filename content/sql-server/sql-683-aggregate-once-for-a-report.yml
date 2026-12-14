@@ -1,0 +1,56 @@
+id: sql-683-aggregate-once-for-a-report
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Aggregate Once for a Report
+skills:
+- reporting
+- replicas
+- warehouse
+objectives:
+- Cut repeated scans.
+statement: |-
+  Each figure scans the table again.
+
+  Rewrite this query without changing its result:
+
+  ```sql
+  SELECT (SELECT SUM(amount) FROM t), (SELECT COUNT(*) FROM t WHERE status = N'open');
+  ```
+
+  Tables:
+
+  ```sql
+  CREATE TABLE t (id INT NOT NULL, customer INT NOT NULL, status NVARCHAR(10) NOT NULL, amount INT NOT NULL);
+  INSERT INTO t VALUES (1, 7, N'open', 40), (2, 8, N'done', 90), (3, 7, N'done', 25), (4, 9, N'open', 60),
+      (5, 7, N'open', 10), (6, 8, N'open', 75);
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: 300, 4
+reference_links:
+- https://learn.microsoft.com/en-us/sql/relational-databases/databases/database-snapshots-sql-server
+- https://learn.microsoft.com/en-us/sql/database-engine/availability-groups/windows/active-secondaries-readable-secondary-replicas-always-on-availability-groups
+concepts:
+- SQL_SERVER.reporting-architecture
+setup: |
+  CREATE TABLE t (id INT NOT NULL, customer INT NOT NULL, status NVARCHAR(10) NOT NULL, amount INT NOT NULL);
+  INSERT INTO t VALUES (1, 7, N'open', 40), (2, 8, N'done', 90), (3, 7, N'done', 25), (4, 9, N'open', 60),
+      (5, 7, N'open', 10), (6, 8, N'open', 75);
+tests:
+- rows:
+  - - 300
+    - 4
+  ordered: true
+  hidden: false
+reference_solution: |
+  SELECT SUM(amount), SUM(CASE WHEN status = N'open' THEN 1 ELSE 0 END) FROM t;
+grader: sql-server-docker
+status: PUBLISHED

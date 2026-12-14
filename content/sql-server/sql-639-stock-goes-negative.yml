@@ -1,0 +1,58 @@
+id: sql-639-stock-goes-negative
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Stock Goes Negative
+skills:
+- oltp
+- transactions
+- design
+objectives:
+- Make the check atomic.
+statement: |-
+  Two sales of 30 each against 40 should allow only one. The script's separate check and update lets the constraint fail. Rewrite so it sells at most what is available and return the balance of account 2.
+
+  Fix this query:
+
+  ```sql
+  DECLARE @b INT = (SELECT balance FROM account WHERE id = 2);
+  IF @b >= 30 UPDATE account SET balance = balance - 30 WHERE id = 2;
+  IF @b >= 30 UPDATE account SET balance = balance - 30 WHERE id = 2;
+  SELECT balance FROM account WHERE id = 2;
+  ```
+
+  Tables:
+
+  ```sql
+  CREATE TABLE account (id INT PRIMARY KEY, balance INT NOT NULL CHECK (balance >= 0), version INT NOT NULL);
+  INSERT INTO account VALUES (1, 100, 1), (2, 40, 1);
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: '10'
+reference_links:
+- https://learn.microsoft.com/en-us/sql/relational-databases/sql-server-transaction-locking-and-row-versioning-guide
+- https://learn.microsoft.com/en-us/sql/relational-databases/indexes/clustered-and-nonclustered-indexes-described
+concepts:
+- SQL_SERVER.oltp-design
+setup: |
+  CREATE TABLE account (id INT PRIMARY KEY, balance INT NOT NULL CHECK (balance >= 0), version INT NOT NULL);
+  INSERT INTO account VALUES (1, 100, 1), (2, 40, 1);
+tests:
+- rows:
+  - - 10
+  ordered: true
+  hidden: false
+reference_solution: |
+  UPDATE account SET balance = balance - 30 WHERE id = 2 AND balance >= 30;
+  UPDATE account SET balance = balance - 30 WHERE id = 2 AND balance >= 30;
+  SELECT balance FROM account WHERE id = 2;
+grader: sql-server-docker
+status: PUBLISHED
