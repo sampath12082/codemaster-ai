@@ -1,0 +1,73 @@
+id: sql-627-replace-a-comma-list
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace a Comma List
+skills:
+- relationships
+- junction-table
+- modelling
+objectives:
+- Query a junction instead of text.
+statement: |-
+  A column of comma separated course ids is being searched with LIKE.
+
+  Rewrite this query without changing its result:
+
+  ```sql
+  SELECT name
+  FROM s_list
+  WHERE ',' + courses + ',' LIKE '%,1,%'
+  ORDER BY name;
+  ```
+
+  Tables:
+
+  ```sql
+  CREATE TABLE student (id INT PRIMARY KEY, name NVARCHAR(10) NOT NULL);
+  CREATE TABLE course (id INT PRIMARY KEY, title NVARCHAR(10) NOT NULL);
+  CREATE TABLE enrol (student_id INT NOT NULL, course_id INT NOT NULL, grade INT NULL,
+      PRIMARY KEY (student_id, course_id));
+  INSERT INTO student VALUES (1, N'Ana'), (2, N'Bo'), (3, N'Cy');
+  INSERT INTO course VALUES (1, N'sql'), (2, N'java'), (3, N'aws');
+  INSERT INTO enrol VALUES (1, 1, 90), (1, 2, 70), (2, 1, NULL), (3, 2, 80), (3, 1, 60);
+  CREATE TABLE s_list (name NVARCHAR(10), courses VARCHAR(20));
+  INSERT INTO s_list VALUES (N'Ana', '1,2'), (N'Bo', '1'), (N'Cy', '2,1');
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: Ana; Bo; Cy
+reference_links:
+- https://learn.microsoft.com/en-us/sql/relational-databases/tables/primary-and-foreign-key-constraints
+- https://learn.microsoft.com/en-us/sql/relational-databases/performance/joins
+concepts:
+- SQL_SERVER.many-to-many
+setup: |
+  CREATE TABLE student (id INT PRIMARY KEY, name NVARCHAR(10) NOT NULL);
+  CREATE TABLE course (id INT PRIMARY KEY, title NVARCHAR(10) NOT NULL);
+  CREATE TABLE enrol (student_id INT NOT NULL, course_id INT NOT NULL, grade INT NULL,
+      PRIMARY KEY (student_id, course_id));
+  INSERT INTO student VALUES (1, N'Ana'), (2, N'Bo'), (3, N'Cy');
+  INSERT INTO course VALUES (1, N'sql'), (2, N'java'), (3, N'aws');
+  INSERT INTO enrol VALUES (1, 1, 90), (1, 2, 70), (2, 1, NULL), (3, 2, 80), (3, 1, 60);
+  CREATE TABLE s_list (name NVARCHAR(10), courses VARCHAR(20));
+  INSERT INTO s_list VALUES (N'Ana', '1,2'), (N'Bo', '1'), (N'Cy', '2,1');
+tests:
+- rows:
+  - - Ana
+  - - Bo
+  - - Cy
+  ordered: true
+  hidden: false
+reference_solution: |
+  SELECT s.name FROM student s WHERE EXISTS (SELECT 1 FROM enrol e WHERE e.student_id = s.id AND e.course_id = 1)
+  ORDER BY s.name;
+grader: sql-server-docker
+status: PUBLISHED

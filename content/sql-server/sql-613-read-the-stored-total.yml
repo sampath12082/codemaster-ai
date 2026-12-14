@@ -1,0 +1,65 @@
+id: sql-613-read-the-stored-total
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Read the Stored Total
+skills:
+- denormalization
+- redundancy
+- consistency
+objectives:
+- Use the redundant column deliberately.
+statement: |-
+  A report sums lines for orders whose totals are maintained.
+
+  Rewrite this query without changing its result:
+
+  ```sql
+  SELECT order_id, SUM(amount)
+  FROM line
+  GROUP BY order_id
+  ORDER BY order_id;
+  ```
+
+  Tables:
+
+  ```sql
+  CREATE TABLE ord (id INT PRIMARY KEY, total INT NOT NULL DEFAULT 0);
+  CREATE TABLE line (id INT IDENTITY(1,1) PRIMARY KEY, order_id INT NOT NULL, amount INT NOT NULL);
+  INSERT INTO ord (id, total) VALUES (1, 30), (2, 0);
+  INSERT INTO line (order_id, amount) VALUES (1, 10), (1, 20), (2, 15), (2, 5);
+  UPDATE ord SET total = 20 WHERE id = 2;
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: 1, 30; 2, 20
+reference_links:
+- https://learn.microsoft.com/en-us/sql/relational-databases/views/create-indexed-views
+- https://learn.microsoft.com/en-us/sql/relational-databases/tables/tables
+concepts:
+- SQL_SERVER.denormalization
+setup: |
+  CREATE TABLE ord (id INT PRIMARY KEY, total INT NOT NULL DEFAULT 0);
+  CREATE TABLE line (id INT IDENTITY(1,1) PRIMARY KEY, order_id INT NOT NULL, amount INT NOT NULL);
+  INSERT INTO ord (id, total) VALUES (1, 30), (2, 0);
+  INSERT INTO line (order_id, amount) VALUES (1, 10), (1, 20), (2, 15), (2, 5);
+  UPDATE ord SET total = 20 WHERE id = 2;
+tests:
+- rows:
+  - - 1
+    - 30
+  - - 2
+    - 20
+  ordered: true
+  hidden: false
+reference_solution: |
+  SELECT id, total FROM ord ORDER BY id;
+grader: sql-server-docker
+status: PUBLISHED

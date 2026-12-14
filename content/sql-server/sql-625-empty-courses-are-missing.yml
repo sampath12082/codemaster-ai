@@ -1,0 +1,73 @@
+id: sql-625-empty-courses-are-missing
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Empty Courses Are Missing
+skills:
+- relationships
+- junction-table
+- modelling
+objectives:
+- Keep every entity.
+statement: |-
+  Every course must be listed with its number of students, ordered by title. A course with none is missing.
+
+  Fix this query:
+
+  ```sql
+  SELECT c.title, COUNT(*) AS n
+  FROM course c
+  JOIN enrol e ON e.course_id = c.id
+  GROUP BY c.title
+  ORDER BY c.title;
+  ```
+
+  Tables:
+
+  ```sql
+  CREATE TABLE student (id INT PRIMARY KEY, name NVARCHAR(10) NOT NULL);
+  CREATE TABLE course (id INT PRIMARY KEY, title NVARCHAR(10) NOT NULL);
+  CREATE TABLE enrol (student_id INT NOT NULL, course_id INT NOT NULL, grade INT NULL,
+      PRIMARY KEY (student_id, course_id));
+  INSERT INTO student VALUES (1, N'Ana'), (2, N'Bo'), (3, N'Cy');
+  INSERT INTO course VALUES (1, N'sql'), (2, N'java'), (3, N'aws');
+  INSERT INTO enrol VALUES (1, 1, 90), (1, 2, 70), (2, 1, NULL), (3, 2, 80), (3, 1, 60);
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: aws, 0; java, 2; sql, 3
+reference_links:
+- https://learn.microsoft.com/en-us/sql/relational-databases/tables/primary-and-foreign-key-constraints
+- https://learn.microsoft.com/en-us/sql/relational-databases/performance/joins
+concepts:
+- SQL_SERVER.many-to-many
+setup: |
+  CREATE TABLE student (id INT PRIMARY KEY, name NVARCHAR(10) NOT NULL);
+  CREATE TABLE course (id INT PRIMARY KEY, title NVARCHAR(10) NOT NULL);
+  CREATE TABLE enrol (student_id INT NOT NULL, course_id INT NOT NULL, grade INT NULL,
+      PRIMARY KEY (student_id, course_id));
+  INSERT INTO student VALUES (1, N'Ana'), (2, N'Bo'), (3, N'Cy');
+  INSERT INTO course VALUES (1, N'sql'), (2, N'java'), (3, N'aws');
+  INSERT INTO enrol VALUES (1, 1, 90), (1, 2, 70), (2, 1, NULL), (3, 2, 80), (3, 1, 60);
+tests:
+- rows:
+  - - aws
+    - 0
+  - - java
+    - 2
+  - - sql
+    - 3
+  ordered: true
+  hidden: false
+reference_solution: |
+  SELECT c.title, COUNT(e.student_id) AS n FROM course c LEFT JOIN enrol e ON e.course_id = c.id
+  GROUP BY c.title ORDER BY c.title;
+grader: sql-server-docker
+status: PUBLISHED

@@ -1,0 +1,64 @@
+id: sql-681-report-totals-include-cancellations-twice
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Report Totals Include Cancellations Twice
+skills:
+- reporting
+- replicas
+- warehouse
+objectives:
+- Refresh a summary idempotently.
+statement: |-
+  Running the refresh appends rows each time. Run it twice and return the summary for customer 7 as one row.
+
+  Fix this query:
+
+  ```sql
+  INSERT INTO summary SELECT customer, SUM(amount) FROM t GROUP BY customer;
+  INSERT INTO summary SELECT customer, SUM(amount) FROM t GROUP BY customer;
+  SELECT customer, total FROM summary WHERE customer = 7;
+  ```
+
+  Tables:
+
+  ```sql
+  CREATE TABLE t (id INT NOT NULL, customer INT NOT NULL, status NVARCHAR(10) NOT NULL, amount INT NOT NULL);
+  INSERT INTO t VALUES (1, 7, N'open', 40), (2, 8, N'done', 90), (3, 7, N'done', 25), (4, 9, N'open', 60),
+      (5, 7, N'open', 10), (6, 8, N'open', 75);
+  CREATE TABLE summary (customer INT, total INT);
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: 7, 75
+reference_links:
+- https://learn.microsoft.com/en-us/sql/relational-databases/databases/database-snapshots-sql-server
+- https://learn.microsoft.com/en-us/sql/database-engine/availability-groups/windows/active-secondaries-readable-secondary-replicas-always-on-availability-groups
+concepts:
+- SQL_SERVER.reporting-architecture
+setup: |
+  CREATE TABLE t (id INT NOT NULL, customer INT NOT NULL, status NVARCHAR(10) NOT NULL, amount INT NOT NULL);
+  INSERT INTO t VALUES (1, 7, N'open', 40), (2, 8, N'done', 90), (3, 7, N'done', 25), (4, 9, N'open', 60),
+      (5, 7, N'open', 10), (6, 8, N'open', 75);
+  CREATE TABLE summary (customer INT, total INT);
+tests:
+- rows:
+  - - 7
+    - 75
+  ordered: true
+  hidden: false
+reference_solution: |
+  DELETE FROM summary;
+  INSERT INTO summary SELECT customer, SUM(amount) FROM t GROUP BY customer;
+  DELETE FROM summary;
+  INSERT INTO summary SELECT customer, SUM(amount) FROM t GROUP BY customer;
+  SELECT customer, total FROM summary WHERE customer = 7;
+grader: sql-server-docker
+status: PUBLISHED

@@ -1,0 +1,58 @@
+id: sql-723-index-does-not-cover
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Index Does Not Cover
+skills:
+- covering-index
+- include
+objectives:
+- Add the missing column.
+statement: |-
+  The index should cover a query selecting status and amount by customer, but amount is missing. Fix the index and return the number of included columns.
+
+  Fix this query:
+
+  ```sql
+  SELECT COUNT(*) FROM sys.index_columns ic JOIN sys.indexes i ON i.object_id = ic.object_id AND i.index_id = ic.index_id
+  WHERE i.name = 'ix' AND ic.is_included_column = 1;
+  ```
+
+  Tables:
+
+  ```sql
+  CREATE TABLE t (id INT NOT NULL, customer INT NOT NULL, status NVARCHAR(10) NOT NULL, amount INT NOT NULL);
+  INSERT INTO t VALUES (1, 7, N'open', 40), (2, 8, N'done', 90), (3, 7, N'done', 25), (4, 9, N'open', 60),
+      (5, 7, N'open', 10), (6, 8, N'open', 75);
+  CREATE INDEX ix ON t (customer) INCLUDE (status);
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: '2'
+reference_links:
+- https://learn.microsoft.com/en-us/sql/relational-databases/indexes/create-indexes-with-included-columns
+concepts:
+- SQL_SERVER.covering-indexes
+setup: |
+  CREATE TABLE t (id INT NOT NULL, customer INT NOT NULL, status NVARCHAR(10) NOT NULL, amount INT NOT NULL);
+  INSERT INTO t VALUES (1, 7, N'open', 40), (2, 8, N'done', 90), (3, 7, N'done', 25), (4, 9, N'open', 60),
+      (5, 7, N'open', 10), (6, 8, N'open', 75);
+  CREATE INDEX ix ON t (customer) INCLUDE (status);
+tests:
+- rows:
+  - - 2
+  ordered: true
+  hidden: false
+reference_solution: |
+  CREATE INDEX ix ON t (customer) INCLUDE (status, amount) WITH (DROP_EXISTING = ON);
+  SELECT COUNT(*) FROM sys.index_columns ic JOIN sys.indexes i ON i.object_id = ic.object_id AND i.index_id = ic.index_id
+  WHERE i.name = 'ix' AND ic.is_included_column = 1;
+grader: sql-server-docker
+status: PUBLISHED

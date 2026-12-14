@@ -1,0 +1,57 @@
+id: sql-641-merge-read-and-write
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Merge Read and Write
+skills:
+- oltp
+- transactions
+- design
+objectives:
+- Shorten the transaction.
+statement: |-
+  A read followed by a write can be one statement.
+
+  Rewrite this query without changing its result:
+
+  ```sql
+  DECLARE @b INT;
+  SELECT @b = balance FROM account WHERE id = 2;
+  UPDATE account SET balance = @b + 5 WHERE id = 2;
+  SELECT id, balance FROM account WHERE id = 2;
+  ```
+
+  Tables:
+
+  ```sql
+  CREATE TABLE account (id INT PRIMARY KEY, balance INT NOT NULL CHECK (balance >= 0), version INT NOT NULL);
+  INSERT INTO account VALUES (1, 100, 1), (2, 40, 1);
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: 2, 45
+reference_links:
+- https://learn.microsoft.com/en-us/sql/relational-databases/sql-server-transaction-locking-and-row-versioning-guide
+- https://learn.microsoft.com/en-us/sql/relational-databases/indexes/clustered-and-nonclustered-indexes-described
+concepts:
+- SQL_SERVER.oltp-design
+setup: |
+  CREATE TABLE account (id INT PRIMARY KEY, balance INT NOT NULL CHECK (balance >= 0), version INT NOT NULL);
+  INSERT INTO account VALUES (1, 100, 1), (2, 40, 1);
+tests:
+- rows:
+  - - 2
+    - 45
+  ordered: true
+  hidden: false
+reference_solution: |
+  UPDATE account SET balance = balance + 5 OUTPUT inserted.id, inserted.balance WHERE id = 2;
+grader: sql-server-docker
+status: PUBLISHED
