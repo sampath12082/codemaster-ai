@@ -1,0 +1,59 @@
+id: sql-1201-view-over-both
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: View Over Both
+skills:
+- archival
+- retention
+- storage
+objectives:
+- Read history simply.
+statement: |-
+  Each report repeats the combine.
+
+  Rewrite this query without changing its result:
+
+  ```sql
+  SELECT (SELECT SUM(amt) FROM sales) + (SELECT SUM(amt) FROM arc);
+  ```
+
+  Tables:
+
+  ```sql
+  CREATE TABLE sales (id INT PRIMARY KEY, sold DATE NOT NULL, amt INT NOT NULL);
+  INSERT INTO sales VALUES (1, '2024-03-01', 10), (2, '2024-11-15', 20), (3, '2025-01-05', 30),
+      (4, '2025-06-30', 40), (5, '2026-02-10', 50);
+  CREATE TABLE arc (id INT, sold DATE, amt INT);
+  INSERT INTO arc VALUES (0, '2020-01-01', 5);
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: '155'
+reference_links:
+- https://learn.microsoft.com/en-us/sql/relational-databases/partitions/partitioned-tables-and-indexes
+- https://learn.microsoft.com/en-us/sql/t-sql/queries/output-clause-transact-sql
+concepts:
+- SQL_SERVER.data-archival
+setup: |
+  CREATE TABLE sales (id INT PRIMARY KEY, sold DATE NOT NULL, amt INT NOT NULL);
+  INSERT INTO sales VALUES (1, '2024-03-01', 10), (2, '2024-11-15', 20), (3, '2025-01-05', 30),
+      (4, '2025-06-30', 40), (5, '2026-02-10', 50);
+  CREATE TABLE arc (id INT, sold DATE, amt INT);
+  INSERT INTO arc VALUES (0, '2020-01-01', 5);
+tests:
+- rows:
+  - - 155
+  ordered: true
+  hidden: false
+reference_solution: |
+  SELECT SUM(amt) FROM (SELECT amt FROM sales UNION ALL SELECT amt FROM arc) a;
+grader: sql-server-docker
+status: PUBLISHED

@@ -1,0 +1,58 @@
+id: sql-1186-rows-per-partition
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Rows per Partition
+skills:
+- partitioning
+- storage
+objectives:
+- Count by partition.
+statement: |-
+  Return partition number and row count of sales by pf, in partition order.
+
+  Tables:
+
+  ```sql
+  CREATE PARTITION FUNCTION pf (DATE) AS RANGE RIGHT FOR VALUES ('2025-01-01', '2026-01-01');
+  CREATE PARTITION SCHEME ps AS PARTITION pf ALL TO ([PRIMARY]);
+
+  CREATE TABLE sales (id INT PRIMARY KEY, sold DATE NOT NULL, amt INT NOT NULL);
+  INSERT INTO sales VALUES (1, '2024-03-01', 10), (2, '2024-11-15', 20), (3, '2025-01-05', 30),
+      (4, '2025-06-30', 40), (5, '2026-02-10', 50);
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: 1, 2; 2, 2; 3, 1
+reference_links:
+- https://learn.microsoft.com/en-us/sql/relational-databases/partitions/partitioned-tables-and-indexes
+concepts:
+- SQL_SERVER.table-partitioning
+setup: |
+  CREATE PARTITION FUNCTION pf (DATE) AS RANGE RIGHT FOR VALUES ('2025-01-01', '2026-01-01');
+  CREATE PARTITION SCHEME ps AS PARTITION pf ALL TO ([PRIMARY]);
+
+  CREATE TABLE sales (id INT PRIMARY KEY, sold DATE NOT NULL, amt INT NOT NULL);
+  INSERT INTO sales VALUES (1, '2024-03-01', 10), (2, '2024-11-15', 20), (3, '2025-01-05', 30),
+      (4, '2025-06-30', 40), (5, '2026-02-10', 50);
+tests:
+- rows:
+  - - 1
+    - 2
+  - - 2
+    - 2
+  - - 3
+    - 1
+  ordered: true
+  hidden: false
+reference_solution: |
+  SELECT $PARTITION.pf(sold) AS p, COUNT(*) FROM sales GROUP BY $PARTITION.pf(sold) ORDER BY p;
+grader: sql-server-docker
+status: PUBLISHED

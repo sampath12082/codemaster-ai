@@ -1,0 +1,56 @@
+id: sql-1227-one-bad-row-fails-the-load
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: One Bad Row Fails the Load
+skills:
+- loading
+- staging
+- etl
+objectives:
+- Separate rejects.
+statement: |-
+  Valid staged numbers must load despite a bad one. Return the sum loaded.
+
+  Fix this query:
+
+  ```sql
+  INSERT INTO t SELECT CAST(v AS INT) FROM stg;
+  SELECT SUM(n) FROM t;
+  ```
+
+  Tables:
+
+  ```sql
+  CREATE TABLE stg (v NVARCHAR(10));
+  INSERT INTO stg VALUES (N'5'), (N'bad'), (N'7');
+  CREATE TABLE t (n INT);
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: '12'
+reference_links:
+- https://learn.microsoft.com/en-us/sql/relational-databases/import-export/bulk-import-and-export-of-data-sql-server
+concepts:
+- SQL_SERVER.bulk-loading
+setup: |
+  CREATE TABLE stg (v NVARCHAR(10));
+  INSERT INTO stg VALUES (N'5'), (N'bad'), (N'7');
+  CREATE TABLE t (n INT);
+tests:
+- rows:
+  - - 12
+  ordered: true
+  hidden: false
+reference_solution: |
+  INSERT INTO t SELECT TRY_CAST(v AS INT) FROM stg WHERE TRY_CAST(v AS INT) IS NOT NULL;
+  SELECT SUM(n) FROM t;
+grader: sql-server-docker
+status: PUBLISHED

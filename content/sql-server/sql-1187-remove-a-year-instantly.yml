@@ -1,0 +1,57 @@
+id: sql-1187-remove-a-year-instantly
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Remove a Year Instantly
+skills:
+- partitioning
+- storage
+objectives:
+- Use truncate by partition.
+statement: |-
+  A year is deleted row by row.
+
+  Rewrite this query without changing its result:
+
+  ```sql
+  DELETE FROM f WHERE d < '2025-01-01';
+  SELECT COUNT(*) FROM f;
+  ```
+
+  Tables:
+
+  ```sql
+  CREATE PARTITION FUNCTION pf (DATE) AS RANGE RIGHT FOR VALUES ('2025-01-01', '2026-01-01');
+  CREATE PARTITION SCHEME ps AS PARTITION pf ALL TO ([PRIMARY]);
+  CREATE TABLE f (d DATE NOT NULL) ON ps(d);
+  INSERT INTO f VALUES ('2024-01-01'), ('2025-01-01'), ('2026-01-01');
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: '2'
+reference_links:
+- https://learn.microsoft.com/en-us/sql/relational-databases/partitions/partitioned-tables-and-indexes
+concepts:
+- SQL_SERVER.table-partitioning
+setup: |
+  CREATE PARTITION FUNCTION pf (DATE) AS RANGE RIGHT FOR VALUES ('2025-01-01', '2026-01-01');
+  CREATE PARTITION SCHEME ps AS PARTITION pf ALL TO ([PRIMARY]);
+  CREATE TABLE f (d DATE NOT NULL) ON ps(d);
+  INSERT INTO f VALUES ('2024-01-01'), ('2025-01-01'), ('2026-01-01');
+tests:
+- rows:
+  - - 2
+  ordered: true
+  hidden: false
+reference_solution: |
+  TRUNCATE TABLE f WITH (PARTITIONS (1));
+  SELECT COUNT(*) FROM f;
+grader: sql-server-docker
+status: PUBLISHED

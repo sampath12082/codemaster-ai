@@ -13,7 +13,7 @@ Target for every metric: 95%. Metrics below target are flagged INCOMPLETE.
 | AWS | 100.0% | 100.0% | 99.5% | 100.0% | 100.0% | 2844 / 2878 | COMPLETE |
 | Distributed systems | 100.0% | 100.0% | 98.9% | 100.0% | 100.0% | 1992 / 1992 | COMPLETE |
 | Solution architecture | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 448 / 448 | COMPLETE |
-| SQL Server | 74.1% | 74.1% | 74.1% | 74.1% | 74.1% | 1122 / 1122 | INCOMPLETE |
+| SQL Server | 82.4% | 82.4% | 82.4% | 82.4% | 82.4% | 1248 / 1248 | INCOMPLETE |
 
 ## Focus areas (target 95% on all three)
 
@@ -612,17 +612,17 @@ None.
 
 **Status: INCOMPLETE.** 5 of 5 metrics are below the 95% target.
 
-Published items: 1122. Tagged: 1122. Untagged: 0. Countable concepts: 108. Versions: 2019, 2022.
+Published items: 1248. Tagged: 1248. Untagged: 0. Countable concepts: 108. Versions: 2019, 2022.
 
 ### Metrics
 
 | Metric | Achieved / possible | Value | Target | Status |
 |---|---|---|---|---|
-| Concept coverage | 80 / 108 | 74.1% | 95% | INCOMPLETE |
-| Question type coverage | 1120 / 1512 | 74.1% | 95% | INCOMPLETE |
-| Difficulty coverage | 640 / 864 | 74.1% | 95% | INCOMPLETE |
-| Version coverage | 160 / 216 | 74.1% | 95% | INCOMPLETE |
-| Coding challenge coverage | 80 / 108 | 74.1% | 95% | INCOMPLETE |
+| Concept coverage | 89 / 108 | 82.4% | 95% | INCOMPLETE |
+| Question type coverage | 1246 / 1512 | 82.4% | 95% | INCOMPLETE |
+| Difficulty coverage | 712 / 864 | 82.4% | 95% | INCOMPLETE |
+| Version coverage | 178 / 216 | 82.4% | 95% | INCOMPLETE |
+| Coding challenge coverage | 89 / 108 | 82.4% | 95% | INCOMPLETE |
 
 ### Coverage by domain
 
@@ -635,7 +635,7 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 | Database design | 12 | 100.0% | 100.0% | 100.0% | OK |
 | Indexing and performance | 23 | 100.0% | 100.0% | 100.0% | OK |
 | Transactions and concurrency | 8 | 100.0% | 100.0% | 100.0% | OK |
-| Storage, scale and data lifecycle | 9 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
+| Storage, scale and data lifecycle | 9 | 100.0% | 100.0% | 100.0% | OK |
 | High availability, disaster recovery and replication | 10 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
 | Security and administration | 9 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
 
@@ -643,58 +643,43 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 
 | Format | Items | Concepts with the format | Concepts without |
 |---|---|---|---|
-| MCQ | 80 | 80 | 28 |
-| MULTI_SELECT | 80 | 80 | 28 |
-| FILL_BLANK | 80 | 80 | 28 |
-| TRUE_FALSE | 80 | 80 | 28 |
-| OUTPUT_PREDICTION | 80 | 80 | 28 |
-| DEBUGGING | 80 | 80 | 28 |
-| CODE_COMPLETION | 80 | 80 | 28 |
-| CODING_CHALLENGE | 82 | 80 | 28 |
-| REFACTORING | 80 | 80 | 28 |
-| SCENARIO_INTERVIEW | 80 | 80 | 28 |
-| ARCHITECTURE_REVIEW | 80 | 80 | 28 |
-| DESIGN_DECISION | 80 | 80 | 28 |
-| PRODUCTION_DIAGNOSIS | 80 | 80 | 28 |
-| CASE_STUDY | 80 | 80 | 28 |
+| MCQ | 89 | 89 | 19 |
+| MULTI_SELECT | 89 | 89 | 19 |
+| FILL_BLANK | 89 | 89 | 19 |
+| TRUE_FALSE | 89 | 89 | 19 |
+| OUTPUT_PREDICTION | 89 | 89 | 19 |
+| DEBUGGING | 89 | 89 | 19 |
+| CODE_COMPLETION | 89 | 89 | 19 |
+| CODING_CHALLENGE | 91 | 89 | 19 |
+| REFACTORING | 89 | 89 | 19 |
+| SCENARIO_INTERVIEW | 89 | 89 | 19 |
+| ARCHITECTURE_REVIEW | 89 | 89 | 19 |
+| DESIGN_DECISION | 89 | 89 | 19 |
+| PRODUCTION_DIAGNOSIS | 89 | 89 | 19 |
+| CASE_STUDY | 89 | 89 | 19 |
 
 ### Difficulty levels (Level 3)
 
 | Level | Source | Items | Concepts with the level | Concepts without |
 |---|---|---|---|---|
-| L1 Beginner | not produced by the mapping | 80 | 80 | 28 |
-| L2 Basic | mapped from EASY | 161 | 80 | 28 |
-| L3 Intermediate | mapped from MEDIUM | 161 | 80 | 28 |
-| L4 Advanced | mapped from HARD | 160 | 80 | 28 |
-| L5 Senior Engineer | not produced by the mapping | 240 | 80 | 28 |
-| L6 Lead Engineer | not produced by the mapping | 80 | 80 | 28 |
-| L7 Architect | not produced by the mapping | 160 | 80 | 28 |
-| L8 Engineering Manager | not produced by the mapping | 80 | 80 | 28 |
+| L1 Beginner | not produced by the mapping | 89 | 89 | 19 |
+| L2 Basic | mapped from EASY | 179 | 89 | 19 |
+| L3 Intermediate | mapped from MEDIUM | 179 | 89 | 19 |
+| L4 Advanced | mapped from HARD | 178 | 89 | 19 |
+| L5 Senior Engineer | not produced by the mapping | 267 | 89 | 19 |
+| L6 Lead Engineer | not produced by the mapping | 89 | 89 | 19 |
+| L7 Architect | not produced by the mapping | 178 | 89 | 19 |
+| L8 Engineering Manager | not produced by the mapping | 89 | 89 | 19 |
 
 ### Versions
 
 | Version | Applicable concepts | Covered | Value |
 |---|---|---|---|
-| 2019 | 108 | 80 | 74.1% |
-| 2022 | 108 | 80 | 74.1% |
+| 2019 | 108 | 89 | 82.4% |
+| 2022 | 108 | 89 | 82.4% |
 
-### Missing concepts (28 of 108)
+### Missing concepts (19 of 108)
 
-
-**Storage, scale and data lifecycle > Storage > Files and logging**
-
-- `SQL_SERVER.files-filegroups` Data files, filegroups, pages and extents [2019, 2022]
-- `SQL_SERVER.transaction-log` Write-ahead logging, log growth and truncation [2019, 2022]
-- `SQL_SERVER.data-compression` Row, page and backup compression [2019, 2022]
-- `SQL_SERVER.in-memory-oltp` Memory-optimized tables [2019, 2022]
-
-**Storage, scale and data lifecycle > Large data > Lifecycle and scale**
-
-- `SQL_SERVER.table-partitioning` Table partitioning and partition switching [2019, 2022]
-- `SQL_SERVER.data-archival` Data archival and retention [2019, 2022]
-- `SQL_SERVER.batch-modifications` Batching large data changes [2019, 2022]
-- `SQL_SERVER.bulk-loading` Bulk loading and minimal logging [2019, 2022]
-- `SQL_SERVER.database-scaling` Scaling a database up, out and across shards [2019, 2022]
 
 **High availability, disaster recovery and replication > Protection > Backup and recovery**
 

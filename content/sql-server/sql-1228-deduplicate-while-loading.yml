@@ -1,0 +1,49 @@
+id: sql-1228-deduplicate-while-loading
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Deduplicate While Loading
+skills:
+- loading
+- staging
+- etl
+objectives:
+- Keep the latest row.
+statement: |-
+  Load one row per id keeping the highest seq, then return id and v ordered.
+
+  Tables:
+
+  ```sql
+  CREATE TABLE stg (id INT, seq INT, v NVARCHAR(5));
+  INSERT INTO stg VALUES (1,1,N'a'),(1,2,N'b'),(2,1,N'c');
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: 1, b; 2, c
+reference_links:
+- https://learn.microsoft.com/en-us/sql/relational-databases/import-export/bulk-import-and-export-of-data-sql-server
+concepts:
+- SQL_SERVER.bulk-loading
+setup: |
+  CREATE TABLE stg (id INT, seq INT, v NVARCHAR(5));
+  INSERT INTO stg VALUES (1,1,N'a'),(1,2,N'b'),(2,1,N'c');
+tests:
+- rows:
+  - - 1
+    - b
+  - - 2
+    - c
+  ordered: true
+  hidden: false
+reference_solution: |
+  SELECT id, v FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY id ORDER BY seq DESC) AS r FROM stg) x WHERE r = 1 ORDER BY id;
+grader: sql-server-docker
+status: PUBLISHED
