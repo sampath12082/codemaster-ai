@@ -1,0 +1,78 @@
+id: sql-123-replace-repeated-subqueries
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace Repeated Subqueries
+skills:
+- cross-apply
+- outer-apply
+- top-n-per-group
+objectives:
+- Fetch several columns in one lookup.
+statement: |-
+  Two correlated subqueries look up the same book twice.
+
+  Rewrite this query without changing its result:
+
+  ```sql
+  SELECT a.name,
+    (SELECT TOP (1) title FROM books b WHERE b.author_id = a.id ORDER BY year DESC, id) AS title,
+    (SELECT TOP (1) year FROM books b WHERE b.author_id = a.id ORDER BY year DESC, id) AS year
+  FROM authors a
+  ORDER BY a.name;
+  ```
+
+  Tables:
+
+  ```sql
+  CREATE TABLE authors (id INT PRIMARY KEY, name NVARCHAR(10) NOT NULL);
+  CREATE TABLE books (id INT PRIMARY KEY, author_id INT NOT NULL, title NVARCHAR(20) NOT NULL,
+      year INT NOT NULL, sold INT NOT NULL);
+  INSERT INTO authors VALUES (1, N'Iris'), (2, N'Joel'), (3, N'Kim'), (4, N'Lee');
+  INSERT INTO books VALUES (1, 1, N'Dunes', 2019, 500), (2, 1, N'Reefs', 2023, 90),
+      (3, 2, N'Mesas', 2018, 40), (4, 3, N'Fjords', 2024, 700), (5, 3, N'Deltas', 2022, 300),
+      (6, 3, N'Atolls', 2024, 100);
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: Iris, Reefs, 2023; Joel, Mesas, 2018; Kim, Fjords, 2024; Lee, NULL, NULL
+reference_links:
+- https://learn.microsoft.com/en-us/sql/t-sql/queries/from-transact-sql
+concepts:
+- SQL_SERVER.apply-operator
+setup: |
+  CREATE TABLE authors (id INT PRIMARY KEY, name NVARCHAR(10) NOT NULL);
+  CREATE TABLE books (id INT PRIMARY KEY, author_id INT NOT NULL, title NVARCHAR(20) NOT NULL,
+      year INT NOT NULL, sold INT NOT NULL);
+  INSERT INTO authors VALUES (1, N'Iris'), (2, N'Joel'), (3, N'Kim'), (4, N'Lee');
+  INSERT INTO books VALUES (1, 1, N'Dunes', 2019, 500), (2, 1, N'Reefs', 2023, 90),
+      (3, 2, N'Mesas', 2018, 40), (4, 3, N'Fjords', 2024, 700), (5, 3, N'Deltas', 2022, 300),
+      (6, 3, N'Atolls', 2024, 100);
+tests:
+- rows:
+  - - Iris
+    - Reefs
+    - 2023
+  - - Joel
+    - Mesas
+    - 2018
+  - - Kim
+    - Fjords
+    - 2024
+  - - Lee
+    - null
+    - null
+  ordered: true
+  hidden: false
+reference_solution: |
+  SELECT a.name, x.title, x.year FROM authors a OUTER APPLY (SELECT TOP (1) title, year FROM books b
+  WHERE b.author_id = a.id ORDER BY year DESC, id) AS x ORDER BY a.name;
+grader: sql-server-docker
+status: PUBLISHED

@@ -13,7 +13,7 @@ Target for every metric: 95%. Metrics below target are flagged INCOMPLETE.
 | AWS | 100.0% | 100.0% | 99.5% | 100.0% | 100.0% | 2844 / 2878 | COMPLETE |
 | Distributed systems | 100.0% | 100.0% | 98.9% | 100.0% | 100.0% | 1992 / 1992 | COMPLETE |
 | Solution architecture | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 448 / 448 | COMPLETE |
-| SQL Server | 3.7% | 0.3% | 0.5% | 3.7% | 3.7% | 2 / 2 | INCOMPLETE |
+| SQL Server | 10.2% | 9.3% | 9.4% | 10.2% | 10.2% | 142 / 142 | INCOMPLETE |
 
 ## Focus areas (target 95% on all three)
 
@@ -612,17 +612,17 @@ None.
 
 **Status: INCOMPLETE.** 5 of 5 metrics are below the 95% target.
 
-Published items: 2. Tagged: 2. Untagged: 0. Countable concepts: 108. Versions: 2019, 2022.
+Published items: 142. Tagged: 142. Untagged: 0. Countable concepts: 108. Versions: 2019, 2022.
 
 ### Metrics
 
 | Metric | Achieved / possible | Value | Target | Status |
 |---|---|---|---|---|
-| Concept coverage | 4 / 108 | 3.7% | 95% | INCOMPLETE |
-| Question type coverage | 4 / 1512 | 0.3% | 95% | INCOMPLETE |
-| Difficulty coverage | 4 / 864 | 0.5% | 95% | INCOMPLETE |
-| Version coverage | 8 / 216 | 3.7% | 95% | INCOMPLETE |
-| Coding challenge coverage | 4 / 108 | 3.7% | 95% | INCOMPLETE |
+| Concept coverage | 11 / 108 | 10.2% | 95% | INCOMPLETE |
+| Question type coverage | 141 / 1512 | 9.3% | 95% | INCOMPLETE |
+| Difficulty coverage | 81 / 864 | 9.4% | 95% | INCOMPLETE |
+| Version coverage | 22 / 216 | 10.2% | 95% | INCOMPLETE |
+| Coding challenge coverage | 11 / 108 | 10.2% | 95% | INCOMPLETE |
 
 ### Coverage by domain
 
@@ -630,7 +630,7 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 
 | Domain | Concepts | Concept coverage | Question types | Difficulty | Status |
 |---|---|---|---|---|---|
-| T-SQL querying | 25 | 16.0% | 1.1% | 2.0% | INCOMPLETE |
+| T-SQL querying | 25 | 44.0% | 40.3% | 40.5% | INCOMPLETE |
 | Data modification and programmability | 12 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
 | Database design | 12 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
 | Indexing and performance | 23 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
@@ -643,56 +643,43 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 
 | Format | Items | Concepts with the format | Concepts without |
 |---|---|---|---|
-| MCQ | 0 | 0 | 108 |
-| MULTI_SELECT | 0 | 0 | 108 |
-| FILL_BLANK | 0 | 0 | 108 |
-| TRUE_FALSE | 0 | 0 | 108 |
-| OUTPUT_PREDICTION | 0 | 0 | 108 |
-| DEBUGGING | 0 | 0 | 108 |
-| CODE_COMPLETION | 0 | 0 | 108 |
-| CODING_CHALLENGE | 2 | 4 | 104 |
-| REFACTORING | 0 | 0 | 108 |
-| SCENARIO_INTERVIEW | 0 | 0 | 108 |
-| ARCHITECTURE_REVIEW | 0 | 0 | 108 |
-| DESIGN_DECISION | 0 | 0 | 108 |
-| PRODUCTION_DIAGNOSIS | 0 | 0 | 108 |
-| CASE_STUDY | 0 | 0 | 108 |
+| MCQ | 10 | 10 | 98 |
+| MULTI_SELECT | 10 | 10 | 98 |
+| FILL_BLANK | 10 | 10 | 98 |
+| TRUE_FALSE | 10 | 10 | 98 |
+| OUTPUT_PREDICTION | 10 | 10 | 98 |
+| DEBUGGING | 10 | 10 | 98 |
+| CODE_COMPLETION | 10 | 10 | 98 |
+| CODING_CHALLENGE | 12 | 11 | 97 |
+| REFACTORING | 10 | 10 | 98 |
+| SCENARIO_INTERVIEW | 10 | 10 | 98 |
+| ARCHITECTURE_REVIEW | 10 | 10 | 98 |
+| DESIGN_DECISION | 10 | 10 | 98 |
+| PRODUCTION_DIAGNOSIS | 10 | 10 | 98 |
+| CASE_STUDY | 10 | 10 | 98 |
 
 ### Difficulty levels (Level 3)
 
 | Level | Source | Items | Concepts with the level | Concepts without |
 |---|---|---|---|---|
-| L1 Beginner | not produced by the mapping | 0 | 0 | 108 |
-| L2 Basic | mapped from EASY | 1 | 2 | 106 |
-| L3 Intermediate | mapped from MEDIUM | 1 | 2 | 106 |
-| L4 Advanced | mapped from HARD | 0 | 0 | 108 |
-| L5 Senior Engineer | not produced by the mapping | 0 | 0 | 108 |
-| L6 Lead Engineer | not produced by the mapping | 0 | 0 | 108 |
-| L7 Architect | not produced by the mapping | 0 | 0 | 108 |
-| L8 Engineering Manager | not produced by the mapping | 0 | 0 | 108 |
+| L1 Beginner | not produced by the mapping | 10 | 10 | 98 |
+| L2 Basic | mapped from EASY | 21 | 10 | 98 |
+| L3 Intermediate | mapped from MEDIUM | 21 | 11 | 97 |
+| L4 Advanced | mapped from HARD | 20 | 10 | 98 |
+| L5 Senior Engineer | not produced by the mapping | 30 | 10 | 98 |
+| L6 Lead Engineer | not produced by the mapping | 10 | 10 | 98 |
+| L7 Architect | not produced by the mapping | 20 | 10 | 98 |
+| L8 Engineering Manager | not produced by the mapping | 10 | 10 | 98 |
 
 ### Versions
 
 | Version | Applicable concepts | Covered | Value |
 |---|---|---|---|
-| 2019 | 108 | 4 | 3.7% |
-| 2022 | 108 | 4 | 3.7% |
+| 2019 | 108 | 11 | 10.2% |
+| 2022 | 108 | 11 | 10.2% |
 
-### Missing concepts (104 of 108)
+### Missing concepts (97 of 108)
 
-
-**T-SQL querying > Retrieving data > Filtering and sorting**
-
-- `SQL_SERVER.select-processing-order` Logical query processing order [2019, 2022]
-- `SQL_SERVER.null-logic` NULL and three-valued logic [2019, 2022]
-- `SQL_SERVER.distinct-duplicates` DISTINCT and finding or removing duplicate rows [2019, 2022]
-
-**T-SQL querying > Retrieving data > Joins and set operators**
-
-- `SQL_SERVER.on-versus-where` Join conditions in ON versus filters in WHERE [2019, 2022]
-- `SQL_SERVER.semi-anti-joins` EXISTS, IN and NOT EXISTS (semi and anti joins) [2019, 2022]
-- `SQL_SERVER.apply-operator` CROSS APPLY and OUTER APPLY [2019, 2022]
-- `SQL_SERVER.set-operators` UNION, INTERSECT and EXCEPT [2019, 2022]
 
 **T-SQL querying > Aggregation and analytics > Grouping**
 

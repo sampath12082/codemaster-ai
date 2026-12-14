@@ -1,0 +1,77 @@
+id: sql-093-authors-disappear-from-the-report
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Authors Disappear From the Report
+skills:
+- joins
+- on-clause
+- where
+- outer-join
+objectives:
+- Repair a filtered outer join.
+statement: |-
+  The report must show every author with total sales of books since 2022 (0 when none), ordered by name. Authors without such books are missing.
+
+  Fix this query:
+
+  ```sql
+  SELECT a.name, COALESCE(SUM(b.sold), 0) AS sold
+  FROM authors a
+  LEFT JOIN books b ON b.author_id = a.id
+  WHERE b.year >= 2022
+  GROUP BY a.name
+  ORDER BY a.name;
+  ```
+
+  Tables:
+
+  ```sql
+  CREATE TABLE authors (id INT PRIMARY KEY, name NVARCHAR(10) NOT NULL);
+  CREATE TABLE books (id INT PRIMARY KEY, author_id INT NOT NULL, title NVARCHAR(20) NOT NULL,
+      year INT NOT NULL, sold INT NOT NULL);
+  INSERT INTO authors VALUES (1, N'Iris'), (2, N'Joel'), (3, N'Kim'), (4, N'Lee');
+  INSERT INTO books VALUES (1, 1, N'Dunes', 2019, 500), (2, 1, N'Reefs', 2023, 90),
+      (3, 2, N'Mesas', 2018, 40), (4, 3, N'Fjords', 2024, 700), (5, 3, N'Deltas', 2022, 300),
+      (6, 3, N'Atolls', 2024, 100);
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: Iris, 90; Joel, 0; Kim, 1100; Lee, 0
+reference_links:
+- https://learn.microsoft.com/en-us/sql/t-sql/queries/from-transact-sql
+- https://learn.microsoft.com/en-us/sql/relational-databases/performance/joins
+concepts:
+- SQL_SERVER.on-versus-where
+setup: |
+  CREATE TABLE authors (id INT PRIMARY KEY, name NVARCHAR(10) NOT NULL);
+  CREATE TABLE books (id INT PRIMARY KEY, author_id INT NOT NULL, title NVARCHAR(20) NOT NULL,
+      year INT NOT NULL, sold INT NOT NULL);
+  INSERT INTO authors VALUES (1, N'Iris'), (2, N'Joel'), (3, N'Kim'), (4, N'Lee');
+  INSERT INTO books VALUES (1, 1, N'Dunes', 2019, 500), (2, 1, N'Reefs', 2023, 90),
+      (3, 2, N'Mesas', 2018, 40), (4, 3, N'Fjords', 2024, 700), (5, 3, N'Deltas', 2022, 300),
+      (6, 3, N'Atolls', 2024, 100);
+tests:
+- rows:
+  - - Iris
+    - 90
+  - - Joel
+    - 0
+  - - Kim
+    - 1100
+  - - Lee
+    - 0
+  ordered: true
+  hidden: false
+reference_solution: |
+  SELECT a.name, COALESCE(SUM(b.sold), 0) AS sold FROM authors a LEFT JOIN books b
+  ON b.author_id = a.id AND b.year >= 2022 GROUP BY a.name ORDER BY a.name;
+grader: sql-server-docker
+status: PUBLISHED

@@ -1,0 +1,64 @@
+id: sql-053-keyset-paging
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Keyset Paging
+skills:
+- order-by
+- top
+- paging
+objectives:
+- Replace offset paging with a seek.
+statement: |-
+  This reads the page after the row with points 85 and id 5. Offset paging gets slower on deep pages.
+
+  Rewrite this query without changing its result:
+
+  ```sql
+  SELECT id, points
+  FROM scores
+  ORDER BY points DESC, id
+  OFFSET 3 ROWS FETCH NEXT 2 ROWS ONLY;
+  ```
+
+  Tables:
+
+  ```sql
+  CREATE TABLE scores (id INT PRIMARY KEY, player NVARCHAR(10) NOT NULL, game NVARCHAR(10) NOT NULL, points INT NOT NULL);
+  INSERT INTO scores VALUES
+      (1, N'Ana', N'chess', 70), (2, N'Bo', N'chess', 90), (3, N'Cy', N'chess', 90), (4, N'Di', N'go', 40),
+      (5, N'Ana', N'go', 85), (6, N'Bo', N'go', 85), (7, N'Cy', N'go', 60);
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: 6, 85; 1, 70
+reference_links:
+- https://learn.microsoft.com/en-us/sql/t-sql/queries/select-order-by-clause-transact-sql
+- https://learn.microsoft.com/en-us/sql/t-sql/queries/top-transact-sql
+concepts:
+- SQL_SERVER.order-and-paging
+setup: |
+  CREATE TABLE scores (id INT PRIMARY KEY, player NVARCHAR(10) NOT NULL, game NVARCHAR(10) NOT NULL, points INT NOT NULL);
+  INSERT INTO scores VALUES
+      (1, N'Ana', N'chess', 70), (2, N'Bo', N'chess', 90), (3, N'Cy', N'chess', 90), (4, N'Di', N'go', 40),
+      (5, N'Ana', N'go', 85), (6, N'Bo', N'go', 85), (7, N'Cy', N'go', 60);
+tests:
+- rows:
+  - - 6
+    - 85
+  - - 1
+    - 70
+  ordered: true
+  hidden: false
+reference_solution: |
+  SELECT TOP (2) id, points FROM scores WHERE points < 85 OR (points = 85 AND id > 5)
+  ORDER BY points DESC, id;
+grader: sql-server-docker
+status: PUBLISHED
