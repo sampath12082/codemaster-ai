@@ -1,0 +1,53 @@
+id: sql-500-optional-filters-safely
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Optional Filters Safely
+skills:
+- dynamic-sql
+- sp-executesql
+- parameters
+objectives:
+- Build a dynamic search.
+statement: |-
+  Declare @c NVARCHAR(20) = NULL and @min INT = 60. Build dynamic SQL that adds only the filters that are not NULL, pass values as parameters and return ids ordered by id.
+
+  Tables:
+
+  ```sql
+  CREATE TABLE orders (id INT PRIMARY KEY, customer NVARCHAR(20) NOT NULL, amount INT NOT NULL);
+  INSERT INTO orders VALUES (1, N'Ana', 100), (2, N'O''Neil', 50), (3, N'Ana', 70), (4, N'Cy', 20);
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: 1; 3
+reference_links:
+- https://learn.microsoft.com/en-us/sql/relational-databases/system-stored-procedures/sp-executesql-transact-sql
+- https://learn.microsoft.com/en-us/sql/relational-databases/security/sql-injection
+concepts:
+- SQL_SERVER.dynamic-sql
+setup: |
+  CREATE TABLE orders (id INT PRIMARY KEY, customer NVARCHAR(20) NOT NULL, amount INT NOT NULL);
+  INSERT INTO orders VALUES (1, N'Ana', 100), (2, N'O''Neil', 50), (3, N'Ana', 70), (4, N'Cy', 20);
+tests:
+- rows:
+  - - 1
+  - - 3
+  ordered: true
+  hidden: false
+reference_solution: |
+  DECLARE @c NVARCHAR(20) = NULL, @min INT = 60;
+  DECLARE @q NVARCHAR(400) = N'SELECT id FROM orders WHERE 1 = 1';
+  IF @c IS NOT NULL SET @q += N' AND customer = @c';
+  IF @min IS NOT NULL SET @q += N' AND amount >= @min';
+  SET @q += N' ORDER BY id';
+  EXEC sp_executesql @q, N'@c NVARCHAR(20), @min INT', @c = @c, @min = @min;
+grader: sql-server-docker
+status: PUBLISHED

@@ -1,0 +1,58 @@
+id: sql-557-move-a-rule-into-the-schema
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Move a Rule Into the Schema
+skills:
+- constraints
+- unique
+- check
+- default
+objectives:
+- Replace code checks.
+statement: |-
+  A script checks for a duplicate before inserting, which races.
+
+  Rewrite this query without changing its result:
+
+  ```sql
+  IF NOT EXISTS (SELECT 1 FROM product WHERE sku = N'A')
+    INSERT INTO product VALUES (3, N'A', 5, NULL);
+  SELECT COUNT(*) FROM product;
+  ```
+
+  Tables:
+
+  ```sql
+  CREATE TABLE product (id INT PRIMARY KEY, sku NVARCHAR(10) NOT NULL, price INT NOT NULL, note NVARCHAR(20) NULL);
+  INSERT INTO product VALUES (1, N'A', 10, NULL), (2, N'B', 25, N'new');
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: '2'
+reference_links:
+- https://learn.microsoft.com/en-us/sql/relational-databases/tables/unique-constraints-and-check-constraints
+- https://learn.microsoft.com/en-us/sql/relational-databases/tables/create-check-constraints
+concepts:
+- SQL_SERVER.unique-check-constraints
+setup: |
+  CREATE TABLE product (id INT PRIMARY KEY, sku NVARCHAR(10) NOT NULL, price INT NOT NULL, note NVARCHAR(20) NULL);
+  INSERT INTO product VALUES (1, N'A', 10, NULL), (2, N'B', 25, N'new');
+tests:
+- rows:
+  - - 2
+  ordered: true
+  hidden: false
+reference_solution: |
+  ALTER TABLE product ADD CONSTRAINT uq_sku UNIQUE (sku);
+  BEGIN TRY INSERT INTO product VALUES (3, N'A', 5, NULL); END TRY BEGIN CATCH END CATCH;
+  SELECT COUNT(*) FROM product;
+grader: sql-server-docker
+status: PUBLISHED

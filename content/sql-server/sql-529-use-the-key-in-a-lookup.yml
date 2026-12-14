@@ -1,0 +1,64 @@
+id: sql-529-use-the-key-in-a-lookup
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Use the Key in a Lookup
+skills:
+- primary-key
+- surrogate
+- natural
+objectives:
+- Join on stable keys.
+statement: |-
+  The query joins on a changeable email column.
+
+  Rewrite this query without changing its result:
+
+  ```sql
+  SELECT u.email, COUNT(*) AS n
+  FROM users u
+  JOIN logins l ON l.email = u.email
+  GROUP BY u.email
+  ORDER BY u.email;
+  ```
+
+  Tables:
+
+  ```sql
+  CREATE TABLE users (id INT IDENTITY(1,1) PRIMARY KEY, email NVARCHAR(30) NOT NULL UNIQUE);
+  INSERT INTO users (email) VALUES (N'a@x.io'), (N'b@x.io');
+  CREATE TABLE logins (user_id INT NOT NULL, email NVARCHAR(30) NOT NULL);
+  INSERT INTO logins VALUES (1, N'a@x.io'), (1, N'a@x.io'), (2, N'b@x.io');
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: a@x.io, 2; b@x.io, 1
+reference_links:
+- https://learn.microsoft.com/en-us/sql/relational-databases/tables/primary-and-foreign-key-constraints
+- https://learn.microsoft.com/en-us/sql/relational-databases/tables/create-primary-keys
+concepts:
+- SQL_SERVER.primary-keys
+setup: |
+  CREATE TABLE users (id INT IDENTITY(1,1) PRIMARY KEY, email NVARCHAR(30) NOT NULL UNIQUE);
+  INSERT INTO users (email) VALUES (N'a@x.io'), (N'b@x.io');
+  CREATE TABLE logins (user_id INT NOT NULL, email NVARCHAR(30) NOT NULL);
+  INSERT INTO logins VALUES (1, N'a@x.io'), (1, N'a@x.io'), (2, N'b@x.io');
+tests:
+- rows:
+  - - a@x.io
+    - 2
+  - - b@x.io
+    - 1
+  ordered: true
+  hidden: false
+reference_solution: |
+  SELECT u.email, COUNT(*) AS n FROM users u JOIN logins l ON l.user_id = u.id GROUP BY u.email ORDER BY u.email;
+grader: sql-server-docker
+status: PUBLISHED
