@@ -9,7 +9,7 @@ A HackerRank-style practice platform for senior Java and Spring Boot engineers.
 - Backend: `services/core-api` (Java 21, Spring Boot 3.5, Spring Security JWT, Spring Data JPA, Hibernate 6.6, Flyway, SQL Server 2022 in Docker). Code grading runs in Docker with no network.
 - Front end: `services/web` (React 18, Vite 5, TypeScript strict). Routes use hash URLs (`#/library`, `#/q/<id>`, `#/interview`).
 - Content: YAML files in `content/<topic>/`, validated by `scripts/validate-content.py`.
-- Graders: `java-driver` (compiles and runs Java against hidden tests), `python-unittest`, `spring-mockmvc` and `spring-mockmvc-security` (MockMvc checks; the app grades them in Docker, see section 9, and the validator runs them from `tools/spring-grader` and `tools/spring-grader-security`), `sql-server-docker` (not implemented).
+- Graders: `java-driver` (compiles and runs Java against hidden tests), `python-unittest`, `spring-mockmvc` and `spring-mockmvc-security` (MockMvc checks; the app grades them in Docker, see section 9, and the validator runs them from `tools/spring-grader` and `tools/spring-grader-security`), `sql-server-docker` (runs the query in a throwaway SQL Server 2022 container).
 
 ## 2. Branches and PR state (as of 2026-12-01)
 
