@@ -13,7 +13,7 @@ Target for every metric: 95%. Metrics below target are flagged INCOMPLETE.
 | AWS | 100.0% | 100.0% | 99.5% | 100.0% | 100.0% | 2844 / 2878 | COMPLETE |
 | Distributed systems | 100.0% | 100.0% | 98.9% | 100.0% | 100.0% | 1992 / 1992 | COMPLETE |
 | Solution architecture | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 448 / 448 | COMPLETE |
-| SQL Server | 25.9% | 25.9% | 25.9% | 25.9% | 25.9% | 394 / 394 | INCOMPLETE |
+| SQL Server | 32.4% | 32.4% | 32.4% | 32.4% | 32.4% | 492 / 492 | INCOMPLETE |
 
 ## Focus areas (target 95% on all three)
 
@@ -612,17 +612,17 @@ None.
 
 **Status: INCOMPLETE.** 5 of 5 metrics are below the 95% target.
 
-Published items: 394. Tagged: 394. Untagged: 0. Countable concepts: 108. Versions: 2019, 2022.
+Published items: 492. Tagged: 492. Untagged: 0. Countable concepts: 108. Versions: 2019, 2022.
 
 ### Metrics
 
 | Metric | Achieved / possible | Value | Target | Status |
 |---|---|---|---|---|
-| Concept coverage | 28 / 108 | 25.9% | 95% | INCOMPLETE |
-| Question type coverage | 392 / 1512 | 25.9% | 95% | INCOMPLETE |
-| Difficulty coverage | 224 / 864 | 25.9% | 95% | INCOMPLETE |
-| Version coverage | 56 / 216 | 25.9% | 95% | INCOMPLETE |
-| Coding challenge coverage | 28 / 108 | 25.9% | 95% | INCOMPLETE |
+| Concept coverage | 35 / 108 | 32.4% | 95% | INCOMPLETE |
+| Question type coverage | 490 / 1512 | 32.4% | 95% | INCOMPLETE |
+| Difficulty coverage | 280 / 864 | 32.4% | 95% | INCOMPLETE |
+| Version coverage | 70 / 216 | 32.4% | 95% | INCOMPLETE |
+| Coding challenge coverage | 35 / 108 | 32.4% | 95% | INCOMPLETE |
 
 ### Coverage by domain
 
@@ -631,7 +631,7 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 | Domain | Concepts | Concept coverage | Question types | Difficulty | Status |
 |---|---|---|---|---|---|
 | T-SQL querying | 25 | 100.0% | 100.0% | 100.0% | OK |
-| Data modification and programmability | 12 | 25.0% | 25.0% | 25.0% | INCOMPLETE |
+| Data modification and programmability | 12 | 83.3% | 83.3% | 83.3% | INCOMPLETE |
 | Database design | 12 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
 | Indexing and performance | 23 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
 | Transactions and concurrency | 8 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
@@ -643,59 +643,46 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 
 | Format | Items | Concepts with the format | Concepts without |
 |---|---|---|---|
-| MCQ | 28 | 28 | 80 |
-| MULTI_SELECT | 28 | 28 | 80 |
-| FILL_BLANK | 28 | 28 | 80 |
-| TRUE_FALSE | 28 | 28 | 80 |
-| OUTPUT_PREDICTION | 28 | 28 | 80 |
-| DEBUGGING | 28 | 28 | 80 |
-| CODE_COMPLETION | 28 | 28 | 80 |
-| CODING_CHALLENGE | 30 | 28 | 80 |
-| REFACTORING | 28 | 28 | 80 |
-| SCENARIO_INTERVIEW | 28 | 28 | 80 |
-| ARCHITECTURE_REVIEW | 28 | 28 | 80 |
-| DESIGN_DECISION | 28 | 28 | 80 |
-| PRODUCTION_DIAGNOSIS | 28 | 28 | 80 |
-| CASE_STUDY | 28 | 28 | 80 |
+| MCQ | 35 | 35 | 73 |
+| MULTI_SELECT | 35 | 35 | 73 |
+| FILL_BLANK | 35 | 35 | 73 |
+| TRUE_FALSE | 35 | 35 | 73 |
+| OUTPUT_PREDICTION | 35 | 35 | 73 |
+| DEBUGGING | 35 | 35 | 73 |
+| CODE_COMPLETION | 35 | 35 | 73 |
+| CODING_CHALLENGE | 37 | 35 | 73 |
+| REFACTORING | 35 | 35 | 73 |
+| SCENARIO_INTERVIEW | 35 | 35 | 73 |
+| ARCHITECTURE_REVIEW | 35 | 35 | 73 |
+| DESIGN_DECISION | 35 | 35 | 73 |
+| PRODUCTION_DIAGNOSIS | 35 | 35 | 73 |
+| CASE_STUDY | 35 | 35 | 73 |
 
 ### Difficulty levels (Level 3)
 
 | Level | Source | Items | Concepts with the level | Concepts without |
 |---|---|---|---|---|
-| L1 Beginner | not produced by the mapping | 28 | 28 | 80 |
-| L2 Basic | mapped from EASY | 57 | 28 | 80 |
-| L3 Intermediate | mapped from MEDIUM | 57 | 28 | 80 |
-| L4 Advanced | mapped from HARD | 56 | 28 | 80 |
-| L5 Senior Engineer | not produced by the mapping | 84 | 28 | 80 |
-| L6 Lead Engineer | not produced by the mapping | 28 | 28 | 80 |
-| L7 Architect | not produced by the mapping | 56 | 28 | 80 |
-| L8 Engineering Manager | not produced by the mapping | 28 | 28 | 80 |
+| L1 Beginner | not produced by the mapping | 35 | 35 | 73 |
+| L2 Basic | mapped from EASY | 71 | 35 | 73 |
+| L3 Intermediate | mapped from MEDIUM | 71 | 35 | 73 |
+| L4 Advanced | mapped from HARD | 70 | 35 | 73 |
+| L5 Senior Engineer | not produced by the mapping | 105 | 35 | 73 |
+| L6 Lead Engineer | not produced by the mapping | 35 | 35 | 73 |
+| L7 Architect | not produced by the mapping | 70 | 35 | 73 |
+| L8 Engineering Manager | not produced by the mapping | 35 | 35 | 73 |
 
 ### Versions
 
 | Version | Applicable concepts | Covered | Value |
 |---|---|---|---|
-| 2019 | 108 | 28 | 25.9% |
-| 2022 | 108 | 28 | 25.9% |
+| 2019 | 108 | 35 | 32.4% |
+| 2022 | 108 | 35 | 32.4% |
 
-### Missing concepts (80 of 108)
+### Missing concepts (73 of 108)
 
-
-**Data modification and programmability > Changing data > Modification statements**
-
-- `SQL_SERVER.identity-and-sequences` IDENTITY, SEQUENCE and generated keys [2019, 2022]
-
-**Data modification and programmability > Programmable objects > Modules**
-
-- `SQL_SERVER.stored-procedures` Stored procedures and parameters [2019, 2022]
-- `SQL_SERVER.user-defined-functions` Scalar and table-valued functions [2019, 2022]
-- `SQL_SERVER.views` Views and their limits [2019, 2022]
-- `SQL_SERVER.triggers` AFTER and INSTEAD OF triggers [2019, 2022]
 
 **Data modification and programmability > Programmable objects > Procedural T-SQL**
 
-- `SQL_SERVER.temp-tables-table-variables` Temporary tables and table variables [2019, 2022]
-- `SQL_SERVER.error-handling` TRY CATCH, THROW and XACT_ABORT [2019, 2022]
 - `SQL_SERVER.dynamic-sql` Dynamic SQL with sp_executesql [2019, 2022]
 - `SQL_SERVER.set-based-processing` Set-based processing instead of cursors and loops [2019, 2022]
 

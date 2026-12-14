@@ -1,0 +1,65 @@
+id: sql-471-temp-table-gone-after-a-batch
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Temp Table Gone After a Batch
+skills:
+- temporary-tables
+- table-variables
+- tempdb
+objectives:
+- Keep the scope correct.
+statement: |-
+  The script stages rows inside a procedure and then reads them, failing. Return the number of orders.
+
+  Fix this query:
+
+  ```sql
+  CREATE PROCEDURE p AS
+    CREATE TABLE #s (id INT);
+    INSERT INTO #s SELECT id FROM orders;
+  GO
+  EXEC p;
+  SELECT COUNT(*) FROM #s;
+  ```
+
+  Tables:
+
+  ```sql
+  CREATE TABLE orders (id INT PRIMARY KEY, customer NVARCHAR(10) NOT NULL, amount INT NOT NULL,
+      cancelled BIT NOT NULL);
+  INSERT INTO orders VALUES (1, N'Ana', 100, 0), (2, N'Bo', 50, 1), (3, N'Ana', 70, 0), (4, N'Cy', 20, 0);
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: '4'
+reference_links:
+- https://learn.microsoft.com/en-us/sql/relational-databases/databases/tempdb-database
+- https://learn.microsoft.com/en-us/sql/t-sql/data-types/table-transact-sql
+concepts:
+- SQL_SERVER.temp-tables-table-variables
+setup: |
+  CREATE TABLE orders (id INT PRIMARY KEY, customer NVARCHAR(10) NOT NULL, amount INT NOT NULL,
+      cancelled BIT NOT NULL);
+  INSERT INTO orders VALUES (1, N'Ana', 100, 0), (2, N'Bo', 50, 1), (3, N'Ana', 70, 0), (4, N'Cy', 20, 0);
+tests:
+- rows:
+  - - 4
+  ordered: true
+  hidden: false
+reference_solution: |
+  CREATE TABLE #s (id INT);
+  GO
+  CREATE PROCEDURE p AS INSERT INTO #s SELECT id FROM orders;
+  GO
+  EXEC p;
+  SELECT COUNT(*) FROM #s;
+grader: sql-server-docker
+status: PUBLISHED

@@ -1,0 +1,60 @@
+id: sql-443-view-lets-a-row-escape
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: View Lets a Row Escape
+skills:
+- views
+- abstraction
+objectives:
+- Enforce the view filter.
+statement: |-
+  A view of north orders must reject inserts for other regions. A south row is accepted. Make the insert fail and return the number of rows in the table, catching the error.
+
+  Fix this query:
+
+  ```sql
+  BEGIN TRY INSERT INTO north VALUES (2, N'south'); END TRY BEGIN CATCH END CATCH;
+  SELECT COUNT(*) FROM s;
+  ```
+
+  Tables:
+
+  ```sql
+  CREATE TABLE s (id INT, region NVARCHAR(10));
+  INSERT INTO s VALUES (1, N'north');
+  GO
+  CREATE VIEW north AS SELECT id, region FROM s WHERE region = N'north';
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: '1'
+reference_links:
+- https://learn.microsoft.com/en-us/sql/relational-databases/views/views
+- https://learn.microsoft.com/en-us/sql/t-sql/statements/create-view-transact-sql
+concepts:
+- SQL_SERVER.views
+setup: |
+  CREATE TABLE s (id INT, region NVARCHAR(10));
+  INSERT INTO s VALUES (1, N'north');
+  GO
+  CREATE VIEW north AS SELECT id, region FROM s WHERE region = N'north';
+tests:
+- rows:
+  - - 1
+  ordered: true
+  hidden: false
+reference_solution: |
+  ALTER VIEW north AS SELECT id, region FROM dbo.s WHERE region = N'north' WITH CHECK OPTION;
+  GO
+  BEGIN TRY INSERT INTO north VALUES (2, N'south'); END TRY BEGIN CATCH END CATCH;
+  SELECT COUNT(*) FROM s;
+grader: sql-server-docker
+status: PUBLISHED

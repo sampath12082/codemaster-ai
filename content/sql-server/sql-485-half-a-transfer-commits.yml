@@ -1,0 +1,79 @@
+id: sql-485-half-a-transfer-commits
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Half a Transfer Commits
+skills:
+- try-catch
+- throw
+- transactions
+objectives:
+- Protect a multi statement change.
+statement: |-
+  The transfer fails halfway but the first update stays. Fix it so balances are unchanged, then return them ordered by id.
+
+  Fix this query:
+
+  ```sql
+  BEGIN TRY
+    BEGIN TRAN;
+    UPDATE acct SET balance = balance + 80 WHERE id = 1;
+  END TRY
+  BEGIN CATCH
+  END CATCH;
+  BEGIN TRY
+    UPDATE acct SET balance = balance - 80 WHERE id = 2;
+  END TRY
+  BEGIN CATCH
+  END CATCH;
+  IF @@TRANCOUNT > 0 COMMIT;
+  SELECT id, balance FROM acct ORDER BY id;
+  ```
+
+  Tables:
+
+  ```sql
+  CREATE TABLE acct (id INT PRIMARY KEY, balance INT NOT NULL CHECK (balance >= 0));
+  INSERT INTO acct VALUES (1, 100), (2, 50);
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: 1, 100; 2, 50
+reference_links:
+- https://learn.microsoft.com/en-us/sql/t-sql/language-elements/try-catch-transact-sql
+- https://learn.microsoft.com/en-us/sql/t-sql/language-elements/throw-transact-sql
+- https://learn.microsoft.com/en-us/sql/t-sql/statements/set-xact-abort-transact-sql
+concepts:
+- SQL_SERVER.error-handling
+setup: |
+  CREATE TABLE acct (id INT PRIMARY KEY, balance INT NOT NULL CHECK (balance >= 0));
+  INSERT INTO acct VALUES (1, 100), (2, 50);
+tests:
+- rows:
+  - - 1
+    - 100
+  - - 2
+    - 50
+  ordered: true
+  hidden: false
+reference_solution: |
+  SET XACT_ABORT ON;
+  BEGIN TRY
+    BEGIN TRAN;
+    UPDATE acct SET balance = balance + 80 WHERE id = 1;
+    UPDATE acct SET balance = balance - 80 WHERE id = 2;
+    COMMIT;
+  END TRY
+  BEGIN CATCH
+    IF @@TRANCOUNT > 0 ROLLBACK;
+  END CATCH;
+  SELECT id, balance FROM acct ORDER BY id;
+grader: sql-server-docker
+status: PUBLISHED
