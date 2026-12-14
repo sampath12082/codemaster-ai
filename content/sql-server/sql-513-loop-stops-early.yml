@@ -1,0 +1,61 @@
+id: sql-513-loop-stops-early
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Loop Stops Early
+skills:
+- set-based
+- cursors
+- performance
+objectives:
+- Replace a fragile loop.
+statement: |-
+  The loop should return the total of all positive amounts but stops at a gap. Return the correct total.
+
+  Fix this query:
+
+  ```sql
+  DECLARE @i INT = 1, @t INT = 0;
+  WHILE EXISTS (SELECT 1 FROM tx WHERE id = @i)
+  BEGIN
+    SELECT @t += CASE WHEN amount > 0 THEN amount ELSE 0 END FROM tx WHERE id = @i;
+    SET @i += 1;
+  END;
+  SELECT @t;
+  ```
+
+  Tables:
+
+  ```sql
+  CREATE TABLE tx (id INT PRIMARY KEY, acct INT NOT NULL, amount INT NOT NULL, bonus INT NOT NULL DEFAULT 0);
+  INSERT INTO tx (id, acct, amount) VALUES (1, 1, 100), (2, 1, -30), (3, 2, 500), (4, 2, 40), (5, 3, -10);
+  DELETE FROM tx WHERE id = 2;
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: '640'
+reference_links:
+- https://learn.microsoft.com/en-us/sql/t-sql/language-elements/cursors-transact-sql
+- https://learn.microsoft.com/en-us/sql/relational-databases/cursors
+concepts:
+- SQL_SERVER.set-based-processing
+setup: |
+  CREATE TABLE tx (id INT PRIMARY KEY, acct INT NOT NULL, amount INT NOT NULL, bonus INT NOT NULL DEFAULT 0);
+  INSERT INTO tx (id, acct, amount) VALUES (1, 1, 100), (2, 1, -30), (3, 2, 500), (4, 2, 40), (5, 3, -10);
+  DELETE FROM tx WHERE id = 2;
+tests:
+- rows:
+  - - 640
+  ordered: true
+  hidden: false
+reference_solution: |
+  SELECT SUM(amount) FROM tx WHERE amount > 0;
+grader: sql-server-docker
+status: PUBLISHED

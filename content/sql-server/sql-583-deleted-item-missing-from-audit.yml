@@ -1,0 +1,66 @@
+id: sql-583-deleted-item-missing-from-audit
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Deleted Item Missing From Audit
+skills:
+- temporal-tables
+- history
+- versioning
+objectives:
+- Include history.
+statement: |-
+  Item 2 is deleted. The audit query must still list the amounts of every item that ever existed. It shows only current rows.
+
+  Fix this query:
+
+  ```sql
+  DELETE FROM price WHERE id = 2;
+  SELECT id, amount FROM price ORDER BY id;
+  ```
+
+  Tables:
+
+  ```sql
+  CREATE TABLE price (id INT PRIMARY KEY, amount INT NOT NULL,
+      valid_from DATETIME2 GENERATED ALWAYS AS ROW START NOT NULL,
+      valid_to DATETIME2 GENERATED ALWAYS AS ROW END NOT NULL,
+      PERIOD FOR SYSTEM_TIME (valid_from, valid_to))
+      WITH (SYSTEM_VERSIONING = ON (HISTORY_TABLE = dbo.price_history));
+  INSERT INTO price (id, amount) VALUES (1, 10), (2, 20);
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: 1, 10; 2, 20
+reference_links:
+- https://learn.microsoft.com/en-us/sql/relational-databases/tables/temporal-tables
+- https://learn.microsoft.com/en-us/sql/relational-databases/tables/querying-data-in-a-system-versioned-temporal-table
+concepts:
+- SQL_SERVER.temporal-tables
+setup: |
+  CREATE TABLE price (id INT PRIMARY KEY, amount INT NOT NULL,
+      valid_from DATETIME2 GENERATED ALWAYS AS ROW START NOT NULL,
+      valid_to DATETIME2 GENERATED ALWAYS AS ROW END NOT NULL,
+      PERIOD FOR SYSTEM_TIME (valid_from, valid_to))
+      WITH (SYSTEM_VERSIONING = ON (HISTORY_TABLE = dbo.price_history));
+  INSERT INTO price (id, amount) VALUES (1, 10), (2, 20);
+tests:
+- rows:
+  - - 1
+    - 10
+  - - 2
+    - 20
+  ordered: true
+  hidden: false
+reference_solution: |
+  DELETE FROM price WHERE id = 2;
+  SELECT id, amount FROM price FOR SYSTEM_TIME ALL ORDER BY id;
+grader: sql-server-docker
+status: PUBLISHED

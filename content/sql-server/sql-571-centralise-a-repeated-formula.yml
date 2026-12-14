@@ -1,0 +1,61 @@
+id: sql-571-centralise-a-repeated-formula
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Centralise a Repeated Formula
+skills:
+- computed-columns
+- persisted
+- indexing
+objectives:
+- Define the value once.
+statement: |-
+  The same expression is repeated in select, filter and order.
+
+  Rewrite this query without changing its result:
+
+  ```sql
+  SELECT id, price * qty AS total
+  FROM line
+  WHERE price * qty > 20
+  ORDER BY price * qty DESC;
+  ```
+
+  Tables:
+
+  ```sql
+  CREATE TABLE line (id INT PRIMARY KEY, price INT NOT NULL, qty INT NOT NULL, email NVARCHAR(30) NOT NULL);
+  INSERT INTO line VALUES (1, 10, 3, N'A@X.io'), (2, 5, 10, N'b@x.IO'), (3, 7, 2, N'a@x.io');
+  ALTER TABLE line ADD total AS price * qty;
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: 2, 50; 1, 30
+reference_links:
+- https://learn.microsoft.com/en-us/sql/relational-databases/tables/specify-computed-columns-in-a-table
+- https://learn.microsoft.com/en-us/sql/relational-databases/indexes/indexes-on-computed-columns
+concepts:
+- SQL_SERVER.computed-columns
+setup: |
+  CREATE TABLE line (id INT PRIMARY KEY, price INT NOT NULL, qty INT NOT NULL, email NVARCHAR(30) NOT NULL);
+  INSERT INTO line VALUES (1, 10, 3, N'A@X.io'), (2, 5, 10, N'b@x.IO'), (3, 7, 2, N'a@x.io');
+  ALTER TABLE line ADD total AS price * qty;
+tests:
+- rows:
+  - - 2
+    - 50
+  - - 1
+    - 30
+  ordered: true
+  hidden: false
+reference_solution: |
+  SELECT id, total FROM line WHERE total > 20 ORDER BY total DESC;
+grader: sql-server-docker
+status: PUBLISHED

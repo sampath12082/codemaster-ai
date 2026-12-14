@@ -1,0 +1,61 @@
+id: sql-542-clean-then-constrain
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Clean Then Constrain
+skills:
+- foreign-key
+- referential-integrity
+objectives:
+- Repair orphans.
+statement: |-
+  Set dept_id to NULL for employees whose department is missing, add the foreign key WITH CHECK, and return id and dept_id ordered by id.
+
+  Tables:
+
+  ```sql
+  CREATE TABLE dept (id INT PRIMARY KEY, name NVARCHAR(10) NOT NULL);
+  CREATE TABLE emp (id INT PRIMARY KEY, dept_id INT NULL, name NVARCHAR(10) NOT NULL);
+  INSERT INTO dept VALUES (1, N'it'), (2, N'ops');
+  INSERT INTO emp VALUES (10, 1, N'Ana'), (11, 1, N'Bo'), (12, 2, N'Cy');
+  INSERT INTO emp VALUES (13, 9, N'Di');
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: 10, 1; 11, 1; 12, 2; 13, NULL
+reference_links:
+- https://learn.microsoft.com/en-us/sql/relational-databases/tables/primary-and-foreign-key-constraints
+- https://learn.microsoft.com/en-us/sql/relational-databases/tables/create-foreign-key-relationships
+concepts:
+- SQL_SERVER.foreign-keys
+setup: |
+  CREATE TABLE dept (id INT PRIMARY KEY, name NVARCHAR(10) NOT NULL);
+  CREATE TABLE emp (id INT PRIMARY KEY, dept_id INT NULL, name NVARCHAR(10) NOT NULL);
+  INSERT INTO dept VALUES (1, N'it'), (2, N'ops');
+  INSERT INTO emp VALUES (10, 1, N'Ana'), (11, 1, N'Bo'), (12, 2, N'Cy');
+  INSERT INTO emp VALUES (13, 9, N'Di');
+tests:
+- rows:
+  - - 10
+    - 1
+  - - 11
+    - 1
+  - - 12
+    - 2
+  - - 13
+    - null
+  ordered: true
+  hidden: false
+reference_solution: |
+  UPDATE e SET dept_id = NULL FROM emp e WHERE dept_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM dept d WHERE d.id = e.dept_id);
+  ALTER TABLE emp WITH CHECK ADD CONSTRAINT fk FOREIGN KEY (dept_id) REFERENCES dept(id);
+  SELECT id, dept_id FROM emp ORDER BY id;
+grader: sql-server-docker
+status: PUBLISHED
