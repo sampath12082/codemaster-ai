@@ -1,0 +1,62 @@
+id: sql-905-hint-pinned-to-the-wrong-value
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Hint Pinned to the Wrong Value
+skills:
+- parameter-sniffing
+- plans
+- recompile
+objectives:
+- Fix an argument.
+statement: |-
+  A wrapper should return ids for the requested customer 8 but always returns customer 7. Fix it.
+
+  Fix this query:
+
+  ```sql
+  DECLARE @requested INT = 8;
+  EXEC by_customer @c = 7;
+  ```
+
+  Tables:
+
+  ```sql
+  CREATE TABLE orders (id INT PRIMARY KEY, customer INT NOT NULL, amount INT NOT NULL);
+  INSERT INTO orders VALUES (1, 7, 40), (2, 8, 90), (3, 7, 25), (4, 9, 60), (5, 7, 10);
+  CREATE INDEX ix_customer ON orders(customer);
+
+  GO
+  CREATE PROCEDURE by_customer @c INT AS SELECT id FROM orders WHERE customer = @c ORDER BY id;
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: '2'
+reference_links:
+- https://learn.microsoft.com/en-us/sql/relational-databases/query-processing-architecture-guide
+- https://learn.microsoft.com/en-us/sql/relational-databases/performance/parameter-sensitive-plan-optimization
+concepts:
+- SQL_SERVER.parameter-sniffing
+setup: |
+  CREATE TABLE orders (id INT PRIMARY KEY, customer INT NOT NULL, amount INT NOT NULL);
+  INSERT INTO orders VALUES (1, 7, 40), (2, 8, 90), (3, 7, 25), (4, 9, 60), (5, 7, 10);
+  CREATE INDEX ix_customer ON orders(customer);
+
+  GO
+  CREATE PROCEDURE by_customer @c INT AS SELECT id FROM orders WHERE customer = @c ORDER BY id;
+tests:
+- rows:
+  - - 2
+  ordered: true
+  hidden: false
+reference_solution: |
+  EXEC by_customer @c = 8;
+grader: sql-server-docker
+status: PUBLISHED

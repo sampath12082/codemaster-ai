@@ -1,0 +1,64 @@
+id: sql-849-statistics-name-clashes
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Statistics Name Clashes
+skills:
+- statistics
+- histogram
+- auto-update
+objectives:
+- Refresh instead of recreating.
+statement: |-
+  A script recreates statistics each run and fails the second time. Make it refresh, and return how many statistics named st exist.
+
+  Fix this query:
+
+  ```sql
+  CREATE STATISTICS st ON orders(amount);
+  SELECT COUNT(*) FROM sys.stats WHERE name = 'st';
+  ```
+
+  Tables:
+
+  ```sql
+  CREATE TABLE orders (id INT NOT NULL PRIMARY KEY, customer INT NOT NULL, placed DATE NOT NULL,
+      ref VARCHAR(10) NOT NULL, amount INT NOT NULL);
+  INSERT INTO orders VALUES (1, 7, '2024-01-05', 'A-1', 40), (2, 8, '2024-02-10', 'B-2', 90),
+      (3, 7, '2024-02-20', 'A-3', 25), (4, 9, '2023-12-30', 'C-4', 60), (5, 7, '2024-03-01', 'A-5', 10);
+  CREATE INDEX ix_customer ON orders(customer);
+  CREATE INDEX ix_placed ON orders(placed);
+  CREATE STATISTICS st ON orders(amount);
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: '1'
+reference_links:
+- https://learn.microsoft.com/en-us/sql/relational-databases/statistics/statistics
+concepts:
+- SQL_SERVER.statistics
+setup: |
+  CREATE TABLE orders (id INT NOT NULL PRIMARY KEY, customer INT NOT NULL, placed DATE NOT NULL,
+      ref VARCHAR(10) NOT NULL, amount INT NOT NULL);
+  INSERT INTO orders VALUES (1, 7, '2024-01-05', 'A-1', 40), (2, 8, '2024-02-10', 'B-2', 90),
+      (3, 7, '2024-02-20', 'A-3', 25), (4, 9, '2023-12-30', 'C-4', 60), (5, 7, '2024-03-01', 'A-5', 10);
+  CREATE INDEX ix_customer ON orders(customer);
+  CREATE INDEX ix_placed ON orders(placed);
+  CREATE STATISTICS st ON orders(amount);
+tests:
+- rows:
+  - - 1
+  ordered: true
+  hidden: false
+reference_solution: |
+  UPDATE STATISTICS orders st;
+  SELECT COUNT(*) FROM sys.stats WHERE name = 'st';
+grader: sql-server-docker
+status: PUBLISHED

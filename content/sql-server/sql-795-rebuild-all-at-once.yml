@@ -1,0 +1,63 @@
+id: sql-795-rebuild-all-at-once
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Rebuild All at Once
+skills:
+- fragmentation
+- fill-factor
+- rebuild
+objectives:
+- Simplify maintenance.
+statement: |-
+  Each index is rebuilt by its own statement.
+
+  Rewrite this query without changing its result:
+
+  ```sql
+  ALTER INDEX ix1 ON t REBUILD;
+  ALTER INDEX ix2 ON t REBUILD;
+  SELECT COUNT(*) FROM sys.indexes WHERE object_id = OBJECT_ID('t');
+  ```
+
+  Tables:
+
+  ```sql
+  CREATE TABLE t (id INT NOT NULL PRIMARY KEY, tenant INT NOT NULL, status NVARCHAR(10) NOT NULL,
+      created INT NOT NULL, amount INT NOT NULL);
+  INSERT INTO t VALUES (1, 1, N'open', 5, 40), (2, 2, N'done', 9, 90), (3, 1, N'done', 2, 25), (4, 2, N'open', 7, 60),
+      (5, 1, N'open', 8, 10), (6, 3, N'open', 1, 75);
+  CREATE INDEX ix1 ON t(tenant);
+  CREATE INDEX ix2 ON t(created);
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: '3'
+reference_links:
+- https://learn.microsoft.com/en-us/sql/relational-databases/indexes/reorganize-and-rebuild-indexes
+concepts:
+- SQL_SERVER.index-maintenance
+setup: |
+  CREATE TABLE t (id INT NOT NULL PRIMARY KEY, tenant INT NOT NULL, status NVARCHAR(10) NOT NULL,
+      created INT NOT NULL, amount INT NOT NULL);
+  INSERT INTO t VALUES (1, 1, N'open', 5, 40), (2, 2, N'done', 9, 90), (3, 1, N'done', 2, 25), (4, 2, N'open', 7, 60),
+      (5, 1, N'open', 8, 10), (6, 3, N'open', 1, 75);
+  CREATE INDEX ix1 ON t(tenant);
+  CREATE INDEX ix2 ON t(created);
+tests:
+- rows:
+  - - 3
+  ordered: true
+  hidden: false
+reference_solution: |
+  ALTER INDEX ALL ON t REBUILD;
+  SELECT COUNT(*) FROM sys.indexes WHERE object_id = OBJECT_ID('t');
+grader: sql-server-docker
+status: PUBLISHED

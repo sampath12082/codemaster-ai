@@ -13,7 +13,7 @@ Target for every metric: 95%. Metrics below target are flagged INCOMPLETE.
 | AWS | 100.0% | 100.0% | 99.5% | 100.0% | 100.0% | 2844 / 2878 | COMPLETE |
 | Distributed systems | 100.0% | 100.0% | 98.9% | 100.0% | 100.0% | 1992 / 1992 | COMPLETE |
 | Solution architecture | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 448 / 448 | COMPLETE |
-| SQL Server | 48.1% | 48.1% | 48.1% | 48.1% | 48.1% | 730 / 730 | INCOMPLETE |
+| SQL Server | 63.0% | 63.0% | 63.0% | 63.0% | 63.0% | 954 / 954 | INCOMPLETE |
 
 ## Focus areas (target 95% on all three)
 
@@ -612,17 +612,17 @@ None.
 
 **Status: INCOMPLETE.** 5 of 5 metrics are below the 95% target.
 
-Published items: 730. Tagged: 730. Untagged: 0. Countable concepts: 108. Versions: 2019, 2022.
+Published items: 954. Tagged: 954. Untagged: 0. Countable concepts: 108. Versions: 2019, 2022.
 
 ### Metrics
 
 | Metric | Achieved / possible | Value | Target | Status |
 |---|---|---|---|---|
-| Concept coverage | 52 / 108 | 48.1% | 95% | INCOMPLETE |
-| Question type coverage | 728 / 1512 | 48.1% | 95% | INCOMPLETE |
-| Difficulty coverage | 416 / 864 | 48.1% | 95% | INCOMPLETE |
-| Version coverage | 104 / 216 | 48.1% | 95% | INCOMPLETE |
-| Coding challenge coverage | 52 / 108 | 48.1% | 95% | INCOMPLETE |
+| Concept coverage | 68 / 108 | 63.0% | 95% | INCOMPLETE |
+| Question type coverage | 952 / 1512 | 63.0% | 95% | INCOMPLETE |
+| Difficulty coverage | 544 / 864 | 63.0% | 95% | INCOMPLETE |
+| Version coverage | 136 / 216 | 63.0% | 95% | INCOMPLETE |
+| Coding challenge coverage | 68 / 108 | 63.0% | 95% | INCOMPLETE |
 
 ### Coverage by domain
 
@@ -633,7 +633,7 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 | T-SQL querying | 25 | 100.0% | 100.0% | 100.0% | OK |
 | Data modification and programmability | 12 | 100.0% | 100.0% | 100.0% | OK |
 | Database design | 12 | 100.0% | 100.0% | 100.0% | OK |
-| Indexing and performance | 23 | 13.0% | 13.0% | 13.0% | INCOMPLETE |
+| Indexing and performance | 23 | 82.6% | 82.6% | 82.6% | INCOMPLETE |
 | Transactions and concurrency | 8 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
 | Storage, scale and data lifecycle | 9 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
 | High availability, disaster recovery and replication | 10 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
@@ -643,71 +643,43 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 
 | Format | Items | Concepts with the format | Concepts without |
 |---|---|---|---|
-| MCQ | 52 | 52 | 56 |
-| MULTI_SELECT | 52 | 52 | 56 |
-| FILL_BLANK | 52 | 52 | 56 |
-| TRUE_FALSE | 52 | 52 | 56 |
-| OUTPUT_PREDICTION | 52 | 52 | 56 |
-| DEBUGGING | 52 | 52 | 56 |
-| CODE_COMPLETION | 52 | 52 | 56 |
-| CODING_CHALLENGE | 54 | 52 | 56 |
-| REFACTORING | 52 | 52 | 56 |
-| SCENARIO_INTERVIEW | 52 | 52 | 56 |
-| ARCHITECTURE_REVIEW | 52 | 52 | 56 |
-| DESIGN_DECISION | 52 | 52 | 56 |
-| PRODUCTION_DIAGNOSIS | 52 | 52 | 56 |
-| CASE_STUDY | 52 | 52 | 56 |
+| MCQ | 68 | 68 | 40 |
+| MULTI_SELECT | 68 | 68 | 40 |
+| FILL_BLANK | 68 | 68 | 40 |
+| TRUE_FALSE | 68 | 68 | 40 |
+| OUTPUT_PREDICTION | 68 | 68 | 40 |
+| DEBUGGING | 68 | 68 | 40 |
+| CODE_COMPLETION | 68 | 68 | 40 |
+| CODING_CHALLENGE | 70 | 68 | 40 |
+| REFACTORING | 68 | 68 | 40 |
+| SCENARIO_INTERVIEW | 68 | 68 | 40 |
+| ARCHITECTURE_REVIEW | 68 | 68 | 40 |
+| DESIGN_DECISION | 68 | 68 | 40 |
+| PRODUCTION_DIAGNOSIS | 68 | 68 | 40 |
+| CASE_STUDY | 68 | 68 | 40 |
 
 ### Difficulty levels (Level 3)
 
 | Level | Source | Items | Concepts with the level | Concepts without |
 |---|---|---|---|---|
-| L1 Beginner | not produced by the mapping | 52 | 52 | 56 |
-| L2 Basic | mapped from EASY | 105 | 52 | 56 |
-| L3 Intermediate | mapped from MEDIUM | 105 | 52 | 56 |
-| L4 Advanced | mapped from HARD | 104 | 52 | 56 |
-| L5 Senior Engineer | not produced by the mapping | 156 | 52 | 56 |
-| L6 Lead Engineer | not produced by the mapping | 52 | 52 | 56 |
-| L7 Architect | not produced by the mapping | 104 | 52 | 56 |
-| L8 Engineering Manager | not produced by the mapping | 52 | 52 | 56 |
+| L1 Beginner | not produced by the mapping | 68 | 68 | 40 |
+| L2 Basic | mapped from EASY | 137 | 68 | 40 |
+| L3 Intermediate | mapped from MEDIUM | 137 | 68 | 40 |
+| L4 Advanced | mapped from HARD | 136 | 68 | 40 |
+| L5 Senior Engineer | not produced by the mapping | 204 | 68 | 40 |
+| L6 Lead Engineer | not produced by the mapping | 68 | 68 | 40 |
+| L7 Architect | not produced by the mapping | 136 | 68 | 40 |
+| L8 Engineering Manager | not produced by the mapping | 68 | 68 | 40 |
 
 ### Versions
 
 | Version | Applicable concepts | Covered | Value |
 |---|---|---|---|
-| 2019 | 108 | 52 | 48.1% |
-| 2022 | 108 | 52 | 48.1% |
+| 2019 | 108 | 68 | 63.0% |
+| 2022 | 108 | 68 | 63.0% |
 
-### Missing concepts (56 of 108)
+### Missing concepts (40 of 108)
 
-
-**Indexing and performance > Indexing > Rowstore indexes**
-
-- `SQL_SERVER.composite-index-order` Composite index key order [2019, 2022]
-- `SQL_SERVER.filtered-indexes` Filtered indexes [2019, 2022]
-- `SQL_SERVER.indexed-views` Indexed views [2019, 2022]
-
-**Indexing and performance > Indexing > Other index structures and upkeep**
-
-- `SQL_SERVER.columnstore-indexes` Columnstore indexes [2019, 2022]
-- `SQL_SERVER.index-maintenance` Fragmentation, fill factor, rebuild and reorganize [2019, 2022]
-- `SQL_SERVER.index-strategy` Finding missing, unused and duplicate indexes [2019, 2022]
-
-**Indexing and performance > Query optimization > Plans and estimates**
-
-- `SQL_SERVER.execution-plans` Reading execution plans [2019, 2022]
-- `SQL_SERVER.sargability` Sargable predicates [2019, 2022]
-- `SQL_SERVER.statistics` Statistics and automatic updates [2019, 2022]
-- `SQL_SERVER.cardinality-estimation` Cardinality estimation errors [2019, 2022]
-- `SQL_SERVER.join-algorithms` Nested loops, hash and merge joins [2019, 2022]
-- `SQL_SERVER.memory-grants` Memory grants and spills to tempdb [2019, 2022]
-
-**Indexing and performance > Query optimization > Plan stability**
-
-- `SQL_SERVER.parameter-sniffing` Parameter sniffing [2019, 2022]
-- `SQL_SERVER.plan-cache` Plan cache, reuse and recompilation [2019, 2022]
-- `SQL_SERVER.query-store` Query Store and plan forcing [2019, 2022]
-- `SQL_SERVER.intelligent-query-processing` Intelligent query processing and compatibility level [2019, 2022]
 
 **Indexing and performance > Diagnosing performance > Investigation**
 

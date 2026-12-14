@@ -1,0 +1,62 @@
+id: sql-793-index-stays-disabled
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Index Stays Disabled
+skills:
+- fragmentation
+- fill-factor
+- rebuild
+objectives:
+- Re-enable an index.
+statement: |-
+  A disabled index is reorganised to bring it back, which fails. Enable it and return is_disabled.
+
+  Fix this query:
+
+  ```sql
+  BEGIN TRY ALTER INDEX ix ON t REORGANIZE; END TRY BEGIN CATCH END CATCH;
+  SELECT is_disabled FROM sys.indexes WHERE name = 'ix';
+  ```
+
+  Tables:
+
+  ```sql
+  CREATE TABLE t (id INT NOT NULL PRIMARY KEY, tenant INT NOT NULL, status NVARCHAR(10) NOT NULL,
+      created INT NOT NULL, amount INT NOT NULL);
+  INSERT INTO t VALUES (1, 1, N'open', 5, 40), (2, 2, N'done', 9, 90), (3, 1, N'done', 2, 25), (4, 2, N'open', 7, 60),
+      (5, 1, N'open', 8, 10), (6, 3, N'open', 1, 75);
+  CREATE INDEX ix ON t(tenant);
+  ALTER INDEX ix ON t DISABLE;
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: '0'
+reference_links:
+- https://learn.microsoft.com/en-us/sql/relational-databases/indexes/reorganize-and-rebuild-indexes
+concepts:
+- SQL_SERVER.index-maintenance
+setup: |
+  CREATE TABLE t (id INT NOT NULL PRIMARY KEY, tenant INT NOT NULL, status NVARCHAR(10) NOT NULL,
+      created INT NOT NULL, amount INT NOT NULL);
+  INSERT INTO t VALUES (1, 1, N'open', 5, 40), (2, 2, N'done', 9, 90), (3, 1, N'done', 2, 25), (4, 2, N'open', 7, 60),
+      (5, 1, N'open', 8, 10), (6, 3, N'open', 1, 75);
+  CREATE INDEX ix ON t(tenant);
+  ALTER INDEX ix ON t DISABLE;
+tests:
+- rows:
+  - - 0
+  ordered: true
+  hidden: false
+reference_solution: |
+  ALTER INDEX ix ON t REBUILD;
+  SELECT is_disabled FROM sys.indexes WHERE name = 'ix';
+grader: sql-server-docker
+status: PUBLISHED

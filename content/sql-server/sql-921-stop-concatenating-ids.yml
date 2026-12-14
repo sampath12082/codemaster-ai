@@ -1,0 +1,57 @@
+id: sql-921-stop-concatenating-ids
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Stop Concatenating Ids
+skills:
+- plan-cache
+- compilation
+- reuse
+objectives:
+- Parameterise.
+statement: |-
+  A literal is concatenated into each statement.
+
+  Rewrite this query without changing its result:
+
+  ```sql
+  DECLARE @id INT = 8;
+  DECLARE @q NVARCHAR(100) = N'SELECT id FROM orders WHERE customer = ' + CAST(@id AS NVARCHAR(10));
+  EXEC (@q);
+  ```
+
+  Tables:
+
+  ```sql
+  CREATE TABLE orders (id INT PRIMARY KEY, customer INT NOT NULL, amount INT NOT NULL);
+  INSERT INTO orders VALUES (1, 7, 40), (2, 8, 90), (3, 7, 25), (4, 9, 60), (5, 7, 10);
+  CREATE INDEX ix_customer ON orders(customer);
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: '2'
+reference_links:
+- https://learn.microsoft.com/en-us/sql/relational-databases/query-processing-architecture-guide
+concepts:
+- SQL_SERVER.plan-cache
+setup: |
+  CREATE TABLE orders (id INT PRIMARY KEY, customer INT NOT NULL, amount INT NOT NULL);
+  INSERT INTO orders VALUES (1, 7, 40), (2, 8, 90), (3, 7, 25), (4, 9, 60), (5, 7, 10);
+  CREATE INDEX ix_customer ON orders(customer);
+tests:
+- rows:
+  - - 2
+  ordered: true
+  hidden: false
+reference_solution: |
+  DECLARE @id INT = 8;
+  EXEC sp_executesql N'SELECT id FROM orders WHERE customer = @c', N'@c INT', @c = @id;
+grader: sql-server-docker
+status: PUBLISHED

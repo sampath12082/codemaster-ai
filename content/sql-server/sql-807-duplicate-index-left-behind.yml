@@ -1,0 +1,62 @@
+id: sql-807-duplicate-index-left-behind
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Duplicate Index Left Behind
+skills:
+- missing-indexes
+- unused-indexes
+- tuning
+objectives:
+- Remove redundancy.
+statement: |-
+  Two indexes have the same key. Remove the redundant one, b, and return the remaining index names.
+
+  Fix this query:
+
+  ```sql
+  SELECT name FROM sys.indexes WHERE object_id = OBJECT_ID('t') AND type_desc = 'NONCLUSTERED';
+  ```
+
+  Tables:
+
+  ```sql
+  CREATE TABLE t (id INT NOT NULL PRIMARY KEY, tenant INT NOT NULL, status NVARCHAR(10) NOT NULL,
+      created INT NOT NULL, amount INT NOT NULL);
+  INSERT INTO t VALUES (1, 1, N'open', 5, 40), (2, 2, N'done', 9, 90), (3, 1, N'done', 2, 25), (4, 2, N'open', 7, 60),
+      (5, 1, N'open', 8, 10), (6, 3, N'open', 1, 75);
+  CREATE INDEX a ON t(tenant);
+  CREATE INDEX b ON t(tenant);
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: a
+reference_links:
+- https://learn.microsoft.com/en-us/sql/relational-databases/indexes/tune-nonclustered-missing-index-suggestions
+- https://learn.microsoft.com/en-us/sql/relational-databases/system-dynamic-management-views/sys-dm-db-index-usage-stats-transact-sql
+concepts:
+- SQL_SERVER.index-strategy
+setup: |
+  CREATE TABLE t (id INT NOT NULL PRIMARY KEY, tenant INT NOT NULL, status NVARCHAR(10) NOT NULL,
+      created INT NOT NULL, amount INT NOT NULL);
+  INSERT INTO t VALUES (1, 1, N'open', 5, 40), (2, 2, N'done', 9, 90), (3, 1, N'done', 2, 25), (4, 2, N'open', 7, 60),
+      (5, 1, N'open', 8, 10), (6, 3, N'open', 1, 75);
+  CREATE INDEX a ON t(tenant);
+  CREATE INDEX b ON t(tenant);
+tests:
+- rows:
+  - - a
+  ordered: true
+  hidden: false
+reference_solution: |
+  DROP INDEX b ON t;
+  SELECT name FROM sys.indexes WHERE object_id = OBJECT_ID('t') AND type_desc = 'NONCLUSTERED';
+grader: sql-server-docker
+status: PUBLISHED
