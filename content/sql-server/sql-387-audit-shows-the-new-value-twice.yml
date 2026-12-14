@@ -1,0 +1,62 @@
+id: sql-387-audit-shows-the-new-value-twice
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Audit Shows the New Value Twice
+skills:
+- output
+- auditing
+- dml
+objectives:
+- Read the old row.
+statement: |-
+  Set C3 quantity to 0 and record old and new quantity. Return the audit rows. The old value is wrong.
+
+  Fix this query:
+
+  ```sql
+  DECLARE @a TABLE (sku NVARCHAR(5), before_qty INT, after_qty INT);
+  UPDATE stock SET qty = 0 OUTPUT inserted.sku, inserted.qty, inserted.qty INTO @a WHERE sku = N'C3';
+  SELECT sku, before_qty, after_qty FROM @a;
+  ```
+
+  Tables:
+
+  ```sql
+  CREATE TABLE stock (sku NVARCHAR(5) PRIMARY KEY, qty INT NOT NULL, price INT NOT NULL);
+  CREATE TABLE delivery (sku NVARCHAR(5) NOT NULL, qty INT NOT NULL);
+  INSERT INTO stock VALUES (N'A1', 10, 5), (N'B2', 0, 8), (N'C3', 4, 12);
+  INSERT INTO delivery VALUES (N'B2', 6), (N'C3', 1), (N'D4', 9);
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: C3, 4, 0
+reference_links:
+- https://learn.microsoft.com/en-us/sql/t-sql/queries/output-clause-transact-sql
+concepts:
+- SQL_SERVER.output-clause
+setup: |
+  CREATE TABLE stock (sku NVARCHAR(5) PRIMARY KEY, qty INT NOT NULL, price INT NOT NULL);
+  CREATE TABLE delivery (sku NVARCHAR(5) NOT NULL, qty INT NOT NULL);
+  INSERT INTO stock VALUES (N'A1', 10, 5), (N'B2', 0, 8), (N'C3', 4, 12);
+  INSERT INTO delivery VALUES (N'B2', 6), (N'C3', 1), (N'D4', 9);
+tests:
+- rows:
+  - - C3
+    - 4
+    - 0
+  ordered: true
+  hidden: false
+reference_solution: |
+  DECLARE @a TABLE (sku NVARCHAR(5), before_qty INT, after_qty INT);
+  UPDATE stock SET qty = 0 OUTPUT inserted.sku, deleted.qty, inserted.qty INTO @a WHERE sku = N'C3';
+  SELECT sku, before_qty, after_qty FROM @a;
+grader: sql-server-docker
+status: PUBLISHED

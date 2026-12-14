@@ -1,0 +1,67 @@
+id: sql-374-upsert-without-merge
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Upsert Without Merge
+skills:
+- merge
+- upsert
+- concurrency
+objectives:
+- Write update then insert.
+statement: |-
+  Without MERGE, set the price of C3 to 15 and D4 to 3, inserting missing items with quantity 0. Return sku, qty and price ordered by sku.
+
+  Tables:
+
+  ```sql
+  CREATE TABLE stock (sku NVARCHAR(5) PRIMARY KEY, qty INT NOT NULL, price INT NOT NULL);
+  CREATE TABLE delivery (sku NVARCHAR(5) NOT NULL, qty INT NOT NULL);
+  INSERT INTO stock VALUES (N'A1', 10, 5), (N'B2', 0, 8), (N'C3', 4, 12);
+  INSERT INTO delivery VALUES (N'B2', 6), (N'C3', 1), (N'D4', 9);
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: A1, 10, 5; B2, 0, 8; C3, 4, 15; D4, 0, 3
+reference_links:
+- https://learn.microsoft.com/en-us/sql/t-sql/statements/merge-transact-sql
+concepts:
+- SQL_SERVER.merge-upsert
+setup: |
+  CREATE TABLE stock (sku NVARCHAR(5) PRIMARY KEY, qty INT NOT NULL, price INT NOT NULL);
+  CREATE TABLE delivery (sku NVARCHAR(5) NOT NULL, qty INT NOT NULL);
+  INSERT INTO stock VALUES (N'A1', 10, 5), (N'B2', 0, 8), (N'C3', 4, 12);
+  INSERT INTO delivery VALUES (N'B2', 6), (N'C3', 1), (N'D4', 9);
+tests:
+- rows:
+  - - A1
+    - 10
+    - 5
+  - - B2
+    - 0
+    - 8
+  - - C3
+    - 4
+    - 15
+  - - D4
+    - 0
+    - 3
+  ordered: true
+  hidden: false
+reference_solution: |
+  BEGIN TRAN;
+  UPDATE stock WITH (UPDLOCK, SERIALIZABLE) SET price = 15 WHERE sku = N'C3';
+  IF @@ROWCOUNT = 0 INSERT INTO stock VALUES (N'C3', 0, 15);
+  UPDATE stock WITH (UPDLOCK, SERIALIZABLE) SET price = 3 WHERE sku = N'D4';
+  IF @@ROWCOUNT = 0 INSERT INTO stock VALUES (N'D4', 0, 3);
+  COMMIT;
+  SELECT sku, qty, price FROM stock ORDER BY sku;
+grader: sql-server-docker
+status: PUBLISHED

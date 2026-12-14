@@ -1,0 +1,71 @@
+id: sql-373-duplicate-source-rows-break-merge
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Duplicate Source Rows Break Merge
+skills:
+- merge
+- upsert
+- concurrency
+objectives:
+- Aggregate the source.
+statement: |-
+  A feed table holds several rows per sku. Merge it into stock by adding quantities, then return sku and qty ordered by sku. The statement fails.
+
+  Fix this query:
+
+  ```sql
+  MERGE stock AS t USING delivery AS s ON t.sku = s.sku
+  WHEN MATCHED THEN UPDATE SET qty = t.qty + s.qty
+  WHEN NOT MATCHED THEN INSERT (sku, qty, price) VALUES (s.sku, s.qty, 0);
+  SELECT sku, qty FROM stock ORDER BY sku;
+  ```
+
+  Tables:
+
+  ```sql
+  CREATE TABLE stock (sku NVARCHAR(5) PRIMARY KEY, qty INT NOT NULL, price INT NOT NULL);
+  CREATE TABLE delivery (sku NVARCHAR(5) NOT NULL, qty INT NOT NULL);
+  INSERT INTO stock VALUES (N'A1', 10, 5), (N'B2', 0, 8), (N'C3', 4, 12);
+  INSERT INTO delivery VALUES (N'B2', 6), (N'C3', 1), (N'D4', 9);
+  INSERT INTO delivery VALUES (N'B2', 2);
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: A1, 10; B2, 8; C3, 5; D4, 9
+reference_links:
+- https://learn.microsoft.com/en-us/sql/t-sql/statements/merge-transact-sql
+concepts:
+- SQL_SERVER.merge-upsert
+setup: |
+  CREATE TABLE stock (sku NVARCHAR(5) PRIMARY KEY, qty INT NOT NULL, price INT NOT NULL);
+  CREATE TABLE delivery (sku NVARCHAR(5) NOT NULL, qty INT NOT NULL);
+  INSERT INTO stock VALUES (N'A1', 10, 5), (N'B2', 0, 8), (N'C3', 4, 12);
+  INSERT INTO delivery VALUES (N'B2', 6), (N'C3', 1), (N'D4', 9);
+  INSERT INTO delivery VALUES (N'B2', 2);
+tests:
+- rows:
+  - - A1
+    - 10
+  - - B2
+    - 8
+  - - C3
+    - 5
+  - - D4
+    - 9
+  ordered: true
+  hidden: false
+reference_solution: |
+  MERGE stock AS t USING (SELECT sku, SUM(qty) AS qty FROM delivery GROUP BY sku) AS s ON t.sku = s.sku
+  WHEN MATCHED THEN UPDATE SET qty = t.qty + s.qty
+  WHEN NOT MATCHED THEN INSERT (sku, qty, price) VALUES (s.sku, s.qty, 0);
+  SELECT sku, qty FROM stock ORDER BY sku;
+grader: sql-server-docker
+status: PUBLISHED

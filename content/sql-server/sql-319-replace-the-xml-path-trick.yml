@@ -1,0 +1,57 @@
+id: sql-319-replace-the-xml-path-trick
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace the XML Path Trick
+skills:
+- strings
+- string-agg
+- string-split
+objectives:
+- Use STRING_AGG.
+statement: |-
+  An old XML concatenation technique is hard to read.
+
+  Rewrite this query without changing its result:
+
+  ```sql
+  SELECT STUFF((SELECT N';' + first FROM people ORDER BY id FOR XML PATH('')), 1, 1, N'') AS names;
+  ```
+
+  Tables:
+
+  ```sql
+  CREATE TABLE people (id INT PRIMARY KEY, first NVARCHAR(10) NOT NULL, last NVARCHAR(10) NULL,
+      tags NVARCHAR(40) NOT NULL, score INT NULL);
+  INSERT INTO people VALUES (1, N'ana', N'Roy', N'sql,java', 80), (2, N'Bo', NULL, N'java', NULL),
+      (3, N'Cy', N'Das', N'', 0), (4, N'Di', N'Sen', N'aws,sql,go', 55);
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: ana;Bo;Cy;Di
+reference_links:
+- https://learn.microsoft.com/en-us/sql/t-sql/functions/string-functions-transact-sql
+- https://learn.microsoft.com/en-us/sql/t-sql/functions/string-agg-transact-sql
+concepts:
+- SQL_SERVER.string-functions
+setup: |
+  CREATE TABLE people (id INT PRIMARY KEY, first NVARCHAR(10) NOT NULL, last NVARCHAR(10) NULL,
+      tags NVARCHAR(40) NOT NULL, score INT NULL);
+  INSERT INTO people VALUES (1, N'ana', N'Roy', N'sql,java', 80), (2, N'Bo', NULL, N'java', NULL),
+      (3, N'Cy', N'Das', N'', 0), (4, N'Di', N'Sen', N'aws,sql,go', 55);
+tests:
+- rows:
+  - - ana;Bo;Cy;Di
+  ordered: true
+  hidden: false
+reference_solution: |
+  SELECT STRING_AGG(first, N';') WITHIN GROUP (ORDER BY id) AS names FROM people;
+grader: sql-server-docker
+status: PUBLISHED

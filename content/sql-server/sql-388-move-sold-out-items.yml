@@ -1,0 +1,56 @@
+id: sql-388-move-sold-out-items
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Move Sold Out Items
+skills:
+- output
+- auditing
+- dml
+objectives:
+- Delete and archive atomically.
+statement: |-
+  Move items with quantity 0 into a new table variable using one DELETE, then return the moved sku and price followed by the number of rows left, as two result rows: (sku, price) then (LEFT, count).
+
+  Tables:
+
+  ```sql
+  CREATE TABLE stock (sku NVARCHAR(5) PRIMARY KEY, qty INT NOT NULL, price INT NOT NULL);
+  CREATE TABLE delivery (sku NVARCHAR(5) NOT NULL, qty INT NOT NULL);
+  INSERT INTO stock VALUES (N'A1', 10, 5), (N'B2', 0, 8), (N'C3', 4, 12);
+  INSERT INTO delivery VALUES (N'B2', 6), (N'C3', 1), (N'D4', 9);
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: B2, 8; LEFT, 2
+reference_links:
+- https://learn.microsoft.com/en-us/sql/t-sql/queries/output-clause-transact-sql
+concepts:
+- SQL_SERVER.output-clause
+setup: |
+  CREATE TABLE stock (sku NVARCHAR(5) PRIMARY KEY, qty INT NOT NULL, price INT NOT NULL);
+  CREATE TABLE delivery (sku NVARCHAR(5) NOT NULL, qty INT NOT NULL);
+  INSERT INTO stock VALUES (N'A1', 10, 5), (N'B2', 0, 8), (N'C3', 4, 12);
+  INSERT INTO delivery VALUES (N'B2', 6), (N'C3', 1), (N'D4', 9);
+tests:
+- rows:
+  - - B2
+    - 8
+  - - LEFT
+    - 2
+  ordered: true
+  hidden: false
+reference_solution: |
+  DECLARE @m TABLE (sku NVARCHAR(5), price INT);
+  DELETE FROM stock OUTPUT deleted.sku, deleted.price INTO @m WHERE qty = 0;
+  SELECT sku, price FROM @m;
+  SELECT N'LEFT', COUNT(*) FROM stock;
+grader: sql-server-docker
+status: PUBLISHED
