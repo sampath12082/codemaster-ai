@@ -1,0 +1,71 @@
+id: sql-011-move-row-filter-out-of-having
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Move Row Filter Out of HAVING
+skills:
+- select
+- query-processing
+- group-by
+objectives:
+- Filter rows before aggregating.
+statement: |-
+  A row filter has been written in HAVING.
+
+  Rewrite this query without changing its result:
+
+  ```sql
+  SELECT region, SUM(amount) AS total
+  FROM orders
+  WHERE status = N'paid'
+  GROUP BY region
+  HAVING region <> N'south'
+  ORDER BY region;
+  ```
+
+  Tables:
+
+  ```sql
+  CREATE TABLE orders (id INT PRIMARY KEY, customer NVARCHAR(20) NOT NULL, region NVARCHAR(10) NOT NULL,
+      amount INT NOT NULL, status NVARCHAR(10) NOT NULL);
+  INSERT INTO orders VALUES
+      (1, N'Asha', N'north', 120, N'paid'), (2, N'Ben', N'south', 80, N'open'),
+      (3, N'Asha', N'north', 200, N'paid'), (4, N'Chen', N'east', 50, N'paid'),
+      (5, N'Ben', N'south', 300, N'paid'), (6, N'Dia', N'east', 90, N'void'),
+      (7, N'Chen', N'east', 260, N'paid');
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: east, 310; north, 320
+reference_links:
+- https://learn.microsoft.com/en-us/sql/t-sql/queries/select-transact-sql
+concepts:
+- SQL_SERVER.select-processing-order
+setup: |
+  CREATE TABLE orders (id INT PRIMARY KEY, customer NVARCHAR(20) NOT NULL, region NVARCHAR(10) NOT NULL,
+      amount INT NOT NULL, status NVARCHAR(10) NOT NULL);
+  INSERT INTO orders VALUES
+      (1, N'Asha', N'north', 120, N'paid'), (2, N'Ben', N'south', 80, N'open'),
+      (3, N'Asha', N'north', 200, N'paid'), (4, N'Chen', N'east', 50, N'paid'),
+      (5, N'Ben', N'south', 300, N'paid'), (6, N'Dia', N'east', 90, N'void'),
+      (7, N'Chen', N'east', 260, N'paid');
+tests:
+- rows:
+  - - east
+    - 310
+  - - north
+    - 320
+  ordered: true
+  hidden: false
+reference_solution: |
+  SELECT region, SUM(amount) AS total FROM orders WHERE status = N'paid' AND region <> N'south'
+  GROUP BY region ORDER BY region;
+grader: sql-server-docker
+status: PUBLISHED

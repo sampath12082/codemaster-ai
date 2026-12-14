@@ -1,0 +1,67 @@
+id: sql-079-orphan-orders-disappear
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Orphan Orders Disappear
+skills:
+- joins
+- inner-join
+- outer-join
+objectives:
+- Preserve the right table.
+statement: |-
+  The query must list every order id with the customer name, or 'guest' when there is none, ordered by order id.
+
+  Fix this query:
+
+  ```sql
+  SELECT o.id, COALESCE(c.name, N'guest') AS name
+  FROM orders o
+  JOIN customers c ON c.id = o.customer_id
+  ORDER BY o.id;
+  ```
+
+  Tables:
+
+  ```sql
+  CREATE TABLE customers (id INT PRIMARY KEY, name NVARCHAR(10) NOT NULL);
+  CREATE TABLE orders (id INT PRIMARY KEY, customer_id INT NULL, total INT NOT NULL);
+  INSERT INTO customers VALUES (1, N'Ana'), (2, N'Bo'), (3, N'Cy');
+  INSERT INTO orders VALUES (10, 1, 50), (11, 1, 70), (12, 3, 20), (13, NULL, 99);
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: 10, Ana; 11, Ana; 12, Cy; 13, guest
+reference_links:
+- https://learn.microsoft.com/en-us/sql/relational-databases/performance/joins
+concepts:
+- SQL_SERVER.inner-outer-joins
+setup: |
+  CREATE TABLE customers (id INT PRIMARY KEY, name NVARCHAR(10) NOT NULL);
+  CREATE TABLE orders (id INT PRIMARY KEY, customer_id INT NULL, total INT NOT NULL);
+  INSERT INTO customers VALUES (1, N'Ana'), (2, N'Bo'), (3, N'Cy');
+  INSERT INTO orders VALUES (10, 1, 50), (11, 1, 70), (12, 3, 20), (13, NULL, 99);
+tests:
+- rows:
+  - - 10
+    - Ana
+  - - 11
+    - Ana
+  - - 12
+    - Cy
+  - - 13
+    - guest
+  ordered: true
+  hidden: false
+reference_solution: |
+  SELECT o.id, COALESCE(c.name, N'guest') AS name FROM orders o LEFT JOIN customers c ON c.id = o.customer_id
+  ORDER BY o.id;
+grader: sql-server-docker
+status: PUBLISHED
