@@ -1,0 +1,69 @@
+id: sql-177-pivot-returns-too-many-rows
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Pivot Returns Too Many Rows
+skills:
+- pivot
+- unpivot
+- conditional-aggregation
+objectives:
+- Trim the pivot source.
+statement: |-
+  The query should give one row per region with columns pen and ink summed, ordered by region, for east and west. It returns several rows per region.
+
+  Fix this query:
+
+  ```sql
+  SELECT region, [pen], [ink]
+  FROM (SELECT * FROM sales WHERE region <> N'north') s
+  PIVOT (SUM(qty) FOR product IN ([pen], [ink])) p
+  ORDER BY region;
+  ```
+
+  Tables:
+
+  ```sql
+  CREATE TABLE sales (id INT PRIMARY KEY, region NVARCHAR(10) NOT NULL, product NVARCHAR(10) NOT NULL,
+      yr INT NOT NULL, qty INT NOT NULL);
+  INSERT INTO sales VALUES
+      (1, N'east', N'pen', 2023, 10), (2, N'east', N'pen', 2024, 30), (3, N'east', N'ink', 2024, 5),
+      (4, N'west', N'pen', 2023, 20), (5, N'west', N'ink', 2023, 15), (6, N'west', N'ink', 2024, 25),
+      (7, N'north', N'pad', 2024, 40);
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: east, 40, 5; west, 20, 40
+reference_links:
+- https://learn.microsoft.com/en-us/sql/t-sql/queries/from-using-pivot-and-unpivot
+concepts:
+- SQL_SERVER.pivot-unpivot
+setup: |
+  CREATE TABLE sales (id INT PRIMARY KEY, region NVARCHAR(10) NOT NULL, product NVARCHAR(10) NOT NULL,
+      yr INT NOT NULL, qty INT NOT NULL);
+  INSERT INTO sales VALUES
+      (1, N'east', N'pen', 2023, 10), (2, N'east', N'pen', 2024, 30), (3, N'east', N'ink', 2024, 5),
+      (4, N'west', N'pen', 2023, 20), (5, N'west', N'ink', 2023, 15), (6, N'west', N'ink', 2024, 25),
+      (7, N'north', N'pad', 2024, 40);
+tests:
+- rows:
+  - - east
+    - 40
+    - 5
+  - - west
+    - 20
+    - 40
+  ordered: true
+  hidden: false
+reference_solution: |
+  SELECT region, [pen], [ink] FROM (SELECT region, product, qty FROM sales WHERE region <> N'north') s
+  PIVOT (SUM(qty) FOR product IN ([pen], [ink])) p ORDER BY region;
+grader: sql-server-docker
+status: PUBLISHED

@@ -1,0 +1,85 @@
+id: sql-163-too-many-subtotals
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Too Many Subtotals
+skills:
+- rollup
+- cube
+- subtotals
+objectives:
+- Choose the needed sets.
+statement: |-
+  The report needs a row per year and region and a subtotal per year only, with no grand total, ordered by year then region with the subtotal (NULL region) last. It returns extra rows.
+
+  Fix this query:
+
+  ```sql
+  SELECT yr, region, SUM(qty) AS total
+  FROM sales
+  GROUP BY CUBE(yr, region)
+  ORDER BY yr, GROUPING(region), region;
+  ```
+
+  Tables:
+
+  ```sql
+  CREATE TABLE sales (id INT PRIMARY KEY, region NVARCHAR(10) NOT NULL, product NVARCHAR(10) NOT NULL,
+      yr INT NOT NULL, qty INT NOT NULL);
+  INSERT INTO sales VALUES
+      (1, N'east', N'pen', 2023, 10), (2, N'east', N'pen', 2024, 30), (3, N'east', N'ink', 2024, 5),
+      (4, N'west', N'pen', 2023, 20), (5, N'west', N'ink', 2023, 15), (6, N'west', N'ink', 2024, 25),
+      (7, N'north', N'pad', 2024, 40);
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: 2023, east, 10; 2023, west, 35; 2023, NULL, 45; 2024, east, 35; 2024, north, 40; 2024, west, 25; 2024, NULL, 100
+reference_links:
+- https://learn.microsoft.com/en-us/sql/t-sql/queries/select-group-by-transact-sql
+- https://learn.microsoft.com/en-us/sql/t-sql/functions/grouping-transact-sql
+concepts:
+- SQL_SERVER.grouping-sets
+setup: |
+  CREATE TABLE sales (id INT PRIMARY KEY, region NVARCHAR(10) NOT NULL, product NVARCHAR(10) NOT NULL,
+      yr INT NOT NULL, qty INT NOT NULL);
+  INSERT INTO sales VALUES
+      (1, N'east', N'pen', 2023, 10), (2, N'east', N'pen', 2024, 30), (3, N'east', N'ink', 2024, 5),
+      (4, N'west', N'pen', 2023, 20), (5, N'west', N'ink', 2023, 15), (6, N'west', N'ink', 2024, 25),
+      (7, N'north', N'pad', 2024, 40);
+tests:
+- rows:
+  - - 2023
+    - east
+    - 10
+  - - 2023
+    - west
+    - 35
+  - - 2023
+    - null
+    - 45
+  - - 2024
+    - east
+    - 35
+  - - 2024
+    - north
+    - 40
+  - - 2024
+    - west
+    - 25
+  - - 2024
+    - null
+    - 100
+  ordered: true
+  hidden: false
+reference_solution: |
+  SELECT yr, region, SUM(qty) AS total FROM sales GROUP BY GROUPING SETS ((yr, region), (yr))
+  ORDER BY yr, GROUPING(region), region;
+grader: sql-server-docker
+status: PUBLISHED

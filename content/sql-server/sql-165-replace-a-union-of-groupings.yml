@@ -1,0 +1,92 @@
+id: sql-165-replace-a-union-of-groupings
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace a Union of Groupings
+skills:
+- rollup
+- cube
+- subtotals
+objectives:
+- Scan the data once.
+statement: |-
+  Three grouped queries are stacked to produce subtotals.
+
+  Rewrite this query without changing its result:
+
+  ```sql
+  SELECT region, product, total FROM (
+    SELECT region, product, SUM(qty) AS total, 0 AS g1, 0 AS g2 FROM sales GROUP BY region, product
+    UNION ALL SELECT region, NULL, SUM(qty), 0, 1 FROM sales GROUP BY region
+    UNION ALL SELECT NULL, NULL, SUM(qty), 1, 1 FROM sales) u
+  ORDER BY g1, region, g2, product;
+  ```
+
+  Tables:
+
+  ```sql
+  CREATE TABLE sales (id INT PRIMARY KEY, region NVARCHAR(10) NOT NULL, product NVARCHAR(10) NOT NULL,
+      yr INT NOT NULL, qty INT NOT NULL);
+  INSERT INTO sales VALUES
+      (1, N'east', N'pen', 2023, 10), (2, N'east', N'pen', 2024, 30), (3, N'east', N'ink', 2024, 5),
+      (4, N'west', N'pen', 2023, 20), (5, N'west', N'ink', 2023, 15), (6, N'west', N'ink', 2024, 25),
+      (7, N'north', N'pad', 2024, 40);
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: east, ink, 5; east, pen, 40; east, NULL, 45; north, pad, 40; north, NULL, 40; west, ink, 40; west, pen, 20; west, NULL, 60; NULL, NULL, 145
+reference_links:
+- https://learn.microsoft.com/en-us/sql/t-sql/queries/select-group-by-transact-sql
+- https://learn.microsoft.com/en-us/sql/t-sql/functions/grouping-transact-sql
+concepts:
+- SQL_SERVER.grouping-sets
+setup: |
+  CREATE TABLE sales (id INT PRIMARY KEY, region NVARCHAR(10) NOT NULL, product NVARCHAR(10) NOT NULL,
+      yr INT NOT NULL, qty INT NOT NULL);
+  INSERT INTO sales VALUES
+      (1, N'east', N'pen', 2023, 10), (2, N'east', N'pen', 2024, 30), (3, N'east', N'ink', 2024, 5),
+      (4, N'west', N'pen', 2023, 20), (5, N'west', N'ink', 2023, 15), (6, N'west', N'ink', 2024, 25),
+      (7, N'north', N'pad', 2024, 40);
+tests:
+- rows:
+  - - east
+    - ink
+    - 5
+  - - east
+    - pen
+    - 40
+  - - east
+    - null
+    - 45
+  - - north
+    - pad
+    - 40
+  - - north
+    - null
+    - 40
+  - - west
+    - ink
+    - 40
+  - - west
+    - pen
+    - 20
+  - - west
+    - null
+    - 60
+  - - null
+    - null
+    - 145
+  ordered: true
+  hidden: false
+reference_solution: |
+  SELECT region, product, SUM(qty) AS total FROM sales GROUP BY ROLLUP(region, product)
+  ORDER BY GROUPING(region), region, GROUPING(product), product;
+grader: sql-server-docker
+status: PUBLISHED
