@@ -1,0 +1,73 @@
+id: sql-1211-batch-an-update
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: CODE_COMPLETION
+difficulty: MEDIUM
+level: L3
+title: Batch an Update
+skills:
+- batching
+- updates
+- performance
+objectives:
+- Loop until done.
+statement: |-
+  Add 1 to amounts below 40, two at a time, then return the sum.
+
+  Complete the query:
+
+  ```sql
+  DECLARE @last INT = 0, @m INT;
+  WHILE 1 = 1
+  BEGIN
+    SELECT @m = MAX(id) FROM (SELECT TOP (2) id FROM sales WHERE id > @last AND amt < 40 ORDER BY id) x;
+    IF @m IS NULL ____;
+    UPDATE sales SET amt = amt + 1 WHERE id > @last AND id <= @m AND amt < 40;
+    SET @last = ____;
+    SET @m = NULL;
+  END;
+  SELECT SUM(amt) FROM sales;
+  ```
+
+  Tables:
+
+  ```sql
+  CREATE TABLE sales (id INT PRIMARY KEY, sold DATE NOT NULL, amt INT NOT NULL);
+  INSERT INTO sales VALUES (1, '2024-03-01', 10), (2, '2024-11-15', 20), (3, '2025-01-05', 30),
+      (4, '2025-06-30', 40), (5, '2026-02-10', 50);
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: '153'
+reference_links:
+- https://learn.microsoft.com/en-us/sql/t-sql/queries/top-transact-sql
+- https://learn.microsoft.com/en-us/sql/t-sql/statements/delete-transact-sql
+concepts:
+- SQL_SERVER.batch-modifications
+setup: |
+  CREATE TABLE sales (id INT PRIMARY KEY, sold DATE NOT NULL, amt INT NOT NULL);
+  INSERT INTO sales VALUES (1, '2024-03-01', 10), (2, '2024-11-15', 20), (3, '2025-01-05', 30),
+      (4, '2025-06-30', 40), (5, '2026-02-10', 50);
+tests:
+- rows:
+  - - 153
+  ordered: true
+  hidden: false
+reference_solution: |
+  DECLARE @last INT = 0, @m INT;
+  WHILE 1 = 1
+  BEGIN
+    SELECT @m = MAX(id) FROM (SELECT TOP (2) id FROM sales WHERE id > @last AND amt < 40 ORDER BY id) x;
+    IF @m IS NULL BREAK;
+    UPDATE sales SET amt = amt + 1 WHERE id > @last AND id <= @m AND amt < 40;
+    SET @last = @m;
+    SET @m = NULL;
+  END;
+  SELECT SUM(amt) FROM sales;
+grader: sql-server-docker
+status: PUBLISHED

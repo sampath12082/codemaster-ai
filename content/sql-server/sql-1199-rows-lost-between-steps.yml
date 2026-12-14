@@ -1,0 +1,60 @@
+id: sql-1199-rows-lost-between-steps
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Rows Lost Between Steps
+skills:
+- archival
+- retention
+- storage
+objectives:
+- Make the move atomic.
+statement: |-
+  Rows before 2025 should be archived, but the delete uses a wider filter than the copy. Return the total of both tables.
+
+  Fix this query:
+
+  ```sql
+  INSERT INTO arc SELECT * FROM sales WHERE sold < '2025-01-01';
+  DELETE FROM sales WHERE sold <= '2025-06-30';
+  SELECT SUM(amt) FROM (SELECT amt FROM sales UNION ALL SELECT amt FROM arc) x;
+  ```
+
+  Tables:
+
+  ```sql
+  CREATE TABLE sales (id INT PRIMARY KEY, sold DATE NOT NULL, amt INT NOT NULL);
+  INSERT INTO sales VALUES (1, '2024-03-01', 10), (2, '2024-11-15', 20), (3, '2025-01-05', 30),
+      (4, '2025-06-30', 40), (5, '2026-02-10', 50);
+  CREATE TABLE arc (id INT, sold DATE, amt INT);
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: '150'
+reference_links:
+- https://learn.microsoft.com/en-us/sql/relational-databases/partitions/partitioned-tables-and-indexes
+- https://learn.microsoft.com/en-us/sql/t-sql/queries/output-clause-transact-sql
+concepts:
+- SQL_SERVER.data-archival
+setup: |
+  CREATE TABLE sales (id INT PRIMARY KEY, sold DATE NOT NULL, amt INT NOT NULL);
+  INSERT INTO sales VALUES (1, '2024-03-01', 10), (2, '2024-11-15', 20), (3, '2025-01-05', 30),
+      (4, '2025-06-30', 40), (5, '2026-02-10', 50);
+  CREATE TABLE arc (id INT, sold DATE, amt INT);
+tests:
+- rows:
+  - - 150
+  ordered: true
+  hidden: false
+reference_solution: |
+  DELETE FROM sales OUTPUT deleted.id, deleted.sold, deleted.amt INTO arc WHERE sold < '2025-01-01';
+  SELECT SUM(amt) FROM (SELECT amt FROM sales UNION ALL SELECT amt FROM arc) x;
+grader: sql-server-docker
+status: PUBLISHED
