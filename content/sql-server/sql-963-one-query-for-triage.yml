@@ -1,0 +1,58 @@
+id: sql-963-one-query-for-triage
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: One Query for Triage
+skills:
+- troubleshooting
+- tuning
+- slow-queries
+objectives:
+- Summarise measures once.
+statement: |-
+  Separate queries fetch each figure.
+
+  Rewrite this query without changing its result:
+
+  ```sql
+  SELECT (SELECT SUM(total_ms) - 25000 FROM q), (SELECT MAX(reads) FROM q);
+  ```
+
+  Tables:
+
+  ```sql
+  CREATE TABLE q (id INT PRIMARY KEY, proc_name NVARCHAR(10) NOT NULL, execs INT NOT NULL, total_ms INT NOT NULL,
+      reads INT NOT NULL);
+  INSERT INTO q VALUES (1, N'search', 1000, 50000, 900000), (2, N'report', 2, 40000, 500000),
+      (3, N'login', 50000, 25000, 100000), (4, N'export', 1, 30000, 2000000);
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: 120000, 2000000
+reference_links:
+- https://learn.microsoft.com/en-us/sql/relational-databases/performance/performance-monitoring-and-tuning-tools
+- https://learn.microsoft.com/en-us/sql/relational-databases/performance/monitoring-performance-by-using-the-query-store
+concepts:
+- SQL_SERVER.slow-query-investigation
+setup: |
+  CREATE TABLE q (id INT PRIMARY KEY, proc_name NVARCHAR(10) NOT NULL, execs INT NOT NULL, total_ms INT NOT NULL,
+      reads INT NOT NULL);
+  INSERT INTO q VALUES (1, N'search', 1000, 50000, 900000), (2, N'report', 2, 40000, 500000),
+      (3, N'login', 50000, 25000, 100000), (4, N'export', 1, 30000, 2000000);
+tests:
+- rows:
+  - - 120000
+    - 2000000
+  ordered: true
+  hidden: false
+reference_solution: |
+  SELECT SUM(total_ms) - 25000, MAX(reads) FROM q;
+grader: sql-server-docker
+status: PUBLISHED

@@ -13,7 +13,7 @@ Target for every metric: 95%. Metrics below target are flagged INCOMPLETE.
 | AWS | 100.0% | 100.0% | 99.5% | 100.0% | 100.0% | 2844 / 2878 | COMPLETE |
 | Distributed systems | 100.0% | 100.0% | 98.9% | 100.0% | 100.0% | 1992 / 1992 | COMPLETE |
 | Solution architecture | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 448 / 448 | COMPLETE |
-| SQL Server | 63.0% | 63.0% | 63.0% | 63.0% | 63.0% | 954 / 954 | INCOMPLETE |
+| SQL Server | 74.1% | 74.1% | 74.1% | 74.1% | 74.1% | 1122 / 1122 | INCOMPLETE |
 
 ## Focus areas (target 95% on all three)
 
@@ -612,17 +612,17 @@ None.
 
 **Status: INCOMPLETE.** 5 of 5 metrics are below the 95% target.
 
-Published items: 954. Tagged: 954. Untagged: 0. Countable concepts: 108. Versions: 2019, 2022.
+Published items: 1122. Tagged: 1122. Untagged: 0. Countable concepts: 108. Versions: 2019, 2022.
 
 ### Metrics
 
 | Metric | Achieved / possible | Value | Target | Status |
 |---|---|---|---|---|
-| Concept coverage | 68 / 108 | 63.0% | 95% | INCOMPLETE |
-| Question type coverage | 952 / 1512 | 63.0% | 95% | INCOMPLETE |
-| Difficulty coverage | 544 / 864 | 63.0% | 95% | INCOMPLETE |
-| Version coverage | 136 / 216 | 63.0% | 95% | INCOMPLETE |
-| Coding challenge coverage | 68 / 108 | 63.0% | 95% | INCOMPLETE |
+| Concept coverage | 80 / 108 | 74.1% | 95% | INCOMPLETE |
+| Question type coverage | 1120 / 1512 | 74.1% | 95% | INCOMPLETE |
+| Difficulty coverage | 640 / 864 | 74.1% | 95% | INCOMPLETE |
+| Version coverage | 160 / 216 | 74.1% | 95% | INCOMPLETE |
+| Coding challenge coverage | 80 / 108 | 74.1% | 95% | INCOMPLETE |
 
 ### Coverage by domain
 
@@ -633,8 +633,8 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 | T-SQL querying | 25 | 100.0% | 100.0% | 100.0% | OK |
 | Data modification and programmability | 12 | 100.0% | 100.0% | 100.0% | OK |
 | Database design | 12 | 100.0% | 100.0% | 100.0% | OK |
-| Indexing and performance | 23 | 82.6% | 82.6% | 82.6% | INCOMPLETE |
-| Transactions and concurrency | 8 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
+| Indexing and performance | 23 | 100.0% | 100.0% | 100.0% | OK |
+| Transactions and concurrency | 8 | 100.0% | 100.0% | 100.0% | OK |
 | Storage, scale and data lifecycle | 9 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
 | High availability, disaster recovery and replication | 10 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
 | Security and administration | 9 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
@@ -643,64 +643,43 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 
 | Format | Items | Concepts with the format | Concepts without |
 |---|---|---|---|
-| MCQ | 68 | 68 | 40 |
-| MULTI_SELECT | 68 | 68 | 40 |
-| FILL_BLANK | 68 | 68 | 40 |
-| TRUE_FALSE | 68 | 68 | 40 |
-| OUTPUT_PREDICTION | 68 | 68 | 40 |
-| DEBUGGING | 68 | 68 | 40 |
-| CODE_COMPLETION | 68 | 68 | 40 |
-| CODING_CHALLENGE | 70 | 68 | 40 |
-| REFACTORING | 68 | 68 | 40 |
-| SCENARIO_INTERVIEW | 68 | 68 | 40 |
-| ARCHITECTURE_REVIEW | 68 | 68 | 40 |
-| DESIGN_DECISION | 68 | 68 | 40 |
-| PRODUCTION_DIAGNOSIS | 68 | 68 | 40 |
-| CASE_STUDY | 68 | 68 | 40 |
+| MCQ | 80 | 80 | 28 |
+| MULTI_SELECT | 80 | 80 | 28 |
+| FILL_BLANK | 80 | 80 | 28 |
+| TRUE_FALSE | 80 | 80 | 28 |
+| OUTPUT_PREDICTION | 80 | 80 | 28 |
+| DEBUGGING | 80 | 80 | 28 |
+| CODE_COMPLETION | 80 | 80 | 28 |
+| CODING_CHALLENGE | 82 | 80 | 28 |
+| REFACTORING | 80 | 80 | 28 |
+| SCENARIO_INTERVIEW | 80 | 80 | 28 |
+| ARCHITECTURE_REVIEW | 80 | 80 | 28 |
+| DESIGN_DECISION | 80 | 80 | 28 |
+| PRODUCTION_DIAGNOSIS | 80 | 80 | 28 |
+| CASE_STUDY | 80 | 80 | 28 |
 
 ### Difficulty levels (Level 3)
 
 | Level | Source | Items | Concepts with the level | Concepts without |
 |---|---|---|---|---|
-| L1 Beginner | not produced by the mapping | 68 | 68 | 40 |
-| L2 Basic | mapped from EASY | 137 | 68 | 40 |
-| L3 Intermediate | mapped from MEDIUM | 137 | 68 | 40 |
-| L4 Advanced | mapped from HARD | 136 | 68 | 40 |
-| L5 Senior Engineer | not produced by the mapping | 204 | 68 | 40 |
-| L6 Lead Engineer | not produced by the mapping | 68 | 68 | 40 |
-| L7 Architect | not produced by the mapping | 136 | 68 | 40 |
-| L8 Engineering Manager | not produced by the mapping | 68 | 68 | 40 |
+| L1 Beginner | not produced by the mapping | 80 | 80 | 28 |
+| L2 Basic | mapped from EASY | 161 | 80 | 28 |
+| L3 Intermediate | mapped from MEDIUM | 161 | 80 | 28 |
+| L4 Advanced | mapped from HARD | 160 | 80 | 28 |
+| L5 Senior Engineer | not produced by the mapping | 240 | 80 | 28 |
+| L6 Lead Engineer | not produced by the mapping | 80 | 80 | 28 |
+| L7 Architect | not produced by the mapping | 160 | 80 | 28 |
+| L8 Engineering Manager | not produced by the mapping | 80 | 80 | 28 |
 
 ### Versions
 
 | Version | Applicable concepts | Covered | Value |
 |---|---|---|---|
-| 2019 | 108 | 68 | 63.0% |
-| 2022 | 108 | 68 | 63.0% |
+| 2019 | 108 | 80 | 74.1% |
+| 2022 | 108 | 80 | 74.1% |
 
-### Missing concepts (40 of 108)
+### Missing concepts (28 of 108)
 
-
-**Indexing and performance > Diagnosing performance > Investigation**
-
-- `SQL_SERVER.slow-query-investigation` Investigating a slow query [2019, 2022]
-- `SQL_SERVER.wait-statistics` Wait statistics [2019, 2022]
-- `SQL_SERVER.monitoring-dmvs` Monitoring with DMVs and Extended Events [2019, 2022]
-- `SQL_SERVER.tempdb-contention` tempdb usage and contention [2019, 2022]
-
-**Transactions and concurrency > Transactions > Transaction behaviour**
-
-- `SQL_SERVER.transactions-acid` Transactions, ACID and nesting [2019, 2022]
-- `SQL_SERVER.isolation-levels` Isolation levels and read anomalies [2019, 2022]
-- `SQL_SERVER.row-versioning` Read committed snapshot and snapshot isolation [2019, 2022]
-
-**Transactions and concurrency > Concurrency > Locks**
-
-- `SQL_SERVER.locking-escalation` Lock modes, granularity and escalation [2019, 2022]
-- `SQL_SERVER.blocking` Finding and fixing blocking [2019, 2022]
-- `SQL_SERVER.deadlocks` Deadlock analysis and prevention [2019, 2022]
-- `SQL_SERVER.optimistic-concurrency` Optimistic concurrency with rowversion [2019, 2022]
-- `SQL_SERVER.concurrent-patterns` Safe concurrent patterns: queues, counters and lock hints [2019, 2022]
 
 **Storage, scale and data lifecycle > Storage > Files and logging**
 

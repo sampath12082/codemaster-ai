@@ -1,0 +1,54 @@
+id: sql-1032-stable-read-then-write
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Stable Read Then Write
+skills:
+- isolation
+- concurrency
+objectives:
+- Protect a check and update.
+statement: |-
+  Under SERIALIZABLE, add 5 to every account only if the total is below 200. Return id and bal.
+
+  Tables:
+
+  ```sql
+  CREATE TABLE acct (id INT PRIMARY KEY, bal INT NOT NULL CHECK (bal >= 0), ver INT NOT NULL DEFAULT 1);
+  INSERT INTO acct (id, bal) VALUES (1, 100), (2, 50);
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: 1, 105; 2, 55
+reference_links:
+- https://learn.microsoft.com/en-us/sql/t-sql/statements/set-transaction-isolation-level-transact-sql
+- https://learn.microsoft.com/en-us/sql/relational-databases/sql-server-transaction-locking-and-row-versioning-guide
+concepts:
+- SQL_SERVER.isolation-levels
+setup: |
+  CREATE TABLE acct (id INT PRIMARY KEY, bal INT NOT NULL CHECK (bal >= 0), ver INT NOT NULL DEFAULT 1);
+  INSERT INTO acct (id, bal) VALUES (1, 100), (2, 50);
+tests:
+- rows:
+  - - 1
+    - 105
+  - - 2
+    - 55
+  ordered: true
+  hidden: false
+reference_solution: |
+  SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;
+  BEGIN TRAN;
+  IF (SELECT SUM(bal) FROM acct) < 200
+    UPDATE acct SET bal = bal + 5;
+  COMMIT;
+  SELECT id, bal FROM acct ORDER BY id;
+grader: sql-server-docker
+status: PUBLISHED

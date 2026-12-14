@@ -1,0 +1,64 @@
+id: sql-977-percentages-without-subqueries
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Percentages Without Subqueries
+skills:
+- waits
+- performance
+- troubleshooting
+objectives:
+- Use a window total.
+statement: |-
+  A subquery computes the total for each row.
+
+  Rewrite this query without changing its result:
+
+  ```sql
+  SELECT wait_type, wait_ms * 100 / (SELECT SUM(wait_ms) FROM waits WHERE wait_type <> N'SLEEP_TASK') AS pct
+  FROM waits WHERE wait_type <> N'SLEEP_TASK'
+  ORDER BY wait_ms DESC;
+  ```
+
+  Tables:
+
+  ```sql
+  CREATE TABLE waits (wait_type NVARCHAR(30) NOT NULL, wait_ms INT NOT NULL, signal_ms INT NOT NULL);
+  INSERT INTO waits VALUES (N'PAGEIOLATCH_SH', 800, 40), (N'LCK_M_X', 1500, 10), (N'SOS_SCHEDULER_YIELD', 300, 290),
+      (N'SLEEP_TASK', 9000, 0), (N'CXPACKET', 400, 20);
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: LCK_M_X, 50; PAGEIOLATCH_SH, 26; CXPACKET, 13; SOS_SCHEDULER_YIELD, 10
+reference_links:
+- https://learn.microsoft.com/en-us/sql/relational-databases/system-dynamic-management-views/sys-dm-os-wait-stats-transact-sql
+concepts:
+- SQL_SERVER.wait-statistics
+setup: |
+  CREATE TABLE waits (wait_type NVARCHAR(30) NOT NULL, wait_ms INT NOT NULL, signal_ms INT NOT NULL);
+  INSERT INTO waits VALUES (N'PAGEIOLATCH_SH', 800, 40), (N'LCK_M_X', 1500, 10), (N'SOS_SCHEDULER_YIELD', 300, 290),
+      (N'SLEEP_TASK', 9000, 0), (N'CXPACKET', 400, 20);
+tests:
+- rows:
+  - - LCK_M_X
+    - 50
+  - - PAGEIOLATCH_SH
+    - 26
+  - - CXPACKET
+    - 13
+  - - SOS_SCHEDULER_YIELD
+    - 10
+  ordered: true
+  hidden: false
+reference_solution: |
+  SELECT wait_type, wait_ms * 100 / SUM(wait_ms) OVER () AS pct FROM waits WHERE wait_type <> N'SLEEP_TASK'
+  ORDER BY wait_ms DESC;
+grader: sql-server-docker
+status: PUBLISHED

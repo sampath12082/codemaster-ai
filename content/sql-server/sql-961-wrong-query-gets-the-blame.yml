@@ -1,0 +1,57 @@
+id: sql-961-wrong-query-gets-the-blame
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Wrong Query Gets the Blame
+skills:
+- troubleshooting
+- tuning
+- slow-queries
+objectives:
+- Rank by the right measure.
+statement: |-
+  The team wants the query with the highest average duration. The script returns the highest total.
+
+  Fix this query:
+
+  ```sql
+  SELECT TOP (1) proc_name FROM q ORDER BY total_ms DESC;
+  ```
+
+  Tables:
+
+  ```sql
+  CREATE TABLE q (id INT PRIMARY KEY, proc_name NVARCHAR(10) NOT NULL, execs INT NOT NULL, total_ms INT NOT NULL,
+      reads INT NOT NULL);
+  INSERT INTO q VALUES (1, N'search', 1000, 50000, 900000), (2, N'report', 2, 40000, 500000),
+      (3, N'login', 50000, 25000, 100000), (4, N'export', 1, 30000, 2000000);
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: export
+reference_links:
+- https://learn.microsoft.com/en-us/sql/relational-databases/performance/performance-monitoring-and-tuning-tools
+- https://learn.microsoft.com/en-us/sql/relational-databases/performance/monitoring-performance-by-using-the-query-store
+concepts:
+- SQL_SERVER.slow-query-investigation
+setup: |
+  CREATE TABLE q (id INT PRIMARY KEY, proc_name NVARCHAR(10) NOT NULL, execs INT NOT NULL, total_ms INT NOT NULL,
+      reads INT NOT NULL);
+  INSERT INTO q VALUES (1, N'search', 1000, 50000, 900000), (2, N'report', 2, 40000, 500000),
+      (3, N'login', 50000, 25000, 100000), (4, N'export', 1, 30000, 2000000);
+tests:
+- rows:
+  - - export
+  ordered: true
+  hidden: false
+reference_solution: |
+  SELECT TOP (1) proc_name FROM q ORDER BY total_ms * 1.0 / execs DESC;
+grader: sql-server-docker
+status: PUBLISHED

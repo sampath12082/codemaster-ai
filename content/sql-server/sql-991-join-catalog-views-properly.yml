@@ -1,0 +1,55 @@
+id: sql-991-join-catalog-views-properly
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Join Catalog Views Properly
+skills:
+- monitoring
+- dmv
+- extended-events
+objectives:
+- Use object metadata.
+statement: |-
+  A query builds names with a subquery per row.
+
+  Rewrite this query without changing its result:
+
+  ```sql
+  SELECT (SELECT name FROM sys.tables t WHERE t.object_id = i.object_id), i.name
+  FROM sys.indexes i WHERE i.index_id > 0 AND i.object_id IN (SELECT object_id FROM sys.tables);
+  ```
+
+  Tables:
+
+  ```sql
+  CREATE TABLE a (x INT);
+  CREATE INDEX ix ON a(x);
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: a, ix
+reference_links:
+- https://learn.microsoft.com/en-us/sql/relational-databases/system-dynamic-management-views/system-dynamic-management-views
+- https://learn.microsoft.com/en-us/sql/relational-databases/extended-events/extended-events
+concepts:
+- SQL_SERVER.monitoring-dmvs
+setup: |
+  CREATE TABLE a (x INT);
+  CREATE INDEX ix ON a(x);
+tests:
+- rows:
+  - - a
+    - ix
+  ordered: true
+  hidden: false
+reference_solution: |
+  SELECT t.name, i.name FROM sys.tables t JOIN sys.indexes i ON i.object_id = t.object_id WHERE i.index_id > 0;
+grader: sql-server-docker
+status: PUBLISHED
