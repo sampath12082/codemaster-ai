@@ -1,0 +1,70 @@
+id: sql-459-replace-a-cursor-in-a-trigger
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Replace a Cursor in a Trigger
+skills:
+- triggers
+- inserted
+- deleted
+objectives:
+- Use set logic.
+statement: |-
+  The trigger walks rows with a loop.
+
+  Rewrite this query without changing its result:
+
+  ```sql
+  CREATE TRIGGER t ON acct AFTER UPDATE AS
+    SET NOCOUNT ON;
+    DECLARE @id INT = 0;
+    WHILE EXISTS (SELECT 1 FROM inserted WHERE id > @id)
+    BEGIN
+      SELECT @id = MIN(id) FROM inserted WHERE id > @id;
+      INSERT INTO hist (acct_id, new_balance) SELECT id, balance FROM inserted WHERE id = @id;
+    END;
+  GO
+  UPDATE acct SET balance = balance + 1;
+  SELECT COUNT(*) FROM hist;
+  ```
+
+  Tables:
+
+  ```sql
+  CREATE TABLE acct (id INT PRIMARY KEY, balance INT NOT NULL);
+  CREATE TABLE hist (id INT IDENTITY(1,1), acct_id INT NOT NULL, old_balance INT, new_balance INT);
+  INSERT INTO acct VALUES (1, 100), (2, 200), (3, 300);
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: '3'
+reference_links:
+- https://learn.microsoft.com/en-us/sql/relational-databases/triggers/dml-triggers
+- https://learn.microsoft.com/en-us/sql/t-sql/statements/create-trigger-transact-sql
+concepts:
+- SQL_SERVER.triggers
+setup: |
+  CREATE TABLE acct (id INT PRIMARY KEY, balance INT NOT NULL);
+  CREATE TABLE hist (id INT IDENTITY(1,1), acct_id INT NOT NULL, old_balance INT, new_balance INT);
+  INSERT INTO acct VALUES (1, 100), (2, 200), (3, 300);
+tests:
+- rows:
+  - - 3
+  ordered: true
+  hidden: false
+reference_solution: |
+  CREATE TRIGGER t ON acct AFTER UPDATE AS
+    SET NOCOUNT ON;
+    INSERT INTO hist (acct_id, new_balance) SELECT id, balance FROM inserted;
+  GO
+  UPDATE acct SET balance = balance + 1;
+  SELECT COUNT(*) FROM hist;
+grader: sql-server-docker
+status: PUBLISHED

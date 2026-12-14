@@ -1,0 +1,67 @@
+id: sql-457-trigger-handles-only-one-row
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Trigger Handles Only One Row
+skills:
+- triggers
+- inserted
+- deleted
+objectives:
+- Fix a row assuming trigger.
+statement: |-
+  A trigger should log every updated account, but logs only one for a multi row update. Fix it, update all balances by 1 and return the number of history rows.
+
+  Fix this query:
+
+  ```sql
+  CREATE TRIGGER t ON acct AFTER UPDATE AS
+    SET NOCOUNT ON;
+    DECLARE @id INT, @b INT;
+    SELECT @id = id, @b = balance FROM inserted;
+    INSERT INTO hist (acct_id, new_balance) VALUES (@id, @b);
+  GO
+  UPDATE acct SET balance = balance + 1;
+  SELECT COUNT(*) FROM hist;
+  ```
+
+  Tables:
+
+  ```sql
+  CREATE TABLE acct (id INT PRIMARY KEY, balance INT NOT NULL);
+  CREATE TABLE hist (id INT IDENTITY(1,1), acct_id INT NOT NULL, old_balance INT, new_balance INT);
+  INSERT INTO acct VALUES (1, 100), (2, 200), (3, 300);
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: '3'
+reference_links:
+- https://learn.microsoft.com/en-us/sql/relational-databases/triggers/dml-triggers
+- https://learn.microsoft.com/en-us/sql/t-sql/statements/create-trigger-transact-sql
+concepts:
+- SQL_SERVER.triggers
+setup: |
+  CREATE TABLE acct (id INT PRIMARY KEY, balance INT NOT NULL);
+  CREATE TABLE hist (id INT IDENTITY(1,1), acct_id INT NOT NULL, old_balance INT, new_balance INT);
+  INSERT INTO acct VALUES (1, 100), (2, 200), (3, 300);
+tests:
+- rows:
+  - - 3
+  ordered: true
+  hidden: false
+reference_solution: |
+  CREATE TRIGGER t ON acct AFTER UPDATE AS
+    SET NOCOUNT ON;
+    INSERT INTO hist (acct_id, new_balance) SELECT id, balance FROM inserted;
+  GO
+  UPDATE acct SET balance = balance + 1;
+  SELECT COUNT(*) FROM hist;
+grader: sql-server-docker
+status: PUBLISHED

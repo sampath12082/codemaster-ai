@@ -1,0 +1,75 @@
+id: sql-455-log-balance-changes
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: CODE_COMPLETION
+difficulty: MEDIUM
+level: L3
+title: Log Balance Changes
+skills:
+- triggers
+- inserted
+- deleted
+objectives:
+- Write a set based trigger.
+statement: |-
+  Add a trigger recording old and new balances, run an update of all accounts adding 10, and return the history ordered by account.
+
+  Complete the query:
+
+  ```sql
+  CREATE TRIGGER t ON acct AFTER UPDATE AS
+    SET NOCOUNT ON;
+    INSERT INTO hist (acct_id, old_balance, new_balance)
+    SELECT i.id, d.balance, i.balance FROM ____ i JOIN ____ d ON d.id = i.id;
+  GO
+  UPDATE acct SET balance = balance + 10;
+  SELECT acct_id, old_balance, new_balance FROM hist ORDER BY acct_id;
+  ```
+
+  Tables:
+
+  ```sql
+  CREATE TABLE acct (id INT PRIMARY KEY, balance INT NOT NULL);
+  CREATE TABLE hist (id INT IDENTITY(1,1), acct_id INT NOT NULL, old_balance INT, new_balance INT);
+  INSERT INTO acct VALUES (1, 100), (2, 200), (3, 300);
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: 1, 100, 110; 2, 200, 210; 3, 300, 310
+reference_links:
+- https://learn.microsoft.com/en-us/sql/relational-databases/triggers/dml-triggers
+- https://learn.microsoft.com/en-us/sql/t-sql/statements/create-trigger-transact-sql
+concepts:
+- SQL_SERVER.triggers
+setup: |
+  CREATE TABLE acct (id INT PRIMARY KEY, balance INT NOT NULL);
+  CREATE TABLE hist (id INT IDENTITY(1,1), acct_id INT NOT NULL, old_balance INT, new_balance INT);
+  INSERT INTO acct VALUES (1, 100), (2, 200), (3, 300);
+tests:
+- rows:
+  - - 1
+    - 100
+    - 110
+  - - 2
+    - 200
+    - 210
+  - - 3
+    - 300
+    - 310
+  ordered: true
+  hidden: false
+reference_solution: |
+  CREATE TRIGGER t ON acct AFTER UPDATE AS
+    SET NOCOUNT ON;
+    INSERT INTO hist (acct_id, old_balance, new_balance)
+    SELECT i.id, d.balance, i.balance FROM inserted i JOIN deleted d ON d.id = i.id;
+  GO
+  UPDATE acct SET balance = balance + 10;
+  SELECT acct_id, old_balance, new_balance FROM hist ORDER BY acct_id;
+grader: sql-server-docker
+status: PUBLISHED

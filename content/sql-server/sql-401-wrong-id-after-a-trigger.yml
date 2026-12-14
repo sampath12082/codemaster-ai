@@ -1,0 +1,61 @@
+id: sql-401-wrong-id-after-a-trigger
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Wrong Id After a Trigger
+skills:
+- identity
+- sequence
+- keys
+objectives:
+- Read the right identity.
+statement: |-
+  A trigger on orders_new inserts into a log with its own identity. The script must return the id of the new order (which is 1) but returns the log id.
+
+  Fix this query:
+
+  ```sql
+  SET NOCOUNT ON;
+  INSERT INTO orders_new (x) VALUES (7);
+  SELECT @@IDENTITY;
+  ```
+
+  Tables:
+
+  ```sql
+  CREATE TABLE orders_new (id INT IDENTITY(1,1) PRIMARY KEY, x INT);
+  CREATE TABLE log (id INT IDENTITY(500,1), note INT);
+  GO
+  CREATE TRIGGER tr ON orders_new AFTER INSERT AS INSERT INTO log (note) SELECT x FROM inserted;
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: '1'
+reference_links:
+- https://learn.microsoft.com/en-us/sql/t-sql/statements/create-table-transact-sql-identity-property
+- https://learn.microsoft.com/en-us/sql/t-sql/statements/create-sequence-transact-sql
+concepts:
+- SQL_SERVER.identity-and-sequences
+setup: |
+  CREATE TABLE orders_new (id INT IDENTITY(1,1) PRIMARY KEY, x INT);
+  CREATE TABLE log (id INT IDENTITY(500,1), note INT);
+  GO
+  CREATE TRIGGER tr ON orders_new AFTER INSERT AS INSERT INTO log (note) SELECT x FROM inserted;
+tests:
+- rows:
+  - - 1
+  ordered: true
+  hidden: false
+reference_solution: |
+  SET NOCOUNT ON;
+  INSERT INTO orders_new (x) VALUES (7);
+  SELECT SCOPE_IDENTITY();
+grader: sql-server-docker
+status: PUBLISHED
