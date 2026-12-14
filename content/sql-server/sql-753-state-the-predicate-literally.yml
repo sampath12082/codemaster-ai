@@ -1,0 +1,71 @@
+id: sql-753-state-the-predicate-literally
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: State the Predicate Literally
+skills:
+- filtered-index
+- partial
+objectives:
+- Let the filter match.
+statement: |-
+  A variable hides the value the filtered index needs.
+
+  Rewrite this query without changing its result:
+
+  Start your script with `SET QUOTED_IDENTIFIER ON;` and then `GO`. The runner needs it for this feature.
+
+  ```sql
+  DECLARE @s NVARCHAR(10) = N'open';
+  SELECT id FROM t WHERE status = @s ORDER BY created;
+  ```
+
+  Tables:
+
+  ```sql
+  SET QUOTED_IDENTIFIER ON;
+  GO
+
+  CREATE TABLE t (id INT NOT NULL PRIMARY KEY, tenant INT NOT NULL, status NVARCHAR(10) NOT NULL,
+      created INT NOT NULL, amount INT NOT NULL);
+  INSERT INTO t VALUES (1, 1, N'open', 5, 40), (2, 2, N'done', 9, 90), (3, 1, N'done', 2, 25), (4, 2, N'open', 7, 60),
+      (5, 1, N'open', 8, 10), (6, 3, N'open', 1, 75);
+  CREATE INDEX ix ON t(created) WHERE status = N'open';
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: 6; 1; 4; 5
+reference_links:
+- https://learn.microsoft.com/en-us/sql/relational-databases/indexes/create-filtered-indexes
+concepts:
+- SQL_SERVER.filtered-indexes
+setup: |
+  SET QUOTED_IDENTIFIER ON;
+  GO
+
+  CREATE TABLE t (id INT NOT NULL PRIMARY KEY, tenant INT NOT NULL, status NVARCHAR(10) NOT NULL,
+      created INT NOT NULL, amount INT NOT NULL);
+  INSERT INTO t VALUES (1, 1, N'open', 5, 40), (2, 2, N'done', 9, 90), (3, 1, N'done', 2, 25), (4, 2, N'open', 7, 60),
+      (5, 1, N'open', 8, 10), (6, 3, N'open', 1, 75);
+  CREATE INDEX ix ON t(created) WHERE status = N'open';
+tests:
+- rows:
+  - - 6
+  - - 1
+  - - 4
+  - - 5
+  ordered: true
+  hidden: false
+reference_solution: |
+  SET QUOTED_IDENTIFIER ON;
+  GO
+  SELECT id FROM t WHERE status = N'open' ORDER BY created;
+grader: sql-server-docker
+status: PUBLISHED

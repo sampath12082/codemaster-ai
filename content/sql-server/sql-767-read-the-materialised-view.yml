@@ -1,0 +1,74 @@
+id: sql-767-read-the-materialised-view
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Read the Materialised View
+skills:
+- indexed-view
+- materialized
+objectives:
+- Query the view.
+statement: |-
+  Totals are recomputed although an indexed view exists.
+
+  Rewrite this query without changing its result:
+
+  Start your script with `SET QUOTED_IDENTIFIER ON;` and then `GO`. The runner needs it for this feature.
+
+  ```sql
+  SET QUOTED_IDENTIFIER ON;
+  GO
+  SELECT region, SUM(amount) AS total FROM dbo.s GROUP BY region ORDER BY region;
+  ```
+
+  Tables:
+
+  ```sql
+  SET QUOTED_IDENTIFIER ON;
+  GO
+
+  CREATE TABLE dbo.s (region NVARCHAR(10) NOT NULL, amount INT NOT NULL);
+  INSERT INTO dbo.s VALUES (N'n', 10), (N'n', 5), (N's', 8);
+  GO
+  CREATE VIEW dbo.v WITH SCHEMABINDING AS SELECT region, SUM(amount) AS total, COUNT_BIG(*) AS n FROM dbo.s GROUP BY region;
+  GO
+  CREATE UNIQUE CLUSTERED INDEX cx ON dbo.v(region);
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: n, 15; s, 8
+reference_links:
+- https://learn.microsoft.com/en-us/sql/relational-databases/views/create-indexed-views
+concepts:
+- SQL_SERVER.indexed-views
+setup: |
+  SET QUOTED_IDENTIFIER ON;
+  GO
+
+  CREATE TABLE dbo.s (region NVARCHAR(10) NOT NULL, amount INT NOT NULL);
+  INSERT INTO dbo.s VALUES (N'n', 10), (N'n', 5), (N's', 8);
+  GO
+  CREATE VIEW dbo.v WITH SCHEMABINDING AS SELECT region, SUM(amount) AS total, COUNT_BIG(*) AS n FROM dbo.s GROUP BY region;
+  GO
+  CREATE UNIQUE CLUSTERED INDEX cx ON dbo.v(region);
+tests:
+- rows:
+  - - n
+    - 15
+  - - s
+    - 8
+  ordered: true
+  hidden: false
+reference_solution: |
+  SET QUOTED_IDENTIFIER ON;
+  GO
+  SELECT region, total FROM dbo.v WITH (NOEXPAND) ORDER BY region;
+grader: sql-server-docker
+status: PUBLISHED

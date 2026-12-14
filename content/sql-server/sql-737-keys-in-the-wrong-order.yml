@@ -1,0 +1,59 @@
+id: sql-737-keys-in-the-wrong-order
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Keys in the Wrong Order
+skills:
+- composite-index
+- key-order
+- selectivity
+objectives:
+- Fix the leading column.
+statement: |-
+  The index for tenant filters was built with created first. Rebuild it correctly and return the name of its first key column.
+
+  Fix this query:
+
+  ```sql
+  SELECT COL_NAME(object_id, column_id) FROM sys.index_columns WHERE object_id = OBJECT_ID('t') AND index_id = INDEXPROPERTY(OBJECT_ID('t'), 'ix', 'IndexID') AND key_ordinal = 1;
+  ```
+
+  Tables:
+
+  ```sql
+  CREATE TABLE t (id INT NOT NULL PRIMARY KEY, tenant INT NOT NULL, status NVARCHAR(10) NOT NULL,
+      created INT NOT NULL, amount INT NOT NULL);
+  INSERT INTO t VALUES (1, 1, N'open', 5, 40), (2, 2, N'done', 9, 90), (3, 1, N'done', 2, 25), (4, 2, N'open', 7, 60),
+      (5, 1, N'open', 8, 10), (6, 3, N'open', 1, 75);
+  CREATE INDEX ix ON t (created, tenant);
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: tenant
+reference_links:
+- https://learn.microsoft.com/en-us/sql/relational-databases/sql-server-index-design-guide
+concepts:
+- SQL_SERVER.composite-index-order
+setup: |
+  CREATE TABLE t (id INT NOT NULL PRIMARY KEY, tenant INT NOT NULL, status NVARCHAR(10) NOT NULL,
+      created INT NOT NULL, amount INT NOT NULL);
+  INSERT INTO t VALUES (1, 1, N'open', 5, 40), (2, 2, N'done', 9, 90), (3, 1, N'done', 2, 25), (4, 2, N'open', 7, 60),
+      (5, 1, N'open', 8, 10), (6, 3, N'open', 1, 75);
+  CREATE INDEX ix ON t (created, tenant);
+tests:
+- rows:
+  - - tenant
+  ordered: true
+  hidden: false
+reference_solution: |
+  CREATE INDEX ix ON t (tenant, created) WITH (DROP_EXISTING = ON);
+  SELECT COL_NAME(object_id, column_id) FROM sys.index_columns WHERE object_id = OBJECT_ID('t') AND index_id = INDEXPROPERTY(OBJECT_ID('t'), 'ix', 'IndexID') AND key_ordinal = 1;
+grader: sql-server-docker
+status: PUBLISHED

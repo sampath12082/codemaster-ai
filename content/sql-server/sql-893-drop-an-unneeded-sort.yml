@@ -1,0 +1,61 @@
+id: sql-893-drop-an-unneeded-sort
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Drop an Unneeded Sort
+skills:
+- memory-grant
+- spill
+- tempdb
+objectives:
+- Avoid memory use.
+statement: |-
+  A derived query sorts before an aggregate that does not need order.
+
+  Rewrite this query without changing its result:
+
+  ```sql
+  SELECT SUM(amount) FROM (SELECT TOP (1000000) amount FROM orders ORDER BY amount) x;
+  ```
+
+  Tables:
+
+  ```sql
+  CREATE TABLE orders (id INT NOT NULL PRIMARY KEY, customer INT NOT NULL, placed DATE NOT NULL,
+      ref VARCHAR(10) NOT NULL, amount INT NOT NULL);
+  INSERT INTO orders VALUES (1, 7, '2024-01-05', 'A-1', 40), (2, 8, '2024-02-10', 'B-2', 90),
+      (3, 7, '2024-02-20', 'A-3', 25), (4, 9, '2023-12-30', 'C-4', 60), (5, 7, '2024-03-01', 'A-5', 10);
+  CREATE INDEX ix_customer ON orders(customer);
+  CREATE INDEX ix_placed ON orders(placed);
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: '225'
+reference_links:
+- https://learn.microsoft.com/en-us/sql/relational-databases/performance/intelligent-query-processing-memory-grant-feedback
+- https://learn.microsoft.com/en-us/sql/relational-databases/query-processing-architecture-guide
+concepts:
+- SQL_SERVER.memory-grants
+setup: |
+  CREATE TABLE orders (id INT NOT NULL PRIMARY KEY, customer INT NOT NULL, placed DATE NOT NULL,
+      ref VARCHAR(10) NOT NULL, amount INT NOT NULL);
+  INSERT INTO orders VALUES (1, 7, '2024-01-05', 'A-1', 40), (2, 8, '2024-02-10', 'B-2', 90),
+      (3, 7, '2024-02-20', 'A-3', 25), (4, 9, '2023-12-30', 'C-4', 60), (5, 7, '2024-03-01', 'A-5', 10);
+  CREATE INDEX ix_customer ON orders(customer);
+  CREATE INDEX ix_placed ON orders(placed);
+tests:
+- rows:
+  - - 225
+  ordered: true
+  hidden: false
+reference_solution: |
+  SELECT SUM(amount) FROM orders;
+grader: sql-server-docker
+status: PUBLISHED

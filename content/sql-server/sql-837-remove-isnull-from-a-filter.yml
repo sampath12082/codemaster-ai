@@ -1,0 +1,63 @@
+id: sql-837-remove-isnull-from-a-filter
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Remove ISNULL From a Filter
+skills:
+- sargable
+- predicates
+- seek
+objectives:
+- Seek on a non null column.
+statement: |-
+  ISNULL wraps a column that is never NULL.
+
+  Rewrite this query without changing its result:
+
+  ```sql
+  SELECT id FROM orders WHERE ISNULL(customer, 0) = 7 ORDER BY id;
+  ```
+
+  Tables:
+
+  ```sql
+  CREATE TABLE orders (id INT NOT NULL PRIMARY KEY, customer INT NOT NULL, placed DATE NOT NULL,
+      ref VARCHAR(10) NOT NULL, amount INT NOT NULL);
+  INSERT INTO orders VALUES (1, 7, '2024-01-05', 'A-1', 40), (2, 8, '2024-02-10', 'B-2', 90),
+      (3, 7, '2024-02-20', 'A-3', 25), (4, 9, '2023-12-30', 'C-4', 60), (5, 7, '2024-03-01', 'A-5', 10);
+  CREATE INDEX ix_customer ON orders(customer);
+  CREATE INDEX ix_placed ON orders(placed);
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: 1; 3; 5
+reference_links:
+- https://learn.microsoft.com/en-us/sql/relational-databases/query-processing-architecture-guide
+- https://learn.microsoft.com/en-us/sql/relational-databases/sql-server-index-design-guide
+concepts:
+- SQL_SERVER.sargability
+setup: |
+  CREATE TABLE orders (id INT NOT NULL PRIMARY KEY, customer INT NOT NULL, placed DATE NOT NULL,
+      ref VARCHAR(10) NOT NULL, amount INT NOT NULL);
+  INSERT INTO orders VALUES (1, 7, '2024-01-05', 'A-1', 40), (2, 8, '2024-02-10', 'B-2', 90),
+      (3, 7, '2024-02-20', 'A-3', 25), (4, 9, '2023-12-30', 'C-4', 60), (5, 7, '2024-03-01', 'A-5', 10);
+  CREATE INDEX ix_customer ON orders(customer);
+  CREATE INDEX ix_placed ON orders(placed);
+tests:
+- rows:
+  - - 1
+  - - 3
+  - - 5
+  ordered: true
+  hidden: false
+reference_solution: |
+  SELECT id FROM orders WHERE customer = 7 ORDER BY id;
+grader: sql-server-docker
+status: PUBLISHED

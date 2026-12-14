@@ -1,0 +1,61 @@
+id: sql-809-merge-two-overlapping-indexes
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Merge Two Overlapping Indexes
+skills:
+- missing-indexes
+- unused-indexes
+- tuning
+objectives:
+- Consolidate indexes.
+statement: |-
+  Two indexes share the leading key and differ in includes.
+
+  Rewrite this query without changing its result:
+
+  ```sql
+  CREATE INDEX a ON t(tenant) INCLUDE (amount);
+  CREATE INDEX b ON t(tenant) INCLUDE (status);
+  DROP INDEX b ON t;
+  SELECT COUNT(*) FROM sys.indexes WHERE object_id = OBJECT_ID('t') AND type = 2;
+  ```
+
+  Tables:
+
+  ```sql
+  CREATE TABLE t (id INT NOT NULL PRIMARY KEY, tenant INT NOT NULL, status NVARCHAR(10) NOT NULL,
+      created INT NOT NULL, amount INT NOT NULL);
+  INSERT INTO t VALUES (1, 1, N'open', 5, 40), (2, 2, N'done', 9, 90), (3, 1, N'done', 2, 25), (4, 2, N'open', 7, 60),
+      (5, 1, N'open', 8, 10), (6, 3, N'open', 1, 75);
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: '1'
+reference_links:
+- https://learn.microsoft.com/en-us/sql/relational-databases/indexes/tune-nonclustered-missing-index-suggestions
+- https://learn.microsoft.com/en-us/sql/relational-databases/system-dynamic-management-views/sys-dm-db-index-usage-stats-transact-sql
+concepts:
+- SQL_SERVER.index-strategy
+setup: |
+  CREATE TABLE t (id INT NOT NULL PRIMARY KEY, tenant INT NOT NULL, status NVARCHAR(10) NOT NULL,
+      created INT NOT NULL, amount INT NOT NULL);
+  INSERT INTO t VALUES (1, 1, N'open', 5, 40), (2, 2, N'done', 9, 90), (3, 1, N'done', 2, 25), (4, 2, N'open', 7, 60),
+      (5, 1, N'open', 8, 10), (6, 3, N'open', 1, 75);
+tests:
+- rows:
+  - - 1
+  ordered: true
+  hidden: false
+reference_solution: |
+  CREATE INDEX m ON t(tenant) INCLUDE (amount, status);
+  SELECT COUNT(*) FROM sys.indexes WHERE object_id = OBJECT_ID('t') AND type = 2;
+grader: sql-server-docker
+status: PUBLISHED

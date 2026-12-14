@@ -1,0 +1,67 @@
+id: sql-835-rewrite-changes-the-result
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Rewrite Changes the Result
+skills:
+- sargable
+- predicates
+- seek
+objectives:
+- Keep semantics while seeking.
+statement: |-
+  The rewrite of YEAR(placed) = 2024 loses December 31. Return the ids of 2024 orders ordered by id.
+
+  Fix this query:
+
+  ```sql
+  SELECT id FROM orders WHERE placed >= '2024-01-01' AND placed < '2024-12-31' ORDER BY id;
+  ```
+
+  Tables:
+
+  ```sql
+  CREATE TABLE orders (id INT NOT NULL PRIMARY KEY, customer INT NOT NULL, placed DATE NOT NULL,
+      ref VARCHAR(10) NOT NULL, amount INT NOT NULL);
+  INSERT INTO orders VALUES (1, 7, '2024-01-05', 'A-1', 40), (2, 8, '2024-02-10', 'B-2', 90),
+      (3, 7, '2024-02-20', 'A-3', 25), (4, 9, '2023-12-30', 'C-4', 60), (5, 7, '2024-03-01', 'A-5', 10);
+  CREATE INDEX ix_customer ON orders(customer);
+  CREATE INDEX ix_placed ON orders(placed);
+  INSERT INTO orders VALUES (6, 8, '2024-12-31', 'D-6', 5);
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: 1; 2; 3; 5; 6
+reference_links:
+- https://learn.microsoft.com/en-us/sql/relational-databases/query-processing-architecture-guide
+- https://learn.microsoft.com/en-us/sql/relational-databases/sql-server-index-design-guide
+concepts:
+- SQL_SERVER.sargability
+setup: |
+  CREATE TABLE orders (id INT NOT NULL PRIMARY KEY, customer INT NOT NULL, placed DATE NOT NULL,
+      ref VARCHAR(10) NOT NULL, amount INT NOT NULL);
+  INSERT INTO orders VALUES (1, 7, '2024-01-05', 'A-1', 40), (2, 8, '2024-02-10', 'B-2', 90),
+      (3, 7, '2024-02-20', 'A-3', 25), (4, 9, '2023-12-30', 'C-4', 60), (5, 7, '2024-03-01', 'A-5', 10);
+  CREATE INDEX ix_customer ON orders(customer);
+  CREATE INDEX ix_placed ON orders(placed);
+  INSERT INTO orders VALUES (6, 8, '2024-12-31', 'D-6', 5);
+tests:
+- rows:
+  - - 1
+  - - 2
+  - - 3
+  - - 5
+  - - 6
+  ordered: true
+  hidden: false
+reference_solution: |
+  SELECT id FROM orders WHERE placed >= '2024-01-01' AND placed < '2025-01-01' ORDER BY id;
+grader: sql-server-docker
+status: PUBLISHED

@@ -1,0 +1,60 @@
+id: sql-791-set-a-fill-factor
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: CODE_COMPLETION
+difficulty: MEDIUM
+level: L3
+title: Set a Fill Factor
+skills:
+- fragmentation
+- fill-factor
+- rebuild
+objectives:
+- Rebuild with an option.
+statement: |-
+  Rebuild the primary key with fill factor 80 and return the fill factor recorded.
+
+  Complete the query:
+
+  ```sql
+  ALTER INDEX ALL ON t ____ WITH (____ = 80);
+  SELECT fill_factor FROM sys.indexes WHERE object_id = OBJECT_ID('t') AND index_id = 1;
+  ```
+
+  Tables:
+
+  ```sql
+  CREATE TABLE t (id INT NOT NULL PRIMARY KEY, tenant INT NOT NULL, status NVARCHAR(10) NOT NULL,
+      created INT NOT NULL, amount INT NOT NULL);
+  INSERT INTO t VALUES (1, 1, N'open', 5, 40), (2, 2, N'done', 9, 90), (3, 1, N'done', 2, 25), (4, 2, N'open', 7, 60),
+      (5, 1, N'open', 8, 10), (6, 3, N'open', 1, 75);
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: '80'
+reference_links:
+- https://learn.microsoft.com/en-us/sql/relational-databases/indexes/reorganize-and-rebuild-indexes
+concepts:
+- SQL_SERVER.index-maintenance
+setup: |
+  CREATE TABLE t (id INT NOT NULL PRIMARY KEY, tenant INT NOT NULL, status NVARCHAR(10) NOT NULL,
+      created INT NOT NULL, amount INT NOT NULL);
+  INSERT INTO t VALUES (1, 1, N'open', 5, 40), (2, 2, N'done', 9, 90), (3, 1, N'done', 2, 25), (4, 2, N'open', 7, 60),
+      (5, 1, N'open', 8, 10), (6, 3, N'open', 1, 75);
+tests:
+- rows:
+  - - 80
+  ordered: true
+  hidden: false
+reference_solution: |
+  DECLARE @n SYSNAME = (SELECT name FROM sys.indexes WHERE object_id = OBJECT_ID('t') AND index_id = 1);
+  DECLARE @q NVARCHAR(200) = N'ALTER INDEX ' + QUOTENAME(@n) + N' ON t REBUILD WITH (FILLFACTOR = 80)';
+  EXEC (@q);
+  SELECT fill_factor FROM sys.indexes WHERE object_id = OBJECT_ID('t') AND index_id = 1;
+grader: sql-server-docker
+status: PUBLISHED

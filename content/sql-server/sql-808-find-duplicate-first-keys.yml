@@ -1,0 +1,61 @@
+id: sql-808-find-duplicate-first-keys
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Find Duplicate First Keys
+skills:
+- missing-indexes
+- unused-indexes
+- tuning
+objectives:
+- Detect overlap.
+statement: |-
+  Return the first key column name and number of nonclustered indexes starting with it, only where more than one.
+
+  Tables:
+
+  ```sql
+  CREATE TABLE t (id INT NOT NULL PRIMARY KEY, tenant INT NOT NULL, status NVARCHAR(10) NOT NULL,
+      created INT NOT NULL, amount INT NOT NULL);
+  INSERT INTO t VALUES (1, 1, N'open', 5, 40), (2, 2, N'done', 9, 90), (3, 1, N'done', 2, 25), (4, 2, N'open', 7, 60),
+      (5, 1, N'open', 8, 10), (6, 3, N'open', 1, 75);
+  CREATE INDEX a ON t(tenant);
+  CREATE INDEX b ON t(tenant, created);
+  CREATE INDEX c ON t(amount);
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: tenant, 2
+reference_links:
+- https://learn.microsoft.com/en-us/sql/relational-databases/indexes/tune-nonclustered-missing-index-suggestions
+- https://learn.microsoft.com/en-us/sql/relational-databases/system-dynamic-management-views/sys-dm-db-index-usage-stats-transact-sql
+concepts:
+- SQL_SERVER.index-strategy
+setup: |
+  CREATE TABLE t (id INT NOT NULL PRIMARY KEY, tenant INT NOT NULL, status NVARCHAR(10) NOT NULL,
+      created INT NOT NULL, amount INT NOT NULL);
+  INSERT INTO t VALUES (1, 1, N'open', 5, 40), (2, 2, N'done', 9, 90), (3, 1, N'done', 2, 25), (4, 2, N'open', 7, 60),
+      (5, 1, N'open', 8, 10), (6, 3, N'open', 1, 75);
+  CREATE INDEX a ON t(tenant);
+  CREATE INDEX b ON t(tenant, created);
+  CREATE INDEX c ON t(amount);
+tests:
+- rows:
+  - - tenant
+    - 2
+  ordered: true
+  hidden: false
+reference_solution: |
+  SELECT COL_NAME(ic.object_id, ic.column_id) AS col, COUNT(*) AS n FROM sys.index_columns ic
+  JOIN sys.indexes i ON i.object_id = ic.object_id AND i.index_id = ic.index_id
+  WHERE ic.object_id = OBJECT_ID('t') AND i.type = 2 AND ic.key_ordinal = 1
+  GROUP BY COL_NAME(ic.object_id, ic.column_id) HAVING COUNT(*) > 1;
+grader: sql-server-docker
+status: PUBLISHED

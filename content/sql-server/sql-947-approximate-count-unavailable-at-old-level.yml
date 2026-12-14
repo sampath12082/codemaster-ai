@@ -1,0 +1,59 @@
+id: sql-947-approximate-count-unavailable-at-old-level
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Approximate Count Unavailable at Old Level
+skills:
+- iqp
+- compatibility-level
+- adaptive
+objectives:
+- Use an available function.
+statement: |-
+  A script lowers the level and then uses STRING_SPLIT, which needs level 130. It fails. Return the number of parts of 'a,b,c'.
+
+  Fix this query:
+
+  ```sql
+  ALTER DATABASE CURRENT SET COMPATIBILITY_LEVEL = 120;
+  GO
+  SELECT COUNT(*) FROM STRING_SPLIT('a,b,c', ',');
+  ```
+
+  Tables:
+
+  ```sql
+  CREATE TABLE orders (id INT PRIMARY KEY, customer INT NOT NULL, amount INT NOT NULL);
+  INSERT INTO orders VALUES (1, 7, 40), (2, 8, 90), (3, 7, 25), (4, 9, 60), (5, 7, 10);
+  CREATE INDEX ix_customer ON orders(customer);
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: '3'
+reference_links:
+- https://learn.microsoft.com/en-us/sql/relational-databases/performance/intelligent-query-processing
+- https://learn.microsoft.com/en-us/sql/relational-databases/performance/intelligent-query-processing-details
+concepts:
+- SQL_SERVER.intelligent-query-processing
+setup: |
+  CREATE TABLE orders (id INT PRIMARY KEY, customer INT NOT NULL, amount INT NOT NULL);
+  INSERT INTO orders VALUES (1, 7, 40), (2, 8, 90), (3, 7, 25), (4, 9, 60), (5, 7, 10);
+  CREATE INDEX ix_customer ON orders(customer);
+tests:
+- rows:
+  - - 3
+  ordered: true
+  hidden: false
+reference_solution: |
+  ALTER DATABASE CURRENT SET COMPATIBILITY_LEVEL = 130;
+  GO
+  SELECT COUNT(*) FROM STRING_SPLIT('a,b,c', ',');
+grader: sql-server-docker
+status: PUBLISHED

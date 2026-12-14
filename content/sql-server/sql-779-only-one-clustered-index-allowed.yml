@@ -1,0 +1,70 @@
+id: sql-779-only-one-clustered-index-allowed
+technology: SQL_SERVER
+versions:
+- '2019'
+- '2022'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Only One Clustered Index Allowed
+skills:
+- columnstore
+- analytics
+- compression
+objectives:
+- Choose the right columnstore form.
+statement: |-
+  The table already has a clustered primary key, so adding a clustered columnstore fails. Add a suitable columnstore and return how many columnstore indexes the table has.
+
+  Fix this query:
+
+  Start your script with `SET QUOTED_IDENTIFIER ON;` and then `GO`. The runner needs it for this feature.
+
+  ```sql
+  SET QUOTED_IDENTIFIER ON;
+  GO
+  CREATE CLUSTERED COLUMNSTORE INDEX cs ON t;
+  SELECT COUNT(*) FROM sys.indexes WHERE object_id = OBJECT_ID('t') AND type_desc LIKE '%COLUMNSTORE%';
+  ```
+
+  Tables:
+
+  ```sql
+  SET QUOTED_IDENTIFIER ON;
+  GO
+
+  CREATE TABLE t (id INT NOT NULL PRIMARY KEY, tenant INT NOT NULL, status NVARCHAR(10) NOT NULL,
+      created INT NOT NULL, amount INT NOT NULL);
+  INSERT INTO t VALUES (1, 1, N'open', 5, 40), (2, 2, N'done', 9, 90), (3, 1, N'done', 2, 25), (4, 2, N'open', 7, 60),
+      (5, 1, N'open', 8, 10), (6, 3, N'open', 1, 75);
+  ```
+constraints:
+- Use T-SQL. Return only the columns asked for, in the order asked for.
+- Do not hard-code row values.
+examples:
+- input: The data shown in the script
+  output: '1'
+reference_links:
+- https://learn.microsoft.com/en-us/sql/relational-databases/indexes/columnstore-indexes-overview
+concepts:
+- SQL_SERVER.columnstore-indexes
+setup: |
+  SET QUOTED_IDENTIFIER ON;
+  GO
+
+  CREATE TABLE t (id INT NOT NULL PRIMARY KEY, tenant INT NOT NULL, status NVARCHAR(10) NOT NULL,
+      created INT NOT NULL, amount INT NOT NULL);
+  INSERT INTO t VALUES (1, 1, N'open', 5, 40), (2, 2, N'done', 9, 90), (3, 1, N'done', 2, 25), (4, 2, N'open', 7, 60),
+      (5, 1, N'open', 8, 10), (6, 3, N'open', 1, 75);
+tests:
+- rows:
+  - - 1
+  ordered: true
+  hidden: false
+reference_solution: |
+  SET QUOTED_IDENTIFIER ON;
+  GO
+  CREATE NONCLUSTERED COLUMNSTORE INDEX cs ON t (tenant, amount);
+  SELECT COUNT(*) FROM sys.indexes WHERE object_id = OBJECT_ID('t') AND type_desc LIKE '%COLUMNSTORE%';
+grader: sql-server-docker
+status: PUBLISHED
