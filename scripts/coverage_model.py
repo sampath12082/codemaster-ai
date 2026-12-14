@@ -30,7 +30,8 @@ CONTENT_DIR = REPO_ROOT / "content"
 
 # Technologies with a concept map. The map file name is fixed per technology.
 MAP_FILES = {"JAVA": "java.yml", "SPRING_BOOT": "spring-boot.yml", "AWS": "aws.yml",
-             "DISTRIBUTED_SYSTEMS": "distributed-systems.yml", "SOLUTION_ARCHITECTURE": "solution-architecture.yml"}
+             "DISTRIBUTED_SYSTEMS": "distributed-systems.yml", "SOLUTION_ARCHITECTURE": "solution-architecture.yml",
+             "SQL_SERVER": "sql-server.yml"}
 
 # Versions a concept may list. Must equal ALLOWED_VERSIONS in scripts/validate-content.py
 # for these technologies; a unit test checks that they agree.
@@ -40,6 +41,7 @@ ALLOWED_VERSIONS = {
     "AWS": ("CURRENT",),
     "DISTRIBUTED_SYSTEMS": ("CURRENT",),
     "SOLUTION_ARCHITECTURE": ("CURRENT",),
+    "SQL_SERVER": ("2016", "2019", "2022"),
 }
 
 ID_PATTERN = re.compile(r"^[A-Z_]+\.[a-z0-9]+(?:-[a-z0-9]+)*$")
@@ -73,6 +75,7 @@ ITEM_TYPE_FORMAT = {
     "OUTPUT_PREDICTION": "OUTPUT_PREDICTION",
     "CODING": "CODING_CHALLENGE",
     "SPRING_CHALLENGE": "CODING_CHALLENGE",
+    "SQL_EXERCISE": "CODING_CHALLENGE",
     "SCENARIO": "SCENARIO_INTERVIEW",
     # Formats added for the OOP, design, system design and CI/CD work. Quiz formats are auto-graded; the
     # code formats use java-driver; the rest are written answers (grader: manual-review).

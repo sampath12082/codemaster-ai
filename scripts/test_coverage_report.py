@@ -66,7 +66,7 @@ class MapParsingTests(unittest.TestCase):
     def test_repository_maps_load_without_errors(self):
         maps, errors = cm.load_maps()
         self.assertEqual(errors, [])
-        self.assertEqual(set(maps), {"JAVA", "SPRING_BOOT", "AWS", "DISTRIBUTED_SYSTEMS", "SOLUTION_ARCHITECTURE"})
+        self.assertEqual(set(maps), {"JAVA", "SPRING_BOOT", "AWS", "DISTRIBUTED_SYSTEMS", "SOLUTION_ARCHITECTURE", "SQL_SERVER"})
         for tech_map in maps.values():
             self.assertTrue(tech_map.leaves)
 
@@ -204,9 +204,9 @@ class AnalysisTests(unittest.TestCase):
         self.assertEqual((metric.achieved, metric.possible), (2, 2 * len(cm.L2_FORMATS)))
 
     def test_unmapped_item_type_contributes_no_format(self):
-        result = cm.analyse(self.tech_map, [item("a", kind="SQL_EXERCISE", concepts=["JAVA.alpha"])])
+        result = cm.analyse(self.tech_map, [item("a", kind="UNKNOWN_KIND", concepts=["JAVA.alpha"])])
         self.assertEqual(result.metrics["type"].achieved, 0)
-        self.assertEqual(result.unmapped_types["SQL_EXERCISE"], 1)
+        self.assertEqual(result.unmapped_types["UNKNOWN_KIND"], 1)
         self.assertEqual(result.metrics["concept"].achieved, 1)
 
     def test_difficulty_uses_the_documented_mapping(self):

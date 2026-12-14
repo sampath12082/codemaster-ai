@@ -13,6 +13,7 @@ Target for every metric: 95%. Metrics below target are flagged INCOMPLETE.
 | AWS | 100.0% | 100.0% | 99.5% | 100.0% | 100.0% | 2844 / 2878 | COMPLETE |
 | Distributed systems | 100.0% | 100.0% | 98.9% | 100.0% | 100.0% | 1992 / 1992 | COMPLETE |
 | Solution architecture | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 448 / 448 | COMPLETE |
+| SQL Server | 3.7% | 0.3% | 0.5% | 3.7% | 3.7% | 2 / 2 | INCOMPLETE |
 
 ## Focus areas (target 95% on all three)
 
@@ -60,6 +61,7 @@ Existing item types map to Level 2 formats as follows. Other types count in no f
 | OUTPUT_PREDICTION | OUTPUT_PREDICTION |
 | CODING | CODING_CHALLENGE |
 | SPRING_CHALLENGE | CODING_CHALLENGE |
+| SQL_EXERCISE | CODING_CHALLENGE |
 | SCENARIO | SCENARIO_INTERVIEW |
 | SCENARIO_INTERVIEW | SCENARIO_INTERVIEW |
 | CODE_COMPLETION | CODE_COMPLETION |
@@ -605,3 +607,277 @@ None.
 - Published items without tags are excluded from every metric. Their count is shown per technology.
 - Solution architecture items are quiz and written-answer items. Nothing is executed, so the answer keys are checked by review.
 - Every solution-architecture concept uses CURRENT, so version coverage only shows that a concept has an item.
+
+## SQL Server
+
+**Status: INCOMPLETE.** 5 of 5 metrics are below the 95% target.
+
+Published items: 2. Tagged: 2. Untagged: 0. Countable concepts: 108. Versions: 2019, 2022.
+
+### Metrics
+
+| Metric | Achieved / possible | Value | Target | Status |
+|---|---|---|---|---|
+| Concept coverage | 4 / 108 | 3.7% | 95% | INCOMPLETE |
+| Question type coverage | 4 / 1512 | 0.3% | 95% | INCOMPLETE |
+| Difficulty coverage | 4 / 864 | 0.5% | 95% | INCOMPLETE |
+| Version coverage | 8 / 216 | 3.7% | 95% | INCOMPLETE |
+| Coding challenge coverage | 4 / 108 | 3.7% | 95% | INCOMPLETE |
+
+### Coverage by domain
+
+The same three headline metrics, computed over the leaves of each domain, so a finished area is not hidden by an unfinished one.
+
+| Domain | Concepts | Concept coverage | Question types | Difficulty | Status |
+|---|---|---|---|---|---|
+| T-SQL querying | 25 | 16.0% | 1.1% | 2.0% | INCOMPLETE |
+| Data modification and programmability | 12 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
+| Database design | 12 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
+| Indexing and performance | 23 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
+| Transactions and concurrency | 8 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
+| Storage, scale and data lifecycle | 9 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
+| High availability, disaster recovery and replication | 10 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
+| Security and administration | 9 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
+
+### Question formats (Level 2)
+
+| Format | Items | Concepts with the format | Concepts without |
+|---|---|---|---|
+| MCQ | 0 | 0 | 108 |
+| MULTI_SELECT | 0 | 0 | 108 |
+| FILL_BLANK | 0 | 0 | 108 |
+| TRUE_FALSE | 0 | 0 | 108 |
+| OUTPUT_PREDICTION | 0 | 0 | 108 |
+| DEBUGGING | 0 | 0 | 108 |
+| CODE_COMPLETION | 0 | 0 | 108 |
+| CODING_CHALLENGE | 2 | 4 | 104 |
+| REFACTORING | 0 | 0 | 108 |
+| SCENARIO_INTERVIEW | 0 | 0 | 108 |
+| ARCHITECTURE_REVIEW | 0 | 0 | 108 |
+| DESIGN_DECISION | 0 | 0 | 108 |
+| PRODUCTION_DIAGNOSIS | 0 | 0 | 108 |
+| CASE_STUDY | 0 | 0 | 108 |
+
+### Difficulty levels (Level 3)
+
+| Level | Source | Items | Concepts with the level | Concepts without |
+|---|---|---|---|---|
+| L1 Beginner | not produced by the mapping | 0 | 0 | 108 |
+| L2 Basic | mapped from EASY | 1 | 2 | 106 |
+| L3 Intermediate | mapped from MEDIUM | 1 | 2 | 106 |
+| L4 Advanced | mapped from HARD | 0 | 0 | 108 |
+| L5 Senior Engineer | not produced by the mapping | 0 | 0 | 108 |
+| L6 Lead Engineer | not produced by the mapping | 0 | 0 | 108 |
+| L7 Architect | not produced by the mapping | 0 | 0 | 108 |
+| L8 Engineering Manager | not produced by the mapping | 0 | 0 | 108 |
+
+### Versions
+
+| Version | Applicable concepts | Covered | Value |
+|---|---|---|---|
+| 2019 | 108 | 4 | 3.7% |
+| 2022 | 108 | 4 | 3.7% |
+
+### Missing concepts (104 of 108)
+
+
+**T-SQL querying > Retrieving data > Filtering and sorting**
+
+- `SQL_SERVER.select-processing-order` Logical query processing order [2019, 2022]
+- `SQL_SERVER.null-logic` NULL and three-valued logic [2019, 2022]
+- `SQL_SERVER.distinct-duplicates` DISTINCT and finding or removing duplicate rows [2019, 2022]
+
+**T-SQL querying > Retrieving data > Joins and set operators**
+
+- `SQL_SERVER.on-versus-where` Join conditions in ON versus filters in WHERE [2019, 2022]
+- `SQL_SERVER.semi-anti-joins` EXISTS, IN and NOT EXISTS (semi and anti joins) [2019, 2022]
+- `SQL_SERVER.apply-operator` CROSS APPLY and OUTER APPLY [2019, 2022]
+- `SQL_SERVER.set-operators` UNION, INTERSECT and EXCEPT [2019, 2022]
+
+**T-SQL querying > Aggregation and analytics > Grouping**
+
+- `SQL_SERVER.grouping-sets` GROUPING SETS, ROLLUP and CUBE [2019, 2022]
+- `SQL_SERVER.pivot-unpivot` PIVOT, UNPIVOT and conditional aggregation [2019, 2022]
+
+**T-SQL querying > Aggregation and analytics > Window functions**
+
+- `SQL_SERVER.window-ranking` ROW_NUMBER, RANK, DENSE_RANK and NTILE [2019, 2022]
+- `SQL_SERVER.window-frames` Window aggregates and ROWS or RANGE frames [2019, 2022]
+- `SQL_SERVER.lag-lead` LAG, LEAD, FIRST_VALUE and gaps and islands [2019, 2022]
+
+**T-SQL querying > Aggregation and analytics > Subqueries and table expressions**
+
+- `SQL_SERVER.subqueries` Scalar and correlated subqueries [2019, 2022]
+- `SQL_SERVER.common-table-expressions` Common table expressions [2019, 2022]
+- `SQL_SERVER.recursive-ctes` Recursive CTEs and hierarchies [2019, 2022]
+
+**T-SQL querying > Types and expressions > Data types**
+
+- `SQL_SERVER.data-type-choice` Choosing data types: exact numbers, money and Unicode text [2019, 2022]
+- `SQL_SERVER.implicit-conversion` Data type precedence and implicit conversion [2019, 2022]
+- `SQL_SERVER.datetime-handling` Date and time types, functions and range filters [2019, 2022]
+- `SQL_SERVER.string-functions` String functions, STRING_AGG and STRING_SPLIT [2019, 2022]
+- `SQL_SERVER.case-expressions` CASE, COALESCE, ISNULL, NULLIF and IIF [2019, 2022]
+- `SQL_SERVER.json-data` Storing and querying JSON [2019, 2022]
+
+**Data modification and programmability > Changing data > Modification statements**
+
+- `SQL_SERVER.insert-update-delete` INSERT, UPDATE and DELETE, including with joins [2019, 2022]
+- `SQL_SERVER.merge-upsert` MERGE and safe upsert patterns [2019, 2022]
+- `SQL_SERVER.output-clause` The OUTPUT clause [2019, 2022]
+- `SQL_SERVER.identity-and-sequences` IDENTITY, SEQUENCE and generated keys [2019, 2022]
+
+**Data modification and programmability > Programmable objects > Modules**
+
+- `SQL_SERVER.stored-procedures` Stored procedures and parameters [2019, 2022]
+- `SQL_SERVER.user-defined-functions` Scalar and table-valued functions [2019, 2022]
+- `SQL_SERVER.views` Views and their limits [2019, 2022]
+- `SQL_SERVER.triggers` AFTER and INSTEAD OF triggers [2019, 2022]
+
+**Data modification and programmability > Programmable objects > Procedural T-SQL**
+
+- `SQL_SERVER.temp-tables-table-variables` Temporary tables and table variables [2019, 2022]
+- `SQL_SERVER.error-handling` TRY CATCH, THROW and XACT_ABORT [2019, 2022]
+- `SQL_SERVER.dynamic-sql` Dynamic SQL with sp_executesql [2019, 2022]
+- `SQL_SERVER.set-based-processing` Set-based processing instead of cursors and loops [2019, 2022]
+
+**Database design > Relational modelling > Keys and constraints**
+
+- `SQL_SERVER.primary-keys` Primary keys, surrogate and natural keys [2019, 2022]
+- `SQL_SERVER.foreign-keys` Foreign keys and referential actions [2019, 2022]
+- `SQL_SERVER.unique-check-constraints` UNIQUE, CHECK and DEFAULT constraints [2019, 2022]
+- `SQL_SERVER.computed-columns` Computed columns, persisted and indexed [2019, 2022]
+- `SQL_SERVER.temporal-tables` System-versioned temporal tables [2019, 2022]
+
+**Database design > Relational modelling > Normalization**
+
+- `SQL_SERVER.normalization` Normal forms and update anomalies [2019, 2022]
+- `SQL_SERVER.denormalization` Deliberate denormalization and keeping copies correct [2019, 2022]
+- `SQL_SERVER.many-to-many` Modelling relationships and junction tables [2019, 2022]
+
+**Database design > Workload design > OLTP and OLAP**
+
+- `SQL_SERVER.oltp-design` Designing for transactional (OLTP) workloads [2019, 2022]
+- `SQL_SERVER.star-schema` Dimensional modelling: fact and dimension tables [2019, 2022]
+- `SQL_SERVER.slowly-changing-dimensions` Slowly changing dimensions [2019, 2022]
+- `SQL_SERVER.reporting-architecture` Reporting and analytics architecture away from the primary [2019, 2022]
+
+**Indexing and performance > Indexing > Rowstore indexes**
+
+- `SQL_SERVER.clustered-indexes` Clustered indexes, heaps and key choice [2019, 2022]
+- `SQL_SERVER.nonclustered-indexes` Nonclustered indexes and key lookups [2019, 2022]
+- `SQL_SERVER.covering-indexes` Covering indexes and included columns [2019, 2022]
+- `SQL_SERVER.composite-index-order` Composite index key order [2019, 2022]
+- `SQL_SERVER.filtered-indexes` Filtered indexes [2019, 2022]
+- `SQL_SERVER.indexed-views` Indexed views [2019, 2022]
+
+**Indexing and performance > Indexing > Other index structures and upkeep**
+
+- `SQL_SERVER.columnstore-indexes` Columnstore indexes [2019, 2022]
+- `SQL_SERVER.index-maintenance` Fragmentation, fill factor, rebuild and reorganize [2019, 2022]
+- `SQL_SERVER.index-strategy` Finding missing, unused and duplicate indexes [2019, 2022]
+
+**Indexing and performance > Query optimization > Plans and estimates**
+
+- `SQL_SERVER.execution-plans` Reading execution plans [2019, 2022]
+- `SQL_SERVER.sargability` Sargable predicates [2019, 2022]
+- `SQL_SERVER.statistics` Statistics and automatic updates [2019, 2022]
+- `SQL_SERVER.cardinality-estimation` Cardinality estimation errors [2019, 2022]
+- `SQL_SERVER.join-algorithms` Nested loops, hash and merge joins [2019, 2022]
+- `SQL_SERVER.memory-grants` Memory grants and spills to tempdb [2019, 2022]
+
+**Indexing and performance > Query optimization > Plan stability**
+
+- `SQL_SERVER.parameter-sniffing` Parameter sniffing [2019, 2022]
+- `SQL_SERVER.plan-cache` Plan cache, reuse and recompilation [2019, 2022]
+- `SQL_SERVER.query-store` Query Store and plan forcing [2019, 2022]
+- `SQL_SERVER.intelligent-query-processing` Intelligent query processing and compatibility level [2019, 2022]
+
+**Indexing and performance > Diagnosing performance > Investigation**
+
+- `SQL_SERVER.slow-query-investigation` Investigating a slow query [2019, 2022]
+- `SQL_SERVER.wait-statistics` Wait statistics [2019, 2022]
+- `SQL_SERVER.monitoring-dmvs` Monitoring with DMVs and Extended Events [2019, 2022]
+- `SQL_SERVER.tempdb-contention` tempdb usage and contention [2019, 2022]
+
+**Transactions and concurrency > Transactions > Transaction behaviour**
+
+- `SQL_SERVER.transactions-acid` Transactions, ACID and nesting [2019, 2022]
+- `SQL_SERVER.isolation-levels` Isolation levels and read anomalies [2019, 2022]
+- `SQL_SERVER.row-versioning` Read committed snapshot and snapshot isolation [2019, 2022]
+
+**Transactions and concurrency > Concurrency > Locks**
+
+- `SQL_SERVER.locking-escalation` Lock modes, granularity and escalation [2019, 2022]
+- `SQL_SERVER.blocking` Finding and fixing blocking [2019, 2022]
+- `SQL_SERVER.deadlocks` Deadlock analysis and prevention [2019, 2022]
+- `SQL_SERVER.optimistic-concurrency` Optimistic concurrency with rowversion [2019, 2022]
+- `SQL_SERVER.concurrent-patterns` Safe concurrent patterns: queues, counters and lock hints [2019, 2022]
+
+**Storage, scale and data lifecycle > Storage > Files and logging**
+
+- `SQL_SERVER.files-filegroups` Data files, filegroups, pages and extents [2019, 2022]
+- `SQL_SERVER.transaction-log` Write-ahead logging, log growth and truncation [2019, 2022]
+- `SQL_SERVER.data-compression` Row, page and backup compression [2019, 2022]
+- `SQL_SERVER.in-memory-oltp` Memory-optimized tables [2019, 2022]
+
+**Storage, scale and data lifecycle > Large data > Lifecycle and scale**
+
+- `SQL_SERVER.table-partitioning` Table partitioning and partition switching [2019, 2022]
+- `SQL_SERVER.data-archival` Data archival and retention [2019, 2022]
+- `SQL_SERVER.batch-modifications` Batching large data changes [2019, 2022]
+- `SQL_SERVER.bulk-loading` Bulk loading and minimal logging [2019, 2022]
+- `SQL_SERVER.database-scaling` Scaling a database up, out and across shards [2019, 2022]
+
+**High availability, disaster recovery and replication > Protection > Backup and recovery**
+
+- `SQL_SERVER.recovery-models` Recovery models [2019, 2022]
+- `SQL_SERVER.backup-restore` Full, differential and log backups and point-in-time restore [2019, 2022]
+- `SQL_SERVER.integrity-checks` Corruption detection and DBCC CHECKDB [2019, 2022]
+- `SQL_SERVER.rpo-rto` Recovery objectives and disaster recovery planning [2019, 2022]
+
+**High availability, disaster recovery and replication > Availability > High availability**
+
+- `SQL_SERVER.availability-groups` Always On availability groups [2019, 2022]
+- `SQL_SERVER.failover-clustering` Failover cluster instances [2019, 2022]
+- `SQL_SERVER.log-shipping` Log shipping [2019, 2022]
+
+**High availability, disaster recovery and replication > Availability > Data movement**
+
+- `SQL_SERVER.replication` Snapshot, transactional and merge replication [2019, 2022]
+- `SQL_SERVER.change-data-capture` Change tracking and change data capture [2019, 2022]
+- `SQL_SERVER.zero-downtime-migrations` Schema changes and migrations with little downtime [2019, 2022]
+
+**Security and administration > Security > Access control**
+
+- `SQL_SERVER.logins-users-roles` Logins, users and roles [2019, 2022]
+- `SQL_SERVER.permissions-schemas` Permissions, schemas and ownership chaining [2019, 2022]
+- `SQL_SERVER.sql-injection` SQL injection prevention [2019, 2022]
+- `SQL_SERVER.row-level-security` Row-level security [2019, 2022]
+
+**Security and administration > Security > Data protection**
+
+- `SQL_SERVER.encryption` TDE, Always Encrypted and connection encryption [2019, 2022]
+- `SQL_SERVER.data-masking` Dynamic data masking [2019, 2022]
+- `SQL_SERVER.auditing` SQL Server Audit and change accountability [2019, 2022]
+
+**Security and administration > Administration > Operations**
+
+- `SQL_SERVER.agent-jobs` SQL Server Agent jobs, alerts and maintenance [2019, 2022]
+- `SQL_SERVER.server-configuration` Instance configuration: memory, parallelism and tempdb files [2019, 2022]
+
+### Not measurable yet
+
+- Levels L1 and L5 to L8 are recorded only when an item declares `level` explicitly. Items without it map EASY to L2, MEDIUM to L3 and HARD to L4, so older items never reach L1 or L5 to L8.
+- The server still has three difficulty values. A declared level must agree with its difficulty (L1, L2 EASY; L3 MEDIUM; L4 to L8 HARD), so the app shows EASY, MEDIUM or HARD, not the finer level.
+- Formats other than the quiz types, coding and scenario are written-answer or java-driver items whose `type` names the format. The `type` is a label: nothing checks that the item really is a debugging or refactoring exercise except review.
+- Level 5 practical dimensions (debugging, optimisation, performance, code review, security, production support) are not recorded per item.
+- Level 6 interview company styles and categories are not recorded per item.
+- Level 8 learner analytics (mastery, accuracy and retention trends) are not implemented, so no learner data is measured here.
+- Level 9 quality rules: the validator checks schema, ids, hidden-test leaks and tag validity. It does not check duplicates in meaning, ambiguity, realism or factual currency.
+- Level 20 (15-dimension matrix) is not recorded per item.
+- Tags are declared by the author. The audit checks that a tag exists and that its versions apply. It cannot check that a question really exercises the concept.
+- Published items without tags are excluded from every metric. Their count is shown per technology.
+- The sql-server-docker grader runs SQL Server 2022 only, so 2019 claims are not verified by execution.
+- Graded items compare one result set from one data set in one session. They cannot show blocking or deadlocks, cannot use server-level permissions, and do not check performance or plans.
+- Quiz and written-answer items are not executed, so their answer keys are checked by review.

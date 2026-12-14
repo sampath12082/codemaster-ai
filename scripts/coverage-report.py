@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Coverage audit for Java, Spring Boot, AWS and Distributed systems.
+Coverage audit for Java, Spring Boot, AWS, Distributed systems, Solution architecture and SQL Server.
 
 Reads every item under content/ and the concept maps under coverage/, then writes
 docs/COVERAGE_REPORT.md: concept, question type, difficulty and version coverage per technology,
@@ -31,7 +31,8 @@ import coverage_model as cm  # noqa: E402
 REPO_ROOT = cm.REPO_ROOT
 DEFAULT_OUT = REPO_ROOT / "docs" / "COVERAGE_REPORT.md"
 TECHNOLOGIES = (("JAVA", "Java"), ("SPRING_BOOT", "Spring Boot"), ("AWS", "AWS"),
-                ("DISTRIBUTED_SYSTEMS", "Distributed systems"), ("SOLUTION_ARCHITECTURE", "Solution architecture"))
+                ("DISTRIBUTED_SYSTEMS", "Distributed systems"), ("SOLUTION_ARCHITECTURE", "Solution architecture"),
+                ("SQL_SERVER", "SQL Server"))
 
 NOT_MEASURABLE_COMMON = (
     "Levels L1 and L5 to L8 are recorded only when an item declares `level` explicitly. Items without it map "
@@ -83,6 +84,12 @@ NOT_MEASURABLE_BY_TECH = {
     "SOLUTION_ARCHITECTURE": (
         "Solution architecture items are quiz and written-answer items. Nothing is executed, so the answer keys are checked by review.",
         "Every solution-architecture concept uses CURRENT, so version coverage only shows that a concept has an item.",
+    ),
+    "SQL_SERVER": (
+        "The sql-server-docker grader runs SQL Server 2022 only, so 2019 claims are not verified by execution.",
+        "Graded items compare one result set from one data set in one session. They cannot show blocking or "
+        "deadlocks, cannot use server-level permissions, and do not check performance or plans.",
+        "Quiz and written-answer items are not executed, so their answer keys are checked by review.",
     ),
 }
 
