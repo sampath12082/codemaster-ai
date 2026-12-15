@@ -1,0 +1,61 @@
+id: python-2379-restricted-unpickler
+technology: PYTHON
+versions:
+- '3.9'
+- '3.10'
+- '3.11'
+- '3.12'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Restricted Unpickler
+skills:
+- pickle
+- untrusted-data
+- code-execution
+objectives:
+- Allow only plain containers when unpickling.
+signature: def restricted_loads(blob)
+statement: Write `restricted_loads(blob)`. Use a pickle.Unpickler subclass whose find_class always raises pickle.UnpicklingError, so only plain data (lists, dicts, numbers, strings) can load. Return the loaded value, or None if loading raises UnpicklingError.
+constraints:
+- Use only the Python standard library.
+- Keep the function name and parameters as given.
+examples:
+- input: restricted_loads(b'(lp0\nI1\naI2\naI3\na.')
+  output: '[1, 2, 3]'
+reference_links:
+- https://docs.python.org/3/library/pickle.html
+- https://docs.python.org/3/library/json.html
+- https://docs.python.org/3/library/security_warnings.html
+concepts:
+- PYTHON.unsafe-deserialization
+tests:
+- args: b'(lp0\nI1\naI2\naI3\na.'
+  expected: '[1, 2, 3]'
+  hidden: false
+- args: b"cos\nsystem\n(S'echo hi'\ntR."
+  expected: None
+  hidden: false
+- args: b'(dp0\nVa\np1\nI1\ns.'
+  expected: '{''a'': 1}'
+  hidden: true
+- args: b"cbuiltins\neval\n(S'1+1'\ntR."
+  expected: None
+  hidden: true
+reference_solution: |
+  import io
+  import pickle
+
+
+  class _Plain(pickle.Unpickler):
+      def find_class(self, module, name):
+          raise pickle.UnpicklingError("blocked: " + module + "." + name)
+
+
+  def restricted_loads(blob):
+      try:
+          return _Plain(io.BytesIO(blob)).load()
+      except pickle.UnpicklingError:
+          return None
+grader: python-unittest
+status: PUBLISHED

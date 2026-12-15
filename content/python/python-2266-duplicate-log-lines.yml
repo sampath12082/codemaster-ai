@@ -1,0 +1,91 @@
+id: python-2266-duplicate-log-lines
+technology: PYTHON
+versions:
+- '3.9'
+- '3.10'
+- '3.11'
+- '3.12'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Duplicate Log Lines
+skills:
+- loggers
+- handlers
+- levels
+objectives:
+- Fix handlers added on every call.
+signature: def lines(msg, times)
+statement: |-
+  `lines(msg, times)` calls a helper `emit(msg)` that logs the message to a stream, `times` times, and returns how many lines were written. The helper adds a new handler on every call, so lines are repeated more and more. Fix it so the handler is added only once.
+
+  Fix this code:
+
+  ```python
+  import io
+  import logging
+
+
+  def lines(msg, times):
+      stream = io.StringIO()
+      logger = logging.getLogger("dup_demo_" + str(id(stream)))
+      logger.propagate = False
+      logger.setLevel(logging.INFO)
+
+      def emit(m):
+          logger.addHandler(logging.StreamHandler(stream))
+          logger.info(m)
+
+      for _ in range(times):
+          emit(msg)
+      n = len(stream.getvalue().splitlines())
+      logger.handlers.clear()
+      return n
+  ```
+constraints:
+- Use only the Python standard library.
+- Keep the function name and parameters as given.
+examples:
+- input: lines('a', 1)
+  output: '1'
+reference_links:
+- https://docs.python.org/3/library/logging.html
+- https://docs.python.org/3/howto/logging.html
+concepts:
+- PYTHON.logging
+tests:
+- args: '''a'', 1'
+  expected: '1'
+  hidden: false
+- args: '''b'', 2'
+  expected: '2'
+  hidden: false
+- args: '''c'', 3'
+  expected: '3'
+  hidden: true
+- args: '''d'', 4'
+  expected: '4'
+  hidden: true
+reference_solution: |
+  import io
+  import logging
+
+
+  def lines(msg, times):
+      stream = io.StringIO()
+      logger = logging.getLogger("dup_demo_" + str(id(stream)))
+      logger.propagate = False
+      logger.setLevel(logging.INFO)
+
+      def emit(m):
+          if not logger.handlers:
+              logger.addHandler(logging.StreamHandler(stream))
+          logger.info(m)
+
+      for _ in range(times):
+          emit(msg)
+      n = len(stream.getvalue().splitlines())
+      logger.handlers.clear()
+      return n
+grader: python-unittest
+status: PUBLISHED

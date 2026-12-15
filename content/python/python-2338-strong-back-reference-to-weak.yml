@@ -1,0 +1,91 @@
+id: python-2338-strong-back-reference-to-weak
+technology: PYTHON
+versions:
+- '3.9'
+- '3.10'
+- '3.11'
+- '3.12'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Strong Back Reference to Weak
+skills:
+- refcount
+- cycles
+- gc-module
+objectives:
+- Break a cycle with a weak reference.
+signature: def parent_name(name)
+statement: |-
+  A child holds a strong reference to its parent, making a cycle. Use weakref.ref for the parent, and keep what `parent_name` returns: the name of the parent as seen from the child.
+
+  Refactor this code without changing what it returns:
+
+  ```python
+  class Node:
+      def __init__(self, name):
+          self.name = name
+          self.children = []
+          self.parent = None
+
+      def add(self, child):
+          child.parent = self
+          self.children.append(child)
+
+
+  def parent_name(name):
+      p = Node(name)
+      c = Node("child")
+      p.add(c)
+      return c.parent.name
+  ```
+constraints:
+- Use only the Python standard library.
+- Keep the function name and parameters as given.
+examples:
+- input: parent_name('root')
+  output: '''root'''
+reference_links:
+- https://docs.python.org/3/library/gc.html
+- https://docs.python.org/3/reference/datamodel.html
+concepts:
+- PYTHON.garbage-collection
+tests:
+- args: '''root'''
+  expected: '''root'''
+  hidden: false
+- args: '''a'''
+  expected: '''a'''
+  hidden: false
+- args: '''tree'''
+  expected: '''tree'''
+  hidden: true
+- args: '''x1'''
+  expected: '''x1'''
+  hidden: true
+reference_solution: |
+  import weakref
+
+
+  class Node:
+      def __init__(self, name):
+          self.name = name
+          self.children = []
+          self._parent = None
+
+      def add(self, child):
+          child._parent = weakref.ref(self)
+          self.children.append(child)
+
+      @property
+      def parent(self):
+          return self._parent() if self._parent else None
+
+
+  def parent_name(name):
+      p = Node(name)
+      c = Node("child")
+      p.add(c)
+      return c.parent.name
+grader: python-unittest
+status: PUBLISHED
