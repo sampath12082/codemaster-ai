@@ -1,0 +1,35 @@
+id: python-1027-cache-poisoning-in-a-shared-helper
+technology: PYTHON
+versions:
+- '3.9'
+- '3.10'
+- '3.11'
+- '3.12'
+type: CASE_STUDY
+difficulty: HARD
+level: L8
+title: Cache Poisoning in a Shared Helper
+skills:
+- mutability
+- tuples
+- lists
+objectives:
+- Analyse an incident caused by mutating a cached object.
+statement: A pricing helper is wrapped in functools.lru_cache and returns a list of fees. One caller sorts the result in place for display, and other callers then get fees in the wrong order. Write the incident analysis.
+examples:
+- input: 'Scenario: Cache Poisoning in a Shared Helper'
+  output: A reasoned answer with the decision, the evidence, the risks and how success is checked
+reference_links:
+- https://docs.python.org/3/reference/datamodel.html#objects-values-and-types
+- https://docs.python.org/3/tutorial/datastructures.html
+concepts:
+- PYTHON.mutability
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  What happened: lru_cache returns the same list object for the same arguments. The caller's in-place sort changed the cached object, so every later caller saw the sorted order, and some code relied on the original order.
+  Detection: wrong values appeared only after the display code ran, so the fault depended on call order and was hard to reproduce.
+  Fix: return a tuple of fees from the cached function, and sort with sorted(fees) where needed.
+  Process changes: a review rule that cached functions return immutable values, a unit test that calls the function, mutates the result if possible, and calls it again, and a lint rule for in-place sorts on cached results.
+  Success measure: no ordering incidents over the next quarter and a test that fails if the cached function returns a list.
+grader: manual-review
+status: PUBLISHED
