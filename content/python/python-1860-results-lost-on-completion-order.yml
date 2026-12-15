@@ -1,0 +1,78 @@
+id: python-1860-results-lost-on-completion-order
+technology: PYTHON
+versions:
+- '3.9'
+- '3.10'
+- '3.11'
+- '3.12'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Results Lost on Completion Order
+skills:
+- thread-pool
+- futures
+- concurrent
+objectives:
+- Fix results that come back in the wrong order.
+signature: def doubled(nums)
+statement: |-
+  `doubled(nums)` should return each number doubled in input order, but it returns them in completion order, which varies. Fix it.
+
+  Fix this code:
+
+  ```python
+  from concurrent.futures import ThreadPoolExecutor, as_completed
+  import time
+
+
+  def work(n):
+      time.sleep((10 - n) * 0.002 if n < 10 else 0)
+      return n * 2
+
+
+  def doubled(nums):
+      with ThreadPoolExecutor(4) as pool:
+          futures = [pool.submit(work, n) for n in nums]
+          return [f.result() for f in as_completed(futures)]
+  ```
+constraints:
+- Use only the Python standard library.
+- Keep the function name and parameters as given.
+examples:
+- input: doubled([1, 2, 3])
+  output: '[2, 4, 6]'
+reference_links:
+- https://docs.python.org/3/library/concurrent.futures.html
+- https://docs.python.org/3/library/concurrent.futures.html#threadpoolexecutor
+concepts:
+- PYTHON.executors
+tests:
+- args: '[1, 2, 3]'
+  expected: '[2, 4, 6]'
+  hidden: false
+- args: '[]'
+  expected: '[]'
+  hidden: false
+- args: '[9, 8, 7]'
+  expected: '[18, 16, 14]'
+  hidden: true
+- args: '[0, 5, 10, 15]'
+  expected: '[0, 10, 20, 30]'
+  hidden: true
+reference_solution: |
+  from concurrent.futures import ThreadPoolExecutor
+  import time
+
+
+  def work(n):
+      time.sleep((10 - n) * 0.002 if n < 10 else 0)
+      return n * 2
+
+
+  def doubled(nums):
+      with ThreadPoolExecutor(4) as pool:
+          futures = [pool.submit(work, n) for n in nums]
+          return [f.result() for f in futures]
+grader: python-unittest
+status: PUBLISHED

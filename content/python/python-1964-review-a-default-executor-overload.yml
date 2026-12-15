@@ -1,0 +1,35 @@
+id: python-1964-review-a-default-executor-overload
+technology: PYTHON
+versions:
+- '3.9'
+- '3.10'
+- '3.11'
+- '3.12'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review a Default Executor Overload
+skills:
+- event-loop
+- executor
+- to-thread
+objectives:
+- Review heavy use of to_thread.
+statement: Every handler calls asyncio.to_thread for a blocking driver, and under load the service slows down although CPU is low. Review it.
+examples:
+- input: 'Scenario: Review a Default Executor Overload'
+  output: A reasoned answer with the decision, the evidence, the risks and how success is checked
+reference_links:
+- https://docs.python.org/3/library/asyncio-dev.html
+- https://docs.python.org/3/library/asyncio-eventloop.html
+- https://docs.python.org/3/library/asyncio-task.html
+concepts:
+- PYTHON.blocking-the-loop
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Problem: to_thread uses the loop's default executor with a limited number of threads, so many slow calls queue behind each other and different features compete for the same threads.
+  Fix: give the blocking driver its own bounded executor sized to the database's connection limit, add timeouts, and apply backpressure (return an error when the queue is full).
+  Better: use an async driver where available.
+  Check: metrics for queue wait time and a load test.
+grader: manual-review
+status: PUBLISHED

@@ -1,0 +1,84 @@
+id: python-1848-polling-loop-to-event
+technology: PYTHON
+versions:
+- '3.9'
+- '3.10'
+- '3.11'
+- '3.12'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Polling Loop to Event
+skills:
+- queue
+- event
+- condition
+- producer-consumer
+objectives:
+- Replace sleep-polling with an Event.
+signature: def run(value)
+statement: |-
+  The function waits for a flag by sleeping in a loop. Use an Event with wait so it wakes immediately, and keep the result.
+
+  Refactor this code without changing what it returns:
+
+  ```python
+  import threading
+  import time
+
+
+  def run(value):
+      flag = []
+      box = []
+
+      def work():
+          box.append(value)
+          flag.append(True)
+
+      threading.Thread(target=work).start()
+      while not flag:
+          time.sleep(0.01)
+      return box[0]
+  ```
+constraints:
+- Use only the Python standard library.
+- Keep the function name and parameters as given.
+examples:
+- input: run(5)
+  output: '5'
+reference_links:
+- https://docs.python.org/3/library/queue.html
+- https://docs.python.org/3/library/threading.html#event-objects
+- https://docs.python.org/3/library/threading.html#condition-objects
+concepts:
+- PYTHON.thread-coordination
+tests:
+- args: '5'
+  expected: '5'
+  hidden: false
+- args: '0'
+  expected: '0'
+  hidden: false
+- args: '-3'
+  expected: '-3'
+  hidden: true
+- args: '42'
+  expected: '42'
+  hidden: true
+reference_solution: |
+  import threading
+
+
+  def run(value):
+      ready = threading.Event()
+      box = []
+
+      def work():
+          box.append(value)
+          ready.set()
+
+      threading.Thread(target=work).start()
+      ready.wait(5)
+      return box[0]
+grader: python-unittest
+status: PUBLISHED

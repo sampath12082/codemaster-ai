@@ -1,0 +1,92 @@
+id: python-1958-blocking-sleep-in-a-coroutine
+technology: PYTHON
+versions:
+- '3.9'
+- '3.10'
+- '3.11'
+- '3.12'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Blocking Sleep in a Coroutine
+skills:
+- event-loop
+- executor
+- to-thread
+objectives:
+- Fix a coroutine that blocks the loop.
+signature: def ticks(n)
+statement: |-
+  `ticks(n)` runs two coroutines at once, and counts how many beats happen during a short wait. The wait uses time.sleep, so the beats never happen. Fix it to use a call that lets the loop run.
+
+  Fix this code:
+
+  ```python
+  import asyncio
+  import time
+
+
+  async def beat(log, n):
+      for i in range(n):
+          log.append(i)
+          time.sleep(0.001)
+
+
+  async def _run(n):
+      log = []
+      t = asyncio.create_task(beat(log, n))
+      time.sleep(0.3)
+      await t
+      return len(log) == n and len(log) > 20
+
+
+  def ticks(n):
+      return asyncio.run(_run(n))
+  ```
+constraints:
+- Use only the Python standard library.
+- Keep the function name and parameters as given.
+examples:
+- input: ticks(2)
+  output: 'True'
+reference_links:
+- https://docs.python.org/3/library/asyncio-dev.html
+- https://docs.python.org/3/library/asyncio-eventloop.html
+- https://docs.python.org/3/library/asyncio-task.html
+concepts:
+- PYTHON.blocking-the-loop
+tests:
+- args: '2'
+  expected: 'True'
+  hidden: false
+- args: '3'
+  expected: 'True'
+  hidden: false
+- args: '5'
+  expected: 'True'
+  hidden: true
+- args: '8'
+  expected: 'True'
+  hidden: true
+reference_solution: |
+  import asyncio
+
+
+  async def beat(log, n):
+      for i in range(n):
+          log.append(i)
+          await asyncio.sleep(0.001)
+
+
+  async def _run(n):
+      log = []
+      t = asyncio.create_task(beat(log, n))
+      await asyncio.sleep(0.2)
+      await t
+      return len(log) == n
+
+
+  def ticks(n):
+      return asyncio.run(_run(n))
+grader: python-unittest
+status: PUBLISHED

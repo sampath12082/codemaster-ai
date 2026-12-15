@@ -1,0 +1,63 @@
+id: python-1931-count-the-failures
+technology: PYTHON
+versions:
+- '3.11'
+- '3.12'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Count the Failures
+skills:
+- structured-concurrency
+- taskgroup
+- exception-group
+objectives:
+- Handle an ExceptionGroup from a group.
+signature: def count_errors(nums)
+statement: Write `count_errors(nums)`. Use a TaskGroup with a child for each number that returns 10 // n (zero raises ZeroDivisionError). Return the number of ZeroDivisionError exceptions the group reported. If nothing failed, return 0. (Siblings are cancelled on the first failure, so give each child no await before it fails, and count what the group reports.)
+constraints:
+- Use only the Python standard library.
+- Keep the function name and parameters as given.
+examples:
+- input: count_errors([1, 2])
+  output: '0'
+reference_links:
+- https://docs.python.org/3/library/asyncio-task.html
+concepts:
+- PYTHON.task-groups
+tests:
+- args: '[1, 2]'
+  expected: '0'
+  hidden: false
+- args: '[0]'
+  expected: '1'
+  hidden: false
+- args: '[5, 0]'
+  expected: '1'
+  hidden: true
+- args: '[0, 0, 0]'
+  expected: '3'
+  hidden: true
+reference_solution: |
+  import asyncio
+
+
+  async def one(n):
+      return 10 // n
+
+
+  async def _run(nums):
+      found = 0
+      try:
+          async with asyncio.TaskGroup() as tg:
+              for n in nums:
+                  tg.create_task(one(n))
+      except* ZeroDivisionError as eg:
+          found = len(eg.exceptions)
+      return found
+
+
+  def count_errors(nums):
+      return asyncio.run(_run(nums))
+grader: python-unittest
+status: PUBLISHED

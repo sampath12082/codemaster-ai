@@ -1,0 +1,89 @@
+id: python-1930-sibling-keeps-running
+technology: PYTHON
+versions:
+- '3.11'
+- '3.12'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Sibling Keeps Running
+skills:
+- structured-concurrency
+- taskgroup
+- exception-group
+objectives:
+- Fix error handling around concurrent tasks.
+signature: def run(items)
+statement: |-
+  `run(items)` should return the list of items doubled, or the string 'failed' if any item is negative. The old code used gather with return_exceptions=True, so error objects ended up inside the result list and the siblings of a failed task kept running. Use a TaskGroup, so siblings are cancelled, and return 'failed' when the group raises.
+
+  Fix this code:
+
+  ```python
+  import asyncio
+
+
+  async def work(n):
+      await asyncio.sleep(0)
+      if n < 0:
+          raise ValueError(n)
+      return n * 2
+
+
+  async def _run(items):
+      return await asyncio.gather(*(work(n) for n in items), return_exceptions=True)
+
+
+  def run(items):
+      return list(asyncio.run(_run(items)))
+  ```
+constraints:
+- Use only the Python standard library.
+- Keep the function name and parameters as given.
+examples:
+- input: run([1, 2])
+  output: '[2, 4]'
+reference_links:
+- https://docs.python.org/3/library/asyncio-task.html
+concepts:
+- PYTHON.task-groups
+tests:
+- args: '[1, 2]'
+  expected: '[2, 4]'
+  hidden: false
+- args: '[]'
+  expected: '[]'
+  hidden: false
+- args: '[3, -1, 4]'
+  expected: '''failed'''
+  hidden: true
+- args: '[-7]'
+  expected: '''failed'''
+  hidden: true
+reference_solution: |
+  import asyncio
+
+
+  async def work(n):
+      await asyncio.sleep(0)
+      if n < 0:
+          raise ValueError(n)
+      return n * 2
+
+
+  async def _run(items):
+      outcome = None
+      try:
+          async with asyncio.TaskGroup() as tg:
+              tasks = [tg.create_task(work(n)) for n in items]
+      except* ValueError:
+          outcome = "failed"
+      if outcome:
+          return outcome
+      return [t.result() for t in tasks]
+
+
+  def run(items):
+      return asyncio.run(_run(items))
+grader: python-unittest
+status: PUBLISHED
