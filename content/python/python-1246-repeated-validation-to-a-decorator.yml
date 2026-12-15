@@ -1,0 +1,91 @@
+id: python-1246-repeated-validation-to-a-decorator
+technology: PYTHON
+versions:
+- '3.9'
+- '3.10'
+- '3.11'
+- '3.12'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Repeated Validation to a Decorator
+skills:
+- decorators
+- functions
+- metadata
+objectives:
+- Move duplicated checks into a decorator.
+signature: def compute(op, a, b)
+statement: |-
+  Two functions repeat the same validation. Move it into a decorator and keep the results.
+
+  Refactor this code without changing what it returns:
+
+  ```python
+  def add(a, b):
+      if a < 0 or b < 0:
+          return "invalid"
+      return a + b
+
+
+  def mul(a, b):
+      if a < 0 or b < 0:
+          return "invalid"
+      return a * b
+
+
+  def compute(op, a, b):
+      return {"add": add, "mul": mul}[op](a, b)
+  ```
+constraints:
+- Use only the Python standard library.
+- Keep the function name and parameters as given.
+examples:
+- input: compute('add', 2, 3)
+  output: '5'
+reference_links:
+- https://docs.python.org/3/glossary.html#term-decorator
+- https://docs.python.org/3/library/functools.html
+- https://docs.python.org/3/reference/compound_stmts.html#function-definitions
+concepts:
+- PYTHON.decorators
+tests:
+- args: '''add'', 2, 3'
+  expected: '5'
+  hidden: false
+- args: '''mul'', 4, 5'
+  expected: '20'
+  hidden: false
+- args: '''add'', -1, 2'
+  expected: '''invalid'''
+  hidden: true
+- args: '''mul'', 3, -3'
+  expected: '''invalid'''
+  hidden: true
+reference_solution: |
+  import functools
+
+
+  def non_negative(func):
+      @functools.wraps(func)
+      def wrapper(a, b):
+          if a < 0 or b < 0:
+              return "invalid"
+          return func(a, b)
+      return wrapper
+
+
+  @non_negative
+  def add(a, b):
+      return a + b
+
+
+  @non_negative
+  def mul(a, b):
+      return a * b
+
+
+  def compute(op, a, b):
+      return {"add": add, "mul": mul}[op](a, b)
+grader: python-unittest
+status: PUBLISHED
