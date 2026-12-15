@@ -1,0 +1,81 @@
+id: python-1988-unbounded-burst-to-semaphore
+technology: PYTHON
+versions:
+- '3.9'
+- '3.10'
+- '3.11'
+- '3.12'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Unbounded Burst to Semaphore
+skills:
+- limits
+- queue
+- flow-control
+objectives:
+- Limit a burst of coroutines.
+signature: def total(nums)
+statement: |-
+  All jobs start at once. Limit them with a semaphore of size 3 and keep the results of `total`.
+
+  Refactor this code without changing what it returns:
+
+  ```python
+  import asyncio
+
+
+  async def _run(nums):
+      async def job(n):
+          await asyncio.sleep(0)
+          return n
+
+      return sum(await asyncio.gather(*(job(n) for n in nums)))
+
+
+  def total(nums):
+      return asyncio.run(_run(nums))
+  ```
+constraints:
+- Use only the Python standard library.
+- Keep the function name and parameters as given.
+examples:
+- input: total([1, 2, 3])
+  output: '6'
+reference_links:
+- https://docs.python.org/3/library/asyncio-sync.html
+- https://docs.python.org/3/library/asyncio-queue.html
+concepts:
+- PYTHON.async-backpressure
+tests:
+- args: '[1, 2, 3]'
+  expected: '6'
+  hidden: false
+- args: '[]'
+  expected: '0'
+  hidden: false
+- args: '[4, 5, 6, 7, 8]'
+  expected: '30'
+  hidden: true
+- args: '[10, 10, 10, 10]'
+  expected: '40'
+  hidden: true
+reference_solution: |
+  import asyncio
+
+
+  async def _run(nums):
+      sem = asyncio.Semaphore(3)
+
+      async def job(n):
+          async with sem:
+              await asyncio.sleep(0)
+              return n
+
+      return sum(await asyncio.gather(*(job(n) for n in nums)))
+
+
+  def total(nums):
+      return asyncio.run(_run(nums))
+grader: python-unittest
+status: PUBLISHED

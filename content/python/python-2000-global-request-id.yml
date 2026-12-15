@@ -1,0 +1,87 @@
+id: python-2000-global-request-id
+technology: PYTHON
+versions:
+- '3.9'
+- '3.10'
+- '3.11'
+- '3.12'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Global Request Id
+skills:
+- per-task-state
+- request-id
+- propagation
+objectives:
+- Fix a request id that leaks between requests.
+signature: def ids(names)
+statement: |-
+  `ids(names)` runs one coroutine per name that stores the name as the current id, waits, and returns the id it sees. It uses a module global and returns the wrong ids. Fix it with a ContextVar.
+
+  Fix this code:
+
+  ```python
+  import asyncio
+
+  current = None
+
+
+  async def handle(name):
+      global current
+      current = name
+      await asyncio.sleep(0.01)
+      return current
+
+
+  async def _run(names):
+      return await asyncio.gather(*(handle(n) for n in names))
+
+
+  def ids(names):
+      return list(asyncio.run(_run(names)))
+  ```
+constraints:
+- Use only the Python standard library.
+- Keep the function name and parameters as given.
+examples:
+- input: ids(['a', 'b'])
+  output: '[''a'', ''b'']'
+reference_links:
+- https://docs.python.org/3/library/contextvars.html
+concepts:
+- PYTHON.context-variables
+tests:
+- args: '[''a'', ''b'']'
+  expected: '[''a'', ''b'']'
+  hidden: false
+- args: '[]'
+  expected: '[]'
+  hidden: false
+- args: '[''x'', ''y'', ''z'']'
+  expected: '[''x'', ''y'', ''z'']'
+  hidden: true
+- args: '[''p'', ''q'', ''r'', ''s'']'
+  expected: '[''p'', ''q'', ''r'', ''s'']'
+  hidden: true
+reference_solution: |
+  import asyncio
+  import contextvars
+
+  current = contextvars.ContextVar("current", default=None)
+
+
+  async def handle(name):
+      current.set(name)
+      await asyncio.sleep(0.01)
+      return current.get()
+
+
+  async def _run(names):
+      return await asyncio.gather(*(handle(n) for n in names))
+
+
+  def ids(names):
+      return list(asyncio.run(_run(names)))
+grader: python-unittest
+status: PUBLISHED

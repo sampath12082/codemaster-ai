@@ -1,0 +1,34 @@
+id: python-1977-generator-not-closed
+technology: PYTHON
+versions:
+- '3.9'
+- '3.10'
+- '3.11'
+- '3.12'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Generator Not Closed
+skills:
+- async-for
+- async-generator
+- aiter
+objectives:
+- Diagnose leaked resources from abandoned async generators.
+statement: After a rollout, the service slowly runs out of database connections. Code that stops reading a result stream early with break was added in the same release. Diagnose and fix.
+examples:
+- input: 'Scenario: Generator Not Closed'
+  output: A reasoned answer with the decision, the evidence, the risks and how success is checked
+reference_links:
+- https://docs.python.org/3/reference/compound_stmts.html#the-async-for-statement
+- https://docs.python.org/3/reference/datamodel.html#asynchronous-iterators
+concepts:
+- PYTHON.async-iteration
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: breaking out of async for leaves the async generator suspended, so its finally block does not run until the garbage collector or the loop's shutdown hook closes it. The connection stays checked out meanwhile.
+  Evidence: connections in use grow with each early exit, and the generator frame is alive in a heap or task dump.
+  Fix: close the generator explicitly with contextlib.aclosing (async with aclosing(gen()) as g), or make the connection an async context manager outside the generator.
+  Prevention: a test that breaks early and asserts the connection is returned.
+grader: manual-review
+status: PUBLISHED

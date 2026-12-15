@@ -1,0 +1,80 @@
+id: python-2002-passing-a-parameter-everywhere-to-a-context-variable
+technology: PYTHON
+versions:
+- '3.9'
+- '3.10'
+- '3.11'
+- '3.12'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Passing a Parameter Everywhere to a Context Variable
+skills:
+- per-task-state
+- request-id
+- propagation
+objectives:
+- Replace a parameter threaded through calls.
+signature: def run(trace_id)
+statement: |-
+  The `trace_id` argument is passed through three functions only so the last one can use it. Keep it in a ContextVar instead (the public `run(trace_id)` stays), and keep the results.
+
+  Refactor this code without changing what it returns:
+
+  ```python
+  def leaf(trace_id):
+      return "done:" + trace_id
+
+
+  def middle(trace_id):
+      return leaf(trace_id)
+
+
+  def run(trace_id):
+      return middle(trace_id)
+  ```
+constraints:
+- Use only the Python standard library.
+- Keep the function name and parameters as given.
+examples:
+- input: run('t1')
+  output: '''done:t1'''
+reference_links:
+- https://docs.python.org/3/library/contextvars.html
+concepts:
+- PYTHON.context-variables
+tests:
+- args: '''t1'''
+  expected: '''done:t1'''
+  hidden: false
+- args: '''abc'''
+  expected: '''done:abc'''
+  hidden: false
+- args: '''zz9'''
+  expected: '''done:zz9'''
+  hidden: true
+- args: '''k7'''
+  expected: '''done:k7'''
+  hidden: true
+reference_solution: |
+  import contextvars
+
+  trace = contextvars.ContextVar("trace")
+
+
+  def leaf():
+      return "done:" + trace.get()
+
+
+  def middle():
+      return leaf()
+
+
+  def run(trace_id):
+      token = trace.set(trace_id)
+      try:
+          return middle()
+      finally:
+          trace.reset(token)
+grader: python-unittest
+status: PUBLISHED

@@ -1,0 +1,101 @@
+id: python-2014-stale-module-after-edit
+technology: PYTHON
+versions:
+- '3.9'
+- '3.10'
+- '3.11'
+- '3.12'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Stale Module After Edit
+skills:
+- sys-path
+- module-cache
+- importlib
+objectives:
+- Fix code that keeps using an old module.
+signature: def versions(code_a, code_b)
+statement: |-
+  `versions(code_a, code_b)` writes a module with the first source, imports it, rewrites the file with the second source and imports it again. It should return the `VALUE` seen after each import, but the second import still shows the old value. Fix it so that the new code is loaded.
+
+  Fix this code:
+
+  ```python
+  import importlib
+  import os
+  import sys
+  import tempfile
+
+
+  def versions(code_a, code_b):
+      seen = []
+      sys.dont_write_bytecode = True  # no .pyc files, so a quick rewrite is always compiled again
+      with tempfile.TemporaryDirectory() as d:
+          path = os.path.join(d, "hot_mod_demo.py")
+          sys.path.insert(0, d)
+          try:
+              for code in (code_a, code_b):
+                  with open(path, "w") as fh:
+                      fh.write(code)
+                  mod = importlib.import_module("hot_mod_demo")
+                  seen.append(mod.VALUE)
+          finally:
+              sys.path.remove(d)
+              sys.modules.pop("hot_mod_demo", None)
+      return seen
+  ```
+constraints:
+- Use only the Python standard library.
+- Keep the function name and parameters as given.
+examples:
+- input: versions('VALUE = 1', 'VALUE = 2')
+  output: '[1, 2]'
+reference_links:
+- https://docs.python.org/3/reference/import.html
+- https://docs.python.org/3/library/importlib.html
+- https://docs.python.org/3/tutorial/modules.html
+concepts:
+- PYTHON.import-system
+tests:
+- args: '''VALUE = 1'', ''VALUE = 2'''
+  expected: '[1, 2]'
+  hidden: false
+- args: '''VALUE = 5'', ''VALUE = 6'''
+  expected: '[5, 6]'
+  hidden: false
+- args: '''VALUE = 10'', ''VALUE = 20'''
+  expected: '[10, 20]'
+  hidden: true
+- args: '''VALUE = 7'', ''VALUE = 7'''
+  expected: '[7, 7]'
+  hidden: true
+reference_solution: |
+  import importlib
+  import os
+  import sys
+  import tempfile
+
+
+  def versions(code_a, code_b):
+      seen = []
+      sys.dont_write_bytecode = True  # no .pyc files, so a quick rewrite is always compiled again
+      with tempfile.TemporaryDirectory() as d:
+          path = os.path.join(d, "hot_mod_demo.py")
+          sys.path.insert(0, d)
+          try:
+              for code in (code_a, code_b):
+                  with open(path, "w") as fh:
+                      fh.write(code)
+                  importlib.invalidate_caches()
+                  if "hot_mod_demo" in sys.modules:
+                      mod = importlib.reload(sys.modules["hot_mod_demo"])
+                  else:
+                      mod = importlib.import_module("hot_mod_demo")
+                  seen.append(mod.VALUE)
+          finally:
+              sys.path.remove(d)
+              sys.modules.pop("hot_mod_demo", None)
+      return seen
+grader: python-unittest
+status: PUBLISHED

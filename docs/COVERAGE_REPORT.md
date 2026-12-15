@@ -14,7 +14,7 @@ Target for every metric: 95%. Metrics below target are flagged INCOMPLETE.
 | Distributed systems | 100.0% | 100.0% | 98.9% | 100.0% | 100.0% | 1992 / 1992 | COMPLETE |
 | Solution architecture | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 448 / 448 | COMPLETE |
 | SQL Server | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 1514 / 1514 | COMPLETE |
-| Python | 66.0% | 65.2% | 65.2% | 64.9% | 66.0% | 968 / 968 | INCOMPLETE |
+| Python | 75.5% | 74.6% | 74.6% | 74.5% | 75.5% | 1108 / 1108 | INCOMPLETE |
 
 ## Focus areas (target 95% on all three)
 
@@ -703,17 +703,17 @@ None.
 
 **Status: INCOMPLETE.** 5 of 5 metrics are below the 95% target.
 
-Published items: 968. Tagged: 968. Untagged: 0. Countable concepts: 106. Versions: 3.9, 3.10, 3.11, 3.12.
+Published items: 1108. Tagged: 1108. Untagged: 0. Countable concepts: 106. Versions: 3.9, 3.10, 3.11, 3.12.
 
 ### Metrics
 
 | Metric | Achieved / possible | Value | Target | Status |
 |---|---|---|---|---|
-| Concept coverage | 70 / 106 | 66.0% | 95% | INCOMPLETE |
-| Question type coverage | 967 / 1484 | 65.2% | 95% | INCOMPLETE |
-| Difficulty coverage | 553 / 848 | 65.2% | 95% | INCOMPLETE |
-| Version coverage | 270 / 416 | 64.9% | 95% | INCOMPLETE |
-| Coding challenge coverage | 70 / 106 | 66.0% | 95% | INCOMPLETE |
+| Concept coverage | 80 / 106 | 75.5% | 95% | INCOMPLETE |
+| Question type coverage | 1107 / 1484 | 74.6% | 95% | INCOMPLETE |
+| Difficulty coverage | 633 / 848 | 74.6% | 95% | INCOMPLETE |
+| Version coverage | 310 / 416 | 74.5% | 95% | INCOMPLETE |
+| Coding challenge coverage | 80 / 106 | 75.5% | 95% | INCOMPLETE |
 
 ### Coverage by domain
 
@@ -725,9 +725,9 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 | Data structures and iteration | 16 | 93.8% | 93.8% | 93.8% | INCOMPLETE |
 | Object-oriented Python | 14 | 100.0% | 100.0% | 100.0% | OK |
 | Errors and type hints | 9 | 100.0% | 100.0% | 100.0% | OK |
-| Concurrency | 14 | 78.6% | 78.6% | 78.6% | INCOMPLETE |
-| Modules and tooling | 6 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
-| Testing and quality | 4 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
+| Concurrency | 14 | 100.0% | 100.0% | 100.0% | OK |
+| Modules and tooling | 6 | 100.0% | 100.0% | 100.0% | OK |
+| Testing and quality | 4 | 25.0% | 25.0% | 25.0% | INCOMPLETE |
 | Standard library | 9 | 11.1% | 0.8% | 1.4% | INCOMPLETE |
 | Performance and memory | 6 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
 | Security and operations | 8 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
@@ -736,71 +736,52 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 
 | Format | Items | Concepts with the format | Concepts without |
 |---|---|---|---|
-| MCQ | 69 | 69 | 37 |
-| MULTI_SELECT | 69 | 69 | 37 |
-| FILL_BLANK | 69 | 69 | 37 |
-| TRUE_FALSE | 69 | 69 | 37 |
-| OUTPUT_PREDICTION | 69 | 69 | 37 |
-| DEBUGGING | 69 | 69 | 37 |
-| CODE_COMPLETION | 69 | 69 | 37 |
-| CODING_CHALLENGE | 71 | 70 | 36 |
-| REFACTORING | 69 | 69 | 37 |
-| SCENARIO_INTERVIEW | 69 | 69 | 37 |
-| ARCHITECTURE_REVIEW | 69 | 69 | 37 |
-| DESIGN_DECISION | 69 | 69 | 37 |
-| PRODUCTION_DIAGNOSIS | 69 | 69 | 37 |
-| CASE_STUDY | 69 | 69 | 37 |
+| MCQ | 79 | 79 | 27 |
+| MULTI_SELECT | 79 | 79 | 27 |
+| FILL_BLANK | 79 | 79 | 27 |
+| TRUE_FALSE | 79 | 79 | 27 |
+| OUTPUT_PREDICTION | 79 | 79 | 27 |
+| DEBUGGING | 79 | 79 | 27 |
+| CODE_COMPLETION | 79 | 79 | 27 |
+| CODING_CHALLENGE | 81 | 80 | 26 |
+| REFACTORING | 79 | 79 | 27 |
+| SCENARIO_INTERVIEW | 79 | 79 | 27 |
+| ARCHITECTURE_REVIEW | 79 | 79 | 27 |
+| DESIGN_DECISION | 79 | 79 | 27 |
+| PRODUCTION_DIAGNOSIS | 79 | 79 | 27 |
+| CASE_STUDY | 79 | 79 | 27 |
 
 ### Difficulty levels (Level 3)
 
 | Level | Source | Items | Concepts with the level | Concepts without |
 |---|---|---|---|---|
-| L1 Beginner | not produced by the mapping | 69 | 69 | 37 |
-| L2 Basic | mapped from EASY | 139 | 70 | 36 |
-| L3 Intermediate | mapped from MEDIUM | 139 | 69 | 37 |
-| L4 Advanced | mapped from HARD | 138 | 69 | 37 |
-| L5 Senior Engineer | not produced by the mapping | 207 | 69 | 37 |
-| L6 Lead Engineer | not produced by the mapping | 69 | 69 | 37 |
-| L7 Architect | not produced by the mapping | 138 | 69 | 37 |
-| L8 Engineering Manager | not produced by the mapping | 69 | 69 | 37 |
+| L1 Beginner | not produced by the mapping | 79 | 79 | 27 |
+| L2 Basic | mapped from EASY | 159 | 80 | 26 |
+| L3 Intermediate | mapped from MEDIUM | 159 | 79 | 27 |
+| L4 Advanced | mapped from HARD | 158 | 79 | 27 |
+| L5 Senior Engineer | not produced by the mapping | 237 | 79 | 27 |
+| L6 Lead Engineer | not produced by the mapping | 79 | 79 | 27 |
+| L7 Architect | not produced by the mapping | 158 | 79 | 27 |
+| L8 Engineering Manager | not produced by the mapping | 79 | 79 | 27 |
 
 ### Versions
 
 | Version | Applicable concepts | Covered | Value |
 |---|---|---|---|
-| 3.9 | 102 | 65 | 63.7% |
-| 3.10 | 103 | 66 | 64.1% |
-| 3.11 | 105 | 69 | 65.7% |
-| 3.12 | 106 | 70 | 66.0% |
+| 3.9 | 102 | 75 | 73.5% |
+| 3.10 | 103 | 76 | 73.8% |
+| 3.11 | 105 | 79 | 75.2% |
+| 3.12 | 106 | 80 | 75.5% |
 
-### Missing concepts (36 of 106)
+### Missing concepts (26 of 106)
 
 
 **Data structures and iteration > Iteration > Iterators and generators**
 
 - `PYTHON.generator-delegation` yield from, send, throw and close [3.9, 3.10, 3.11, 3.12]
 
-**Concurrency > Asynchronous Python > asyncio in services**
-
-- `PYTHON.async-iteration` Async iterators, generators and context managers [3.9, 3.10, 3.11, 3.12]
-- `PYTHON.async-backpressure` Semaphores, async queues and backpressure [3.9, 3.10, 3.11, 3.12]
-- `PYTHON.context-variables` contextvars for per-request state [3.9, 3.10, 3.11, 3.12]
-
-**Modules and tooling > Import system > Modules and packages**
-
-- `PYTHON.import-system` Modules, sys.path and import caching [3.9, 3.10, 3.11, 3.12]
-- `PYTHON.circular-imports` Circular imports and import-time side effects [3.9, 3.10, 3.11, 3.12]
-- `PYTHON.package-layout` Packages, relative imports and __main__ [3.9, 3.10, 3.11, 3.12]
-
-**Modules and tooling > Projects > Environments and packaging**
-
-- `PYTHON.virtual-environments` Virtual environments and isolation [3.9, 3.10, 3.11, 3.12]
-- `PYTHON.dependency-management` Version constraints, lock files and reproducible installs [3.9, 3.10, 3.11, 3.12]
-- `PYTHON.packaging` pyproject.toml, wheels and distribution [3.9, 3.10, 3.11, 3.12]
-
 **Testing and quality > Automated testing > Test tools**
 
-- `PYTHON.unittest` unittest: cases, assertions and fixtures [3.9, 3.10, 3.11, 3.12]
 - `PYTHON.pytest` pytest: fixtures, parametrisation and scope [3.9, 3.10, 3.11, 3.12]
 - `PYTHON.mocking` unittest.mock, patching and autospec [3.9, 3.10, 3.11, 3.12]
 - `PYTHON.test-design` Deterministic tests: time, randomness, I/O and async code [3.9, 3.10, 3.11, 3.12]
