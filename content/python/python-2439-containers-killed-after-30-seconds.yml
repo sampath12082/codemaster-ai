@@ -1,0 +1,34 @@
+id: python-2439-containers-killed-after-30-seconds
+technology: PYTHON
+versions:
+- '3.9'
+- '3.10'
+- '3.11'
+- '3.12'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Containers Killed After 30 Seconds
+skills:
+- sigterm
+- drain
+- cleanup
+objectives:
+- Diagnose a service that does not stop on SIGTERM.
+statement: Every stop takes exactly 30 seconds and then the container is killed. The service starts through a shell script that runs the server. Diagnose and fix.
+examples:
+- input: 'Scenario: Containers Killed After 30 Seconds'
+  output: A reasoned answer with the decision, the evidence, the risks and how success is checked
+reference_links:
+- https://docs.python.org/3/library/signal.html
+- https://docs.python.org/3/library/threading.html
+concepts:
+- PYTHON.graceful-shutdown
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the shell is process 1 and does not pass SIGTERM to the server, which never learns it should stop; the platform waits for the grace period and sends SIGKILL.
+  Evidence: logs show no shutdown messages, and the server's parent is the shell (ps shows the tree).
+  Fix: start the server directly (exec form of the command, or exec python ... in the script), or use a small init that forwards signals, and handle SIGTERM in the application.
+  Prevention: a test that stops the container and checks the exit code and the shutdown log line.
+grader: manual-review
+status: PUBLISHED

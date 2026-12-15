@@ -1,0 +1,68 @@
+id: python-2463-name-the-waiting-threads
+technology: PYTHON
+versions:
+- '3.9'
+- '3.10'
+- '3.11'
+- '3.12'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Name the Waiting Threads
+skills:
+- stack-dump
+- tracebacks
+- hung-process
+objectives:
+- Inspect the threads of a running program.
+signature: def snapshot_names(n)
+statement: Write `snapshot_names(n)`. Start n threads named 'worker-0', 'worker-1' and so on that wait on an event. While they wait, collect the names of all threads from threading.enumerate() that start with 'worker-' (sorted). Then release the threads, join them and return the names.
+constraints:
+- Use only the Python standard library.
+- Keep the function name and parameters as given.
+examples:
+- input: snapshot_names(2)
+  output: '[''worker-0'', ''worker-1'']'
+reference_links:
+- https://docs.python.org/3/library/traceback.html
+- https://docs.python.org/3/library/sys.html
+- https://docs.python.org/3/library/threading.html
+concepts:
+- PYTHON.live-diagnostics
+tests:
+- args: '2'
+  expected: '[''worker-0'', ''worker-1'']'
+  hidden: false
+- args: '0'
+  expected: '[]'
+  hidden: false
+- args: '3'
+  expected: '[''worker-0'', ''worker-1'', ''worker-2'']'
+  hidden: true
+- args: '1'
+  expected: '[''worker-0'']'
+  hidden: false
+reference_solution: |
+  import threading
+
+
+  def snapshot_names(n):
+      release = threading.Event()
+      started = [threading.Event() for _ in range(n)]
+
+      def work(i):
+          started[i].set()
+          release.wait(5)
+
+      threads = [threading.Thread(target=work, args=(i,), name=f"worker-{i}") for i in range(n)]
+      for t in threads:
+          t.start()
+      for s in started:
+          s.wait(5)
+      names = sorted(t.name for t in threading.enumerate() if t.name.startswith("worker-"))
+      release.set()
+      for t in threads:
+          t.join()
+      return names
+grader: python-unittest
+status: PUBLISHED

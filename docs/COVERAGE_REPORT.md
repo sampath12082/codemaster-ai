@@ -14,7 +14,7 @@ Target for every metric: 95%. Metrics below target are flagged INCOMPLETE.
 | Distributed systems | 100.0% | 100.0% | 98.9% | 100.0% | 100.0% | 1992 / 1992 | COMPLETE |
 | Solution architecture | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 448 / 448 | COMPLETE |
 | SQL Server | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 1514 / 1514 | COMPLETE |
-| Python | 93.4% | 93.4% | 93.4% | 93.3% | 93.4% | 1388 / 1388 | INCOMPLETE |
+| Python | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 1486 / 1486 | COMPLETE |
 
 ## Focus areas (target 95% on all three)
 
@@ -701,19 +701,19 @@ None.
 
 ## Python
 
-**Status: INCOMPLETE.** 5 of 5 metrics are below the 95% target.
+**Status: COMPLETE.** 0 of 5 metrics are below the 95% target.
 
-Published items: 1388. Tagged: 1388. Untagged: 0. Countable concepts: 106. Versions: 3.9, 3.10, 3.11, 3.12.
+Published items: 1486. Tagged: 1486. Untagged: 0. Countable concepts: 106. Versions: 3.9, 3.10, 3.11, 3.12.
 
 ### Metrics
 
 | Metric | Achieved / possible | Value | Target | Status |
 |---|---|---|---|---|
-| Concept coverage | 99 / 106 | 93.4% | 95% | INCOMPLETE |
-| Question type coverage | 1386 / 1484 | 93.4% | 95% | INCOMPLETE |
-| Difficulty coverage | 792 / 848 | 93.4% | 95% | INCOMPLETE |
-| Version coverage | 388 / 416 | 93.3% | 95% | INCOMPLETE |
-| Coding challenge coverage | 99 / 106 | 93.4% | 95% | INCOMPLETE |
+| Concept coverage | 106 / 106 | 100.0% | 95% | OK |
+| Question type coverage | 1484 / 1484 | 100.0% | 95% | OK |
+| Difficulty coverage | 848 / 848 | 100.0% | 95% | OK |
+| Version coverage | 416 / 416 | 100.0% | 95% | OK |
+| Coding challenge coverage | 106 / 106 | 100.0% | 95% | OK |
 
 ### Coverage by domain
 
@@ -722,7 +722,7 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 | Domain | Concepts | Concept coverage | Question types | Difficulty | Status |
 |---|---|---|---|---|---|
 | Core language | 20 | 100.0% | 100.0% | 100.0% | OK |
-| Data structures and iteration | 16 | 93.8% | 93.8% | 93.8% | INCOMPLETE |
+| Data structures and iteration | 16 | 100.0% | 100.0% | 100.0% | OK |
 | Object-oriented Python | 14 | 100.0% | 100.0% | 100.0% | OK |
 | Errors and type hints | 9 | 100.0% | 100.0% | 100.0% | OK |
 | Concurrency | 14 | 100.0% | 100.0% | 100.0% | OK |
@@ -730,67 +730,52 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 | Testing and quality | 4 | 100.0% | 100.0% | 100.0% | OK |
 | Standard library | 9 | 100.0% | 100.0% | 100.0% | OK |
 | Performance and memory | 6 | 100.0% | 100.0% | 100.0% | OK |
-| Security and operations | 8 | 25.0% | 25.0% | 25.0% | INCOMPLETE |
+| Security and operations | 8 | 100.0% | 100.0% | 100.0% | OK |
 
 ### Question formats (Level 2)
 
 | Format | Items | Concepts with the format | Concepts without |
 |---|---|---|---|
-| MCQ | 99 | 99 | 7 |
-| MULTI_SELECT | 99 | 99 | 7 |
-| FILL_BLANK | 99 | 99 | 7 |
-| TRUE_FALSE | 99 | 99 | 7 |
-| OUTPUT_PREDICTION | 99 | 99 | 7 |
-| DEBUGGING | 99 | 99 | 7 |
-| CODE_COMPLETION | 99 | 99 | 7 |
-| CODING_CHALLENGE | 101 | 99 | 7 |
-| REFACTORING | 99 | 99 | 7 |
-| SCENARIO_INTERVIEW | 99 | 99 | 7 |
-| ARCHITECTURE_REVIEW | 99 | 99 | 7 |
-| DESIGN_DECISION | 99 | 99 | 7 |
-| PRODUCTION_DIAGNOSIS | 99 | 99 | 7 |
-| CASE_STUDY | 99 | 99 | 7 |
+| MCQ | 106 | 106 | 0 |
+| MULTI_SELECT | 106 | 106 | 0 |
+| FILL_BLANK | 106 | 106 | 0 |
+| TRUE_FALSE | 106 | 106 | 0 |
+| OUTPUT_PREDICTION | 106 | 106 | 0 |
+| DEBUGGING | 106 | 106 | 0 |
+| CODE_COMPLETION | 106 | 106 | 0 |
+| CODING_CHALLENGE | 108 | 106 | 0 |
+| REFACTORING | 106 | 106 | 0 |
+| SCENARIO_INTERVIEW | 106 | 106 | 0 |
+| ARCHITECTURE_REVIEW | 106 | 106 | 0 |
+| DESIGN_DECISION | 106 | 106 | 0 |
+| PRODUCTION_DIAGNOSIS | 106 | 106 | 0 |
+| CASE_STUDY | 106 | 106 | 0 |
 
 ### Difficulty levels (Level 3)
 
 | Level | Source | Items | Concepts with the level | Concepts without |
 |---|---|---|---|---|
-| L1 Beginner | not produced by the mapping | 99 | 99 | 7 |
-| L2 Basic | mapped from EASY | 199 | 99 | 7 |
-| L3 Intermediate | mapped from MEDIUM | 199 | 99 | 7 |
-| L4 Advanced | mapped from HARD | 198 | 99 | 7 |
-| L5 Senior Engineer | not produced by the mapping | 297 | 99 | 7 |
-| L6 Lead Engineer | not produced by the mapping | 99 | 99 | 7 |
-| L7 Architect | not produced by the mapping | 198 | 99 | 7 |
-| L8 Engineering Manager | not produced by the mapping | 99 | 99 | 7 |
+| L1 Beginner | not produced by the mapping | 106 | 106 | 0 |
+| L2 Basic | mapped from EASY | 213 | 106 | 0 |
+| L3 Intermediate | mapped from MEDIUM | 213 | 106 | 0 |
+| L4 Advanced | mapped from HARD | 212 | 106 | 0 |
+| L5 Senior Engineer | not produced by the mapping | 318 | 106 | 0 |
+| L6 Lead Engineer | not produced by the mapping | 106 | 106 | 0 |
+| L7 Architect | not produced by the mapping | 212 | 106 | 0 |
+| L8 Engineering Manager | not produced by the mapping | 106 | 106 | 0 |
 
 ### Versions
 
 | Version | Applicable concepts | Covered | Value |
 |---|---|---|---|
-| 3.9 | 102 | 95 | 93.1% |
-| 3.10 | 103 | 96 | 93.2% |
-| 3.11 | 105 | 98 | 93.3% |
-| 3.12 | 106 | 99 | 93.4% |
+| 3.9 | 102 | 102 | 100.0% |
+| 3.10 | 103 | 103 | 100.0% |
+| 3.11 | 105 | 105 | 100.0% |
+| 3.12 | 106 | 106 | 100.0% |
 
-### Missing concepts (7 of 106)
+### Missing concepts (0 of 106)
 
-
-**Data structures and iteration > Iteration > Iterators and generators**
-
-- `PYTHON.generator-delegation` yield from, send, throw and close [3.9, 3.10, 3.11, 3.12]
-
-**Security and operations > Secure coding > Common weaknesses**
-
-- `PYTHON.secrets-cryptography` secrets, password hashing and constant-time comparison [3.9, 3.10, 3.11, 3.12]
-- `PYTHON.path-and-request-safety` Path traversal, archive extraction and request forgery [3.9, 3.10, 3.11, 3.12]
-
-**Security and operations > Running in production > Services**
-
-- `PYTHON.application-servers` WSGI, ASGI and worker models [3.9, 3.10, 3.11, 3.12]
-- `PYTHON.graceful-shutdown` Signals and graceful shutdown [3.9, 3.10, 3.11, 3.12]
-- `PYTHON.container-deployment` Python in containers [3.9, 3.10, 3.11, 3.12]
-- `PYTHON.live-diagnostics` Diagnosing hung or crashing processes [3.9, 3.10, 3.11, 3.12]
+None.
 
 ### Not measurable yet
 

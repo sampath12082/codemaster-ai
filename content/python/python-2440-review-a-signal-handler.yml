@@ -1,0 +1,33 @@
+id: python-2440-review-a-signal-handler
+technology: PYTHON
+versions:
+- '3.9'
+- '3.10'
+- '3.11'
+- '3.12'
+type: ARCHITECTURE_REVIEW
+difficulty: HARD
+level: L7
+title: Review a Signal Handler
+skills:
+- sigterm
+- drain
+- cleanup
+objectives:
+- Review code that does heavy work inside a handler.
+statement: A SIGTERM handler closes database connections, flushes logs and calls sys.exit directly. Shutdowns sometimes hang. Review it.
+examples:
+- input: 'Scenario: Review a Signal Handler'
+  output: A reasoned answer with the decision, the evidence, the risks and how success is checked
+reference_links:
+- https://docs.python.org/3/library/signal.html
+- https://docs.python.org/3/library/threading.html
+concepts:
+- PYTHON.graceful-shutdown
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Problem: signal handlers run between bytecodes in the main thread, can interrupt code that holds locks, and doing complex work there can deadlock or leave state half finished.
+  Fix: keep the handler tiny (set a flag or Event, or call loop.stop for asyncio) and do the cleanup in the normal flow after the main loop sees the flag.
+  Check: tests that send the signal at different moments, and a watchdog that logs if shutdown takes too long.
+grader: manual-review
+status: PUBLISHED
