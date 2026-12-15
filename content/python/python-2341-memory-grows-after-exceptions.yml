@@ -1,0 +1,34 @@
+id: python-2341-memory-grows-after-exceptions
+technology: PYTHON
+versions:
+- '3.9'
+- '3.10'
+- '3.11'
+- '3.12'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Memory Grows After Exceptions
+skills:
+- refcount
+- cycles
+- gc-module
+objectives:
+- Diagnose growth through reference cycles with tracebacks.
+statement: A service keeps growing in memory when requests fail, and shrinks only after a full gc.collect(). Diagnose and fix.
+examples:
+- input: 'Scenario: Memory Grows After Exceptions'
+  output: A reasoned answer with the decision, the evidence, the risks and how success is checked
+reference_links:
+- https://docs.python.org/3/library/gc.html
+- https://docs.python.org/3/reference/datamodel.html
+concepts:
+- PYTHON.garbage-collection
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: storing an exception in a variable inside the function that also appears in the traceback creates a cycle (the frame refers to the exception, which refers to the traceback and frame). Such cycles live until the cycle collector runs.
+  Evidence: gc.collect() frees a lot of memory, and gc.get_objects shows many frames and exceptions.
+  Fix: do not keep exceptions in local variables longer than needed (except clauses delete their name automatically), do not store tracebacks, and break cycles explicitly if you must keep them.
+  Prevention: a test that raises many errors and checks memory.
+grader: manual-review
+status: PUBLISHED

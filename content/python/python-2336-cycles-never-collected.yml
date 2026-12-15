@@ -1,0 +1,93 @@
+id: python-2336-cycles-never-collected
+technology: PYTHON
+versions:
+- '3.9'
+- '3.10'
+- '3.11'
+- '3.12'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Cycles Never Collected
+skills:
+- refcount
+- cycles
+- gc-module
+objectives:
+- Fix a function that forgets to collect.
+signature: def dead_count(n)
+statement: |-
+  `dead_count(n)` creates n self-referencing objects, drops them and should return how many of them have been freed. Automatic collection is off in the function, so it returns 0. Fix it by running the collector before counting.
+
+  Fix this code:
+
+  ```python
+  import gc
+  import weakref
+
+
+  class Item:
+      pass
+
+
+  def dead_count(n):
+      gc.disable()
+      try:
+          refs = []
+          for _ in range(n):
+              x = Item()
+              x.me = x
+              refs.append(weakref.ref(x))
+              del x
+          return sum(r() is None for r in refs)
+      finally:
+          gc.enable()
+  ```
+constraints:
+- Use only the Python standard library.
+- Keep the function name and parameters as given.
+examples:
+- input: dead_count(2)
+  output: '2'
+reference_links:
+- https://docs.python.org/3/library/gc.html
+- https://docs.python.org/3/reference/datamodel.html
+concepts:
+- PYTHON.garbage-collection
+tests:
+- args: '2'
+  expected: '2'
+  hidden: false
+- args: '0'
+  expected: '0'
+  hidden: false
+- args: '4'
+  expected: '4'
+  hidden: true
+- args: '6'
+  expected: '6'
+  hidden: true
+reference_solution: |
+  import gc
+  import weakref
+
+
+  class Item:
+      pass
+
+
+  def dead_count(n):
+      gc.disable()
+      try:
+          refs = []
+          for _ in range(n):
+              x = Item()
+              x.me = x
+              refs.append(weakref.ref(x))
+              del x
+          gc.collect()
+          return sum(r() is None for r in refs)
+      finally:
+          gc.enable()
+grader: python-unittest
+status: PUBLISHED

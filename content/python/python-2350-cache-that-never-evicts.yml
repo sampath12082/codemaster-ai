@@ -1,0 +1,68 @@
+id: python-2350-cache-that-never-evicts
+technology: PYTHON
+versions:
+- '3.9'
+- '3.10'
+- '3.11'
+- '3.12'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Cache That Never Evicts
+skills:
+- tracemalloc
+- weak-references
+- growth
+objectives:
+- Fix a cache that grows without limit.
+signature: def cache_len(keys)
+statement: |-
+  `cache_len(keys)` processes the keys in order and stores each one in a cache that may hold at most 3 entries, dropping the least recently used when it is full (using a key again makes it recent). It currently never evicts. Return the number of entries at the end.
+
+  Fix this code:
+
+  ```python
+  def cache_len(keys):
+      cache = {}
+      for k in keys:
+          cache[k] = True
+      return len(cache)
+  ```
+constraints:
+- Use only the Python standard library.
+- Keep the function name and parameters as given.
+examples:
+- input: cache_len([1, 2, 3, 4, 5])
+  output: '3'
+reference_links:
+- https://docs.python.org/3/library/tracemalloc.html
+- https://docs.python.org/3/library/gc.html
+concepts:
+- PYTHON.memory-leaks
+tests:
+- args: '[1, 2, 3, 4, 5]'
+  expected: '3'
+  hidden: false
+- args: '[1, 2]'
+  expected: '2'
+  hidden: false
+- args: '[1, 1, 1]'
+  expected: '1'
+  hidden: true
+- args: '[1, 2, 3, 4, 5, 6, 7, 8]'
+  expected: '3'
+  hidden: true
+reference_solution: |
+  from collections import OrderedDict
+
+
+  def cache_len(keys):
+      cache = OrderedDict()
+      for k in keys:
+          cache[k] = True
+          cache.move_to_end(k)
+          if len(cache) > 3:
+              cache.popitem(last=False)
+      return len(cache)
+grader: python-unittest
+status: PUBLISHED
