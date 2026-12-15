@@ -1,0 +1,95 @@
+id: python-1986-limit-never-applied
+technology: PYTHON
+versions:
+- '3.9'
+- '3.10'
+- '3.11'
+- '3.12'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Limit Never Applied
+skills:
+- limits
+- queue
+- flow-control
+objectives:
+- Fix a semaphore that is created per call.
+signature: def peak(n, limit)
+statement: |-
+  `peak(n, limit)` should never allow more than `limit` jobs in the block, but every job creates its own semaphore, so the limit is useless. Fix it.
+
+  Fix this code:
+
+  ```python
+  import asyncio
+
+
+  async def _run(n, limit):
+      running = 0
+      highest = 0
+
+      async def job():
+          nonlocal running, highest
+          async with asyncio.Semaphore(limit):
+              running += 1
+              highest = max(highest, running)
+              await asyncio.sleep(0.01)
+              running -= 1
+
+      await asyncio.gather(*(job() for _ in range(n)))
+      return highest
+
+
+  def peak(n, limit):
+      return asyncio.run(_run(n, limit))
+  ```
+constraints:
+- Use only the Python standard library.
+- Keep the function name and parameters as given.
+examples:
+- input: peak(6, 2)
+  output: '2'
+reference_links:
+- https://docs.python.org/3/library/asyncio-sync.html
+- https://docs.python.org/3/library/asyncio-queue.html
+concepts:
+- PYTHON.async-backpressure
+tests:
+- args: 6, 2
+  expected: '2'
+  hidden: false
+- args: 4, 9
+  expected: '4'
+  hidden: false
+- args: 8, 3
+  expected: '3'
+  hidden: true
+- args: 7, 1
+  expected: '1'
+  hidden: true
+reference_solution: |
+  import asyncio
+
+
+  async def _run(n, limit):
+      sem = asyncio.Semaphore(limit)
+      running = 0
+      highest = 0
+
+      async def job():
+          nonlocal running, highest
+          async with sem:
+              running += 1
+              highest = max(highest, running)
+              await asyncio.sleep(0.01)
+              running -= 1
+
+      await asyncio.gather(*(job() for _ in range(n)))
+      return highest
+
+
+  def peak(n, limit):
+      return asyncio.run(_run(n, limit))
+grader: python-unittest
+status: PUBLISHED

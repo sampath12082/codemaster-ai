@@ -1,0 +1,72 @@
+id: python-1973-an-async-context-manager
+technology: PYTHON
+versions:
+- '3.9'
+- '3.10'
+- '3.11'
+- '3.12'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: An Async Context Manager
+skills:
+- async-for
+- async-generator
+- aiter
+objectives:
+- Write a class with the async context protocol.
+signature: def session_states(name)
+statement: 'Write a class `Session(name)` with `__aenter__` (returns self and sets `self.open = True`) and `__aexit__` (sets `self.open = False`, does not suppress errors). Then write `session_states(name)` that returns a tuple: the name, the `open` value inside an `async with Session(name)` block and the value after it.'
+constraints:
+- Use only the Python standard library.
+- Keep the function name and parameters as given.
+examples:
+- input: session_states('db')
+  output: ('db', True, False)
+reference_links:
+- https://docs.python.org/3/reference/compound_stmts.html#the-async-for-statement
+- https://docs.python.org/3/reference/datamodel.html#asynchronous-iterators
+concepts:
+- PYTHON.async-iteration
+tests:
+- args: '''db'''
+  expected: ('db', True, False)
+  hidden: false
+- args: '''x'''
+  expected: ('x', True, False)
+  hidden: false
+- args: '''mail'''
+  expected: ('mail', True, False)
+  hidden: true
+- args: '''queue'''
+  expected: ('queue', True, False)
+  hidden: true
+reference_solution: |
+  import asyncio
+
+
+  class Session:
+      def __init__(self, name):
+          self.name = name
+          self.open = False
+
+      async def __aenter__(self):
+          self.open = True
+          return self
+
+      async def __aexit__(self, exc_type, exc, tb):
+          self.open = False
+          return False
+
+
+  async def _run(name):
+      s = Session(name)
+      async with s as inside:
+          during = inside.open
+      return name, during, s.open
+
+
+  def session_states(name):
+      return asyncio.run(_run(name))
+grader: python-unittest
+status: PUBLISHED

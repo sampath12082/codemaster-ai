@@ -1,0 +1,67 @@
+id: python-2028-import-order-from-dependencies
+technology: PYTHON
+versions:
+- '3.9'
+- '3.10'
+- '3.11'
+- '3.12'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Import Order From Dependencies
+skills:
+- import-cycle
+- side-effects
+- lazy-import
+objectives:
+- Fix an ordering that ignores dependencies.
+signature: def load_order(deps)
+statement: |-
+  `load_order(deps)` receives a dict that maps a module to the list of modules it imports, forming a single chain without cycles. It must return the modules in the order they need to be loaded: dependencies before the modules that import them. The current code returns them alphabetically. Fix it.
+
+  Fix this code:
+
+  ```python
+  def load_order(deps):
+      return sorted(deps)
+  ```
+constraints:
+- Use only the Python standard library.
+- Keep the function name and parameters as given.
+examples:
+- input: 'load_order({''a'': [''b''], ''b'': [''c''], ''c'': []})'
+  output: '[''c'', ''b'', ''a'']'
+reference_links:
+- https://docs.python.org/3/reference/import.html
+- https://docs.python.org/3/tutorial/modules.html
+concepts:
+- PYTHON.circular-imports
+tests:
+- args: '{''a'': [''b''], ''b'': [''c''], ''c'': []}'
+  expected: '[''c'', ''b'', ''a'']'
+  hidden: false
+- args: '{''x'': []}'
+  expected: '[''x'']'
+  hidden: false
+- args: '{''m'': [''k''], ''k'': [''p''], ''p'': [''q''], ''q'': []}'
+  expected: '[''q'', ''p'', ''k'', ''m'']'
+  hidden: true
+- args: '{''z'': [''y''], ''y'': []}'
+  expected: '[''y'', ''z'']'
+  hidden: true
+reference_solution: |
+  def load_order(deps):
+      done = []
+
+      def visit(name):
+          if name in done:
+              return
+          for dep in deps.get(name, []):
+              visit(dep)
+          done.append(name)
+
+      for name in sorted(deps):
+          visit(name)
+      return done
+grader: python-unittest
+status: PUBLISHED
