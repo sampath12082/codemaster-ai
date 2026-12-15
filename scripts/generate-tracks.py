@@ -29,7 +29,7 @@ import coverage_model as cm  # noqa: E402
 OUTPUT = cm.REPO_ROOT / "services" / "web" / "src" / "tracks.generated.json"
 MIN_QUESTIONS = 3
 
-TECH_ORDER = ["JAVA", "SPRING_BOOT", "AWS", "DISTRIBUTED_SYSTEMS", "SOLUTION_ARCHITECTURE", "SQL_SERVER", "PYTHON"]
+TECH_ORDER = ["JAVA", "SPRING_BOOT", "AWS", "DISTRIBUTED_SYSTEMS", "SOLUTION_ARCHITECTURE", "SQL_SERVER", "PYTHON", "ENGINEERING_MANAGEMENT"]
 TECH_LABEL = {
     "JAVA": "Java",
     "SPRING_BOOT": "Spring Boot",
@@ -38,6 +38,7 @@ TECH_LABEL = {
     "SOLUTION_ARCHITECTURE": "Solution architecture",
     "SQL_SERVER": "SQL Server",
     "PYTHON": "Python",
+    "ENGINEERING_MANAGEMENT": "Engineering management",
 }
 # A subtopic name that is unclear without its area gets a clearer track title.
 TITLE_OVERRIDES = {"java-collectors": "Java: Garbage collectors", "java-stream-collectors": "Java: Stream collectors"}
