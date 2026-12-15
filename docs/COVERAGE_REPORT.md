@@ -14,7 +14,7 @@ Target for every metric: 95%. Metrics below target are flagged INCOMPLETE.
 | Distributed systems | 100.0% | 100.0% | 98.9% | 100.0% | 100.0% | 1992 / 1992 | COMPLETE |
 | Solution architecture | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 448 / 448 | COMPLETE |
 | SQL Server | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 1514 / 1514 | COMPLETE |
-| Python | 29.2% | 28.4% | 28.4% | 29.1% | 29.2% | 422 / 422 | INCOMPLETE |
+| Python | 37.7% | 36.9% | 36.9% | 37.7% | 37.7% | 548 / 548 | INCOMPLETE |
 
 ## Focus areas (target 95% on all three)
 
@@ -703,17 +703,17 @@ None.
 
 **Status: INCOMPLETE.** 5 of 5 metrics are below the 95% target.
 
-Published items: 422. Tagged: 422. Untagged: 0. Countable concepts: 106. Versions: 3.9, 3.10, 3.11, 3.12.
+Published items: 548. Tagged: 548. Untagged: 0. Countable concepts: 106. Versions: 3.9, 3.10, 3.11, 3.12.
 
 ### Metrics
 
 | Metric | Achieved / possible | Value | Target | Status |
 |---|---|---|---|---|
-| Concept coverage | 31 / 106 | 29.2% | 95% | INCOMPLETE |
-| Question type coverage | 421 / 1484 | 28.4% | 95% | INCOMPLETE |
-| Difficulty coverage | 241 / 848 | 28.4% | 95% | INCOMPLETE |
-| Version coverage | 121 / 416 | 29.1% | 95% | INCOMPLETE |
-| Coding challenge coverage | 31 / 106 | 29.2% | 95% | INCOMPLETE |
+| Concept coverage | 40 / 106 | 37.7% | 95% | INCOMPLETE |
+| Question type coverage | 547 / 1484 | 36.9% | 95% | INCOMPLETE |
+| Difficulty coverage | 313 / 848 | 36.9% | 95% | INCOMPLETE |
+| Version coverage | 157 / 416 | 37.7% | 95% | INCOMPLETE |
+| Coding challenge coverage | 40 / 106 | 37.7% | 95% | INCOMPLETE |
 
 ### Coverage by domain
 
@@ -722,8 +722,8 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 | Domain | Concepts | Concept coverage | Question types | Difficulty | Status |
 |---|---|---|---|---|---|
 | Core language | 20 | 100.0% | 100.0% | 100.0% | OK |
-| Data structures and iteration | 16 | 62.5% | 62.5% | 62.5% | INCOMPLETE |
-| Object-oriented Python | 14 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
+| Data structures and iteration | 16 | 93.8% | 93.8% | 93.8% | INCOMPLETE |
+| Object-oriented Python | 14 | 28.6% | 28.6% | 28.6% | INCOMPLETE |
 | Errors and type hints | 9 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
 | Concurrency | 14 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
 | Modules and tooling | 6 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
@@ -736,67 +736,52 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 
 | Format | Items | Concepts with the format | Concepts without |
 |---|---|---|---|
-| MCQ | 30 | 30 | 76 |
-| MULTI_SELECT | 30 | 30 | 76 |
-| FILL_BLANK | 30 | 30 | 76 |
-| TRUE_FALSE | 30 | 30 | 76 |
-| OUTPUT_PREDICTION | 30 | 30 | 76 |
-| DEBUGGING | 30 | 30 | 76 |
-| CODE_COMPLETION | 30 | 30 | 76 |
-| CODING_CHALLENGE | 32 | 31 | 75 |
-| REFACTORING | 30 | 30 | 76 |
-| SCENARIO_INTERVIEW | 30 | 30 | 76 |
-| ARCHITECTURE_REVIEW | 30 | 30 | 76 |
-| DESIGN_DECISION | 30 | 30 | 76 |
-| PRODUCTION_DIAGNOSIS | 30 | 30 | 76 |
-| CASE_STUDY | 30 | 30 | 76 |
+| MCQ | 39 | 39 | 67 |
+| MULTI_SELECT | 39 | 39 | 67 |
+| FILL_BLANK | 39 | 39 | 67 |
+| TRUE_FALSE | 39 | 39 | 67 |
+| OUTPUT_PREDICTION | 39 | 39 | 67 |
+| DEBUGGING | 39 | 39 | 67 |
+| CODE_COMPLETION | 39 | 39 | 67 |
+| CODING_CHALLENGE | 41 | 40 | 66 |
+| REFACTORING | 39 | 39 | 67 |
+| SCENARIO_INTERVIEW | 39 | 39 | 67 |
+| ARCHITECTURE_REVIEW | 39 | 39 | 67 |
+| DESIGN_DECISION | 39 | 39 | 67 |
+| PRODUCTION_DIAGNOSIS | 39 | 39 | 67 |
+| CASE_STUDY | 39 | 39 | 67 |
 
 ### Difficulty levels (Level 3)
 
 | Level | Source | Items | Concepts with the level | Concepts without |
 |---|---|---|---|---|
-| L1 Beginner | not produced by the mapping | 30 | 30 | 76 |
-| L2 Basic | mapped from EASY | 61 | 31 | 75 |
-| L3 Intermediate | mapped from MEDIUM | 61 | 30 | 76 |
-| L4 Advanced | mapped from HARD | 60 | 30 | 76 |
-| L5 Senior Engineer | not produced by the mapping | 90 | 30 | 76 |
-| L6 Lead Engineer | not produced by the mapping | 30 | 30 | 76 |
-| L7 Architect | not produced by the mapping | 60 | 30 | 76 |
-| L8 Engineering Manager | not produced by the mapping | 30 | 30 | 76 |
+| L1 Beginner | not produced by the mapping | 39 | 39 | 67 |
+| L2 Basic | mapped from EASY | 79 | 40 | 66 |
+| L3 Intermediate | mapped from MEDIUM | 79 | 39 | 67 |
+| L4 Advanced | mapped from HARD | 78 | 39 | 67 |
+| L5 Senior Engineer | not produced by the mapping | 117 | 39 | 67 |
+| L6 Lead Engineer | not produced by the mapping | 39 | 39 | 67 |
+| L7 Architect | not produced by the mapping | 78 | 39 | 67 |
+| L8 Engineering Manager | not produced by the mapping | 39 | 39 | 67 |
 
 ### Versions
 
 | Version | Applicable concepts | Covered | Value |
 |---|---|---|---|
-| 3.9 | 102 | 29 | 28.4% |
-| 3.10 | 103 | 30 | 29.1% |
-| 3.11 | 105 | 31 | 29.5% |
-| 3.12 | 106 | 31 | 29.2% |
+| 3.9 | 102 | 38 | 37.3% |
+| 3.10 | 103 | 39 | 37.9% |
+| 3.11 | 105 | 40 | 38.1% |
+| 3.12 | 106 | 40 | 37.7% |
 
-### Missing concepts (75 of 106)
+### Missing concepts (66 of 106)
 
-
-**Data structures and iteration > Specialised containers > Collections module**
-
-- `PYTHON.bisect` Binary search on sorted lists with bisect [3.9, 3.10, 3.11, 3.12]
 
 **Data structures and iteration > Iteration > Iterators and generators**
 
-- `PYTHON.iterator-protocol` Iterables, iterators and exhaustion [3.9, 3.10, 3.11, 3.12]
-- `PYTHON.generators` Generator functions and generator expressions [3.9, 3.10, 3.11, 3.12]
 - `PYTHON.generator-delegation` yield from, send, throw and close [3.9, 3.10, 3.11, 3.12]
-- `PYTHON.itertools` itertools: chain, groupby, islice, product and tee [3.9, 3.10, 3.11, 3.12]
-- `PYTHON.lazy-pipelines` Streaming large data through lazy pipelines [3.9, 3.10, 3.11, 3.12]
-
-**Object-oriented Python > Classes > Attributes and methods**
-
-- `PYTHON.class-instance-attributes` Class and instance attributes and lookup order [3.9, 3.10, 3.11, 3.12]
-- `PYTHON.method-types` Instance, class and static methods [3.9, 3.10, 3.11, 3.12]
-- `PYTHON.properties` Properties and attribute validation [3.9, 3.10, 3.11, 3.12]
 
 **Object-oriented Python > Classes > Inheritance**
 
-- `PYTHON.inheritance-super` Inheritance, overriding and super() [3.9, 3.10, 3.11, 3.12]
 - `PYTHON.method-resolution-order` Multiple inheritance, mixins and the MRO [3.9, 3.10, 3.11, 3.12]
 - `PYTHON.abstract-base-classes` Abstract base classes and duck typing [3.9, 3.10, 3.11, 3.12]
 
