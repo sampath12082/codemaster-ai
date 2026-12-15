@@ -1,0 +1,83 @@
+id: python-1708-return-codes-to-exceptions
+technology: PYTHON
+versions:
+- '3.9'
+- '3.10'
+- '3.11'
+- '3.12'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Return Codes to Exceptions
+skills:
+- custom-exceptions
+- hierarchy
+- chaining
+objectives:
+- Replace a sentinel result with a specific exception.
+signature: def lookup(key)
+statement: |-
+  `lookup` returns None when a key is missing and the caller checks for it, which is easy to forget. Raise a specific error from the helper and handle it at the caller, keeping the results.
+
+  Refactor this code without changing what it returns:
+
+  ```python
+  DATA = {"a": 1, "b": 2}
+
+
+  def fetch(key):
+      return DATA.get(key)
+
+
+  def lookup(key):
+      value = fetch(key)
+      if value is None:
+          return "missing"
+      return value
+  ```
+constraints:
+- Use only the Python standard library.
+- Keep the function name and parameters as given.
+examples:
+- input: lookup('a')
+  output: '1'
+reference_links:
+- https://docs.python.org/3/tutorial/errors.html#user-defined-exceptions
+- https://docs.python.org/3/library/exceptions.html
+concepts:
+- PYTHON.exception-design
+tests:
+- args: '''a'''
+  expected: '1'
+  hidden: false
+- args: '''b'''
+  expected: '2'
+  hidden: false
+- args: '''zzz'''
+  expected: '''missing'''
+  hidden: true
+- args: '''q'''
+  expected: '''missing'''
+  hidden: true
+reference_solution: |
+  DATA = {"a": 1, "b": 2}
+
+
+  class MissingKey(KeyError):
+      pass
+
+
+  def fetch(key):
+      try:
+          return DATA[key]
+      except KeyError as e:
+          raise MissingKey(key) from e
+
+
+  def lookup(key):
+      try:
+          return fetch(key)
+      except MissingKey:
+          return "missing"
+grader: python-unittest
+status: PUBLISHED

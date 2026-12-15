@@ -1,0 +1,84 @@
+id: python-1818-results-read-too-early
+technology: PYTHON
+versions:
+- '3.9'
+- '3.10'
+- '3.11'
+- '3.12'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Results Read Too Early
+skills:
+- threads
+- cpython
+- parallelism
+objectives:
+- Fix threads that are not waited for.
+signature: def run(n)
+statement: |-
+  `run` starts several threads that each add their number to a list after a short delay, and returns the sorted list. It returns an empty list.
+
+  Fix this code:
+
+  ```python
+  import threading
+  import time
+
+
+  def run(n):
+      results = []
+
+      def work(i):
+          time.sleep(0.2)
+          results.append(i)
+
+      threads = [threading.Thread(target=work, args=(i,)) for i in range(n)]
+      for t in threads:
+          t.start()
+      return sorted(results)
+  ```
+constraints:
+- Use only the Python standard library.
+- Keep the function name and parameters as given.
+examples:
+- input: run(3)
+  output: '[0, 1, 2]'
+reference_links:
+- https://docs.python.org/3/glossary.html#term-global-interpreter-lock
+- https://docs.python.org/3/library/threading.html
+concepts:
+- PYTHON.gil
+tests:
+- args: '3'
+  expected: '[0, 1, 2]'
+  hidden: false
+- args: '4'
+  expected: '[0, 1, 2, 3]'
+  hidden: false
+- args: '6'
+  expected: '[0, 1, 2, 3, 4, 5]'
+  hidden: true
+- args: '7'
+  expected: '[0, 1, 2, 3, 4, 5, 6]'
+  hidden: true
+reference_solution: |
+  import threading
+  import time
+
+
+  def run(n):
+      results = []
+
+      def work(i):
+          time.sleep(0.2)
+          results.append(i)
+
+      threads = [threading.Thread(target=work, args=(i,)) for i in range(n)]
+      for t in threads:
+          t.start()
+      for t in threads:
+          t.join()
+      return sorted(results)
+grader: python-unittest
+status: PUBLISHED

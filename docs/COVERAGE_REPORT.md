@@ -14,7 +14,7 @@ Target for every metric: 95%. Metrics below target are flagged INCOMPLETE.
 | Distributed systems | 100.0% | 100.0% | 98.9% | 100.0% | 100.0% | 1992 / 1992 | COMPLETE |
 | Solution architecture | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 448 / 448 | COMPLETE |
 | SQL Server | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 1514 / 1514 | COMPLETE |
-| Python | 47.2% | 46.3% | 46.3% | 47.4% | 47.2% | 688 / 688 | INCOMPLETE |
+| Python | 56.6% | 55.7% | 55.8% | 55.8% | 56.6% | 828 / 828 | INCOMPLETE |
 
 ## Focus areas (target 95% on all three)
 
@@ -703,17 +703,17 @@ None.
 
 **Status: INCOMPLETE.** 5 of 5 metrics are below the 95% target.
 
-Published items: 688. Tagged: 688. Untagged: 0. Countable concepts: 106. Versions: 3.9, 3.10, 3.11, 3.12.
+Published items: 828. Tagged: 828. Untagged: 0. Countable concepts: 106. Versions: 3.9, 3.10, 3.11, 3.12.
 
 ### Metrics
 
 | Metric | Achieved / possible | Value | Target | Status |
 |---|---|---|---|---|
-| Concept coverage | 50 / 106 | 47.2% | 95% | INCOMPLETE |
-| Question type coverage | 687 / 1484 | 46.3% | 95% | INCOMPLETE |
-| Difficulty coverage | 393 / 848 | 46.3% | 95% | INCOMPLETE |
-| Version coverage | 197 / 416 | 47.4% | 95% | INCOMPLETE |
-| Coding challenge coverage | 50 / 106 | 47.2% | 95% | INCOMPLETE |
+| Concept coverage | 60 / 106 | 56.6% | 95% | INCOMPLETE |
+| Question type coverage | 827 / 1484 | 55.7% | 95% | INCOMPLETE |
+| Difficulty coverage | 473 / 848 | 55.8% | 95% | INCOMPLETE |
+| Version coverage | 232 / 416 | 55.8% | 95% | INCOMPLETE |
+| Coding challenge coverage | 60 / 106 | 56.6% | 95% | INCOMPLETE |
 
 ### Coverage by domain
 
@@ -724,8 +724,8 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 | Core language | 20 | 100.0% | 100.0% | 100.0% | OK |
 | Data structures and iteration | 16 | 93.8% | 93.8% | 93.8% | INCOMPLETE |
 | Object-oriented Python | 14 | 100.0% | 100.0% | 100.0% | OK |
-| Errors and type hints | 9 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
-| Concurrency | 14 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
+| Errors and type hints | 9 | 100.0% | 100.0% | 100.0% | OK |
+| Concurrency | 14 | 7.1% | 7.1% | 7.1% | INCOMPLETE |
 | Modules and tooling | 6 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
 | Testing and quality | 4 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
 | Standard library | 9 | 11.1% | 0.8% | 1.4% | INCOMPLETE |
@@ -736,68 +736,52 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 
 | Format | Items | Concepts with the format | Concepts without |
 |---|---|---|---|
-| MCQ | 49 | 49 | 57 |
-| MULTI_SELECT | 49 | 49 | 57 |
-| FILL_BLANK | 49 | 49 | 57 |
-| TRUE_FALSE | 49 | 49 | 57 |
-| OUTPUT_PREDICTION | 49 | 49 | 57 |
-| DEBUGGING | 49 | 49 | 57 |
-| CODE_COMPLETION | 49 | 49 | 57 |
-| CODING_CHALLENGE | 51 | 50 | 56 |
-| REFACTORING | 49 | 49 | 57 |
-| SCENARIO_INTERVIEW | 49 | 49 | 57 |
-| ARCHITECTURE_REVIEW | 49 | 49 | 57 |
-| DESIGN_DECISION | 49 | 49 | 57 |
-| PRODUCTION_DIAGNOSIS | 49 | 49 | 57 |
-| CASE_STUDY | 49 | 49 | 57 |
+| MCQ | 59 | 59 | 47 |
+| MULTI_SELECT | 59 | 59 | 47 |
+| FILL_BLANK | 59 | 59 | 47 |
+| TRUE_FALSE | 59 | 59 | 47 |
+| OUTPUT_PREDICTION | 59 | 59 | 47 |
+| DEBUGGING | 59 | 59 | 47 |
+| CODE_COMPLETION | 59 | 59 | 47 |
+| CODING_CHALLENGE | 61 | 60 | 46 |
+| REFACTORING | 59 | 59 | 47 |
+| SCENARIO_INTERVIEW | 59 | 59 | 47 |
+| ARCHITECTURE_REVIEW | 59 | 59 | 47 |
+| DESIGN_DECISION | 59 | 59 | 47 |
+| PRODUCTION_DIAGNOSIS | 59 | 59 | 47 |
+| CASE_STUDY | 59 | 59 | 47 |
 
 ### Difficulty levels (Level 3)
 
 | Level | Source | Items | Concepts with the level | Concepts without |
 |---|---|---|---|---|
-| L1 Beginner | not produced by the mapping | 49 | 49 | 57 |
-| L2 Basic | mapped from EASY | 99 | 50 | 56 |
-| L3 Intermediate | mapped from MEDIUM | 99 | 49 | 57 |
-| L4 Advanced | mapped from HARD | 98 | 49 | 57 |
-| L5 Senior Engineer | not produced by the mapping | 147 | 49 | 57 |
-| L6 Lead Engineer | not produced by the mapping | 49 | 49 | 57 |
-| L7 Architect | not produced by the mapping | 98 | 49 | 57 |
-| L8 Engineering Manager | not produced by the mapping | 49 | 49 | 57 |
+| L1 Beginner | not produced by the mapping | 59 | 59 | 47 |
+| L2 Basic | mapped from EASY | 119 | 60 | 46 |
+| L3 Intermediate | mapped from MEDIUM | 119 | 59 | 47 |
+| L4 Advanced | mapped from HARD | 118 | 59 | 47 |
+| L5 Senior Engineer | not produced by the mapping | 177 | 59 | 47 |
+| L6 Lead Engineer | not produced by the mapping | 59 | 59 | 47 |
+| L7 Architect | not produced by the mapping | 118 | 59 | 47 |
+| L8 Engineering Manager | not produced by the mapping | 59 | 59 | 47 |
 
 ### Versions
 
 | Version | Applicable concepts | Covered | Value |
 |---|---|---|---|
-| 3.9 | 102 | 48 | 47.1% |
-| 3.10 | 103 | 49 | 47.6% |
-| 3.11 | 105 | 50 | 47.6% |
-| 3.12 | 106 | 50 | 47.2% |
+| 3.9 | 102 | 56 | 54.9% |
+| 3.10 | 103 | 57 | 55.3% |
+| 3.11 | 105 | 59 | 56.2% |
+| 3.12 | 106 | 60 | 56.6% |
 
-### Missing concepts (56 of 106)
+### Missing concepts (46 of 106)
 
 
 **Data structures and iteration > Iteration > Iterators and generators**
 
 - `PYTHON.generator-delegation` yield from, send, throw and close [3.9, 3.10, 3.11, 3.12]
 
-**Errors and type hints > Exceptions > Handling and design**
-
-- `PYTHON.exception-handling` try, except, else and finally [3.9, 3.10, 3.11, 3.12]
-- `PYTHON.exception-design` Custom exceptions, hierarchies and chaining [3.9, 3.10, 3.11, 3.12]
-- `PYTHON.exception-groups` ExceptionGroup and except* [3.11, 3.12]
-- `PYTHON.assertions` assert, validation and failing fast [3.9, 3.10, 3.11, 3.12]
-
-**Errors and type hints > Typing > Annotations**
-
-- `PYTHON.type-hints` Type hints, Optional, Union and what runs at runtime [3.9, 3.10, 3.11, 3.12]
-- `PYTHON.generics` TypeVar, generic classes and variance [3.9, 3.10, 3.11, 3.12]
-- `PYTHON.structural-typing` Protocol, TypedDict and Literal [3.9, 3.10, 3.11, 3.12]
-- `PYTHON.static-type-checking` Static type checking and narrowing [3.9, 3.10, 3.11, 3.12]
-- `PYTHON.type-parameter-syntax` PEP 695 type parameters and the type statement [3.12]
-
 **Concurrency > Threads and processes > Threading**
 
-- `PYTHON.gil` The global interpreter lock and what it protects [3.9, 3.10, 3.11, 3.12]
 - `PYTHON.threads-locks` Threads, race conditions and locks [3.9, 3.10, 3.11, 3.12]
 - `PYTHON.thread-coordination` queue.Queue, Event, Condition and deadlocks [3.9, 3.10, 3.11, 3.12]
 
