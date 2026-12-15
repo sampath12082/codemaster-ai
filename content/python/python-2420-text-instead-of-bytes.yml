@@ -1,0 +1,72 @@
+id: python-2420-text-instead-of-bytes
+technology: PYTHON
+versions:
+- '3.9'
+- '3.10'
+- '3.11'
+- '3.12'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Text Instead of Bytes
+skills:
+- wsgi
+- asgi
+- workers
+objectives:
+- Fix a WSGI body that is not bytes.
+signature: def respond(text)
+statement: |-
+  `respond(text)` runs the application below and returns the response body as text. The application returns the text itself, but WSGI requires bytes, so joining the chunks fails. Fix the application.
+
+  Fix this code:
+
+  ```python
+  def make_app(text):
+      def app(environ, start_response):
+          start_response("200 OK", [("Content-Type", "text/plain; charset=utf-8")])
+          return [text]
+      return app
+
+
+  def respond(text):
+      app = make_app(text)
+      return b"".join(app({}, lambda s, h: None)).decode("utf-8")
+  ```
+constraints:
+- Use only the Python standard library.
+- Keep the function name and parameters as given.
+examples:
+- input: respond('hi')
+  output: '''hi'''
+reference_links:
+- https://docs.python.org/3/library/wsgiref.html
+- https://docs.python.org/3/library/asyncio.html
+concepts:
+- PYTHON.application-servers
+tests:
+- args: '''hi'''
+  expected: '''hi'''
+  hidden: false
+- args: '''ok'''
+  expected: '''ok'''
+  hidden: false
+- args: '''a-b'''
+  expected: '''a-b'''
+  hidden: true
+- args: '''x y'''
+  expected: '''x y'''
+  hidden: true
+reference_solution: |
+  def make_app(text):
+      def app(environ, start_response):
+          start_response("200 OK", [("Content-Type", "text/plain; charset=utf-8")])
+          return [text.encode("utf-8")]
+      return app
+
+
+  def respond(text):
+      app = make_app(text)
+      return b"".join(app({}, lambda s, h: None)).decode("utf-8")
+grader: python-unittest
+status: PUBLISHED

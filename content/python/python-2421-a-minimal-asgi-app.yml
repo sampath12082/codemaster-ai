@@ -1,0 +1,70 @@
+id: python-2421-a-minimal-asgi-app
+technology: PYTHON
+versions:
+- '3.9'
+- '3.10'
+- '3.11'
+- '3.12'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: A Minimal ASGI App
+skills:
+- wsgi
+- asgi
+- workers
+objectives:
+- Write and run an ASGI application.
+signature: def status_for(path)
+statement: Write an ASGI application `app(scope, receive, send)` that sends the status 200 for the paths '/' and '/health' and 404 for anything else (send a message of type 'http.response.start', then one of type 'http.response.body'). Then write `status_for(path)` that runs it for an http scope with that path and returns the status code.
+constraints:
+- Use only the Python standard library.
+- Keep the function name and parameters as given.
+examples:
+- input: status_for('/')
+  output: '200'
+reference_links:
+- https://docs.python.org/3/library/wsgiref.html
+- https://docs.python.org/3/library/asyncio.html
+concepts:
+- PYTHON.application-servers
+tests:
+- args: '''/'''
+  expected: '200'
+  hidden: false
+- args: '''/health'''
+  expected: '200'
+  hidden: false
+- args: '''/zzz'''
+  expected: '404'
+  hidden: true
+- args: '''/health/deep'''
+  expected: '404'
+  hidden: true
+reference_solution: |
+  import asyncio
+
+
+  async def app(scope, receive, send):
+      status = 200 if scope["path"] in ("/", "/health") else 404
+      await send({"type": "http.response.start", "status": status, "headers": []})
+      await send({"type": "http.response.body", "body": b""})
+
+
+  async def _run(path):
+      sent = []
+
+      async def receive():
+          return {"type": "http.request", "body": b"", "more_body": False}
+
+      async def send(message):
+          sent.append(message)
+
+      await app({"type": "http", "path": path}, receive, send)
+      return sent[0]["status"]
+
+
+  def status_for(path):
+      return asyncio.run(_run(path))
+grader: python-unittest
+status: PUBLISHED

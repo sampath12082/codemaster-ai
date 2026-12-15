@@ -1,0 +1,86 @@
+id: python-2436-try-finally-to-a-context-manager
+technology: PYTHON
+versions:
+- '3.9'
+- '3.10'
+- '3.11'
+- '3.12'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: try/finally to a Context Manager
+skills:
+- sigterm
+- drain
+- cleanup
+objectives:
+- Package cleanup in a context manager.
+signature: def run_job(fail)
+statement: |-
+  The function opens a resource, works, and closes it in try/finally. Use a context manager so the cleanup is shared, and keep what `run_job` returns: the list of events.
+
+  Refactor this code without changing what it returns:
+
+  ```python
+  def run_job(fail):
+      events = []
+      events.append("open")
+      try:
+          if fail:
+              raise RuntimeError("boom")
+          events.append("work")
+      except RuntimeError:
+          pass
+      finally:
+          events.append("close")
+      return events
+  ```
+constraints:
+- Use only the Python standard library.
+- Keep the function name and parameters as given.
+examples:
+- input: run_job(False)
+  output: '[''open'', ''work'', ''close'']'
+reference_links:
+- https://docs.python.org/3/library/signal.html
+- https://docs.python.org/3/library/threading.html
+concepts:
+- PYTHON.graceful-shutdown
+tests:
+- args: 'False'
+  expected: '[''open'', ''work'', ''close'']'
+  hidden: false
+- args: 'True'
+  expected: '[''open'', ''close'']'
+  hidden: false
+- args: '0'
+  expected: '[''open'', ''work'', ''close'']'
+  hidden: true
+- args: '1'
+  expected: '[''open'', ''close'']'
+  hidden: true
+reference_solution: |
+  import contextlib
+
+
+  def run_job(fail):
+      events = []
+
+      @contextlib.contextmanager
+      def resource():
+          events.append("open")
+          try:
+              yield
+          finally:
+              events.append("close")
+
+      try:
+          with resource():
+              if fail:
+                  raise RuntimeError("boom")
+              events.append("work")
+      except RuntimeError:
+          pass
+      return events
+grader: python-unittest
+status: PUBLISHED
