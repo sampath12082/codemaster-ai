@@ -1,0 +1,71 @@
+id: python-2210-sql-built-from-text
+technology: PYTHON
+versions:
+- '3.9'
+- '3.10'
+- '3.11'
+- '3.12'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: SQL Built From Text
+skills:
+- dbapi
+- parameters
+- transactions
+objectives:
+- Fix a lookup that can be injected.
+signature: def lookup(name)
+statement: |-
+  `lookup(name)` returns the ids of users with that name from a small table (ann has id 1, bob has id 2). It builds the SQL with an f-string, so a name like "x' OR '1'='1" returns every user. Use a parameter.
+
+  Fix this code:
+
+  ```python
+  import sqlite3
+
+
+  def lookup(name):
+      conn = sqlite3.connect(":memory:")
+      conn.execute("CREATE TABLE u (id INTEGER, name TEXT)")
+      conn.executemany("INSERT INTO u VALUES (?, ?)", [(1, "ann"), (2, "bob")])
+      rows = conn.execute(f"SELECT id FROM u WHERE name = '{name}' ORDER BY id").fetchall()
+      conn.close()
+      return [r[0] for r in rows]
+  ```
+constraints:
+- Use only the Python standard library.
+- Keep the function name and parameters as given.
+examples:
+- input: lookup('ann')
+  output: '[1]'
+reference_links:
+- https://docs.python.org/3/library/sqlite3.html
+concepts:
+- PYTHON.database-access
+tests:
+- args: '''ann'''
+  expected: '[1]'
+  hidden: false
+- args: '''zed'''
+  expected: '[]'
+  hidden: false
+- args: '"x'' OR ''1''=''1"'
+  expected: '[]'
+  hidden: false
+- args: '''bob'''
+  expected: '[2]'
+  hidden: true
+reference_solution: |
+  import sqlite3
+
+
+  def lookup(name):
+      conn = sqlite3.connect(":memory:")
+      conn.execute("CREATE TABLE u (id INTEGER, name TEXT)")
+      conn.executemany("INSERT INTO u VALUES (?, ?)", [(1, "ann"), (2, "bob")])
+      rows = conn.execute("SELECT id FROM u WHERE name = ? ORDER BY id", (name,)).fetchall()
+      conn.close()
+      return [r[0] for r in rows]
+grader: python-unittest
+status: PUBLISHED
