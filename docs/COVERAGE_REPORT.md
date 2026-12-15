@@ -15,7 +15,7 @@ Target for every metric: 95%. Metrics below target are flagged INCOMPLETE.
 | Solution architecture | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 448 / 448 | COMPLETE |
 | SQL Server | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 1514 / 1514 | COMPLETE |
 | Python | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 1486 / 1486 | COMPLETE |
-| Engineering management | 25.0% | 25.0% | 25.0% | 25.0% | 25.0% | 154 / 155 | INCOMPLETE |
+| Engineering management | 75.0% | 75.0% | 75.0% | 75.0% | 75.0% | 462 / 463 | INCOMPLETE |
 
 ## Focus areas (target 95% on all three)
 
@@ -798,7 +798,7 @@ None.
 
 **Status: INCOMPLETE.** 5 of 5 metrics are below the 95% target.
 
-Published items: 155. Tagged: 154. Untagged: 1. Countable concepts: 44. Versions: CURRENT.
+Published items: 463. Tagged: 462. Untagged: 1. Countable concepts: 44. Versions: CURRENT.
 
 Untagged items are not counted, so every number below is a lower bound until they are tagged.
 
@@ -806,11 +806,11 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 | Metric | Achieved / possible | Value | Target | Status |
 |---|---|---|---|---|
-| Concept coverage | 11 / 44 | 25.0% | 95% | INCOMPLETE |
-| Question type coverage | 154 / 616 | 25.0% | 95% | INCOMPLETE |
-| Difficulty coverage | 88 / 352 | 25.0% | 95% | INCOMPLETE |
-| Version coverage | 11 / 44 | 25.0% | 95% | INCOMPLETE |
-| Coding challenge coverage | 11 / 44 | 25.0% | 95% | INCOMPLETE |
+| Concept coverage | 33 / 44 | 75.0% | 95% | INCOMPLETE |
+| Question type coverage | 462 / 616 | 75.0% | 95% | INCOMPLETE |
+| Difficulty coverage | 264 / 352 | 75.0% | 95% | INCOMPLETE |
+| Version coverage | 33 / 44 | 75.0% | 95% | INCOMPLETE |
+| Coding challenge coverage | 33 / 44 | 75.0% | 95% | INCOMPLETE |
 
 ### Coverage by domain
 
@@ -819,10 +819,10 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 | Domain | Concepts | Concept coverage | Question types | Difficulty | Status |
 |---|---|---|---|---|---|
 | Agile foundations | 11 | 100.0% | 100.0% | 100.0% | OK |
-| Estimation and planning | 8 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
-| Metrics and flow | 5 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
-| Backlog and requirements | 5 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
-| Commercial and billing | 4 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
+| Estimation and planning | 8 | 100.0% | 100.0% | 100.0% | OK |
+| Metrics and flow | 5 | 100.0% | 100.0% | 100.0% | OK |
+| Backlog and requirements | 5 | 100.0% | 100.0% | 100.0% | OK |
+| Commercial and billing | 4 | 100.0% | 100.0% | 100.0% | OK |
 | Team leadership | 6 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
 | Scaling and practice | 5 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
 
@@ -830,79 +830,42 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 
 | Format | Items | Concepts with the format | Concepts without |
 |---|---|---|---|
-| MCQ | 11 | 11 | 33 |
-| MULTI_SELECT | 11 | 11 | 33 |
-| FILL_BLANK | 11 | 11 | 33 |
-| TRUE_FALSE | 11 | 11 | 33 |
-| OUTPUT_PREDICTION | 11 | 11 | 33 |
-| DEBUGGING | 11 | 11 | 33 |
-| CODE_COMPLETION | 11 | 11 | 33 |
-| CODING_CHALLENGE | 11 | 11 | 33 |
-| REFACTORING | 11 | 11 | 33 |
-| SCENARIO_INTERVIEW | 11 | 11 | 33 |
-| ARCHITECTURE_REVIEW | 11 | 11 | 33 |
-| DESIGN_DECISION | 11 | 11 | 33 |
-| PRODUCTION_DIAGNOSIS | 11 | 11 | 33 |
-| CASE_STUDY | 11 | 11 | 33 |
+| MCQ | 33 | 33 | 11 |
+| MULTI_SELECT | 33 | 33 | 11 |
+| FILL_BLANK | 33 | 33 | 11 |
+| TRUE_FALSE | 33 | 33 | 11 |
+| OUTPUT_PREDICTION | 33 | 33 | 11 |
+| DEBUGGING | 33 | 33 | 11 |
+| CODE_COMPLETION | 33 | 33 | 11 |
+| CODING_CHALLENGE | 33 | 33 | 11 |
+| REFACTORING | 33 | 33 | 11 |
+| SCENARIO_INTERVIEW | 33 | 33 | 11 |
+| ARCHITECTURE_REVIEW | 33 | 33 | 11 |
+| DESIGN_DECISION | 33 | 33 | 11 |
+| PRODUCTION_DIAGNOSIS | 33 | 33 | 11 |
+| CASE_STUDY | 33 | 33 | 11 |
 
 ### Difficulty levels (Level 3)
 
 | Level | Source | Items | Concepts with the level | Concepts without |
 |---|---|---|---|---|
-| L1 Beginner | not produced by the mapping | 11 | 11 | 33 |
-| L2 Basic | mapped from EASY | 22 | 11 | 33 |
-| L3 Intermediate | mapped from MEDIUM | 22 | 11 | 33 |
-| L4 Advanced | mapped from HARD | 22 | 11 | 33 |
-| L5 Senior Engineer | not produced by the mapping | 33 | 11 | 33 |
-| L6 Lead Engineer | not produced by the mapping | 11 | 11 | 33 |
-| L7 Architect | not produced by the mapping | 22 | 11 | 33 |
-| L8 Engineering Manager | not produced by the mapping | 11 | 11 | 33 |
+| L1 Beginner | not produced by the mapping | 33 | 33 | 11 |
+| L2 Basic | mapped from EASY | 66 | 33 | 11 |
+| L3 Intermediate | mapped from MEDIUM | 66 | 33 | 11 |
+| L4 Advanced | mapped from HARD | 66 | 33 | 11 |
+| L5 Senior Engineer | not produced by the mapping | 99 | 33 | 11 |
+| L6 Lead Engineer | not produced by the mapping | 33 | 33 | 11 |
+| L7 Architect | not produced by the mapping | 66 | 33 | 11 |
+| L8 Engineering Manager | not produced by the mapping | 33 | 33 | 11 |
 
 ### Versions
 
 | Version | Applicable concepts | Covered | Value |
 |---|---|---|---|
-| CURRENT | 44 | 11 | 25.0% |
+| CURRENT | 44 | 33 | 75.0% |
 
-### Missing concepts (33 of 44)
+### Missing concepts (11 of 44)
 
-
-**Estimation and planning > Estimating work > Techniques**
-
-- `ENGINEERING_MANAGEMENT.story-points` Story points and relative sizing [CURRENT]
-- `ENGINEERING_MANAGEMENT.planning-poker` Planning poker and consensus estimation [CURRENT]
-- `ENGINEERING_MANAGEMENT.affinity-tshirt-sizing` Affinity and t-shirt sizing [CURRENT]
-- `ENGINEERING_MANAGEMENT.three-point-estimation` Three-point (PERT) estimation [CURRENT]
-- `ENGINEERING_MANAGEMENT.no-estimates-forecasting` Probabilistic forecasting and no-estimates [CURRENT]
-
-**Estimation and planning > Planning delivery > Plans**
-
-- `ENGINEERING_MANAGEMENT.velocity-calculation` Velocity calculation and its limits [CURRENT]
-- `ENGINEERING_MANAGEMENT.capacity-planning` Sprint capacity planning [CURRENT]
-- `ENGINEERING_MANAGEMENT.release-planning-roadmap` Release planning and roadmaps [CURRENT]
-
-**Metrics and flow > Tracking progress > Charts and metrics**
-
-- `ENGINEERING_MANAGEMENT.burndown-burnup` Burndown and burnup charts [CURRENT]
-- `ENGINEERING_MANAGEMENT.cycle-lead-time` Cycle time and lead time [CURRENT]
-- `ENGINEERING_MANAGEMENT.throughput-cumulative-flow` Throughput and cumulative flow diagrams [CURRENT]
-- `ENGINEERING_MANAGEMENT.wip-limits` Work in progress limits [CURRENT]
-- `ENGINEERING_MANAGEMENT.quality-predictability-metrics` Escaped defects, predictability and healthy metrics [CURRENT]
-
-**Backlog and requirements > Backlog quality > Stories**
-
-- `ENGINEERING_MANAGEMENT.user-stories-invest` User stories and INVEST [CURRENT]
-- `ENGINEERING_MANAGEMENT.acceptance-criteria` Acceptance criteria and examples [CURRENT]
-- `ENGINEERING_MANAGEMENT.story-splitting` Splitting large stories [CURRENT]
-- `ENGINEERING_MANAGEMENT.prioritisation-techniques` Prioritisation: MoSCoW, WSJF and value [CURRENT]
-- `ENGINEERING_MANAGEMENT.spikes-tech-debt` Spikes and technical debt in the backlog [CURRENT]
-
-**Commercial and billing > Agile contracts > Billing**
-
-- `ENGINEERING_MANAGEMENT.billing-story-points` Billing and invoicing with story points [CURRENT]
-- `ENGINEERING_MANAGEMENT.contract-models` Time and materials, fixed price and capped contracts [CURRENT]
-- `ENGINEERING_MANAGEMENT.scope-change-contracts` Scope change and agile contracts [CURRENT]
-- `ENGINEERING_MANAGEMENT.cost-forecast-roi` Cost forecasts, ROI and earned value [CURRENT]
 
 **Team leadership > Working with people > Team dynamics**
 
