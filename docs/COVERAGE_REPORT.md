@@ -14,7 +14,7 @@ Target for every metric: 95%. Metrics below target are flagged INCOMPLETE.
 | Distributed systems | 100.0% | 100.0% | 98.9% | 100.0% | 100.0% | 1992 / 1992 | COMPLETE |
 | Solution architecture | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 448 / 448 | COMPLETE |
 | SQL Server | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 1514 / 1514 | COMPLETE |
-| Python | 12.3% | 9.6% | 9.8% | 11.1% | 12.3% | 142 / 142 | INCOMPLETE |
+| Python | 21.7% | 19.1% | 19.2% | 20.4% | 21.7% | 282 / 282 | INCOMPLETE |
 
 ## Focus areas (target 95% on all three)
 
@@ -703,17 +703,17 @@ None.
 
 **Status: INCOMPLETE.** 5 of 5 metrics are below the 95% target.
 
-Published items: 142. Tagged: 142. Untagged: 0. Countable concepts: 106. Versions: 3.9, 3.10, 3.11, 3.12.
+Published items: 282. Tagged: 282. Untagged: 0. Countable concepts: 106. Versions: 3.9, 3.10, 3.11, 3.12.
 
 ### Metrics
 
 | Metric | Achieved / possible | Value | Target | Status |
 |---|---|---|---|---|
-| Concept coverage | 13 / 106 | 12.3% | 95% | INCOMPLETE |
-| Question type coverage | 143 / 1484 | 9.6% | 95% | INCOMPLETE |
-| Difficulty coverage | 83 / 848 | 9.8% | 95% | INCOMPLETE |
-| Version coverage | 46 / 416 | 11.1% | 95% | INCOMPLETE |
-| Coding challenge coverage | 13 / 106 | 12.3% | 95% | INCOMPLETE |
+| Concept coverage | 23 / 106 | 21.7% | 95% | INCOMPLETE |
+| Question type coverage | 283 / 1484 | 19.1% | 95% | INCOMPLETE |
+| Difficulty coverage | 163 / 848 | 19.2% | 95% | INCOMPLETE |
+| Version coverage | 85 / 416 | 20.4% | 95% | INCOMPLETE |
+| Coding challenge coverage | 23 / 106 | 21.7% | 95% | INCOMPLETE |
 
 ### Coverage by domain
 
@@ -721,7 +721,7 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 
 | Domain | Concepts | Concept coverage | Question types | Difficulty | Status |
 |---|---|---|---|---|---|
-| Core language | 20 | 50.0% | 50.0% | 50.0% | INCOMPLETE |
+| Core language | 20 | 100.0% | 100.0% | 100.0% | OK |
 | Data structures and iteration | 16 | 12.5% | 0.9% | 1.6% | INCOMPLETE |
 | Object-oriented Python | 14 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
 | Errors and type hints | 9 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
@@ -736,64 +736,45 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 
 | Format | Items | Concepts with the format | Concepts without |
 |---|---|---|---|
-| MCQ | 10 | 10 | 96 |
-| MULTI_SELECT | 10 | 10 | 96 |
-| FILL_BLANK | 10 | 10 | 96 |
-| TRUE_FALSE | 10 | 10 | 96 |
-| OUTPUT_PREDICTION | 10 | 10 | 96 |
-| DEBUGGING | 10 | 10 | 96 |
-| CODE_COMPLETION | 10 | 10 | 96 |
-| CODING_CHALLENGE | 12 | 13 | 93 |
-| REFACTORING | 10 | 10 | 96 |
-| SCENARIO_INTERVIEW | 10 | 10 | 96 |
-| ARCHITECTURE_REVIEW | 10 | 10 | 96 |
-| DESIGN_DECISION | 10 | 10 | 96 |
-| PRODUCTION_DIAGNOSIS | 10 | 10 | 96 |
-| CASE_STUDY | 10 | 10 | 96 |
+| MCQ | 20 | 20 | 86 |
+| MULTI_SELECT | 20 | 20 | 86 |
+| FILL_BLANK | 20 | 20 | 86 |
+| TRUE_FALSE | 20 | 20 | 86 |
+| OUTPUT_PREDICTION | 20 | 20 | 86 |
+| DEBUGGING | 20 | 20 | 86 |
+| CODE_COMPLETION | 20 | 20 | 86 |
+| CODING_CHALLENGE | 22 | 23 | 83 |
+| REFACTORING | 20 | 20 | 86 |
+| SCENARIO_INTERVIEW | 20 | 20 | 86 |
+| ARCHITECTURE_REVIEW | 20 | 20 | 86 |
+| DESIGN_DECISION | 20 | 20 | 86 |
+| PRODUCTION_DIAGNOSIS | 20 | 20 | 86 |
+| CASE_STUDY | 20 | 20 | 86 |
 
 ### Difficulty levels (Level 3)
 
 | Level | Source | Items | Concepts with the level | Concepts without |
 |---|---|---|---|---|
-| L1 Beginner | not produced by the mapping | 10 | 10 | 96 |
-| L2 Basic | mapped from EASY | 21 | 12 | 94 |
-| L3 Intermediate | mapped from MEDIUM | 21 | 11 | 95 |
-| L4 Advanced | mapped from HARD | 20 | 10 | 96 |
-| L5 Senior Engineer | not produced by the mapping | 30 | 10 | 96 |
-| L6 Lead Engineer | not produced by the mapping | 10 | 10 | 96 |
-| L7 Architect | not produced by the mapping | 20 | 10 | 96 |
-| L8 Engineering Manager | not produced by the mapping | 10 | 10 | 96 |
+| L1 Beginner | not produced by the mapping | 20 | 20 | 86 |
+| L2 Basic | mapped from EASY | 41 | 22 | 84 |
+| L3 Intermediate | mapped from MEDIUM | 41 | 21 | 85 |
+| L4 Advanced | mapped from HARD | 40 | 20 | 86 |
+| L5 Senior Engineer | not produced by the mapping | 60 | 20 | 86 |
+| L6 Lead Engineer | not produced by the mapping | 20 | 20 | 86 |
+| L7 Architect | not produced by the mapping | 40 | 20 | 86 |
+| L8 Engineering Manager | not produced by the mapping | 20 | 20 | 86 |
 
 ### Versions
 
 | Version | Applicable concepts | Covered | Value |
 |---|---|---|---|
-| 3.9 | 102 | 10 | 9.8% |
-| 3.10 | 103 | 10 | 9.7% |
-| 3.11 | 105 | 13 | 12.4% |
-| 3.12 | 106 | 13 | 12.3% |
+| 3.9 | 102 | 19 | 18.6% |
+| 3.10 | 103 | 20 | 19.4% |
+| 3.11 | 105 | 23 | 21.9% |
+| 3.12 | 106 | 23 | 21.7% |
 
-### Missing concepts (93 of 106)
+### Missing concepts (83 of 106)
 
-
-**Core language > Control flow > Loops and expressions**
-
-- `PYTHON.assignment-expressions` Assignment expressions (the walrus operator) [3.9, 3.10, 3.11, 3.12]
-- `PYTHON.pattern-matching` Structural pattern matching with match [3.10, 3.11, 3.12]
-
-**Core language > Functions > Arguments and scope**
-
-- `PYTHON.parameter-kinds` Positional, keyword, *args and **kwargs parameters [3.9, 3.10, 3.11, 3.12]
-- `PYTHON.default-arguments` Default argument evaluation and sentinels [3.9, 3.10, 3.11, 3.12]
-- `PYTHON.scoping-rules` LEGB scoping, global and nonlocal [3.9, 3.10, 3.11, 3.12]
-- `PYTHON.closures` Closures and late binding [3.9, 3.10, 3.11, 3.12]
-
-**Core language > Functions > Higher-order functions**
-
-- `PYTHON.first-class-functions` Functions as values, lambdas and key functions [3.9, 3.10, 3.11, 3.12]
-- `PYTHON.decorators` Writing decorators and preserving metadata [3.9, 3.10, 3.11, 3.12]
-- `PYTHON.decorator-factories` Decorators with arguments, class decorators and stacking [3.9, 3.10, 3.11, 3.12]
-- `PYTHON.functools-tools` functools: caching, partial, reduce and singledispatch [3.9, 3.10, 3.11, 3.12]
 
 **Data structures and iteration > Built-in containers > Sequences and mappings**
 
