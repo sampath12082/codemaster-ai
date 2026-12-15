@@ -14,6 +14,7 @@ Target for every metric: 95%. Metrics below target are flagged INCOMPLETE.
 | Distributed systems | 100.0% | 100.0% | 98.9% | 100.0% | 100.0% | 1992 / 1992 | COMPLETE |
 | Solution architecture | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 448 / 448 | COMPLETE |
 | SQL Server | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 1514 / 1514 | COMPLETE |
+| Python | 2.8% | 0.2% | 0.4% | 1.4% | 2.8% | 2 / 2 | INCOMPLETE |
 
 ## Focus areas (target 95% on all three)
 
@@ -696,4 +697,287 @@ None.
 - Published items without tags are excluded from every metric. Their count is shown per technology.
 - The sql-server-docker grader runs SQL Server 2022 only, so 2019 claims are not verified by execution.
 - Graded items compare one result set from one data set in one session. They cannot show blocking or deadlocks, cannot use server-level permissions, and do not check performance or plans.
+- Quiz and written-answer items are not executed, so their answer keys are checked by review.
+
+## Python
+
+**Status: INCOMPLETE.** 5 of 5 metrics are below the 95% target.
+
+Published items: 2. Tagged: 2. Untagged: 0. Countable concepts: 106. Versions: 3.9, 3.10, 3.11, 3.12.
+
+### Metrics
+
+| Metric | Achieved / possible | Value | Target | Status |
+|---|---|---|---|---|
+| Concept coverage | 3 / 106 | 2.8% | 95% | INCOMPLETE |
+| Question type coverage | 3 / 1484 | 0.2% | 95% | INCOMPLETE |
+| Difficulty coverage | 3 / 848 | 0.4% | 95% | INCOMPLETE |
+| Version coverage | 6 / 416 | 1.4% | 95% | INCOMPLETE |
+| Coding challenge coverage | 3 / 106 | 2.8% | 95% | INCOMPLETE |
+
+### Coverage by domain
+
+The same three headline metrics, computed over the leaves of each domain, so a finished area is not hidden by an unfinished one.
+
+| Domain | Concepts | Concept coverage | Question types | Difficulty | Status |
+|---|---|---|---|---|---|
+| Core language | 20 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
+| Data structures and iteration | 16 | 12.5% | 0.9% | 1.6% | INCOMPLETE |
+| Object-oriented Python | 14 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
+| Errors and type hints | 9 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
+| Concurrency | 14 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
+| Modules and tooling | 6 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
+| Testing and quality | 4 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
+| Standard library | 9 | 11.1% | 0.8% | 1.4% | INCOMPLETE |
+| Performance and memory | 6 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
+| Security and operations | 8 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
+
+### Question formats (Level 2)
+
+| Format | Items | Concepts with the format | Concepts without |
+|---|---|---|---|
+| MCQ | 0 | 0 | 106 |
+| MULTI_SELECT | 0 | 0 | 106 |
+| FILL_BLANK | 0 | 0 | 106 |
+| TRUE_FALSE | 0 | 0 | 106 |
+| OUTPUT_PREDICTION | 0 | 0 | 106 |
+| DEBUGGING | 0 | 0 | 106 |
+| CODE_COMPLETION | 0 | 0 | 106 |
+| CODING_CHALLENGE | 2 | 3 | 103 |
+| REFACTORING | 0 | 0 | 106 |
+| SCENARIO_INTERVIEW | 0 | 0 | 106 |
+| ARCHITECTURE_REVIEW | 0 | 0 | 106 |
+| DESIGN_DECISION | 0 | 0 | 106 |
+| PRODUCTION_DIAGNOSIS | 0 | 0 | 106 |
+| CASE_STUDY | 0 | 0 | 106 |
+
+### Difficulty levels (Level 3)
+
+| Level | Source | Items | Concepts with the level | Concepts without |
+|---|---|---|---|---|
+| L1 Beginner | not produced by the mapping | 0 | 0 | 106 |
+| L2 Basic | mapped from EASY | 1 | 2 | 104 |
+| L3 Intermediate | mapped from MEDIUM | 1 | 1 | 105 |
+| L4 Advanced | mapped from HARD | 0 | 0 | 106 |
+| L5 Senior Engineer | not produced by the mapping | 0 | 0 | 106 |
+| L6 Lead Engineer | not produced by the mapping | 0 | 0 | 106 |
+| L7 Architect | not produced by the mapping | 0 | 0 | 106 |
+| L8 Engineering Manager | not produced by the mapping | 0 | 0 | 106 |
+
+### Versions
+
+| Version | Applicable concepts | Covered | Value |
+|---|---|---|---|
+| 3.9 | 102 | 0 | 0.0% |
+| 3.10 | 103 | 0 | 0.0% |
+| 3.11 | 105 | 3 | 2.9% |
+| 3.12 | 106 | 3 | 2.8% |
+
+### Missing concepts (103 of 106)
+
+
+**Core language > Objects and values > Names and objects**
+
+- `PYTHON.names-and-binding` Names, objects and argument passing [3.9, 3.10, 3.11, 3.12]
+- `PYTHON.mutability` Mutable and immutable objects and aliasing [3.9, 3.10, 3.11, 3.12]
+- `PYTHON.identity-equality` Identity, equality and interning (is versus ==) [3.9, 3.10, 3.11, 3.12]
+- `PYTHON.truthiness` Truth value testing and short-circuit operators [3.9, 3.10, 3.11, 3.12]
+
+**Core language > Objects and values > Numbers and text**
+
+- `PYTHON.numeric-types` int, float, Decimal and Fraction [3.9, 3.10, 3.11, 3.12]
+- `PYTHON.string-formatting` f-strings and format specifications [3.9, 3.10, 3.11, 3.12]
+- `PYTHON.text-and-bytes` str, bytes, Unicode and encodings [3.9, 3.10, 3.11, 3.12]
+- `PYTHON.slicing-unpacking` Sequence slicing and unpacking [3.9, 3.10, 3.11, 3.12]
+
+**Core language > Control flow > Loops and expressions**
+
+- `PYTHON.comprehensions` List, dict and set comprehensions [3.9, 3.10, 3.11, 3.12]
+- `PYTHON.loop-idioms` enumerate, zip, reversed and loop else [3.9, 3.10, 3.11, 3.12]
+- `PYTHON.assignment-expressions` Assignment expressions (the walrus operator) [3.9, 3.10, 3.11, 3.12]
+- `PYTHON.pattern-matching` Structural pattern matching with match [3.10, 3.11, 3.12]
+
+**Core language > Functions > Arguments and scope**
+
+- `PYTHON.parameter-kinds` Positional, keyword, *args and **kwargs parameters [3.9, 3.10, 3.11, 3.12]
+- `PYTHON.default-arguments` Default argument evaluation and sentinels [3.9, 3.10, 3.11, 3.12]
+- `PYTHON.scoping-rules` LEGB scoping, global and nonlocal [3.9, 3.10, 3.11, 3.12]
+- `PYTHON.closures` Closures and late binding [3.9, 3.10, 3.11, 3.12]
+
+**Core language > Functions > Higher-order functions**
+
+- `PYTHON.first-class-functions` Functions as values, lambdas and key functions [3.9, 3.10, 3.11, 3.12]
+- `PYTHON.decorators` Writing decorators and preserving metadata [3.9, 3.10, 3.11, 3.12]
+- `PYTHON.decorator-factories` Decorators with arguments, class decorators and stacking [3.9, 3.10, 3.11, 3.12]
+- `PYTHON.functools-tools` functools: caching, partial, reduce and singledispatch [3.9, 3.10, 3.11, 3.12]
+
+**Data structures and iteration > Built-in containers > Sequences and mappings**
+
+- `PYTHON.tuples` Tuples and named tuples [3.9, 3.10, 3.11, 3.12]
+- `PYTHON.sets` Sets, frozensets and set algebra [3.9, 3.10, 3.11, 3.12]
+
+**Data structures and iteration > Built-in containers > Container behaviour**
+
+- `PYTHON.hashing` Hashability and the hash and equality contract [3.9, 3.10, 3.11, 3.12]
+- `PYTHON.copying` Shallow and deep copies [3.9, 3.10, 3.11, 3.12]
+- `PYTHON.sorting` sorted, list.sort, stability and multiple keys [3.9, 3.10, 3.11, 3.12]
+
+**Data structures and iteration > Specialised containers > Collections module**
+
+- `PYTHON.counter-defaultdict` Counter and defaultdict [3.9, 3.10, 3.11, 3.12]
+- `PYTHON.deque` deque for queues and sliding windows [3.9, 3.10, 3.11, 3.12]
+- `PYTHON.heapq` Heaps and priority queues with heapq [3.9, 3.10, 3.11, 3.12]
+- `PYTHON.bisect` Binary search on sorted lists with bisect [3.9, 3.10, 3.11, 3.12]
+
+**Data structures and iteration > Iteration > Iterators and generators**
+
+- `PYTHON.iterator-protocol` Iterables, iterators and exhaustion [3.9, 3.10, 3.11, 3.12]
+- `PYTHON.generators` Generator functions and generator expressions [3.9, 3.10, 3.11, 3.12]
+- `PYTHON.generator-delegation` yield from, send, throw and close [3.9, 3.10, 3.11, 3.12]
+- `PYTHON.itertools` itertools: chain, groupby, islice, product and tee [3.9, 3.10, 3.11, 3.12]
+- `PYTHON.lazy-pipelines` Streaming large data through lazy pipelines [3.9, 3.10, 3.11, 3.12]
+
+**Object-oriented Python > Classes > Attributes and methods**
+
+- `PYTHON.class-instance-attributes` Class and instance attributes and lookup order [3.9, 3.10, 3.11, 3.12]
+- `PYTHON.method-types` Instance, class and static methods [3.9, 3.10, 3.11, 3.12]
+- `PYTHON.properties` Properties and attribute validation [3.9, 3.10, 3.11, 3.12]
+
+**Object-oriented Python > Classes > Inheritance**
+
+- `PYTHON.inheritance-super` Inheritance, overriding and super() [3.9, 3.10, 3.11, 3.12]
+- `PYTHON.method-resolution-order` Multiple inheritance, mixins and the MRO [3.9, 3.10, 3.11, 3.12]
+- `PYTHON.abstract-base-classes` Abstract base classes and duck typing [3.9, 3.10, 3.11, 3.12]
+
+**Object-oriented Python > Data model > Special methods**
+
+- `PYTHON.representation-comparison` __repr__, __eq__, ordering and __bool__ [3.9, 3.10, 3.11, 3.12]
+- `PYTHON.container-protocols` Container, iteration and operator protocols [3.9, 3.10, 3.11, 3.12]
+- `PYTHON.context-managers` Context managers and contextlib [3.9, 3.10, 3.11, 3.12]
+
+**Object-oriented Python > Data model > Advanced class machinery**
+
+- `PYTHON.descriptors` Descriptors and attribute access hooks [3.9, 3.10, 3.11, 3.12]
+- `PYTHON.slots` __slots__ and instance memory layout [3.9, 3.10, 3.11, 3.12]
+- `PYTHON.class-creation-hooks` Metaclasses, __init_subclass__ and __set_name__ [3.9, 3.10, 3.11, 3.12]
+
+**Object-oriented Python > Data model > Value types**
+
+- `PYTHON.dataclasses` Dataclasses, defaults, frozen and ordering [3.9, 3.10, 3.11, 3.12]
+- `PYTHON.enums` Enum, IntEnum and Flag [3.9, 3.10, 3.11, 3.12]
+
+**Errors and type hints > Exceptions > Handling and design**
+
+- `PYTHON.exception-handling` try, except, else and finally [3.9, 3.10, 3.11, 3.12]
+- `PYTHON.exception-design` Custom exceptions, hierarchies and chaining [3.9, 3.10, 3.11, 3.12]
+- `PYTHON.exception-groups` ExceptionGroup and except* [3.11, 3.12]
+- `PYTHON.assertions` assert, validation and failing fast [3.9, 3.10, 3.11, 3.12]
+
+**Errors and type hints > Typing > Annotations**
+
+- `PYTHON.type-hints` Type hints, Optional, Union and what runs at runtime [3.9, 3.10, 3.11, 3.12]
+- `PYTHON.generics` TypeVar, generic classes and variance [3.9, 3.10, 3.11, 3.12]
+- `PYTHON.structural-typing` Protocol, TypedDict and Literal [3.9, 3.10, 3.11, 3.12]
+- `PYTHON.static-type-checking` Static type checking and narrowing [3.9, 3.10, 3.11, 3.12]
+- `PYTHON.type-parameter-syntax` PEP 695 type parameters and the type statement [3.12]
+
+**Concurrency > Threads and processes > Threading**
+
+- `PYTHON.gil` The global interpreter lock and what it protects [3.9, 3.10, 3.11, 3.12]
+- `PYTHON.threads-locks` Threads, race conditions and locks [3.9, 3.10, 3.11, 3.12]
+- `PYTHON.thread-coordination` queue.Queue, Event, Condition and deadlocks [3.9, 3.10, 3.11, 3.12]
+
+**Concurrency > Threads and processes > Pools and processes**
+
+- `PYTHON.executors` ThreadPoolExecutor, futures and error handling [3.9, 3.10, 3.11, 3.12]
+- `PYTHON.multiprocessing` multiprocessing, pickling and start methods [3.9, 3.10, 3.11, 3.12]
+- `PYTHON.concurrency-model-choice` Choosing threads, processes or asyncio [3.9, 3.10, 3.11, 3.12]
+
+**Concurrency > Asynchronous Python > asyncio basics**
+
+- `PYTHON.coroutines-event-loop` Coroutines, await and the event loop [3.9, 3.10, 3.11, 3.12]
+- `PYTHON.asyncio-tasks` Tasks, gather, as_completed and lost tasks [3.9, 3.10, 3.11, 3.12]
+- `PYTHON.task-groups` TaskGroup and structured concurrency [3.11, 3.12]
+- `PYTHON.cancellation-timeouts` Cancellation and timeouts [3.9, 3.10, 3.11, 3.12]
+
+**Concurrency > Asynchronous Python > asyncio in services**
+
+- `PYTHON.blocking-the-loop` Blocking calls in async code [3.9, 3.10, 3.11, 3.12]
+- `PYTHON.async-iteration` Async iterators, generators and context managers [3.9, 3.10, 3.11, 3.12]
+- `PYTHON.async-backpressure` Semaphores, async queues and backpressure [3.9, 3.10, 3.11, 3.12]
+- `PYTHON.context-variables` contextvars for per-request state [3.9, 3.10, 3.11, 3.12]
+
+**Modules and tooling > Import system > Modules and packages**
+
+- `PYTHON.import-system` Modules, sys.path and import caching [3.9, 3.10, 3.11, 3.12]
+- `PYTHON.circular-imports` Circular imports and import-time side effects [3.9, 3.10, 3.11, 3.12]
+- `PYTHON.package-layout` Packages, relative imports and __main__ [3.9, 3.10, 3.11, 3.12]
+
+**Modules and tooling > Projects > Environments and packaging**
+
+- `PYTHON.virtual-environments` Virtual environments and isolation [3.9, 3.10, 3.11, 3.12]
+- `PYTHON.dependency-management` Version constraints, lock files and reproducible installs [3.9, 3.10, 3.11, 3.12]
+- `PYTHON.packaging` pyproject.toml, wheels and distribution [3.9, 3.10, 3.11, 3.12]
+
+**Testing and quality > Automated testing > Test tools**
+
+- `PYTHON.unittest` unittest: cases, assertions and fixtures [3.9, 3.10, 3.11, 3.12]
+- `PYTHON.pytest` pytest: fixtures, parametrisation and scope [3.9, 3.10, 3.11, 3.12]
+- `PYTHON.mocking` unittest.mock, patching and autospec [3.9, 3.10, 3.11, 3.12]
+- `PYTHON.test-design` Deterministic tests: time, randomness, I/O and async code [3.9, 3.10, 3.11, 3.12]
+
+**Standard library > Data and files > Files and formats**
+
+- `PYTHON.files-pathlib` Files, pathlib and atomic writes [3.9, 3.10, 3.11, 3.12]
+- `PYTHON.serialization` JSON and CSV serialisation [3.9, 3.10, 3.11, 3.12]
+- `PYTHON.datetime-timezones` datetime, aware values and zoneinfo [3.9, 3.10, 3.11, 3.12]
+
+**Standard library > System and integration > Talking to the outside world**
+
+- `PYTHON.database-access` DB-API, parameters and transactions [3.9, 3.10, 3.11, 3.12]
+- `PYTHON.network-resilience` Network calls: timeouts, retries and idempotency [3.9, 3.10, 3.11, 3.12]
+- `PYTHON.subprocess` Running processes safely with subprocess [3.9, 3.10, 3.11, 3.12]
+- `PYTHON.configuration` Configuration, environment variables and command lines [3.9, 3.10, 3.11, 3.12]
+- `PYTHON.logging` The logging module: handlers, levels and context [3.9, 3.10, 3.11, 3.12]
+
+**Performance and memory > Speed > Measuring and improving**
+
+- `PYTHON.complexity-costs` Time complexity of built-in operations [3.9, 3.10, 3.11, 3.12]
+- `PYTHON.profiling` timeit, cProfile and finding hot spots [3.9, 3.10, 3.11, 3.12]
+- `PYTHON.cpu-optimisation` Speeding up CPU-bound code [3.9, 3.10, 3.11, 3.12]
+- `PYTHON.caching` Caching, invalidation and memory bounds [3.9, 3.10, 3.11, 3.12]
+
+**Performance and memory > Memory > Object lifetime**
+
+- `PYTHON.garbage-collection` Reference counting and the cycle collector [3.9, 3.10, 3.11, 3.12]
+- `PYTHON.memory-leaks` Finding memory growth: tracemalloc and weakref [3.9, 3.10, 3.11, 3.12]
+
+**Security and operations > Secure coding > Common weaknesses**
+
+- `PYTHON.injection` SQL, shell and code injection, eval and exec [3.9, 3.10, 3.11, 3.12]
+- `PYTHON.unsafe-deserialization` Unsafe deserialisation with pickle and YAML [3.9, 3.10, 3.11, 3.12]
+- `PYTHON.secrets-cryptography` secrets, password hashing and constant-time comparison [3.9, 3.10, 3.11, 3.12]
+- `PYTHON.path-and-request-safety` Path traversal, archive extraction and request forgery [3.9, 3.10, 3.11, 3.12]
+
+**Security and operations > Running in production > Services**
+
+- `PYTHON.application-servers` WSGI, ASGI and worker models [3.9, 3.10, 3.11, 3.12]
+- `PYTHON.graceful-shutdown` Signals and graceful shutdown [3.9, 3.10, 3.11, 3.12]
+- `PYTHON.container-deployment` Python in containers [3.9, 3.10, 3.11, 3.12]
+- `PYTHON.live-diagnostics` Diagnosing hung or crashing processes [3.9, 3.10, 3.11, 3.12]
+
+### Not measurable yet
+
+- Levels L1 and L5 to L8 are recorded only when an item declares `level` explicitly. Items without it map EASY to L2, MEDIUM to L3 and HARD to L4, so older items never reach L1 or L5 to L8.
+- The server still has three difficulty values. A declared level must agree with its difficulty (L1, L2 EASY; L3 MEDIUM; L4 to L8 HARD), so the app shows EASY, MEDIUM or HARD, not the finer level.
+- Formats other than the quiz types, coding and scenario are written-answer or java-driver items whose `type` names the format. The `type` is a label: nothing checks that the item really is a debugging or refactoring exercise except review.
+- Level 5 practical dimensions (debugging, optimisation, performance, code review, security, production support) are not recorded per item.
+- Level 6 interview company styles and categories are not recorded per item.
+- Level 8 learner analytics (mastery, accuracy and retention trends) are not implemented, so no learner data is measured here.
+- Level 9 quality rules: the validator checks schema, ids, hidden-test leaks and tag validity. It does not check duplicates in meaning, ambiguity, realism or factual currency.
+- Level 20 (15-dimension matrix) is not recorded per item.
+- Tags are declared by the author. The audit checks that a tag exists and that its versions apply. It cannot check that a question really exercises the concept.
+- Published items without tags are excluded from every metric. Their count is shown per technology.
+- The python-unittest grader runs Python 3.12 with the standard library only, and the content checks also run on 3.12 only. Claims for 3.9, 3.10 and 3.11 are not verified by execution.
+- Graded items compare return values. They do not check code quality, performance, security or thread safety.
 - Quiz and written-answer items are not executed, so their answer keys are checked by review.

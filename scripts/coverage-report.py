@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Coverage audit for Java, Spring Boot, AWS, Distributed systems, Solution architecture and SQL Server.
+Coverage audit for Java, Spring Boot, AWS, Distributed systems, Solution architecture, SQL Server and Python.
 
 Reads every item under content/ and the concept maps under coverage/, then writes
 docs/COVERAGE_REPORT.md: concept, question type, difficulty and version coverage per technology,
@@ -32,7 +32,7 @@ REPO_ROOT = cm.REPO_ROOT
 DEFAULT_OUT = REPO_ROOT / "docs" / "COVERAGE_REPORT.md"
 TECHNOLOGIES = (("JAVA", "Java"), ("SPRING_BOOT", "Spring Boot"), ("AWS", "AWS"),
                 ("DISTRIBUTED_SYSTEMS", "Distributed systems"), ("SOLUTION_ARCHITECTURE", "Solution architecture"),
-                ("SQL_SERVER", "SQL Server"))
+                ("SQL_SERVER", "SQL Server"), ("PYTHON", "Python"))
 
 NOT_MEASURABLE_COMMON = (
     "Levels L1 and L5 to L8 are recorded only when an item declares `level` explicitly. Items without it map "
@@ -89,6 +89,12 @@ NOT_MEASURABLE_BY_TECH = {
         "The sql-server-docker grader runs SQL Server 2022 only, so 2019 claims are not verified by execution.",
         "Graded items compare one result set from one data set in one session. They cannot show blocking or "
         "deadlocks, cannot use server-level permissions, and do not check performance or plans.",
+        "Quiz and written-answer items are not executed, so their answer keys are checked by review.",
+    ),
+    "PYTHON": (
+        "The python-unittest grader runs Python 3.12 with the standard library only, and the content checks also run "
+        "on 3.12 only. Claims for 3.9, 3.10 and 3.11 are not verified by execution.",
+        "Graded items compare return values. They do not check code quality, performance, security or thread safety.",
         "Quiz and written-answer items are not executed, so their answer keys are checked by review.",
     ),
 }
