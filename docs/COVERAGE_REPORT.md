@@ -15,7 +15,7 @@ Target for every metric: 95%. Metrics below target are flagged INCOMPLETE.
 | Solution architecture | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 448 / 448 | COMPLETE |
 | SQL Server | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 1514 / 1514 | COMPLETE |
 | Python | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 1486 / 1486 | COMPLETE |
-| Engineering management | 75.0% | 75.0% | 75.0% | 75.0% | 75.0% | 462 / 463 | INCOMPLETE |
+| Engineering management | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 616 / 617 | COMPLETE |
 
 ## Focus areas (target 95% on all three)
 
@@ -796,9 +796,9 @@ None.
 
 ## Engineering management
 
-**Status: INCOMPLETE.** 5 of 5 metrics are below the 95% target.
+**Status: COMPLETE.** 0 of 5 metrics are below the 95% target.
 
-Published items: 463. Tagged: 462. Untagged: 1. Countable concepts: 44. Versions: CURRENT.
+Published items: 617. Tagged: 616. Untagged: 1. Countable concepts: 44. Versions: CURRENT.
 
 Untagged items are not counted, so every number below is a lower bound until they are tagged.
 
@@ -806,11 +806,11 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 | Metric | Achieved / possible | Value | Target | Status |
 |---|---|---|---|---|
-| Concept coverage | 33 / 44 | 75.0% | 95% | INCOMPLETE |
-| Question type coverage | 462 / 616 | 75.0% | 95% | INCOMPLETE |
-| Difficulty coverage | 264 / 352 | 75.0% | 95% | INCOMPLETE |
-| Version coverage | 33 / 44 | 75.0% | 95% | INCOMPLETE |
-| Coding challenge coverage | 33 / 44 | 75.0% | 95% | INCOMPLETE |
+| Concept coverage | 44 / 44 | 100.0% | 95% | OK |
+| Question type coverage | 616 / 616 | 100.0% | 95% | OK |
+| Difficulty coverage | 352 / 352 | 100.0% | 95% | OK |
+| Version coverage | 44 / 44 | 100.0% | 95% | OK |
+| Coding challenge coverage | 44 / 44 | 100.0% | 95% | OK |
 
 ### Coverage by domain
 
@@ -823,66 +823,50 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 | Metrics and flow | 5 | 100.0% | 100.0% | 100.0% | OK |
 | Backlog and requirements | 5 | 100.0% | 100.0% | 100.0% | OK |
 | Commercial and billing | 4 | 100.0% | 100.0% | 100.0% | OK |
-| Team leadership | 6 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
-| Scaling and practice | 5 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
+| Team leadership | 6 | 100.0% | 100.0% | 100.0% | OK |
+| Scaling and practice | 5 | 100.0% | 100.0% | 100.0% | OK |
 
 ### Question formats (Level 2)
 
 | Format | Items | Concepts with the format | Concepts without |
 |---|---|---|---|
-| MCQ | 33 | 33 | 11 |
-| MULTI_SELECT | 33 | 33 | 11 |
-| FILL_BLANK | 33 | 33 | 11 |
-| TRUE_FALSE | 33 | 33 | 11 |
-| OUTPUT_PREDICTION | 33 | 33 | 11 |
-| DEBUGGING | 33 | 33 | 11 |
-| CODE_COMPLETION | 33 | 33 | 11 |
-| CODING_CHALLENGE | 33 | 33 | 11 |
-| REFACTORING | 33 | 33 | 11 |
-| SCENARIO_INTERVIEW | 33 | 33 | 11 |
-| ARCHITECTURE_REVIEW | 33 | 33 | 11 |
-| DESIGN_DECISION | 33 | 33 | 11 |
-| PRODUCTION_DIAGNOSIS | 33 | 33 | 11 |
-| CASE_STUDY | 33 | 33 | 11 |
+| MCQ | 44 | 44 | 0 |
+| MULTI_SELECT | 44 | 44 | 0 |
+| FILL_BLANK | 44 | 44 | 0 |
+| TRUE_FALSE | 44 | 44 | 0 |
+| OUTPUT_PREDICTION | 44 | 44 | 0 |
+| DEBUGGING | 44 | 44 | 0 |
+| CODE_COMPLETION | 44 | 44 | 0 |
+| CODING_CHALLENGE | 44 | 44 | 0 |
+| REFACTORING | 44 | 44 | 0 |
+| SCENARIO_INTERVIEW | 44 | 44 | 0 |
+| ARCHITECTURE_REVIEW | 44 | 44 | 0 |
+| DESIGN_DECISION | 44 | 44 | 0 |
+| PRODUCTION_DIAGNOSIS | 44 | 44 | 0 |
+| CASE_STUDY | 44 | 44 | 0 |
 
 ### Difficulty levels (Level 3)
 
 | Level | Source | Items | Concepts with the level | Concepts without |
 |---|---|---|---|---|
-| L1 Beginner | not produced by the mapping | 33 | 33 | 11 |
-| L2 Basic | mapped from EASY | 66 | 33 | 11 |
-| L3 Intermediate | mapped from MEDIUM | 66 | 33 | 11 |
-| L4 Advanced | mapped from HARD | 66 | 33 | 11 |
-| L5 Senior Engineer | not produced by the mapping | 99 | 33 | 11 |
-| L6 Lead Engineer | not produced by the mapping | 33 | 33 | 11 |
-| L7 Architect | not produced by the mapping | 66 | 33 | 11 |
-| L8 Engineering Manager | not produced by the mapping | 33 | 33 | 11 |
+| L1 Beginner | not produced by the mapping | 44 | 44 | 0 |
+| L2 Basic | mapped from EASY | 88 | 44 | 0 |
+| L3 Intermediate | mapped from MEDIUM | 88 | 44 | 0 |
+| L4 Advanced | mapped from HARD | 88 | 44 | 0 |
+| L5 Senior Engineer | not produced by the mapping | 132 | 44 | 0 |
+| L6 Lead Engineer | not produced by the mapping | 44 | 44 | 0 |
+| L7 Architect | not produced by the mapping | 88 | 44 | 0 |
+| L8 Engineering Manager | not produced by the mapping | 44 | 44 | 0 |
 
 ### Versions
 
 | Version | Applicable concepts | Covered | Value |
 |---|---|---|---|
-| CURRENT | 44 | 33 | 75.0% |
+| CURRENT | 44 | 44 | 100.0% |
 
-### Missing concepts (11 of 44)
+### Missing concepts (0 of 44)
 
-
-**Team leadership > Working with people > Team dynamics**
-
-- `ENGINEERING_MANAGEMENT.facilitation-conflict` Facilitation and conflict resolution [CURRENT]
-- `ENGINEERING_MANAGEMENT.impediments-escalation` Impediments and escalation [CURRENT]
-- `ENGINEERING_MANAGEMENT.self-organisation-safety` Self-organising teams and psychological safety [CURRENT]
-- `ENGINEERING_MANAGEMENT.stakeholder-management` Stakeholder management [CURRENT]
-- `ENGINEERING_MANAGEMENT.distributed-teams` Remote and distributed teams [CURRENT]
-- `ENGINEERING_MANAGEMENT.coaching-team-health` Coaching and team health [CURRENT]
-
-**Scaling and practice > Beyond one team > Scale and delivery**
-
-- `ENGINEERING_MANAGEMENT.scaling-frameworks` Scaling: Scrum of Scrums, LeSS and SAFe [CURRENT]
-- `ENGINEERING_MANAGEMENT.risk-management` Risk and dependency management [CURRENT]
-- `ENGINEERING_MANAGEMENT.agile-anti-patterns` Agile anti-patterns [CURRENT]
-- `ENGINEERING_MANAGEMENT.agile-engineering-practices` CI/CD and agile engineering practices [CURRENT]
-- `ENGINEERING_MANAGEMENT.agile-transformation` Agile adoption and transformation metrics [CURRENT]
+None.
 
 ### Untagged published items
 
