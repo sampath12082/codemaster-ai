@@ -1,0 +1,86 @@
+id: python-1722-home-made-aggregate-error
+technology: PYTHON
+versions:
+- '3.11'
+- '3.12'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Home-Made Aggregate Error
+skills:
+- except-star
+- aggregation
+- concurrency
+objectives:
+- Use the standard group type.
+signature: def failed(items)
+statement: |-
+  The code defines MultiError to hold a list of errors. Replace it with ExceptionGroup and except*, and keep the results of `failed`.
+
+  Refactor this code without changing what it returns:
+
+  ```python
+  class MultiError(Exception):
+      def __init__(self, errors):
+          super().__init__("bad")
+          self.errors = errors
+
+
+  def failed(items):
+      errors = []
+      for item in items:
+          try:
+              int(item)
+          except ValueError:
+              errors.append(item)
+      bad = []
+      try:
+          if errors:
+              raise MultiError(errors)
+      except MultiError as m:
+          bad = m.errors
+      return bad
+  ```
+constraints:
+- Use only the Python standard library.
+- Keep the function name and parameters as given.
+examples:
+- input: failed(['1', 'x', 'y'])
+  output: '[''x'', ''y'']'
+reference_links:
+- https://docs.python.org/3/library/exceptions.html#exception-groups
+- https://docs.python.org/3/whatsnew/3.11.html#whatsnew311-pep654
+- https://docs.python.org/3/reference/compound_stmts.html#except-star
+concepts:
+- PYTHON.exception-groups
+tests:
+- args: '[''1'', ''x'', ''y'']'
+  expected: '[''x'', ''y'']'
+  hidden: false
+- args: '[''2'', ''3'']'
+  expected: '[]'
+  hidden: false
+- args: '[''a'']'
+  expected: '[''a'']'
+  hidden: true
+- args: '[''q'', ''1'', ''r'']'
+  expected: '[''q'', ''r'']'
+  hidden: true
+reference_solution: |
+  def failed(items):
+      errors = []
+      for item in items:
+          try:
+              int(item)
+          except ValueError as e:
+              e.add_note(item)
+              errors.append(e)
+      bad = []
+      try:
+          if errors:
+              raise ExceptionGroup("bad", errors)
+      except* ValueError as eg:
+          bad = [e.__notes__[0] for e in eg.exceptions]
+      return bad
+grader: python-unittest
+status: PUBLISHED
