@@ -1,0 +1,96 @@
+id: python-1608-cleanup-that-does-not-run
+technology: PYTHON
+versions:
+- '3.9'
+- '3.10'
+- '3.11'
+- '3.12'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Cleanup That Does Not Run
+skills:
+- with-statement
+- resources
+- cleanup
+objectives:
+- Fix a manager that skips cleanup on errors.
+signature: def run(n)
+statement: |-
+  `run` uses a manager that opens and closes a resource, and a failure inside the block must still close it. For large values the log is missing the close entry.
+
+  Fix this code:
+
+  ```python
+  from contextlib import contextmanager
+
+  log = []
+
+
+  @contextmanager
+  def resource():
+      log.append("open")
+      yield
+      log.append("close")
+
+
+  def run(n):
+      log.clear()
+      try:
+          with resource():
+              if n > 3:
+                  raise ValueError
+      except ValueError:
+          pass
+      return list(log)
+  ```
+constraints:
+- Use only the Python standard library.
+- Keep the function name and parameters as given.
+examples:
+- input: run(1)
+  output: '[''open'', ''close'']'
+reference_links:
+- https://docs.python.org/3/reference/datamodel.html#context-managers
+- https://docs.python.org/3/library/contextlib.html
+concepts:
+- PYTHON.context-managers
+tests:
+- args: '1'
+  expected: '[''open'', ''close'']'
+  hidden: false
+- args: '2'
+  expected: '[''open'', ''close'']'
+  hidden: false
+- args: '9'
+  expected: '[''open'', ''close'']'
+  hidden: true
+- args: '7'
+  expected: '[''open'', ''close'']'
+  hidden: true
+reference_solution: |
+  from contextlib import contextmanager
+
+  log = []
+
+
+  @contextmanager
+  def resource():
+      log.append("open")
+      try:
+          yield
+      finally:
+          log.append("close")
+
+
+  def run(n):
+      log.clear()
+      try:
+          with resource():
+              if n > 3:
+                  raise ValueError
+      except ValueError:
+          pass
+      return list(log)
+grader: python-unittest
+status: PUBLISHED

@@ -1,0 +1,34 @@
+id: python-1613-file-handles-leak
+technology: PYTHON
+versions:
+- '3.9'
+- '3.10'
+- '3.11'
+- '3.12'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: File Handles Leak
+skills:
+- with-statement
+- resources
+- cleanup
+objectives:
+- Diagnose too many open files.
+statement: 'A service fails after some hours with OSError: Too many open files. Several code paths open files for reading and return early on validation errors. Diagnose and fix.'
+examples:
+- input: 'Scenario: File Handles Leak'
+  output: A reasoned answer with the decision, the evidence, the risks and how success is checked
+reference_links:
+- https://docs.python.org/3/reference/datamodel.html#context-managers
+- https://docs.python.org/3/library/contextlib.html
+concepts:
+- PYTHON.context-managers
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: files are opened without with, and early returns or exceptions skip close(). The file descriptors accumulate until the limit.
+  Evidence: count descriptors with lsof or /proc/<pid>/fd over time, and run with ResourceWarning enabled to see unclosed files.
+  Fix: use with open(...) everywhere, and use ExitStack for several files.
+  Prevention: run tests with -W error::ResourceWarning, a lint rule, and an alert on the descriptor count.
+grader: manual-review
+status: PUBLISHED
