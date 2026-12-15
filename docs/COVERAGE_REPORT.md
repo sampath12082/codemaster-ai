@@ -15,6 +15,7 @@ Target for every metric: 95%. Metrics below target are flagged INCOMPLETE.
 | Solution architecture | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 448 / 448 | COMPLETE |
 | SQL Server | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 1514 / 1514 | COMPLETE |
 | Python | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 1486 / 1486 | COMPLETE |
+| Engineering management | 25.0% | 25.0% | 25.0% | 25.0% | 25.0% | 154 / 155 | INCOMPLETE |
 
 ## Focus areas (target 95% on all three)
 
@@ -791,4 +792,151 @@ None.
 - Published items without tags are excluded from every metric. Their count is shown per technology.
 - The python-unittest grader runs Python 3.12 with the standard library only, and the content checks also run on 3.12 only. Claims for 3.9, 3.10 and 3.11 are not verified by execution.
 - Graded items compare return values. They do not check code quality, performance, security or thread safety.
+- Quiz and written-answer items are not executed, so their answer keys are checked by review.
+
+## Engineering management
+
+**Status: INCOMPLETE.** 5 of 5 metrics are below the 95% target.
+
+Published items: 155. Tagged: 154. Untagged: 1. Countable concepts: 44. Versions: CURRENT.
+
+Untagged items are not counted, so every number below is a lower bound until they are tagged.
+
+### Metrics
+
+| Metric | Achieved / possible | Value | Target | Status |
+|---|---|---|---|---|
+| Concept coverage | 11 / 44 | 25.0% | 95% | INCOMPLETE |
+| Question type coverage | 154 / 616 | 25.0% | 95% | INCOMPLETE |
+| Difficulty coverage | 88 / 352 | 25.0% | 95% | INCOMPLETE |
+| Version coverage | 11 / 44 | 25.0% | 95% | INCOMPLETE |
+| Coding challenge coverage | 11 / 44 | 25.0% | 95% | INCOMPLETE |
+
+### Coverage by domain
+
+The same three headline metrics, computed over the leaves of each domain, so a finished area is not hidden by an unfinished one.
+
+| Domain | Concepts | Concept coverage | Question types | Difficulty | Status |
+|---|---|---|---|---|---|
+| Agile foundations | 11 | 100.0% | 100.0% | 100.0% | OK |
+| Estimation and planning | 8 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
+| Metrics and flow | 5 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
+| Backlog and requirements | 5 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
+| Commercial and billing | 4 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
+| Team leadership | 6 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
+| Scaling and practice | 5 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
+
+### Question formats (Level 2)
+
+| Format | Items | Concepts with the format | Concepts without |
+|---|---|---|---|
+| MCQ | 11 | 11 | 33 |
+| MULTI_SELECT | 11 | 11 | 33 |
+| FILL_BLANK | 11 | 11 | 33 |
+| TRUE_FALSE | 11 | 11 | 33 |
+| OUTPUT_PREDICTION | 11 | 11 | 33 |
+| DEBUGGING | 11 | 11 | 33 |
+| CODE_COMPLETION | 11 | 11 | 33 |
+| CODING_CHALLENGE | 11 | 11 | 33 |
+| REFACTORING | 11 | 11 | 33 |
+| SCENARIO_INTERVIEW | 11 | 11 | 33 |
+| ARCHITECTURE_REVIEW | 11 | 11 | 33 |
+| DESIGN_DECISION | 11 | 11 | 33 |
+| PRODUCTION_DIAGNOSIS | 11 | 11 | 33 |
+| CASE_STUDY | 11 | 11 | 33 |
+
+### Difficulty levels (Level 3)
+
+| Level | Source | Items | Concepts with the level | Concepts without |
+|---|---|---|---|---|
+| L1 Beginner | not produced by the mapping | 11 | 11 | 33 |
+| L2 Basic | mapped from EASY | 22 | 11 | 33 |
+| L3 Intermediate | mapped from MEDIUM | 22 | 11 | 33 |
+| L4 Advanced | mapped from HARD | 22 | 11 | 33 |
+| L5 Senior Engineer | not produced by the mapping | 33 | 11 | 33 |
+| L6 Lead Engineer | not produced by the mapping | 11 | 11 | 33 |
+| L7 Architect | not produced by the mapping | 22 | 11 | 33 |
+| L8 Engineering Manager | not produced by the mapping | 11 | 11 | 33 |
+
+### Versions
+
+| Version | Applicable concepts | Covered | Value |
+|---|---|---|---|
+| CURRENT | 44 | 11 | 25.0% |
+
+### Missing concepts (33 of 44)
+
+
+**Estimation and planning > Estimating work > Techniques**
+
+- `ENGINEERING_MANAGEMENT.story-points` Story points and relative sizing [CURRENT]
+- `ENGINEERING_MANAGEMENT.planning-poker` Planning poker and consensus estimation [CURRENT]
+- `ENGINEERING_MANAGEMENT.affinity-tshirt-sizing` Affinity and t-shirt sizing [CURRENT]
+- `ENGINEERING_MANAGEMENT.three-point-estimation` Three-point (PERT) estimation [CURRENT]
+- `ENGINEERING_MANAGEMENT.no-estimates-forecasting` Probabilistic forecasting and no-estimates [CURRENT]
+
+**Estimation and planning > Planning delivery > Plans**
+
+- `ENGINEERING_MANAGEMENT.velocity-calculation` Velocity calculation and its limits [CURRENT]
+- `ENGINEERING_MANAGEMENT.capacity-planning` Sprint capacity planning [CURRENT]
+- `ENGINEERING_MANAGEMENT.release-planning-roadmap` Release planning and roadmaps [CURRENT]
+
+**Metrics and flow > Tracking progress > Charts and metrics**
+
+- `ENGINEERING_MANAGEMENT.burndown-burnup` Burndown and burnup charts [CURRENT]
+- `ENGINEERING_MANAGEMENT.cycle-lead-time` Cycle time and lead time [CURRENT]
+- `ENGINEERING_MANAGEMENT.throughput-cumulative-flow` Throughput and cumulative flow diagrams [CURRENT]
+- `ENGINEERING_MANAGEMENT.wip-limits` Work in progress limits [CURRENT]
+- `ENGINEERING_MANAGEMENT.quality-predictability-metrics` Escaped defects, predictability and healthy metrics [CURRENT]
+
+**Backlog and requirements > Backlog quality > Stories**
+
+- `ENGINEERING_MANAGEMENT.user-stories-invest` User stories and INVEST [CURRENT]
+- `ENGINEERING_MANAGEMENT.acceptance-criteria` Acceptance criteria and examples [CURRENT]
+- `ENGINEERING_MANAGEMENT.story-splitting` Splitting large stories [CURRENT]
+- `ENGINEERING_MANAGEMENT.prioritisation-techniques` Prioritisation: MoSCoW, WSJF and value [CURRENT]
+- `ENGINEERING_MANAGEMENT.spikes-tech-debt` Spikes and technical debt in the backlog [CURRENT]
+
+**Commercial and billing > Agile contracts > Billing**
+
+- `ENGINEERING_MANAGEMENT.billing-story-points` Billing and invoicing with story points [CURRENT]
+- `ENGINEERING_MANAGEMENT.contract-models` Time and materials, fixed price and capped contracts [CURRENT]
+- `ENGINEERING_MANAGEMENT.scope-change-contracts` Scope change and agile contracts [CURRENT]
+- `ENGINEERING_MANAGEMENT.cost-forecast-roi` Cost forecasts, ROI and earned value [CURRENT]
+
+**Team leadership > Working with people > Team dynamics**
+
+- `ENGINEERING_MANAGEMENT.facilitation-conflict` Facilitation and conflict resolution [CURRENT]
+- `ENGINEERING_MANAGEMENT.impediments-escalation` Impediments and escalation [CURRENT]
+- `ENGINEERING_MANAGEMENT.self-organisation-safety` Self-organising teams and psychological safety [CURRENT]
+- `ENGINEERING_MANAGEMENT.stakeholder-management` Stakeholder management [CURRENT]
+- `ENGINEERING_MANAGEMENT.distributed-teams` Remote and distributed teams [CURRENT]
+- `ENGINEERING_MANAGEMENT.coaching-team-health` Coaching and team health [CURRENT]
+
+**Scaling and practice > Beyond one team > Scale and delivery**
+
+- `ENGINEERING_MANAGEMENT.scaling-frameworks` Scaling: Scrum of Scrums, LeSS and SAFe [CURRENT]
+- `ENGINEERING_MANAGEMENT.risk-management` Risk and dependency management [CURRENT]
+- `ENGINEERING_MANAGEMENT.agile-anti-patterns` Agile anti-patterns [CURRENT]
+- `ENGINEERING_MANAGEMENT.agile-engineering-practices` CI/CD and agile engineering practices [CURRENT]
+- `ENGINEERING_MANAGEMENT.agile-transformation` Agile adoption and transformation metrics [CURRENT]
+
+### Untagged published items
+
+- `em-001-slipping-senior-engineer`
+
+### Not measurable yet
+
+- Levels L1 and L5 to L8 are recorded only when an item declares `level` explicitly. Items without it map EASY to L2, MEDIUM to L3 and HARD to L4, so older items never reach L1 or L5 to L8.
+- The server still has three difficulty values. A declared level must agree with its difficulty (L1, L2 EASY; L3 MEDIUM; L4 to L8 HARD), so the app shows EASY, MEDIUM or HARD, not the finer level.
+- Formats other than the quiz types, coding and scenario are written-answer or java-driver items whose `type` names the format. The `type` is a label: nothing checks that the item really is a debugging or refactoring exercise except review.
+- Level 5 practical dimensions (debugging, optimisation, performance, code review, security, production support) are not recorded per item.
+- Level 6 interview company styles and categories are not recorded per item.
+- Level 8 learner analytics (mastery, accuracy and retention trends) are not implemented, so no learner data is measured here.
+- Level 9 quality rules: the validator checks schema, ids, hidden-test leaks and tag validity. It does not check duplicates in meaning, ambiguity, realism or factual currency.
+- Level 20 (15-dimension matrix) is not recorded per item.
+- Tags are declared by the author. The audit checks that a tag exists and that its versions apply. It cannot check that a question really exercises the concept.
+- Published items without tags are excluded from every metric. Their count is shown per technology.
+- Process, people and contract answers are judged by review against a model answer, not executed.
+- Computation items (velocity, capacity, burndown, billing) run in the python-unittest grader and compare return values only.
 - Quiz and written-answer items are not executed, so their answer keys are checked by review.
