@@ -1,0 +1,35 @@
+id: python-1459-connection-left-open
+technology: PYTHON
+versions:
+- '3.9'
+- '3.10'
+- '3.11'
+- '3.12'
+type: PRODUCTION_DIAGNOSIS
+difficulty: HARD
+level: L7
+title: Connection Left Open
+skills:
+- generators
+- yield
+- lazy-evaluation
+objectives:
+- Diagnose a resource leak from an abandoned generator.
+statement: A service streams database rows with a generator that opens a connection and yields rows. After clients disconnect early, the connection pool runs out. Diagnose and fix.
+examples:
+- input: 'Scenario: Connection Left Open'
+  output: A reasoned answer with the decision, the evidence, the risks and how success is checked
+reference_links:
+- https://docs.python.org/3/tutorial/classes.html#generators
+- https://docs.python.org/3/reference/expressions.html#yield-expressions
+- https://docs.python.org/3/glossary.html#term-generator
+concepts:
+- PYTHON.generators
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Cause: the generator holds a connection and releases it only when it finishes. If the caller stops iterating, the generator stays suspended until garbage collection closes it, which may be late or never in some cases.
+  Evidence: the pool shows connections checked out with no active requests, and generator frames appear in a heap dump.
+  Fix: use a with block inside the generator with try or finally, close the generator explicitly (contextlib.closing) in the caller, and add timeouts on idle connections.
+  Prevention: a test that breaks out of the loop early and checks that the connection is returned.
+grader: manual-review
+status: PUBLISHED
