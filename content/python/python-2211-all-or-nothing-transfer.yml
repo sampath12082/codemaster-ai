@@ -1,0 +1,65 @@
+id: python-2211-all-or-nothing-transfer
+technology: PYTHON
+versions:
+- '3.9'
+- '3.10'
+- '3.11'
+- '3.12'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: All or Nothing Transfer
+skills:
+- dbapi
+- parameters
+- transactions
+objectives:
+- Make two updates atomic.
+signature: def transfer(amount)
+statement: Write `transfer(amount)`. Create an in-memory table with accounts a (balance 100) and b (balance 0). In one transaction move `amount` from a to b. If a would go below zero, roll the whole thing back. Return the balances as a tuple (a, b).
+constraints:
+- Use only the Python standard library.
+- Keep the function name and parameters as given.
+examples:
+- input: transfer(30)
+  output: (70, 30)
+reference_links:
+- https://docs.python.org/3/library/sqlite3.html
+concepts:
+- PYTHON.database-access
+tests:
+- args: '30'
+  expected: (70, 30)
+  hidden: false
+- args: '100'
+  expected: (0, 100)
+  hidden: false
+- args: '150'
+  expected: (100, 0)
+  hidden: true
+- args: '0'
+  expected: (100, 0)
+  hidden: false
+reference_solution: |
+  import sqlite3
+
+
+  def transfer(amount):
+      conn = sqlite3.connect(":memory:")
+      conn.execute("CREATE TABLE acc (name TEXT, bal INTEGER)")
+      conn.executemany("INSERT INTO acc VALUES (?, ?)", [("a", 100), ("b", 0)])
+      conn.commit()
+      try:
+          with conn:
+              conn.execute("UPDATE acc SET bal = bal - ? WHERE name = 'a'", (amount,))
+              conn.execute("UPDATE acc SET bal = bal + ? WHERE name = 'b'", (amount,))
+              if conn.execute("SELECT bal FROM acc WHERE name = 'a'").fetchone()[0] < 0:
+                  raise ValueError("insufficient")
+      except ValueError:
+          pass
+      a = conn.execute("SELECT bal FROM acc WHERE name = 'a'").fetchone()[0]
+      b = conn.execute("SELECT bal FROM acc WHERE name = 'b'").fetchone()[0]
+      conn.close()
+      return a, b
+grader: python-unittest
+status: PUBLISHED

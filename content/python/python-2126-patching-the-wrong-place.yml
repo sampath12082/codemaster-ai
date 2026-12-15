@@ -1,0 +1,90 @@
+id: python-2126-patching-the-wrong-place
+technology: PYTHON
+versions:
+- '3.9'
+- '3.10'
+- '3.11'
+- '3.12'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Patching the Wrong Place
+skills:
+- mock
+- patch
+- autospec
+objectives:
+- Fix a patch that has no effect.
+signature: def run_with_fake(value)
+statement: |-
+  `run_with_fake(value)` should return what `consumer.run()` gives while `get` is replaced by a fake that returns the value. The patch targets the module where `get` is defined, but consumer imported the name itself, so it still sees the real function. Fix the target.
+
+  Fix this code:
+
+  ```python
+  import sys
+  import types
+  from unittest import mock
+
+
+  def run_with_fake(value):
+      helpers = types.ModuleType("helpers_demo")
+      helpers.get = lambda: "real"
+      consumer = types.ModuleType("consumer_demo")
+      consumer.get = helpers.get
+      consumer.run = lambda: consumer.get()
+      sys.modules["helpers_demo"] = helpers
+      sys.modules["consumer_demo"] = consumer
+      try:
+          with mock.patch("helpers_demo.get", return_value=value):
+              return consumer.run()
+      finally:
+          del sys.modules["helpers_demo"]
+          del sys.modules["consumer_demo"]
+  ```
+constraints:
+- Use only the Python standard library.
+- Keep the function name and parameters as given.
+examples:
+- input: run_with_fake('a')
+  output: '''a'''
+reference_links:
+- https://docs.python.org/3/library/unittest.mock.html
+- https://docs.python.org/3/library/unittest.mock-examples.html
+concepts:
+- PYTHON.mocking
+tests:
+- args: '''a'''
+  expected: '''a'''
+  hidden: false
+- args: '''b'''
+  expected: '''b'''
+  hidden: false
+- args: '''zed'''
+  expected: '''zed'''
+  hidden: true
+- args: '''q9'''
+  expected: '''q9'''
+  hidden: true
+reference_solution: |
+  import sys
+  import types
+  from unittest import mock
+
+
+  def run_with_fake(value):
+      helpers = types.ModuleType("helpers_demo")
+      helpers.get = lambda: "real"
+      consumer = types.ModuleType("consumer_demo")
+      consumer.get = helpers.get
+      consumer.run = lambda: consumer.get()
+      sys.modules["helpers_demo"] = helpers
+      sys.modules["consumer_demo"] = consumer
+      try:
+          with mock.patch("consumer_demo.get", return_value=value):
+              return consumer.run()
+      finally:
+          del sys.modules["helpers_demo"]
+          del sys.modules["consumer_demo"]
+grader: python-unittest
+status: PUBLISHED

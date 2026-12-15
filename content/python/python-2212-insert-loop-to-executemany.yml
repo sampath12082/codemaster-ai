@@ -1,0 +1,72 @@
+id: python-2212-insert-loop-to-executemany
+technology: PYTHON
+versions:
+- '3.9'
+- '3.10'
+- '3.11'
+- '3.12'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Insert Loop to executemany
+skills:
+- dbapi
+- parameters
+- transactions
+objectives:
+- Replace a loop of single inserts.
+signature: def store(values)
+statement: |-
+  The function inserts rows one execute at a time. Use one executemany call and keep what `store` returns: the stored values in insertion order.
+
+  Refactor this code without changing what it returns:
+
+  ```python
+  import sqlite3
+
+
+  def store(values):
+      conn = sqlite3.connect(":memory:")
+      conn.execute("CREATE TABLE t (x)")
+      for v in values:
+          conn.execute("INSERT INTO t VALUES (?)", (v,))
+      out = [r[0] for r in conn.execute("SELECT x FROM t ORDER BY rowid")]
+      conn.close()
+      return out
+  ```
+constraints:
+- Use only the Python standard library.
+- Keep the function name and parameters as given.
+examples:
+- input: store([3, 1, 2])
+  output: '[3, 1, 2]'
+reference_links:
+- https://docs.python.org/3/library/sqlite3.html
+concepts:
+- PYTHON.database-access
+tests:
+- args: '[3, 1, 2]'
+  expected: '[3, 1, 2]'
+  hidden: false
+- args: '[]'
+  expected: '[]'
+  hidden: false
+- args: '[9, 8]'
+  expected: '[9, 8]'
+  hidden: true
+- args: '[4, 4, 5, 6]'
+  expected: '[4, 4, 5, 6]'
+  hidden: true
+reference_solution: |
+  import sqlite3
+
+
+  def store(values):
+      conn = sqlite3.connect(":memory:")
+      conn.execute("CREATE TABLE t (x)")
+      conn.executemany("INSERT INTO t VALUES (?)", [(v,) for v in values])
+      out = [r[0] for r in conn.execute("SELECT x FROM t ORDER BY rowid")]
+      conn.close()
+      return out
+grader: python-unittest
+status: PUBLISHED
