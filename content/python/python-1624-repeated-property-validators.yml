@@ -1,0 +1,114 @@
+id: python-1624-repeated-property-validators
+technology: PYTHON
+versions:
+- '3.9'
+- '3.10'
+- '3.11'
+- '3.12'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Repeated Property Validators
+skills:
+- attribute-access
+- protocol
+- validation
+objectives:
+- Replace copy-pasted properties with a descriptor.
+signature: def dims(w, h)
+statement: |-
+  Two properties repeat the same validation. Write one reusable descriptor for the rule and keep the results of `dims`.
+
+  Refactor this code without changing what it returns:
+
+  ```python
+  class Box:
+      def __init__(self, w, h):
+          self.width = w
+          self.height = h
+
+      @property
+      def width(self):
+          return self._width
+
+      @width.setter
+      def width(self, value):
+          if value <= 0:
+              raise ValueError
+          self._width = value
+
+      @property
+      def height(self):
+          return self._height
+
+      @height.setter
+      def height(self, value):
+          if value <= 0:
+              raise ValueError
+          self._height = value
+
+
+  def dims(w, h):
+      try:
+          b = Box(w, h)
+      except ValueError:
+          return "invalid"
+      return b.width, b.height
+  ```
+constraints:
+- Use only the Python standard library.
+- Keep the function name and parameters as given.
+examples:
+- input: dims(3, 4)
+  output: (3, 4)
+reference_links:
+- https://docs.python.org/3/howto/descriptor.html
+- https://docs.python.org/3/reference/datamodel.html#implementing-descriptors
+concepts:
+- PYTHON.descriptors
+tests:
+- args: 3, 4
+  expected: (3, 4)
+  hidden: false
+- args: -1, 2
+  expected: '''invalid'''
+  hidden: false
+- args: 2, -5
+  expected: '''invalid'''
+  hidden: true
+- args: 7, 9
+  expected: (7, 9)
+  hidden: true
+reference_solution: |
+  class Positive:
+      def __set_name__(self, owner, name):
+          self.name = "_" + name
+
+      def __get__(self, obj, owner=None):
+          if obj is None:
+              return self
+          return getattr(obj, self.name)
+
+      def __set__(self, obj, value):
+          if value <= 0:
+              raise ValueError
+          setattr(obj, self.name, value)
+
+
+  class Box:
+      width = Positive()
+      height = Positive()
+
+      def __init__(self, w, h):
+          self.width = w
+          self.height = h
+
+
+  def dims(w, h):
+      try:
+          b = Box(w, h)
+      except ValueError:
+          return "invalid"
+      return b.width, b.height
+grader: python-unittest
+status: PUBLISHED

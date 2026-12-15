@@ -1,0 +1,93 @@
+id: python-1568-notimplementederror-to-an-abc
+technology: PYTHON
+versions:
+- '3.9'
+- '3.10'
+- '3.11'
+- '3.12'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: NotImplementedError to an ABC
+skills:
+- interfaces
+- contracts
+- polymorphism
+objectives:
+- Move a contract into an abstract class.
+signature: def render(fmt, rows)
+statement: |-
+  The base class has methods that raise NotImplementedError, so mistakes show up only when a method is called. Make it an abstract class and keep the results of `render`.
+
+  Refactor this code without changing what it returns:
+
+  ```python
+  import json
+
+
+  class Exporter:
+      def export(self, rows):
+          raise NotImplementedError
+
+
+  class Csv(Exporter):
+      def export(self, rows):
+          return ",".join(str(r) for r in rows)
+
+
+  class Json(Exporter):
+      def export(self, rows):
+          return json.dumps(rows)
+
+
+  def render(fmt, rows):
+      return {"csv": Csv, "json": Json}[fmt]().export(rows)
+  ```
+constraints:
+- Use only the Python standard library.
+- Keep the function name and parameters as given.
+examples:
+- input: render('csv', [1, 2])
+  output: '''1,2'''
+reference_links:
+- https://docs.python.org/3/library/abc.html
+concepts:
+- PYTHON.abstract-base-classes
+tests:
+- args: '''csv'', [1, 2]'
+  expected: '''1,2'''
+  hidden: false
+- args: '''json'', [1, 2]'
+  expected: '''[1, 2]'''
+  hidden: false
+- args: '''csv'', []'
+  expected: ''''''
+  hidden: true
+- args: '''json'', []'
+  expected: '''[]'''
+  hidden: true
+reference_solution: |
+  import json
+  from abc import ABC, abstractmethod
+
+
+  class Exporter(ABC):
+      @abstractmethod
+      def export(self, rows):
+          ...
+
+
+  class Csv(Exporter):
+      def export(self, rows):
+          return ",".join(str(r) for r in rows)
+
+
+  class Json(Exporter):
+      def export(self, rows):
+          return json.dumps(rows)
+
+
+  def render(fmt, rows):
+      return {"csv": Csv, "json": Json}[fmt]().export(rows)
+grader: python-unittest
+status: PUBLISHED

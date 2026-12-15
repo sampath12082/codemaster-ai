@@ -1,0 +1,68 @@
+id: python-1609-temporary-setting
+technology: PYTHON
+versions:
+- '3.9'
+- '3.10'
+- '3.11'
+- '3.12'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Temporary Setting
+skills:
+- with-statement
+- resources
+- cleanup
+objectives:
+- Write a context manager that restores state.
+signature: def scoped(base, key, value)
+statement: 'Write a context manager function `temporary(d, key, value)` that sets d[key] to value inside the block, and afterwards restores the old value, or removes the key if it was absent, even when the block raises. Then write `scoped(base, key, value)`: copy the dict base, use temporary on the copy, and return a tuple (value of key inside the block, the copy after the block).'
+constraints:
+- Use only the Python standard library.
+- Keep the function name and parameters as given.
+examples:
+- input: 'scoped({''a'': 1}, ''b'', 2)'
+  output: '(2, {''a'': 1})'
+reference_links:
+- https://docs.python.org/3/reference/datamodel.html#context-managers
+- https://docs.python.org/3/library/contextlib.html
+concepts:
+- PYTHON.context-managers
+tests:
+- args: '{''a'': 1}, ''b'', 2'
+  expected: '(2, {''a'': 1})'
+  hidden: false
+- args: '{''a'': 1}, ''a'', 9'
+  expected: '(9, {''a'': 1})'
+  hidden: false
+- args: '{}, ''z'', 4'
+  expected: (4, {})
+  hidden: true
+- args: '{''k'': ''v''}, ''k'', ''w'''
+  expected: '(''w'', {''k'': ''v''})'
+  hidden: true
+reference_solution: |
+  from contextlib import contextmanager
+
+
+  @contextmanager
+  def temporary(d, key, value):
+      missing = object()
+      old = d.get(key, missing)
+      d[key] = value
+      try:
+          yield d
+      finally:
+          if old is missing:
+              del d[key]
+          else:
+              d[key] = old
+
+
+  def scoped(base, key, value):
+      d = dict(base)
+      with temporary(d, key, value):
+          inside = d[key]
+      return inside, d
+grader: python-unittest
+status: PUBLISHED

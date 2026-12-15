@@ -1,0 +1,95 @@
+id: python-1652-manual-registration
+technology: PYTHON
+versions:
+- '3.9'
+- '3.10'
+- '3.11'
+- '3.12'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Manual Registration
+skills:
+- metaclasses
+- registration
+- subclassing
+objectives:
+- Replace repeated registration lines with a hook.
+signature: def handle(kind)
+statement: |-
+  Every handler class is followed by a line that adds it to the table, and one was forgotten in the past. Register automatically when a subclass is defined, and keep the results of `handle`.
+
+  Refactor this code without changing what it returns:
+
+  ```python
+  class Handler:
+      table = {}
+
+
+  class Ping(Handler):
+      def run(self):
+          return "pong"
+
+
+  Handler.table["ping"] = Ping
+
+
+  class Echo(Handler):
+      def run(self):
+          return "echo!"
+
+
+  Handler.table["echo"] = Echo
+
+
+  def handle(kind):
+      cls = Handler.table.get(kind)
+      return cls().run() if cls else "unknown"
+  ```
+constraints:
+- Use only the Python standard library.
+- Keep the function name and parameters as given.
+examples:
+- input: handle('ping')
+  output: '''pong'''
+reference_links:
+- https://docs.python.org/3/reference/datamodel.html#customizing-class-creation
+concepts:
+- PYTHON.class-creation-hooks
+tests:
+- args: '''ping'''
+  expected: '''pong'''
+  hidden: false
+- args: '''echo'''
+  expected: '''echo!'''
+  hidden: false
+- args: '''bogus'''
+  expected: '''unknown'''
+  hidden: true
+- args: '''late'''
+  expected: '''unknown'''
+  hidden: true
+reference_solution: |
+  class Handler:
+      table = {}
+
+      def __init_subclass__(cls, kind, **kwargs):
+          super().__init_subclass__(**kwargs)
+          Handler.table[kind] = cls
+
+
+  class Ping(Handler, kind="ping"):
+      def run(self):
+          return "pong"
+
+
+  class Echo(Handler, kind="echo"):
+      def run(self):
+          return "echo!"
+
+
+  def handle(kind):
+      cls = Handler.table.get(kind)
+      return cls().run() if cls else "unknown"
+grader: python-unittest
+status: PUBLISHED

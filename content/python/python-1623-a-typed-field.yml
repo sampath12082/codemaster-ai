@@ -1,0 +1,79 @@
+id: python-1623-a-typed-field
+technology: PYTHON
+versions:
+- '3.9'
+- '3.10'
+- '3.11'
+- '3.12'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: A Typed Field
+skills:
+- attribute-access
+- protocol
+- validation
+objectives:
+- Write a descriptor that checks types.
+signature: def build(name, age)
+statement: 'Write a descriptor class `Typed(kind)` that raises TypeError when a value is not an instance of kind, and stores the value per instance. Use it in a class `Rec` with `name = Typed(str)` and `age = Typed(int)`. Then write `build(name, age)`: return the tuple (name, age) from a new Rec, or the string ''type error'' when a TypeError is raised.'
+constraints:
+- Use only the Python standard library.
+- Keep the function name and parameters as given.
+examples:
+- input: build('ann', 30)
+  output: ('ann', 30)
+reference_links:
+- https://docs.python.org/3/howto/descriptor.html
+- https://docs.python.org/3/reference/datamodel.html#implementing-descriptors
+concepts:
+- PYTHON.descriptors
+tests:
+- args: '''ann'', 30'
+  expected: ('ann', 30)
+  hidden: false
+- args: '''bo'', 41'
+  expected: ('bo', 41)
+  hidden: false
+- args: '''cy'', ''x'''
+  expected: '''type error'''
+  hidden: true
+- args: 5, 7
+  expected: '''type error'''
+  hidden: true
+reference_solution: |
+  class Typed:
+      def __init__(self, kind):
+          self.kind = kind
+
+      def __set_name__(self, owner, name):
+          self.name = name
+
+      def __get__(self, obj, owner=None):
+          if obj is None:
+              return self
+          return obj.__dict__[self.name]
+
+      def __set__(self, obj, value):
+          if not isinstance(value, self.kind):
+              raise TypeError(self.name)
+          obj.__dict__[self.name] = value
+
+
+  class Rec:
+      name = Typed(str)
+      age = Typed(int)
+
+      def __init__(self, name, age):
+          self.name = name
+          self.age = age
+
+
+  def build(name, age):
+      try:
+          r = Rec(name, age)
+      except TypeError:
+          return "type error"
+      return r.name, r.age
+grader: python-unittest
+status: PUBLISHED

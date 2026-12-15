@@ -14,7 +14,7 @@ Target for every metric: 95%. Metrics below target are flagged INCOMPLETE.
 | Distributed systems | 100.0% | 100.0% | 98.9% | 100.0% | 100.0% | 1992 / 1992 | COMPLETE |
 | Solution architecture | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 448 / 448 | COMPLETE |
 | SQL Server | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 1514 / 1514 | COMPLETE |
-| Python | 37.7% | 36.9% | 36.9% | 37.7% | 37.7% | 548 / 548 | INCOMPLETE |
+| Python | 47.2% | 46.3% | 46.3% | 47.4% | 47.2% | 688 / 688 | INCOMPLETE |
 
 ## Focus areas (target 95% on all three)
 
@@ -703,17 +703,17 @@ None.
 
 **Status: INCOMPLETE.** 5 of 5 metrics are below the 95% target.
 
-Published items: 548. Tagged: 548. Untagged: 0. Countable concepts: 106. Versions: 3.9, 3.10, 3.11, 3.12.
+Published items: 688. Tagged: 688. Untagged: 0. Countable concepts: 106. Versions: 3.9, 3.10, 3.11, 3.12.
 
 ### Metrics
 
 | Metric | Achieved / possible | Value | Target | Status |
 |---|---|---|---|---|
-| Concept coverage | 40 / 106 | 37.7% | 95% | INCOMPLETE |
-| Question type coverage | 547 / 1484 | 36.9% | 95% | INCOMPLETE |
-| Difficulty coverage | 313 / 848 | 36.9% | 95% | INCOMPLETE |
-| Version coverage | 157 / 416 | 37.7% | 95% | INCOMPLETE |
-| Coding challenge coverage | 40 / 106 | 37.7% | 95% | INCOMPLETE |
+| Concept coverage | 50 / 106 | 47.2% | 95% | INCOMPLETE |
+| Question type coverage | 687 / 1484 | 46.3% | 95% | INCOMPLETE |
+| Difficulty coverage | 393 / 848 | 46.3% | 95% | INCOMPLETE |
+| Version coverage | 197 / 416 | 47.4% | 95% | INCOMPLETE |
+| Coding challenge coverage | 50 / 106 | 47.2% | 95% | INCOMPLETE |
 
 ### Coverage by domain
 
@@ -723,7 +723,7 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 |---|---|---|---|---|---|
 | Core language | 20 | 100.0% | 100.0% | 100.0% | OK |
 | Data structures and iteration | 16 | 93.8% | 93.8% | 93.8% | INCOMPLETE |
-| Object-oriented Python | 14 | 28.6% | 28.6% | 28.6% | INCOMPLETE |
+| Object-oriented Python | 14 | 100.0% | 100.0% | 100.0% | OK |
 | Errors and type hints | 9 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
 | Concurrency | 14 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
 | Modules and tooling | 6 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
@@ -736,71 +736,49 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 
 | Format | Items | Concepts with the format | Concepts without |
 |---|---|---|---|
-| MCQ | 39 | 39 | 67 |
-| MULTI_SELECT | 39 | 39 | 67 |
-| FILL_BLANK | 39 | 39 | 67 |
-| TRUE_FALSE | 39 | 39 | 67 |
-| OUTPUT_PREDICTION | 39 | 39 | 67 |
-| DEBUGGING | 39 | 39 | 67 |
-| CODE_COMPLETION | 39 | 39 | 67 |
-| CODING_CHALLENGE | 41 | 40 | 66 |
-| REFACTORING | 39 | 39 | 67 |
-| SCENARIO_INTERVIEW | 39 | 39 | 67 |
-| ARCHITECTURE_REVIEW | 39 | 39 | 67 |
-| DESIGN_DECISION | 39 | 39 | 67 |
-| PRODUCTION_DIAGNOSIS | 39 | 39 | 67 |
-| CASE_STUDY | 39 | 39 | 67 |
+| MCQ | 49 | 49 | 57 |
+| MULTI_SELECT | 49 | 49 | 57 |
+| FILL_BLANK | 49 | 49 | 57 |
+| TRUE_FALSE | 49 | 49 | 57 |
+| OUTPUT_PREDICTION | 49 | 49 | 57 |
+| DEBUGGING | 49 | 49 | 57 |
+| CODE_COMPLETION | 49 | 49 | 57 |
+| CODING_CHALLENGE | 51 | 50 | 56 |
+| REFACTORING | 49 | 49 | 57 |
+| SCENARIO_INTERVIEW | 49 | 49 | 57 |
+| ARCHITECTURE_REVIEW | 49 | 49 | 57 |
+| DESIGN_DECISION | 49 | 49 | 57 |
+| PRODUCTION_DIAGNOSIS | 49 | 49 | 57 |
+| CASE_STUDY | 49 | 49 | 57 |
 
 ### Difficulty levels (Level 3)
 
 | Level | Source | Items | Concepts with the level | Concepts without |
 |---|---|---|---|---|
-| L1 Beginner | not produced by the mapping | 39 | 39 | 67 |
-| L2 Basic | mapped from EASY | 79 | 40 | 66 |
-| L3 Intermediate | mapped from MEDIUM | 79 | 39 | 67 |
-| L4 Advanced | mapped from HARD | 78 | 39 | 67 |
-| L5 Senior Engineer | not produced by the mapping | 117 | 39 | 67 |
-| L6 Lead Engineer | not produced by the mapping | 39 | 39 | 67 |
-| L7 Architect | not produced by the mapping | 78 | 39 | 67 |
-| L8 Engineering Manager | not produced by the mapping | 39 | 39 | 67 |
+| L1 Beginner | not produced by the mapping | 49 | 49 | 57 |
+| L2 Basic | mapped from EASY | 99 | 50 | 56 |
+| L3 Intermediate | mapped from MEDIUM | 99 | 49 | 57 |
+| L4 Advanced | mapped from HARD | 98 | 49 | 57 |
+| L5 Senior Engineer | not produced by the mapping | 147 | 49 | 57 |
+| L6 Lead Engineer | not produced by the mapping | 49 | 49 | 57 |
+| L7 Architect | not produced by the mapping | 98 | 49 | 57 |
+| L8 Engineering Manager | not produced by the mapping | 49 | 49 | 57 |
 
 ### Versions
 
 | Version | Applicable concepts | Covered | Value |
 |---|---|---|---|
-| 3.9 | 102 | 38 | 37.3% |
-| 3.10 | 103 | 39 | 37.9% |
-| 3.11 | 105 | 40 | 38.1% |
-| 3.12 | 106 | 40 | 37.7% |
+| 3.9 | 102 | 48 | 47.1% |
+| 3.10 | 103 | 49 | 47.6% |
+| 3.11 | 105 | 50 | 47.6% |
+| 3.12 | 106 | 50 | 47.2% |
 
-### Missing concepts (66 of 106)
+### Missing concepts (56 of 106)
 
 
 **Data structures and iteration > Iteration > Iterators and generators**
 
 - `PYTHON.generator-delegation` yield from, send, throw and close [3.9, 3.10, 3.11, 3.12]
-
-**Object-oriented Python > Classes > Inheritance**
-
-- `PYTHON.method-resolution-order` Multiple inheritance, mixins and the MRO [3.9, 3.10, 3.11, 3.12]
-- `PYTHON.abstract-base-classes` Abstract base classes and duck typing [3.9, 3.10, 3.11, 3.12]
-
-**Object-oriented Python > Data model > Special methods**
-
-- `PYTHON.representation-comparison` __repr__, __eq__, ordering and __bool__ [3.9, 3.10, 3.11, 3.12]
-- `PYTHON.container-protocols` Container, iteration and operator protocols [3.9, 3.10, 3.11, 3.12]
-- `PYTHON.context-managers` Context managers and contextlib [3.9, 3.10, 3.11, 3.12]
-
-**Object-oriented Python > Data model > Advanced class machinery**
-
-- `PYTHON.descriptors` Descriptors and attribute access hooks [3.9, 3.10, 3.11, 3.12]
-- `PYTHON.slots` __slots__ and instance memory layout [3.9, 3.10, 3.11, 3.12]
-- `PYTHON.class-creation-hooks` Metaclasses, __init_subclass__ and __set_name__ [3.9, 3.10, 3.11, 3.12]
-
-**Object-oriented Python > Data model > Value types**
-
-- `PYTHON.dataclasses` Dataclasses, defaults, frozen and ordering [3.9, 3.10, 3.11, 3.12]
-- `PYTHON.enums` Enum, IntEnum and Flag [3.9, 3.10, 3.11, 3.12]
 
 **Errors and type hints > Exceptions > Handling and design**
 
