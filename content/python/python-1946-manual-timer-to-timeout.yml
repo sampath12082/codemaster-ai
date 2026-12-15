@@ -1,0 +1,83 @@
+id: python-1946-manual-timer-to-timeout
+technology: PYTHON
+versions:
+- '3.9'
+- '3.10'
+- '3.11'
+- '3.12'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Manual Timer to Timeout
+skills:
+- cancel
+- timeout
+- shielding
+objectives:
+- Replace a hand-made cancel timer with a timeout block.
+signature: def run(delay)
+statement: |-
+  The coroutine uses call_later to cancel itself. Use `asyncio.timeout` instead, and keep the results of `run`.
+
+  Refactor this code without changing what it returns:
+
+  ```python
+  import asyncio
+
+
+  async def _run(delay):
+      task = asyncio.current_task()
+      handle = asyncio.get_running_loop().call_later(0.05, task.cancel)
+      try:
+          await asyncio.sleep(delay)
+          return "done"
+      except asyncio.CancelledError:
+          return "late"
+      finally:
+          handle.cancel()
+
+
+  def run(delay):
+      return asyncio.run(_run(delay))
+  ```
+constraints:
+- Use only the Python standard library.
+- Keep the function name and parameters as given.
+examples:
+- input: run(0)
+  output: '''done'''
+reference_links:
+- https://docs.python.org/3/library/asyncio-task.html
+- https://docs.python.org/3/library/asyncio-exceptions.html
+concepts:
+- PYTHON.cancellation-timeouts
+tests:
+- args: '0'
+  expected: '''done'''
+  hidden: false
+- args: '0.001'
+  expected: '''done'''
+  hidden: false
+- args: '0.4'
+  expected: '''late'''
+  hidden: true
+- args: '1'
+  expected: '''late'''
+  hidden: true
+reference_solution: |
+  import asyncio
+
+
+  async def _run(delay):
+      try:
+          async with asyncio.timeout(0.05):
+              await asyncio.sleep(delay)
+              return "done"
+      except TimeoutError:
+          return "late"
+
+
+  def run(delay):
+      return asyncio.run(_run(delay))
+grader: python-unittest
+status: PUBLISHED

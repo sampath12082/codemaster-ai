@@ -1,0 +1,73 @@
+id: python-1862-manual-threads-to-pool
+technology: PYTHON
+versions:
+- '3.9'
+- '3.10'
+- '3.11'
+- '3.12'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Manual Threads to Pool
+skills:
+- thread-pool
+- futures
+- concurrent
+objectives:
+- Replace one-thread-per-task with an executor.
+signature: def squares(nums)
+statement: |-
+  The function starts a new thread for every item. Use a ThreadPoolExecutor with a limited number of workers, and keep the results.
+
+  Refactor this code without changing what it returns:
+
+  ```python
+  import threading
+
+
+  def squares(nums):
+      out = [None] * len(nums)
+
+      def work(i, n):
+          out[i] = n * n
+
+      threads = [threading.Thread(target=work, args=(i, n)) for i, n in enumerate(nums)]
+      for t in threads:
+          t.start()
+      for t in threads:
+          t.join()
+      return out
+  ```
+constraints:
+- Use only the Python standard library.
+- Keep the function name and parameters as given.
+examples:
+- input: squares([1, 2, 3])
+  output: '[1, 4, 9]'
+reference_links:
+- https://docs.python.org/3/library/concurrent.futures.html
+- https://docs.python.org/3/library/concurrent.futures.html#threadpoolexecutor
+concepts:
+- PYTHON.executors
+tests:
+- args: '[1, 2, 3]'
+  expected: '[1, 4, 9]'
+  hidden: false
+- args: '[]'
+  expected: '[]'
+  hidden: false
+- args: '[4, 5]'
+  expected: '[16, 25]'
+  hidden: true
+- args: '[10, 11, 12]'
+  expected: '[100, 121, 144]'
+  hidden: true
+reference_solution: |
+  from concurrent.futures import ThreadPoolExecutor
+
+
+  def squares(nums):
+      with ThreadPoolExecutor(max_workers=4) as pool:
+          return list(pool.map(lambda n: n * n, nums))
+grader: python-unittest
+status: PUBLISHED

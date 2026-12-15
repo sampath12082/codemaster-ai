@@ -1,0 +1,91 @@
+id: python-1846-queue-join-hangs
+technology: PYTHON
+versions:
+- '3.9'
+- '3.10'
+- '3.11'
+- '3.12'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Queue Join Hangs
+skills:
+- queue
+- event
+- condition
+- producer-consumer
+objectives:
+- Fix a join that never returns.
+signature: def process(items)
+statement: |-
+  `process(items)` should return the doubled items and finish, but `q.join()` blocks forever. Fix the worker.
+
+  Fix this code:
+
+  ```python
+  import queue
+  import threading
+
+
+  def process(items):
+      q = queue.Queue()
+      out = []
+
+      def worker():
+          while True:
+              item = q.get()
+              out.append(item * 2)
+
+      threading.Thread(target=worker, daemon=True).start()
+      for item in items:
+          q.put(item)
+      q.join()
+      return out
+  ```
+constraints:
+- Use only the Python standard library.
+- Keep the function name and parameters as given.
+examples:
+- input: process([1, 2, 3])
+  output: '[2, 4, 6]'
+reference_links:
+- https://docs.python.org/3/library/queue.html
+- https://docs.python.org/3/library/threading.html#event-objects
+- https://docs.python.org/3/library/threading.html#condition-objects
+concepts:
+- PYTHON.thread-coordination
+tests:
+- args: '[1, 2, 3]'
+  expected: '[2, 4, 6]'
+  hidden: false
+- args: '[]'
+  expected: '[]'
+  hidden: false
+- args: '[5]'
+  expected: '[10]'
+  hidden: true
+- args: '[7, 8, 9, 10]'
+  expected: '[14, 16, 18, 20]'
+  hidden: true
+reference_solution: |
+  import queue
+  import threading
+
+
+  def process(items):
+      q = queue.Queue()
+      out = []
+
+      def worker():
+          while True:
+              item = q.get()
+              out.append(item * 2)
+              q.task_done()
+
+      threading.Thread(target=worker, daemon=True).start()
+      for item in items:
+          q.put(item)
+      q.join()
+      return out
+grader: python-unittest
+status: PUBLISHED

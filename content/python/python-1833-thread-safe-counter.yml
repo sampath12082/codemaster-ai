@@ -1,0 +1,76 @@
+id: python-1833-thread-safe-counter
+technology: PYTHON
+versions:
+- '3.9'
+- '3.10'
+- '3.11'
+- '3.12'
+type: CODING_CHALLENGE
+difficulty: HARD
+level: L5
+title: Thread-Safe Counter
+skills:
+- race-condition
+- mutex
+- critical-section
+objectives:
+- Write a small class that is safe to share.
+signature: def count_to(threads, per)
+statement: Write a class `Counter` with `incr()` and `value()`. Then write `count_to(threads, per)` that starts that many threads, each calling incr `per` times, and returns the final value.
+constraints:
+- Use only the Python standard library.
+- Keep the function name and parameters as given.
+examples:
+- input: count_to(2, 500)
+  output: '1000'
+reference_links:
+- https://docs.python.org/3/library/threading.html
+- https://docs.python.org/3/library/threading.html#lock-objects
+concepts:
+- PYTHON.threads-locks
+tests:
+- args: 2, 500
+  expected: '1000'
+  hidden: false
+- args: 1, 10
+  expected: '10'
+  hidden: false
+- args: 4, 250
+  expected: '1000'
+  hidden: true
+- args: 3, 33
+  expected: '99'
+  hidden: true
+reference_solution: |
+  import threading
+
+
+  class Counter:
+      def __init__(self):
+          self._n = 0
+          self._lock = threading.Lock()
+
+      def incr(self):
+          with self._lock:
+              self._n += 1
+
+      def value(self):
+          with self._lock:
+              return self._n
+
+
+  def count_to(threads, per):
+      c = Counter()
+
+      def run():
+          for _ in range(per):
+              c.incr()
+
+      ts = [threading.Thread(target=run) for _ in range(threads)]
+      for t in ts:
+          t.start()
+      for t in ts:
+          t.join()
+      return c.value()
+grader: python-unittest
+status: PUBLISHED

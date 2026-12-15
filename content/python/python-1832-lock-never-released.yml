@@ -1,0 +1,72 @@
+id: python-1832-lock-never-released
+technology: PYTHON
+versions:
+- '3.9'
+- '3.10'
+- '3.11'
+- '3.12'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Lock Never Released
+skills:
+- race-condition
+- mutex
+- critical-section
+objectives:
+- Find the path that keeps a lock held.
+signature: def safe_div(a, b)
+statement: |-
+  `safe_div(a, b)` returns a / b while holding a lock, or None when b is 0. Today a zero divisor raises and leaves the lock held, so the next call blocks forever. Fix it so the lock is always released and None is returned.
+
+  Fix this code:
+
+  ```python
+  import threading
+
+  lock = threading.Lock()
+
+
+  def safe_div(a, b):
+      lock.acquire()
+      result = a / b
+      lock.release()
+      return result
+  ```
+constraints:
+- Use only the Python standard library.
+- Keep the function name and parameters as given.
+examples:
+- input: safe_div(6, 3)
+  output: '2.0'
+reference_links:
+- https://docs.python.org/3/library/threading.html
+- https://docs.python.org/3/library/threading.html#lock-objects
+concepts:
+- PYTHON.threads-locks
+tests:
+- args: 6, 3
+  expected: '2.0'
+  hidden: false
+- args: 1, 4
+  expected: '0.25'
+  hidden: false
+- args: 9, 2
+  expected: '4.5'
+  hidden: true
+- args: 7, 0
+  expected: None
+  hidden: true
+reference_solution: |
+  import threading
+
+  lock = threading.Lock()
+
+
+  def safe_div(a, b):
+      with lock:
+          if b == 0:
+              return None
+          return a / b
+grader: python-unittest
+status: PUBLISHED

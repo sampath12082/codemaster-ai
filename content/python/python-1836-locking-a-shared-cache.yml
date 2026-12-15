@@ -1,0 +1,33 @@
+id: python-1836-locking-a-shared-cache
+technology: PYTHON
+versions:
+- '3.9'
+- '3.10'
+- '3.11'
+- '3.12'
+type: DESIGN_DECISION
+difficulty: HARD
+level: L6
+title: Locking a Shared Cache
+skills:
+- race-condition
+- mutex
+- critical-section
+objectives:
+- Decide on the granularity of locks.
+statement: A web service keeps an in-memory cache dictionary shared by worker threads. Some threads read often, a few write. Design how it is protected.
+examples:
+- input: 'Scenario: Locking a Shared Cache'
+  output: A reasoned answer with the decision, the evidence, the risks and how success is checked
+reference_links:
+- https://docs.python.org/3/library/threading.html
+- https://docs.python.org/3/library/threading.html#lock-objects
+concepts:
+- PYTHON.threads-locks
+reference_solution: |
+  Model answer (for the reviewer, not shown to learners):
+  Start simple: one Lock around every read-modify-write sequence, and keep the critical section small (no network calls inside it). Compute the value outside, then take the lock to store it.
+  If contention shows in profiling, shard the cache into several dicts with a lock each, chosen by key hash. Python has no standard read-write lock, so do not invent one unless measurements require it.
+  Test with many threads and a deliberately slow loader, and check that the loader is not called twice for a key (or accept that and document it).
+grader: manual-review
+status: PUBLISHED

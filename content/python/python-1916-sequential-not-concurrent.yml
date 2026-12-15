@@ -1,0 +1,90 @@
+id: python-1916-sequential-not-concurrent
+technology: PYTHON
+versions:
+- '3.9'
+- '3.10'
+- '3.11'
+- '3.12'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Sequential, Not Concurrent
+skills:
+- gather
+- create-task
+- concurrency
+objectives:
+- Fix code that awaits one at a time.
+signature: def fetch_all(ids)
+statement: |-
+  `fetch_all(ids)` should return the id of each job, with all jobs running at the same time, but each wait is added to the next. Fix it with gather (the tests only check the result, but the timing check in the real project failed).
+
+  Fix this code:
+
+  ```python
+  import asyncio
+  import time
+
+
+  async def job(i):
+      await asyncio.sleep(0.2)
+      return i
+
+
+  async def _run(ids):
+      out = []
+      for i in ids:
+          out.append(await job(i))
+      return out
+
+
+  def fetch_all(ids):
+      start = time.perf_counter()
+      out = asyncio.run(_run(ids))
+      assert time.perf_counter() - start < 0.5
+      return list(out)
+  ```
+constraints:
+- Use only the Python standard library.
+- Keep the function name and parameters as given.
+examples:
+- input: fetch_all([1, 2])
+  output: '[1, 2]'
+reference_links:
+- https://docs.python.org/3/library/asyncio-task.html
+concepts:
+- PYTHON.asyncio-tasks
+tests:
+- args: '[1, 2]'
+  expected: '[1, 2]'
+  hidden: false
+- args: '[]'
+  expected: '[]'
+  hidden: false
+- args: '[7, 8, 9]'
+  expected: '[7, 8, 9]'
+  hidden: true
+- args: '[4, 3, 2, 1, 0]'
+  expected: '[4, 3, 2, 1, 0]'
+  hidden: true
+reference_solution: |
+  import asyncio
+  import time
+
+
+  async def job(i):
+      await asyncio.sleep(0.2)
+      return i
+
+
+  async def _run(ids):
+      return await asyncio.gather(*(job(i) for i in ids))
+
+
+  def fetch_all(ids):
+      start = time.perf_counter()
+      out = asyncio.run(_run(ids))
+      assert time.perf_counter() - start < 0.5
+      return list(out)
+grader: python-unittest
+status: PUBLISHED

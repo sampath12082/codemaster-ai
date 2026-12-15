@@ -1,0 +1,97 @@
+id: python-1944-swallowed-cancellation
+technology: PYTHON
+versions:
+- '3.9'
+- '3.10'
+- '3.11'
+- '3.12'
+type: DEBUGGING
+difficulty: HARD
+level: L4
+title: Swallowed Cancellation
+skills:
+- cancel
+- timeout
+- shielding
+objectives:
+- Fix a worker that ignores cancel.
+signature: def stop_worker(period)
+statement: |-
+  `stop_worker(period)` starts a worker that sleeps in a loop, cancels it, and returns 'stopped' if the task really ended as cancelled, or 'swallowed' if not. The worker catches every exception, including the cancellation, so it carries on. Fix the worker so cancellation passes through.
+
+  Fix this code:
+
+  ```python
+  import asyncio
+
+
+  async def worker(period):
+      for _ in range(20):
+          try:
+              await asyncio.sleep(period)
+          except BaseException:
+              pass
+
+
+  async def _run(period):
+      t = asyncio.create_task(worker(period))
+      await asyncio.sleep(period * 2)
+      t.cancel()
+      try:
+          await t
+      except asyncio.CancelledError:
+          pass
+      return "stopped" if t.cancelled() else "swallowed"
+
+
+  def stop_worker(period):
+      return asyncio.run(_run(period))
+  ```
+constraints:
+- Use only the Python standard library.
+- Keep the function name and parameters as given.
+examples:
+- input: stop_worker(0.01)
+  output: '''stopped'''
+reference_links:
+- https://docs.python.org/3/library/asyncio-task.html
+- https://docs.python.org/3/library/asyncio-exceptions.html
+concepts:
+- PYTHON.cancellation-timeouts
+tests:
+- args: '0.01'
+  expected: '''stopped'''
+  hidden: false
+- args: '0.02'
+  expected: '''stopped'''
+  hidden: false
+- args: '0.005'
+  expected: '''stopped'''
+  hidden: true
+- args: '0.03'
+  expected: '''stopped'''
+  hidden: true
+reference_solution: |
+  import asyncio
+
+
+  async def worker(period):
+      for _ in range(20):
+          await asyncio.sleep(period)
+
+
+  async def _run(period):
+      t = asyncio.create_task(worker(period))
+      await asyncio.sleep(period * 2)
+      t.cancel()
+      try:
+          await t
+      except asyncio.CancelledError:
+          pass
+      return "stopped" if t.cancelled() else "swallowed"
+
+
+  def stop_worker(period):
+      return asyncio.run(_run(period))
+grader: python-unittest
+status: PUBLISHED

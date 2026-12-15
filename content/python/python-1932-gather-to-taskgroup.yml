@@ -1,0 +1,79 @@
+id: python-1932-gather-to-taskgroup
+technology: PYTHON
+versions:
+- '3.11'
+- '3.12'
+type: REFACTORING
+difficulty: HARD
+level: L5
+title: Gather to TaskGroup
+skills:
+- structured-concurrency
+- taskgroup
+- exception-group
+objectives:
+- Use structured concurrency instead of gather.
+signature: def total(nums)
+statement: |-
+  Replace gather with a TaskGroup so that children cannot outlive their block, and keep the results of `total`.
+
+  Refactor this code without changing what it returns:
+
+  ```python
+  import asyncio
+
+
+  async def get(n):
+      await asyncio.sleep(0)
+      return n
+
+
+  async def _run(nums):
+      return sum(await asyncio.gather(*(get(n) for n in nums)))
+
+
+  def total(nums):
+      return asyncio.run(_run(nums))
+  ```
+constraints:
+- Use only the Python standard library.
+- Keep the function name and parameters as given.
+examples:
+- input: total([1, 2, 3])
+  output: '6'
+reference_links:
+- https://docs.python.org/3/library/asyncio-task.html
+concepts:
+- PYTHON.task-groups
+tests:
+- args: '[1, 2, 3]'
+  expected: '6'
+  hidden: false
+- args: '[]'
+  expected: '0'
+  hidden: false
+- args: '[10, 20]'
+  expected: '30'
+  hidden: true
+- args: '[4, 4, 4, 4]'
+  expected: '16'
+  hidden: true
+reference_solution: |
+  import asyncio
+
+
+  async def get(n):
+      await asyncio.sleep(0)
+      return n
+
+
+  async def _run(nums):
+      async with asyncio.TaskGroup() as tg:
+          tasks = [tg.create_task(get(n)) for n in nums]
+      return sum(t.result() for t in tasks)
+
+
+  def total(nums):
+      return asyncio.run(_run(nums))
+grader: python-unittest
+status: PUBLISHED

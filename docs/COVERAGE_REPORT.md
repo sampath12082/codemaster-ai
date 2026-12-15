@@ -14,7 +14,7 @@ Target for every metric: 95%. Metrics below target are flagged INCOMPLETE.
 | Distributed systems | 100.0% | 100.0% | 98.9% | 100.0% | 100.0% | 1992 / 1992 | COMPLETE |
 | Solution architecture | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 448 / 448 | COMPLETE |
 | SQL Server | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 1514 / 1514 | COMPLETE |
-| Python | 56.6% | 55.7% | 55.8% | 55.8% | 56.6% | 828 / 828 | INCOMPLETE |
+| Python | 66.0% | 65.2% | 65.2% | 64.9% | 66.0% | 968 / 968 | INCOMPLETE |
 
 ## Focus areas (target 95% on all three)
 
@@ -703,17 +703,17 @@ None.
 
 **Status: INCOMPLETE.** 5 of 5 metrics are below the 95% target.
 
-Published items: 828. Tagged: 828. Untagged: 0. Countable concepts: 106. Versions: 3.9, 3.10, 3.11, 3.12.
+Published items: 968. Tagged: 968. Untagged: 0. Countable concepts: 106. Versions: 3.9, 3.10, 3.11, 3.12.
 
 ### Metrics
 
 | Metric | Achieved / possible | Value | Target | Status |
 |---|---|---|---|---|
-| Concept coverage | 60 / 106 | 56.6% | 95% | INCOMPLETE |
-| Question type coverage | 827 / 1484 | 55.7% | 95% | INCOMPLETE |
-| Difficulty coverage | 473 / 848 | 55.8% | 95% | INCOMPLETE |
-| Version coverage | 232 / 416 | 55.8% | 95% | INCOMPLETE |
-| Coding challenge coverage | 60 / 106 | 56.6% | 95% | INCOMPLETE |
+| Concept coverage | 70 / 106 | 66.0% | 95% | INCOMPLETE |
+| Question type coverage | 967 / 1484 | 65.2% | 95% | INCOMPLETE |
+| Difficulty coverage | 553 / 848 | 65.2% | 95% | INCOMPLETE |
+| Version coverage | 270 / 416 | 64.9% | 95% | INCOMPLETE |
+| Coding challenge coverage | 70 / 106 | 66.0% | 95% | INCOMPLETE |
 
 ### Coverage by domain
 
@@ -725,7 +725,7 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 | Data structures and iteration | 16 | 93.8% | 93.8% | 93.8% | INCOMPLETE |
 | Object-oriented Python | 14 | 100.0% | 100.0% | 100.0% | OK |
 | Errors and type hints | 9 | 100.0% | 100.0% | 100.0% | OK |
-| Concurrency | 14 | 7.1% | 7.1% | 7.1% | INCOMPLETE |
+| Concurrency | 14 | 78.6% | 78.6% | 78.6% | INCOMPLETE |
 | Modules and tooling | 6 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
 | Testing and quality | 4 | 0.0% | 0.0% | 0.0% | INCOMPLETE |
 | Standard library | 9 | 11.1% | 0.8% | 1.4% | INCOMPLETE |
@@ -736,71 +736,52 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 
 | Format | Items | Concepts with the format | Concepts without |
 |---|---|---|---|
-| MCQ | 59 | 59 | 47 |
-| MULTI_SELECT | 59 | 59 | 47 |
-| FILL_BLANK | 59 | 59 | 47 |
-| TRUE_FALSE | 59 | 59 | 47 |
-| OUTPUT_PREDICTION | 59 | 59 | 47 |
-| DEBUGGING | 59 | 59 | 47 |
-| CODE_COMPLETION | 59 | 59 | 47 |
-| CODING_CHALLENGE | 61 | 60 | 46 |
-| REFACTORING | 59 | 59 | 47 |
-| SCENARIO_INTERVIEW | 59 | 59 | 47 |
-| ARCHITECTURE_REVIEW | 59 | 59 | 47 |
-| DESIGN_DECISION | 59 | 59 | 47 |
-| PRODUCTION_DIAGNOSIS | 59 | 59 | 47 |
-| CASE_STUDY | 59 | 59 | 47 |
+| MCQ | 69 | 69 | 37 |
+| MULTI_SELECT | 69 | 69 | 37 |
+| FILL_BLANK | 69 | 69 | 37 |
+| TRUE_FALSE | 69 | 69 | 37 |
+| OUTPUT_PREDICTION | 69 | 69 | 37 |
+| DEBUGGING | 69 | 69 | 37 |
+| CODE_COMPLETION | 69 | 69 | 37 |
+| CODING_CHALLENGE | 71 | 70 | 36 |
+| REFACTORING | 69 | 69 | 37 |
+| SCENARIO_INTERVIEW | 69 | 69 | 37 |
+| ARCHITECTURE_REVIEW | 69 | 69 | 37 |
+| DESIGN_DECISION | 69 | 69 | 37 |
+| PRODUCTION_DIAGNOSIS | 69 | 69 | 37 |
+| CASE_STUDY | 69 | 69 | 37 |
 
 ### Difficulty levels (Level 3)
 
 | Level | Source | Items | Concepts with the level | Concepts without |
 |---|---|---|---|---|
-| L1 Beginner | not produced by the mapping | 59 | 59 | 47 |
-| L2 Basic | mapped from EASY | 119 | 60 | 46 |
-| L3 Intermediate | mapped from MEDIUM | 119 | 59 | 47 |
-| L4 Advanced | mapped from HARD | 118 | 59 | 47 |
-| L5 Senior Engineer | not produced by the mapping | 177 | 59 | 47 |
-| L6 Lead Engineer | not produced by the mapping | 59 | 59 | 47 |
-| L7 Architect | not produced by the mapping | 118 | 59 | 47 |
-| L8 Engineering Manager | not produced by the mapping | 59 | 59 | 47 |
+| L1 Beginner | not produced by the mapping | 69 | 69 | 37 |
+| L2 Basic | mapped from EASY | 139 | 70 | 36 |
+| L3 Intermediate | mapped from MEDIUM | 139 | 69 | 37 |
+| L4 Advanced | mapped from HARD | 138 | 69 | 37 |
+| L5 Senior Engineer | not produced by the mapping | 207 | 69 | 37 |
+| L6 Lead Engineer | not produced by the mapping | 69 | 69 | 37 |
+| L7 Architect | not produced by the mapping | 138 | 69 | 37 |
+| L8 Engineering Manager | not produced by the mapping | 69 | 69 | 37 |
 
 ### Versions
 
 | Version | Applicable concepts | Covered | Value |
 |---|---|---|---|
-| 3.9 | 102 | 56 | 54.9% |
-| 3.10 | 103 | 57 | 55.3% |
-| 3.11 | 105 | 59 | 56.2% |
-| 3.12 | 106 | 60 | 56.6% |
+| 3.9 | 102 | 65 | 63.7% |
+| 3.10 | 103 | 66 | 64.1% |
+| 3.11 | 105 | 69 | 65.7% |
+| 3.12 | 106 | 70 | 66.0% |
 
-### Missing concepts (46 of 106)
+### Missing concepts (36 of 106)
 
 
 **Data structures and iteration > Iteration > Iterators and generators**
 
 - `PYTHON.generator-delegation` yield from, send, throw and close [3.9, 3.10, 3.11, 3.12]
 
-**Concurrency > Threads and processes > Threading**
-
-- `PYTHON.threads-locks` Threads, race conditions and locks [3.9, 3.10, 3.11, 3.12]
-- `PYTHON.thread-coordination` queue.Queue, Event, Condition and deadlocks [3.9, 3.10, 3.11, 3.12]
-
-**Concurrency > Threads and processes > Pools and processes**
-
-- `PYTHON.executors` ThreadPoolExecutor, futures and error handling [3.9, 3.10, 3.11, 3.12]
-- `PYTHON.multiprocessing` multiprocessing, pickling and start methods [3.9, 3.10, 3.11, 3.12]
-- `PYTHON.concurrency-model-choice` Choosing threads, processes or asyncio [3.9, 3.10, 3.11, 3.12]
-
-**Concurrency > Asynchronous Python > asyncio basics**
-
-- `PYTHON.coroutines-event-loop` Coroutines, await and the event loop [3.9, 3.10, 3.11, 3.12]
-- `PYTHON.asyncio-tasks` Tasks, gather, as_completed and lost tasks [3.9, 3.10, 3.11, 3.12]
-- `PYTHON.task-groups` TaskGroup and structured concurrency [3.11, 3.12]
-- `PYTHON.cancellation-timeouts` Cancellation and timeouts [3.9, 3.10, 3.11, 3.12]
-
 **Concurrency > Asynchronous Python > asyncio in services**
 
-- `PYTHON.blocking-the-loop` Blocking calls in async code [3.9, 3.10, 3.11, 3.12]
 - `PYTHON.async-iteration` Async iterators, generators and context managers [3.9, 3.10, 3.11, 3.12]
 - `PYTHON.async-backpressure` Semaphores, async queues and backpressure [3.9, 3.10, 3.11, 3.12]
 - `PYTHON.context-variables` contextvars for per-request state [3.9, 3.10, 3.11, 3.12]
