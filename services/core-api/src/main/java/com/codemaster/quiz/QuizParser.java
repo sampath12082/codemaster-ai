@@ -1,5 +1,6 @@
 package com.codemaster.quiz;
 
+import java.util.regex.Pattern;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -104,6 +105,28 @@ public final class QuizParser {
         };
     }
 
+    private static final String ORDINAL = "(first|second|third|fourth|fifth|sixth|last)";
+
+    // An explanation such as "the first and third choices are right" or "Option 0 is wrong" is only true while the
+    // options stay in file order. Matching too much is harmless (that question is not shuffled), so this errs wide.
+    private static final Pattern EXPLANATION_BY_POSITION = Pattern.compile(
+            "\\b" + ORDINAL + " (two |three )?(option|choice|answer)s?\\b"
+                    + "|\\b(option|choice)s? ([A-F0-9]|one|two|three|four|five)\\b"
+                    + "|\\b" + ORDINAL + "\\b.{0,40}\\b(wrong|right|correct|incorrect)\\b"
+                    + "|\\b(wrong|right|correct)\\b.{0,25}\\bthe " + ORDINAL + "\\b"
+                    + "|\\bthe " + ORDINAL + " (and (the )?" + ORDINAL + " )?(is|are|one)\\b"
+                    + "|\\([A-F]\\)|\\b[A-F] is (wrong|right|correct)\\b|\\bindex [0-5]\\b",
+            Pattern.CASE_INSENSITIVE);
+
+    private static final Pattern OPTION_BY_POSITION = Pattern.compile(
+            "\\b(all|none|both|neither|any) of (the )?(above|below|these)\\b|\\bthe (above|former|latter)\\b",
+            Pattern.CASE_INSENSITIVE);
+
+    static boolean dependsOnPosition(List<String> options, Object explanation) {
+        return explanation instanceof String text && EXPLANATION_BY_POSITION.matcher(text).find()
+                || options.stream().anyMatch(option -> OPTION_BY_POSITION.matcher(option).find());
+    }
+
     /** The learner-facing view, or null for a non-quiz item. Call only after {@link #parse} accepted the item. */
     @SuppressWarnings("unchecked")
     public static QuizView view(Map<String, Object> raw) {
@@ -115,7 +138,8 @@ public final class QuizParser {
         if (quiz.get("options") instanceof List<?> list) {
             options = list.stream().map(String::valueOf).toList();
         }
-        return new QuizView(options, quiz.get("snippet") instanceof String s ? s : null);
+        return new QuizView(options, quiz.get("snippet") instanceof String s ? s : null,
+                options != null && dependsOnPosition(options, quiz.get("explanation")));
     }
 
     private static Set<String> allowedKeys(QuizType type) {

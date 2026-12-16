@@ -41,11 +41,15 @@ class QuestionSummaryApiTest {
         for (JsonNode row : table.get("rows")) {
             assertThat(row).hasSize(fields.size());
         }
-        // Nothing learner-detail or grading-related appears anywhere in the body.
-        String body = result.getResponse().getContentAsString();
-        for (String detail : new String[] {"statement", "examples", "objectives", "constraints", "referenceLinks",
-                "signature", "quiz", "versions", "status", "tests", "hints", "referenceSolution", "expected", "answer"}) {
-            assertThat(body).doesNotContain("\"" + detail + "\"");
+        // Nothing learner-detail or grading-related can be in the body: it is the field names, all checked above, and
+        // rows of plain values (skills being a list of words). Values are not searched for field names, because a
+        // skill may well be called "examples" or "objectives".
+        assertThat(table.size()).isEqualTo(2);
+        for (JsonNode row : table.get("rows")) {
+            for (JsonNode value : row) {
+                assertThat(value.isObject()).isFalse();
+                value.forEach(element -> assertThat(element.isValueNode()).isTrue());
+            }
         }
     }
 

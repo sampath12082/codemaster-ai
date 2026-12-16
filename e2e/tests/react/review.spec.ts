@@ -35,7 +35,7 @@ async function answerOnPage(page: Page, q: Question, answer: number | boolean): 
   await page.goto(`/#/q/${q.id}`);
   await expect(page.getByRole('heading', { level: 1, name: q.title })).toBeVisible();
   if (q.type === 'TRUE_FALSE') await page.getByRole('radio', { name: answer ? 'True' : 'False' }).check();
-  else await page.locator('.choice input').nth(answer as number).check();
+  else await page.locator(`.choice input[data-option="${answer as number}"]`).check();
   await page.getByRole('button', { name: 'Submit answer' }).click();
   await expect(page.locator('.result[role="status"]')).toBeVisible();
 }

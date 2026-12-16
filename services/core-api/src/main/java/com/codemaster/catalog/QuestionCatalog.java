@@ -16,6 +16,7 @@ import com.codemaster.assessment.AssessmentNotes;
 import com.codemaster.assessment.AssessmentParser;
 import com.codemaster.quiz.QuizKey;
 import com.codemaster.quiz.QuizParser;
+import com.codemaster.quiz.QuizType;
 import com.codemaster.runner.HttpCheck;
 import com.codemaster.runner.SqlTest;
 import com.codemaster.runner.TestCase;
@@ -36,6 +37,7 @@ import org.yaml.snakeyaml.Yaml;
 public class QuestionCatalog {
 
     private final Map<String, QuestionView> byId;
+    private final Map<String, QuestionView> learnerById;
     private final Map<String, Grading> gradingById;
     private final Map<String, List<String>> hintsById;
     private final Map<String, QuizKey> quizById;
@@ -49,9 +51,11 @@ public class QuestionCatalog {
         Map<String, Loaded> loaded = load(Path.of(contentDir), includeDrafts);
         this.byId = loaded.entrySet().stream().collect(java.util.stream.Collectors.toUnmodifiableMap(
                 Map.Entry::getKey, e -> e.getValue().view()));
+        this.learnerById = loaded.entrySet().stream().collect(java.util.stream.Collectors.toUnmodifiableMap(
+                Map.Entry::getKey, e -> withoutGiveaways(e.getValue().view(), e.getValue().quiz())));
         // The light list is serialised once here. Its ETag is a hash of those exact bytes, so a repeat load can
         // answer 304 until the content changes (a redeploy is the only way it can change).
-        List<List<Object>> rows = byId.values().stream()
+        List<List<Object>> rows = learnerById.values().stream()
                 .sorted(Comparator.comparing(QuestionView::id))
                 .map(QuestionSummary::of)
                 .map(QuestionSummary::row)
@@ -114,6 +118,38 @@ public class QuestionCatalog {
 
     public Optional<QuestionView> find(String id) {
         return Optional.ofNullable(byId.get(id));
+    }
+
+    /**
+     * {@link #list()} as learners may see it. Use this and {@link #findForLearner} for anything sent out before an
+     * answer; scoring and progress use the full views.
+     */
+    public List<QuestionView> listForLearner() {
+        return learnerById.values().stream()
+                .sorted(Comparator.comparing(QuestionView::id))
+                .toList();
+    }
+
+    public Optional<QuestionView> findForLearner(String id) {
+        return Optional.ofNullable(learnerById.get(id));
+    }
+
+    // A skill tag, objective or reference link often names the very word a fill-in-the-blank asks for
+    // ("batch-processing", ".../batch/..."). Those entries are left out of the learner's copy.
+    private static QuestionView withoutGiveaways(QuestionView view, QuizKey key) {
+        if (key == null || key.type() != QuizType.FILL_BLANK) {
+            return view;
+        }
+        List<Pattern> answers = key.acceptedAnswers().stream()
+                .map(a -> Pattern.compile("(?<![\\w.])" + Pattern.quote(a) + "(?![\\w.])", Pattern.CASE_INSENSITIVE))
+                .toList();
+        java.util.function.Predicate<String> safe =
+                text -> answers.stream().noneMatch(p -> p.matcher(text).find());
+        return new QuestionView(view.id(), view.technology(), view.versions(), view.type(), view.difficulty(),
+                view.title(), view.skills().stream().filter(safe).toList(),
+                view.objectives().stream().filter(safe).toList(), view.statement(), view.signature(),
+                view.constraints(), view.examples(), view.referenceLinks().stream().filter(safe).toList(),
+                view.status(), view.answerMode(), view.timeLimitMinutes(), view.quiz());
     }
 
     /** The light list as JSON: the same bytes for every request, built once at startup. */

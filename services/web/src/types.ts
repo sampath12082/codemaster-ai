@@ -38,6 +38,8 @@ export interface Question extends QuestionSummary {
 export interface QuizView {
   options: string[] | null;
   snippet: string | null;
+  /** The text refers to options by position, so they must be shown in this order. */
+  fixedOrder?: boolean;
 }
 
 /** A quiz answer. The shape depends on the quiz type: index, indexes, boolean or text. */

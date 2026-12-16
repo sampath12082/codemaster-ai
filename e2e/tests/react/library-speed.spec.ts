@@ -75,12 +75,12 @@ test.describe('Question library: paging, saved list and prefetch', () => {
     await signInWithToken(page, token);
     await page.goto('/#/library');
     await expect(cards(page).first()).toBeVisible();
-    expect(await page.evaluate(() => sessionStorage.getItem('codemaster.summaries'))).not.toBeNull();
+    expect(await page.evaluate(() => localStorage.getItem('codemaster.summaries'))).not.toBeNull();
 
     await page.getByRole('button', { name: 'Sign out' }).click();
 
     await expect(page).toHaveURL(/#\/login/);
-    expect(await page.evaluate(() => sessionStorage.getItem('codemaster.summaries'))).toBeNull();
+    expect(await page.evaluate(() => localStorage.getItem('codemaster.summaries'))).toBeNull();
   });
 
   // The editor is fetched early: on hover or focus of a card, or when the browser is idle after the list renders.

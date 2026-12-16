@@ -51,6 +51,13 @@ cd C:\Users\sampa\codemaster-ai\services\core-api
 ```
 The script is local to the PC (not in git). It creates the tunnel `codemaster`, routes `codemaster.chaitrasmicrogreens.com` to `http://localhost:5173`, and runs it. The tunnel is up only while this window and both servers are running.
 
+To start everything that is not already running (backend, preview, tunnel), and to do that at every sign-in to Windows:
+```powershell
+powershell -ExecutionPolicy Bypass -File C:\Users\sampa\codemaster-ai\scripts\start-on-logon.ps1          # now
+powershell -ExecutionPolicy Bypass -File C:\Users\sampa\codemaster-ai\scripts\start-on-logon.ps1 -Install # at sign-in
+```
+It adds `CodeMaster.cmd` to the account's Startup folder (`-Uninstall` removes it) and logs to `%TEMP%\codemaster-logs`. The site comes back after someone signs in, not while the PC sits at the lock screen after a reboot.
+
 Known harmless log line: `HHH90006001: Encountered incubating setting [hibernate.type.preferred_instant_jdbc_type]`. Schema validation passes with it.
 
 Spring grading needs two offline images, built once per grading host: `powershell -ExecutionPolicy Bypass -File tools\spring-runner\build-images.ps1 -Mvn C:\Users\sampa\.m2\wrapper\dists\apache-maven-3.9.16\56ba1f9f\bin\mvn.cmd`. PowerShell cannot run the extensionless `mvn` script, so pass `mvn.cmd`; omit `-Mvn` if `mvn` is on PATH. Without them, Spring submissions return "the grader is not available". See section 9.

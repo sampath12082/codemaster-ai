@@ -12,9 +12,9 @@ class SpringGradingCatalogTest {
     private static final QuestionCatalog CATALOG = QuestionCatalog.fromDirectory(Path.of("../../content"), true);
 
     private static List<String> springIds() {
-        // Quiz items (spring-020 and up) are graded by answer key, not MockMvc, so they are not counted here.
+        // Only coding items run on MockMvc: quiz items are graded by answer key and written answers by the reviewer.
         return CATALOG.list().stream()
-                .filter(q -> "SPRING_BOOT".equals(q.technology()) && !"QUIZ".equals(q.answerMode()))
+                .filter(q -> "SPRING_BOOT".equals(q.technology()) && "CODE".equals(q.answerMode()))
                 .map(QuestionView::id).toList();
     }
 
