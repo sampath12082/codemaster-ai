@@ -50,7 +50,17 @@ class QuizParserTest {
 
         assertThat(view.toString()).doesNotContain("Because.", "explanation", "answer");
         assertThat(QuizView.class.getRecordComponents()).extracting(c -> c.getName())
-                .containsExactly("options", "snippet");
+                .containsExactly("options", "snippet", "fixedOrder");
+    }
+
+    @Test
+    void optionsKeepTheirOrderOnlyWhenTheTextDependsOnIt() {
+        String byPosition = THREE + "  answer: 1\n  explanation: \"The first option is wrong.\"\n";
+        String byAbove = "  options: [\"Alpha\", \"Beta\", \"All of the above\"]\n  answer: 2\n" + EXPLAIN;
+
+        assertThat(QuizParser.view(item("MCQ", "Pick one.", byPosition)).fixedOrder()).isTrue();
+        assertThat(QuizParser.view(item("MCQ", "Pick one.", byAbove)).fixedOrder()).isTrue();
+        assertThat(QuizParser.view(item("MCQ", "Pick one.", THREE + "  answer: 1\n" + EXPLAIN)).fixedOrder()).isFalse();
     }
 
     @Test

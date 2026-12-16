@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { filterQuestions, EMPTY_FILTERS } from './filter';
 import { scoreInterview, type Scored } from './interview';
-import { emptyAnswer, formatLabel, isAnswered, quizTypeOf, toggleChoice } from './quiz';
+import { emptyAnswer, formatLabel, isAnswered, quizTypeOf, toggleChoice, displayOrder } from './quiz';
 import type { Question } from './types';
 
 function q(partial: Partial<Question> & Pick<Question, 'id'>): Question {
@@ -124,5 +124,19 @@ describe('interview score with written answers', () => {
     expect(report.solved).toBe(1);
     expect(report.score).toBe(50);
     expect(report.usedSeconds).toBe(90);
+  });
+});
+
+describe('displayOrder', () => {
+  it('keeps every option exactly once', () => {
+    expect([...displayOrder(5, false)].sort()).toEqual([0, 1, 2, 3, 4]);
+  });
+
+  it('moves options when not fixed', () => {
+    expect(displayOrder(4, false, () => 0)).toEqual([1, 2, 3, 0]);
+  });
+
+  it('keeps file order when the question depends on position', () => {
+    expect(displayOrder(4, true, () => 0)).toEqual([0, 1, 2, 3]);
   });
 });

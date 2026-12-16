@@ -255,7 +255,7 @@ test.describe('Interview v2: history, review feed and report', () => {
     await page.getByRole('button', { name: 'Start interview' }).click();
     await expect(progress(page)).toHaveText('Question 1 of 1');
     if (q.type === 'TRUE_FALSE') await page.getByRole('radio', { name: wrong ? 'True' : 'False' }).check();
-    else await page.locator('.choice input').nth(wrong as number).check();
+    else await page.locator(`.choice input[data-option="${wrong as number}"]`).check();
     await page.getByRole('button', { name: 'Finish' }).click();
     await expect(page.getByRole('heading', { name: 'Interview summary' })).toBeVisible();
 

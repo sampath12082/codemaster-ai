@@ -35,6 +35,21 @@ export function formatLabel(q: Pick<Question, 'answerMode' | 'type'>): string {
   return q.type === 'CODING' ? 'Coding' : q.type.toLowerCase();
 }
 
+/**
+ * The order to show options in: each entry is an option's index as the server knows it, which is what gets
+ * submitted. Shuffled, so a learner cannot learn an answer by its place, unless the question's text depends on
+ * the original order.
+ */
+export function displayOrder(count: number, fixed: boolean, random: () => number = Math.random): number[] {
+  const order = Array.from({ length: count }, (_, i) => i);
+  if (fixed) return order;
+  for (let i = count - 1; i > 0; i -= 1) {
+    const j = Math.floor(random() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  return order;
+}
+
 /** The answer a learner has not chosen yet. */
 export function emptyAnswer(type: QuizType): QuizAnswer | null {
   switch (type) {

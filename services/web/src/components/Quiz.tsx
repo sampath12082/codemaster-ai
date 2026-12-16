@@ -1,5 +1,5 @@
-import { useEffect, type KeyboardEvent as ReactKeyboardEvent } from 'react';
-import { toggleChoice, quizTypeOf, isAnswered, type QuizType } from '../quiz';
+import { useEffect, useMemo, type KeyboardEvent as ReactKeyboardEvent } from 'react';
+import { toggleChoice, quizTypeOf, isAnswered, displayOrder, type QuizType } from '../quiz';
 import { looksLikeCode } from '../optionText';
 import { choiceIndexForKey, isTypingTarget } from '../shortcuts';
 import type { Question, QuizAnswer, QuizResult } from '../types';
@@ -24,6 +24,10 @@ export function QuizForm({ question, value, onChange, disabled = false, onSubmit
   const type: QuizType | null = quizTypeOf(question);
   const options = question.quiz?.options ?? [];
   const name = `quiz-${question.id}`;
+  // Kept while the question stays on screen. Values and submissions use the server's indexes, not the positions.
+  const fixed = question.quiz?.fixedOrder ?? false;
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- a new question must be shuffled even with the same count
+  const order = useMemo(() => displayOrder(options.length, fixed), [question.id, options.length, fixed]);
   const picksByKey = type === 'MCQ' || type === 'OUTPUT_PREDICTION' || type === 'MULTI_SELECT';
 
   // Keys 1 to 4 and A to D choose the matching option, unless the learner is typing or the answer is locked.
@@ -31,15 +35,16 @@ export function QuizForm({ question, value, onChange, disabled = false, onSubmit
     if (!picksByKey || disabled) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey || isTypingTarget(e.target as HTMLElement | null)) return;
-      const index = choiceIndexForKey(e.key, options.length);
-      if (index === null) return;
+      const position = choiceIndexForKey(e.key, order.length);
+      if (position === null) return;
       e.preventDefault();
+      const index = order[position];
       if (type === 'MULTI_SELECT') onChange(toggleChoice(Array.isArray(value) ? value : [], index));
       else onChange(index);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [picksByKey, disabled, options.length, type, value, onChange]);
+  }, [picksByKey, disabled, order, type, value, onChange]);
 
   if (!type) return null;
 
@@ -62,15 +67,16 @@ export function QuizForm({ question, value, onChange, disabled = false, onSubmit
 
       {(type === 'MCQ' || type === 'OUTPUT_PREDICTION') && (
         <div className="choices">
-          {options.map((option, i) => (
+          {order.map((i) => (
             <label key={i} className="choice">
               <input
                 type="radio"
                 name={name}
+                data-option={i}
                 checked={value === i}
                 onChange={() => onChange(i)}
               />
-              <span className="choice-text"><OptionText text={option} /></span>
+              <span className="choice-text"><OptionText text={options[i]} /></span>
             </label>
           ))}
         </div>
@@ -78,17 +84,18 @@ export function QuizForm({ question, value, onChange, disabled = false, onSubmit
 
       {type === 'MULTI_SELECT' && (
         <div className="choices">
-          {options.map((option, i) => {
+          {order.map((i) => {
             const chosen = Array.isArray(value) ? value : [];
             return (
               <label key={i} className="choice">
                 <input
                   type="checkbox"
                   name={name}
+                  data-option={i}
                   checked={chosen.includes(i)}
                   onChange={() => onChange(toggleChoice(chosen, i))}
                 />
-                <span className="choice-text"><OptionText text={option} /></span>
+                <span className="choice-text"><OptionText text={options[i]} /></span>
               </label>
             );
           })}

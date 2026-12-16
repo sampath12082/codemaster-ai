@@ -9,5 +9,5 @@ import java.util.List;
  * @param options the choices in order (null for TRUE_FALSE and FILL_BLANK)
  * @param snippet code shown with the question, or null
  */
-public record QuizView(List<String> options, String snippet) {
+public record QuizView(List<String> options, String snippet, boolean fixedOrder) {
 }

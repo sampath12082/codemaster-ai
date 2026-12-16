@@ -27,7 +27,7 @@ public class QuestionController {
     /** The full list, with statements and options. Kept for existing callers; the web app uses the summaries. */
     @GetMapping
     public List<QuestionView> list() {
-        return catalog.list();
+        return catalog.listForLearner();
     }
 
     /**
@@ -50,7 +50,7 @@ public class QuestionController {
 
     @GetMapping("/{id}")
     public ResponseEntity<QuestionView> get(@PathVariable String id) {
-        return catalog.find(id).map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
+        return catalog.findForLearner(id).map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     // Weak comparison (RFC 9110): W/ prefixes are ignored, and "*" matches any current representation.

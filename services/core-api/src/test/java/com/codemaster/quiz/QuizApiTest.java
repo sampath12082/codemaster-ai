@@ -81,6 +81,23 @@ class QuizApiTest {
         }
     }
 
+    // What a learner can read: the text values. Field names, numbers, booleans and nulls are structure, so an answer of
+    // "2", "false" or "null" is not given away by a time limit or an empty field. Version lists are left out too: a
+    // list such as 8, 11, 17, 21 does not say which one is meant.
+    private static String readableText(JsonNode node) {
+        if (node.isTextual()) {
+            return node.asText() + "\n";
+        }
+        StringBuilder text = new StringBuilder();
+        if (node.isObject()) {
+            node.properties().stream().filter(field -> !"versions".equals(field.getKey()))
+                    .forEach(field -> text.append(readableText(field.getValue())));
+        } else {
+            node.forEach(child -> text.append(readableText(child)));
+        }
+        return text.toString();
+    }
+
     private void assertNoAnswerLeak(String id, String body) throws Exception {
         QuizKey key = catalog.quiz(id).orElseThrow();
         JsonNode root = json.readTree(body);
@@ -108,7 +125,7 @@ class QuizApiTest {
                 java.util.regex.Pattern token = java.util.regex.Pattern.compile(
                         "(?<![\\w.])" + java.util.regex.Pattern.quote(accepted) + "(?![\\w.])");
                 // Only this item's JSON: the list response holds every item, and other items may use the same word.
-                assertThat(token.matcher(item.toString()).find()).as("%s accepted answer %s", id, accepted).isFalse();
+                assertThat(token.matcher(readableText(item)).find()).as("%s accepted answer %s", id, accepted).isFalse();
             }
         }
     }
