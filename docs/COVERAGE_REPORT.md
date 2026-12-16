@@ -15,7 +15,7 @@ Target for every metric: 95%. Metrics below target are flagged INCOMPLETE.
 | Solution architecture | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 448 / 448 | COMPLETE |
 | SQL Server | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 1514 / 1514 | COMPLETE |
 | Python | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 1486 / 1486 | COMPLETE |
-| Engineering management | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 1190 / 1191 | COMPLETE |
+| Engineering management | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 1330 / 1331 | COMPLETE |
 
 ## Focus areas (target 95% on all three)
 
@@ -798,7 +798,7 @@ None.
 
 **Status: COMPLETE.** 0 of 5 metrics are below the 95% target.
 
-Published items: 1191. Tagged: 1190. Untagged: 1. Countable concepts: 85. Versions: CURRENT.
+Published items: 1331. Tagged: 1330. Untagged: 1. Countable concepts: 95. Versions: CURRENT.
 
 Untagged items are not counted, so every number below is a lower bound until they are tagged.
 
@@ -806,11 +806,11 @@ Untagged items are not counted, so every number below is a lower bound until the
 
 | Metric | Achieved / possible | Value | Target | Status |
 |---|---|---|---|---|
-| Concept coverage | 85 / 85 | 100.0% | 95% | OK |
-| Question type coverage | 1190 / 1190 | 100.0% | 95% | OK |
-| Difficulty coverage | 680 / 680 | 100.0% | 95% | OK |
-| Version coverage | 85 / 85 | 100.0% | 95% | OK |
-| Coding challenge coverage | 85 / 85 | 100.0% | 95% | OK |
+| Concept coverage | 95 / 95 | 100.0% | 95% | OK |
+| Question type coverage | 1330 / 1330 | 100.0% | 95% | OK |
+| Difficulty coverage | 760 / 760 | 100.0% | 95% | OK |
+| Version coverage | 95 / 95 | 100.0% | 95% | OK |
+| Coding challenge coverage | 95 / 95 | 100.0% | 95% | OK |
 
 ### Coverage by domain
 
@@ -829,46 +829,47 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 | Goal setting | 3 | 100.0% | 100.0% | 100.0% | OK |
 | Delivery and operations | 11 | 100.0% | 100.0% | 100.0% | OK |
 | Organisation and finance | 11 | 100.0% | 100.0% | 100.0% | OK |
+| Scrum Master interviews | 10 | 100.0% | 100.0% | 100.0% | OK |
 
 ### Question formats (Level 2)
 
 | Format | Items | Concepts with the format | Concepts without |
 |---|---|---|---|
-| MCQ | 85 | 85 | 0 |
-| MULTI_SELECT | 85 | 85 | 0 |
-| FILL_BLANK | 85 | 85 | 0 |
-| TRUE_FALSE | 85 | 85 | 0 |
-| OUTPUT_PREDICTION | 85 | 85 | 0 |
-| DEBUGGING | 85 | 85 | 0 |
-| CODE_COMPLETION | 85 | 85 | 0 |
-| CODING_CHALLENGE | 85 | 85 | 0 |
-| REFACTORING | 85 | 85 | 0 |
-| SCENARIO_INTERVIEW | 85 | 85 | 0 |
-| ARCHITECTURE_REVIEW | 85 | 85 | 0 |
-| DESIGN_DECISION | 85 | 85 | 0 |
-| PRODUCTION_DIAGNOSIS | 85 | 85 | 0 |
-| CASE_STUDY | 85 | 85 | 0 |
+| MCQ | 95 | 95 | 0 |
+| MULTI_SELECT | 95 | 95 | 0 |
+| FILL_BLANK | 95 | 95 | 0 |
+| TRUE_FALSE | 95 | 95 | 0 |
+| OUTPUT_PREDICTION | 95 | 95 | 0 |
+| DEBUGGING | 95 | 95 | 0 |
+| CODE_COMPLETION | 95 | 95 | 0 |
+| CODING_CHALLENGE | 95 | 95 | 0 |
+| REFACTORING | 95 | 95 | 0 |
+| SCENARIO_INTERVIEW | 95 | 95 | 0 |
+| ARCHITECTURE_REVIEW | 95 | 95 | 0 |
+| DESIGN_DECISION | 95 | 95 | 0 |
+| PRODUCTION_DIAGNOSIS | 95 | 95 | 0 |
+| CASE_STUDY | 95 | 95 | 0 |
 
 ### Difficulty levels (Level 3)
 
 | Level | Source | Items | Concepts with the level | Concepts without |
 |---|---|---|---|---|
-| L1 Beginner | not produced by the mapping | 85 | 85 | 0 |
-| L2 Basic | mapped from EASY | 170 | 85 | 0 |
-| L3 Intermediate | mapped from MEDIUM | 170 | 85 | 0 |
-| L4 Advanced | mapped from HARD | 170 | 85 | 0 |
-| L5 Senior Engineer | not produced by the mapping | 255 | 85 | 0 |
-| L6 Lead Engineer | not produced by the mapping | 85 | 85 | 0 |
-| L7 Architect | not produced by the mapping | 170 | 85 | 0 |
-| L8 Engineering Manager | not produced by the mapping | 85 | 85 | 0 |
+| L1 Beginner | not produced by the mapping | 95 | 95 | 0 |
+| L2 Basic | mapped from EASY | 190 | 95 | 0 |
+| L3 Intermediate | mapped from MEDIUM | 190 | 95 | 0 |
+| L4 Advanced | mapped from HARD | 190 | 95 | 0 |
+| L5 Senior Engineer | not produced by the mapping | 285 | 95 | 0 |
+| L6 Lead Engineer | not produced by the mapping | 95 | 95 | 0 |
+| L7 Architect | not produced by the mapping | 190 | 95 | 0 |
+| L8 Engineering Manager | not produced by the mapping | 95 | 95 | 0 |
 
 ### Versions
 
 | Version | Applicable concepts | Covered | Value |
 |---|---|---|---|
-| CURRENT | 85 | 85 | 100.0% |
+| CURRENT | 95 | 95 | 100.0% |
 
-### Missing concepts (0 of 85)
+### Missing concepts (0 of 95)
 
 None.
 
