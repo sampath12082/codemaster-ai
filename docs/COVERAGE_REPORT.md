@@ -15,7 +15,7 @@ Target for every metric: 95%. Metrics below target are flagged INCOMPLETE.
 | Solution architecture | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 448 / 448 | COMPLETE |
 | SQL Server | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 1514 / 1514 | COMPLETE |
 | Python | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 1486 / 1486 | COMPLETE |
-| Engineering management | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 1330 / 1331 | COMPLETE |
+| Engineering management | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 1482 / 1483 | COMPLETE |
 
 ## Focus areas (target 95% on all three)
 
@@ -798,7 +798,7 @@ None.
 
 **Status: COMPLETE.** 0 of 5 metrics are below the 95% target.
 
-Published items: 1331. Tagged: 1330. Untagged: 1. Countable concepts: 95. Versions: CURRENT.
+Published items: 1483. Tagged: 1482. Untagged: 1. Countable concepts: 95. Versions: CURRENT.
 
 Untagged items are not counted, so every number below is a lower bound until they are tagged.
 
@@ -835,8 +835,8 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 
 | Format | Items | Concepts with the format | Concepts without |
 |---|---|---|---|
-| MCQ | 95 | 95 | 0 |
-| MULTI_SELECT | 95 | 95 | 0 |
+| MCQ | 152 | 95 | 0 |
+| MULTI_SELECT | 133 | 95 | 0 |
 | FILL_BLANK | 95 | 95 | 0 |
 | TRUE_FALSE | 95 | 95 | 0 |
 | OUTPUT_PREDICTION | 95 | 95 | 0 |
@@ -844,9 +844,9 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 | CODE_COMPLETION | 95 | 95 | 0 |
 | CODING_CHALLENGE | 95 | 95 | 0 |
 | REFACTORING | 95 | 95 | 0 |
-| SCENARIO_INTERVIEW | 95 | 95 | 0 |
+| SCENARIO_INTERVIEW | 133 | 95 | 0 |
 | ARCHITECTURE_REVIEW | 95 | 95 | 0 |
-| DESIGN_DECISION | 95 | 95 | 0 |
+| DESIGN_DECISION | 114 | 95 | 0 |
 | PRODUCTION_DIAGNOSIS | 95 | 95 | 0 |
 | CASE_STUDY | 95 | 95 | 0 |
 
@@ -855,11 +855,11 @@ The same three headline metrics, computed over the leaves of each domain, so a f
 | Level | Source | Items | Concepts with the level | Concepts without |
 |---|---|---|---|---|
 | L1 Beginner | not produced by the mapping | 95 | 95 | 0 |
-| L2 Basic | mapped from EASY | 190 | 95 | 0 |
-| L3 Intermediate | mapped from MEDIUM | 190 | 95 | 0 |
+| L2 Basic | mapped from EASY | 247 | 95 | 0 |
+| L3 Intermediate | mapped from MEDIUM | 228 | 95 | 0 |
 | L4 Advanced | mapped from HARD | 190 | 95 | 0 |
-| L5 Senior Engineer | not produced by the mapping | 285 | 95 | 0 |
-| L6 Lead Engineer | not produced by the mapping | 95 | 95 | 0 |
+| L5 Senior Engineer | not produced by the mapping | 323 | 95 | 0 |
+| L6 Lead Engineer | not produced by the mapping | 114 | 95 | 0 |
 | L7 Architect | not produced by the mapping | 190 | 95 | 0 |
 | L8 Engineering Manager | not produced by the mapping | 95 | 95 | 0 |
 
